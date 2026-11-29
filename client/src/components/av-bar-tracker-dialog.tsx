@@ -88,6 +88,7 @@ import {
   buildTrackingDiagnostics,
   type TrackingDiagnostics,
   type ReferenceObjectRead,
+  analysisFailedDiagnostics,
 } from "@/lib/tracking-diagnostics";
 import {
   summarizeTrackedSet,
@@ -739,6 +740,7 @@ export function AvBarTrackerDialog({
     startRecording,
     cancelRecording,
     stopRecordingAndAnalyze,
+    lastAnalysisFailure,
     cancelAnalysis,
   } = useAvBodyTracking(open);
 
@@ -1114,7 +1116,11 @@ export function AvBarTrackerDialog({
             ? t("Couldn't finish analyzing this take, but your video was saved for your coach.")
             : t("Couldn't finish analyzing this take. The set was saved without numbers."),
         );
-        onCapture(EMPTY_REP_METRICS, salvagedVideoUrl, forSetNumber);
+        onCapture(
+          { ...EMPTY_REP_METRICS, trackingDiagnostics: analysisFailedDiagnostics(lastAnalysisFailure(), declareObjectSystem("av_bar", { coreMlClass: coreMlTrackingMode ?? null })) },
+          salvagedVideoUrl,
+          forSetNumber,
+        );
         setSaving(false);
         onOpenChange(false);
         return;

@@ -1,3 +1,4 @@
+import type { AvAnalysisFailure } from "./tracking-diagnostics";
 import { useEffect, useRef, useState } from "react";
 import * as Sentry from "@sentry/react";
 import { logDebug } from "@/lib/debug-console";
@@ -96,6 +97,9 @@ export function useAvBodyTracking(active: boolean, orientation?: "portrait" | "l
   // stop-and-analyze call, so a second call arriving while the first is still in flight is a
   // safe no-op instead of racing the native plugin's own single-in-flight-recording state.
   const stoppingRef = useRef(false);
+  // WHY THE LAST STOP CAME BACK WITH NOTHING. A null result used to carry no reason, so the row a
+  // dialog saves for it had no diagnostics and never reached the tracking report (Rule #1).
+  const lastFailureRef = useRef<AvAnalysisFailure | null>(null);
 
   useEffect(() => {
     setError(null);
@@ -445,6 +449,7 @@ export function useAvBodyTracking(active: boolean, orientation?: "portrait" | "l
     setAnalyzing(true);
     setAnalyzedFrames(0);
     cancelledRef.current = false;
+    lastFailureRef.current = null;
     // Snapshot now, not at the very end -- diagLog is this render's closed-over value and
     // won't pick up anything the native side logs after this point anyway (the session's still
     // running, but the recording that snapshot describes has already stopped).
@@ -460,6 +465,7 @@ export function useAvBodyTracking(active: boolean, orientation?: "portrait" | "l
     } catch (err) {
       setError(err instanceof Error ? err.message : "Couldn't save the recording");
       setAnalyzing(false);
+      lastFailureRef.current = { stage: "stop_recording", detail: err instanceof Error ? err.message : String(err), framesRead: 0 };
       return null;
     }
     recordingPathRef.current = path;
@@ -519,6 +525,11 @@ export function useAvBodyTracking(active: boolean, orientation?: "portrait" | "l
       void blobPromise.catch(() => {}).then(() => deleteAvRecording(path));
       recordingPathRef.current = null;
       setAnalyzing(false);
+      lastFailureRef.current = {
+        stage: cancelledRef.current ? "cancelled" : "analysis",
+        detail: err instanceof Error ? err.message : String(err),
+        framesRead: analyzedFrames,
+      };
       if (!cancelledRef.current) {
         setError(err instanceof Error ? err.message : "Analysis failed");
         // This path (native analysis throwing, most commonly AvBodyTrackingPlugin's own stall
@@ -573,6 +584,7 @@ export function useAvBodyTracking(active: boolean, orientation?: "portrait" | "l
     } catch (err) {
       void deleteAvRecording(path);
       setError(err instanceof Error ? err.message : "Couldn't save the recording");
+      lastFailureRef.current = { stage: "video_file", detail: err instanceof Error ? err.message : String(err), framesRead: rawFrames.length };
       return null;
     }
     void deleteAvRecording(path);
@@ -598,6 +610,7 @@ export function useAvBodyTracking(active: boolean, orientation?: "portrait" | "l
     startRecording,
     cancelRecording,
     stopRecordingAndAnalyze,
+    lastAnalysisFailure: () => lastFailureRef.current,
     cancelAnalysis,
   };
 }

@@ -36,7 +36,7 @@ import type {
   PoseFrame as NativePoseFrame,
   AvObjectLockTelemetry,
 } from "@/lib/native-av-preview";
-import { buildTrackingDiagnostics, type TrackingDiagnostics } from "@/lib/tracking-diagnostics";
+import { analysisFailedDiagnostics, buildTrackingDiagnostics, type TrackingDiagnostics } from "@/lib/tracking-diagnostics";
 
 import { translate, useT } from "@/i18n";
 import { lidarFloorWitness, type LidarFloorCapture } from "@/lib/lidar-floor-witness";
@@ -195,6 +195,7 @@ export function AvSwingTrackerDialog({
     analyzedFrames,
     startRecording,
     stopRecordingAndAnalyze,
+    lastAnalysisFailure,
     cancelAnalysis,
   } = useAvBodyTracking(open);
 
@@ -282,7 +283,10 @@ export function AvSwingTrackerDialog({
           ? t("Couldn't finish analyzing this take, but your video was saved for your coach.")
           : t("Couldn't finish analyzing this take. The set was saved without numbers."),
       );
-      onCapture(EMPTY_SWING_METRICS, salvagedVideoUrl);
+      onCapture(
+        { ...EMPTY_SWING_METRICS, trackingDiagnostics: analysisFailedDiagnostics(lastAnalysisFailure(), declareObjectSystem("av_swing", { coreMlClass: sport === "golf" ? "golf_ball" : "baseball" })) },
+        salvagedVideoUrl,
+      );
       setSaving(false);
       onOpenChange(false);
       return;

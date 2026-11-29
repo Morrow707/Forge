@@ -40,15 +40,16 @@ describe("a partial diagnostics blob does not take the report down", () => {
     trackingDiagnostics: { outcome: "ok", trace: { points: 120, repsFound: 5 } },
   } as never;
 
-  it("renders the good rows and flags the bad one instead of throwing", () => {
+  // 2026-11-29: an outcome with no body or object summary is no longer "unreadable". It is what
+  // the sprint, mechanics, sled and web trackers send, so it renders, and says the mode has no
+  // such summary. The row is still identifiable and still does not take the page down.
+  it("renders the good rows and the partial one, which says what it does not carry", () => {
     const entries = buildTrackingReportEntries([goodRow, partialRow, goodRow]);
     expect(entries).toHaveLength(3);
-    const flagged = entries.filter((e) => e.flags.some((f) => f.includes("could not be read")));
-    expect(flagged).toHaveLength(1);
-    // The unreadable row still carries the columns that live outside the JSON, so an admin can
-    // tell WHICH set is broken -- that identification is the whole value of keeping the row.
-    expect(flagged[0].exerciseName).toBe("Box Jump");
-    expect(flagged[0].setNumber).toBe(2);
+    expect(entries.filter((e) => e.flags.some((f) => f.includes("could not be read")))).toHaveLength(0);
+    const partial = entries.find((e) => e.exerciseName === "Box Jump");
+    expect(partial?.setNumber).toBe(2);
+    expect(JSON.stringify(partial)).toContain("not summarised by this capture mode");
   });
 
   it("does not throw on a row with no diagnostics at all", () => {

@@ -16,6 +16,28 @@ See the RULE #1 section at the top of CLAUDE.md for the full statement.
 
 ## STATUS BOARD -- READ THIS FIRST ON ANY CALIBRATION DAY (updated 2026-11-24, round twenty-nine; the 95% build 2026-11-25)
 
+**WHOLE-SYSTEM READ, 2026-11-29 (no filming). Two save-path bugs fixed; four open items named.**
+
+- **BUG, fixed (server): the diagnostics validator refused nine trackers.** `bodyPose` and
+  `objectDetection` were required objects in `trackingDiagnosticsSchema`. The native sprint,
+  mechanics and sled dialogs and the web kettlebell, med ball, swing and sled dialogs send neither,
+  so both save schemas failed and the save answered 400. Both are optional now; the admin report
+  prints "not summarised by this capture mode" instead of reading through a null.
+- **BUG, fixed (client): a take whose analysis failed was saved and invisible.** The salvage row
+  carried empty metrics and no diagnostics, so no camera column was set and the tracking report and
+  the capture export never listed it. It now carries the stage it died at, the error and the frames
+  read (`analysisFailedDiagnostics`; the hook's `lastAnalysisFailure`). Same for the three web
+  dialogs' empty rows. `a-failed-analysis-still-explains-itself.test.ts`.
+- **Open, not fixed (each withholds something a take measured):**
+  1. Sprint, mechanics and sled: when analysis fails the dialog goes back to the camera and saves
+     nothing. No row, no clip.
+  2. Jump with no scale saves empty metrics, though flight time needs no scale. Its comment still
+     reads "No number is better than a wrong one".
+  3. Kettlebell and med ball with no scale save empty; rep count and tempo need no scale.
+  4. LiDAR states 0.06 at every geometry. Its error grows with distance over lens height (a low
+     tripod far away is several times worse than a high one close), and it measures the FEET's
+     distance, not the bar's. Read `ratioTo` against tripod height before trusting the 0.06.
+
 **LIDAR IN EVERY NATIVE TRACKER, 2026-11-29 (no filming).** Scott: "wire lidar into the other 6."
 All eight iPhone trackers now ask for the floor scan at Record and write `calibration.lidarFloor`.
 One shared helper builds the ruler and the export block (`client/src/lib/lidar-floor-witness.ts`);

@@ -44,7 +44,7 @@ import {
 import { analyzeMechanics, type MechanicsFrame } from "@/lib/mechanics-tracking";
 import { MIN_TRACKING_CONFIDENCE } from "@/lib/bar-tracking";
 import { videoFilenameForBlob } from "@/lib/video-recording";
-import { buildTrackingDiagnostics, type TrackingDiagnostics } from "@/lib/tracking-diagnostics";
+import { analysisFailedDiagnostics, buildTrackingDiagnostics, type TrackingDiagnostics } from "@/lib/tracking-diagnostics";
 
 import { translate, useT } from "@/i18n";
 import { lidarFloorWitness, type LidarFloorCapture } from "@/lib/lidar-floor-witness";
@@ -228,6 +228,7 @@ export function AvMedballTrackerDialog({
     analyzedFrames,
     startRecording,
     stopRecordingAndAnalyze,
+    lastAnalysisFailure,
     cancelAnalysis,
   } = useAvBodyTracking(open);
 
@@ -363,7 +364,10 @@ export function AvMedballTrackerDialog({
           ? t("Couldn't finish analyzing this take, but your video was saved for your coach.")
           : t("Couldn't finish analyzing this take. The set was saved without numbers."),
       );
-      onCapture(EMPTY_MEDBALL_METRICS, salvagedVideoUrl);
+      onCapture(
+        { ...EMPTY_MEDBALL_METRICS, trackingDiagnostics: analysisFailedDiagnostics(lastAnalysisFailure(), declareObjectSystem("av_medball")) },
+        salvagedVideoUrl,
+      );
       setSaving(false);
       onOpenChange(false);
       return;

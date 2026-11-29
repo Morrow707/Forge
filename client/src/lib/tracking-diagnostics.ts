@@ -1149,3 +1149,39 @@ export function buildTrackingDiagnostics(args: {
     calibration: args.calibration ?? null,
   };
 }
+
+/** Why a stop came back with no analysis at all -- see use-av-body-tracking.ts. */
+export type AvAnalysisFailure = {
+  stage: "stop_recording" | "analysis" | "video_file" | "cancelled";
+  detail: string;
+  framesRead: number;
+};
+
+/** THE DIAGNOSTICS FOR A TAKE WHOSE ANALYSIS NEVER FINISHED.
+ *
+ *  The salvage path saved the row with empty metrics and NO diagnostics. Every column the
+ *  tracking report and the capture export test for membership was then null, zero or an empty
+ *  list, so the take was saved and invisible: nobody reading the report could tell it from a set
+ *  no camera was pointed at. A capture that fails is the one whose record matters most (Rule #1),
+ *  so it carries the stage it died at, the error, and how many frames had been read.
+ *  Records; gates nothing. */
+export function analysisFailedDiagnostics(
+  failure: AvAnalysisFailure | null,
+  objectSystem: CaptureObjectSystem | null,
+): TrackingDiagnostics {
+  const MAX_DETAIL = 300;
+  const message = failure
+    ? `Analysis did not finish (${failure.stage}, ${failure.framesRead} frames read): ${failure.detail.slice(0, MAX_DETAIL)}`
+    : "Analysis did not finish and gave no reason.";
+  return { ...samplingOnlyDiagnostics(null, "empty_no_clean_read", objectSystem), message };
+}
+
+/** THE DIAGNOSTICS FOR A WEB TAKE THAT CAME BACK WITH NO NUMBERS: the sentence the athlete was
+ *  shown, on the row, so the report has it. Same reason as analysisFailedDiagnostics. */
+export function emptyTakeDiagnostics(
+  message: string,
+  objectSystem: CaptureObjectSystem | null,
+  points: { t: number }[] | null = null,
+): TrackingDiagnostics {
+  return { ...samplingOnlyDiagnostics(points, "empty_no_clean_read", objectSystem), message };
+}

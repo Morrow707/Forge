@@ -1,6 +1,6 @@
 import type { MovementProfile } from "@shared/schema";
 import { declareObjectSystem } from "@shared/capture-object-system";
-import { samplingOnlyDiagnostics } from "@/lib/tracking-diagnostics";
+import { emptyTakeDiagnostics, samplingOnlyDiagnostics } from "@/lib/tracking-diagnostics";
 import { useEffect, useRef, useState } from "react";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
@@ -357,7 +357,7 @@ export function MedballTrackerDialog({
               { duration: 10000 },
             );
           }
-          onCapture(EMPTY_MEDBALL_METRICS, result.status === "uploaded" ? result.url : undefined);
+          onCapture({ ...EMPTY_MEDBALL_METRICS, trackingDiagnostics: emptyTakeDiagnostics(message, declareObjectSystem("medball")) }, result.status === "uploaded" ? result.url : undefined);
           onOpenChange(false);
         } catch (err) {
           const detail = err instanceof ApiError ? err.message : err instanceof Error ? err.message : String(err);
@@ -374,7 +374,7 @@ export function MedballTrackerDialog({
           // always called onCapture here and closed. So a good capture survived a failed upload
           // and a refused one did not -- exactly backwards, since the refused take is the one
           // whose diagnostics somebody needs to read.
-          onCapture(EMPTY_MEDBALL_METRICS);
+          onCapture({ ...EMPTY_MEDBALL_METRICS, trackingDiagnostics: emptyTakeDiagnostics(message, declareObjectSystem("medball")) });
           onOpenChange(false);
         } finally {
           setSaving(false);
@@ -387,7 +387,7 @@ export function MedballTrackerDialog({
          * dialog open and spinning. refused-capture-survives.test.ts paired a `try` with its
          * `catch` and was green on all six of these, because none of them is in a catch. */
         toast.error(t(message));
-        onCapture(EMPTY_MEDBALL_METRICS);
+        onCapture({ ...EMPTY_MEDBALL_METRICS, trackingDiagnostics: emptyTakeDiagnostics(message, declareObjectSystem("medball")) });
         onOpenChange(false);
         setSaving(false);
       }

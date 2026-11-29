@@ -1,4 +1,4 @@
-import { samplingOnlyDiagnostics } from "@/lib/tracking-diagnostics";
+import { emptyTakeDiagnostics, samplingOnlyDiagnostics } from "@/lib/tracking-diagnostics";
 import { declareObjectSystem } from "@shared/capture-object-system";
 import type { MovementProfile } from "@shared/schema";
 import { useEffect, useRef, useState } from "react";
@@ -311,7 +311,7 @@ export function SwingTrackerDialog({
               { duration: 10000 },
             );
           }
-          onCapture(EMPTY_SWING_METRICS, result.status === "uploaded" ? result.url : undefined);
+          onCapture({ ...EMPTY_SWING_METRICS, trackingDiagnostics: emptyTakeDiagnostics(message, declareObjectSystem("swing")) }, result.status === "uploaded" ? result.url : undefined);
           onOpenChange(false);
         } catch (err) {
           const detail = err instanceof ApiError ? err.message : err instanceof Error ? err.message : String(err);
@@ -328,7 +328,7 @@ export function SwingTrackerDialog({
           // always called onCapture here and closed. So a good capture survived a failed upload
           // and a refused one did not -- exactly backwards, since the refused take is the one
           // whose diagnostics somebody needs to read.
-          onCapture(EMPTY_SWING_METRICS);
+          onCapture({ ...EMPTY_SWING_METRICS, trackingDiagnostics: emptyTakeDiagnostics(message, declareObjectSystem("swing")) });
           onOpenChange(false);
         } finally {
           setSaving(false);
@@ -351,7 +351,7 @@ export function SwingTrackerDialog({
          * every one of these -- none of them is in a catch.
          */
         toast.error(t("{message} Everything the camera did measure is saved.", { message: t(message) }));
-        onCapture(EMPTY_SWING_METRICS);
+        onCapture({ ...EMPTY_SWING_METRICS, trackingDiagnostics: emptyTakeDiagnostics(message, declareObjectSystem("swing")) });
         onOpenChange(false);
         setSaving(false);
       }

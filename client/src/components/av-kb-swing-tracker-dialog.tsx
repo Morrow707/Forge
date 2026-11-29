@@ -41,7 +41,7 @@ import {
 import { summarizeKbSwingSet, MAX_PLAUSIBLE_KB_SWING_SPEED_MPS, type KbSwingSetMetrics } from "@/lib/kb-swing-tracking";
 import { MIN_TRACKING_CONFIDENCE, type TrackedPoint } from "@/lib/bar-tracking";
 import { videoFilenameForBlob } from "@/lib/video-recording";
-import { buildTrackingDiagnostics, type TrackingDiagnostics } from "@/lib/tracking-diagnostics";
+import { analysisFailedDiagnostics, buildTrackingDiagnostics, type TrackingDiagnostics } from "@/lib/tracking-diagnostics";
 
 import { translate, useT } from "@/i18n";
 import { lidarFloorWitness, type LidarFloorCapture } from "@/lib/lidar-floor-witness";
@@ -181,6 +181,7 @@ export function AvKbSwingTrackerDialog({
     analyzedFrames,
     startRecording,
     stopRecordingAndAnalyze,
+    lastAnalysisFailure,
     cancelAnalysis,
   } = useAvBodyTracking(open);
 
@@ -324,7 +325,10 @@ export function AvKbSwingTrackerDialog({
           ? t("Couldn't finish analyzing this take, but your video was saved for your coach.")
           : t("Couldn't finish analyzing this take. The set was saved without numbers."),
       );
-      onCapture(EMPTY_KB_SWING_METRICS, salvagedVideoUrl);
+      onCapture(
+        { ...EMPTY_KB_SWING_METRICS, trackingDiagnostics: analysisFailedDiagnostics(lastAnalysisFailure(), declareObjectSystem("av_kb_swing")) },
+        salvagedVideoUrl,
+      );
       setSaving(false);
       onOpenChange(false);
       return;

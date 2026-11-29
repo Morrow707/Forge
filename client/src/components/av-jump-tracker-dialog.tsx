@@ -41,7 +41,7 @@ import { summarizeJumpSet, type JumpSetMetrics, type JumpSegmentationEvent } fro
 import type { CaptureDeviceInfo, PoseFrame as NativePoseFrame } from "@/lib/native-av-preview";
 import { interpolateOcclusionGap, type TrackedPoint } from "@/lib/bar-tracking";
 import { videoFilenameForBlob } from "@/lib/video-recording";
-import { buildTrackingDiagnostics } from "@/lib/tracking-diagnostics";
+import { analysisFailedDiagnostics, buildTrackingDiagnostics } from "@/lib/tracking-diagnostics";
 
 import { translate, useT } from "@/i18n";
 /** AVFoundation + Vision jump tracking (vertical/broad/box) -- the second real tracker built
@@ -184,6 +184,7 @@ export function AvJumpTrackerDialog({
     analyzedFrames,
     startRecording,
     stopRecordingAndAnalyze,
+    lastAnalysisFailure,
     cancelAnalysis,
   } = useAvBodyTracking(open);
 
@@ -280,7 +281,7 @@ export function AvJumpTrackerDialog({
             : t("Couldn't finish analyzing this take. The set was saved without numbers."),
         );
         onCapture(
-              EMPTY_JUMP_METRICS,
+              { ...EMPTY_JUMP_METRICS, trackingDiagnostics: analysisFailedDiagnostics(lastAnalysisFailure(), declareObjectSystem("av_jump", { boxDetector: usesBox === true })) },
               salvagedVideoUrl,
               forSetNumber,
             );

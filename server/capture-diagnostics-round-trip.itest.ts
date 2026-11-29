@@ -118,8 +118,8 @@ describe("a capture that failed reaches the admin tracking report", () => {
     expect(diagnostics?.scaleFree?.repCount).toBe(8);
     expect(diagnostics?.scaleFree?.velocityLossPercent).toBeCloseTo(14.2);
     // And the counts that say WHY -- the body tracked fine, the bar was never found.
-    expect(diagnostics?.bodyPose.framesWithBody).toBe(874);
-    expect(diagnostics?.objectDetection.framesWithLeftImplement).toBe(0);
+    expect(diagnostics?.bodyPose?.framesWithBody).toBe(874);
+    expect(diagnostics?.objectDetection?.framesWithLeftImplement).toBe(0);
     expect(diagnostics?.trace?.velocityRejections).toBe(41);
   });
 

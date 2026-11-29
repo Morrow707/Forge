@@ -147,11 +147,11 @@ type TrackingDiagnostics = {
     typedBoxHeightCm?: number | null;
     heightSource?: string | null;
   } | null;
-  bodyPose: { framesTotal: number; framesWithBody: number; avgWristConfidence?: number | null };
+  bodyPose?: { framesTotal: number; framesWithBody: number; avgWristConfidence?: number | null } | null;
   // See ObjectLockDiagnostics in client/src/lib/tracking-diagnostics.ts.
   objectLock?: ObjectLockLine | null;
   objectLockSecondary?: ObjectLockLine | null;
-  objectDetection: {
+  objectDetection?: {
     framesWithLeftImplement: number;
     framesWithRightImplement: number;
     avgImplementConfidence?: number | null;
@@ -165,7 +165,7 @@ type TrackingDiagnostics = {
       medianGapPx?: number | null;
       maxGapPx?: number | null;
     } | null;
-  };
+  } | null;
   gravity?: {
     scaleErrorRatio: number;
     uncertaintyFraction: number;
@@ -645,24 +645,32 @@ function formatTrackingDiagnostics(r: TrackedSetRow): ReportField[] {
       });
     }
   }
+  // A MODE WITH NO NATIVE BODY OR OBJECT SUMMARY SAYS SO (2026-11-29). The sprint, mechanics, sled
+  // and web trackers send neither block; the report used to read straight through them.
+  const body = d.bodyPose ?? null;
+  const objects = d.objectDetection ?? null;
   lines.push({
     label: "Body-pose detection (\"the AI\")",
-    value: `${d.bodyPose.framesWithBody}/${d.bodyPose.framesTotal} frames had a body${
-      pct(d.bodyPose.avgWristConfidence) ? `, avg wrist confidence ${pct(d.bodyPose.avgWristConfidence)}` : ""
-    }`,
+    value: body
+      ? `${body.framesWithBody}/${body.framesTotal} frames had a body${
+          pct(body.avgWristConfidence) ? `, avg wrist confidence ${pct(body.avgWristConfidence)}` : ""
+        }`
+      : "not summarised by this capture mode",
   });
-  const framesTotal = d.bodyPose.framesTotal;
+  const framesTotal = body?.framesTotal ?? 0;
   const noImplementAtAll =
-    d.objectDetection.framesWithLeftImplement === 0 && d.objectDetection.framesWithRightImplement === 0;
+    objects != null && objects.framesWithLeftImplement === 0 && objects.framesWithRightImplement === 0;
   lines.push({
     label: "Object detection (implement tracker)",
-    value: noImplementAtAll
+    value: objects == null
+      ? "not summarised by this capture mode"
+      : noImplementAtAll
       ? "never locked onto an implement in this clip"
-      : `left hand ${d.objectDetection.framesWithLeftImplement}/${framesTotal}, right hand ${
-          d.objectDetection.framesWithRightImplement
+      : `left hand ${objects.framesWithLeftImplement}/${framesTotal}, right hand ${
+          objects?.framesWithRightImplement
         }/${framesTotal} frames${
-          pct(d.objectDetection.avgImplementConfidence)
-            ? `, avg confidence ${pct(d.objectDetection.avgImplementConfidence)}`
+          pct(objects?.avgImplementConfidence)
+            ? `, avg confidence ${pct(objects?.avgImplementConfidence)}`
             : ""
         }`,
   });
@@ -675,7 +683,7 @@ function formatTrackingDiagnostics(r: TrackedSetRow): ReportField[] {
   // one locked on the hand all set. Hold the gap against the shoulder span in "Scale sources"
   // below: a gap a fraction of shoulder width is two systems on one hand, several times that is
   // two systems on different objects being averaged together.
-  const agreement = d.objectDetection.sourceAgreement;
+  const agreement = objects?.sourceAgreement;
   if (agreement && agreement.framesWithBoth + agreement.framesPoseOnly + agreement.framesImplementOnly > 0) {
     lines.push({
       label: "Do the two systems agree",
@@ -837,14 +845,14 @@ function formatTrackingDiagnostics(r: TrackedSetRow): ReportField[] {
   }
   // Med-ball-only -- see AvCoreMlImplementDetector.swift. Only shown when this clip's
   // trackingMode actually enabled it; every other mode's framesWithCoreMlImplement stays 0.
-  if (d.objectDetection.framesWithCoreMlImplement) {
-    const sizeCheck = d.objectDetection.coreMlSizeCheck;
+  if (objects?.framesWithCoreMlImplement) {
+    const sizeCheck = objects?.coreMlSizeCheck;
     lines.push({
       label: "Object detection (CoreML)",
       value:
-        `${d.objectDetection.framesWithCoreMlImplement}/${framesTotal} frames detected${
-          pct(d.objectDetection.avgCoreMlConfidence)
-            ? `, avg confidence ${pct(d.objectDetection.avgCoreMlConfidence)}`
+        `${objects?.framesWithCoreMlImplement}/${framesTotal} frames detected${
+          pct(objects?.avgCoreMlConfidence)
+            ? `, avg confidence ${pct(objects?.avgCoreMlConfidence)}`
             : ""
         }` +
         (sizeCheck && sizeCheck.framesChecked > 0
@@ -1380,14 +1388,14 @@ function computeFlags(r: TrackedSetRow): string[] {
     );
   }
 
-  if (d?.bodyPose.avgWristConfidence != null && d.bodyPose.avgWristConfidence < 0.3) {
+  if (d?.bodyPose?.avgWristConfidence != null && d.bodyPose.avgWristConfidence < 0.3) {
     flags.push(`Very low body-tracking confidence (${pct(d.bodyPose.avgWristConfidence)})`);
   }
 
   if (
     mode &&
     OBJECT_TRACKER_MODES.has(mode) &&
-    d &&
+    d?.objectDetection &&
     d.objectDetection.framesWithLeftImplement === 0 &&
     d.objectDetection.framesWithRightImplement === 0
   ) {

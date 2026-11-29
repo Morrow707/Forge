@@ -10313,11 +10313,17 @@ export const trackingDiagnosticsSchema = z.object({
   // "The AI" -- VNDetectHumanBodyPoseRequest's own per-frame output, summarized: how many of
   // the analyzed frames had a body at all, and how confident it was in the wrist joints
   // specifically (the one every tracker's fusion math actually leans on).
+  // OPTIONAL, AND IT HAD TO BE (2026-11-29). bodyPose and objectDetection were required objects,
+  // and nine trackers send neither: the native sprint, mechanics and sled dialogs build their blob
+  // inline, and the web kettlebell, med ball, swing and sled dialogs send samplingOnlyDiagnostics,
+  // which sets both to null on purpose. This schema sits inside both save schemas, so each of
+  // those saves failed validation and came back 400: a filmed take refused by a field describing
+  // a detector that mode does not have (Rule #1). Absent means "this mode does not measure it".
   bodyPose: z.object({
     framesTotal: z.number(),
     framesWithBody: z.number(),
     avgWristConfidence: z.number().optional().nullable(),
-  }),
+  }).optional().nullable(),
   // Object detection -- AvBodyTrackingPlugin.swift's implement tracker's per-frame bar/implement lock, summarized the
   // same way. All-zero here on an exercise that uses a bar/implement is the single most useful
   // "why did this fail" signal: it means the implement tracker never found anything to lock
@@ -10354,7 +10360,7 @@ export const trackingDiagnosticsSchema = z.object({
       })
       .optional()
       .nullable(),
-  }),
+  }).optional().nullable(),
   // What the trace came out as and what the segmenter made of it -- see trace in
   // client/src/lib/tracking-diagnostics.ts. These are the numbers that separate "the bar was
   // never tracked" from "the bar was tracked and the reps would not separate", which a refused
