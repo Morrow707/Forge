@@ -27,6 +27,7 @@ import {
   detectSprintFaults,
   checkpointsForShuttleTaps,
   checkpointsForThreeConeTap,
+  buildManualSprintResult,
   SPRINT_PRESETS,
   type SprintCameraAngle,
   type SprintPoint,
@@ -39,14 +40,18 @@ import { crossingTrustScore } from "@/lib/capture-trust";
 import { DEFAULT_SKILL_FAULT_THRESHOLDS, type SkillFaultThresholds } from "@shared/skill-fault-thresholds";
 import { PoseLandmarker, type NormalizedLandmark } from "@mediapipe/tasks-vision";
 import { toast } from "sonner";
-import { AlertTriangle, Play, Square, RotateCcw, Check, Timer, Trophy, Eye, EyeOff } from "lucide-react";
+import { AlertTriangle, Play, Square, RotateCcw, Check, Timer, Trophy, Eye, EyeOff, Flag } from "lucide-react";
+import { emptyTakeDiagnostics } from "@/lib/tracking-diagnostics";
 import { SuggestedCorrective } from "@/components/suggested-corrective";
 import { recordedVideoType, videoFilenameForBlob } from "@/lib/video-recording";
 import { burnTrackingOverlay, type OverlayRepMarker } from "@/lib/video-overlay";
 import { uploadOrQueueVideo } from "@/lib/video-offline-store";
 
 import { useT } from "@/i18n";
-type Step = "warning" | "calibrate" | "capture" | "review";
+type Step = "warning" | "calibrate" | "capture" | "manual" | "review";
+
+/** A sprint is never left recording forever: past this it goes to the mark-by-hand step. */
+const MAX_RECORDING_MS = 30000;
 
 const SKELETON_COLOR = "#2dd4bf";
 const CHECKPOINT_COLOR = "#facc15";
@@ -159,6 +164,10 @@ export function SprintTrackerDialog({
   // them into a reviewable clip -- distinguishes "capture ended because the
   // athlete crossed the finish" from "capture was abandoned."
   const discardRecordingRef = useRef(false);
+  const manualVideoRef = useRef<HTMLVideoElement>(null);
+  const manualStartRef = useRef<number | null>(null);
+  const recordingTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [manualStartTime, setManualStartTime] = useState<number | null>(null);
 
   const [step, setStepState] = useState<Step>("warning");
   function changeStep(next: Step) {
@@ -264,7 +273,7 @@ export function SprintTrackerDialog({
   // stopCamera() pattern form-video-recorder-dialog.tsx already uses for
   // its own record/retake cycle.
   useEffect(() => {
-    if (!open || step === "warning" || step === "review") {
+    if (!open || step === "warning" || step === "review" || step === "manual") {
       stopCamera();
       return;
     }
@@ -417,7 +426,8 @@ export function SprintTrackerDialog({
     rafRef.current = requestAnimationFrame(tick);
   }
 
-  function finishCapture(crossing: SprintResult) {
+  function finishCapture(crossing: SprintResult, manuallyTimed = false) {
+    if (recordingTimeoutRef.current) clearTimeout(recordingTimeoutRef.current);
     if (rafRef.current) cancelAnimationFrame(rafRef.current);
     if (recorderRef.current?.state === "recording") recorderRef.current.stop();
     setResult(crossing);
@@ -427,6 +437,7 @@ export function SprintTrackerDialog({
         ...frameCoverageRef.current,
         crossingFrameGapsMs: crossing.crossingFrameGapsMs,
         totalElapsedSeconds: crossing.totalElapsedSeconds,
+        manuallyTimed,
       }),
     );
     setFaults(
@@ -442,6 +453,70 @@ export function SprintTrackerDialog({
   // mechanics-tracker-dialog.tsx's own redrawReviewOverlay: frame timestamps
   // and video time both start counting from the same "Start Capture" moment
   // (captureStartRef), so they line up without any extra syncing.
+  // THE RUN IS KEPT EVEN WHEN NO CROSSING WAS FOUND (Rule #1, 2026-11-29). The capture step's only
+  // button used to be Cancel, which threw the recording away: a sprint whose finish the tracker
+  // never saw could not be saved at all. Stop now goes to the same mark-it-by-hand step the
+  // iPhone dialog and the web sled have had, and a take with no clip to scrub can still be saved
+  // without a time.
+  function stopCaptureManually() {
+    if (recordingTimeoutRef.current) clearTimeout(recordingTimeoutRef.current);
+    if (rafRef.current) cancelAnimationFrame(rafRef.current);
+    if (recorderRef.current?.state === "recording") recorderRef.current.stop();
+    manualStartRef.current = null;
+    setManualStartTime(null);
+    changeStep("manual");
+  }
+
+  function markManualStart() {
+    const at = manualVideoRef.current?.currentTime;
+    if (at == null) return;
+    manualStartRef.current = at;
+    setManualStartTime(at);
+  }
+
+  function markManualFinish() {
+    const finishTime = manualVideoRef.current?.currentTime;
+    const startTime = manualStartRef.current;
+    if (finishTime == null || startTime == null) return;
+    const distanceNum = Number(distanceYards) || 0;
+    const checkpoints = buildCheckpoints() ?? [{ x: 0 }, { x: 1, segmentDistanceYards: distanceNum }];
+    const manualResult = buildManualSprintResult(startTime, finishTime, checkpoints);
+    if (!manualResult) {
+      toast.error(t("Finish must be after start, scrub back and try again"));
+      return;
+    }
+    finishCapture(manualResult, true);
+  }
+
+  // No time could be marked (no clip to scrub, or the athlete does not want to). The take still
+  // gets a row saying so. Sent with NO set number: with one, the server writes over that set's
+  // existing row and deletes its clip.
+  async function saveWithoutATime() {
+    setSaving(true);
+    try {
+      await apiRequest("POST", "/api/athlete/skill-session-logs", {
+        skillAssignmentId,
+        skillProgramDayId,
+        skillProgramExerciseId,
+        trackingLevel: "sprint",
+        presetId,
+        cameraAngle,
+        trackingDiagnostics: emptyTakeDiagnostics(
+          "No checkpoint crossing was found and no time was marked by hand.",
+          declareObjectSystem("sprint"),
+          framesRef.current.map((f) => ({ t: f.t })),
+        ),
+      });
+      toast.info(t("Saved this take without a time."));
+      qc.invalidateQueries({ queryKey: ["/api/athlete/skill-day", skillAssignmentId, skillProgramDayId] });
+      onOpenChange(false);
+    } catch (err: any) {
+      toast.error(err.message || t("Could not save sprint session"));
+    } finally {
+      setSaving(false);
+    }
+  }
+
   function redrawReviewOverlay() {
     const video = reviewVideoRef.current;
     const canvas = reviewCanvasRef.current;
@@ -537,9 +612,15 @@ export function SprintTrackerDialog({
       recorderRef.current = recorder;
       recorder.start();
     }
+    recordingTimeoutRef.current = setTimeout(() => {
+      if (stepRef.current === "capture") stopCaptureManually();
+    }, MAX_RECORDING_MS);
   }
 
   function retry() {
+    if (recordingTimeoutRef.current) clearTimeout(recordingTimeoutRef.current);
+    manualStartRef.current = null;
+    setManualStartTime(null);
     if (recorderRef.current?.state === "recording") {
       discardRecordingRef.current = true;
       recorderRef.current.stop();
@@ -838,12 +919,55 @@ export function SprintTrackerDialog({
                 </p>
                 <DialogFooter>
                   <Button variant="outline" onClick={retry}>
-                    <Square className="h-4 w-4" />
+                    <RotateCcw className="h-4 w-4" />
                     {t("Cancel")}
+                  </Button>
+                  <Button onClick={stopCaptureManually}>
+                    <Square className="h-4 w-4" />
+                    {t("Stop Recording")}
                   </Button>
                 </DialogFooter>
               </>
             )}
+          </div>
+        )}
+
+        {step === "manual" && (
+          <div className="space-y-4">
+            <div className="flex items-start gap-2 rounded-md border border-amber-500/30 bg-amber-500/10 p-3 text-sm text-amber-200">
+              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
+              <p>
+                {t("Couldn't auto-detect a clean checkpoint crossing from this take. Scrub the clip below and mark Start and Finish by hand, the time will still count.")}
+              </p>
+            </div>
+            {videoUrl && (
+              <div className="overflow-hidden rounded-md bg-black">
+                <video ref={manualVideoRef} src={videoUrl} playsInline controls className="w-full" />
+              </div>
+            )}
+            <div className="flex gap-3">
+              <Button variant="outline" className="flex-1" onClick={markManualStart} disabled={!videoUrl}>
+                <Flag className="h-4 w-4" />
+                {t("Mark Start")}
+              </Button>
+              <Button className="flex-1" onClick={markManualFinish} disabled={manualStartTime == null}>
+                <Flag className="h-4 w-4" />
+                {t("Mark Finish")}
+              </Button>
+            </div>
+            {manualStartTime != null && (
+              <p className="text-center text-xs text-muted-foreground">
+                {t("Start marked at {manualStartTime}s, scrub to the finish and tap Mark Finish.", { manualStartTime: manualStartTime.toFixed(2) })}</p>
+            )}
+            <DialogFooter>
+              <Button variant="outline" onClick={retry}>
+                <RotateCcw className="h-4 w-4" />
+                {t("Retry Take")}
+              </Button>
+              <Button variant="secondary" onClick={saveWithoutATime} disabled={saving}>
+                {t("Save without a time")}
+              </Button>
+            </DialogFooter>
           </div>
         )}
 

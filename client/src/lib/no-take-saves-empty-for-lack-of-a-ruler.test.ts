@@ -128,3 +128,41 @@ describe("the bar tracker and the sled, 2026-11-29", () => {
   });
 });
 
+describe("the web trackers, read line by line 2026-11-29", () => {
+  const strip = (src: string) =>
+    src
+      .split("\n")
+      .filter((l) => !/^\s*(\/\/|\*|\/\*)/.test(l))
+      .join("\n");
+
+  it("no web set tracker ties frame capture to the video recorder", () => {
+    for (const f of ["kb-swing-tracker-dialog.tsx", "medball-tracker-dialog.tsx", "swing-tracker-dialog.tsx"]) {
+      const src = strip(read(f));
+      expect(src).not.toMatch(/recorderRef\.current\?\.state === "recording" && landmarks/);
+      expect(src).toContain("if (capturingRef.current && landmarks && worldLandmarks)");
+    }
+  });
+
+  it("the web sprint can be stopped and marked by hand, and saved without a time", () => {
+    const src = strip(read("sprint-tracker-dialog.tsx"));
+    expect(src).toContain("onClick={stopCaptureManually}");
+    expect(src).toContain('step === "manual"');
+    expect(src).toContain("buildManualSprintResult(");
+    expect(src).toContain("onClick={saveWithoutATime}");
+  });
+
+  it("the web sled's manual step is not a dead end, and retry runs one loop", () => {
+    const src = strip(read("horizontal-load-tracker-dialog.tsx"));
+    expect(src).toContain("onClick={saveWithoutATime}");
+    expect(src).toMatch(/if \(rafRef\.current\) cancelAnimationFrame\(rafRef\.current\);\s*rafRef\.current = requestAnimationFrame\(tick\);/);
+  });
+
+  it("the web bar's empty rows carry diagnostics and do not claim a clip was saved", () => {
+    const src = strip(read("bar-tracker-dialog.tsx"));
+    expect(src).not.toMatch(/setResult\(\{ \.\.\.EMPTY_WEB_REP_METRICS \}\)/);
+    expect(src).not.toMatch(/return \{ \.\.\.EMPTY_WEB_JUMP_METRICS \};/);
+    expect(src).not.toContain("on this take. The clip is saved.");
+    expect(src).not.toContain("an angled camera skews the reading");
+  });
+});
+

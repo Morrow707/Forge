@@ -1126,7 +1126,9 @@ export function buildTrackingDiagnostics(args: {
     // frames the caller already passes, so no dialog had to be changed to get it, and computed
     // the same way for every capture mode -- see trace-sampling.ts for the row whose rep 8 held
     // five samples across 0.55 seconds with nothing in any export saying so.
-    sampling: measureFrameSampling(args.rawFrames),
+    // An explicit measure wins: the web bar tracker has a trace and no native frames, and used to
+    // report the sampling of an empty list.
+    sampling: args.sampling ?? measureFrameSampling(args.rawFrames),
     objectSystem: args.objectSystem ?? null,
     trace: args.trace ?? null,
     gravity: args.gravity ?? null,

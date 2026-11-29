@@ -121,6 +121,11 @@ export function MedballTrackerDialog({
   const leftBallPointsRef = useRef<BallPoint[]>([]);
   const rightBallPointsRef = useRef<BallPoint[]>([]);
   const captureStartRef = useRef(0);
+  // WHETHER A TAKE IS BEING CAPTURED, kept apart from the video recorder (2026-11-29). Frames used
+  // to be kept only while the MediaRecorder was recording, so a take with no recorder (video off,
+  // or a browser that could not start one) collected nothing and always came back empty, though
+  // stopTracking has a branch written for exactly that take.
+  const capturingRef = useRef(false);
 
   const [cameraError, setCameraError] = useState<string | null>(null);
   const [modelLoading, setModelLoading] = useState(true);
@@ -237,7 +242,7 @@ export function MedballTrackerDialog({
     const landmarks = subjectGateRef.current.admit(rawLandmarks);
     const worldLandmarks = landmarks ? (detection.worldLandmarks[0] ?? null) : null;
 
-    if (recorderRef.current?.state === "recording" && landmarks && worldLandmarks) {
+    if (capturingRef.current && landmarks && worldLandmarks) {
       const t = now - captureStartRef.current;
       framesRef.current.push({ t, worldLandmarks });
 
@@ -273,22 +278,30 @@ export function MedballTrackerDialog({
     captureStartRef.current = performance.now();
     if (recordVideo && streamRef.current) {
       const mimeType = MediaRecorder.isTypeSupported("video/webm") ? "video/webm" : undefined;
-      const recorder = new MediaRecorder(streamRef.current, mimeType ? { mimeType } : undefined);
-      recorder.ondataavailable = (e) => {
-        if (e.data.size > 0) chunksRef.current.push(e.data);
-      };
-      recorder.onstop = () => {
-        const blob = new Blob(chunksRef.current, { type: recordedVideoType(recorder, mimeType) });
-        void finishTracking(blob);
-      };
-      recorderRef.current = recorder;
-      recorder.start();
+      // A recorder that cannot start costs the clip, never the take: tracking carries on without it.
+      try {
+        const recorder = new MediaRecorder(streamRef.current, mimeType ? { mimeType } : undefined);
+        recorder.ondataavailable = (e) => {
+          if (e.data.size > 0) chunksRef.current.push(e.data);
+        };
+        recorder.onstop = () => {
+          capturingRef.current = false;
+          const blob = new Blob(chunksRef.current, { type: recordedVideoType(recorder, mimeType) });
+          void finishTracking(blob.size > 0 ? blob : null);
+        };
+        recorder.start();
+        recorderRef.current = recorder;
+      } catch {
+        recorderRef.current = null;
+      }
     }
+    capturingRef.current = true;
     setRecording(true);
   }
 
   function stopTracking() {
     setRecording(false);
+    capturingRef.current = false;
     if (recorderRef.current) {
       recorderRef.current.stop();
       recorderRef.current = null;
@@ -357,7 +370,7 @@ export function MedballTrackerDialog({
               { duration: 10000 },
             );
           }
-          onCapture({ ...EMPTY_MEDBALL_METRICS, trackingDiagnostics: emptyTakeDiagnostics(message, declareObjectSystem("medball")) }, result.status === "uploaded" ? result.url : undefined);
+          onCapture({ ...EMPTY_MEDBALL_METRICS, releaseHeightCm, trackingDiagnostics: emptyTakeDiagnostics(message, declareObjectSystem("medball"), framesRef.current.map((f) => ({ t: f.t }))) }, result.status === "uploaded" ? result.url : undefined);
           onOpenChange(false);
         } catch (err) {
           const detail = err instanceof ApiError ? err.message : err instanceof Error ? err.message : String(err);
@@ -374,7 +387,7 @@ export function MedballTrackerDialog({
           // always called onCapture here and closed. So a good capture survived a failed upload
           // and a refused one did not -- exactly backwards, since the refused take is the one
           // whose diagnostics somebody needs to read.
-          onCapture({ ...EMPTY_MEDBALL_METRICS, trackingDiagnostics: emptyTakeDiagnostics(message, declareObjectSystem("medball")) });
+          onCapture({ ...EMPTY_MEDBALL_METRICS, releaseHeightCm, trackingDiagnostics: emptyTakeDiagnostics(message, declareObjectSystem("medball"), framesRef.current.map((f) => ({ t: f.t }))) });
           onOpenChange(false);
         } finally {
           setSaving(false);
@@ -387,7 +400,7 @@ export function MedballTrackerDialog({
          * dialog open and spinning. refused-capture-survives.test.ts paired a `try` with its
          * `catch` and was green on all six of these, because none of them is in a catch. */
         toast.error(t(message));
-        onCapture({ ...EMPTY_MEDBALL_METRICS, trackingDiagnostics: emptyTakeDiagnostics(message, declareObjectSystem("medball")) });
+        onCapture({ ...EMPTY_MEDBALL_METRICS, releaseHeightCm, trackingDiagnostics: emptyTakeDiagnostics(message, declareObjectSystem("medball"), framesRef.current.map((f) => ({ t: f.t }))) });
         onOpenChange(false);
         setSaving(false);
       }
@@ -447,7 +460,7 @@ export function MedballTrackerDialog({
     const trust = bestRep?.trust ?? null;
 
     if (peakSpeedMps == null) {
-      await saveEmptyAndWarn("Couldn't get a clean read on this take. The clip is saved.");
+      await saveEmptyAndWarn(blob ? "Couldn't get a clean read on this take. The clip is saved." : "Couldn't get a clean read on this take.");
       return;
     }
 

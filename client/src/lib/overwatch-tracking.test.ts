@@ -192,7 +192,10 @@ describe("bar-tracker-dialog.tsx calls overwatch in the order the design require
   it("ships the telemetry as objectLock so the web path reaches the admin report", () => {
     const compact = dialog.replace(/\s+/g, " ");
     expect(compact).toContain("objectLock: overwatchRef.current.telemetry");
-    expect(compact).toContain("metrics.trackingDiagnostics = buildTrackingDiagnostics(");
+    // Since 2026-11-29 the tracked row and the empty row share one builder call (webDiagnostics),
+    // so an empty take carries the telemetry too.
+    expect(compact).toContain("metrics.trackingDiagnostics = webDiagnostics(");
+    expect(compact).toMatch(/function webDiagnostics\([^)]*\) \{ return buildTrackingDiagnostics\(/);
   });
 
   it("resets overwatch wherever the object tracker is reset", () => {

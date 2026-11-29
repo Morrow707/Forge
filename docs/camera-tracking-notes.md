@@ -48,8 +48,22 @@ See the RULE #1 section at the top of CLAUDE.md for the full statement.
   seated lift) and keeps its metres, flagged by `calibration.assumedStatureIn`. Reached only when
   the vote produced no scale; every take on record has one, so none moves. The sled's
   failed-analysis row now carries its reason (a fourth `onCapture` argument, read by workout.tsx).
-- **Still open:** LiDAR measures the FEET's distance, not the bar's (an angled bench differs); the
-  web trackers were not read line by line.
+- **Fourth commit, the web trackers read through (all seven):**
+  - Web sprint: a run whose finish was never auto-detected could only be cancelled. It now has
+    Stop, the mark-by-hand step (`buildManualSprintResult`, shared with the iPhone dialog), a
+    30s limit, and "Save without a time".
+  - Web sled: the manual step with no clip had two dead buttons; "Save without a time" added, and
+    Retry no longer starts a second frame loop.
+  - Web kettlebell, med ball, swing: frames were kept only while the video recorder ran, so a
+    take with no recorder was always empty (`capturingRef`); a recorder that cannot start no
+    longer stops the take; "The clip is saved" is said only when there is a clip; the med ball
+    keeps its release height on a take with no speed.
+  - Web bar: empty rows and every web jump carry diagnostics now; sampling is measured from the
+    trace (it reported an empty list); setup text no longer says an angled camera skews the reading.
+  - Not changed: sprint and mechanics saves have no offline queue (a failed POST keeps the review
+    screen open to retry, but closing it loses the take).
+- **Still open:** LiDAR measures the FEET's distance, not the bar's (an angled bench differs).
+  None of the web changes has been run in a browser with a camera.
 
 **LIDAR IN EVERY NATIVE TRACKER, 2026-11-29 (no filming).** Scott: "wire lidar into the other 6."
 All eight iPhone trackers now ask for the floor scan at Record and write `calibration.lidarFloor`.

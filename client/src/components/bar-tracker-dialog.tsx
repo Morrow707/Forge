@@ -39,6 +39,7 @@ import { summarizeJumpSet, type JumpSetMetrics } from "@/lib/jump-tracking";
 import { ImplementTracker, shoulderPixelsPerMeter } from "@/lib/implement-tracking";
 import { WebOverwatch, type BodyJudgement } from "@/lib/overwatch-tracking";
 import { buildTrackingDiagnostics } from "@/lib/tracking-diagnostics";
+import { measureTraceSampling } from "@/lib/trace-sampling";
 import { WebImplementDetector } from "@/lib/implement-detection";
 import { getHandLandmarker, refineGripPoint } from "@/lib/hand-tracking";
 import { PoseSmoother } from "@/lib/one-euro-filter";
@@ -1228,17 +1229,23 @@ export function BarTrackerDialog({
       videoChunksRef.current = [];
       recordedBlobRef.current = null;
       const mimeType = MediaRecorder.isTypeSupported("video/webm") ? "video/webm" : undefined;
-      const recorder = new MediaRecorder(streamRef.current, mimeType ? { mimeType } : undefined);
-      recorder.ondataavailable = (e) => {
-        if (e.data.size > 0) videoChunksRef.current.push(e.data);
-      };
-      recorder.onstop = () => {
-        recordedBlobRef.current = new Blob(videoChunksRef.current, {
-          type: recordedVideoType(recorder, mimeType),
-        });
-      };
-      mediaRecorderRef.current = recorder;
-      recorder.start();
+      // A recorder that cannot start costs the clip, never the take: this used to throw before
+      // tick() below, so tracking never began.
+      try {
+        const recorder = new MediaRecorder(streamRef.current, mimeType ? { mimeType } : undefined);
+        recorder.ondataavailable = (e) => {
+          if (e.data.size > 0) videoChunksRef.current.push(e.data);
+        };
+        recorder.onstop = () => {
+          recordedBlobRef.current = new Blob(videoChunksRef.current, {
+            type: recordedVideoType(recorder, mimeType),
+          });
+        };
+        recorder.start();
+        mediaRecorderRef.current = recorder;
+      } catch {
+        mediaRecorderRef.current = null;
+      }
     }
 
     tick();
@@ -1912,6 +1919,19 @@ export function BarTrackerDialog({
     rafRef.current = requestAnimationFrame(tick);
   }
 
+  /** The web path's diagnostics: overwatch's telemetry, the object system, and how the trace was
+   *  sampled, with the sentence the athlete saw on a take that produced no numbers. */
+  function webDiagnostics(outcome: "tracked" | "empty_no_clean_read", message: string | null) {
+    return buildTrackingDiagnostics({
+      objectSystem: declareObjectSystem("bar"),
+      outcome,
+      message,
+      sampling: measureTraceSampling(traceRef.current),
+      rawFrames: [],
+      objectLock: overwatchRef.current.telemetry,
+    });
+  }
+
   function stopTracking() {
     if (rafRef.current) cancelAnimationFrame(rafRef.current);
     if (mediaRecorderRef.current?.state === "recording") mediaRecorderRef.current.stop();
@@ -1923,8 +1943,9 @@ export function BarTrackerDialog({
         // nothing saved (Rule #1). An empty set goes to review so the clip and the record are
         // kept; the athlete is told what happened, not where to stand.
         (() => {
-          toast.warning(t("Couldn't get a clean read on this take. The clip is saved."));
-          return { ...EMPTY_WEB_JUMP_METRICS };
+          // NOT "The clip is saved": nothing is saved until Save on the review step.
+          toast.warning(t("Couldn't get a clean read on this take."));
+          return { ...EMPTY_WEB_JUMP_METRICS, trackingDiagnostics: webDiagnostics("empty_no_clean_read", "Couldn't get a clean read on this take.") };
         })();
       // Landing mechanics (valgus, forward lean) still matter for a jump;
       // squat-depth judgment and bar-path drift don't -- see the "jump"
@@ -1943,6 +1964,9 @@ export function BarTrackerDialog({
       if (voiceEnabledRef.current) {
         speak(`Set complete. Best jump ${jumpMetrics.bestJumpHeightCm} centimeters.`);
       }
+      // A web jump carried no diagnostics at all, tracked or not, so it never said how it was
+      // sampled or what its object system was.
+      jumpMetrics.trackingDiagnostics ??= webDiagnostics("tracked", null);
       setResult(jumpMetrics);
       changeStep("review");
       return;
@@ -1958,8 +1982,10 @@ export function BarTrackerDialog({
     );
     if (!metrics) {
       // Same rule as the jump branch above: an empty set is saved, never a refusal.
-      toast.warning(t("Couldn't get a clean read on this take. The clip is saved."));
-      setResult({ ...EMPTY_WEB_REP_METRICS });
+      toast.warning(t("Couldn't get a clean read on this take."));
+      // The empty row carries WHY: without a diagnostics blob no camera column is set and the take
+      // never reaches the tracking report or the export.
+      setResult({ ...EMPTY_WEB_REP_METRICS, trackingDiagnostics: webDiagnostics("empty_no_clean_read", "Couldn't get a clean read on this take.") });
       changeStep("review");
       return;
     }
@@ -2119,12 +2145,7 @@ export function BarTrackerDialog({
     // to summarise -- the bodyPose/objectDetection counts read zero here and the objectLock
     // block is what this call exists to carry. A guard that cannot be shown to have fired is a
     // guard nobody can tune.
-    metrics.trackingDiagnostics = buildTrackingDiagnostics({
-          objectSystem: declareObjectSystem("bar"),
-      outcome: "tracked",
-      rawFrames: [],
-      objectLock: overwatchRef.current.telemetry,
-    });
+    metrics.trackingDiagnostics = webDiagnostics("tracked", null);
 
     if (voiceEnabledRef.current) {
       const count = metrics.formFaults.length;
@@ -2288,8 +2309,8 @@ export function BarTrackerDialog({
           <div className="space-y-3">
             <p className="text-sm text-muted-foreground">
               {mode === "jump"
-                ? t("Step back far enough to fit your takeoff spot AND where you'll land in frame, and keep the phone level and perpendicular to your jump. No marker needed; this tracks your body directly.")
-                : t("Step back until your whole body is visible, and try to keep the phone level and perpendicular to your movement — an angled camera skews the reading. No marker or tape needed; this tracks your body directly.")}
+                ? t("Prop the phone where your takeoff spot and where you'll land are both in view. No marker needed; this tracks your body directly.")
+                : t("Prop the phone where your whole body is in view, from any angle. No marker or tape needed; this tracks your body directly.")}
               {t("Prop the phone up and get in position — tracking starts on its own once you're set up, no need to touch it again.")}</p>
             {modelLoading && (
               <p className="flex items-center gap-2 text-xs text-muted-foreground">

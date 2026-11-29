@@ -73,7 +73,9 @@ describe("the sampling measure", () => {
 describe("every capture mode reports it", () => {
   it("the shared builder computes it, so every dialog that uses the builder gets it", () => {
     const src = readFileSync(join(process.cwd(), "client/src/lib/tracking-diagnostics.ts"), "utf8");
-    expect(src).toMatch(/sampling: measureFrameSampling\(args\.rawFrames\)/);
+    // The builder measures the frames it is handed; a caller with a trace and no native frames
+    // (the web bar tracker) may hand its own measure in, and only then is the frames' one skipped.
+    expect(src).toMatch(/sampling: (args\.sampling \?\? )?measureFrameSampling\(args\.rawFrames\)/);
   });
 
   it("no tracker dialog writes diagnostics without sampling in them", () => {

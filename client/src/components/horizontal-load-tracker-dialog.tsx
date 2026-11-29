@@ -1,6 +1,6 @@
 import type { MovementProfile } from "@shared/schema";
 import { declareObjectSystem } from "@shared/capture-object-system";
-import { samplingOnlyDiagnostics } from "@/lib/tracking-diagnostics";
+import { emptyTakeDiagnostics, samplingOnlyDiagnostics, type TrackingDiagnostics } from "@/lib/tracking-diagnostics";
 import { useEffect, useRef, useState } from "react";
 import {
   Dialog,
@@ -137,7 +137,12 @@ export function HorizontalLoadTrackerDialog({
    * mean "use this file's own default", so a profile can tune one threshold without
    * restating the rest. */
   movementProfile?: MovementProfile | null;
-  onCapture: (metrics: HorizontalLoadSetMetrics | null, videoUrl?: string, skeletonFrames?: PoseFrame[] | null) => void;
+  onCapture: (
+    metrics: HorizontalLoadSetMetrics | null,
+    videoUrl?: string,
+    skeletonFrames?: PoseFrame[] | null,
+    diagnostics?: TrackingDiagnostics | null,
+  ) => void;
   videoContext?: VideoRecordContext;
 }) {
   const t = useT();
@@ -476,7 +481,40 @@ export function HorizontalLoadTrackerDialog({
     manualStartRef.current = null;
     setManualStartTime(null);
     changeStep("calibrate");
+    // ONE loop. A manual stop leaves the tick loop running, and requesting another frame here
+    // started a second one that nothing could ever cancel.
+    if (rafRef.current) cancelAnimationFrame(rafRef.current);
     rafRef.current = requestAnimationFrame(tick);
+  }
+
+  // THE TAKE IS KEPT EVEN WHEN NO TIME CAN BE MARKED (Rule #1, 2026-11-29). With no clip to scrub
+  // the manual step had two dead buttons and Retry, so the effort could only be thrown away.
+  async function saveWithoutATime() {
+    setSaving(true);
+    const diagnostics = emptyTakeDiagnostics(
+      "No checkpoint crossing was found and no time was marked by hand.",
+      declareObjectSystem("horizontal_load"),
+      framesRef.current.map((f) => ({ t: f.t })),
+    );
+    let uploadedVideoUrl: string | undefined;
+    try {
+      if (recordVideo && recordedBlobRef.current) {
+        const uploadResult = await uploadOrQueueVideo(
+          recordedBlobRef.current,
+          videoFilenameForBlob(recordedBlobRef.current, "form-check"),
+          videoContext ?? { label: "Sled/Carry" },
+          setUploadProgress,
+        );
+        if (uploadResult.status === "uploaded") uploadedVideoUrl = uploadResult.url;
+      }
+    } catch {
+      // The clip is a separate concern; the row below is saved either way.
+      uploadedVideoUrl = undefined;
+    }
+    onCapture(null, uploadedVideoUrl, framesRef.current, diagnostics);
+    toast.info(t("Saved this take without a time."));
+    setSaving(false);
+    onOpenChange(false);
   }
 
   async function saveMutation() {
@@ -630,7 +668,7 @@ export function HorizontalLoadTrackerDialog({
               </div>
             )}
             <div className="flex gap-3">
-              <Button variant="outline" className="flex-1" onClick={markManualStart}>
+              <Button variant="outline" className="flex-1" onClick={markManualStart} disabled={!videoUrl}>
                 <Flag className="h-4 w-4" />
                 {t("Mark Start")}
               </Button>
@@ -647,6 +685,9 @@ export function HorizontalLoadTrackerDialog({
               <Button variant="outline" onClick={retry}>
                 <RotateCcw className="h-4 w-4" />
                 {t("Retry Take")}
+              </Button>
+              <Button variant="secondary" onClick={saveWithoutATime} disabled={saving}>
+                {t("Save without a time")}
               </Button>
             </DialogFooter>
           </div>

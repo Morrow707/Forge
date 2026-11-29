@@ -31,6 +31,7 @@ import {
   checkpointsForThreeConeTap,
   SPRINT_PRESETS,
   MAX_PLAUSIBLE_SPRINT_SPEED_YARDS_PER_SEC,
+  buildManualSprintResult,
   type SprintCameraAngle,
   type SprintPoint,
   type SprintResult,
@@ -124,35 +125,6 @@ function sparseHipLandmarksFromVisionFrame(frame: NativePoseFrame): NormalizedLa
 // clip by hand instead of losing the take. Distance is the sum of every
 // checkpoint's own segment distance (correct for a straight sprint AND a
 // multi-leg shuttle alike), not tied to a single manually-re-entered figure.
-function buildManualResult(startTime: number, finishTime: number, checkpoints: SprintCheckpoint[]): SprintResult | null {
-  const totalElapsedSeconds = Math.round((finishTime - startTime) * 1000) / 1000;
-  if (totalElapsedSeconds <= 0) return null;
-  const totalDistanceYards = checkpoints.slice(1).reduce((sum, cp) => sum + (cp.segmentDistanceYards ?? 0), 0);
-  const avgSpeedYardsPerSec = totalDistanceYards > 0 ? Math.round((totalDistanceYards / totalElapsedSeconds) * 100) / 100 : 0;
-  const likelyGlitch = avgSpeedYardsPerSec > MAX_PLAUSIBLE_SPRINT_SPEED_YARDS_PER_SEC;
-  const splits: SprintSplit[] = [
-    { fromCheckpoint: 0, toCheckpoint: checkpoints.length - 1, elapsedSeconds: totalElapsedSeconds, distanceYards: totalDistanceYards },
-  ];
-  // No auto-detected crossings at all here -- the two times came off the coach's own eye on
-  // the clip, not off two straddling frames -- so there is no frame-gap precision bound to
-  // report. crossingTrustScore's manuallyTimed flag is what accounts for this path instead.
-  // A hand-timed result covers the whole drill by construction -- the coach marked its start
-  // and its finish on the clip -- so it is never incomplete regardless of what the camera saw.
-  return {
-    totalElapsedSeconds,
-    totalDistanceYards,
-    splits,
-    avgSpeedYardsPerSec,
-    likelyGlitch,
-    // The coach marked this start on the clip itself, so it is already on
-    // the video's own clock -- exactly what startCrossingT means.
-    startCrossingT: startTime,
-    incompleteDrill: false,
-    crossingsFound: checkpoints.length,
-    crossingsExpected: checkpoints.length,
-    crossingFrameGapsMs: [],
-  };
-}
 
 /** AVFoundation + Vision sprint/agility timing -- the first real tracker built on the new
  * pipeline (see AvBodyTrackingPlugin.swift's file comment for why this pipeline exists), and
@@ -597,7 +569,7 @@ export function AvSprintTrackerDialog({
     const checkpoints = buildCheckpoints();
     if (!checkpoints) return;
     manuallyTimedRef.current = true;
-    const manualResult = buildManualResult(startTime, finishTime, checkpoints);
+    const manualResult = buildManualSprintResult(startTime, finishTime, checkpoints);
     if (!manualResult) {
       toast.error(t("Finish must be after start, scrub back and try again"));
       return;
