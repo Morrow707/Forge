@@ -511,6 +511,8 @@ export function AvJumpTrackerDialog({
         rayDownwardComponent: lidarRuler.reading ? Math.round(lidarRuler.reading.rayDownwardComponent * 1000) / 1000 : null,
         uncertaintyFraction: lidarRuler.reading ? Math.round(lidarRuler.reading.uncertaintyFraction * 1000) / 1000 : null,
         refusedBecause: lidarRuler.refusedBecause,
+        scaleIfAdmitted: lidarRuler.readingIfAdmitted?.scale ?? null,
+        distanceIfAdmittedM: lidarRuler.readingIfAdmitted ? Math.round(lidarRuler.readingIfAdmitted.distanceM * 1000) / 1000 : null,
         fovDeg: lidarFovDeg ?? null,
         ratioTo: lidarRuler.reading
           ? Object.fromEntries(

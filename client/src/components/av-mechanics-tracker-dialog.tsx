@@ -188,21 +188,19 @@ export function AvMechanicsTrackerDialog({
       // THE TAKE WAS FILMED, SO IT GETS A ROW (Rule #1, 2026-11-29). This used to go straight back
       // to the camera with nothing written: no row, no reason, no trace that a camera ran.
       // Sent WITHOUT a set number on purpose: with one, the server writes over that set's existing
-      // row and deletes its clip, and a failed read must never cost an earlier good take. Not
-      // sent when the athlete cancelled the analysis themselves.
+      // row and deletes its clip, and a failed read must never cost an earlier good take. Written
+      // when the analysis was cancelled too: the take was still filmed, and the row says so.
       const failure = lastAnalysisFailure();
-      if (failure?.stage !== "cancelled") {
-        void saveSkillSession({
-          skillAssignmentId,
-          skillProgramDayId,
-          skillProgramExerciseId,
-          trackingLevel: "mechanics",
-          trackingDiagnostics: analysisFailedDiagnostics(failure, declareObjectSystem("av_mechanics")),
-        }).catch(() => {
-          // The retry below is the athlete's next move either way; the row is best-effort.
-        });
-        toast.error(t("Couldn't finish analyzing this take. It was saved without numbers."));
-      }
+      void saveSkillSession({
+        skillAssignmentId,
+        skillProgramDayId,
+        skillProgramExerciseId,
+        trackingLevel: "mechanics",
+        trackingDiagnostics: analysisFailedDiagnostics(failure, declareObjectSystem("av_mechanics")),
+      }).catch(() => {
+        // The retry below is the athlete's next move either way; the row is best-effort.
+      });
+      toast.error(t("Couldn't finish analyzing this take. It was saved without numbers."));
       // Error/cancellation already reported by the hook -- back to capture so the coach can
       // just try again rather than getting stuck on a dead-end step.
       changeStep("capture");

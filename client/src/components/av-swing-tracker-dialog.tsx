@@ -356,6 +356,7 @@ export function AvSwingTrackerDialog({
       activeFormat: captureDeviceInfo.activeFormat,
       frames: nativeRawFrames,
       heightIn,
+      measureAt: "wrists",
     });
     const scaleVerdict = reconcileScaleEstimates(
       [

@@ -1388,6 +1388,13 @@ function computeFlags(r: TrackedSetRow): string[] {
     );
   }
 
+  // The phone's diagnostics did not validate. The set was saved anyway (Rule #1); this says which
+  // fields were wrong so the fault can be found.
+  const issues = (d as { validationIssues?: string[] | null } | null | undefined)?.validationIssues;
+  if (issues && issues.length > 0) {
+    flags.push(`The phone's diagnostics did not validate and were replaced by this note: ${issues.join("; ")}`);
+  }
+
   if (d?.bodyPose?.avgWristConfidence != null && d.bodyPose.avgWristConfidence < 0.3) {
     flags.push(`Very low body-tracking confidence (${pct(d.bodyPose.avgWristConfidence)})`);
   }

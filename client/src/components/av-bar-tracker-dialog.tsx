@@ -1490,6 +1490,8 @@ export function AvBarTrackerDialog({
       fovDeg: lidarFovDeg,
       frames: rawFrames,
       heightIn,
+      // The bar is where the hands are, which at an angle is not where the feet are.
+      measureAt: "wrists",
     });
     const lidarEstimate: ScaleEstimate | null = lidarRuler.reading
       ? { source: "lidar", scale: lidarRuler.reading.scale, uncertaintyFraction: lidarRuler.reading.uncertaintyFraction }
@@ -2481,8 +2483,12 @@ export function AvBarTrackerDialog({
         framesUsed: lidarRuler.reading?.framesUsed ?? null,
         ankleHeightM: lidarRuler.reading ? Math.round(lidarRuler.reading.ankleHeightM * 1000) / 1000 : null,
         rayDownwardComponent: lidarRuler.reading ? Math.round(lidarRuler.reading.rayDownwardComponent * 1000) / 1000 : null,
+        depthRatioToFeet: lidarRuler.reading?.depthRatioToFeet != null ? Math.round(lidarRuler.reading.depthRatioToFeet * 1000) / 1000 : null,
+        measuredAt: lidarRuler.reading?.measuredAt ?? null,
         uncertaintyFraction: lidarRuler.reading ? Math.round(lidarRuler.reading.uncertaintyFraction * 1000) / 1000 : null,
         refusedBecause: lidarRuler.refusedBecause,
+        scaleIfAdmitted: lidarRuler.readingIfAdmitted?.scale ?? null,
+        distanceIfAdmittedM: lidarRuler.readingIfAdmitted ? Math.round(lidarRuler.readingIfAdmitted.distanceM * 1000) / 1000 : null,
         fovDeg: lidarFovDeg ?? null,
         ratioTo: lidarRuler.reading
           ? Object.fromEntries(

@@ -390,6 +390,7 @@ export function AvKbSwingTrackerDialog({
       activeFormat: captureDeviceInfo.activeFormat,
       frames: rawFrames,
       heightIn,
+      measureAt: "wrists",
     });
     const scaleVerdict = reconcileScaleEstimates(
       [

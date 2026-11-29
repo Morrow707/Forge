@@ -34,6 +34,8 @@ export function lidarFloorWitness(input: {
   activeFormat: string | null | undefined;
   frames: NativePoseFrame[];
   heightIn: number | null | undefined;
+  /** See lidarFloorScale: "wrists" for a tracker that measures what the hands hold. */
+  measureAt?: "feet" | "wrists";
 }) {
   const fovDeg = fovDegFromActiveFormat(input.activeFormat);
   const ruler = lidarFloorScale({
@@ -43,6 +45,7 @@ export function lidarFloorWitness(input: {
     fovDeg,
     frames: input.frames,
     heightIn: input.heightIn,
+    measureAt: input.measureAt,
   });
   const reading = ruler.reading;
   const estimate = reading
@@ -56,8 +59,13 @@ export function lidarFloorWitness(input: {
     framesUsed: reading?.framesUsed ?? null,
     ankleHeightM: reading ? round3(reading.ankleHeightM) : null,
     rayDownwardComponent: reading ? round3(reading.rayDownwardComponent) : null,
+    depthRatioToFeet: reading?.depthRatioToFeet != null ? round3(reading.depthRatioToFeet) : null,
+    measuredAt: reading?.measuredAt ?? null,
     uncertaintyFraction: reading ? round3(reading.uncertaintyFraction) : null,
     refusedBecause: ruler.refusedBecause,
+    // What it WOULD have read when its own checks kept it out of the vote: recorded, never voting.
+    scaleIfAdmitted: ruler.readingIfAdmitted?.scale ?? null,
+    distanceIfAdmittedM: ruler.readingIfAdmitted ? round3(ruler.readingIfAdmitted.distanceM) : null,
     fovDeg: fovDeg ?? null,
     ratioTo: reading
       ? Object.fromEntries(

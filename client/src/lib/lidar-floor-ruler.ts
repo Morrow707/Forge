@@ -77,6 +77,11 @@ export type LidarFloorReading = {
   ankleHeightM: number;
   /** How steeply the ray to the feet points at the floor (1 straight down, near 0 grazing). */
   rayDownwardComponent: number;
+  /** How much farther from the lens the measured point is than the feet (1 = same distance).
+   *  Null when the ruler is read at the feet or the 3D pose could not say: see depthRatioToFeet. */
+  depthRatioToFeet: number | null;
+  /** Where the scale was read: at the feet, or carried out to the hands. */
+  measuredAt: "feet" | "wrists";
   /** What this take's own geometry says the ruler can be trusted to: see geometryUncertainty. */
   uncertaintyFraction: number;
 };
@@ -146,6 +151,52 @@ function median(values: number[]): number {
   return s.length % TWO ? s[mid] : (s[mid - 1] + s[mid]) * HALF;
 }
 
+/** WHERE THE MOVEMENT IS, COMPARED WITH THE FEET (2026-11-29).
+ *
+ *  The floor ruler gives the distance to the athlete's FEET. A bar is where the hands are, and on
+ *  a take filmed at an angle those are not the same distance from the lens: a bench filmed from
+ *  the foot of the bench has the bar a metre behind the feet, and a scale read at the feet is then
+ *  wrong by that share (30% at 3m). The 3D pose is already running and carries every joint's depth
+ *  in the camera's frame. Its ABSOLUTE depth is unreliable (it is one overall guess at how far the
+ *  body is), but that error multiplies every joint alike, so the RATIO of the hands' depth to the
+ *  ankles' depth does not carry it. Feet distance from LiDAR times that ratio is the hands'
+ *  distance.
+ *
+ *  The median over the take's 3D frames, with its own spread returned as a sigma (1.4826 x the
+ *  relative MAD: a MAD is not a sigma) so the ruler can state it. A ratio outside
+ *  MIN/MAX_DEPTH_RATIO is a broken 3D frame set, not a body, and gives null: the ruler is then
+ *  read at the feet exactly as before. */
+const MIN_RATIO_FRAMES = 3;
+const MIN_DEPTH_RATIO = 0.5;
+const MAX_DEPTH_RATIO = 2;
+const MAD_TO_SIGMA = 1.4826;
+const ANKLES = ["leftAnkle", "rightAnkle"] as const;
+const WRISTS = ["leftWrist", "rightWrist"] as const;
+
+function meanDepth(joints: NonNullable<NativePoseFrame["body3DJoints"]>, names: readonly string[]): number | null {
+  const depths = joints
+    .filter((j) => names.includes(j.name) && typeof j.cz === "number" && Number.isFinite(j.cz) && Math.abs(j.cz) > 0)
+    .map((j) => Math.abs(j.cz as number));
+  return depths.length > 0 ? depths.reduce((sum, v) => sum + v, 0) / depths.length : null;
+}
+
+export function depthRatioToFeet(frames: NativePoseFrame[]): { ratio: number; sigmaFraction: number; framesUsed: number } | null {
+  const ratios = frames
+    .map((f) => {
+      const joints = f.body3DJoints;
+      if (!joints || joints.length === 0) return null;
+      const feet = meanDepth(joints, ANKLES);
+      const hands = meanDepth(joints, WRISTS);
+      return feet != null && hands != null ? hands / feet : null;
+    })
+    .filter((r): r is number => r != null);
+  if (ratios.length < MIN_RATIO_FRAMES) return null;
+  const ratio = median(ratios);
+  if (!(ratio >= MIN_DEPTH_RATIO && ratio <= MAX_DEPTH_RATIO)) return null;
+  const mad = median(ratios.map((r) => Math.abs(r - ratio)));
+  return { ratio, sigmaFraction: (MAD_TO_SIGMA * mad) / ratio, framesUsed: ratios.length };
+}
+
 export function lidarFloorScale(input: {
   scan: LidarFloorScan | null | undefined;
   pitchDeg: number | null | undefined;
@@ -153,15 +204,24 @@ export function lidarFloorScale(input: {
   fovDeg: number | null | undefined;
   frames: NativePoseFrame[];
   heightIn: number | null | undefined;
-}): { reading: LidarFloorReading | null; refusedBecause: LidarFloorRefusal | null } {
+  /** Where the movement being measured is. "wrists" carries the feet's distance out to the hands
+   *  (a bar, a bell, a ball, a club); "feet" leaves the ruler where LiDAR read it (a jump). */
+  measureAt?: "feet" | "wrists";
+}): { reading: LidarFloorReading | null; refusedBecause: LidarFloorRefusal | null; readingIfAdmitted?: LidarFloorReading | null } {
   const { scan, pitchDeg, rollDeg, fovDeg, frames, heightIn } = input;
   if (!scan) return { reading: null, refusedBecause: "no_scan" };
-  if (!(scan.floorShare >= MIN_FLOOR_SHARE) || !(scan.spreadM <= MAX_FLOOR_SPREAD_M)) {
-    return { reading: null, refusedBecause: "scan_saw_no_floor" };
-  }
-  if (!(scan.cameraHeightM >= MIN_CAMERA_HEIGHT_M && scan.cameraHeightM <= MAX_CAMERA_HEIGHT_M)) {
-    return { reading: null, refusedBecause: "camera_height_out_of_range" };
-  }
+  // THE TWO QUALITY CHECKS KEEP THE RULER OUT OF THE VOTE, NOT OUT OF THE RECORD (Rule #1,
+  // 2026-11-29). A scan that saw little floor, or a lens height outside the expected range, used
+  // to return here with no number at all, so a ruler that refused itself on every take could never
+  // be scored: there was nothing to hold against the sensor. The number is now worked out anyway
+  // and returned as `readingIfAdmitted` (the plate's plateScaleIfAdmitted, for LiDAR). It still
+  // does not vote.
+  const doubted: LidarFloorRefusal | null =
+    !(scan.floorShare >= MIN_FLOOR_SHARE) || !(scan.spreadM <= MAX_FLOOR_SPREAD_M)
+      ? "scan_saw_no_floor"
+      : !(scan.cameraHeightM >= MIN_CAMERA_HEIGHT_M && scan.cameraHeightM <= MAX_CAMERA_HEIGHT_M)
+        ? "camera_height_out_of_range"
+        : null;
   if (pitchDeg == null || rollDeg == null || !Number.isFinite(pitchDeg) || !Number.isFinite(rollDeg)) {
     return { reading: null, refusedBecause: "no_gravity" };
   }
@@ -199,15 +259,20 @@ export function lidarFloorScale(input: {
   const distanceM = median(depths);
   // The ray's downward component at the median distance: depth = plane / down, so down = plane / depth.
   const rayDownwardComponent = planeBelowCamera / distanceM;
-  return {
-    reading: {
-      scale: distanceM * scale,
-      distanceM,
-      framesUsed: depths.length,
-      ankleHeightM,
-      rayDownwardComponent,
-      uncertaintyFraction: geometryUncertainty(fovDeg, rayDownwardComponent),
-    },
-    refusedBecause: null,
+  // CARRIED OUT TO THE HANDS when the tracker asks and the 3D pose can say how much farther they
+  // are. Otherwise the ruler is read at the feet, as it always was. The ratio's own spread joins
+  // the stated uncertainty in quadrature, so carrying the ruler can only loosen it.
+  const toHands = input.measureAt === "wrists" ? depthRatioToFeet(frames) : null;
+  const atFeet = geometryUncertainty(fovDeg, rayDownwardComponent);
+  const reading: LidarFloorReading = {
+    scale: distanceM * (toHands?.ratio ?? 1) * scale,
+    distanceM,
+    framesUsed: depths.length,
+    ankleHeightM,
+    rayDownwardComponent,
+    depthRatioToFeet: toHands?.ratio ?? null,
+    measuredAt: toHands ? "wrists" : "feet",
+    uncertaintyFraction: toHands ? Math.hypot(atFeet, toHands.sigmaFraction) : atFeet,
   };
+  return doubted ? { reading: null, refusedBecause: doubted, readingIfAdmitted: reading } : { reading, refusedBecause: null };
 }

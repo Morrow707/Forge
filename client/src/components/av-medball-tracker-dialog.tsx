@@ -505,6 +505,7 @@ export function AvMedballTrackerDialog({
       activeFormat: captureDeviceInfo.activeFormat,
       frames: rawFrames,
       heightIn,
+      measureAt: "wrists",
     });
     const scaleVerdict = reconcileScaleEstimates(
       [

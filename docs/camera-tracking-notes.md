@@ -70,8 +70,33 @@ See the RULE #1 section at the top of CLAUDE.md for the full statement.
     `waiting-to-send.ts`): each unsent workout day and skill take for the signed-in account, whether
     it is waiting for a connection or held by the server (with the server's sentence), and a Send
     now button that also retries held takes at once. The dashboard banner counts them.
-- **Still open:** LiDAR measures the FEET's distance, not the bar's (an angled bench differs).
-  None of the web changes has been run in a browser with a camera.
+- **Sixth commit: LiDAR is read where the hands are.** The floor ruler gives the FEET's distance;
+  on an angled take the bar is not there. `depthRatioToFeet` takes the 3D pose's hands-depth over
+  ankles-depth (a ratio, so the 3D pose's overall depth error cancels) and the bar, kettlebell, med
+  ball and swing trackers carry the ruler out by it (`measureAt: "wrists"`); the jump stays at the
+  feet. The ratio's own spread (1.4826 x relative MAD) joins the stated uncertainty, so carrying
+  can only loosen. Export: `lidarFloor.depthRatioToFeet`, `.measuredAt`. **Not checked against a
+  real take: no stored fixture carries per-frame 3D depths.** Read the ratio on the first export:
+  about 1.0 side-on, above 1 from the foot of a bench.
+- **Rule #1 review of the whole day (Scott: "nothing should reject, ever"). Four more fixes:**
+  1. **A measured number is never refused for its range.** Eleven skill fields had bounds (sprint
+     under 120s, stride under 3m, wrist under 60 m/s ...); outside one, the save was a 400. Any
+     finite number is stored now (`measuredNumber`).
+  2. **The diagnostics note can never fail a save.** Both save schemas use
+     `diagnosticsThatNeverRefuseASave`: a note that does not validate is replaced by
+     `outcome: "diagnostics_unreadable"` plus `validationIssues` naming the bad fields, and the
+     set saves. The admin report prints the issues.
+  3. **A list past its cap is cut to the cap, not refused** (`keepFirst`: path 7,200 points,
+     skeleton 3,600 frames, 200 reps, both arm paths).
+  4. **LiDAR's own quality checks keep it out of the vote, not out of the record**:
+     `lidarFloor.scaleIfAdmitted` / `distanceIfAdmittedM` say what it would have read. And the
+     sprint and mechanics failure row is written when the analysis was cancelled too.
+- **What can still come back with no number, each with its reason on the row:** no body seen in
+  the take at all; a bar take whose reps cannot be split and whose tempo cannot be read either.
+  Still refused on purpose: a save for an account whose guardian turned tracking off (consent),
+  and more than 100 sets on one exercise or 100 exercises on one day. Not re-read today: the
+  jump tracker's per-jump gates and the native overwatch and detector code.
+- None of the web changes has been run in a browser with a camera.
 
 **LIDAR IN EVERY NATIVE TRACKER, 2026-11-29 (no filming).** Scott: "wire lidar into the other 6."
 All eight iPhone trackers now ask for the floor scan at Record and write `calibration.lidarFloor`.

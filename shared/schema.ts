@@ -9558,6 +9558,13 @@ export const formFaultSchema = z.object({
   label: z.string(),
 });
 
+/** A NUMBER THE CAMERA MEASURED IS NEVER REFUSED FOR BEING IMPLAUSIBLE (Rule #1, 2026-11-29).
+ *  These fields carried ranges (a sprint under 120s, a stride under 3m, a wrist under 60 m/s). A
+ *  take that measured outside one failed validation and the whole save came back 400: the data
+ *  was turned away for being wrong, which is the one thing that cannot be calibrated. Any finite
+ *  number is stored; whether it is believable is for the report to say, not the door. */
+const measuredNumber = z.number().refine((n) => Number.isFinite(n), "must be a finite number");
+
 export const createSkillSessionLogSchema = z.object({
   // THE SAME BLOB THE WORKOUT PATH HAS CARRIED SINCE 2026-09-16. A skill capture had nowhere to
   // write one until 2026-10-07 (see skillSessionLogs.trackingDiagnostics), so a sprint or a
@@ -9565,7 +9572,7 @@ export const createSkillSessionLogSchema = z.object({
   // sends none still logs its capture -- the diagnostics are never what a save depends on.
   // Lazy because trackingDiagnosticsSchema is declared further down this file and a plain
   // reference here reads it before assignment. Same schema, same stripping behaviour.
-  trackingDiagnostics: z.lazy(() => trackingDiagnosticsSchema).optional().nullable(),
+  trackingDiagnostics: z.lazy(() => diagnosticsThatNeverRefuseASave),
   skillAssignmentId: z.number(),
   skillProgramDayId: z.number(),
   skillProgramExerciseId: z.number(),
@@ -9580,7 +9587,7 @@ export const createSkillSessionLogSchema = z.object({
   // of just appending to an undifferentiated list.
   date: z.string().trim().optional(),
   setNumber: z.number().int().min(1).max(50).optional(),
-  elapsedSeconds: z.number().min(0).max(120).optional().nullable(),
+  elapsedSeconds: measuredNumber.optional().nullable(),
   distanceYards: z.number().min(0).max(200).optional().nullable(),
   presetId: z.string().trim().max(20).optional().nullable(),
   // "side"/"front_behind" are sprint's vocabulary, "face_on"/"down_the_line"
@@ -9588,25 +9595,25 @@ export const createSkillSessionLogSchema = z.object({
   // validated against whichever tracking level actually sent it.
   cameraAngle: z.enum(["side", "front_behind", "face_on", "down_the_line"]).optional().nullable(),
   faults: z.array(formFaultSchema).optional().nullable(),
-  hipShoulderSeparationDeg: z.number().min(0).max(180).optional().nullable(),
-  weightTransferPct: z.number().min(0).max(100).optional().nullable(),
-  hipRotationDeg: z.number().min(0).max(360).optional().nullable(),
-  armSlotDeg: z.number().min(0).max(90).optional().nullable(),
+  hipShoulderSeparationDeg: measuredNumber.optional().nullable(),
+  weightTransferPct: measuredNumber.optional().nullable(),
+  hipRotationDeg: measuredNumber.optional().nullable(),
+  armSlotDeg: measuredNumber.optional().nullable(),
   armSlotLabel: z.enum(["overhand", "three-quarter", "sidearm"]).optional().nullable(),
   wellSequenced: z.boolean().optional().nullable(),
   // "throw" mode only -- see MechanicsResult.peakWristSpeedMps's own
   // comment for why this is a proxy (wrist speed, not the thrown object's
   // own exit velocity -- there's no ball/implement detection here).
-  peakWristSpeedMps: z.number().min(0).max(60).optional().nullable(),
+  peakWristSpeedMps: measuredNumber.optional().nullable(),
   // Both modes -- see MechanicsResult.strideLengthM's own comment.
-  strideLengthM: z.number().min(0).max(3).optional().nullable(),
+  strideLengthM: measuredNumber.optional().nullable(),
   // "throw" mode only -- see the matching MechanicsResult fields' own
   // comments in mechanics-tracking.ts.
-  elbowExtensionDeg: z.number().min(0).max(180).optional().nullable(),
-  releaseHeightM: z.number().min(-1).max(2).optional().nullable(),
-  setPointPauseSeconds: z.number().min(0).max(10).optional().nullable(),
+  elbowExtensionDeg: measuredNumber.optional().nullable(),
+  releaseHeightM: measuredNumber.optional().nullable(),
+  setPointPauseSeconds: measuredNumber.optional().nullable(),
   // Both modes -- see MechanicsResult.kneeBendDepthDeg's own comment.
-  kneeBendDepthDeg: z.number().min(0).max(180).optional().nullable(),
+  kneeBendDepthDeg: measuredNumber.optional().nullable(),
   // Opt-in only -- set when the athlete explicitly chooses "Save clip for
   // coach" after a capture (see MechanicsTrackerDialog); absent otherwise.
   videoUrl: z.string().trim().max(500).optional().nullable(),
@@ -9785,8 +9792,8 @@ export const repBreakdownEntrySchema = z.object({
 });
 
 export const armPathTraceSchema = z.object({
-  left: z.array(barPathPointSchema).max(7200),
-  right: z.array(barPathPointSchema).max(7200),
+  left: keepFirst(barPathPointSchema, 7200),
+  right: keepFirst(barPathPointSchema, 7200),
 });
 
 // One entry per rep of a bilateral lower-body lift, comparing how fast each
@@ -10144,7 +10151,11 @@ export const trackingDiagnosticsSchema = z.object({
     // may be wrong (an implausible bar path, a suspect ruler). The camera never rejects a take:
     // a wrong number can be compared against a bar sensor and calibrated, a refusal cannot.
     "scale_suspect",
+    // The blob the phone sent did not pass validation. The SAVE still went through; this row keeps
+    // which fields were wrong (validationIssues) so the fault can be found. Set by the server only.
+    "diagnostics_unreadable",
   ]),
+  validationIssues: z.array(z.string().max(300)).max(12).optional().nullable(),
   // The exact toast message shown to the athlete in the moment (see saveEmptyAndWarn) -- null
   // when outcome is "tracked".
   message: z.string().optional().nullable(),
@@ -10792,6 +10803,10 @@ export const trackingDiagnosticsSchema = z.object({
           framesUsed: z.number().nullable(),
           ankleHeightM: z.number().nullable(),
           rayDownwardComponent: z.number().optional().nullable(),
+          depthRatioToFeet: z.number().optional().nullable(),
+          scaleIfAdmitted: z.number().optional().nullable(),
+          distanceIfAdmittedM: z.number().optional().nullable(),
+          measuredAt: z.string().max(20).optional().nullable(),
           uncertaintyFraction: z.number().optional().nullable(),
           refusedBecause: z.string().max(60).nullable(),
           fovDeg: z.number().nullable(),
@@ -10901,6 +10916,34 @@ export const trackingDiagnosticsSchema = z.object({
     .nullable(),
 });
 
+/** THE DIAGNOSTICS BLOB CAN NEVER COST A TAKE ITS SAVE (Rule #1, 2026-11-29).
+ *
+ *  This blob sits inside both save schemas, so one field out of shape (a string too long, a new
+ *  key's wrong type, an outcome an older server does not know) failed the WHOLE save with a 400:
+ *  the set and its numbers refused because of the note attached to them. It happened for nine
+ *  trackers at once (bodyPose and objectDetection were required). Now a blob that validates is
+ *  stored as before, and one that does not is replaced by a small record naming the fields that
+ *  were wrong, so the take is saved and the fault is still findable. */
+const MAX_VALIDATION_ISSUES = 12;
+const MAX_ISSUE_LENGTH = 300;
+export const diagnosticsThatNeverRefuseASave = z
+  .unknown()
+  .transform((raw): z.infer<typeof trackingDiagnosticsSchema> | null => {
+    if (raw == null) return null;
+    const parsed = trackingDiagnosticsSchema.safeParse(raw);
+    if (parsed.success) return parsed.data;
+    const sentMessage = (raw as { message?: unknown } | null)?.message;
+    return {
+      outcome: "diagnostics_unreadable",
+      message: typeof sentMessage === "string" ? sentMessage.slice(0, MAX_ISSUE_LENGTH) : null,
+      validationIssues: parsed.error.issues
+        .slice(0, MAX_VALIDATION_ISSUES)
+        .map((issue) => `${issue.path.join(".") || "(root)"}: ${issue.message}`.slice(0, MAX_ISSUE_LENGTH)),
+    };
+  })
+  .optional();
+
+
 // One entry per detected jump within a "jump" tracking-mode set -- see
 // jump-tracking.ts's summarizeJumpSet for how these are derived from the
 // ankle-height trace. Distinct from repBreakdownEntrySchema above since a
@@ -10968,6 +11011,13 @@ export const jumpBreakdownEntrySchema = z.object({
 //     SKELETON_REPLAY_STRIDE, so 3,600; the denser position traces at roughly 30fps, so 7,200.
 //   - Per-rep arrays allow 200 reps in one set, which no programmable set approaches.
 //   - formFaults draws from a closed vocabulary of fault codes, so 50 is already unreachable.
+/** A LIST LONGER THAN ITS CAP IS CUT TO THE CAP, NEVER REFUSED (Rule #1, 2026-11-29). A long take
+ *  (a path past 7,200 points, a skeleton past 3,600 frames) used to fail the whole save with a
+ *  400. The cap still bounds what is stored; the take is no longer turned away for its length. */
+function keepFirst<T extends z.ZodTypeAny>(item: T, cap: number) {
+  return z.array(item).transform((list) => (list.length > cap ? list.slice(0, cap) : list));
+}
+
 export const setLogInputSchema = z.object({
   setNumber: z.number(),
   // See workoutSetEntries.side. Optional so a client from before this existed still saves.
@@ -10982,13 +11032,13 @@ export const setLogInputSchema = z.object({
   concentricSeconds: z.number().optional().nullable(),
   eccentricSeconds: z.number().optional().nullable(),
   barPathDeviationCm: z.number().optional().nullable(),
-  barPathTrace: z.array(barPathPointSchema).max(7200).optional().nullable(),
-  formFaults: z.array(formFaultSchema).max(50).optional().nullable(),
-  repBreakdown: z.array(repBreakdownEntrySchema).max(200).optional().nullable(),
+  barPathTrace: keepFirst(barPathPointSchema, 7200).optional().nullable(),
+  formFaults: keepFirst(formFaultSchema, 50).optional().nullable(),
+  repBreakdown: keepFirst(repBreakdownEntrySchema, 200).optional().nullable(),
   armPathTrace: armPathTraceSchema.optional().nullable(),
-  legDriveAsymmetry: z.array(legDriveAsymmetryEntrySchema).max(200).optional().nullable(),
-  armDriveAsymmetry: z.array(armDriveAsymmetryEntrySchema).max(200).optional().nullable(),
-  trustScores: z.array(repTrustScoreSchema).max(200).optional().nullable(),
+  legDriveAsymmetry: keepFirst(legDriveAsymmetryEntrySchema, 200).optional().nullable(),
+  armDriveAsymmetry: keepFirst(armDriveAsymmetryEntrySchema, 200).optional().nullable(),
+  trustScores: keepFirst(repTrustScoreSchema, 200).optional().nullable(),
   peakPowerWatts: z.number().optional().nullable(),
   meanPowerWatts: z.number().optional().nullable(),
   eccentricMeanVelocityMps: z.number().optional().nullable(),
@@ -11018,7 +11068,7 @@ export const setLogInputSchema = z.object({
   jumpDistanceCm: z.number().optional().nullable(),
   groundContactSeconds: z.number().optional().nullable(),
   reactiveStrengthIndex: z.number().optional().nullable(),
-  jumpBreakdown: z.array(jumpBreakdownEntrySchema).max(200).optional().nullable(),
+  jumpBreakdown: keepFirst(jumpBreakdownEntrySchema, 200).optional().nullable(),
   swingSeparationDeg: z.number().optional().nullable(),
   swingTempoRatio: z.number().optional().nullable(),
   swingBackswingMs: z.number().optional().nullable(),
@@ -11028,7 +11078,7 @@ export const setLogInputSchema = z.object({
   medBallPeakSpeedMps: z.number().optional().nullable(),
   medBallReleaseHeightCm: z.number().optional().nullable(),
   medBallTrustScore: setTrustScoreSchema.optional().nullable(),
-  medBallRepBreakdown: z.array(medBallRepBreakdownEntrySchema).max(200).optional().nullable(),
+  medBallRepBreakdown: keepFirst(medBallRepBreakdownEntrySchema, 200).optional().nullable(),
   kbSwingPeakSpeedMps: z.number().optional().nullable(),
   kbSwingPeakHeightCm: z.number().optional().nullable(),
   kbSwingTrustScore: setTrustScoreSchema.optional().nullable(),
@@ -11036,8 +11086,8 @@ export const setLogInputSchema = z.object({
   horizontalLoadDistanceYards: z.number().optional().nullable(),
   horizontalLoadAvgSpeedYardsPerSec: z.number().optional().nullable(),
   captureDeviceInfo: captureDeviceInfoSchema.optional().nullable(),
-  trackingDiagnostics: trackingDiagnosticsSchema.optional().nullable(),
-  skeletonFrames: z.array(skeletonReplayFrameSchema).max(3600).optional().nullable(),
+  trackingDiagnostics: z.lazy(() => diagnosticsThatNeverRefuseASave),
+  skeletonFrames: keepFirst(skeletonReplayFrameSchema, 3600).optional().nullable(),
 });
 
 export const logEntryInputSchema = z

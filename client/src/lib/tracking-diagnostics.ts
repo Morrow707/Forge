@@ -671,6 +671,10 @@ export type TrackingDiagnostics = {
       framesUsed: number | null;
       ankleHeightM: number | null;
       rayDownwardComponent?: number | null;
+      depthRatioToFeet?: number | null;
+      scaleIfAdmitted?: number | null;
+      distanceIfAdmittedM?: number | null;
+      measuredAt?: string | null;
       uncertaintyFraction?: number | null;
       refusedBecause: string | null;
       fovDeg: number | null;

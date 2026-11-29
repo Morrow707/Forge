@@ -100,13 +100,22 @@ describe.each(arrayCaps)("setLogInputSchema cap on %s (%i)", (field, cap, make) 
     expect(setLogInputSchema.safeParse(baseSet({ [field]: repeat(make, cap) })).success).toBe(true);
   });
 
-  it("rejects one over the cap", () => {
+  // 2026-11-29, Rule #1: a list past its cap is CUT to the cap, not refused. The bound on what
+  // reaches Postgres is unchanged; a long take is no longer turned away for its length.
+  it("one over the cap is saved, cut to the cap", () => {
     const result = setLogInputSchema.safeParse(baseSet({ [field]: repeat(make, cap + 1) }));
-    expect(result.success).toBe(false);
+    expect(result.success).toBe(true);
+    if (result.success) expect((result.data as unknown as Record<string, unknown[]>)[field]).toHaveLength(cap);
   });
 
-  it("rejects a payload far over the cap", () => {
-    expect(setLogInputSchema.safeParse(baseSet({ [field]: repeat(make, cap * 3) })).success).toBe(false);
+  it("a payload far over the cap is saved, cut to the cap, keeping the first entries", () => {
+    const sent = repeat(make, cap * 3);
+    const result = setLogInputSchema.safeParse(baseSet({ [field]: sent }));
+    expect(result.success).toBe(true);
+    if (!result.success) return;
+    const kept = (result.data as unknown as Record<string, unknown[]>)[field];
+    expect(kept).toHaveLength(cap);
+    expect(JSON.stringify(kept[0])).toBe(JSON.stringify(sent[0]));
   });
 
   it("accepts an empty array", () => {
@@ -121,12 +130,14 @@ describe("armPathTrace caps each side at 7200 independently", () => {
     expect(setLogInputSchema.safeParse(baseSet({ armPathTrace: { left: at(7200), right: at(7200) } })).success).toBe(true);
   });
 
-  it("rejects an over-cap left side", () => {
-    expect(setLogInputSchema.safeParse(baseSet({ armPathTrace: { left: at(7201), right: at(1) } })).success).toBe(false);
+  it("an over-cap left side is saved, cut to the cap", () => {
+    const r = setLogInputSchema.safeParse(baseSet({ armPathTrace: { left: at(7201), right: at(1) } }));
+    expect(r.success && r.data.armPathTrace?.left.length).toBe(7200);
   });
 
-  it("rejects an over-cap right side", () => {
-    expect(setLogInputSchema.safeParse(baseSet({ armPathTrace: { left: at(1), right: at(7201) } })).success).toBe(false);
+  it("an over-cap right side is saved, cut to the cap", () => {
+    const r = setLogInputSchema.safeParse(baseSet({ armPathTrace: { left: at(1), right: at(7201) } }));
+    expect(r.success && r.data.armPathTrace?.right.length).toBe(7200);
   });
 
   it("requires both sides to be present", () => {
