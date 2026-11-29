@@ -47,6 +47,7 @@ import { videoFilenameForBlob } from "@/lib/video-recording";
 import { buildTrackingDiagnostics, type TrackingDiagnostics } from "@/lib/tracking-diagnostics";
 
 import { translate, useT } from "@/i18n";
+import { lidarFloorWitness, type LidarFloorCapture } from "@/lib/lidar-floor-witness";
 /** AVFoundation + Vision med ball throw tracking -- genuinely new, no ARKit equivalent was ever
  * built for this mode (unlike every other tracker this AV pipeline replaced). It exists at all
  * because AvBodyTrackingPlugin.swift's implement tracker's motion-diff object tracking (built for bar_path/full --
@@ -465,7 +466,7 @@ export function AvMedballTrackerDialog({
       elapsedSeconds: number;
       objectLock?: AvObjectLockTelemetry;
       objectLockSecondary?: AvObjectLockTelemetry;
-    },
+    } & LidarFloorCapture,
     uploadPromise: Promise<{ status: "uploaded"; url: string } | { status: "queued" }> | null,
   ) {
     const calibrationInput = rawFrames.map((f) => ({ worldLandmarks: visionJointsToWorldLandmarks(f) }));
@@ -492,25 +493,40 @@ export function AvMedballTrackerDialog({
       biacromialToleranceFraction: t.biacromialToleranceFraction,
       body3DCorrectedUncertainty: t.body3DCorrectedUncertainty,
     });
+    // THE FOURTH CAMERA SYSTEM (2026-11-29): the LiDAR floor ruler votes here as it does on the
+    // bar and the jump (lidar-floor-witness.ts). A peer: a lone LiDAR read that no other ruler
+    // corroborates steps out inside reconcileScaleEstimates, and a phone with no LiDAR has no vote.
+    const lidar = lidarFloorWitness({
+      recording: recordingStats,
+      activeFormat: captureDeviceInfo.activeFormat,
+      frames: rawFrames,
+      heightIn,
+    });
     const scaleVerdict = reconcileScaleEstimates(
       [
         ...(heightScale != null
           ? [{ source: "height" as const, scale: heightScale, uncertaintyFraction: t.heightRulerUncertainty }]
           : []),
         ...bodyFallbacks.candidates,
+        ...(lidar.estimate ? [lidar.estimate] : []),
       ],
       t.maxScaleAgreementTolerance,
     );
     const scaleFactor = scaleVerdict.scale ?? heightScale ?? bodyFallbacks.candidates[0]?.scale ?? null;
     const scaleDiagnostics = {
       scaleSource: (scaleVerdict.agreedSources.length > 1 ? "both" : (scaleVerdict.agreedSources[0] ?? null)) as
-        | "height" | "both" | "shoulder_width" | "body_3d" | null,
+        | "height" | "both" | "shoulder_width" | "body_3d" | "lidar" | null,
       scaleCandidates: [
         ...(heightScale != null ? [{ source: "height", scale: heightScale, measured: null, samples: null }] : []),
         ...bodyFallbacks.diagnostics,
+        ...(lidar.estimate ? [{ source: "lidar", scale: lidar.estimate.scale, measured: null, samples: null }] : []),
       ],
       scaleCorroborated: scaleVerdict.corroborated,
       body3DRuler: bodyFallbacks.body3DRuler,
+      lidarFloor: lidar.record([
+        ...(heightScale != null ? [{ source: "height", scale: heightScale }] : []),
+        ...bodyFallbacks.candidates,
+      ]),
     };
     const calibrationFrames = calibrationMethodBreakdown(calibrationInput);
     if (scaleFactor == null) {
@@ -828,7 +844,7 @@ export function AvMedballTrackerDialog({
                 size="lg"
                 onClick={() => {
                   setError(null);
-                  startRecording({ trackingMode: "med_ball", ...MEDBALL_SENSOR_STRIDES });
+                  startRecording({ trackingMode: "med_ball", lidarFloorScan: true, ...MEDBALL_SENSOR_STRIDES });
                 }}
                 disabled={!supported || !heightIn}
               >

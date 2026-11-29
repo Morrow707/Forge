@@ -39,6 +39,7 @@ import type {
 import { buildTrackingDiagnostics, type TrackingDiagnostics } from "@/lib/tracking-diagnostics";
 
 import { translate, useT } from "@/i18n";
+import { lidarFloorWitness, type LidarFloorCapture } from "@/lib/lidar-floor-witness";
 // Was defined in ar-swing-tracker-dialog.tsx (the now-deleted ARKit dialog this one replaced)
 // and imported from there -- moved here, its one remaining consumer, now that the ARKit path
 // is gone.
@@ -316,7 +317,7 @@ export function AvSwingTrackerDialog({
       elapsedSeconds: number;
       objectLock?: AvObjectLockTelemetry;
       objectLockSecondary?: AvObjectLockTelemetry;
-    },
+    } & LidarFloorCapture,
     uploadPromise: Promise<{ status: "uploaded"; url: string } | { status: "queued" }> | null,
   ) {
     // THE SHARED RULERS THIS DIALOG NEVER HAD. Audit 2026-10-05 against Rule #4: every other AV
@@ -343,16 +344,30 @@ export function AvSwingTrackerDialog({
       biacromialToleranceFraction: t.biacromialToleranceFraction,
       body3DCorrectedUncertainty: t.body3DCorrectedUncertainty,
     });
+    // THE FOURTH CAMERA SYSTEM (2026-11-29): the LiDAR floor ruler votes here as it does on the
+    // bar and the jump (lidar-floor-witness.ts). A peer: a lone LiDAR read that no other ruler
+    // corroborates steps out inside reconcileScaleEstimates, and a phone with no LiDAR has no vote.
+    const lidar = lidarFloorWitness({
+      recording: recordingStats,
+      activeFormat: captureDeviceInfo.activeFormat,
+      frames: nativeRawFrames,
+      heightIn,
+    });
     const scaleVerdict = reconcileScaleEstimates(
       [
         ...(heightScale != null
           ? [{ source: "height" as const, scale: heightScale, uncertaintyFraction: t.heightRulerUncertainty }]
           : []),
         ...bodyFallbacks.candidates,
+        ...(lidar.estimate ? [lidar.estimate] : []),
       ],
       t.maxScaleAgreementTolerance,
     );
     const scaleFactor = scaleVerdict.scale ?? heightScale;
+    const lidarFloor = lidar.record([
+      ...(heightScale != null ? [{ source: "height", scale: heightScale }] : []),
+      ...bodyFallbacks.candidates,
+    ]);
     const calibrationFrames = calibrationMethodBreakdown(rawFrames);
 
     // HIP-SHOULDER SEPARATION FROM REAL DEPTH -- see rotation-3d.ts. This dialog's own comment
@@ -408,6 +423,7 @@ export function AvSwingTrackerDialog({
                 scaleCandidates: bodyFallbacks.diagnostics,
                 scaleCorroborated: scaleVerdict.corroborated,
                 body3DRuler: bodyFallbacks.body3DRuler,
+                lidarFloor,
               },
               rotation3D: {
                 ...rotation3D,
@@ -427,7 +443,7 @@ export function AvSwingTrackerDialog({
         recording: recordingStats,
         objectLock: recordingStats.objectLock ?? null,
         objectLockSecondary: recordingStats.objectLockSecondary ?? null,
-        calibration: { scaleFactor, ...calibrationFrames, body3DRuler: bodyFallbacks.body3DRuler },
+        calibration: { scaleFactor, ...calibrationFrames, body3DRuler: bodyFallbacks.body3DRuler, lidarFloor },
         // A take with no clean read is the take whose diagnostics matter most (Rule #1).
         rotation3D: { ...rotation3D, twoDWasDegenerate: false, twoDPeakSeparationDeg: null },
       });
@@ -601,7 +617,7 @@ export function AvSwingTrackerDialog({
                 size="lg"
                 onClick={() => {
                   setError(null);
-                  startRecording({ trackingMode: sport === "golf" ? "golf_ball" : "baseball", ...SWING_SENSOR_STRIDES });
+                  startRecording({ trackingMode: sport === "golf" ? "golf_ball" : "baseball", lidarFloorScan: true, ...SWING_SENSOR_STRIDES });
                 }}
                 disabled={!supported}
               >

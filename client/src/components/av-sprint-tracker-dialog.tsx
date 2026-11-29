@@ -50,6 +50,7 @@ import { uploadOrQueueVideo } from "@/lib/video-offline-store";
 import { burnTrackingOverlay, type OverlayRepMarker } from "@/lib/video-overlay";
 
 import { useT } from "@/i18n";
+import { lidarFloorWitness, type LidarFloorCapture } from "@/lib/lidar-floor-witness";
 type Step = "warning" | "calibrate" | "capture" | "analyzing" | "manual" | "review";
 
 const CHECKPOINT_COLOR = "#facc15";
@@ -226,6 +227,9 @@ export function AvSprintTrackerDialog({
   const finishViewRef = useRef<FinishViewResult | null>(null);
   const pointsRef = useRef<SprintPoint[]>([]);
   const framesRef = useRef<PoseFrame[]>([]);
+  // THE FOURTH CAMERA SYSTEM (2026-11-29): what the LiDAR floor scan read on this take, held for
+  // the save, which happens later. See lidar-floor-witness.ts.
+  const lidarFloorRef = useRef<ReturnType<ReturnType<typeof lidarFloorWitness>["record"]> | null>(null);
   const stepRef = useRef<Step>("warning");
   const recordedBlobRef = useRef<Blob | null>(null);
   const recordingTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -424,7 +428,7 @@ export function AvSprintTrackerDialog({
 
   function startCapture() {
     changeStep("capture");
-    startRecording({ ...SPRINT_SENSOR_STRIDES });
+    startRecording({ lidarFloorScan: true, ...SPRINT_SENSOR_STRIDES });
     recordingTimeoutRef.current = setTimeout(() => {
       if (stepRef.current === "capture") void stopCaptureAndAnalyze();
     }, MAX_RECORDING_MS);
@@ -449,10 +453,20 @@ export function AvSprintTrackerDialog({
       changeStep("calibrate");
       return;
     }
-    finishCapture(result.blob, result.rawFrames);
+    finishCapture(result.blob, result.rawFrames, { recording: result.recordingStats, activeFormat: result.captureDeviceInfo.activeFormat });
   }
 
-  function finishCapture(blob: Blob, rawFrames: NativePoseFrame[]) {
+  function finishCapture(
+    blob: Blob,
+    rawFrames: NativePoseFrame[],
+    capture?: { recording: LidarFloorCapture; activeFormat: string | null | undefined },
+  ) {
+    // THE FOURTH CAMERA SYSTEM (2026-11-29). This tracker times a crossing between tapped lines
+    // and computes no scale, so LiDAR has no vote to join here. What it read is RECORDED: the
+    // lens height above the floor and the athlete's distance from the lens, for the report.
+    lidarFloorRef.current = capture
+      ? lidarFloorWitness({ recording: capture.recording, activeFormat: capture.activeFormat, frames: rawFrames, heightIn: null }).record()
+      : null;
     recordedBlobRef.current = blob;
     if (videoUrl) URL.revokeObjectURL(videoUrl);
     setVideoUrl(URL.createObjectURL(blob));
@@ -662,6 +676,7 @@ export function AvSprintTrackerDialog({
         // gates nothing, and an older server that ignores the key still logs the capture.
         trackingDiagnostics: { outcome: "tracked", sampling: measureTraceSampling(framesRef.current),
           objectSystem: declareObjectSystem("av_sprint"),
+          ...(lidarFloorRef.current ? { calibration: { scaleFactor: null, lidarFloor: lidarFloorRef.current } } : {}),
           sprintFinishView: finishView && finishViewRef.current
             ? {
                 startConfidence: finishViewRef.current.startConfidence,

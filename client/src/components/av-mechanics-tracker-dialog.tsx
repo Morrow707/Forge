@@ -40,6 +40,7 @@ import { videoFilenameForBlob } from "@/lib/video-recording";
 import { uploadOrQueueVideo } from "@/lib/video-offline-store";
 
 import { useT } from "@/i18n";
+import { lidarFloorWitness, type LidarFloorCapture } from "@/lib/lidar-floor-witness";
 type Step = "warning" | "capture" | "analyzing" | "review";
 
 const MIN_TRACKED_FRAMES = 6;
@@ -118,6 +119,11 @@ export function AvMechanicsTrackerDialog({
   const t = useT();
   const qc = useQueryClient();
   const samplingRef = useRef<TraceSampling | null>(null);
+  // THE FOURTH CAMERA SYSTEM (2026-11-29): what the LiDAR floor scan read on this take, held for
+  // the save, which happens later. See lidar-floor-witness.ts.
+  const lidarFloorRef = useRef<ReturnType<ReturnType<typeof lidarFloorWitness>["record"]> | null>(null);
+  const scaleSourceRef = useRef<"height" | "lidar" | null>(null);
+  const scaleFactorRef = useRef<number | null>(null);
   const recordedBlobRef = useRef<Blob | null>(null);
 
   const stepRef = useRef<Step>("warning");
@@ -185,6 +191,8 @@ export function AvMechanicsTrackerDialog({
       result.blob,
       result.rawFrames.map((f) => ({ t: f.timestamp * 1000, worldLandmarks: visionJointsToWorldLandmarks(f) })),
       result.rawFrames,
+      result.recordingStats,
+      result.captureDeviceInfo.activeFormat,
     );
   }
 
@@ -192,6 +200,8 @@ export function AvMechanicsTrackerDialog({
     blob: Blob,
     rawFrames: { t: number; worldLandmarks: Landmark[] }[],
     nativeRawFrames: NativePoseFrame[],
+    recording: LidarFloorCapture,
+    activeFormat: string | null | undefined,
   ) {
     // A SHORT CAPTURE IS STILL A CAPTURE. This used to toast and send the athlete back to the
     // camera with nothing saved -- a refusal (Rule #1). The analysis runs on whatever frames
@@ -201,7 +211,17 @@ export function AvMechanicsTrackerDialog({
       toast.info(t("That capture was short, so most numbers will be blank. What was tracked is kept."));
     }
 
-    const scaleFactor = calibrateFromFrames(rawFrames, heightIn);
+    const heightScale = calibrateFromFrames(rawFrames, heightIn);
+    // THE FOURTH CAMERA SYSTEM (2026-11-29). This tracker has ONE ruler, the athlete's height, so
+    // there is no vote for LiDAR to join and nothing here to hold an untested ruler against. So:
+    // with a height ruler, height stays the scale and LiDAR is recorded beside it with the ratio
+    // between them; with NO height ruler, where wrist speed, stride length and release height
+    // used to come back blank, the LiDAR scale fills in. When one fails, another picks up.
+    const lidar = lidarFloorWitness({ recording, activeFormat, frames: nativeRawFrames, heightIn });
+    const scaleFactor = heightScale ?? lidar.estimate?.scale ?? null;
+    scaleFactorRef.current = scaleFactor;
+    scaleSourceRef.current = heightScale != null ? "height" : lidar.estimate ? "lidar" : null;
+    lidarFloorRef.current = lidar.record(heightScale != null ? [{ source: "height", scale: heightScale }] : []);
     // Phase B: real depth when a frame has it -- see av-bar-tracker-dialog.tsx's own identical
     // comment for the full reasoning. rawFrames/nativeRawFrames are positionally aligned (both
     // derived from the same result.rawFrames via a plain, non-filtering .map()).
@@ -300,7 +320,10 @@ export function AvMechanicsTrackerDialog({
         // so a sprint or mechanics take that went wrong left no account of itself, which is
         // exactly what CLAUDE.md's capture-diagnostics rules exist to prevent. Measured;
         // gates nothing, and an older server that ignores the key still logs the capture.
-        trackingDiagnostics: { outcome: "tracked", sampling: samplingRef.current, objectSystem: declareObjectSystem("av_mechanics") },
+        trackingDiagnostics: { outcome: "tracked", sampling: samplingRef.current,
+          objectSystem: declareObjectSystem("av_mechanics"),
+          calibration: { scaleFactor: scaleFactorRef.current, scaleSource: scaleSourceRef.current, lidarFloor: lidarFloorRef.current },
+        },
         // ARC-1 -- the normalized confidence column both capture tracks now
         // share (see skillSessionLogs.trustScorePct's own schema comment).
         trustScorePct: result.trust?.score ?? null,
@@ -473,7 +496,7 @@ export function AvMechanicsTrackerDialog({
             </p>
             <DialogFooter>
               {step === "capture" && !recording && (
-                <Button onClick={() => startRecording({ ...MECHANICS_SENSOR_STRIDES })} disabled={supported === false}>
+                <Button onClick={() => startRecording({ lidarFloorScan: true, ...MECHANICS_SENSOR_STRIDES })} disabled={supported === false}>
                   <Play className="h-4 w-4" />
                   {t("Start Recording")}
                 </Button>

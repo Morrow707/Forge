@@ -16,6 +16,27 @@ See the RULE #1 section at the top of CLAUDE.md for the full statement.
 
 ## STATUS BOARD -- READ THIS FIRST ON ANY CALIBRATION DAY (updated 2026-11-24, round twenty-nine; the 95% build 2026-11-25)
 
+**LIDAR IN EVERY NATIVE TRACKER, 2026-11-29 (no filming).** Scott: "wire lidar into the other 6."
+All eight iPhone trackers now ask for the floor scan at Record and write `calibration.lidarFloor`.
+One shared helper builds the ruler and the export block (`client/src/lib/lidar-floor-witness.ts`);
+the bar and jump dialogs keep their own inline copies, unchanged.
+
+| Tracker | What LiDAR does there |
+|---|---|
+| Kettlebell, med ball, golf and baseball swing | Votes in the scale as a peer, under the same step-out rule as the bar and jump |
+| Mechanics | Height stays the scale when there is one; LiDAR is recorded beside it with the ratio. With NO height ruler, LiDAR supplies the scale, so wrist speed, stride length and release height are no longer blank |
+| Sprint, sled | Recorded only (lens height, athlete distance). These time a crossing and compute no scale |
+
+- **Not changed:** the LiDAR uncertainty (0.06, still unmeasured), every per-lift record, the bar and
+  jump trackers. No number moves on a phone without LiDAR.
+- **Known cost:** the first take of an open camera waits up to 1.5s at Record for the scan, now on
+  the sprint and the sled too. If a timed take ever starts late because of it, drop
+  `lidarFloorScan` from that tracker's `startRecording` and the test will say which one.
+- **Unproven, same as before:** nothing here has run on a phone. Read `calibration.lidarFloor` on
+  the first take of any mode: `scan`, `refusedBecause`, and `ratioTo`.
+- `every-native-tracker-asks-lidar.test.ts` reads the dialog directory, so a ninth tracker is held
+  to it the day it is written.
+
 **THE "95% FOR ANYONE, FIRST TRY" BUILD, 2026-11-25 (no filming).** Scott: point and shoot, no
 second phone, no square on the floor, a 5'1" or a 6'6" athlete, 0.5x stays the default. Five
 pieces, in order:

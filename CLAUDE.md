@@ -8793,3 +8793,12 @@ banded ...) and equipment that changes the movement (landmine, Smith machine, fl
 GHD ...) are their own exercises. Left out: the Testing sheet (49 protocols), 9 rows that are not
 one exercise, and Sissy Squat and Decline Bench Press (retired by the 11-22 review). The room now
 knows Smith Machine, Safety Squat Bar, Flywheel, GHD, Stability Ball, Slider, Hurdle, TRX, Rings.
+
+- **2026-11-29: LIDAR IS ASKED FOR BY ALL EIGHT NATIVE TRACKERS.** It was wired into the bar and the
+  jump only. `client/src/lib/lidar-floor-witness.ts` is the one helper the other six call. Kettlebell,
+  med ball and swing: LiDAR votes in the scale (a lone read steps out, as on the bar). Mechanics:
+  height stays the scale and LiDAR is recorded beside it; with no height ruler LiDAR supplies the
+  scale. Sprint and sled: recorded only, they compute no scale. The first take of an open camera
+  waits up to 1.5s at Record for the scan. Nothing has run on a phone; LiDAR's 0.06 is still
+  unmeasured. `every-native-tracker-asks-lidar.test.ts` scans the dialog directory. See the STATUS
+  BOARD in docs/camera-tracking-notes.md.

@@ -39,6 +39,7 @@ import { AlertTriangle, Play, Square, RotateCcw, Check, X, Flag, XCircle } from 
 import { videoFilenameForBlob } from "@/lib/video-recording";
 
 import { useT } from "@/i18n";
+import { lidarFloorWitness, type LidarFloorCapture } from "@/lib/lidar-floor-witness";
 /** AVFoundation + Vision horizontal-load tracking (sled push/pull, loaded carry) -- the
  * "horizontal-linear" trajectory pattern's first built mode. Genuinely new; no ARKit
  * equivalent was ever built. See trackingLevelEnum's own comment in shared/schema.ts for why
@@ -219,6 +220,9 @@ export function AvHorizontalLoadTrackerDialog({
   // since this dialog's manual-scrub fallback means onCapture doesn't fire right after analysis
   // the way every other AV dialog's does).
   const skeletonFramesRef = useRef<PoseFrame[] | null>(null);
+  // THE FOURTH CAMERA SYSTEM (2026-11-29): what the LiDAR floor scan read on this take, held for
+  // the save, which happens later. See lidar-floor-witness.ts.
+  const lidarFloorRef = useRef<ReturnType<ReturnType<typeof lidarFloorWitness>["record"]> | null>(null);
   const recordingTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const manualStartRef = useRef<number | null>(null);
 
@@ -323,7 +327,7 @@ export function AvHorizontalLoadTrackerDialog({
 
   function startCapture() {
     changeStep("capture");
-    startRecording({ ...HORIZONTAL_LOAD_SENSOR_STRIDES });
+    startRecording({ lidarFloorScan: true, ...HORIZONTAL_LOAD_SENSOR_STRIDES });
     recordingTimeoutRef.current = setTimeout(() => {
       if (stepRef.current === "capture") void stopCaptureAndAnalyze();
     }, MAX_RECORDING_MS);
@@ -402,10 +406,20 @@ export function AvHorizontalLoadTrackerDialog({
     }
     captureDeviceInfoRef.current = captured.captureDeviceInfo;
     skeletonFramesRef.current = captured.skeletonFrames;
-    finishCapture(captured.blob, captured.rawFrames);
+    finishCapture(captured.blob, captured.rawFrames, { recording: captured.recordingStats, activeFormat: captured.captureDeviceInfo.activeFormat });
   }
 
-  function finishCapture(blob: Blob, rawFrames: NativePoseFrame[]) {
+  function finishCapture(
+    blob: Blob,
+    rawFrames: NativePoseFrame[],
+    capture?: { recording: LidarFloorCapture; activeFormat: string | null | undefined },
+  ) {
+    // THE FOURTH CAMERA SYSTEM (2026-11-29). This tracker times a crossing between tapped lines
+    // and computes no scale, so LiDAR has no vote to join here. What it read is RECORDED: the
+    // lens height above the floor and the athlete's distance from the lens, for the report.
+    lidarFloorRef.current = capture
+      ? lidarFloorWitness({ recording: capture.recording, activeFormat: capture.activeFormat, frames: rawFrames, heightIn: null }).record()
+      : null;
     recordedBlobRef.current = blob;
     if (videoUrl) URL.revokeObjectURL(videoUrl);
     setVideoUrl(URL.createObjectURL(blob));
@@ -444,6 +458,7 @@ export function AvHorizontalLoadTrackerDialog({
           (skeletonFramesRef.current ?? []).map((f) => ({ t: f.t })),
         ),
         objectSystem: declareObjectSystem("av_horizontal_load"),
+        ...(lidarFloorRef.current ? { calibration: { scaleFactor: null, lidarFloor: lidarFloorRef.current } } : {}),
       } as TrackingDiagnostics,
     });
   }

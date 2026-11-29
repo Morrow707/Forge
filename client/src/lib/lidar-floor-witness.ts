@@ -1,0 +1,69 @@
+/**
+ * THE LIDAR FLOOR RULER, ASKED THE SAME WAY BY EVERY TRACKER (2026-11-29).
+ *
+ * The bar and jump trackers each built the LiDAR ruler and its export block inline. Scott asked
+ * for the other six native trackers to carry it too, and six more copies of twenty lines is how a
+ * correction reaches some trackers and not others. This is the one place: it turns what the
+ * recording brought back (the floor scan, the tilt, the lens) and the body tracker's frames into
+ *   - `estimate`: the LiDAR vote for reconcileScaleEstimates, or null when there is none, and
+ *   - `record(others)`: the `calibration.lidarFloor` block, with every other ruler's scale over
+ *     LiDAR's, which is the cross-check a reader uses to see whether LiDAR agreed.
+ *
+ * It decides nothing. Whether the vote counts is reconcileScaleEstimates' call (a lone LiDAR read
+ * steps out there, like a lone plate). No scan, no floor, no feet or no LiDAR on the phone gives
+ * a null estimate and a record that says why, and the take reads as it did before (Rule #1).
+ */
+import { fovDegFromActiveFormat } from "./body-3d-ruler";
+import { LIDAR_FLOOR_RULER_UNCERTAINTY, lidarFloorScale, type LidarFloorScan } from "./lidar-floor-ruler";
+import type { PoseFrame as NativePoseFrame } from "./native-av-preview";
+
+/** The fields of a finished recording the LiDAR ruler reads. Every one is optional: a phone with
+ *  no LiDAR, or a take analysed without tilt, simply has none. */
+export type LidarFloorCapture = {
+  lidarFloor?: LidarFloorScan;
+  lidarFloorUnavailableBecause?: string;
+  cameraPitchDeg?: number;
+  cameraRollDeg?: number;
+};
+
+const RATIO_DECIMALS = 1000;
+const round3 = (n: number) => Math.round(n * RATIO_DECIMALS) / RATIO_DECIMALS;
+
+export function lidarFloorWitness(input: {
+  recording: LidarFloorCapture | null | undefined;
+  activeFormat: string | null | undefined;
+  frames: NativePoseFrame[];
+  heightIn: number | null | undefined;
+}) {
+  const fovDeg = fovDegFromActiveFormat(input.activeFormat);
+  const ruler = lidarFloorScale({
+    scan: input.recording?.lidarFloor ?? null,
+    pitchDeg: input.recording?.cameraPitchDeg ?? null,
+    rollDeg: input.recording?.cameraRollDeg ?? null,
+    fovDeg,
+    frames: input.frames,
+    heightIn: input.heightIn,
+  });
+  const reading = ruler.reading;
+  const estimate = reading
+    ? { source: "lidar" as const, scale: reading.scale, uncertaintyFraction: LIDAR_FLOOR_RULER_UNCERTAINTY }
+    : null;
+  const record = (others: { source: string; scale: number | null | undefined }[] = []) => ({
+    scan: input.recording?.lidarFloor ?? null,
+    unavailableBecause: input.recording?.lidarFloorUnavailableBecause ?? null,
+    scale: reading?.scale ?? null,
+    distanceM: reading ? round3(reading.distanceM) : null,
+    framesUsed: reading?.framesUsed ?? null,
+    ankleHeightM: reading ? round3(reading.ankleHeightM) : null,
+    refusedBecause: ruler.refusedBecause,
+    fovDeg: fovDeg ?? null,
+    ratioTo: reading
+      ? Object.fromEntries(
+          others
+            .filter((o) => o.source !== "lidar" && o.scale != null && o.scale > 0)
+            .map((o) => [o.source, round3((o.scale as number) / reading.scale)]),
+        )
+      : {},
+  });
+  return { estimate, record };
+}
