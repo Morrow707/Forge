@@ -1,3 +1,4 @@
+import { saveSkillSession } from "@/lib/skill-session-sync";
 import { measureTraceSampling } from "@/lib/trace-sampling";
 import { declareObjectSystem } from "@shared/capture-object-system";
 import { useEffect, useRef, useState } from "react";
@@ -494,7 +495,7 @@ export function SprintTrackerDialog({
   async function saveWithoutATime() {
     setSaving(true);
     try {
-      await apiRequest("POST", "/api/athlete/skill-session-logs", {
+      await saveSkillSession({
         skillAssignmentId,
         skillProgramDayId,
         skillProgramExerciseId,
@@ -725,7 +726,7 @@ export function SprintTrackerDialog({
           uploadedVideoUrl = null;
         }
       }
-      await apiRequest("POST", "/api/athlete/skill-session-logs", {
+      const saved = await saveSkillSession({
         skillAssignmentId,
         skillProgramDayId,
         skillProgramExerciseId,
@@ -752,7 +753,13 @@ export function SprintTrackerDialog({
         date,
         setNumber,
       });
-      toast.success(t("Sprint saved"));
+      if (saved.status === "queued") {
+        toast.info(t("Saved on this device. It will send when you're back online."));
+      } else if (saved.status === "held") {
+        toast.warning(t("Saved on this device. The server did not take it yet: {reason}", { reason: saved.reason }));
+      } else {
+        toast.success(t("Sprint saved"));
+      }
       // Said out loud, because a queued clip is otherwise indistinguishable from a lost one --
       // the numbers saved either way, and the athlete has no other sign the video is coming.
       if (queuedForWifi) {

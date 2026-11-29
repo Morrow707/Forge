@@ -332,6 +332,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (isLoading || isError) return;
     setQueueOwner(user?.id ?? null);
+    // The startup flush runs before anybody is known to be signed in, so a take queued for this
+    // account is sent here, the moment the account is known.
+    if (user) void import("@/lib/skill-session-sync").then((m) => m.flushSkillSessions());
   }, [isLoading, isError, user]);
 
   // Report this device's own time zone, read straight off the OS via Intl.

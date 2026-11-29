@@ -60,8 +60,13 @@ See the RULE #1 section at the top of CLAUDE.md for the full statement.
     keeps its release height on a take with no speed.
   - Web bar: empty rows and every web jump carry diagnostics now; sampling is measured from the
     trace (it reported an empty list); setup text no longer says an angled camera skews the reading.
-  - Not changed: sprint and mechanics saves have no offline queue (a failed POST keeps the review
-    screen open to retry, but closing it loses the take).
+  - **Fifth commit: sprint and mechanics have an offline queue** (`skill-session-queue.ts` holds
+    the rules, `skill-session-sync.ts` the wiring; all four skill dialogs save through it). Any
+    failed save is kept on the device and re-sent at launch, sign-in, reconnect and app resume. A
+    refusal (4xx) is HELD and retried on a slowing clock, never dropped. The newest save of a set
+    replaces an older queued one, so a stale take is never replayed over a retake. Sent only for
+    the account that filmed it. Loaded after first paint (the eager bundle had 216 bytes of room).
+    Not built: a screen showing what is waiting (the debug console's SAVE lines say).
 - **Still open:** LiDAR measures the FEET's distance, not the bar's (an angled bench differs).
   None of the web changes has been run in a browser with a camera.
 

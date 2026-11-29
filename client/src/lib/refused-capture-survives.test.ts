@@ -247,7 +247,7 @@ describe("a skill capture survives its video failing", () => {
   const skillDialogs = readdirSync(COMPONENTS).filter(
     (f) =>
       f.endsWith("tracker-dialog.tsx") &&
-      readFileSync(join(COMPONENTS, f), "utf8").includes("/api/athlete/skill-session-logs"),
+      readFileSync(join(COMPONENTS, f), "utf8").includes("saveSkillSession("),
   );
 
   it("finds the skill dialogs to check", () => {
@@ -267,7 +267,7 @@ describe("a skill capture survives its video failing", () => {
     const upload = src.indexOf("uploadOrQueueVideo(");
     // The LAST post to the route: since 2026-11-29 an earlier one records a failed analysis, before
     // any upload exists. The save this rule is about is the one that follows the upload.
-    const log = src.lastIndexOf("/api/athlete/skill-session-logs");
+    const log = src.lastIndexOf("saveSkillSession(");
     expect(upload).toBeGreaterThan(-1);
     expect(log).toBeGreaterThan(upload);
     // The catch that protects the upload has to sit BETWEEN it and the session-log save, or the

@@ -102,6 +102,9 @@ function ErrorFallback() {
 }
 
 startOfflineLogSync();
+// Loaded after first paint: the queue is only needed once a skill take has been filmed, and the
+// eager bundle has no room for it (bundle-budget.test.ts).
+void import("@/lib/skill-session-sync").then((m) => m.startSkillSessionSync());
 startOfflineVideoSync();
 const rootElement = document.getElementById("root")!;
 // Before createRoot: React's first commit replaces whatever the server put in the root, and the

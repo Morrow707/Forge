@@ -6842,5 +6842,7 @@
   "Saved this take without a time.": "Se guardó esta toma sin tiempo.",
   "Save without a time": "Guardar sin tiempo",
   "Prop the phone where your takeoff spot and where you'll land are both in view. No marker needed; this tracks your body directly.": "Coloca el teléfono donde se vean el punto de despegue y el de aterrizaje. No hace falta marcador; esto sigue tu cuerpo directamente.",
-  "Prop the phone where your whole body is in view, from any angle. No marker or tape needed; this tracks your body directly.": "Coloca el teléfono donde se vea todo tu cuerpo, desde cualquier ángulo. No hace falta marcador ni cinta; esto sigue tu cuerpo directamente."
+  "Prop the phone where your whole body is in view, from any angle. No marker or tape needed; this tracks your body directly.": "Coloca el teléfono donde se vea todo tu cuerpo, desde cualquier ángulo. No hace falta marcador ni cinta; esto sigue tu cuerpo directamente.",
+  "Saved on this device. It will send when you're back online.": "Guardado en este dispositivo. Se enviará cuando vuelvas a tener conexión.",
+  "Saved on this device. The server did not take it yet: {reason}": "Guardado en este dispositivo. El servidor aún no lo aceptó: {reason}"
 }

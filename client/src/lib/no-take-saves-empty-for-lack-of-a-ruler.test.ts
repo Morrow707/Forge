@@ -91,7 +91,7 @@ describe("a sprint or mechanics take whose analysis failed writes a row", () => 
       const src = read(file);
       const at = src.indexOf("const failure = lastAnalysisFailure();");
       expect(at).toBeGreaterThan(0);
-      const open = src.indexOf("apiRequest(", at);
+      const open = src.indexOf("saveSkillSession(", at);
       let depth = 0;
       let end = open;
       for (let i = src.indexOf("(", open); i < src.length; i++) {
@@ -102,7 +102,6 @@ describe("a sprint or mechanics take whose analysis failed writes a row", () => 
         }
       }
       const call = src.slice(open, end);
-      expect(call).toContain("/api/athlete/skill-session-logs");
       expect(call).toContain(`trackingLevel: "${level}"`);
       expect(call).toContain("analysisFailedDiagnostics(failure");
       expect(call).not.toMatch(/\bsetNumber\b/);

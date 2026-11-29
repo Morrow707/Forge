@@ -1,3 +1,4 @@
+import { saveSkillSession } from "@/lib/skill-session-sync";
 import { analysisFailedDiagnostics } from "@/lib/tracking-diagnostics";
 import { measureTraceSampling } from "@/lib/trace-sampling";
 import { declareObjectSystem } from "@shared/capture-object-system";
@@ -428,7 +429,7 @@ export function AvSprintTrackerDialog({
       // sent when the athlete cancelled the analysis themselves.
       const failure = lastAnalysisFailure();
       if (failure?.stage !== "cancelled") {
-        void apiRequest("POST", "/api/athlete/skill-session-logs", {
+        void saveSkillSession({
           skillAssignmentId,
           skillProgramDayId,
           skillProgramExerciseId,
@@ -656,7 +657,7 @@ export function AvSprintTrackerDialog({
           uploadedVideoUrl = null;
         }
       }
-      await apiRequest("POST", "/api/athlete/skill-session-logs", {
+      const saved = await saveSkillSession({
         skillAssignmentId,
         skillProgramDayId,
         skillProgramExerciseId,
@@ -695,7 +696,13 @@ export function AvSprintTrackerDialog({
         date,
         setNumber,
       });
-      toast.success(t("Sprint saved"));
+      if (saved.status === "queued") {
+        toast.info(t("Saved on this device. It will send when you're back online."));
+      } else if (saved.status === "held") {
+        toast.warning(t("Saved on this device. The server did not take it yet: {reason}", { reason: saved.reason }));
+      } else {
+        toast.success(t("Sprint saved"));
+      }
       // Said out loud, because a queued clip is otherwise indistinguishable from a lost one --
       // the numbers saved either way, and the athlete has no other sign the video is coming.
       if (queuedForWifi) {
