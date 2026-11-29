@@ -228,6 +228,11 @@ export type AvAnalysisResult = {
   // Omitted (not present at all), not a zeroed default, when detectBox wasn't requested or
   // no confident read was found -- box jump is the only caller that ever passes detectBox.
   boxTopNormalizedY?: number;
+  /** Frames the box detector saw a box on; and their median when too few to be used. */
+  boxTopCandidateFrames?: number;
+  boxTopIfAdmitted?: number;
+  /** True when an object class was asked for and the detector's model did not load. */
+  objectDetectorUnavailable?: boolean;
   // Total time (across every sampled frame) VNDetectHumanHandPoseRequest itself took, measured
   // as its own separate handler.perform() call so it's isolated from the already-accepted
   // poseRequest cost -- see AvBodyTrackingPlugin.swift's own comment. Diagnostic only, same as

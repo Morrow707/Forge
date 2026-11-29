@@ -294,6 +294,11 @@ export type TrackingDiagnostics = {
     captureFrameRate?: number;
     sampleStride?: number;
     boxTopNormalizedY?: number;
+    /** Frames the box detector saw a box on, and what they read when too few to use. */
+    boxTopCandidateFrames?: number;
+    boxTopIfAdmitted?: number;
+    /** True when an object class was asked for and the detector's model did not load. */
+    objectDetectorUnavailable?: boolean;
   } | null;
   bodyPose: { framesTotal: number; framesWithBody: number; avgWristConfidence: number | null };
   objectDetection: {
@@ -1103,6 +1108,11 @@ export function buildTrackingDiagnostics(args: {
     captureFrameRate?: number;
     sampleStride?: number;
     boxTopNormalizedY?: number;
+    /** Frames the box detector saw a box on, and what they read when too few to use. */
+    boxTopCandidateFrames?: number;
+    boxTopIfAdmitted?: number;
+    /** True when an object class was asked for and the detector's model did not load. */
+    objectDetectorUnavailable?: boolean;
   } | null;
   calibration?: TrackingDiagnostics["calibration"];
   // See TrackingDiagnostics["trace"]. Passed in rather than derived here because only the caller

@@ -108,6 +108,8 @@ export type JumpRep = {
    *  is the best read the trace supports -- the highest the ankle rose above standing -- and it
    *  is reported rather than withheld, with this flag so a reader knows what it is. */
   bestEffort?: boolean;
+  /** The gate that declined this candidate before the gates stood down and let it back in. */
+  admittedDespite?: JumpGateDeclined;
   /** The loading dip and the drive, read off the HIP (see measureCountermovement). Absent when
    *  no hip trace was supplied or the hip never dipped before this takeoff. */
   countermovement?: JumpCountermovement;
@@ -509,11 +511,22 @@ export type JumpSegmentationEvent = {
     | "flight_too_long"
     | "short_of_box"
     | "baseline_reanchored"
-    | "best_effort";
+    | "best_effort"
+    | "gates_stood_down";
   /** A number that explains the decision: net rise in cm for a rep or dismount, the new
-   *  baseline's shift in cm for a re-anchor, seconds for a too-long flight. */
+   *  baseline's shift in cm for a re-anchor, seconds for a too-long flight, the number of
+   *  candidates let back in when the gates stood down. */
   value?: number;
+  /** WHAT A DECLINED CANDIDATE MEASURED (2026-11-29, Rule #1). A candidate the state machine
+   *  turned down used to leave one number behind, so a wrongly declined jump could not be
+   *  checked against a sensor. Every decline now carries what the trace read for it. */
+  flightSeconds?: number;
+  netRiseCm?: number;
+  peakCm?: number;
 };
+
+/** Why a rep is in the set although a gate declined it -- see GATES THAT CONVICT A MAJORITY. */
+export type JumpGateDeclined = "short_of_box" | "flight_too_long" | "recovery_valve";
 
 /**
  * The reps a SET-LEVEL best is allowed to be drawn from: the ones not already flagged as
@@ -609,6 +622,34 @@ export function summarizeJumpSet(
   // same order as reps -- kept for jumpTrustScores below rather than
   // recomputed from the trace, since the rep windows are only known here.
   const repConfidences: number[] = [];
+  // Candidates a gate declined, kept whole -- see GATES THAT CONVICT A MAJORITY below the loop.
+  const declined: { rep: JumpRep; confidence: number }[] = [];
+  const cm1 = (m: number) => Math.round(m * 1000) / 10;
+  /** A candidate with no trustworthy flight: its height is the highest the ankle rose. */
+  const amplitudeCandidate = (takeoffIdx: number, endIdx: number, peakIdx: number, baselineY: number, why: JumpGateDeclined) => {
+    const peakM = Math.max(0, baselineY - ySmoothed[peakIdx]);
+    const points = rawPoints.slice(takeoffIdx, endIdx + 1);
+    const horizontalCm = Math.abs(rawPoints[endIdx].x - rawPoints[takeoffIdx].x) * 100;
+    declined.push({
+      confidence: points.reduce((sum, p) => sum + (p.confidence ?? 1), 0) / points.length,
+      rep: {
+        repNumber: 0,
+        flightSeconds: Math.round(rawPoints[endIdx].t - rawPoints[takeoffIdx].t) / 1000,
+        netRiseCm: cm1(baselineY - ySmoothed[endIdx]),
+        jumpHeightCm: cm1(peakM),
+        takeoffVelocityMps: Math.round(Math.sqrt(2 * GRAVITY_MPS2 * peakM) * 100) / 100,
+        peakHeightCm: cm1(peakM),
+        horizontalDistanceCm: horizontalCm >= 5 ? Math.round(horizontalCm * 10) / 10 : null,
+        groundContactSeconds: null,
+        likelyTrackingGlitch: true,
+        takeoffT: rawPoints[takeoffIdx].t,
+        landingT: rawPoints[endIdx].t,
+        boxClearanceCm: null,
+        bestEffort: true,
+        admittedDespite: why,
+      },
+    });
+  };
   let previousLandingT: number | null = null;
 
   let state: "grounded" | "airborne" = "grounded";
@@ -673,7 +714,14 @@ export function summarizeJumpSet(
       // one" stance the rest of this function already takes -- it only recovers the STATE so
       // every jump after this point still gets a fair shot at being detected.
       if (rawPoints[i].t - rawPoints[takeoffIdx].t > MAX_FLIGHT_SECONDS * 1000 * 2) {
-        events?.push({ t: rawPoints[i].t, kind: "recovery_valve", value: (rawPoints[i].t - rawPoints[takeoffIdx].t) / 1000 });
+        events?.push({
+          t: rawPoints[i].t,
+          kind: "recovery_valve",
+          value: (rawPoints[i].t - rawPoints[takeoffIdx].t) / 1000,
+          peakCm: cm1(baseline - ySmoothed[peakIdx]),
+        });
+        // Only something that rose like a jump is a candidate; a foot lift that never settled is not.
+        if (baseline - ySmoothed[peakIdx] >= minAmplitudeM) amplitudeCandidate(takeoffIdx, i, peakIdx, baseline, "recovery_valve");
         state = "grounded";
         baseline = ySmoothed[i];
         baselineIdx = i;
@@ -693,7 +741,13 @@ export function summarizeJumpSet(
         const stepSettled = Math.max(...stepWindow) - Math.min(...stepWindow) < settleToleranceM;
         const stepLevel = stepWindow.reduce((a, b) => a + b, 0) / stepWindow.length;
         if (stepSettled && stepLevel - baseline > NET_DESCENT_TOLERANCE_M && baseline - ySmoothed[peakIdx] < minAmplitudeM) {
-          events?.push({ t: rawPoints[i].t, kind: "dismount_rejected", value: Math.round((baseline - stepLevel) * 1000) / 10 });
+          events?.push({
+            t: rawPoints[i].t,
+            kind: "dismount_rejected",
+            value: Math.round((baseline - stepLevel) * 1000) / 10,
+            netRiseCm: cm1(baseline - stepLevel),
+            peakCm: cm1(baseline - ySmoothed[peakIdx]),
+          });
           state = "grounded";
           baseline = stepLevel;
           baselineIdx = i;
@@ -732,7 +786,7 @@ export function summarizeJumpSet(
           boxTopWorldY != null &&
           window.reduce((a, b) => a + b, 0) / window.length < boxTopWorldY - landingAboveBoxToleranceM;
         if (settled && floatingAboveBox) {
-          events?.push({ t: rawPoints[i].t, kind: "floating_above_box" });
+          events?.push({ t: rawPoints[i].t, kind: "floating_above_box", peakCm: cm1(amplitudeSoFar) });
         }
         if (settled && !floatingAboveBox) {
           // First frame of the settled window -- the actual touchdown
@@ -811,7 +865,14 @@ export function summarizeJumpSet(
             // when there's no box (a plain jump-down/step-down failure) or the false settle
             // happens to fall AT OR below the box top rather than above it.
             if (takeoffVelocityMps <= 0 || netRiseM < -NET_DESCENT_TOLERANCE_M) {
-              events?.push({ t: landingT, kind: "dismount_rejected", value: Math.round(netRiseM * 1000) / 10 });
+              events?.push({
+                t: landingT,
+                kind: "dismount_rejected",
+                value: Math.round(netRiseM * 1000) / 10,
+                flightSeconds: Math.round(flightSeconds * 1000) / 1000,
+                netRiseCm: cm1(netRiseM),
+                peakCm: cm1(amplitudeSoFar),
+              });
               state = "grounded";
               baseline = window.reduce((a, b) => a + b, 0) / window.length;
               baselineIdx = i;
@@ -822,13 +883,10 @@ export function summarizeJumpSet(
             // 11-23 set's second "rep" rose 21.6cm onto a 61cm box, made of a landmark spike in the
             // middle of a step down. The same half-box share the box ruler already refuses as a
             // rise (applyBoxRiseCorrection) refuses it as a rep; the take still keeps every other.
-            if (options?.usesBox && options.boxHeightCm != null && options.boxHeightCm > 0 && netRiseM * 100 < options.boxHeightCm * BOX_RISE_MIN_SHARE) {
-              events?.push({ t: landingT, kind: "short_of_box", value: Math.round(netRiseM * 1000) / 10 });
-              state = "grounded";
-              baseline = window.reduce((a, b) => a + b, 0) / window.length;
-              baselineIdx = i;
-              continue;
-            }
+            // The candidate is still measured in full and kept aside: if this gate turns out to
+            // convict most of the take, the gate is what is wrong (see below the loop).
+            const shortOfBox =
+              options?.usesBox === true && options.boxHeightCm != null && options.boxHeightCm > 0 && netRiseM * 100 < options.boxHeightCm * BOX_RISE_MIN_SHARE;
 
             const jumpHeightCm = ((takeoffVelocityMps * takeoffVelocityMps) / (2 * GRAVITY_MPS2)) * 100;
 
@@ -860,8 +918,7 @@ export function summarizeJumpSet(
             const boxClearanceCm =
               boxTopWorldY != null ? Math.round((boxTopWorldY - ySmoothed[peakIdx]) * 100 * 10) / 10 : null;
 
-            repConfidences.push(avgConfidence);
-            reps.push({
+            const candidate: JumpRep = {
               repNumber: reps.length + 1,
               flightSeconds: Math.round(flightSeconds * 1000) / 1000,
               netRiseCm: Math.round(netRiseCm * 10) / 10,
@@ -874,12 +931,34 @@ export function summarizeJumpSet(
               takeoffT,
               landingT,
               boxClearanceCm,
-            });
+            };
 
-            events?.push({ t: landingT, kind: "rep", value: Math.round(netRiseM * 1000) / 10 });
-            previousLandingT = landingT;
+            if (shortOfBox) {
+              events?.push({
+                t: landingT,
+                kind: "short_of_box",
+                value: Math.round(netRiseM * 1000) / 10,
+                flightSeconds: candidate.flightSeconds,
+                netRiseCm: candidate.netRiseCm,
+                peakCm: candidate.peakHeightCm,
+              });
+              declined.push({ rep: { ...candidate, admittedDespite: "short_of_box" }, confidence: avgConfidence });
+            } else {
+              repConfidences.push(avgConfidence);
+              reps.push(candidate);
+              events?.push({ t: landingT, kind: "rep", value: Math.round(netRiseM * 1000) / 10 });
+              previousLandingT = landingT;
+            }
           } else if (flightSeconds > MAX_FLIGHT_SECONDS) {
-            events?.push({ t: landingT, kind: "flight_too_long", value: Math.round(flightSeconds * 100) / 100 });
+            events?.push({
+              t: landingT,
+              kind: "flight_too_long",
+              value: Math.round(flightSeconds * 100) / 100,
+              flightSeconds: Math.round(flightSeconds * 1000) / 1000,
+              netRiseCm: cm1(baseline - ySmoothed[landingIdx]),
+              peakCm: cm1(amplitudeSoFar),
+            });
+            amplitudeCandidate(takeoffIdx, landingIdx, peakIdx, baseline, "flight_too_long");
           }
 
           // The new stand height -- wherever that turned out to be (back on
@@ -900,6 +979,35 @@ export function summarizeJumpSet(
   // jump. The best-effort read below is what the trace supports without a clean takeoff and
   // landing: the highest the ankle rose above standing, and the flight around that peak if the
   // trace shows one. Reported with bestEffort set, never withheld.
+  // GATES THAT CONVICT A MAJORITY STAND DOWN (2026-11-29, Rule #1). Three gates decline a
+  // candidate on a MEASUREMENT: short_of_box (the rise against the typed box height, which is
+  // only as right as the take's scale and the number somebody typed), flight_too_long and the
+  // recovery valve (a landing the settle test found late or never). One declined candidate
+  // among good reps is a sample being filtered. When the declined outnumber the reps that
+  // passed, the likelier fault is the yardstick -- a scale reading half its size refuses every
+  // real box jump -- and the take was left with one best-effort rep or none. Same rule the scale
+  // yardsticks follow (rejectImplausibleScales, round five): the candidates come back, each
+  // flagged with the gate that declined it, and the set says so. A step down (dismount_rejected)
+  // is never a candidate: it landed below where it took off.
+  if (declined.length > reps.length) {
+    const merged = [
+      ...reps.map((rep, i) => ({ rep, confidence: repConfidences[i] })),
+      ...declined,
+    ].sort((a, b) => a.rep.takeoffT - b.rep.takeoffT);
+    reps.length = 0;
+    repConfidences.length = 0;
+    merged.forEach(({ rep, confidence }, i) => {
+      const previous = i > 0 ? merged[i - 1].rep : null;
+      reps.push({
+        ...rep,
+        repNumber: i + 1,
+        groundContactSeconds: previous ? Math.round(rep.takeoffT - previous.landingT) / 1000 : null,
+      });
+      repConfidences.push(confidence);
+    });
+    events?.push({ t: reps[reps.length - 1].landingT, kind: "gates_stood_down", value: declined.length });
+  }
+
   let bestEffort = false;
   if (reps.length === 0) {
     const rep = bestEffortJump(rawPoints, ySmoothed, triggerM, SETTLE_FRAMES);
@@ -942,6 +1050,8 @@ export function summarizeJumpSet(
   // Flat reps only: g*t^2/8 rests on a symmetric parabola, and a box jump's landing height would
   // feed the trace's own scale back into the supposedly scale-free half.
   const gravityReadings = reps
+    // A candidate let back in on its amplitude has no flight time the ruler could read.
+    .filter((rep) => rep.admittedDespite == null || rep.admittedDespite === "short_of_box")
     .map((rep) =>
       gravityReadingFromJump({
         flightSeconds: rep.flightSeconds,

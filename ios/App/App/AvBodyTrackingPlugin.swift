@@ -2027,11 +2027,24 @@ public class AvBodyTrackingPlugin: CAPPlugin, CAPBridgedPlugin, AVCaptureFileOut
         if ctx.coreMlDetectionEnabled {
             result["objectLock"] = coreMlImplementDetector.telemetry.dictionary
         }
+        // Asked for an object and the model did not load: say so, or the take reads like a mode
+        // that never asked (Rule #4).
+        if ctx.coreMlTargetLabel != nil, !ctx.coreMlDetectionEnabled {
+            result["objectDetectorUnavailable"] = true
+        }
         if ctx.coreMlSecondaryEnabled {
             result["objectLockSecondary"] = coreMlSecondaryDetector.telemetry.dictionary
         }
         if state.boxTopCandidates.count >= minBoxTopSamples {
             result["boxTopNormalizedY"] = Self.median(state.boxTopCandidates)
+        }
+        // A box seen on too few frames to be used is still a reading (Rule #4): say how many
+        // frames saw it and what they read, so a refused box can be checked.
+        if ctx.detectBox {
+            result["boxTopCandidateFrames"] = state.boxTopCandidates.count
+            if !state.boxTopCandidates.isEmpty, state.boxTopCandidates.count < minBoxTopSamples {
+                result["boxTopIfAdmitted"] = Self.median(state.boxTopCandidates)
+            }
         }
         if let freeDiskSpaceBytes = availableDiskSpaceBytes() {
             result["freeDiskSpaceBytes"] = freeDiskSpaceBytes
@@ -2507,6 +2520,11 @@ public class AvBodyTrackingPlugin: CAPPlugin, CAPBridgedPlugin, AVCaptureFileOut
         let minBoxTopSamples = 5
         let boxTopNormalizedY: Double? = state.boxTopCandidates.count >= minBoxTopSamples
             ? Self.median(state.boxTopCandidates) : nil
+        // A box seen on too few frames to be used is still a reading (Rule #4).
+        let boxTopCandidateFrames: Int? = ctx.detectBox ? state.boxTopCandidates.count : nil
+        let boxTopIfAdmitted: Double? =
+            !state.boxTopCandidates.isEmpty && state.boxTopCandidates.count < minBoxTopSamples
+            ? Self.median(state.boxTopCandidates) : nil
         if ctx.detectBox {
             logDiag(
                 "box detection: \(state.boxTopCandidates.count) candidate frames, "
@@ -2526,6 +2544,8 @@ public class AvBodyTrackingPlugin: CAPPlugin, CAPBridgedPlugin, AVCaptureFileOut
         // local snapshot avoids the whole question.
         let objectLockTelemetry: [String: Any]? =
             ctx.coreMlDetectionEnabled ? coreMlImplementDetector.telemetry.dictionary : nil
+        // Asked for an object and the model did not load (Rule #4): recorded, never silent.
+        let objectDetectorUnavailable = ctx.coreMlTargetLabel != nil && !ctx.coreMlDetectionEnabled
         let objectLockSecondaryTelemetry: [String: Any]? =
             ctx.coreMlSecondaryEnabled ? coreMlSecondaryDetector.telemetry.dictionary : nil
         if let objectLockTelemetry {
@@ -2604,6 +2624,9 @@ public class AvBodyTrackingPlugin: CAPPlugin, CAPBridgedPlugin, AVCaptureFileOut
                 if let boxTopNormalizedY = boxTopNormalizedY {
                     result["boxTopNormalizedY"] = boxTopNormalizedY
                 }
+                if objectDetectorUnavailable { result["objectDetectorUnavailable"] = true }
+                if let boxTopCandidateFrames { result["boxTopCandidateFrames"] = boxTopCandidateFrames }
+                if let boxTopIfAdmitted { result["boxTopIfAdmitted"] = boxTopIfAdmitted }
                 if let videoAsset = videoAssetTelemetry {
                     result["videoAsset"] = videoAsset
                 }

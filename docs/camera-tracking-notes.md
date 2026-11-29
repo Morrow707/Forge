@@ -18,6 +18,31 @@ See the RULE #1 section at the top of CLAUDE.md for the full statement.
 
 **WHOLE-SYSTEM READ, 2026-11-29 (no filming). Two save-path bugs fixed; four open items named.**
 
+- **Seventh commit: the jump gates and the native overwatch and detector, re-read against Rule #1.**
+  - **Jump gates that convict a majority stand down** (`summarizeJumpSet`). Three gates decline a
+    candidate on a measurement: `short_of_box` (rise under half the typed box, only as right as
+    the scale and the typed height), `flight_too_long` and `recovery_valve`. When the declined
+    outnumber the reps that passed, they come back as reps, each flagged `admittedDespite`, and
+    the take records `gates_stood_down`. One declined candidate among good reps is still
+    filtered (the 11-23 spike). A step down (`dismount_rejected`) is never a candidate. Every
+    paired box jump on record counts the same reps as before
+    (`every-paired-take-still-counts-its-reps.test.ts`).
+  - **Every declined candidate records what it measured** (`jumpEvents[].flightSeconds`,
+    `netRiseCm`, `peakCm`), so a wrongly declined jump can be checked against the sensor.
+  - **`bestEffort` on a jump rep was stripped by the save schema** (never declared in
+    `jumpBreakdownEntrySchema`); declared now, with `admittedDespite`.
+  - **Native, read and found sound:** overwatch's `judge` records and withholds nothing; the
+    detector's refusals are per frame and each is counted; a file read that fails partway still
+    returns the frames it read. Every `call.reject` is a real failure (camera, file, cancel,
+    stall), and each now saves a row with its reason (commits one and two above).
+  - **Native, two silent cases now recorded:** a box seen on fewer than 5 frames was dropped with
+    no trace (`recording.boxTopCandidateFrames`, `recording.boxTopIfAdmitted`); a detector model
+    that failed to load read the same as a mode that never asked for an object
+    (`recording.objectDetectorUnavailable`).
+  - **Open, not changed:** the stall watchdog ("Analysis timed out", no frame for 15s) returns
+    none of the frames already read. They belong to the stuck thread; handing them over safely
+    needs a phone to test on. The take still saves a row with the reason.
+
 - **BUG, fixed (server): the diagnostics validator refused nine trackers.** `bodyPose` and
   `objectDetection` were required objects in `trackingDiagnosticsSchema`. The native sprint,
   mechanics and sled dialogs and the web kettlebell, med ball, swing and sled dialogs send neither,

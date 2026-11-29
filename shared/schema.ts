@@ -10318,6 +10318,9 @@ export const trackingDiagnosticsSchema = z.object({
       captureFrameRate: z.number().optional(),
       sampleStride: z.number().optional(),
       boxTopNormalizedY: z.number().optional(),
+      boxTopCandidateFrames: z.number().optional(),
+      boxTopIfAdmitted: z.number().optional(),
+      objectDetectorUnavailable: z.boolean().optional(),
     })
     .optional()
     .nullable(),
@@ -10454,7 +10457,17 @@ export const trackingDiagnosticsSchema = z.object({
   limbMeasurementLift: z.string().nullable().optional(),
   // What the jump state machine decided, in take order -- see jump-tracking.ts.
   jumpEvents: z
-    .array(z.object({ t: z.number(), kind: z.string(), value: z.number().optional() }))
+    .array(
+      z.object({
+        t: z.number(),
+        kind: z.string(),
+        value: z.number().optional(),
+        // What a declined candidate measured (2026-11-29) -- see JumpSegmentationEvent.
+        flightSeconds: z.number().optional(),
+        netRiseCm: z.number().optional(),
+        peakCm: z.number().optional(),
+      }),
+    )
     .nullable()
     .optional(),
   // WHY EACH FAULT RULE DECIDED WHAT IT DID. A zod object strips what it does not declare,
@@ -10951,6 +10964,9 @@ export const diagnosticsThatNeverRefuseASave = z
 // ground-contact time.
 export const jumpBreakdownEntrySchema = z.object({
   repNumber: z.number(),
+  // The gate that declined this candidate before the gates stood down -- jump-tracking.ts.
+  admittedDespite: z.string().optional().nullable(),
+  bestEffort: z.boolean().optional().nullable(),
   flightSeconds: z.number(),
   jumpHeightCm: z.number(),
   // Vertical takeoff velocity -- see jump-tracking.ts's JumpRep.takeoffVelocityMps.
