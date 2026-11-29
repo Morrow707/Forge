@@ -398,6 +398,8 @@ export type TrackingDiagnostics = {
     // True only when two independent sources agreed. A lone source can be right, but nothing
     // corroborated it, and the difference matters when a number looks wrong later.
     scaleCorroborated?: boolean;
+    /** Set when no real ruler existed and the scale is an assumed average stature. */
+    assumedStatureIn?: number | null;
     // THE 3D SKELETON RULER, BONE BY BONE -- see body-3d-ruler.ts. Its first real take scaled
     // a set 1.8x too small off one bone whose 2D read was wrong, and nothing said which bone.
     /** The athlete's remembered bones for this lift, read on this take -- see
@@ -668,6 +670,8 @@ export type TrackingDiagnostics = {
       distanceM: number | null;
       framesUsed: number | null;
       ankleHeightM: number | null;
+      rayDownwardComponent?: number | null;
+      uncertaintyFraction?: number | null;
       refusedBecause: string | null;
       fovDeg: number | null;
       ratioTo: Record<string, number>;

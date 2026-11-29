@@ -19,8 +19,8 @@ import { Circle, Square, X, XCircle, AlertTriangle } from "lucide-react";
 import { useAvBodyTracking } from "@/lib/use-av-body-tracking";
 import { AvCameraChrome } from "@/components/av-camera-chrome";
 import { visionJointsToWorldLandmarks, visionBoxTopToWorldY } from "@/lib/vision-body-landmarks";
-import { bodyScaleFallbacks } from "@/lib/body-scale-fallback";
-import { LIDAR_FLOOR_RULER_UNCERTAINTY, lidarFloorScale, type LidarFloorScan } from "@/lib/lidar-floor-ruler";
+import { bodyScaleFallbacks, lastResortScale } from "@/lib/body-scale-fallback";
+import { lidarFloorScale, type LidarFloorScan } from "@/lib/lidar-floor-ruler";
 import { fovDegFromActiveFormat } from "@/lib/body-3d-ruler";
 import {
   deriveJumpPoint, deriveHipPoint,
@@ -414,7 +414,7 @@ export function AvJumpTrackerDialog({
       heightIn,
     });
     const lidarEstimate = lidarRuler.reading
-      ? { source: "lidar" as const, scale: lidarRuler.reading.scale, uncertaintyFraction: LIDAR_FLOOR_RULER_UNCERTAINTY }
+      ? { source: "lidar" as const, scale: lidarRuler.reading.scale, uncertaintyFraction: lidarRuler.reading.uncertaintyFraction }
       : null;
     const jumpScaleCandidates = [
       ...(boxScale != null
@@ -438,7 +438,9 @@ export function AvJumpTrackerDialog({
       heightIn,
     );
     const jumpVerdict = reconcileScaleEstimates(jumpScalesKept, t.maxScaleAgreementTolerance);
-    const scaleFactor = jumpVerdict.scale ?? bodyScale ?? bodyFallbacks.candidates[0]?.scale ?? null;
+    // No ruler at all still gets a number: see lastResortScale (Rule #1).
+    const lastResort = lastResortScale(jumpVerdict.scale ?? bodyScale ?? bodyFallbacks.candidates[0]?.scale ?? null, rawFrames);
+    const scaleFactor = lastResort.scale;
 
     // THE ATHLETE'S REMEMBERED BONES ON A JUMP (2026-11-23). Scott: the body camera "should be
     // learning limb length". The bar tracker has read and taught the per-lift bones since
@@ -475,6 +477,7 @@ export function AvJumpTrackerDialog({
     // for the same reason: a jump that comes back wrong should say which half was wrong instead
     // of leaving it to be reconstructed from the one number on the card.
     const jumpCalibrationDiagnostics = {
+      assumedStatureIn: lastResort.assumedStatureIn,
       // The box ruler has carried its own name since 2026-11-23. Before that it was handed in as
       // "plate" and renamed here, field by field, for the reader -- which missed scaleBlend, so
       // the export named a plate on every box jump.
@@ -505,6 +508,8 @@ export function AvJumpTrackerDialog({
         distanceM: lidarRuler.reading ? Math.round(lidarRuler.reading.distanceM * 1000) / 1000 : null,
         framesUsed: lidarRuler.reading?.framesUsed ?? null,
         ankleHeightM: lidarRuler.reading ? Math.round(lidarRuler.reading.ankleHeightM * 1000) / 1000 : null,
+        rayDownwardComponent: lidarRuler.reading ? Math.round(lidarRuler.reading.rayDownwardComponent * 1000) / 1000 : null,
+        uncertaintyFraction: lidarRuler.reading ? Math.round(lidarRuler.reading.uncertaintyFraction * 1000) / 1000 : null,
         refusedBecause: lidarRuler.refusedBecause,
         fovDeg: lidarFovDeg ?? null,
         ratioTo: lidarRuler.reading
@@ -574,11 +579,8 @@ export function AvJumpTrackerDialog({
         calibration: { scaleFactor: null, ...calibrationFrames },
       });
       const emptyMetrics: JumpSetMetrics = { ...EMPTY_JUMP_METRICS, captureDeviceInfo, trackingDiagnostics: diagnostics };
-      // No number is better than a wrong one -- see this file's own comment
-      // on why an uncalibrated Vision reading can't degrade gracefully the
-      // way ARKit's can. Same "couldn't get a clean read, but the clip
-      // still saves" UX ArJumpTrackerDialog already has for its own
-      // different failure reason (summarizeJumpSet returning null).
+      // Reached only when no body was seen at all: with a body in frame and no ruler, the
+      // last-resort scale above has already given the take its numbers (Rule #1).
       if (recordVideo && uploadPromise) {
         try {
           const result = await uploadPromise;

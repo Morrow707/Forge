@@ -22,7 +22,7 @@ import {
   visionRefineGripSeed,
   type ImplementPoint,
 } from "@/lib/vision-body-landmarks";
-import { bodyScaleFallbacks } from "@/lib/body-scale-fallback";
+import { bodyScaleFallbacks, lastResortScale } from "@/lib/body-scale-fallback";
 import type {
   PoseFrame as NativePoseFrame,
   CaptureDeviceInfo,
@@ -516,7 +516,9 @@ export function AvMedballTrackerDialog({
       ],
       t.maxScaleAgreementTolerance,
     );
-    const scaleFactor = scaleVerdict.scale ?? heightScale ?? bodyFallbacks.candidates[0]?.scale ?? null;
+    // No ruler at all still gets a number: see lastResortScale (Rule #1).
+    const lastResort = lastResortScale(scaleVerdict.scale ?? heightScale ?? bodyFallbacks.candidates[0]?.scale ?? null, calibrationInput);
+    const scaleFactor = lastResort.scale;
     const scaleDiagnostics = {
       scaleSource: (scaleVerdict.agreedSources.length > 1 ? "both" : (scaleVerdict.agreedSources[0] ?? null)) as
         | "height" | "both" | "shoulder_width" | "body_3d" | "lidar" | null,
@@ -526,6 +528,7 @@ export function AvMedballTrackerDialog({
         ...(lidar.estimate ? [{ source: "lidar", scale: lidar.estimate.scale, measured: null, samples: null }] : []),
       ],
       scaleCorroborated: scaleVerdict.corroborated,
+      assumedStatureIn: lastResort.assumedStatureIn,
       body3DRuler: bodyFallbacks.body3DRuler,
       lidarFloor: lidar.record([
         ...(heightScale != null ? [{ source: "height", scale: heightScale }] : []),

@@ -10635,6 +10635,9 @@ export const trackingDiagnosticsSchema = z.object({
         .max(8)
         .optional(),
       scaleCorroborated: z.boolean().optional(),
+      // Set when no real ruler existed and the scale is an assumed average stature: see
+      // lastResortScale in client/src/lib/body-scale-fallback.ts.
+      assumedStatureIn: z.number().optional().nullable(),
       // The athlete's remembered bones for this lift, read on this take (2026-11-16).
       bodyModel: z
         .object({
@@ -10788,6 +10791,8 @@ export const trackingDiagnosticsSchema = z.object({
           distanceM: z.number().nullable(),
           framesUsed: z.number().nullable(),
           ankleHeightM: z.number().nullable(),
+          rayDownwardComponent: z.number().optional().nullable(),
+          uncertaintyFraction: z.number().optional().nullable(),
           refusedBecause: z.string().max(60).nullable(),
           fovDeg: z.number().nullable(),
           ratioTo: z.record(z.string().max(40), z.number()),

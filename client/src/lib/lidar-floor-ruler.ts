@@ -75,7 +75,27 @@ export type LidarFloorReading = {
   distanceM: number;
   framesUsed: number;
   ankleHeightM: number;
+  /** How steeply the ray to the feet points at the floor (1 straight down, near 0 grazing). */
+  rayDownwardComponent: number;
+  /** What this take's own geometry says the ruler can be trusted to: see geometryUncertainty. */
+  uncertaintyFraction: number;
 };
+
+/** HOW WRONG THIS TAKE'S OWN GEOMETRY LETS THE RULER BE (2026-11-29).
+ *
+ *  The distance is lens height over the ray's downward component, so an error in the ray's angle
+ *  becomes an error in distance of (angle error / downward component). A high tripod close in
+ *  looks steeply down at the feet and barely notices a pixel; a low tripod far away looks along
+ *  the floor and a pixel moves the answer a long way. The angle error used is the ankle jitter
+ *  this file already states (about 1% of the frame), turned into an angle by the lens.
+ *
+ *  FLOORED at LIDAR_FLOOR_RULER_UNCERTAINTY, so it can only ever LOOSEN the ruler -- the shoulder
+ *  ruler's rule of 2026-10-09. Derived from geometry, not fitted on any take. */
+const ANKLE_JITTER_OF_FRAME = 0.01;
+export function geometryUncertainty(fovDeg: number, rayDownwardComponent: number): number {
+  const angleError = ANKLE_JITTER_OF_FRAME * TWO * Math.tan(fovDeg * DEG_TO_RAD * HALF);
+  return Math.max(LIDAR_FLOOR_RULER_UNCERTAINTY, angleError / rayDownwardComponent);
+}
 
 export type LidarFloorRefusal =
   | "no_scan"
@@ -177,5 +197,17 @@ export function lidarFloorScale(input: {
   const scale = perFrame.length > 0 ? perFrame[0].metresPerPixelPerMetre : null;
   if (depths.length < MIN_FRAMES || scale == null) return { reading: null, refusedBecause: "no_feet_on_the_floor" };
   const distanceM = median(depths);
-  return { reading: { scale: distanceM * scale, distanceM, framesUsed: depths.length, ankleHeightM }, refusedBecause: null };
+  // The ray's downward component at the median distance: depth = plane / down, so down = plane / depth.
+  const rayDownwardComponent = planeBelowCamera / distanceM;
+  return {
+    reading: {
+      scale: distanceM * scale,
+      distanceM,
+      framesUsed: depths.length,
+      ankleHeightM,
+      rayDownwardComponent,
+      uncertaintyFraction: geometryUncertainty(fovDeg, rayDownwardComponent),
+    },
+    refusedBecause: null,
+  };
 }

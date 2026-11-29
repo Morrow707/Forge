@@ -22,7 +22,7 @@ import {
 } from "@shared/athlete-body-model";
 import { measureLegVisibility, measureLimbsInMetres, measureLimbSpansInUnits, type LegVisibility } from "@/lib/measure-limbs";
 import { measureBodyLoss } from "@/lib/body-loss";
-import { LIDAR_FLOOR_RULER_UNCERTAINTY, lidarFloorScale, type LidarFloorScan } from "@/lib/lidar-floor-ruler";
+import { lidarFloorScale, type LidarFloorScan } from "@/lib/lidar-floor-ruler";
 import { DEPTH_RULER_BIAS, DEPTH_RULER_UNCERTAINTY, body3DScaleFromFrames, depthRulerScale, fovDegFromActiveFormat } from "@/lib/body-3d-ruler";
 import { measureAxisForeshortening } from "@/lib/axis-foreshortening";
 import { body3DCandidate } from "@/lib/body-scale-fallback";
@@ -1492,7 +1492,7 @@ export function AvBarTrackerDialog({
       heightIn,
     });
     const lidarEstimate: ScaleEstimate | null = lidarRuler.reading
-      ? { source: "lidar", scale: lidarRuler.reading.scale, uncertaintyFraction: LIDAR_FLOOR_RULER_UNCERTAINTY }
+      ? { source: "lidar", scale: lidarRuler.reading.scale, uncertaintyFraction: lidarRuler.reading.uncertaintyFraction }
       : null;
 
     // Every candidate is checked against the athlete's own height before any of them is ranked --
@@ -2467,6 +2467,8 @@ export function AvBarTrackerDialog({
         distanceM: lidarRuler.reading ? Math.round(lidarRuler.reading.distanceM * 1000) / 1000 : null,
         framesUsed: lidarRuler.reading?.framesUsed ?? null,
         ankleHeightM: lidarRuler.reading ? Math.round(lidarRuler.reading.ankleHeightM * 1000) / 1000 : null,
+        rayDownwardComponent: lidarRuler.reading ? Math.round(lidarRuler.reading.rayDownwardComponent * 1000) / 1000 : null,
+        uncertaintyFraction: lidarRuler.reading ? Math.round(lidarRuler.reading.uncertaintyFraction * 1000) / 1000 : null,
         refusedBecause: lidarRuler.refusedBecause,
         fovDeg: lidarFovDeg ?? null,
         ratioTo: lidarRuler.reading

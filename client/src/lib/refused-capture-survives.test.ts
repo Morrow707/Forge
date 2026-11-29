@@ -265,7 +265,9 @@ describe("a skill capture survives its video failing", () => {
   it.each(skillDialogs)("%s keeps the upload in its own try", (file) => {
     const src = readFileSync(join(COMPONENTS, file), "utf8");
     const upload = src.indexOf("uploadOrQueueVideo(");
-    const log = src.indexOf("/api/athlete/skill-session-logs");
+    // The LAST post to the route: since 2026-11-29 an earlier one records a failed analysis, before
+    // any upload exists. The save this rule is about is the one that follows the upload.
+    const log = src.lastIndexOf("/api/athlete/skill-session-logs");
     expect(upload).toBeGreaterThan(-1);
     expect(log).toBeGreaterThan(upload);
     // The catch that protects the upload has to sit BETWEEN it and the session-log save, or the

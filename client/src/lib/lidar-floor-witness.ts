@@ -14,7 +14,7 @@
  * a null estimate and a record that says why, and the take reads as it did before (Rule #1).
  */
 import { fovDegFromActiveFormat } from "./body-3d-ruler";
-import { LIDAR_FLOOR_RULER_UNCERTAINTY, lidarFloorScale, type LidarFloorScan } from "./lidar-floor-ruler";
+import { lidarFloorScale, type LidarFloorScan } from "./lidar-floor-ruler";
 import type { PoseFrame as NativePoseFrame } from "./native-av-preview";
 
 /** The fields of a finished recording the LiDAR ruler reads. Every one is optional: a phone with
@@ -46,7 +46,7 @@ export function lidarFloorWitness(input: {
   });
   const reading = ruler.reading;
   const estimate = reading
-    ? { source: "lidar" as const, scale: reading.scale, uncertaintyFraction: LIDAR_FLOOR_RULER_UNCERTAINTY }
+    ? { source: "lidar" as const, scale: reading.scale, uncertaintyFraction: reading.uncertaintyFraction }
     : null;
   const record = (others: { source: string; scale: number | null | undefined }[] = []) => ({
     scan: input.recording?.lidarFloor ?? null,
@@ -55,6 +55,8 @@ export function lidarFloorWitness(input: {
     distanceM: reading ? round3(reading.distanceM) : null,
     framesUsed: reading?.framesUsed ?? null,
     ankleHeightM: reading ? round3(reading.ankleHeightM) : null,
+    rayDownwardComponent: reading ? round3(reading.rayDownwardComponent) : null,
+    uncertaintyFraction: reading ? round3(reading.uncertaintyFraction) : null,
     refusedBecause: ruler.refusedBecause,
     fovDeg: fovDeg ?? null,
     ratioTo: reading

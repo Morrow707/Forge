@@ -19,7 +19,7 @@ import type { Landmark } from "@mediapipe/tasks-vision";
 import type { PoseFrame as NativePoseFrame } from "./native-av-preview";
 import { body3DScaleFromFrames, type Body3DScaleReading } from "./body-3d-ruler";
 import { measureLimbSpansInUnits } from "./measure-limbs";
-import { shoulderWidthScaleFromFrames, type ScaleEstimate, type ShoulderScaleReading } from "./pose-tracking";
+import { calibrateFromFrames, shoulderWidthScaleFromFrames, type ScaleEstimate, type ShoulderScaleReading } from "./pose-tracking";
 
 export type BodyScaleFallbacks = {
   candidates: ScaleEstimate[];
@@ -167,4 +167,23 @@ export function bodyScaleFallbacks(
     frameHeight: nativeFrames.find((f) => f.frameHeight > 0)?.frameHeight ?? null,
   };
   return { candidates, body3D, shoulders, diagnostics, body3DRuler, shoulderRuler };
+}
+
+/** THE RULER OF LAST RESORT: AN AVERAGE ADULT'S HEIGHT (2026-11-29).
+ *
+ *  A take with a body in frame and no ruler at all (no height on file, no 3D frames, no object, no
+ *  LiDAR) used to save an empty row. Rule #1: a wrong number carries information and an empty row
+ *  carries none. So when every real ruler is absent, the body's own span is read against an
+ *  assumed stature, the take gets its numbers, and `calibration.assumedStatureIn` says in the
+ *  export that the scale is a population guess (wrong by however far this athlete is from average,
+ *  about 4% per 3 inches). It never votes and never replaces a ruler that exists. */
+export const ASSUMED_STATURE_IN = 69;
+
+export function lastResortScale(
+  realScale: number | null | undefined,
+  frames: { worldLandmarks: Landmark[] }[],
+): { scale: number | null; assumedStatureIn: number | null } {
+  if (realScale != null) return { scale: realScale, assumedStatureIn: null };
+  const assumed = calibrateFromFrames(frames, ASSUMED_STATURE_IN);
+  return assumed != null ? { scale: assumed, assumedStatureIn: ASSUMED_STATURE_IN } : { scale: null, assumedStatureIn: null };
 }

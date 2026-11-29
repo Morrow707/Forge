@@ -28,15 +28,24 @@ See the RULE #1 section at the top of CLAUDE.md for the full statement.
   the capture export never listed it. It now carries the stage it died at, the error and the frames
   read (`analysisFailedDiagnostics`; the hook's `lastAnalysisFailure`). Same for the three web
   dialogs' empty rows. `a-failed-analysis-still-explains-itself.test.ts`.
-- **Open, not fixed (each withholds something a take measured):**
-  1. Sprint, mechanics and sled: when analysis fails the dialog goes back to the camera and saves
-     nothing. No row, no clip.
-  2. Jump with no scale saves empty metrics, though flight time needs no scale. Its comment still
-     reads "No number is better than a wrong one".
-  3. Kettlebell and med ball with no scale save empty; rep count and tempo need no scale.
-  4. LiDAR states 0.06 at every geometry. Its error grows with distance over lens height (a low
-     tripod far away is several times worse than a high one close), and it measures the FEET's
-     distance, not the bar's. Read `ratioTo` against tripod height before trusting the 0.06.
+- **Fixed the same day (second commit):**
+  1. **Sprint and mechanics write a row when analysis fails** (the stage, the error, frames read).
+     Sent with NO set number: with one, the server writes over that set's row and deletes its clip.
+     Not sent when the athlete cancelled. The sled already saved a row; its row carries no
+     diagnostics because its `onCapture(null, ...)` has nowhere to put them (open).
+  2. **Jump, kettlebell and med ball never save empty for lack of a ruler.** With a body in frame
+     and no ruler at all, the body's span is read against an assumed 69in stature
+     (`lastResortScale`, body-scale-fallback.ts) and `calibration.assumedStatureIn` says so. It
+     never votes and never replaces a ruler that exists. Empty is now only "no body was seen".
+  3. **LiDAR's stated trust follows the take's geometry** (`geometryUncertainty`): ankle jitter (1%
+     of the frame, turned into an angle by the lens) over the ray's downward component, FLOORED at
+     0.06 so it can only loosen. At 1x with the lens 1m up and the athlete 3m away it stays 0.06;
+     at 0.5x the same set-up reads about 0.08; a lens 0.5m up at 4m reads about 0.25. Derived, not
+     fitted. `lidarFloor.rayDownwardComponent` and `.uncertaintyFraction` are in the export. No
+     ledger row carries a LiDAR vote, so no number on record moves.
+- **Still open:** LiDAR measures the FEET's distance, not the bar's (an angled bench differs);
+  the bar tracker with no scale still withholds metres (it saves reps, tempo and velocity loss)
+  and was left alone on a filming day; the web trackers were not read line by line.
 
 **LIDAR IN EVERY NATIVE TRACKER, 2026-11-29 (no filming).** Scott: "wire lidar into the other 6."
 All eight iPhone trackers now ask for the floor scan at Record and write `calibration.lidarFloor`.
