@@ -66,7 +66,10 @@ See the RULE #1 section at the top of CLAUDE.md for the full statement.
     refusal (4xx) is HELD and retried on a slowing clock, never dropped. The newest save of a set
     replaces an older queued one, so a stale take is never replayed over a retake. Sent only for
     the account that filmed it. Loaded after first paint (the eager bundle had 216 bytes of room).
-    Not built: a screen showing what is waiting (the debug console's SAVE lines say).
+    **The Video Bank shows what is waiting** (`waiting-to-send-card.tsx`, rules in
+    `waiting-to-send.ts`): each unsent workout day and skill take for the signed-in account, whether
+    it is waiting for a connection or held by the server (with the server's sentence), and a Send
+    now button that also retries held takes at once. The dashboard banner counts them.
 - **Still open:** LiDAR measures the FEET's distance, not the bar's (an angled bench differs).
   None of the web changes has been run in a browser with a camera.
 

@@ -12,6 +12,7 @@ import { apiRequest, queryClient } from "@/lib/queryClient";
 import {
   SKILL_SESSION_URL,
   flushSkillSessionsWith,
+  readQueue,
   saveSkillSessionWith,
   type SkillSaveResult,
   type SkillSessionBody,
@@ -35,15 +36,20 @@ export function saveSkillSession(body: SkillSessionBody): Promise<SkillSaveResul
 let flushing = false;
 
 /** Send what is queued. One run at a time; a second trigger while one is in flight is dropped. */
-export async function flushSkillSessions(): Promise<void> {
+export async function flushSkillSessions(options: { force?: boolean } = {}): Promise<void> {
   if (flushing) return;
   flushing = true;
   try {
-    const sent = await flushSkillSessionsWith(deps);
+    const sent = await flushSkillSessionsWith(deps, options);
     if (sent > 0) void queryClient.invalidateQueries({ queryKey: ["/api/athlete/skill-day"] });
   } finally {
     flushing = false;
   }
+}
+
+/** The takes waiting on this device, for the screen that lists them. */
+export function queuedSkillSessions() {
+  return readQueue(deps.storage);
 }
 
 export function startSkillSessionSync(): void {

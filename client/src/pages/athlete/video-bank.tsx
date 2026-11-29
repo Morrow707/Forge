@@ -5,6 +5,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { ReadFailed } from "@/components/read-failed";
+import { WaitingToSendCard } from "@/components/waiting-to-send-card";
 import { apiRequest, ApiError, getJson, resolveApiUrl } from "@/lib/queryClient";
 import {
   listPendingVideos,
@@ -124,6 +125,10 @@ export default function AthleteVideoBank() {
       <p className="mb-6 text-sm text-muted-foreground">
         {t("Videos recorded with no Wi-Fi are saved right here on your device instead of using your cellular data, they upload automatically once you're connected, or you can send them now, cellular data and all.")}
       </p>
+
+      {/* Sets and skill takes this device has not sent yet. Not gated on `supported`: these queue
+          in the browser too, where clips do not. */}
+      <WaitingToSendCard />
 
       {!supported ? (
         <p className="py-6 text-center text-sm text-muted-foreground">

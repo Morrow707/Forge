@@ -141,9 +141,11 @@ export async function saveSkillSessionWith(deps: Deps, body: SkillSessionBody): 
 
 /** Send everything queued for the signed-in account. Returns how many landed. Never throws and
  *  never drops: a take that fails again stays, with its next try pushed out if the server refused. */
-export async function flushSkillSessionsWith(deps: Deps): Promise<number> {
+export async function flushSkillSessionsWith(deps: Deps, options: { force?: boolean } = {}): Promise<number> {
+  // `force` is the athlete tapping Send now: a held take is tried at once, not on its clock.
   const due = readQueue(deps.storage).filter(
-    (entry) => belongsToCurrentUser(entry.ownerId) && !(entry.nextTryAt != null && entry.nextTryAt > deps.now()),
+    (entry) =>
+      belongsToCurrentUser(entry.ownerId) && (options.force === true || !(entry.nextTryAt != null && entry.nextTryAt > deps.now())),
   );
   // One at a time, in the order they were filmed: each step waits for the one before it.
   return due.reduce<Promise<number>>(async (sentSoFar, entry) => (await sentSoFar) + (await flushOne(deps, entry)), Promise.resolve(0));
