@@ -1,3 +1,4 @@
+import { analysisFailedDiagnostics } from "@/lib/tracking-diagnostics";
 import type { MovementProfile } from "@shared/schema";
 import { declareObjectSystem } from "@shared/capture-object-system";
 import { logDebug } from "@/lib/debug-console";
@@ -190,7 +191,13 @@ export function AvHorizontalLoadTrackerDialog({
    * mean "use this file's own default", so a profile can tune one threshold without
    * restating the rest. */
   movementProfile?: MovementProfile | null;
-  onCapture: (metrics: HorizontalLoadSetMetrics | null, videoUrl?: string, skeletonFrames?: PoseFrame[] | null) => void;
+  /** `diagnostics` is set only when `metrics` is null: the reason a filmed take has no numbers. */
+  onCapture: (
+    metrics: HorizontalLoadSetMetrics | null,
+    videoUrl?: string,
+    skeletonFrames?: PoseFrame[] | null,
+    diagnostics?: TrackingDiagnostics | null,
+  ) => void;
   videoContext?: VideoRecordContext;
 }) {
   const t = useT();
@@ -258,6 +265,7 @@ export function AvHorizontalLoadTrackerDialog({
     startRecording,
     cancelRecording,
     stopRecordingAndAnalyze,
+    lastAnalysisFailure,
     cancelAnalysis,
   } = useAvBodyTracking(open && (step === "calibrate" || step === "capture"));
 
@@ -397,7 +405,12 @@ export function AvHorizontalLoadTrackerDialog({
           ? t("Couldn't finish analyzing this take, but your video was saved for your coach.")
           : t("Couldn't finish analyzing this take. The set was saved without numbers."),
       );
-      onCapture(null, salvagedVideoUrl, null);
+      onCapture(
+        null,
+        salvagedVideoUrl,
+        null,
+        analysisFailedDiagnostics(lastAnalysisFailure(), declareObjectSystem("av_horizontal_load")),
+      );
       setSaving(false);
       onOpenChange(false);
       setReadFailed(true);

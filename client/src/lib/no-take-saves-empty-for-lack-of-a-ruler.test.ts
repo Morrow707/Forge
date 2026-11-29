@@ -110,3 +110,21 @@ describe("a sprint or mechanics take whose analysis failed writes a row", () => 
     });
   }
 });
+
+describe("the bar tracker and the sled, 2026-11-29", () => {
+  it("the bar falls back to an assumed stature only when the vote produced nothing", () => {
+    const src = read("av-bar-tracker-dialog.tsx");
+    expect(src).toContain("const scaleFactor = scaleVerdict.scale ?? assumedScale;");
+    expect(src).toMatch(/const assumedScale =\s*scaleVerdict\.scale != null\s*\? null/);
+    expect(src).toContain("assumedStatureIn: assumedScale != null ? ASSUMED_STATURE_IN : null,");
+  });
+
+  it("the sled's failed-analysis row carries its reason to the page", () => {
+    const sled = read("av-horizontal-load-tracker-dialog.tsx");
+    expect(sled).toMatch(/onCapture\(\s*null,\s*salvagedVideoUrl,\s*null,\s*analysisFailedDiagnostics\(/);
+    expect(sled).not.toMatch(/onCapture\(null, salvagedVideoUrl, null\)/);
+    const page = readFileSync(join(DIR, "..", "pages", "workout.tsx"), "utf8");
+    expect(page).toContain("trackingDiagnostics: metrics?.trackingDiagnostics ?? failureDiagnostics ?? null,");
+  });
+});
+

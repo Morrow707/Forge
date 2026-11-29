@@ -4824,6 +4824,7 @@ function ExerciseLogContent({
             metrics: HorizontalLoadSetMetrics | null,
             videoUrl?: string,
             skeletonFrames?: PoseFrame[] | null,
+            failureDiagnostics?: TrackingDiagnostics | null,
           ) {
             if (trackingSet == null) return;
             const videoPatch = videoUrl ? { formCheckVideoUrl: videoUrl } : {};
@@ -4842,7 +4843,8 @@ function ExerciseLogContent({
                 // capture handlers on this page that never mapped the key, so all of it was
                 // thrown away between the dialog and the server and both sled modes have
                 // appeared in every export with no diagnostics at all.
-                trackingDiagnostics: metrics?.trackingDiagnostics ?? null,
+                // A take with no metrics still carries WHY (the sled's failed-analysis row).
+                trackingDiagnostics: metrics?.trackingDiagnostics ?? failureDiagnostics ?? null,
                 skeletonFrames: skeletonFrames ?? null,
                 ...videoPatch,
               },

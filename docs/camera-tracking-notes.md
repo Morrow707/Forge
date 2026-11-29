@@ -43,9 +43,13 @@ See the RULE #1 section at the top of CLAUDE.md for the full statement.
      at 0.5x the same set-up reads about 0.08; a lens 0.5m up at 4m reads about 0.25. Derived, not
      fitted. `lidarFloor.rayDownwardComponent` and `.uncertaintyFraction` are in the export. No
      ledger row carries a LiDAR vote, so no number on record moves.
-- **Still open:** LiDAR measures the FEET's distance, not the bar's (an angled bench differs);
-  the bar tracker with no scale still withholds metres (it saves reps, tempo and velocity loss)
-  and was left alone on a filming day; the web trackers were not read line by line.
+- **Third commit, same day:** the bar tracker with no ruler reads the body against the assumed
+  stature too (nose to ankle where a body length is a stature, the shoulder span on a lying or
+  seated lift) and keeps its metres, flagged by `calibration.assumedStatureIn`. Reached only when
+  the vote produced no scale; every take on record has one, so none moves. The sled's
+  failed-analysis row now carries its reason (a fourth `onCapture` argument, read by workout.tsx).
+- **Still open:** LiDAR measures the FEET's distance, not the bar's (an angled bench differs); the
+  web trackers were not read line by line.
 
 **LIDAR IN EVERY NATIVE TRACKER, 2026-11-29 (no filming).** Scott: "wire lidar into the other 6."
 All eight iPhone trackers now ask for the floor scan at Record and write `calibration.lidarFloor`.

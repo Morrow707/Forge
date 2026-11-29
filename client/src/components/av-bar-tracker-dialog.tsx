@@ -25,7 +25,7 @@ import { measureBodyLoss } from "@/lib/body-loss";
 import { lidarFloorScale, type LidarFloorScan } from "@/lib/lidar-floor-ruler";
 import { DEPTH_RULER_BIAS, DEPTH_RULER_UNCERTAINTY, body3DScaleFromFrames, depthRulerScale, fovDegFromActiveFormat } from "@/lib/body-3d-ruler";
 import { measureAxisForeshortening } from "@/lib/axis-foreshortening";
-import { body3DCandidate } from "@/lib/body-scale-fallback";
+import { ASSUMED_STATURE_IN, body3DCandidate } from "@/lib/body-scale-fallback";
 import { toast } from "sonner";
 import { Circle, Square, X, XCircle, AlertTriangle } from "lucide-react";
 import { useAvBodyTracking } from "@/lib/use-av-body-tracking";
@@ -1560,7 +1560,18 @@ export function AvBarTrackerDialog({
       scaleTunables.maxScaleAgreementTolerance,
     );
 
-    const scaleFactor = scaleVerdict.scale;
+    // NO RULER AT ALL STILL GETS METRES (Rule #1, 2026-11-29). With every real ruler absent the
+    // take used to keep its reps and tempo and lose every distance. Now the body is read against
+    // an assumed average stature: nose to ankle where a body length is a stature, the shoulder
+    // span otherwise (a lying or seated lift). `calibration.assumedStatureIn` says so in the
+    // export. It never votes, teaches nothing, and is not reached while any real ruler exists.
+    const assumedScale =
+      scaleVerdict.scale != null
+        ? null
+        : ((canUseHeight ? calibrateFromFrames(calibrationInput, ASSUMED_STATURE_IN) : null) ??
+          shoulderWidthScaleFromFrames(calibrationInput, ASSUMED_STATURE_IN, posture, scaleTunables.maxShoulderSpanSpread).scale ??
+          null);
+    const scaleFactor = scaleVerdict.scale ?? assumedScale;
     // WHAT THE OTHER RULERS SAID WITHOUT THE REMEMBERED BONE, for teaching it: a bone learned
     // from a scale it voted in is its own echo. Null unless two or more of them agreed.
     const consensusWithoutBodyModel = (() => {
@@ -1647,6 +1658,7 @@ export function AvBarTrackerDialog({
       scaleCandidates: typeof scaleCandidatesWithWeights;
       scaleOutliers: { source: string; ratioToChosen: number }[];
       scaleCorroborated: boolean;
+      assumedStatureIn: number | null;
       // The shoulder ruler refused or not, and how many rulers actually voted -- see where these
       // are assigned below for the three takes that made them necessary.
       shoulderRuler?: NonNullable<TrackingDiagnostics["calibration"]>["shoulderRuler"];
@@ -1712,6 +1724,7 @@ export function AvBarTrackerDialog({
         ratioToChosen: o.ratioToChosen,
       })),
       scaleCorroborated: scaleVerdict.corroborated,
+      assumedStatureIn: assumedScale != null ? ASSUMED_STATURE_IN : null,
       scalesRejectedAsImplausible: implausibleScales,
       scaleYardstickAbstained: yardsticksAbstained,
       // The shape is recorded whether the read was used or thrown out -- a rejected read is the

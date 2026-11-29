@@ -71,7 +71,9 @@ describe("a capture handler carries the diagnostics blob to the server", () => {
   it("the sled handler specifically, because it is the one that was missing it", () => {
     const sled = handlers.find((h) => h.name === "handleHorizontalLoadCapture");
     expect(sled, "handleHorizontalLoadCapture is gone -- was it renamed?").toBeTruthy();
-    expect(sled!.body).toContain("trackingDiagnostics: metrics?.trackingDiagnostics ?? null");
+    // The rule is that the blob the dialog built reaches the save. Since 2026-11-29 a take with no
+    // metrics also carries its failure reason, so the line reads the metrics' blob first.
+    expect(sled!.body).toMatch(/trackingDiagnostics: metrics\?\.trackingDiagnostics \?\?/);
   });
 
   it("the box jump's headline reads the glitch flag, as build 621 intended", () => {
