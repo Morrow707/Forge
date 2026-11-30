@@ -7,6 +7,8 @@ import { playRestOverAlarm } from "@/lib/audio-cues";
 import { hapticLight } from "@/lib/haptics";
 import { apiRequest } from "@/lib/queryClient";
 import { useT } from "@/i18n";
+import { cancelRestOverNotification, restAlertPlan, scheduleRestOverNotification, type RestAlertWords } from "@/lib/rest-timer-notification";
+import { Capacitor } from "@capacitor/core";
 
 // Backs up the in-page countdown with a real OS push notification so a
 // locked phone (whose JS timers get throttled/suspended) still gets a "rest
@@ -33,6 +35,24 @@ function vibrateRestOver() {
     navigator.vibrate([300, 150, 300, 150, 300]);
   }
 }
+
+/** THE ALERT FOR A REST THE ATHLETE IS NOT LOOKING AT. The phone schedules its own notification
+ *  (rest-timer-notification.ts: no server, no signal needed); only when it cannot does the
+ *  server's push stand in, as it always did on the web. */
+function scheduleAlertForRest(seconds: number, words: RestAlertWords) {
+  void scheduleRestOverNotification(seconds, words).then((localScheduled) => {
+    if (restAlertPlan({ native: Capacitor.isNativePlatform(), localScheduled }) === "server") schedulePushForRest(seconds);
+  });
+}
+
+function cancelAlertForRest() {
+  void cancelRestOverNotification();
+  cancelPushForRest();
+}
+
+/** With this little left and the app on screen, the app rings by itself: the phone's own alert
+ *  is taken back so the two do not both go off. */
+const APP_RINGS_ITSELF_SECONDS = 1;
 
 const PRESETS = [30, 60, 90, 120, 180];
 
@@ -71,6 +91,7 @@ export const RestTimerControl = forwardRef<RestTimerHandle, { defaultSeconds?: n
   const [open, setOpen] = useState(false);
   const [remaining, setRemaining] = useState<number | null>(null);
   const [ringing, setRinging] = useState(false);
+  const alertWords = { title: t("Rest Over"), body: t("Time to get back to it") };
   const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   /** When the running rest ends, on the wall clock. */
   const endsAtRef = useRef<number | null>(null);
@@ -82,7 +103,7 @@ export const RestTimerControl = forwardRef<RestTimerHandle, { defaultSeconds?: n
       setRemaining((current) => {
         if (current !== null || ringing) return current;
         endsAtRef.current = Date.now() + seconds * MS_PER_SECOND;
-        schedulePushForRest(seconds);
+        scheduleAlertForRest(seconds, alertWords);
         return seconds;
       });
     },
@@ -98,6 +119,7 @@ export const RestTimerControl = forwardRef<RestTimerHandle, { defaultSeconds?: n
     // A light tick in the last 5 seconds -- felt through a pocket the way
     // the visual pulse below is seen, without needing eyes on the screen.
     if (remaining <= 5) hapticLight();
+    if (remaining <= APP_RINGS_ITSELF_SECONDS && document.visibilityState === "visible") void cancelRestOverNotification();
     const readClock = () =>
       setRemaining((r) => (r === null ? null : endsAtRef.current != null ? secondsLeft(endsAtRef.current, Date.now()) : r - 1));
     timeoutRef.current = setInterval(readClock, CLOCK_CHECK_MS);
@@ -199,7 +221,7 @@ export const RestTimerControl = forwardRef<RestTimerHandle, { defaultSeconds?: n
           type="button"
           onClick={() => {
             setRemaining(null);
-            cancelPushForRest();
+            cancelAlertForRest();
           }}
           className="flex items-center gap-1.5 text-sm font-semibold text-primary"
         >
@@ -233,7 +255,7 @@ export const RestTimerControl = forwardRef<RestTimerHandle, { defaultSeconds?: n
                 type="button"
                 onClick={() => {
                   setRemaining(null);
-                  cancelPushForRest();
+                  cancelAlertForRest();
                 }}
                 className="mt-2 text-sm font-semibold text-muted-foreground underline"
               >
@@ -271,7 +293,7 @@ export const RestTimerControl = forwardRef<RestTimerHandle, { defaultSeconds?: n
               onClick={() => {
                 endsAtRef.current = Date.now() + s * MS_PER_SECOND;
                 setRemaining(s);
-                schedulePushForRest(s);
+                scheduleAlertForRest(s, alertWords);
                 setOpen(false);
               }}
               className={cn(

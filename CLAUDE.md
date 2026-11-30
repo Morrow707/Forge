@@ -7696,6 +7696,22 @@ app: no build, no Render deploy.
   realistic`, republish the artifact, and copy `site/img3d`, `site/lab3d` and
   `site/manifest3d.json` over the app's copies** -- the app reads files, not the artifact.
 
+## The rest timer, 2026-11-30
+
+Scott: "doesn't stay when i lock my phone, doesn't give me a notification when it goes off".
+- The countdown is the time left until a fixed end (`secondsLeft` in `rest-timer.tsx`), re-read on
+  `visibilitychange`; it used to take a second off per tick and froze while the phone was locked.
+- The alert is the PHONE'S OWN notification (`client/src/lib/rest-timer-notification.ts`,
+  `@capacitor/local-notifications`, scheduled at the start of the rest, fixed id, no server and no
+  signal needed). Only when the phone will not schedule it (web, notifications not allowed, an
+  older build) does the server push stand in. The app takes the phone's alert back in the last
+  second when it is on screen, so the in-app ring and the notification do not both go off.
+- The two server routes (`/api/athlete/rest-timer/schedule-push`, `cancel-push`) admit athlete,
+  coach and admin; they were athlete-only, so an admin or coach logging their own training got a
+  403 nobody read. The server push is still held in memory and is lost on a restart.
+- Not checked on a phone. First rest on a phone that has never been asked shows iOS's
+  notification permission prompt.
+
 ## The top-twenty list, 2026-10-15: what Scott decided and what shipped
 
 Scott handed over a table of the twenty biggest consumer fitness apps (Hevy, Fitbod, Strong,
