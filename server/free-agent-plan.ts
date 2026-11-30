@@ -65,6 +65,9 @@ export const PLAN_WALL_ALLOWED_PREFIXES = [
   "/api/athlete/preferences",
   "/api/athlete/profile",
   "/api/athlete/widget-prefs",
+  // Cancelling an ask made while they had a coach. Asking needs a coach, which nobody behind the
+  // wall has, so this opens the cancel and nothing else.
+  "/api/athlete/video-review-requests",
 ] as const;
 
 export function planWallCovers(method: string, path: string): boolean {

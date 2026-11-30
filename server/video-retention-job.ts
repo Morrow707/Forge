@@ -3,6 +3,16 @@ import { notifyUser } from "./notify";
 import { scheduleDailyJob } from "./job-lock";
 import { reportJobFailure } from "./job-errors";
 
+/** A review of a clip a sweep just removed says "clip expired, notes kept" instead of offering a
+ * dead video. On its own try: marking reviews must never stop an athlete being warned. */
+async function markReviewsOfPurgedClips(): Promise<void> {
+  try {
+    await storage.stampReviewsWhoseClipIsGone();
+  } catch (err) {
+    console.error("Could not mark reviews of purged clips", err);
+  }
+}
+
 // Daily sweep of form-check AND skill-drill videos -- applies to every
 // athlete (coached or Free Agent alike, see shared/video-retention.ts's own
 // comment), curated automatically since nobody else prunes a coached
@@ -20,6 +30,7 @@ import { reportJobFailure } from "./job-errors";
 export async function runVideoRetentionSweep(): Promise<Record<string, number>> {
   try {
     const { warned, purged } = await storage.sweepVideoRetentionCap();
+    await markReviewsOfPurgedClips();
     // ONE MESSAGE PER ATHLETE PER SWEEP, NOT ONE PER VIDEO (2026-11-17, the cost audit at 10,000
     // athletes). An athlete past the cap on a lift gets a warning for every clip over it, so a
     // morning's filming used to arrive as a stack of near-identical emails -- most of Forge's
@@ -99,6 +110,7 @@ export async function runVideoRetentionSweep(): Promise<Record<string, number>> 
 export async function runStaleAccountVideoSweep(): Promise<Record<string, number>> {
   try {
     const { warned, purged } = await storage.sweepStaleAccountVideos();
+    await markReviewsOfPurgedClips();
     let notified = 0;
     for (const w of warned) {
       // Same independent-per-item reasoning as the cap sweep above -- one

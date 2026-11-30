@@ -83,9 +83,11 @@ describe("what happens to the file", () => {
   it("goes when the account goes, rather than outliving the row that points at it", () => {
     // external_waivers cascades away with the user, so a kept file whose row is gone can never
     // be produced for anyone and is simply disk nobody can reach.
+    // Bounded by the next method, never a character count: a count went red on 2026-11-30 when
+    // the review-file cleanup was added above the waiver lines it was looking for.
     const fn = storage.slice(
       storage.indexOf("async deleteOwnAccount"),
-      storage.indexOf("async deleteOwnAccount") + 12000,
+      storage.indexOf("async changeOwnPassword"),
     );
     expect(fn).toMatch(/externalWaivers\.fileUrl[\s\S]{0,400}deleteUploadedFile/);
   });

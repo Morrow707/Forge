@@ -5334,6 +5334,51 @@ export const storage = {
     // cascade with the user and the images did not, so a support screenshot
     // -- which by its nature tends to be a picture of the reporter's own
     // logged-in screen -- outlived the account that filed it.
+    // REVIEW FILES, FOR EVERY ROLE (2026-11-30). A review, its saved cues and its export rows all
+    // cascade away with the account that made it or that it is about, and none of their files
+    // did: the voice-over, a saved audio cue, a clip uploaded only for a review, a reference clip
+    // the coach uploaded, the burned-in export. Read before the delete below removes the rows.
+    const reviewsGoing = await db
+      .select({
+        id: videoReviews.id,
+        voiceOverUrl: videoReviews.voiceOverUrl,
+        leftClip: videoReviews.leftClip,
+        rightClip: videoReviews.rightClip,
+      })
+      .from(videoReviews)
+      .where(or(eq(videoReviews.coachId, userId), eq(videoReviews.athleteId, userId), eq(videoReviews.authorId, userId)));
+    const reviewIdsGoing = reviewsGoing.map((r) => r.id);
+    const exportsGoing = await db
+      .select({ url: videoReviewExports.videoUrl })
+      .from(videoReviewExports)
+      .where(
+        reviewIdsGoing.length > 0
+          ? or(eq(videoReviewExports.exportedBy, userId), inArray(videoReviewExports.reviewId, reviewIdsGoing))
+          : eq(videoReviewExports.exportedBy, userId),
+      );
+    const cueAudio = await db.select({ url: coachCues.audioUrl }).from(coachCues).where(eq(coachCues.coachId, userId));
+    const ownReferenceClips = await db
+      .select({ url: referenceClips.videoUrl })
+      .from(referenceClips)
+      .where(eq(referenceClips.coachId, userId));
+    // A clip uploaded only for a review (source "upload") belongs to that review. A set, skill or
+    // reference clip is somebody's training record and is left to its own owner's deletion.
+    const uploadedForReview = reviewsGoing.flatMap((r) =>
+      [r.leftClip, r.rightClip]
+        .filter((c): c is { videoUrl: string; source: string } => {
+          const clip = c as { videoUrl?: unknown; source?: unknown } | null;
+          return !!clip && clip.source === "upload" && typeof clip.videoUrl === "string";
+        })
+        .map((c) => c.videoUrl.split("?")[0]),
+    );
+    await Promise.all([
+      ...reviewsGoing.map((r) => deleteUploadedFile(r.voiceOverUrl)),
+      ...exportsGoing.map((e) => deleteUploadedFile(e.url)),
+      ...cueAudio.map((c) => deleteUploadedFile(c.url)),
+      ...ownReferenceClips.map((c) => deleteUploadedFile(c.url)),
+      ...uploadedForReview.map((url) => deleteUploadedFile(url)),
+    ]);
+
     const reportImages = await db
       .select({ image: problemReports.imageUrl })
       .from(problemReports)
@@ -8557,7 +8602,10 @@ export const storage = {
       .select({ id: users.id, name: users.name, coachCode: users.coachCode })
       .from(coachAthletes)
       .innerJoin(users, eq(coachAthletes.coachId, users.id))
-      .where(and(eq(coachAthletes.athleteId, athleteId), isNull(coachAthletes.heldAt)));
+      .where(and(eq(coachAthletes.athleteId, athleteId), isNull(coachAthletes.heldAt)))
+      // The seat held longest first. Callers that need ONE coach take the first row, and with no
+      // order Postgres was free to hand back a different one on each request.
+      .orderBy(asc(coachAthletes.id));
     return rows;
   },
 
@@ -26303,7 +26351,11 @@ ${catalog}`;
           isNull(videoReviewExports.revokedAt),
         ),
       )
-      .returning({ id: videoReviewExports.id });
+      .returning({ id: videoReviewExports.id, videoUrl: videoReviewExports.videoUrl });
+    // A WITHDRAWN LINK KEEPS NO FILE. The row stays as the record; the burned-in copy of the
+    // athlete's lift went on sitting on disk, and the nightly sweep skips revoked rows, so it
+    // was never removed (2026-11-30).
+    for (const row of rows) await deleteUploadedFile(row.videoUrl).catch(() => {});
     return rows.length > 0;
   },
 
@@ -26457,7 +26509,13 @@ ${catalog}`;
         );
       }
       await tx.update(videoReviews).set({ updatedAt: new Date() }).where(eq(videoReviews.id, reviewId));
-      return this.listVideoReviewEvents(reviewId);
+      // Read on the transaction: a read on the pool cannot see rows this transaction has not
+      // committed yet, so it could answer with the events that were just replaced.
+      return tx
+        .select()
+        .from(videoReviewEvents)
+        .where(eq(videoReviewEvents.reviewId, reviewId))
+        .orderBy(asc(videoReviewEvents.t), asc(videoReviewEvents.id));
     });
   },
 
@@ -26504,8 +26562,22 @@ ${catalog}`;
       .select()
       .from(videoReviewRequests)
       .where(and(eq(videoReviewRequests.setId, setId), isNull(videoReviewRequests.resolvedAt)));
-    if (open) return { ok: true, request: open, alreadyOpen: true };
+    if (open) {
+      // AN ASK LEFT WITH A COACH THE ATHLETE NO LONGER HAS reaches nobody: the old coach cannot
+      // open the athlete and the new one's queue never lists it, while the athlete's button read
+      // "already asked" for good. It moves to the coach they have now (2026-11-30).
+      const reachable = await this.getEffectiveCoachIds(coaches[0].id);
+      if (reachable.includes(open.coachId)) return { ok: true, request: open, alreadyOpen: true };
+      const [moved] = await db
+        .update(videoReviewRequests)
+        .set({ coachId: coaches[0].id, note: note?.trim() ? note.trim() : open.note })
+        .where(eq(videoReviewRequests.id, open.id))
+        .returning();
+      return { ok: true, request: moved, alreadyOpen: false };
+    }
 
+    // Two taps landing together: the one-open-ask-per-set index lets one insert through, and the
+    // other is answered with the ask that won instead of an error.
     const [row] = await db
       .insert(videoReviewRequests)
       .values({
@@ -26514,7 +26586,16 @@ ${catalog}`;
         setId,
         note: note?.trim() ? note.trim() : null,
       })
+      .onConflictDoNothing()
       .returning();
+    if (!row) {
+      const [winner] = await db
+        .select()
+        .from(videoReviewRequests)
+        .where(and(eq(videoReviewRequests.setId, setId), isNull(videoReviewRequests.resolvedAt)));
+      if (winner) return { ok: true, request: winner, alreadyOpen: true };
+      return { ok: false, reason: "no_such_clip" };
+    }
     return { ok: true, request: row, alreadyOpen: false };
   },
 
@@ -34092,6 +34173,33 @@ These are heuristic biomechanics flags (knee angle, valgus knee-vs-ankle ratio, 
     return purged;
   },
 
+  /**
+   * `video_reviews.purged_at` HAD NO WRITER (found 2026-11-30). The schema and both screens
+   * describe it ("clip expired, notes kept") and nothing ever set it, so a review whose clip the
+   * retention sweep, a withdrawal or a retake had removed went on offering a video that no longer
+   * exists. Every file Forge removes is stamped in the upload ledger (`uploaded_files.deleted_at`),
+   * so this marks each review whose left or right clip is one of those. The stored clip address
+   * can carry a signature after a `?`, which is cut before it is compared. Notes, drawings and
+   * the row itself stay. Returns how many reviews were marked.
+   */
+  async stampReviewsWhoseClipIsGone(): Promise<number> {
+    const marked = await db.execute<{ id: number }>(sql`
+      UPDATE video_reviews vr
+      SET purged_at = now()
+      WHERE vr.purged_at IS NULL
+        AND EXISTS (
+          SELECT 1 FROM uploaded_files uf
+          WHERE uf.deleted_at IS NOT NULL
+            AND uf.path IN (
+              split_part(vr.left_clip->>'videoUrl', '?', 1),
+              split_part(vr.right_clip->>'videoUrl', '?', 1)
+            )
+        )
+      RETURNING vr.id
+    `);
+    return marked.rows.length;
+  },
+
   async purgeDerivedFootageForAthlete(athleteId: number): Promise<number> {
     const clips = await db
       .select({ id: referenceClips.id, videoUrl: referenceClips.videoUrl })
@@ -34117,6 +34225,7 @@ These are heuristic biomechanics flags (knee angle, valgus knee-vs-ankle ratio, 
         .where(and(eq(videoReviewExports.id, row.id), isNull(videoReviewExports.revokedAt)));
       purged += 1;
     }
+    await this.stampReviewsWhoseClipIsGone();
     return purged;
   },
 

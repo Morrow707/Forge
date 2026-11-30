@@ -51,6 +51,10 @@ export async function runDataRetentionJob(): Promise<Record<string, number>> {
     } catch (err) {
       reportJobFailure("data-retention", err, { stage: "derived-footage" });
     }
+    // A review of a purged clip keeps its notes and is marked, so no screen offers a dead video.
+    await storage.stampReviewsWhoseClipIsGone().catch((err) =>
+      reportJobFailure("data-retention", err, { stage: "stamp-purged-reviews" }),
+    );
     console.log(
       `Data retention job: purged ${purged}/${eligible.length} eligible video(s), ${derivedPurged} derived cop${derivedPurged === 1 ? "y" : "ies"}.`,
     );
