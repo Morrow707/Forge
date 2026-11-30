@@ -1,3 +1,4 @@
+import { runMetricsStep, useCountedCapture } from "@/lib/metrics-step-salvage";
 import type { MovementProfile } from "@shared/schema";
 import { declareObjectSystem } from "@shared/capture-object-system";
 import { logDebug } from "@/lib/debug-console";
@@ -156,9 +157,11 @@ export function AvKbSwingTrackerDialog({
   // capture would arrive after the close and be dropped without a word -- the exact shape of
   // failure the capture-diagnostics invariants exist to prevent.
   const capturedSetRef = useRef<number | null>(null);
+  // A crash in the numbers step still saves the set -- see metrics-step-salvage.ts.
+  const counted = useCountedCapture(onCaptureProp, 3);
   const onCapture: OnCaptureFn = (metrics, videoUrl, skeletonFrames) => {
     const forSetNumber = capturedSetRef.current ?? undefined;
-    onCaptureProp(metrics, videoUrl, skeletonFrames, forSetNumber);
+    counted.onCapture(metrics, videoUrl, skeletonFrames, forSetNumber);
     // The processing chip comes down with the capture rather than in a finally, because every
     // exit from this dialog's save path goes through onCapture -- that is the invariant
     // refused-capture-survives.test.ts already enforces, so hanging the chip off it cannot
@@ -333,9 +336,21 @@ export function AvKbSwingTrackerDialog({
       onOpenChange(false);
       return;
     }
-    await finishWithRecording(
-      result.blob, result.rawFrames, result.skeletonFrames, result.captureDeviceInfo, result.recordingStats, uploadPromise,
-    );
+    await runMetricsStep({
+      run: () =>
+        finishWithRecording(
+          result.blob, result.rawFrames, result.skeletonFrames, result.captureDeviceInfo, result.recordingStats, uploadPromise,
+        ),
+      handedUp: () => counted.handedUpFor(capturedSetRef.current ?? undefined),
+      framesRead: result.rawFrames.length,
+      uploadPromise,
+      log: (line) => logDebug("CAM", line),
+      salvage: (failure, videoUrl) => {
+        toast.error(t("Couldn't finish analyzing this take. The set was saved without numbers."));
+        onCapture({ ...EMPTY_KB_SWING_METRICS, trackingDiagnostics: analysisFailedDiagnostics(failure, declareObjectSystem("av_kb_swing")) }, videoUrl, result.skeletonFrames);
+        setSaving(false);
+      },
+    });
   }
 
   async function finishWithRecording(

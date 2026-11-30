@@ -14,7 +14,44 @@ check that withholds a number the pipeline already computed is wrong as written:
 
 See the RULE #1 section at the top of CLAUDE.md for the full statement.
 
-## STATUS BOARD -- READ THIS FIRST ON ANY CALIBRATION DAY (updated 2026-11-24, round twenty-nine; the 95% build 2026-11-25)
+## STATUS BOARD -- READ THIS FIRST ON ANY CALIBRATION DAY (updated 2026-11-30, round thirty: the first LiDAR take, and two bar takes lost to a crash)
+
+**ROUND THIRTY, 2026-11-30 (build 883, 0.5x): THE FIRST LIDAR TAKE, AND A SQUAT AND AN RDL THAT WERE NEVER SAVED.**
+
+- **Bug first: every bar-lift take on 883 crashed after Stop and saved nothing.** Scott filmed Back
+  Squat, Box Jump and RDL. All three clips uploaded (201 at 18:30:23, 18:31:33, 18:33:42 UTC); only
+  the jump's numbers were ever sent. `bonesAcrossLifts` (`shared/athlete-body-model.ts`, added
+  2026-11-30, bar dialog only) walked every key of a stored lift as a bone, and the server stores
+  `history` beside the bones; `history.sources` is undefined, so it threw
+  ("reading 'includes'") on any account with learned bones. `stopTracking` had a `finally` and no
+  `catch`, so the throw left with no `onCapture`: no row, no diagnostics, no debug line. The two
+  clips are on the server's disk, attached to no set. **Fixed twice:** the reader skips anything
+  that is not an estimate, and all five native trackers that compute numbers after Stop (bar,
+  jump, kettlebell, med ball, swing) run that step through `runMetricsStep`
+  (`client/src/lib/metrics-step-salvage.ts`): a throw saves the set with no numbers, the error
+  text, the clip and the skeleton trace. Tests: `server/the-cross-lift-bones-read-what-the-server-
+  stores.test.ts` (builds the model the way the server does; the old test built it by hand without
+  `history`), `client/src/lib/a-crash-after-stop-still-saves-the-set.test.ts`. **No bar take has
+  run on a phone with LiDAR yet**: the head anchor, the hands distance and the scene-at-the-body
+  reading are still unread.
+- **Box Jump, set 1, live path, 5 of 5** (the set-up jump set aside by the recovery valve; OVR's
+  rep 1 is that jump, compare reps 2-6: 26.2in / 1.404 / 2.804). Hip peak **+0.2%** (2.81), mean to
+  the apex **+5.4%** (1.48), ankle height on the box -1.8% (65.5 against 66.6cm), hip rise to the
+  apex +13% (75.4cm, with the time +7%: not a scale error, the peak says the scale is right).
+- **LiDAR worked on its first take.** Scan: camera 1.685m above the floor, floor 70% of the view,
+  spread 1.8cm, 8 frames. Anchored on the feet at 2.03m (the scene's depth at the body read 2.52m).
+  `lidarLed: true`; height (x1.036), 3D pose (x1.331) and shoulder (x1.383) all joined it, nothing
+  stepped out. Shipped scale 4.406e-3; LiDAR alone 4.216e-3; without LiDAR 4.545e-3. Against the
+  OVR the peak wants the blend and the mean wants LiDAR alone (peak -4.1%, mean +0.9%): one take,
+  no trust number moved (Rule #5).
+- **One step (RULE #6): Box Jump `heightRulerUncertainty` 0.055 -> 0.05.** Scale x0.9991 on this
+  take (mean about +5.3%, peak about +0.1%). On the no-LiDAR takes it is the 11-23 half step taken
+  back (set 3 about 0.4% closer, set 4 about 0.4% further).
+- **Recorded, not fixed:** the rectangle detector put the box top at 1.78m on a 0.61m box again
+  (uncorroborated; the box-rise ruler from the landings was used, ratio 1.058). Body memory read
+  4.998e-3 on four bones (+13% over the blend), not voting. Overwatch: 697 frames judged, 0 frozen.
+  Upload copy 27.6fps. Ten App Store verify calls answered 403 at launch on the admin account
+  (other accounts' purchases; known).
 
 **WHOLE-SYSTEM READ, 2026-11-29 (no filming). Two save-path bugs fixed; four open items named.**
 

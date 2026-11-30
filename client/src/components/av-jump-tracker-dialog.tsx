@@ -1,3 +1,4 @@
+import { runMetricsStep, useCountedCapture } from "@/lib/metrics-step-salvage";
 import { useEffect, useState } from "react";
 import { readBodyModel, type StoredBodyModel, type AthleteBodyModel } from "@shared/athlete-body-model";
 import { measureLimbSpansInUnits, measureLimbsInMetres } from "@/lib/measure-limbs";
@@ -104,7 +105,7 @@ export function AvJumpTrackerDialog({
   onProcessingSettled,
   onUploadProgress,
   onAnalysisProgress,
-  onCapture,
+  onCapture: onCaptureFromParent,
   videoContext,
   formFaultThresholds,
   jumpHeightOutlierPercent,
@@ -155,6 +156,8 @@ export function AvJumpTrackerDialog({
   formFaultThresholds?: Partial<Record<keyof FormFaultThresholds, number | null>> | null;
   jumpHeightOutlierPercent?: number | null;
 }) {
+  // A crash in the numbers step still saves the set -- see metrics-step-salvage.ts.
+  const { onCapture, handedUpFor } = useCountedCapture(onCaptureFromParent, 2);
   const t = useT();
   const [saving, setSaving] = useState(false);
   const [uploadProgress, setUploadProgress] = useState(0);
@@ -290,16 +293,28 @@ export function AvJumpTrackerDialog({
         onOpenChange(false);
         return;
       }
-      await finishWithRecording(
-        result.blob,
-        result.rawFrames.map((f) => ({ t: f.timestamp * 1000, worldLandmarks: visionJointsToWorldLandmarks(f) })),
-        result.skeletonFrames,
-        result.captureDeviceInfo,
-        result.rawFrames,
-        result.recordingStats,
+      await runMetricsStep({
+        run: () =>
+          finishWithRecording(
+            result.blob,
+            result.rawFrames.map((f) => ({ t: f.timestamp * 1000, worldLandmarks: visionJointsToWorldLandmarks(f) })),
+            result.skeletonFrames,
+            result.captureDeviceInfo,
+            result.rawFrames,
+            result.recordingStats,
+            uploadPromise,
+            forSetNumber,
+          ),
+        handedUp: () => handedUpFor(forSetNumber),
+        framesRead: result.rawFrames.length,
         uploadPromise,
-        forSetNumber,
-      );
+        log: (line) => logDebug("CAM", line),
+        salvage: (failure, videoUrl) => {
+          toast.error(t("Couldn't finish analyzing this take. The set was saved without numbers."));
+          onCapture({ ...EMPTY_JUMP_METRICS, trackingDiagnostics: analysisFailedDiagnostics(failure, declareObjectSystem("av_jump", { boxDetector: usesBox === true })) }, videoUrl, forSetNumber, result.skeletonFrames);
+          setSaving(false);
+        },
+      });
     } finally {
       // Fires no matter which of the paths above was taken -- see AvBarTrackerDialog's own
       // identical comment on why this is deliberately separate from onCapture.

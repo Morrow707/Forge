@@ -385,7 +385,7 @@ export const FITTED_OVERRIDES: Record<string, Partial<CameraTunables>> = {
   // the-concentric-is-the-way-up.test.ts.
   "Romanian Deadlift": { depthRulerUncertainty: 0.6, driveOnsetFraction: 0, maxPeakToMeanRatio: 1.66, biacromialToleranceFraction: 0.28, body3DCorrectedUncertainty: 0.15 },
   "Back Squat": { heightRulerUncertainty: 0.16, depthRulerUncertainty: 0.22, driveOnsetFraction: 0.01, velocitySmoothingMs: 130 },
-  "Box Jump": { boxRulerUncertainty: 0.07, heightRulerUncertainty: 0.055 },
+  "Box Jump": { boxRulerUncertainty: 0.07, heightRulerUncertainty: 0.05 },
   "Pendlay Row": { depthRulerUncertainty: 0.6 },
   "Dumbbell Shoulder Press": {
     biacromialToleranceFraction: 0.4,
@@ -429,6 +429,15 @@ export const VELOCITY_OVERRIDES_REMOVED_2026_11_05: Record<string, string[]> = {
  *  an override with no evidence here is a number somebody guessed, and the test refuses it. */
 export const FITTED_OVERRIDE_EVIDENCE: Record<string, string> = {
   "Box Jump":
+    "2026-11-30, round thirty (RULE #6), build 883, live path, 0.5x, the first take with LiDAR, OVR reps 2-6 " +
+    "(26.2in, 1.404, 2.804; rep 1 the set-up jump, which the phone also set aside). heightRulerUncertainty " +
+    "0.055 -> 0.05. 5 of 5. Hip peak +0.2% (2.81), mean to the apex +5.4% (1.48), ankle height on the box " +
+    "-1.8% (65.5 against 66.6cm; the box ruler sets it, no scale setting moves it), hip rise to the apex " +
+    "+13% (75.4cm). LiDAR led the scale (camera 1.685m above the floor, feet 2.03m away, 4.216e-3) and " +
+    "height, 3D pose and shoulder joined it: blend 4.406e-3, without LiDAR 4.545e-3. Re-blended at 0.05 " +
+    "the scale is x0.9991: mean about +5.3%, peak about +0.1%. LiDAR alone would read mean +0.9%, peak " +
+    "-4.1%. On the takes with no LiDAR this is the 11-23 half step taken back: set 3 about 0.4% closer, " +
+    "set 4 about 0.4% further. " +
     "2026-11-23, round twenty-five set 4 (RULE #6), build 834 (filmed at 0.06), OVR reps 2-6 (27.2in, " +
     "1.476, 2.84). heightRulerUncertainty 0.05 -> 0.055. Set 4 read rise-to-apex -1.6% (68.0 against " +
     "69.1cm), mean +0.9%, peak -0.6%, 5 of 5 (the setup jump set aside as short of the box). The box " +

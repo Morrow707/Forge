@@ -1,3 +1,4 @@
+import { runMetricsStep, useCountedCapture } from "@/lib/metrics-step-salvage";
 import { useEffect, useMemo, useState } from "react";
 import { declareObjectSystem } from "@shared/capture-object-system";
 import { logDebug } from "@/lib/debug-console";
@@ -626,7 +627,7 @@ export function AvBarTrackerDialog({
   setNumber,
   onAnalysisStarted,
   onProcessingSettled,
-  onCapture,
+  onCapture: onCaptureFromParent,
   videoContext,
   formFaultThresholds,
   positionScaleCorrection,
@@ -695,6 +696,8 @@ export function AvBarTrackerDialog({
   // are waiting on, and one bar cannot answer that.
   onAnalysisProgress?: (setNumber: number, percent: number) => void;
 }) {
+  // A crash in the numbers step still saves the set -- see metrics-step-salvage.ts.
+  const { onCapture, handedUpFor } = useCountedCapture(onCaptureFromParent, 2);
   const t = useT();
   const filmGuidance = filmGuidanceForExercise(exerciseName);
   // Where to film from is the one instruction that decides whether the take is measurable at
@@ -1127,9 +1130,21 @@ export function AvBarTrackerDialog({
         onOpenChange(false);
         return;
       }
-      await finishWithRecording(
-        result.blob, result.rawFrames, result.skeletonFrames, result.captureDeviceInfo, result.recordingStats, uploadPromise, forSetNumber,
-      );
+      await runMetricsStep({
+        run: () =>
+          finishWithRecording(
+            result.blob, result.rawFrames, result.skeletonFrames, result.captureDeviceInfo, result.recordingStats, uploadPromise, forSetNumber,
+          ),
+        handedUp: () => handedUpFor(forSetNumber),
+        framesRead: result.rawFrames.length,
+        uploadPromise,
+        log: (line) => logDebug("CAM", line),
+        salvage: (failure, videoUrl) => {
+          toast.error(t("Couldn't finish analyzing this take. The set was saved without numbers."));
+          onCapture({ ...EMPTY_REP_METRICS, trackingDiagnostics: analysisFailedDiagnostics(failure, declareObjectSystem("av_bar", { coreMlClass: coreMlTrackingMode ?? null })) }, videoUrl, forSetNumber, result.skeletonFrames);
+          setSaving(false);
+        },
+      });
     } finally {
       // Fires no matter which of the paths above was taken -- see this dialog's own prop
       // comment on onProcessingSettled for why this is deliberately separate from onCapture.

@@ -4127,6 +4127,15 @@ halves before splitting anything else:
   finish line"** (`sprint-finish-view.ts`): chest crosses the tapped line, start by hinge fit, with
   `startConfidence` in `trackingDiagnostics.sprintFinishView`. From 40 yards at 0.5x the athlete is
   about 5px tall, so the start is the weak part. Native: `verify_build`, then `beta`. See the status board.
+- **ROUND THIRTY, 2026-11-30: BUILD 883 CRASHED EVERY BAR-LIFT TAKE AFTER STOP; THE BOX JUMP WAS THE FIRST LIDAR TAKE.**
+  A squat and an RDL were filmed, their clips uploaded, and no numbers saved: `bonesAcrossLifts`
+  read the stored `history` key as a bone and threw, and `stopTracking` had no catch. Fixed, and
+  the five native trackers that compute numbers after Stop go through `runMetricsStep`
+  (`client/src/lib/metrics-step-salvage.ts`): a throw saves the set with the error, the clip and
+  the trace. **A function that reads `users.bodyModel` is tested on a model built by
+  `learnFromTakeForLift`, never one typed by hand.** Box Jump: 5 of 5, peak +0.2%, mean +5.4%,
+  LiDAR led and every ruler joined it; step `heightRulerUncertainty` 0.055 -> 0.05. No bar take has
+  run with LiDAR on a phone yet. See docs/camera-tracking-notes.md, STATUS BOARD.
 - **ROUND TWENTY-NINE, 2026-11-24: SET 4 ON BUILD 840.** Row right +0.1%, left +2.6%, press +22.7%
   (all scale: its rep timing matches the sensor), bench 4 of 8 reps because Vision lost the whole body
   for ~1s at the bottom of every press at 0.5x (no bench number moved; not the wrist floor). Steps:

@@ -1186,7 +1186,7 @@ export function buildTrackingDiagnostics(args: {
 
 /** Why a stop came back with no analysis at all -- see use-av-body-tracking.ts. */
 export type AvAnalysisFailure = {
-  stage: "stop_recording" | "analysis" | "video_file" | "cancelled";
+  stage: "stop_recording" | "analysis" | "video_file" | "cancelled" | "metrics";
   detail: string;
   framesRead: number;
 };

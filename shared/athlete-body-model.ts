@@ -229,13 +229,23 @@ export function scaleFromKnownLimb(
  * model on the same curve as the per-lift one: it never blocks and is not tuned for early error. */
 export const CROSS_LIFT_TEACHER = "lidar";
 
+function isLimbEstimate(value: unknown): value is LimbEstimate {
+  const v = value as Partial<LimbEstimate> | null | undefined;
+  return v != null && typeof v === "object" && typeof v.metres === "number" && Array.isArray(v.sources);
+}
+
 export function bonesAcrossLifts(
   stored: StoredBodyModel | null | undefined,
   exceptLift: string | null,
 ): { model: AthleteBodyModel; fromLifts: string[] } {
   const lifts = Object.entries(stored?.byLift ?? {}).filter(([name]) => name !== exceptLift);
   const taught = lifts.flatMap(([name, model]) =>
-    (Object.entries(model) as [LimbKey, LimbEstimate][])
+    // ONLY THE BONES. A stored lift also holds `history` (every reading per bone, see
+    // server/body-model-learning.ts), which is not an estimate and has no `sources`. Reading it as
+    // one threw on every bar take of an account with any learned bones (2026-11-30, build 883:
+    // a squat and an RDL filmed and not saved). Anything that is not an estimate is skipped.
+    (Object.entries(model ?? {}) as [LimbKey, LimbEstimate | undefined][])
+      .filter((entry): entry is [LimbKey, LimbEstimate] => isLimbEstimate(entry[1]))
       .filter(([, estimate]) => estimate.sources.includes(CROSS_LIFT_TEACHER) && limbLengthIsPlausible(estimate.metres))
       .map(([limb, estimate]) => ({ name, limb, estimate })),
   );
