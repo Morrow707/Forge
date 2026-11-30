@@ -3423,6 +3423,29 @@ public class AvBodyTrackingPlugin: CAPPlugin, CAPBridgedPlugin, AVCaptureFileOut
         if tracked, let observation = chosenBody {
             eventData["bodyConfidence"] = Double(observation.confidence)
         }
+        // EVERYBODY ELSE IN THE PICTURE, so the choice can be made again after the take with the
+        // whole of it in hand (the-lifter-among-several-people.ts). Choosing frame by frame held
+        // onto a seated bystander for the last ten seconds of an RDL (round thirty set 4): the
+        // athlete crossed in front of them and a plate beside the bystander looked held. Who did
+        // the lift is plain once the take is over. Up to three other people, same joint format.
+        if tracked, let chosen = chosenBody, let everybody = ctx.poseRequest.results as? [VNHumanBodyPoseObservation], everybody.count > 1 {
+            var otherBodies: [[[String: Any]]] = []
+            for other in everybody where other !== chosen {
+                var otherJoints: [[String: Any]] = []
+                for (jointName, label) in Self.bodyPoseJoints {
+                    guard let point = try? other.recognizedPoint(jointName), point.confidence > 0.1 else { continue }
+                    otherJoints.append([
+                        "name": label,
+                        "x": Double(point.location.x),
+                        "y": Double(point.location.y),
+                        "confidence": Double(point.confidence),
+                    ])
+                }
+                if !otherJoints.isEmpty { otherBodies.append(otherJoints) }
+                if otherBodies.count >= 3 { break }
+            }
+            if !otherBodies.isEmpty { eventData["otherBodies"] = otherBodies }
+        }
         // Omit-when-empty, not always-present like joints above -- a hand out of frame is
         // genuinely "nothing to report this frame," the same semantics leftImplement/
         // cameraDrift already use, not core per-frame state every consumer depends on.

@@ -384,7 +384,7 @@ export const FITTED_OVERRIDES: Record<string, Partial<CameraTunables>> = {
   // it was fitted on the lowering and is gone -- see VELOCITY_OVERRIDES_REMOVED_2026_11_05 and
   // the-concentric-is-the-way-up.test.ts.
   "Romanian Deadlift": { depthRulerUncertainty: 0.6, driveOnsetFraction: 0, maxPeakToMeanRatio: 1.66, biacromialToleranceFraction: 0.28, body3DCorrectedUncertainty: 0.14 },
-  "Back Squat": { heightRulerUncertainty: 0.17, depthRulerUncertainty: 0.22, driveOnsetFraction: 0.01, velocitySmoothingMs: 130 },
+  "Back Squat": { heightRulerUncertainty: 0.18, depthRulerUncertainty: 0.22, driveOnsetFraction: 0.01, velocitySmoothingMs: 130 },
   "Box Jump": { boxRulerUncertainty: 0.07, heightRulerUncertainty: 0.05, body3DCorrectedUncertainty: 0.19 },
   "Pendlay Row": { depthRulerUncertainty: 0.6 },
   "Dumbbell Shoulder Press": {
@@ -485,6 +485,12 @@ export const FITTED_OVERRIDE_EVIDENCE: Record<string, string> = {
     "about -0.1%, peak -7.3%. Set 1 is unchanged (its box ruler stepped out of the cluster). 0.08 is " +
     "the next step. No box-jump ledger row exists yet; the next filmed box jump is its test.",
   "Back Squat":
+    "2026-11-30, round thirty set 4 (RULE #6), build 891, file path, two other people in view, OVR 30.4in / " +
+    "0.78 / 1.142. heightRulerUncertainty 0.17 -> 0.18. 5 of 5, range -7.2% (71.7 against 77.3cm), mean -5.1%, " +
+    "peak -4.6%. LiDAR led at 4.406e-3 (feet 2.27m where they dwell, hands by geometry x0.933), 8.8% under the " +
+    "4.829e-3 the sensor requires; the 3D pose read +1.1%, height -16%. At 0.18 the range reads -7.11% (LiDAR " +
+    "carries the blend, so no body-ruler step moves it far). Open: geometry puts the bar 5-7% nearer than the " +
+    "feet and the sensor wants it level with them on both LiDAR squats (required ratio 0.97 and 1.02). " +
     "2026-11-30, round thirty set 2 (RULE #6), build 886, file path, 0.5x, the first squat with LiDAR, OVR 29.3in / " +
     "0.734 / 1.066. heightRulerUncertainty 0.16 -> 0.17. As filmed 5 of 5, range -13.7% (64.2 against 74.4cm), mean " +
     "-10.1%, peak -9.0%: LiDAR led at 4.639e-3, 17% under the 5.594e-3 the sensor requires, because it read the " +

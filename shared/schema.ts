@@ -10307,6 +10307,28 @@ export const trackingDiagnosticsSchema = z.object({
           handsOfAnotherPerson: z.number().optional(),
           /** One row per frame with several people: see AvBodyTrackingPlugin.logChoice. */
           choices: z.array(z.array(z.number()).max(8)).max(300).optional(),
+          /** Who did the lift, decided after the take. See the-lifter-among-several-people.ts. */
+          afterTheTake: z
+            .object({
+              people: z.number().optional(),
+              framesWithSeveralPeople: z.number().optional(),
+              scores: z
+                .array(
+                  z.object({
+                    handTravel: z.number().optional(),
+                    atTheObjectShare: z.number().nullable().optional(),
+                    frames: z.number().optional(),
+                    followedByPhoneShare: z.number().optional(),
+                  }),
+                )
+                .max(4)
+                .optional(),
+              framesSwapped: z.number().optional(),
+              framesLifterMissing: z.number().optional(),
+              changedThePerson: z.boolean().optional(),
+            })
+            .nullable()
+            .optional(),
         })
         .optional(),
       // Box-jump-only (see AvBodyTrackingPlugin.swift's detectBoxTopCandidate) -- Vision's own

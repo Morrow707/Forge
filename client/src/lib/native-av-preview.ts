@@ -131,6 +131,8 @@ export type PoseFrame = {
   frameHeight: number;
   /** Vision's confidence that a body was there at all; tracked frames only (2026-11-25). */
   bodyConfidence?: number;
+  /** The other people Vision found on this frame, same joint format. See the-lifter-among-several-people.ts. */
+  otherBodies?: PoseJoint[][];
   leftImplement?: PoseImplement;
   rightImplement?: PoseImplement;
   coreMlImplement?: PoseCoreMlImplement;
@@ -230,7 +232,7 @@ export type AvAnalysisResult = {
    *  working hand for 1.36s while the body gate read 0.19s). */
   wristGaps?: { left?: number; right?: number; either?: number; working?: number; workingSide?: string };
   /** How many people Vision saw on the take, and how often the followed body changed. */
-  bodiesInView?: { mostInOneFrame?: number; framesWithSeveral?: number; framesObjectNamedAthlete?: number; handoversByObject?: number; handoversByCentre?: number; body3DOfAnotherPerson?: number; handsOfAnotherPerson?: number; choices?: number[][] };
+  bodiesInView?: { mostInOneFrame?: number; framesWithSeveral?: number; framesObjectNamedAthlete?: number; handoversByObject?: number; handoversByCentre?: number; body3DOfAnotherPerson?: number; handsOfAnotherPerson?: number; choices?: number[][]; afterTheTake?: { people?: number; framesWithSeveralPeople?: number; scores?: { handTravel?: number; atTheObjectShare?: number | null; frames?: number; followedByPhoneShare?: number }[]; framesSwapped?: number; framesLifterMissing?: number; changedThePerson?: boolean } | null };
   // Vision's own raw normalized (0-1, bottom-left-origin) convention, same as PoseJoint.y
   // above -- see AvBodyTrackingPlugin.swift's detectBoxTopCandidate for how this is found
   // (VNDetectRectanglesRequest, median across the whole clip) and vision-body-landmarks.ts's

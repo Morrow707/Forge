@@ -227,7 +227,7 @@ export const ACCURACY_LEDGER: readonly LedgerRow[] = [
     shippedScaleX1000: 3.6547947529533787,
     reportedRomCm: 68.0,
     sensorRomCm: 73.9,
-    liveErrorPct: 0.67,
+    liveErrorPct: 1.39,
     notes:
       "The take HEIGHT_RULER_UNCERTAINTY was refit on: at 0.05 the height ruler held 400 units " +
       "of inverse-variance weight against the 3D ruler's 25, so the blend WAS the height ruler " +
@@ -279,7 +279,7 @@ export const ACCURACY_LEDGER: readonly LedgerRow[] = [
     shippedScaleX1000: 4.460001794224457,
     reportedRomCm: 78.1,
     sensorRomCm: 73.7,
-    liveErrorPct: 6.66,
+    liveErrorPct: 7.78,
     notes:
       "The control for the hinge fix: a standing lift keeps its height ruler, so dropping that " +
       "ruler reads 24% HIGH and the fix had to leave this take alone. Read +6.0% as filmed and " +
@@ -340,7 +340,7 @@ export const ACCURACY_LEDGER: readonly LedgerRow[] = [
     shippedScaleX1000: 3.4534573167314636,
     reportedRomCm: 70.6,
     sensorRomCm: 74.6,
-    liveErrorPct: 0.14,
+    liveErrorPct: 0.8,
     notes:
       "First session with a height on file (75in). Read -5.3% as filmed. The height ruler carried " +
       "75% of the weight and read 7.5% LOW against the sensor's scale; body_3d read +12.9% and " +
@@ -366,7 +366,7 @@ export const ACCURACY_LEDGER: readonly LedgerRow[] = [
     shippedScaleX1000: 3.5823291387545777,
     reportedRomCm: 72.6,
     sensorRomCm: 73.7,
-    liveErrorPct: 3.27,
+    liveErrorPct: 3.86,
     notes:
       "The best standing result on record: -1.5% on range of motion and 0.00 m/s on the mean " +
       "(0.84 against 0.84). The height ruler alone was within 1.5% of the sensor's scale on this " +
@@ -447,7 +447,7 @@ export const ACCURACY_LEDGER: readonly LedgerRow[] = [
     shippedScaleX1000: 3.452992524721314,
     reportedRomCm: 71.8,
     sensorRomCm: 73.2,
-    liveErrorPct: 5.52,
+    liveErrorPct: 6.43,
     notes:
       "Read -1.9% as filmed, 5 of 5 reps, cadence held, no dropouts: the control. Against the " +
       "sensor's scale the height ruler read -10.1% at 74.8% of the weight, body_3d +13.4%, " +
@@ -499,7 +499,7 @@ export const ACCURACY_LEDGER: readonly LedgerRow[] = [
     shippedScaleX1000: 3.6255637866370203,
     reportedRomCm: 74.7,
     sensorRomCm: 75.7,
-    liveErrorPct: 3.57,
+    liveErrorPct: 4.18,
     notes:
       "Read -1.3% as filmed, 5 of 5 reps, cadence 0.991, one dropout, the second squat of the day " +
       "an hour after the first and the best squat on record. Mean +6.0% (0.89 against 0.84) and " +
@@ -898,7 +898,7 @@ export const ACCURACY_LEDGER: readonly LedgerRow[] = [
     // -1.91% as filmed; the live replay reads +1.07% because a sealed row has no frames, so it can
     // only state the shoulder ruler's floor (0.2) and not the 0.378 the grip floor loosened it to
     // on the phone -- the limit the ledger's own header records.
-    liveErrorPct: 2.38,
+    liveErrorPct: 3.0,
     notes:
       "135x5 beside the OVR, filmed from the front of the rack (shoulders carried the bar, 708 " +
       "shoulder points), analysed on the FILE path (live coverage 0.84 fell under the gate). 5 of 5. " +
@@ -978,7 +978,7 @@ export const ACCURACY_LEDGER: readonly LedgerRow[] = [
     shippedScaleX1000: 3.790943613931826,
     reportedRomCm: 71.9,
     sensorRomCm: 73.91,
-    liveErrorPct: 2.93,
+    liveErrorPct: 3.75,
     notes:
       "135x5 beside the OVR, the afternoon's set 2, file path, cadence 1.0 and no dropouts (the " +
       "cleanest squat trace in the corpus). 5 of 5. Range of motion -2.7% as filmed at the squat's " +
@@ -1374,7 +1374,7 @@ export const ACCURACY_LEDGER: readonly LedgerRow[] = [
     sensorRomCm: 76.58,
     // The sealed replay knows the shoulder ruler only at its 0.2 floor, not the 0.562 the grip
     // loosened it to on the phone, so it reads this take -1.49% where the phone shipped -7.16%.
-    liveErrorPct: -3.52,
+    liveErrorPct: -2.85,
     notes:
       "135x5 beside the OVR; the phone analysed 15.6s of a 33.0s clip (readerStatus failed, " +
       "'Operation Interrupted', 512 frames) because the app was left for the sensor's screen the " +
@@ -1433,7 +1433,7 @@ export const ACCURACY_LEDGER: readonly LedgerRow[] = [
     sensorRomCm: 75.18,
         // The sealed replay knows the shoulder ruler only at its 0.2 floor, not the 0.436 the grip
     // loosened it to on the phone, so it reads +0.82% where the phone (at 0.13) reads -2.5%.
-liveErrorPct: -0.4,
+liveErrorPct: 0.06,
     notes:
       "135x5 beside the OVR on build 769, file path, readerStatus completed with no interruption, " +
       "5 of 5 reps. Range 72.9cm against the sensor's 29.6in (75.2cm): -3.1%; mean 0.82 against " +
@@ -1486,7 +1486,7 @@ liveErrorPct: -0.4,
     shippedScaleX1000: 3.711246735068609,
     reportedRomCm: 77.8,
     sensorRomCm: 79.5,
-    liveErrorPct: 0.01,
+    liveErrorPct: 0.5,
     notes:
       "135x5 beside the OVR on build 797, 5 of 5 reps, in sweatpants (Scott: the camera could not " +
       "see the legs unless bent, nor the ankles). Range 77.8cm against the sensor's 31.3in (79.5cm): " +
@@ -1538,7 +1538,7 @@ liveErrorPct: -0.4,
     shippedScaleX1000: 3.701831302579659,
     reportedRomCm: 77.8,
     sensorRomCm: 77.98,
-    liveErrorPct: 2.2,
+    liveErrorPct: 3.02,
     notes:
       "Set 2, 135x5 beside the OVR on build 807 (round twenty-two's 0.14 in), 5 of 5. Range 77.8cm " +
       "against the sensor's 30.7in (77.98cm): -0.2%. Mean 0.91 against 0.86 (+5.8%), peak 1.43 " +
@@ -1590,7 +1590,7 @@ liveErrorPct: -0.4,
     shippedScaleX1000: 3.887349028213025,
     reportedRomCm: 81.6,
     sensorRomCm: 78.49,
-    liveErrorPct: 5.72,
+    liveErrorPct: 6.34,
     notes:
       "Set 3, 135x5 beside the OVR on build 809, in shorts, 5 of 5. Range 81.6cm against the " +
       "sensor's 30.9in (78.49cm): +4.0%; mean 0.87 against 0.80 (+8.8%); peak 1.33 against 1.23 " +
@@ -1834,7 +1834,7 @@ liveErrorPct: -0.4,
     shippedScaleX1000: 3.3500448357602496,
     reportedRomCm: 75.2,
     sensorRomCm: 79.502,
-    liveErrorPct: -2.42,
+    liveErrorPct: -1.72,
     notes:
       "135x5 beside the OVR on build 827, 5 of 5. Range 75.2cm against the sensor's 31.3in " +
       "(79.50cm): -5.4%; mean 0.65 against 0.75 (rep 5 read 0.43 over a 1.77s window: the bar " +
@@ -1883,7 +1883,7 @@ liveErrorPct: -0.4,
     shippedScaleX1000: 3.915955520369844,
     reportedRomCm: 71.5,
     sensorRomCm: 75.184,
-    liveErrorPct: -2.93,
+    liveErrorPct: -2.31,
     notes:
       "Set 2, 135x5 beside the OVR on build 833 (round twenty-five's fixes in), filmed from behind, " +
       "5 of 5. Range 71.5cm against 29.6in (75.18cm): -4.9%, every rep about 4.5% short; mean 0.78 " +
@@ -1910,7 +1910,7 @@ liveErrorPct: -0.4,
     shippedScaleX1000: 3.7742803481688876,
     reportedRomCm: 73.1,
     sensorRomCm: 76.708,
-    liveErrorPct: -3.45,
+    liveErrorPct: -3.08,
     notes:
       "Set 3 (round twenty-five's third), 135x5 beside the OVR on build 833, filmed from behind, 5 " +
       "of 5. Range 73.1cm against 30.2in (76.71cm): -4.7%; mean 0.83 against 0.83 (0.0%); peak " +
@@ -1989,7 +1989,7 @@ liveErrorPct: -0.4,
     shippedScaleX1000: 3.59177680906438,
     reportedRomCm: 78.8,
     sensorRomCm: 76.2,
-    liveErrorPct: 4.51,
+    liveErrorPct: 5.14,
     notes:
       "Set 4, 135x5 on build 834, filmed from behind, 5 of 5. Range 78.8cm against 30.0in " +
       "(76.2cm): +3.4%; mean 0.85 against 0.85 (0.0%); peak 1.22 against 1.21 (+0.8%). The first " +
@@ -2341,6 +2341,9 @@ liveErrorPct: -0.4,
       "The 3D torso read -3.4%. Round twenty-seven.",
   },
 ];
+
+/* ROUND THIRTY SET 4, 2026-11-30: the Back Squat's heightRulerUncertainty 0.17 -> 0.18 (RULE #6). Today's
+ * take -7.21 -> -7.11; the 17 squat rows average 2.96% -> 3.31%. No other lift moves. */
 
 /* THE ROUND-THIRTY MOVE, 2026-11-30 (set 2 on build 886, the first bar lifts with LiDAR; RULE #6):
  * the Back Squat's heightRulerUncertainty 0.16 -> 0.17 and the Romanian Deadlift's

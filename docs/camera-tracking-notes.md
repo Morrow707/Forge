@@ -16,6 +16,25 @@ See the RULE #1 section at the top of CLAUDE.md for the full statement.
 
 ## STATUS BOARD -- READ THIS FIRST ON ANY CALIBRATION DAY (updated 2026-11-30, round thirty: the first LiDAR take, and two bar takes lost to a crash)
 
+**ROUND THIRTY, SET 4, 2026-11-30 (build 891, 0.5x): THREE PEOPLE IN THE PICTURE. THE LIFTER IS NOW CHOSEN AGAIN AFTER THE TAKE.**
+
+| Lift | Forge | OVR | Off by | What was done |
+|---|---|---|---|---|
+| Back Squat, 5 of 5 | 71.7cm / 0.74 / 1.09 | 77.3cm / 0.78 / 1.142 | -7.2% / -5.1% / -4.6% | height ruler 0.17 -> 0.18 (-7.21 -> -7.11) |
+| Box Jump, 5 of 5 | mean 1.45 / peak 2.56 | 1.424 / 2.816 (rep 1 skipped) | +1.8% / -9.1%, height +0.5% | no constant: the three numbers disagree on direction |
+| Romanian Deadlift, 4 of 8 | not scored | OVR rep 9 skipped | -- | the phone followed a seated person from second 12; fixed by the rule below |
+
+- **Works, do not touch:** the watchdog fix, the 888 LiDAR foot rules, counting on squat and jump with two bystanders.
+- **Did not work:** choosing the athlete frame by frame. A plate beside a seated person read as held, both people
+  "held" the object, and continuity kept the wrong one. `bodiesInView` showed 3 people and 0 handovers.
+- **Fix (code: `AvBodyTrackingPlugin.swift` `otherBodies`, `client/src/lib/the-lifter-among-several-people.ts`,
+  `use-av-body-tracking.ts`):** every frame carries up to three other people; after the take the people are linked
+  across frames and the lifter is the one whose hands travelled most while at the object. Recorded as
+  `recording.bodiesInView.afterTheTake`. All eight trackers. Not run on a phone; the hand pose and 3D pose are dropped
+  on frames where the choice changed.
+- **Points at next:** the squat's LiDAR hands ratio (geometry 0.933 where the OVR wants about 1.0; second take running);
+  the jump's LiDAR distance (1.54m on 58 frames, box ratio 0.889); RDL speeds; an RDL retake with people in view.
+
 **ROUND THIRTY, SET 3, 2026-11-30 (build 888): A SECOND PERSON STOOD BESIDE THE LIFT, ON PURPOSE.**
 
 Squat read 2 of 5 (13.8cm), RDL 0 of 8 ("bar path drifted 95cm"), box jump 7 for 5. OVR: squat

@@ -4127,6 +4127,17 @@ halves before splitting anything else:
   finish line"** (`sprint-finish-view.ts`): chest crosses the tapped line, start by hinge fit, with
   `startConfidence` in `trackingDiagnostics.sprintFinishView`. From 40 yards at 0.5x the athlete is
   about 5px tall, so the start is the weak part. Native: `verify_build`, then `beta`. See the status board.
+- **ROUND THIRTY SET 4, 2026-11-30: THREE PEOPLE IN THE PICTURE (BUILD 891), AND THE LIFTER IS CHOSEN AGAIN AFTER THE TAKE.**
+  Squat 5 of 5, range -7.2%, mean -5.1%, peak -4.6% (LiDAR led, 8.8% under the scale the OVR needs). Box Jump 5 of 5,
+  mean +1.8%, peak -9.1%, height +0.5% (OVR rep 1 skipped). RDL 4 of 8 and not scored: the phone followed a seated
+  person from second 12 (a plate beside them read as held, and "both holding" kept the wrong person). Fix:
+  the phone now sends up to three other people's joints on every frame (`otherBodies`), and
+  `client/src/lib/the-lifter-among-several-people.ts` links them into people over the whole take and picks the one
+  whose hands travelled most with the object; `recording.bodiesInView.afterTheTake` records the choice. It runs in the
+  hook, so all eight trackers get it. Step: squat `heightRulerUncertainty` 0.17 -> 0.18 (-7.21 -> -7.11; the 17 squat
+  rows average 2.96 -> 3.31%). No RDL or jump constant moved (RDL take unusable; the jump's three numbers disagree on
+  direction). Open: the squat's LiDAR hands ratio reads 5-7% near on two takes; the jump's LiDAR read 1.54m on 58
+  frames and its box ratio says the scale is 11% low. Not run on a phone.
 - **ROUND THIRTY SET 3, 2026-11-30: A SECOND PERSON IN THE PICTURE (BUILD 888).** Squat 2 of 5, RDL 0 of 8,
   box jump 7 for 5: the body pose readers took `results?.first` and the trace hopped between two
   people. **The athlete is the person holding the object, and overwatch decides it** (Scott's rule):

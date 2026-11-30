@@ -107,3 +107,11 @@ describe("time off screen is not a stalled analysis", () => {
     expect(swift).toMatch(/if active \{ break \}\s*\n\s*progress\.touch\(\)/);
   });
 });
+
+describe("everybody else in the picture rides along for the choice after the take", () => {
+  it("a tracked frame with several people carries the others' joints, three people at most", () => {
+    expect(swift).toMatch(/everybody\.count > 1 \{/);
+    expect(swift).toContain('if otherBodies.count >= 3 { break }');
+    expect(swift).toContain('if !otherBodies.isEmpty { eventData["otherBodies"] = otherBodies }');
+  });
+});

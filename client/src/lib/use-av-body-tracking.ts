@@ -1,3 +1,4 @@
+import { chooseTheLifter } from "@/lib/the-lifter-among-several-people";
 import type { AvAnalysisFailure } from "./tracking-diagnostics";
 import { useEffect, useRef, useState } from "react";
 import * as Sentry from "@sentry/react";
@@ -576,8 +577,21 @@ export function useAvBodyTracking(active: boolean, orientation?: "portrait" | "l
     // and its frames are dropped rather than mixed in.
     const liveFrames = liveFramesRef.current;
     liveFramesRef.current = [];
-    const rawFrames =
+    const framesAsThePhoneChose =
       salvagedFrames ?? (recordingStats.analysisPath === "live" ? liveFrames.filter((f) => f.tracked) : fileFrames);
+    // WITH SEVERAL PEOPLE IN THE PICTURE, THE LIFTER IS PICKED AGAIN NOW THAT THE TAKE IS WHOLE.
+    // See the-lifter-among-several-people.ts. A take with one person in it comes back untouched.
+    const lifter = chooseTheLifter(framesAsThePhoneChose);
+    const rawFrames = lifter.choice ? lifter.frames.filter((f) => f.tracked) : framesAsThePhoneChose;
+    if (lifter.choice) {
+      recordingStats = { ...recordingStats, bodiesInView: { ...recordingStats.bodiesInView, afterTheTake: lifter.choice } };
+      logDebug(
+        "CAM",
+        `several people in view: ${lifter.choice.people} followed across the take; the lifter is the one whose hands travelled ` +
+          `${lifter.choice.scores[0]?.handTravel} body heights (next ${lifter.choice.scores[1]?.handTravel ?? 0}); ` +
+          `${lifter.choice.framesSwapped} frames moved to them, ${lifter.choice.framesLifterMissing} left empty`,
+      );
+    }
     if (salvagedFrames) {
       setAnalyzedFrames(rawFrames.length);
     } else if (recordingStats.analysisPath === "live") {

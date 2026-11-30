@@ -82,7 +82,8 @@ describe("the hook and the dialogs use it", () => {
     expect(salvageAt).toBeGreaterThan(catchAt);
     expect(salvageAt).toBeLessThan(nextReturnNull);
     expect(hook).toContain("const salvaged = cancelledRef.current ? null : salvageFailedAnalysis(");
-    expect(hook).toContain("const rawFrames = salvagedFrames ??");
+    // The salvaged frames are what the take is read from (the lifter choice among several people runs on them after).
+    expect(hook).toMatch(/const framesAsThePhoneChose\s*=\s*salvagedFrames \?\?/);
   });
 
   it.each(["../components/av-bar-tracker-dialog.tsx", "../components/av-jump-tracker-dialog.tsx"])(

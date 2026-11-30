@@ -1,0 +1,192 @@
+import type { PoseFrame, PoseJoint } from "@/lib/native-av-preview";
+
+/** WHO DID THE LIFT, DECIDED AFTER THE TAKE.
+ *
+ *  With several people in the picture the phone picks one each frame (the person with a hand at
+ *  the object, else the same person as last frame). Round thirty set 4, 2026-11-30, build 891, an
+ *  RDL with one person sitting to the left and one standing to the right: at second 12 the athlete
+ *  crossed in front of the seated person, a plate beside that person looked held, and the trace
+ *  stayed on somebody sitting still for the last ten seconds. 4 reps of 8, "bar drifted 92cm".
+ *
+ *  A frame-by-frame choice cannot know what the whole take shows: one person's hands went up and
+ *  down eight times and the others' did not. So the phone now sends everybody it saw
+ *  (PoseFrame.otherBodies), and this links them into people across the take and picks the lifter:
+ *
+ *    hand travel: how far the hands moved against the person's own feet, in body heights, added up
+ *      over the take. Walking toward the camera moves hands and feet together and adds nothing; a
+ *      rep adds about twice its depth. Someone sitting or standing adds nothing.
+ *    the object: the share of the person's frames with a hand at the tracked object. It multiplies
+ *      the travel, so of two people moving, the one holding the implement wins (Scott: "Has to be
+ *      attached to the item"). It cannot crown somebody who never moved.
+ *
+ *  The trace is then rebuilt from the lifter's own joints on every frame. A frame the lifter is
+ *  not in becomes a frame with no body (the trace has a hole there; it is not filled with
+ *  somebody else). A take with one person in it is returned untouched. Records what it did. */
+
+const LINK_WITHIN_OF_FRAME = 0.18;
+const LINK_WITHIN_SECONDS = 1.5;
+const MIN_JOINT_CONFIDENCE = 0.1;
+/** Hand-height changes under this (in body heights) are landmark jitter and add no travel. */
+const TRAVEL_DEADBAND = 0.04;
+const HOLDS_WITHIN_SHOULDER_WIDTHS = 1;
+const FALLBACK_SHOULDER_WIDTH = 0.15;
+
+type Point = { x: number; y: number };
+type Body = { joints: PoseJoint[]; centre: Point; handHeight: number | null; holds: boolean | null; chosenByPhone: boolean };
+type Person = {
+  id: number;
+  last: Point;
+  lastSeconds: number;
+  frames: number;
+  framesChosenByPhone: number;
+  travel: number;
+  anchor: number | null;
+  framesMeasuredAgainstObject: number;
+  framesHolding: number;
+  byFrame: Map<number, PoseJoint[]>;
+};
+
+export type LifterChoice = {
+  people: number;
+  framesWithSeveralPeople: number;
+  /** Hand travel in body heights and the share of frames at the object, per person, best first. */
+  scores: { handTravel: number; atTheObjectShare: number | null; frames: number; followedByPhoneShare: number }[];
+  /** Frames whose body was swapped from the phone's choice to the lifter. */
+  framesSwapped: number;
+  /** Frames the lifter was not seen in, left with no body. */
+  framesLifterMissing: number;
+  changedThePerson: boolean;
+};
+
+function joint(joints: PoseJoint[], name: string): PoseJoint | null {
+  const j = joints.find((x) => x.name === name);
+  return j && j.confidence > MIN_JOINT_CONFIDENCE ? j : null;
+}
+
+function meanOf(joints: PoseJoint[], names: string[]): Point | null {
+  const seen = names.map((n) => joint(joints, n)).filter((j): j is PoseJoint => j != null);
+  if (seen.length === 0) return null;
+  return { x: seen.reduce((s, j) => s + j.x, 0) / seen.length, y: seen.reduce((s, j) => s + j.y, 0) / seen.length };
+}
+
+function describe(joints: PoseJoint[], object: { x: number; y: number; width: number; height: number } | undefined, chosenByPhone: boolean): Body | null {
+  const seen = joints.filter((j) => j.confidence > MIN_JOINT_CONFIDENCE);
+  if (seen.length === 0) return null;
+  const centre = { x: seen.reduce((s, j) => s + j.x, 0) / seen.length, y: seen.reduce((s, j) => s + j.y, 0) / seen.length };
+  const wrists = meanOf(joints, ["leftWrist", "rightWrist"]);
+  const ankles = meanOf(joints, ["leftAnkle", "rightAnkle"]);
+  const shoulders = meanOf(joints, ["leftShoulder", "rightShoulder"]);
+  const bodyHeight = ankles && shoulders ? Math.abs(shoulders.y - ankles.y) : 0;
+  const handHeight = wrists && ankles && bodyHeight > 0.03 ? (wrists.y - ankles.y) / bodyHeight : null;
+  const left = joint(joints, "leftShoulder");
+  const right = joint(joints, "rightShoulder");
+  const shoulderWidth = left && right && Math.hypot(left.x - right.x, left.y - right.y) > 0.02 ? Math.hypot(left.x - right.x, left.y - right.y) : FALLBACK_SHOULDER_WIDTH;
+  const hands = ["leftWrist", "rightWrist"].map((n) => joint(joints, n)).filter((j): j is PoseJoint => j != null);
+  const holds =
+    object && hands.length > 0
+      ? hands.some((h) => {
+          // The box is reported by its centre.
+          const dx = Math.max(Math.abs(h.x - object.x) - object.width / 2, 0);
+          const dy = Math.max(Math.abs(h.y - object.y) - object.height / 2, 0);
+          return Math.hypot(dx, dy) <= HOLDS_WITHIN_SHOULDER_WIDTHS * shoulderWidth;
+        })
+      : null;
+  return { joints, centre, handHeight, holds, chosenByPhone };
+}
+
+export function chooseTheLifter(frames: PoseFrame[]): { frames: PoseFrame[]; choice: LifterChoice | null } {
+  const several = frames.filter((f) => f.tracked && (f.otherBodies?.length ?? 0) > 0).length;
+  if (several === 0) return { frames, choice: null };
+
+  const people: Person[] = [];
+  frames.forEach((frame, index) => {
+    if (!frame.tracked) return;
+    const bodies = [describe(frame.joints, frame.coreMlImplement, true), ...(frame.otherBodies ?? []).map((j) => describe(j, frame.coreMlImplement, false))].filter(
+      (b): b is Body => b != null,
+    );
+    const taken = new Set<number>();
+    for (const body of bodies) {
+      const candidates = people
+        .filter((p) => !taken.has(p.id) && frame.timestamp - p.lastSeconds <= LINK_WITHIN_SECONDS)
+        .map((p) => ({ p, d: Math.hypot(p.last.x - body.centre.x, p.last.y - body.centre.y) }))
+        .filter((c) => c.d <= LINK_WITHIN_OF_FRAME)
+        .sort((a, b) => a.d - b.d);
+      const person: Person =
+        candidates[0]?.p ??
+        (() => {
+          const made: Person = { id: people.length, last: body.centre, lastSeconds: frame.timestamp, frames: 0, framesChosenByPhone: 0, travel: 0, anchor: null, framesMeasuredAgainstObject: 0, framesHolding: 0, byFrame: new Map() };
+          people.push(made);
+          return made;
+        })();
+      taken.add(person.id);
+      person.last = body.centre;
+      person.lastSeconds = frame.timestamp;
+      person.frames += 1;
+      if (body.chosenByPhone) person.framesChosenByPhone += 1;
+      person.byFrame.set(index, body.joints);
+      if (body.handHeight != null) {
+        // Travel is counted in steps past a deadband, so jitter around one height adds nothing.
+        if (person.anchor == null) person.anchor = body.handHeight;
+        else if (Math.abs(body.handHeight - person.anchor) > TRAVEL_DEADBAND) {
+          person.travel += Math.abs(body.handHeight - person.anchor);
+          person.anchor = body.handHeight;
+        }
+      }
+      if (body.holds != null) {
+        person.framesMeasuredAgainstObject += 1;
+        if (body.holds) person.framesHolding += 1;
+      }
+    }
+  });
+
+  const scoreOf = (p: Person) => p.travel * (1 + (p.framesMeasuredAgainstObject > 0 ? p.framesHolding / p.framesMeasuredAgainstObject : 0));
+  const ranked = [...people].sort((a, b) => scoreOf(b) - scoreOf(a));
+  // ONE PERSON, POSSIBLY IN PIECES. Vision loses a body for a moment and the link breaks, so the
+  // lifter can be two or three "people" end to end. One person is never in a frame twice: any
+  // piece that shares no frame with the lifter so far is the same lifter, and is folded in.
+  const lifter = ranked[0];
+  for (const piece of ranked.slice(1)) {
+    const shares = [...piece.byFrame.keys()].some((index) => lifter.byFrame.has(index));
+    if (shares) continue;
+    piece.byFrame.forEach((joints, index) => lifter.byFrame.set(index, joints));
+    lifter.frames += piece.frames;
+    lifter.framesChosenByPhone += piece.framesChosenByPhone;
+    lifter.travel += piece.travel;
+    lifter.framesHolding += piece.framesHolding;
+    lifter.framesMeasuredAgainstObject += piece.framesMeasuredAgainstObject;
+    piece.frames = 0;
+  }
+  const byPhone = people.filter((p) => p.frames > 0).sort((a, b) => b.framesChosenByPhone - a.framesChosenByPhone)[0];
+
+  let framesSwapped = 0;
+  let framesLifterMissing = 0;
+  const rebuilt = frames.map((frame, index) => {
+    if (!frame.tracked) return frame;
+    const mine = lifter.byFrame.get(index);
+    if (mine === frame.joints) return { ...frame, otherBodies: undefined };
+    if (mine) {
+      framesSwapped += 1;
+      // The hands, the 3D skeleton and the object lock on this frame were read for somebody else.
+      return { ...frame, joints: mine, otherBodies: undefined, handJoints: undefined, body3DJoints: undefined, body3DHeightM: undefined, body3DHeightSource: undefined, bodyConfidence: undefined };
+    }
+    framesLifterMissing += 1;
+    return { ...frame, tracked: false, joints: [], otherBodies: undefined, handJoints: undefined, body3DJoints: undefined, body3DHeightM: undefined, body3DHeightSource: undefined, bodyConfidence: undefined };
+  });
+  const round = (n: number) => Math.round(n * 1000) / 1000;
+  return {
+    frames: rebuilt,
+    choice: {
+      people: people.filter((p) => p.frames > 0).length,
+      framesWithSeveralPeople: several,
+      scores: ranked.filter((p) => p.frames > 0).slice(0, 4).map((p) => ({
+        handTravel: round(p.travel),
+        atTheObjectShare: p.framesMeasuredAgainstObject > 0 ? round(p.framesHolding / p.framesMeasuredAgainstObject) : null,
+        frames: p.frames,
+        followedByPhoneShare: round(p.framesChosenByPhone / p.frames),
+      })),
+      framesSwapped,
+      framesLifterMissing,
+      changedThePerson: lifter !== byPhone,
+    },
+  };
+}
