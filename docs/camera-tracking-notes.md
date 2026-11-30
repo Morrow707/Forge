@@ -25,10 +25,13 @@ See the RULE #1 section at the top of CLAUDE.md for the full statement.
   read's frames so far and the live trace, `readerStatus: "stalled"`, the failure's sentence in
   `readerErrorMessage`. Only the athlete's own cancel, or no frame on either trace, still saves
   empty. No Swift change. Not run on a phone. The `flight_too_long` and `recovery_valve`
-  re-admissions now have their own tests (each mutation caught). Seen while writing them, not
-  changed: the grounded baseline follows any rise under the takeoff trigger per sample (about
-  4.5cm), so a trace sampled at 60Hz or faster never registers a takeoff; the phone samples at
-  about 30Hz, where an ordinary jump clears it.
+  re-admissions now have their own tests (each mutation caught). Found while writing them and fixed the same
+  day: the grounded baseline followed any rise under the takeoff trigger per SAMPLE, so a trace
+  sampled at 60Hz or faster never registered a takeoff. The allowance is scaled by the take's
+  sample interval against 30ms (`BASELINE_FOLLOW_REFERENCE_MS`); at 30Hz or slower nothing
+  changes, and every paired jump replay is unchanged. `a-takeoff-is-seen-at-any-sample-rate.test.ts`
+  counts the same three jumps at 15 to 240Hz. Its held-still clause has no test that fails
+  without it.
 - **Seventh commit: the jump gates and the native overwatch and detector, re-read against Rule #1.**
   - **Jump gates that convict a majority stand down** (`summarizeJumpSet`). Three gates decline a
     candidate on a measurement: `short_of_box` (rise under half the typed box, only as right as

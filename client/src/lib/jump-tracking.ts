@@ -51,6 +51,15 @@ const TARGET_SETTLE_MS = 100;
 // reporting.
 const MAX_FLIGHT_SECONDS = 1.2;
 
+// THE STANDING BASELINE FOLLOWS DRIFT AT ONE RATE, WHATEVER THE SAMPLE RATE (2026-11-30).
+// While grounded the baseline follows any sample within the takeoff trigger of it. That is a
+// per-SAMPLE allowance, so it was a rate: about 1.4 m/s at the 30Hz the phone delivers, twice
+// that at 60Hz, where a real takeoff rises under one trigger per sample and the baseline simply
+// followed it into the air (no takeoff, the whole set one best-effort rep). The allowance is
+// scaled by the take's own sample interval against this reference. At 30Hz or slower the scale
+// is 1 and nothing changes.
+const BASELINE_FOLLOW_REFERENCE_MS = 30;
+
 export type JumpRep = {
   repNumber: number;
   flightSeconds: number;
@@ -605,6 +614,10 @@ export function summarizeJumpSet(
   // baseline is allowed to drift by while grounded -- small enough to catch
   // a real push-off promptly, large enough to ignore pose-noise sway.
   const triggerM = minAmplitudeM * 0.3;
+  const sampleIntervalMs =
+    rawPoints.length > 1 ? (rawPoints[rawPoints.length - 1].t - rawPoints[0].t) / (rawPoints.length - 1) : BASELINE_FOLLOW_REFERENCE_MS;
+  /** How far one sample may sit from the baseline and still be the athlete standing. */
+  const baselineFollowM = triggerM * Math.min(1, sampleIntervalMs / BASELINE_FOLLOW_REFERENCE_MS);
 
   // How many consecutive near-still SAMPLES count as "landed" rather than a
   // single noisy one -- long enough (in real time, via framesForDuration)
@@ -662,7 +675,16 @@ export function summarizeJumpSet(
 
   for (let i = 1; i < ySmoothed.length; i++) {
     if (state === "grounded") {
-      if (Math.abs(ySmoothed[i] - baseline) < triggerM) {
+      const offBaselineM = Math.abs(ySmoothed[i] - baseline);
+      // A shift past the per-sample allowance but under the trigger is still a stand once the
+      // trace has held still there; without this a small one-sample shift at a fast sample rate
+      // would leave the baseline behind for good.
+      const heldStill = () => {
+        if (i < SETTLE_FRAMES - 1) return false;
+        const recent = ySmoothed.slice(i - SETTLE_FRAMES + 1, i + 1);
+        return Math.max(...recent) - Math.min(...recent) < baselineFollowM;
+      };
+      if (offBaselineM < baselineFollowM || (offBaselineM < triggerM && heldStill())) {
         // Still standing -- let the baseline track slow drift/jitter so a
         // long stand between jumps doesn't accumulate a false takeoff.
         baseline = ySmoothed[i];
