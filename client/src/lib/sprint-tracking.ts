@@ -405,6 +405,8 @@ export function detectSprintFaults(
   return faults;
 }
 
+const MS_PER_SECOND_FOR_CLOCK = 1000;
+
 /** A TIME MARKED BY HAND ON THE CLIP, as a SprintResult. Shared by the iPhone and web sprint
  *  dialogs: the web one had no way to keep a run whose finish was never auto-detected. */
 export function buildManualSprintResult(startTime: number, finishTime: number, checkpoints: SprintCheckpoint[]): SprintResult | null {
@@ -427,9 +429,11 @@ export function buildManualSprintResult(startTime: number, finishTime: number, c
     splits,
     avgSpeedYardsPerSec,
     likelyGlitch,
-    // The coach marked this start on the clip itself, so it is already on
-    // the video's own clock -- exactly what startCrossingT means.
-    startCrossingT: startTime,
+    // The coach marked this start on the clip itself, so it is already on the video's own
+    // clock. A video's clock is in seconds and startCrossingT is in milliseconds like every
+    // SprintPoint.t; handed over as seconds, a hand-timed run's badges were drawn at the very
+    // start of the clip.
+    startCrossingT: startTime * MS_PER_SECOND_FOR_CLOCK,
     incompleteDrill: false,
     crossingsFound: checkpoints.length,
     crossingsExpected: checkpoints.length,

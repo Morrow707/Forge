@@ -37,6 +37,8 @@ export type FlaggedSetVideo = {
   // path's own skeleton replay re-runs MediaPipe fresh against the video instead), and for sets
   // logged before this existed.
   skeletonFrames?: PoseFrame[] | null;
+  /** Where the saved skeleton is fetched from when `skeletonFrames` is not in hand. */
+  framesUrl?: string | null;
 };
 
 function FlagButton({
@@ -86,14 +88,22 @@ export function SetVideoPreviewDialog({
   onToggleFavorite,
   isPr,
   skeletonFrames,
+  framesUrl,
+  refreshVideoUrl,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  /** Asks the server for this clip's address again. A clip's address is good for an hour and the
+   * workout screen holds the one it was given when the day opened, so a clip opened later in a
+   * long session failed to load. Called once when the player cannot load. */
+  refreshVideoUrl?: () => Promise<string | null>;
   setNumber: number;
   videoUrl: string;
   flag: "best" | "worst" | null;
   onFlag: (flag: "best" | "worst" | null) => void;
-  onRetake: () => void;
+  /** Left out when this account may not film (no camera access, tracking off): the button is
+   * then not drawn, where it used to open a recorder whose upload the server refuses. */
+  onRetake?: () => void;
   onRemove: () => void;
   /** The heart -- the only thing that exempts a video from the rolling
    * storage cap (see server/video-retention-job.ts). Applies to every
@@ -106,6 +116,8 @@ export function SetVideoPreviewDialog({
   /** See FlaggedSetVideo.skeletonFrames' own comment -- threaded straight through to
    * VideoAnalysisDialog's own prop of the same name. */
   skeletonFrames?: PoseFrame[] | null;
+  /** Where the saved skeleton is fetched from when it is not in hand (a day reopened later). */
+  framesUrl?: string | null;
 }) {
   const t = useT();
   const [analyzing, setAnalyzing] = useState(false);
@@ -115,9 +127,24 @@ export function SetVideoPreviewDialog({
   // icon with no explanation and no controls, indistinguishable from the
   // video never having recorded at all.
   const [loadError, setLoadError] = useState(false);
+  const [freshUrl, setFreshUrl] = useState<string | null>(null);
+  const [refreshTried, setRefreshTried] = useState(false);
   useEffect(() => {
     setLoadError(false);
+    setFreshUrl(null);
+    setRefreshTried(false);
   }, [videoUrl]);
+  const playingUrl = freshUrl ?? videoUrl;
+  async function handleVideoError() {
+    if (!refreshVideoUrl || refreshTried) {
+      setLoadError(true);
+      return;
+    }
+    setRefreshTried(true);
+    const next = await refreshVideoUrl().catch(() => null);
+    if (next && next !== playingUrl) setFreshUrl(next);
+    else setLoadError(true);
+  }
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       {/* Full-screen (same pattern as VideoAnalysisDialog/
@@ -173,11 +200,11 @@ export function SetVideoPreviewDialog({
               // own video element -- Analysis Tools below opens that exact
               // dialog on this same video, which draws it onto a canvas.
               crossOrigin="anonymous"
-              src={resolveApiUrl(videoUrl)}
+              src={resolveApiUrl(playingUrl)}
               controls
               playsInline
               className="h-full max-h-full w-full max-w-full object-contain"
-              onError={() => setLoadError(true)}
+              onError={() => void handleVideoError()}
             />
           )}
         </div>
@@ -207,19 +234,22 @@ export function SetVideoPreviewDialog({
               <Trash2 className="h-4 w-4" />
               {t("Remove")}
             </Button>
-            <Button variant="outline" onClick={onRetake}>
-              <RotateCcw className="h-4 w-4" />
-              {t("Retake")}
-            </Button>
+            {onRetake && (
+              <Button variant="outline" onClick={onRetake}>
+                <RotateCcw className="h-4 w-4" />
+                {t("Retake")}
+              </Button>
+            )}
           </div>
         </div>
       </DialogContent>
       <VideoAnalysisDialog
         open={analyzing}
         onOpenChange={setAnalyzing}
-        videoUrl={videoUrl}
+        videoUrl={playingUrl}
         title={t("Set {setNumber} — Form Check", { setNumber })}
         skeletonFrames={skeletonFrames ?? null}
+        framesUrl={framesUrl ?? null}
       />
     </Dialog>
   );
@@ -244,8 +274,8 @@ function toCompareClip(s: FlaggedSetVideo): CompareClip {
     label: `Set ${s.setNumber}`,
     sublabel: "today",
     repBreakdown: s.repBreakdown ?? null,
-    // Frames are already in hand on this page (the set was just captured), so no fetch.
-    framesUrl: null,
+    // In hand for a set captured this session; fetched for one saved on an earlier visit.
+    framesUrl: s.framesUrl ?? null,
     skeletonFrames: s.skeletonFrames ?? null,
   };
 }

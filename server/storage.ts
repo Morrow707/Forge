@@ -27215,6 +27215,8 @@ ${catalog}`;
         eccentricMeanVelocityMps: workoutSetEntries.eccentricMeanVelocityMps,
         romCm: workoutSetEntries.romCm,
         velocityLossPercent: workoutSetEntries.velocityLossPercent,
+        // The set's own id, so the coach's analysis screen can ask for its saved skeleton.
+        setId: workoutSetEntries.id,
         formCheckVideoUrl: workoutSetEntries.formCheckVideoUrl,
         formCheckFlag: workoutSetEntries.formCheckFlag,
         jumpHeightCm: workoutSetEntries.jumpHeightCm,

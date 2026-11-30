@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { shareOrDownloadBlob } from "@/lib/share-file";
-import { resolveApiUrl } from "@/lib/queryClient";
+import { apiRequest, resolveApiUrl } from "@/lib/queryClient";
 import { Dialog, DialogContent, DialogTitle, DialogClose } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -32,6 +32,7 @@ import {
 } from "lucide-react";
 
 import { nearestSkeletonFrame } from "@/lib/skeleton-draw";
+import { CameraMetricCaveat } from "@/components/camera-metric-caveat";
 import { useT } from "@/i18n";
 type Tool = "none" | "angle" | "draw" | "ruler";
 type PixelPoint = { x: number; y: number };
@@ -147,11 +148,16 @@ export function VideoAnalysisDialog({
   videoUrl,
   title,
   skeletonFrames,
+  framesUrl,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   videoUrl: string;
   title?: string;
+  /** Where the set's saved skeleton can be fetched when it is not in hand. A set's frames live
+   * on the server; a day reopened later, and every coach screen, holds none in memory, and the
+   * overlay used to answer "no replay is stored" for a set whose replay was stored all along. */
+  framesUrl?: string | null;
   // Real per-frame skeleton positions saved live during this set's original iOS capture -- see
   // workoutSetEntries.skeletonFrames' own comment in shared/schema.ts. Absent/null for a plain
   // form-check clip, an Android/MediaPipe-tracked set (that path recomputes fresh below instead),
@@ -195,6 +201,17 @@ export function VideoAnalysisDialog({
   const [currentTime, setCurrentTime] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [speed, setSpeed] = useState(1);
+  // WHILE THE CLIP PLAYS, THE OVERLAY IS REDRAWN EVERY SCREEN FRAME. `timeupdate` fires about four
+  // times a second, so a skeleton drawn only from it trailed the athlete by up to a quarter of a
+  // second and moved in jumps while the video under it moved smoothly.
+  useEffect(() => {
+    if (!playing || !showSkeleton) return;
+    let frame = requestAnimationFrame(function tick() {
+      redrawRef.current();
+      frame = requestAnimationFrame(tick);
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [playing, showSkeleton]);
   // Set when the <video> element's src fails to load -- most often a
   // videoUrl whose file no longer exists on the server (see /uploads'
   // own comment in server/routes.ts). Without this, a missing file just
@@ -398,12 +415,33 @@ export function VideoAnalysisDialog({
     // needed at all. Only genuinely missing for a set logged before this existed, or a plain
     // form-check clip with no tracking behind it -- honest about the gap in exactly those cases,
     // rather than silently falling back to a MediaPipe re-derivation that wouldn't match.
+    // THE SAVED CAPTURE FIRST, ON EVERY PLATFORM: in hand, else fetched from the server.
+    let saved: PoseFrame[] | null = skeletonFrames && skeletonFrames.length > 0 ? skeletonFrames : null;
+    let fetchFailed = false;
+    if (!saved && framesUrl) {
+      setAnalyzing(true);
+      try {
+        const res = await apiRequest("GET", framesUrl);
+        const body = (await res.json()) as { skeletonFrames?: PoseFrame[] };
+        if (Array.isArray(body.skeletonFrames) && body.skeletonFrames.length > 0) saved = body.skeletonFrames;
+      } catch {
+        fetchFailed = true;
+      } finally {
+        setAnalyzing(false);
+      }
+    }
+    if (saved) {
+      poseFramesRef.current = saved;
+      analyzedUrlRef.current = videoUrl;
+      setAnalyzeMessage(null);
+      setShowSkeleton(true);
+      requestAnimationFrame(() => redrawRef.current());
+      return;
+    }
     if (isAvPreviewPlatform()) {
-      if (skeletonFrames && skeletonFrames.length > 0) {
-        poseFramesRef.current = skeletonFrames;
-        analyzedUrlRef.current = videoUrl;
-        setShowSkeleton(true);
-        requestAnimationFrame(() => redrawRef.current());
+      if (fetchFailed) {
+        setAnalyzeMessage("Couldn't load the saved skeleton for this set. Check the connection and tap Skeleton again.");
+        setShowSkeleton(false);
         return;
       }
       setAnalyzeMessage(
@@ -762,6 +800,9 @@ export function VideoAnalysisDialog({
               </Button>
             </div>
           )}
+          {/* An angle read off the tracked skeleton is a camera number, and carries the same
+              note every other camera number does. An angle the reader placed by hand does not. */}
+          {selectedJointKey && <CameraMetricCaveat variant="inline" />}
           {activeTool === "angle" && !selectedJointKey && manualAnglePointCount > 0 && manualAnglePointCount < 3 && (
             <p className="text-xs text-muted-foreground">
               {manualAnglePointCount === 1 ? t("Tap the vertex of the angle.") : t("Tap the last point of the angle.")}

@@ -29,6 +29,10 @@ const RECORDING_SAFETY_CAP_SECONDS = 180;
 
 type Step = "capture" | "preview" | "uploading";
 
+const MS_PER_SECOND = 1000;
+/** The recording clock is re-read this often; it shows whole seconds. */
+const TIMER_TICK_MS = 250;
+
 // Full-screen video capture: record on-device only -- no picking an
 // existing clip from the library, an athlete's form-check video is always
 // filmed fresh in the moment. Nothing is uploaded to the server until the
@@ -40,6 +44,7 @@ export function FormVideoRecorderDialog({
   videoContext,
   onSaved,
   onQueued,
+  uploadNow = false,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -52,6 +57,11 @@ export function FormVideoRecorderDialog({
    * queued on-device rather than uploaded -- the caller should close out
    * the set the same way it would with no video at all. */
   onQueued?: () => void;
+  /** For a clip that has nowhere to be attached later (a comment being written, a skill drill's
+   * form check): it uploads now, on any connection. Held for Wi-Fi it uploaded hours later with
+   * nothing left to attach it to, so the coach never saw it and the athlete was told it would
+   * arrive. A set's clip is still held for Wi-Fi: it finds its set again. */
+  uploadNow?: boolean;
 }) {
   const t = useT();
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -262,16 +272,22 @@ export function FormVideoRecorderDialog({
     recorder.start();
     setRecording(true);
     setElapsed(0);
+    // ONE CLOCK, READ OFF THE TIME. A second start (the camera coming back after the phone was
+    // locked) used to leave the first interval running beside the new one, so the counter ran
+    // double and the safety cap arrived at half its length; and a counter that adds one per tick
+    // stops counting while the page is asleep.
+    if (timerRef.current) window.clearInterval(timerRef.current);
+    const startedAt = Date.now();
     timerRef.current = window.setInterval(() => {
-      setElapsed((s) => {
-        if (s + 1 >= RECORDING_SAFETY_CAP_SECONDS) stopRecording();
-        return s + 1;
-      });
-    }, 1000);
+      const seconds = Math.floor((Date.now() - startedAt) / MS_PER_SECOND);
+      setElapsed(seconds);
+      if (seconds >= RECORDING_SAFETY_CAP_SECONDS) stopRecording();
+    }, TIMER_TICK_MS);
   }
 
   function stopRecording() {
     if (timerRef.current) window.clearInterval(timerRef.current);
+    timerRef.current = null;
     recorderRef.current?.stop();
     setRecording(false);
   }
@@ -290,7 +306,7 @@ export function FormVideoRecorderDialog({
     // (burning the athlete's cellular data on a multi-MB gym video is
     // exactly what this exists to avoid). Straight to disk, same manifest
     // startOfflineVideoSync() already retries from.
-    if (!(await isOnWifi())) {
+    if (!uploadNow && !(await isOnWifi())) {
       persistedVideoIdRef.current = await persistVideoForUpload(
         blob,
         "/api/athlete/form-video",
@@ -305,6 +321,8 @@ export function FormVideoRecorderDialog({
       // the clip and can retry.
       if (!persistedVideoIdRef.current) {
         toast.error(t("Couldn't save this video on your device, storage may be full."));
+        // Back to the preview, where Save and Retake are. It stayed on "Saving… 0%" for good.
+        setStep("preview");
         return;
       }
       if (!hasWarnedAboutQueueing()) {

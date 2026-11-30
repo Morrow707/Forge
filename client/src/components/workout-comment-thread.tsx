@@ -12,6 +12,8 @@ import { MessageSquare, Video, Send, X, Pencil, Download, Loader2 } from "lucide
 import { parseISO } from "date-fns";
 import { watermarkVideo } from "@/lib/video-watermark";
 import { shareOrDownloadBlob, describeSaveOutcome } from "@/lib/share-file";
+import { useAuth } from "@/hooks/use-auth";
+import { useCameraAccess } from "@/hooks/use-camera-access";
 import { useT } from "@/i18n";
 
 type Comment = {
@@ -50,6 +52,12 @@ export function WorkoutCommentThread({
 }) {
   const t = useT();
   const qc = useQueryClient();
+  // Recording a clip ends at the same upload route the workout screen's camera does, which
+  // refuses an account with no camera access or with tracking off. The button used to be drawn
+  // for them anyway, and the refusal arrived after the clip was filmed.
+  const { user } = useAuth();
+  const cameraAccess = useCameraAccess();
+  const mayFilm = cameraAccess.allowed === true && !user?.trackingOptOut;
   const pathSegment = kind === "skill" ? "skill-assignments" : "assignments";
   const basePath = `/api/${role}/${pathSegment}/${assignmentId}/days/${programDayId}/comments`;
   const [body, setBody] = useState("");
@@ -296,7 +304,7 @@ export function WorkoutCommentThread({
             >
               <Video className="h-3 w-3" /> {t("Attach a video link")}
             </button>
-            {role === "athlete" && (
+            {role === "athlete" && mayFilm && (
               <button
                 type="button"
                 onClick={() => setRecorderOpen(true)}
@@ -321,6 +329,7 @@ export function WorkoutCommentThread({
         <FormVideoRecorderDialog
           open={recorderOpen}
           onOpenChange={setRecorderOpen}
+          uploadNow
           onSaved={(url) => {
             setVideoUrl(url);
             setRecordedVideo(true);

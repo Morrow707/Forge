@@ -6872,5 +6872,6 @@
   "Date tested": "Fecha de la prueba",
   "Note from the reader: {note}": "Nota del lector: {note}",
   "Not open to the athletic trainer's account. Ask a coach on the staff.": "No disponible para la cuenta del preparador atlético. Pídeselo a un entrenador del equipo.",
-  "Reading a photo needs the program's plan to be active.": "Leer una foto requiere que el plan del programa esté activo."
+  "Reading a photo needs the program's plan to be active.": "Leer una foto requiere que el plan del programa esté activo.",
+  "Couldn't load the saved skeleton for this set. Check the connection and tap Skeleton again.": "No se pudo cargar el esqueleto guardado de esta serie. Revisa la conexión y toca Esqueleto otra vez."
 }

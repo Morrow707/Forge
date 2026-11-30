@@ -659,6 +659,7 @@ function SkillWorkoutPageInner() {
         <FormVideoRecorderDialog
           open={!!recordingExercise}
           onOpenChange={(o) => !o && setRecordingExercise(null)}
+          uploadNow
           onSaved={(url) => {
             const exerciseName = recordingExercise.name;
             setRecordingExercise(null);

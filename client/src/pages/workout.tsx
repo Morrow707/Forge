@@ -1269,6 +1269,14 @@ export function WorkoutPage({
   function setRowIdFor(programExerciseId: number, setNumber: number): number | undefined {
     return setRowIdsRef.current.get(`${programExerciseId}:${setNumber}`);
   }
+  /** A set clip's address, asked for again. Nothing on the screen's state is changed: the fresh
+   * address is only for the player that could not load the old one. */
+  async function refreshSetVideoUrl(kind: "exercise" | "corrective", refId: number, setNumber: number): Promise<string | null> {
+    const dayUrl = `${apiBase}/day?assignmentId=${assignmentId}&programDayId=${programDayId}&date=${date}`;
+    const fresh = (await (await apiRequest("GET", dayUrl)).json()) as DayDetail;
+    const entry = fresh.log?.entries.find((e) => (kind === "corrective" ? e.correctiveId : e.programExerciseId) === refId);
+    return entry?.sets.find((set) => set.setNumber === setNumber)?.formCheckVideoUrl ?? null;
+  }
   // Peek + Rail accordion: at most one exercise expanded at a time (its own
   // ItemState.key), the whole workout always visible/scrollable above and
   // below it -- replaces the old separate "overview list" vs. "full-screen
@@ -3124,6 +3132,7 @@ export function WorkoutPage({
                                     onAddSet={() => addSet(item.key)}
                                     onRemoveSet={() => removeSet(item.key)}
                                     setRowIdFor={setRowIdFor}
+                                    refreshSetVideoUrl={refreshSetVideoUrl}
                                   />
                                 </div>
                               )}
@@ -3247,6 +3256,7 @@ function ExerciseLogContent({
   onAddSet,
   onRemoveSet,
   setRowIdFor,
+  refreshSetVideoUrl,
 }: {
   item: ItemState;
   linked: boolean;
@@ -3272,6 +3282,7 @@ function ExerciseLogContent({
   onRemoveSet: () => void;
   // The saved row id of one of this exercise's sets, or undefined before its first save.
   setRowIdFor: (programExerciseId: number, setNumber: number) => number | undefined;
+  refreshSetVideoUrl: (kind: "exercise" | "corrective", refId: number, setNumber: number) => Promise<string | null>;
 }) {
   const t = useT();
   const { user } = useAuth();
@@ -3650,6 +3661,12 @@ function ExerciseLogContent({
     }
   }
 
+  // A set's skeleton is stored on the server. A day reopened later holds none in memory, so the
+  // analysis tools are told where to fetch it, by the row id current as of the last save.
+  const savedFramesUrl = (setNumber: number): string | null => {
+    const rowId = setRowIdFor(item.refId, setNumber);
+    return rowId != null ? `/api/athlete/clips/${rowId}/frames` : null;
+  };
   const flaggedSetVideos = item.sets
     .filter((s) => s.formCheckVideoUrl)
     .map((s) => ({
@@ -3658,6 +3675,7 @@ function ExerciseLogContent({
       flag: s.formCheckFlag,
       repBreakdown: s.repBreakdown,
       skeletonFrames: s.skeletonFrames,
+      framesUrl: savedFramesUrl(s.setNumber),
     }));
   const previewSet = previewSetNumber != null ? item.sets.find((s) => s.setNumber === previewSetNumber) : undefined;
 
@@ -5199,10 +5217,19 @@ function ExerciseLogContent({
           onToggleFavorite={() =>
             onUpdateSet(previewSet.setNumber, { videoFavorited: !previewSet.videoFavorited }, { immediate: true })
           }
-          onRetake={() => {
-            setPreviewSetNumber(null);
-            setRecordingSetNumber(previewSet.setNumber);
-          }}
+          // RETAKE GOES TO THE CAMERA THIS EXERCISE USES, AND ONLY FOR AN ACCOUNT THAT MAY FILM.
+          // On a tracked exercise it set a state only the plain recorder reads, and that
+          // recorder is not mounted there, so the button closed the preview and did nothing.
+          onRetake={
+            cameraAllowed && !user?.trackingOptOut
+              ? () => {
+                  const setNumber = previewSet.setNumber;
+                  setPreviewSetNumber(null);
+                  if (mergedTracking) startTracking(setNumber);
+                  else setRecordingSetNumber(setNumber);
+                }
+              : undefined
+          }
           onRemove={() => {
             // removeFormCheckVideo, not just a null url. A null url is what this screen also
             // sends for a set whose clip finished uploading after this state was built, and the
@@ -5217,6 +5244,8 @@ function ExerciseLogContent({
             setPreviewSetNumber(null);
           }}
           skeletonFrames={previewSet.skeletonFrames}
+          framesUrl={savedFramesUrl(previewSet.setNumber)}
+          refreshVideoUrl={() => refreshSetVideoUrl(item.kind, item.refId, previewSet.setNumber)}
         />
       )}
 

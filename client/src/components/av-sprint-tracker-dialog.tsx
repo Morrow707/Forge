@@ -608,12 +608,17 @@ export function AvSprintTrackerDialog({
         let videoToUpload: Blob = recordedBlobRef.current;
         if (framesRef.current.length > 0) {
           try {
+            // Split times run from the START LINE; the overlay places badges on the video's own
+            // clock. Without the offset every badge was drawn early by however long the athlete
+            // took to reach the line after Record (the web dialog has added it since it was
+            // written; this one never did).
+            const startCrossingMs = result.startCrossingT ?? 0;
             let elapsedMs = 0;
             const checkpointMarkers: OverlayRepMarker[] = result.splits.map((split) => {
               elapsedMs += split.elapsedSeconds * 1000;
               const isFinish = split === result.splits[result.splits.length - 1];
               return {
-                startMs: elapsedMs,
+                startMs: startCrossingMs + elapsedMs,
                 label: `${isFinish ? "FINISH" : `CP ${split.toCheckpoint}`} · ${(elapsedMs / 1000).toFixed(2)}s`,
               };
             });

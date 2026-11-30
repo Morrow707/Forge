@@ -164,6 +164,8 @@ type AnalyticsPoint = {
     dominantSide: "left" | "right";
   }[] | null;
   formCheckVideoUrl: string | null;
+  /** The set's row id, for fetching its saved skeleton. */
+  setId?: number;
   formCheckFlag: "best" | "worst" | null;
   swingSeparationDeg: number | null;
   swingTempoRatio: number | null;
@@ -489,7 +491,7 @@ function SetRepTable({
 }: {
   point: AnalyticsPoint;
   distanceUnit: DistanceUnit;
-  onWatchVideo: (preview: { url: string; flag: "best" | "worst" | null; label: string }) => void;
+  onWatchVideo: (preview: { url: string; setId?: number | null; flag: "best" | "worst" | null; label: string }) => void;
 }) {
   const t = useT();
   const reps = p.repBreakdown;
@@ -521,6 +523,7 @@ function SetRepTable({
             onClick={() =>
               onWatchVideo({
                 url: p.formCheckVideoUrl!,
+                setId: p.setId ?? null,
                 flag: p.formCheckFlag,
                 label: `${formatDate(parseISO(p.date), { month: "short", day: "numeric" })} · ${translate("Set {n}", { n: p.setNumber })}`,
               })
@@ -608,7 +611,7 @@ function RepBreakdownByDate({
   selectedDate: string;
   onSelectDate: (date: string) => void;
   distanceUnit: DistanceUnit;
-  onWatchVideo: (preview: { url: string; flag: "best" | "worst" | null; label: string }) => void;
+  onWatchVideo: (preview: { url: string; setId?: number | null; flag: "best" | "worst" | null; label: string }) => void;
 }) {
   const dates = Array.from(new Set(chartData.map((p) => p.date))).sort().reverse();
   const effectiveDate = dates.includes(selectedDate) ? selectedDate : dates[0];
@@ -710,6 +713,7 @@ export default function CoachAnalytics() {
   // tagged," same data the athlete already saw when they recorded it.
   const [videoPreview, setVideoPreview] = useState<{
     url: string;
+    setId?: number | null;
     flag: "best" | "worst" | null;
     label: string;
   } | null>(null);
@@ -2338,6 +2342,7 @@ export default function CoachAnalytics() {
                               setVideoPreviewError(false);
                               setVideoPreview({
                                 url: p.formCheckVideoUrl!,
+                setId: p.setId ?? null,
                                 flag: p.formCheckFlag,
                                 label: `${formatDate(parseISO(p.date), { month: "short", day: "numeric" })} · ${translate("Set {n}", { n: p.setNumber })}`,
                               });
@@ -2411,6 +2416,7 @@ export default function CoachAnalytics() {
               onOpenChange={setAnalyzingVideo}
               videoUrl={videoPreview.url}
               title={videoPreview.label}
+              framesUrl={videoPreview.setId != null ? `/api/coach/roster/${athleteId}/clips/${videoPreview.setId}/frames` : null}
             />
           )}
           <Dialog open={!!viewingFaults} onOpenChange={(o) => !o && setViewingFaults(null)}>
@@ -2621,6 +2627,8 @@ type VideoItem = {
   label: string;
   videoUrl: string;
   flag: "best" | "worst" | null;
+  /** A lift clip's set row id, for fetching its saved skeleton. Null for a skill clip. */
+  setId: number | null;
 };
 
 /** Every recorded video for one athlete in one place -- form-check clips
@@ -2646,7 +2654,7 @@ function VideosTab({
 }) {
   const t = useT();
   const [liftFilter, setLiftFilter] = useState("");
-  const [watching, setWatching] = useState<{ url: string; title: string } | null>(null);
+  const [watching, setWatching] = useState<{ url: string; title: string; framesUrl: string | null } | null>(null);
 
   const { data: liftVideos = [], isLoading: liftLoading, isError: liftFailed, refetch: refetchLift } = useQuery<FormCheckVideoRow[]>({
     queryKey: ["/api/coach/roster", athleteId, "form-check-videos"],
@@ -2669,6 +2677,7 @@ function VideosTab({
       label: `${formatDate(parseISO(v.date), { month: "short", day: "numeric", year: "numeric" })} · ${translate("Set {n}", { n: v.setNumber })}`,
       videoUrl: v.videoUrl,
       flag: v.flag,
+      setId: v.id,
     })),
     ...skillVideos.map((v) => ({
       key: `skill-${v.id}`,
@@ -2678,6 +2687,7 @@ function VideosTab({
       label: formatDate(parseISO(v.createdAt), { month: "short", day: "numeric", year: "numeric" }),
       videoUrl: v.videoUrl,
       flag: null,
+      setId: null,
     })),
   ].sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
 
@@ -2780,7 +2790,13 @@ function VideosTab({
               <Button
                 size="sm"
                 variant="outline"
-                onClick={() => setWatching({ url: v.videoUrl, title: `${t.exercise(v.exerciseName)} — ${v.label}` })}
+                onClick={() =>
+                  setWatching({
+                    url: v.videoUrl,
+                    title: `${t.exercise(v.exerciseName)} — ${v.label}`,
+                    framesUrl: v.setId != null ? `/api/coach/roster/${athleteId}/clips/${v.setId}/frames` : null,
+                  })
+                }
               >
                 <Wand2 className="h-3.5 w-3.5" />
                 {t("Watch")}
@@ -2796,6 +2812,7 @@ function VideosTab({
           onOpenChange={(o) => !o && setWatching(null)}
           videoUrl={watching.url}
           title={watching.title}
+          framesUrl={watching.framesUrl}
         />
       )}
     </div>
