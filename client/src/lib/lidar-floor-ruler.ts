@@ -22,7 +22,8 @@
  */
 import { visionJointsToNormalizedLandmarks } from "./vision-body-landmarks";
 import { POSE_LANDMARKS } from "./pose-tracking";
-import type { PoseFrame as NativePoseFrame } from "./native-av-preview";
+import type { AvLidarScene, PoseFrame as NativePoseFrame } from "./native-av-preview";
+import { LIDAR_SCENE_RULER_UNCERTAINTY, lidarSceneDistance, type LidarSceneReading } from "./lidar-scene-ruler";
 
 /** What the native floor scan reports. */
 export type LidarFloorScan = {
@@ -85,9 +86,10 @@ export type LidarFloorReading = {
    *  Null when the ruler is read at the feet or the 3D pose could not say: see depthRatioToFeet. */
   depthRatioToFeet: number | null;
   /** Where the scale was read: at the anchor (feet or head), or carried out to the hands. */
-  measuredAt: "feet" | "wrists" | "head";
-  /** Which point of known height above the floor gave the distance. */
-  anchoredOn: "feet" | "head";
+  measuredAt: "feet" | "wrists" | "head" | "scene";
+  /** What gave the distance: a point of known height above the floor (feet, head), or LiDAR's
+   *  own depth of the scene at the athlete's torso (lidar-scene-ruler.ts). */
+  anchoredOn: "feet" | "head" | "scene";
   /** What this take's own geometry says the ruler can be trusted to: see geometryUncertainty. */
   uncertaintyFraction: number;
 };
@@ -181,6 +183,7 @@ const MAX_DEPTH_RATIO = 2;
 const MAD_TO_SIGMA = 1.4826;
 const ANKLES = ["leftAnkle", "rightAnkle"] as const;
 const HEAD = ["centerHead", "topHead"] as const;
+const TORSO_3D = ["root", "spine", "centerShoulder"] as const;
 const WRISTS = ["leftWrist", "rightWrist"] as const;
 
 function meanDepth(joints: NonNullable<NativePoseFrame["body3DJoints"]>, names: readonly string[]): number | null {
@@ -265,7 +268,7 @@ function headAnchor(
   };
 }
 
-export function lidarFloorScale(input: {
+type LidarFloorInput = {
   scan: LidarFloorScan | null | undefined;
   pitchDeg: number | null | undefined;
   rollDeg: number | null | undefined;
@@ -280,7 +283,52 @@ export function lidarFloorScale(input: {
   standsUpright?: boolean;
   /** How far the nose can be from its standing height on this take (HEAD_HEIGHT_ERROR_M). */
   headHeightErrorM?: number;
-}): { reading: LidarFloorReading | null; refusedBecause: LidarFloorRefusal | null; readingIfAdmitted?: LidarFloorReading | null } {
+  /** LiDAR's depth picture of the scene from the same scan, when the phone sent one. */
+  scene?: AvLidarScene | null;
+};
+
+type LidarFloorResult = {
+  reading: LidarFloorReading | null;
+  refusedBecause: LidarFloorRefusal | null;
+  readingIfAdmitted?: LidarFloorReading | null;
+  /** The scene's own distance at the torso, on every take that has one: recorded beside the
+   *  floor-anchored distance so the two can be compared, whichever gave the reading. */
+  scene?: LidarSceneReading | null;
+  /** Why the floor could not give the reading, on a take the scene answered instead. */
+  floorRefusedBecause?: LidarFloorRefusal | null;
+};
+
+/** THE LIDAR RULER. The floor anchors it wherever it can (feet, then the head on an upright lift).
+ *  Where it cannot -- a bench with the feet hidden, a scan that saw no floor -- LiDAR's own depth
+ *  of the scene at the athlete's torso gives the distance instead, stated looser. */
+export function lidarFloorScale(input: LidarFloorInput): LidarFloorResult {
+  const floor = floorAnchoredScale(input);
+  const scene = lidarSceneDistance({ scene: input.scene, fovDeg: input.fovDeg, frames: input.frames });
+  if (floor.reading || !scene || !input.fovDeg) return { ...floor, scene };
+  const first = input.frames.find((f) => f.tracked && f.frameWidth > 0 && f.frameHeight > 0);
+  if (!first) return { ...floor, scene };
+  const toHands = input.measureAt === "wrists" ? depthRatioToFeet(input.frames, TORSO_3D) : null;
+  const metresPerPixelPerMetre = (TWO * Math.tan(input.fovDeg * DEG_TO_RAD * HALF)) / Math.max(first.frameWidth, first.frameHeight);
+  return {
+    reading: {
+      scale: scene.distanceM * (toHands?.ratio ?? 1) * metresPerPixelPerMetre,
+      distanceM: scene.distanceM,
+      framesUsed: scene.cellsUsed,
+      ankleHeightM: 0,
+      rayDownwardComponent: 1,
+      depthRatioToFeet: toHands?.ratio ?? null,
+      measuredAt: toHands ? "wrists" : "scene",
+      anchoredOn: "scene",
+      uncertaintyFraction: toHands ? Math.hypot(LIDAR_SCENE_RULER_UNCERTAINTY, toHands.sigmaFraction) : LIDAR_SCENE_RULER_UNCERTAINTY,
+    },
+    refusedBecause: null,
+    readingIfAdmitted: floor.readingIfAdmitted,
+    scene,
+    floorRefusedBecause: floor.refusedBecause,
+  };
+}
+
+function floorAnchoredScale(input: LidarFloorInput): LidarFloorResult {
   const { scan, pitchDeg, rollDeg, fovDeg, frames, heightIn } = input;
   if (!scan) return { reading: null, refusedBecause: "no_scan" };
   // THE TWO QUALITY CHECKS KEEP THE RULER OUT OF THE VOTE, NOT OUT OF THE RECORD (Rule #1,

@@ -567,7 +567,7 @@ export function useAvBodyTracking(active: boolean, orientation?: "portrait" | "l
       salvagedFrames = salvaged.rawFrames;
     }
     // The recorder's own facts about the take, carried beside the analysis pass's.
-    if (tilt.cameraTiltSamples || tilt.lidarFloor || tilt.lidarFloorUnavailableBecause) recordingStats = { ...recordingStats, ...tilt };
+    if (tilt.cameraTiltSamples || tilt.lidarFloor || tilt.lidarFloorUnavailableBecause || tilt.lidarScene) recordingStats = { ...recordingStats, ...tilt };
     unsubscribe();
     liveUnsubscribeRef.current?.();
     liveUnsubscribeRef.current = null;

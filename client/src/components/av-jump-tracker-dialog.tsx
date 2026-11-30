@@ -21,6 +21,7 @@ import { AvCameraChrome } from "@/components/av-camera-chrome";
 import { visionJointsToWorldLandmarks, visionBoxTopToWorldY } from "@/lib/vision-body-landmarks";
 import { bodyScaleFallbacks, lastResortScale } from "@/lib/body-scale-fallback";
 import { lidarFloorScale, type LidarFloorScan } from "@/lib/lidar-floor-ruler";
+import { sceneRecord } from "@/lib/lidar-floor-witness";
 import { fovDegFromActiveFormat } from "@/lib/body-3d-ruler";
 import {
   deriveJumpPoint, deriveHipPoint,
@@ -323,6 +324,7 @@ export function AvJumpTrackerDialog({
       cameraRollDeg?: number;
       lidarFloor?: LidarFloorScan;
       lidarFloorUnavailableBecause?: string;
+      lidarScene?: import("@/lib/native-av-preview").AvLidarScene;
     },
     uploadPromise: Promise<{ status: "uploaded"; url: string } | { status: "queued" }> | null,
     forSetNumber: number,
@@ -407,6 +409,7 @@ export function AvJumpTrackerDialog({
     const lidarFovDeg = fovDegFromActiveFormat(captureDeviceInfo.activeFormat);
     const lidarRuler = lidarFloorScale({
       scan: recordingStats.lidarFloor ?? null,
+      scene: recordingStats.lidarScene ?? null,
       pitchDeg: recordingStats.cameraPitchDeg ?? null,
       rollDeg: recordingStats.cameraRollDeg ?? null,
       fovDeg: lidarFovDeg,
@@ -514,6 +517,7 @@ export function AvJumpTrackerDialog({
         ankleHeightM: lidarRuler.reading ? Math.round(lidarRuler.reading.ankleHeightM * 1000) / 1000 : null,
         rayDownwardComponent: lidarRuler.reading ? Math.round(lidarRuler.reading.rayDownwardComponent * 1000) / 1000 : null,
         anchoredOn: lidarRuler.reading?.anchoredOn ?? null,
+        ...sceneRecord(lidarRuler),
         uncertaintyFraction: lidarRuler.reading ? Math.round(lidarRuler.reading.uncertaintyFraction * 1000) / 1000 : null,
         refusedBecause: lidarRuler.refusedBecause,
         scaleIfAdmitted: lidarRuler.readingIfAdmitted?.scale ?? null,

@@ -145,6 +145,11 @@ export type PoseFrame = {
   body3DHeightSource?: "measured" | "reference";
 };
 
+/** LiDAR's depth picture of the scene at Record, upright like the video: a coarse grid of
+ *  distances (metres, row-major, top row first, 0 where nothing was read) and the tangents of half
+ *  the depth camera's field of view across and down it. See AvLidarFloorScan.Scene. */
+export type AvLidarScene = { cols: number; rows: number; depthsM: number[]; tanHalfAcross: number; tanHalfDown: number; frames: number };
+
 // Shared by the plugin interface's own analyzeRecording method below and analyzeAvRecording's
 // exported return type -- one declaration instead of the same shape duplicated in both places.
 export type AvAnalysisResult = {
@@ -189,6 +194,7 @@ export type AvAnalysisResult = {
   cameraTiltSamples?: number;
   lidarFloor?: { cameraHeightM: number; floorShare: number; spreadM: number; frames: number };
   lidarFloorUnavailableBecause?: string;
+  lidarScene?: AvLidarScene;
   liveFallbackReason?: string;
   liveCoverage?: number;
   liveDropRate?: number;
@@ -371,6 +377,7 @@ interface AvBodyTrackingPlugin {
     cameraTiltSamples?: number;
     lidarFloor?: { cameraHeightM: number; floorShare: number; spreadM: number; frames: number };
     lidarFloorUnavailableBecause?: string;
+    lidarScene?: AvLidarScene;
   }>;
   /** A smaller copy for upload -- see stopAvRecording. Resolves the ORIGINAL path with
    *  compressed:false when it could not run, so a caller never has to branch on failure. */
@@ -545,12 +552,14 @@ export type AvCameraTilt = {
   /** The LiDAR floor reading taken before this take, or why there was none. */
   lidarFloor?: { cameraHeightM: number; floorShare: number; spreadM: number; frames: number };
   lidarFloorUnavailableBecause?: string;
+  /** LiDAR's depth picture of the scene from the same scan. */
+  lidarScene?: AvLidarScene;
 };
 
 export async function stopAvRecordingToPath(): Promise<{ path: string; uploadPath?: string; tilt: AvCameraTilt }> {
-  const { path, uploadPath, cameraPitchDeg, cameraRollDeg, cameraTiltSamples, lidarFloor, lidarFloorUnavailableBecause } =
+  const { path, uploadPath, cameraPitchDeg, cameraRollDeg, cameraTiltSamples, lidarFloor, lidarFloorUnavailableBecause, lidarScene } =
     await AvBodyTracking.stopRecording();
-  return { path, uploadPath, tilt: { cameraPitchDeg, cameraRollDeg, cameraTiltSamples, lidarFloor, lidarFloorUnavailableBecause } };
+  return { path, uploadPath, tilt: { cameraPitchDeg, cameraRollDeg, cameraTiltSamples, lidarFloor, lidarFloorUnavailableBecause, lidarScene } };
 }
 
 /** Turns a stopped recording's path into the Blob a coach watches.

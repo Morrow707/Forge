@@ -1425,6 +1425,10 @@ public class AvBodyTrackingPlugin: CAPPlugin, CAPBridgedPlugin, AVCaptureFileOut
     /// A floor reading that worked, kept for the life of this camera session: the tripod has not
     /// moved between sets of one open camera, so only the first take of a session pays for the scan.
     private var cachedLidarScan: (session: AVCaptureSession, result: AvLidarFloorScan.Result)?
+    /// The depth picture of the scene from the same scan (see AvLidarFloorScan.Scene). Kept apart
+    /// from the floor result because a scan that saw no floor still saw the scene.
+    private var lastLidarScene: AvLidarFloorScan.Scene?
+    private var cachedLidarScene: (session: AVCaptureSession, scene: AvLidarFloorScan.Scene)?
 
     @objc func startRecording(_ call: CAPPluginCall) {
         guard let movieOutput = self.movieOutput else {
@@ -1436,8 +1440,10 @@ public class AvBodyTrackingPlugin: CAPPlugin, CAPBridgedPlugin, AVCaptureFileOut
             return
         }
         lastLidarScan = nil
+        lastLidarScene = nil
         if call.getBool("lidarFloorScan") == true, let cached = cachedLidarScan, cached.session === self.session {
             lastLidarScan = (cached.result, "reused from this camera session")
+            if let scene = cachedLidarScene, scene.session === self.session { lastLidarScene = scene.scene }
             beginRecording(call)
             return
         }
@@ -1458,7 +1464,7 @@ public class AvBodyTrackingPlugin: CAPPlugin, CAPBridgedPlugin, AVCaptureFileOut
         let savedZoom = device?.videoZoomFactor
         let savedMinDuration = device?.activeVideoMinFrameDuration
         let savedMaxDuration = device?.activeVideoMaxFrameDuration
-        let scan = AvLidarFloorScan(motion: motionManager)
+        let scan = AvLidarFloorScan(motion: motionManager, portrait: captureOrientation == .portrait)
         activeLidarScan = scan
         logDiag("lidar: measuring the floor before recording")
         Self.sessionQueue.async {
@@ -1488,6 +1494,11 @@ public class AvBodyTrackingPlugin: CAPPlugin, CAPBridgedPlugin, AVCaptureFileOut
                             } catch {
                                 self.logDiag("lidar: could not restore the filming format: \(error.localizedDescription)")
                             }
+                        }
+                        if let scene = scan.scene {
+                            self.lastLidarScene = scene
+                            self.cachedLidarScene = (session, scene)
+                            self.logDiag("lidar: scene depth picture \(scene.cols)x\(scene.rows) from \(scene.frames) frame(s)")
                         }
                         if let r = result {
                             self.lastLidarScan = (r, note)
@@ -1771,6 +1782,16 @@ public class AvBodyTrackingPlugin: CAPPlugin, CAPBridgedPlugin, AVCaptureFileOut
                 } else {
                     result["lidarFloorUnavailableBecause"] = scan.note
                 }
+            }
+            if let scene = self.lastLidarScene {
+                result["lidarScene"] = [
+                    "cols": scene.cols,
+                    "rows": scene.rows,
+                    "depthsM": scene.depthsM.map { ($0 * 100).rounded() / 100 },
+                    "tanHalfAcross": (scene.tanHalfAcross * 10000).rounded() / 10000,
+                    "tanHalfDown": (scene.tanHalfDown * 10000).rounded() / 10000,
+                    "frames": scene.frames,
+                ]
             }
             call.resolve(result)
         }
@@ -6186,8 +6207,8 @@ private final class AvImplementTracker {
 // NEVER A LEADER (Rule #2): the height it reports is one input to one ruler that votes as a peer.
 //
 // Native-sensor frame for the BACK camera, which delivers buffers in its native landscape-right
-// orientation: image x right = device -y, image y down = device +x, lens forward = device -z.
-// So gravity in the camera frame is (-g.y, g.x, -g.z).
+// orientation: image x right = device -y, image y down = device -x, lens forward = device -z.
+// So gravity in the camera frame is (-g.y, -g.x, -g.z).
 private final class AvLidarFloorScan: NSObject, AVCaptureDepthDataOutputDelegate {
     struct Result {
         let cameraHeightM: Double
@@ -6195,6 +6216,29 @@ private final class AvLidarFloorScan: NSObject, AVCaptureDepthDataOutputDelegate
         let spreadM: Double
         let frames: Int
     }
+
+    /// THE DEPTH PICTURE OF THE SCENE (2026-11-30). Scott: "build the lidar depth on the body for
+    /// the bench". The floor reading needs a point of known height on the athlete (feet, or the
+    /// head on an upright lift); a bench press filmed with the feet hidden has neither. The scan
+    /// already looks at the whole scene for a second at Record, with the athlete behind the phone
+    /// pressing the button: the bench, the rack and the bar are all in it. So the same depth
+    /// frames are also kept as a coarse grid of distances, turned upright to match the video, and
+    /// the client reads the distance at the place the athlete's body later occupies
+    /// (lidar-scene-ruler.ts). Row-major, top row first; 0 where no frame had a valid depth.
+    /// `tanHalfAcross` / `tanHalfDown` are the tangents of half the depth camera's field of view
+    /// along the upright picture's width and height, so a pixel of ANY lens can be matched to a
+    /// cell by its angle. It measures and decides nothing (Rule #1, Rule #2).
+    struct Scene {
+        let cols: Int
+        let rows: Int
+        let depthsM: [Double]
+        let tanHalfAcross: Double
+        let tanHalfDown: Double
+        let frames: Int
+    }
+
+    /// Set before `completion` is called; nil when no depth frame arrived.
+    private(set) var scene: Scene?
 
     static var isAvailable: Bool {
         if #available(iOS 15.4, *) {
@@ -6214,6 +6258,16 @@ private final class AvLidarFloorScan: NSObject, AVCaptureDepthDataOutputDelegate
     private var finished = false
     private var completion: ((Result?, String) -> Void)?
     private var fallbackFovDeg: Double?
+    /// Whether the video is filmed upright in portrait (the depth map arrives in the sensor's
+    /// own landscape and is turned to match).
+    private let portrait: Bool
+    /// Per cell of the sensor-orientation grid, one median depth per frame.
+    private var sceneSamples: [[Float]] = Array(repeating: [], count: AvLidarFloorScan.sceneNativeCols * AvLidarFloorScan.sceneNativeRows)
+    private var sceneFrames = 0
+    private var sceneTanHalfWidth = 0.0
+    private var sceneTanHalfHeight = 0.0
+    private static let sceneNativeCols = 32
+    private static let sceneNativeRows = 24
 
     /// Readings needed before the scan stops early; the timeout ends it otherwise.
     private static let wantedFrames = 8
@@ -6225,8 +6279,9 @@ private final class AvLidarFloorScan: NSObject, AVCaptureDepthDataOutputDelegate
     private static let minCameraHeightM = 0.02
     private static let maxCameraHeightM = 3.0
 
-    init(motion: CMMotionManager) {
+    init(motion: CMMotionManager, portrait: Bool) {
         self.motion = motion
+        self.portrait = portrait
         super.init()
     }
 
@@ -6299,7 +6354,11 @@ private final class AvLidarFloorScan: NSObject, AVCaptureDepthDataOutputDelegate
         connection: AVCaptureConnection
     ) {
         guard !finished, let g = motion.deviceMotion?.gravity else { return }
-        let gx = -g.y, gy = g.x, gz = -g.z
+        // Image x right = device -y, image y down = device -x, lens forward = device -z. The y term
+        // was +g.x until 2026-11-30, which is not a rotation of the device's axes (its determinant
+        // is -1); with the phone upright g.x is near zero, so only a rolled phone read differently.
+        // Not yet confirmed on a rolled phone.
+        let gx = -g.y, gy = -g.x, gz = -g.z
         let gNorm = (gx * gx + gy * gy + gz * gz).squareRoot()
         guard gNorm > 0.5 else { return }
         let depth = depthData.depthDataType == kCVPixelFormatType_DepthFloat32
@@ -6326,6 +6385,7 @@ private final class AvLidarFloorScan: NSObject, AVCaptureDepthDataOutputDelegate
         } else {
             return
         }
+        accumulateScene(base: base, width: width, height: height, rowBytes: rowBytes, fx: fx, fy: fy)
         var below: [Double] = []
         below.reserveCapacity((width / Self.pixelStride) * (height / Self.pixelStride))
         for v in stride(from: 0, to: height, by: Self.pixelStride) {
@@ -6355,6 +6415,55 @@ private final class AvLidarFloorScan: NSObject, AVCaptureDepthDataOutputDelegate
         if heights.count >= Self.wantedFrames { finishWithReadings() }
     }
 
+    /// One frame's median depth per grid cell. Runs before the floor maths so a frame that shows
+    /// no floor still adds to the scene.
+    private func accumulateScene(base: UnsafeMutableRawPointer, width: Int, height: Int, rowBytes: Int, fx: Double, fy: Double) {
+        let cols = Self.sceneNativeCols, rows = Self.sceneNativeRows
+        guard width >= cols, height >= rows, fx > 0, fy > 0 else { return }
+        sceneTanHalfWidth = (Double(width) / 2) / fx
+        sceneTanHalfHeight = (Double(height) / 2) / fy
+        var cells: [[Float]] = Array(repeating: [], count: cols * rows)
+        for v in stride(from: 0, to: height, by: 2) {
+            let row = base.advanced(by: v * rowBytes).assumingMemoryBound(to: Float32.self)
+            let r = min(rows - 1, v * rows / height)
+            for u in stride(from: 0, to: width, by: 2) {
+                let z = row[u]
+                guard z.isFinite, z >= Self.minDepthM, z <= Self.maxDepthM else { continue }
+                cells[r * cols + min(cols - 1, u * cols / width)].append(z)
+            }
+        }
+        for i in 0..<cells.count where !cells[i].isEmpty {
+            let sorted = cells[i].sorted()
+            sceneSamples[i].append(sorted[sorted.count / 2])
+        }
+        sceneFrames += 1
+    }
+
+    /// The grid as the upright video sees it. In portrait the upright picture is the sensor's
+    /// landscape turned a quarter turn clockwise: upright (x, y) is sensor (y, 1 - x).
+    private func buildScene() -> Scene? {
+        guard sceneFrames > 0 else { return nil }
+        let nCols = Self.sceneNativeCols, nRows = Self.sceneNativeRows
+        let native: [Double] = sceneSamples.map { samples in
+            guard !samples.isEmpty else { return 0 }
+            let sorted = samples.sorted()
+            return Double(sorted[sorted.count / 2])
+        }
+        guard portrait else {
+            return Scene(cols: nCols, rows: nRows, depthsM: native,
+                         tanHalfAcross: sceneTanHalfWidth, tanHalfDown: sceneTanHalfHeight, frames: sceneFrames)
+        }
+        var upright: [Double] = []
+        upright.reserveCapacity(nCols * nRows)
+        for r in 0..<nCols {
+            for c in 0..<nRows {
+                upright.append(native[(nRows - 1 - c) * nCols + r])
+            }
+        }
+        return Scene(cols: nRows, rows: nCols, depthsM: upright,
+                     tanHalfAcross: sceneTanHalfHeight, tanHalfDown: sceneTanHalfWidth, frames: sceneFrames)
+    }
+
     private func finishWithReadings() {
         guard !heights.isEmpty else {
             finish(nil, "no floor seen")
@@ -6378,6 +6487,7 @@ private final class AvLidarFloorScan: NSObject, AVCaptureDepthDataOutputDelegate
             return
         }
         finished = true
+        scene = buildScene()
         depthOutput.setDelegate(nil, callbackQueue: nil)
         if session.isRunning { session.stopRunning() }
         let done = completion

@@ -689,6 +689,11 @@ export type TrackingDiagnostics = {
       measuredAt?: string | null;
       /** The point of known height that gave the distance: feet, or head when no feet were seen. */
       anchoredOn?: string | null;
+      /** LiDAR's own depth of the scene at the torso, and what the floor said on a take the scene answered. */
+      sceneDistanceM?: number | null;
+      sceneMedianInWindowM?: number | null;
+      sceneCellsUsed?: number | null;
+      floorRefusedBecause?: string | null;
       uncertaintyFraction?: number | null;
       refusedBecause: string | null;
       fovDeg: number | null;

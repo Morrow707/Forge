@@ -42,6 +42,21 @@ See the RULE #1 section at the top of CLAUDE.md for the full statement.
   posture, the swing and the sprint as an athletic stance and the sled as a hard lean
   (`HEAD_HEIGHT_ERROR_M`: 0.03 / 0.12 / 0.3m, stated, not measured, and only widening the
   uncertainty). Sprint and sled now receive the athlete's height; both still only record LiDAR.
+- **LiDAR's depth at the body, for a bench with no feet in view (2026-11-30, UNPROVEN).** The
+  scan at Record now also keeps a coarse depth picture of the scene (`AvLidarFloorScan.Scene`,
+  32x24 cells, turned upright to match the video, sent as `lidarScene` at Stop).
+  `lidar-scene-ruler.ts` reads the NEAREST SURFACE (3+ cells agreeing within 8%) in a window
+  around where the torso later lies, matching video pixel to depth cell by angle so any lens
+  works. `lidarFloorScale` uses it only when the floor could not give a reading (no feet, not
+  upright, no floor scan): `lidarFloor.anchoredOn: "scene"`, uncertainty 0.12 stated,
+  `floorRefusedBecause` kept. **On every take with both, `sceneDistanceM` is recorded beside the
+  floor's `distanceM`: compare those two first, then against the sensor, before trusting it.**
+  What can go wrong and is not known: the athlete walking into the scan, a nearer object in the
+  window, the depth camera (1x view, about 5m range) not covering the athlete at 0.5x framing,
+  and the quarter-turn mapping from the sensor's landscape to the upright video. Wired on the bar
+  and jump trackers directly and on the other six through `lidarFloorWitness`.
+  **Also changed, unconfirmed on a phone:** the floor scan's gravity term `gy` was `+g.x` and is
+  `-g.x` (the old mapping was not a rotation of the device axes); it only matters on a rolled phone.
 - **A phone on the floor (2026-11-30).** The lens-height floor was 0.1m on both sides of the bridge
   (`AvLidarFloorScan.minCameraHeightM`, `MIN_CAMERA_HEIGHT_M`), which threw out a phone propped on
   the floor; both are 0.02 now. From there the feet's ray runs along the floor and is skipped, and

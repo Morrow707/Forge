@@ -16,13 +16,14 @@
  */
 import { fovDegFromActiveFormat } from "./body-3d-ruler";
 import { lidarFloorScale, type LidarFloorScan } from "./lidar-floor-ruler";
-import type { PoseFrame as NativePoseFrame } from "./native-av-preview";
+import type { AvLidarScene, PoseFrame as NativePoseFrame } from "./native-av-preview";
 
 /** The fields of a finished recording the LiDAR ruler reads. Every one is optional: a phone with
  *  no LiDAR, or a take analysed without tilt, simply has none. */
 export type LidarFloorCapture = {
   lidarFloor?: LidarFloorScan;
   lidarFloorUnavailableBecause?: string;
+  lidarScene?: AvLidarScene;
   cameraPitchDeg?: number;
   cameraRollDeg?: number;
 };
@@ -53,6 +54,7 @@ export function lidarFloorWitness(input: {
     measureAt: input.measureAt,
     standsUpright: input.standsUpright,
     headHeightErrorM: input.headHeightErrorM,
+    scene: input.recording?.lidarScene ?? null,
   });
   const reading = ruler.reading;
   const estimate = reading
@@ -69,6 +71,7 @@ export function lidarFloorWitness(input: {
     depthRatioToFeet: reading?.depthRatioToFeet != null ? round3(reading.depthRatioToFeet) : null,
     measuredAt: reading?.measuredAt ?? null,
     anchoredOn: reading?.anchoredOn ?? null,
+    ...sceneRecord(ruler),
     uncertaintyFraction: reading ? round3(reading.uncertaintyFraction) : null,
     refusedBecause: ruler.refusedBecause,
     // What it WOULD have read when its own checks kept it out of the vote: recorded, never voting.
@@ -84,4 +87,14 @@ export function lidarFloorWitness(input: {
       : {},
   });
   return { estimate, record };
+}
+
+/** The scene's own numbers for the `calibration.lidarFloor` block, on every take that has them. */
+export function sceneRecord(ruler: { scene?: { distanceM: number; cellsUsed: number; medianInWindowM: number } | null; floorRefusedBecause?: string | null }) {
+  return {
+    sceneDistanceM: ruler.scene ? round3(ruler.scene.distanceM) : null,
+    sceneMedianInWindowM: ruler.scene ? round3(ruler.scene.medianInWindowM) : null,
+    sceneCellsUsed: ruler.scene?.cellsUsed ?? null,
+    floorRefusedBecause: ruler.floorRefusedBecause ?? null,
+  };
 }

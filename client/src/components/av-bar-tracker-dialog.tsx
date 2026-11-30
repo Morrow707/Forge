@@ -24,6 +24,7 @@ import {
 import { measureLegVisibility, measureLimbsInMetres, measureLimbSpansInUnits, type LegVisibility } from "@/lib/measure-limbs";
 import { measureBodyLoss } from "@/lib/body-loss";
 import { lidarFloorScale, type LidarFloorScan } from "@/lib/lidar-floor-ruler";
+import { sceneRecord } from "@/lib/lidar-floor-witness";
 import { DEPTH_RULER_BIAS, DEPTH_RULER_UNCERTAINTY, body3DScaleFromFrames, depthRulerScale, fovDegFromActiveFormat } from "@/lib/body-3d-ruler";
 import { measureAxisForeshortening } from "@/lib/axis-foreshortening";
 import { ASSUMED_STATURE_IN, body3DCandidate } from "@/lib/body-scale-fallback";
@@ -1159,6 +1160,7 @@ export function AvBarTrackerDialog({
       // The fourth camera system's reading, taken at Record (AvLidarFloorScan).
       lidarFloor?: LidarFloorScan;
       lidarFloorUnavailableBecause?: string;
+      lidarScene?: import("@/lib/native-av-preview").AvLidarScene;
     },
     uploadPromise: Promise<{ status: "uploaded"; url: string } | { status: "queued" }> | null,
     forSetNumber: number,
@@ -1489,6 +1491,7 @@ export function AvBarTrackerDialog({
     const lidarFovDeg = fovDegFromActiveFormat(extractCaptureDeviceInfo(diagLog).activeFormat);
     const lidarRuler = lidarFloorScale({
       scan: recordingStats.lidarFloor ?? null,
+      scene: recordingStats.lidarScene ?? null,
       pitchDeg: recordingStats.cameraPitchDeg ?? null,
       rollDeg: recordingStats.cameraRollDeg ?? null,
       fovDeg: lidarFovDeg,
@@ -2493,6 +2496,7 @@ export function AvBarTrackerDialog({
         depthRatioToFeet: lidarRuler.reading?.depthRatioToFeet != null ? Math.round(lidarRuler.reading.depthRatioToFeet * 1000) / 1000 : null,
         measuredAt: lidarRuler.reading?.measuredAt ?? null,
         anchoredOn: lidarRuler.reading?.anchoredOn ?? null,
+        ...sceneRecord(lidarRuler),
         uncertaintyFraction: lidarRuler.reading ? Math.round(lidarRuler.reading.uncertaintyFraction * 1000) / 1000 : null,
         refusedBecause: lidarRuler.refusedBecause,
         scaleIfAdmitted: lidarRuler.readingIfAdmitted?.scale ?? null,
