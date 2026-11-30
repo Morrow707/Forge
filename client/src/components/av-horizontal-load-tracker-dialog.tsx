@@ -41,6 +41,7 @@ import { videoFilenameForBlob } from "@/lib/video-recording";
 
 import { useT } from "@/i18n";
 import { lidarFloorWitness, type LidarFloorCapture } from "@/lib/lidar-floor-witness";
+import { HEAD_HEIGHT_ERROR_M } from "@/lib/lidar-floor-ruler";
 /** AVFoundation + Vision horizontal-load tracking (sled push/pull, loaded carry) -- the
  * "horizontal-linear" trajectory pattern's first built mode. Genuinely new; no ARKit
  * equivalent was ever built. See trackingLevelEnum's own comment in shared/schema.ts for why
@@ -182,6 +183,7 @@ export function AvHorizontalLoadTrackerDialog({
   movementProfile,
   onCapture,
   videoContext,
+  heightIn,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -199,6 +201,8 @@ export function AvHorizontalLoadTrackerDialog({
     diagnostics?: TrackingDiagnostics | null,
   ) => void;
   videoContext?: VideoRecordContext;
+  /** The athlete's height, for the LiDAR record's head anchor. Recorded only: a sled push computes no scale. */
+  heightIn?: number | null;
 }) {
   const t = useT();
   const overlayCanvasRef = useRef<HTMLCanvasElement>(null);
@@ -431,7 +435,7 @@ export function AvHorizontalLoadTrackerDialog({
     // and computes no scale, so LiDAR has no vote to join here. What it read is RECORDED: the
     // lens height above the floor and the athlete's distance from the lens, for the report.
     lidarFloorRef.current = capture
-      ? lidarFloorWitness({ recording: capture.recording, activeFormat: capture.activeFormat, frames: rawFrames, heightIn: null }).record()
+      ? lidarFloorWitness({ recording: capture.recording, activeFormat: capture.activeFormat, frames: rawFrames, heightIn, standsUpright: true, headHeightErrorM: HEAD_HEIGHT_ERROR_M.leaning }).record()
       : null;
     recordedBlobRef.current = blob;
     if (videoUrl) URL.revokeObjectURL(videoUrl);

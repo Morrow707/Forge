@@ -401,9 +401,9 @@ export function AvJumpTrackerDialog({
     // of which source it is.
     const jumpBodySpan = impliedBodyLengthUnits(rawFrames);
     // THE FOURTH CAMERA SYSTEM ON A JUMP (2026-11-25): the LiDAR floor ruler, read only from frames
-    // whose feet are on the floor (lidar-floor-ruler.ts), so a long stand on the box does not move
-    // it. A peer in the vote; a lone read steps out (isSingleWitnessRuler). The box detector
-    // reads the box top badly from behind, which is what a measured floor distance can check.
+    // whose feet are on the floor (lidar-floor-ruler.ts), so a long stand on the box does not move it.
+    // Since 2026-11-30 LiDAR is the main ruler when it has a reading (reconcileScaleEstimates).
+    // The box detector reads the box top badly from behind, which a measured floor distance can check.
     const lidarFovDeg = fovDegFromActiveFormat(captureDeviceInfo.activeFormat);
     const lidarRuler = lidarFloorScale({
       scan: recordingStats.lidarFloor ?? null,

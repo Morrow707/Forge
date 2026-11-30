@@ -213,6 +213,16 @@ export function depthRatioToFeet(
 /** The nose's height as a share of stature (standing), and how far off that can be for one person. */
 const NOSE_HEIGHT_FRACTION_OF_STATURE = 0.93;
 const NOSE_HEIGHT_ERROR_M = 0.03;
+/** How far the nose can sit from its standing height, by how the athlete holds themselves on the
+ *  take. Stated, not measured: it only widens what the head anchor claims to know. */
+export const HEAD_HEIGHT_ERROR_M = {
+  /** Stands tall at some point: a squat's lockout, the top of a swing, a throw's set-up. */
+  upright: NOSE_HEIGHT_ERROR_M,
+  /** Never fully tall: a golf or batting stance, a runner. */
+  athleticStance: 0.12,
+  /** Leaning hard for the whole take: a sled push. */
+  leaning: 0.3,
+} as const;
 const MIN_NOSE_VISIBILITY = 0.5;
 /** Standing tall is the HIGHEST the head got: its 10th percentile from the top of the frame. */
 const HIGHEST_HEAD_QUANTILE = 0.1;
@@ -268,6 +278,8 @@ export function lidarFloorScale(input: {
   /** The athlete stands upright at some point in the take (not seated, lying or hinged
    *  throughout). Lets the head stand in for feet the camera cannot see. */
   standsUpright?: boolean;
+  /** How far the nose can be from its standing height on this take (HEAD_HEIGHT_ERROR_M). */
+  headHeightErrorM?: number;
 }): { reading: LidarFloorReading | null; refusedBecause: LidarFloorRefusal | null; readingIfAdmitted?: LidarFloorReading | null } {
   const { scan, pitchDeg, rollDeg, fovDeg, frames, heightIn } = input;
   if (!scan) return { reading: null, refusedBecause: "no_scan" };
@@ -336,7 +348,7 @@ export function lidarFloorScale(input: {
   // the stated uncertainty in quadrature, so carrying the ruler can only loosen it.
   const toHands = input.measureAt === "wrists" ? depthRatioToFeet(frames, feetSeen ? ANKLES : HEAD) : null;
   const atAnchor = geometryUncertainty(fovDeg, rayDownwardComponent);
-  const atFeet = feetSeen ? atAnchor : Math.hypot(atAnchor, NOSE_HEIGHT_ERROR_M / Math.abs(planeFromCamera));
+  const atFeet = feetSeen ? atAnchor : Math.hypot(atAnchor, (input.headHeightErrorM ?? NOSE_HEIGHT_ERROR_M) / Math.abs(planeFromCamera));
   const reading: LidarFloorReading = {
     scale: distanceM * (toHands?.ratio ?? 1) * metresPerPixelPerMetre,
     distanceM,

@@ -48,6 +48,7 @@ import { analysisFailedDiagnostics, buildTrackingDiagnostics, type TrackingDiagn
 
 import { translate, useT } from "@/i18n";
 import { lidarFloorWitness, type LidarFloorCapture } from "@/lib/lidar-floor-witness";
+import { postureAllowsHeightCalibration, postureForExercise } from "@/lib/exercise-camera-profile";
 /** AVFoundation + Vision med ball throw tracking -- genuinely new, no ARKit equivalent was ever
  * built for this mode (unlike every other tracker this AV pipeline replaced). It exists at all
  * because AvBodyTrackingPlugin.swift's implement tracker's motion-diff object tracking (built for bar_path/full --
@@ -498,14 +499,16 @@ export function AvMedballTrackerDialog({
       body3DCorrectedUncertainty: t.body3DCorrectedUncertainty,
     });
     // THE FOURTH CAMERA SYSTEM (2026-11-29): the LiDAR floor ruler votes here as it does on the
-    // bar and the jump (lidar-floor-witness.ts). A peer: a lone LiDAR read that no other ruler
-    // corroborates steps out inside reconcileScaleEstimates, and a phone with no LiDAR has no vote.
+    // bar and the jump (lidar-floor-witness.ts).
+    // Since 2026-11-30 LiDAR is the main ruler when it has a reading (reconcileScaleEstimates).
     const lidar = lidarFloorWitness({
       recording: recordingStats,
       activeFormat: captureDeviceInfo.activeFormat,
       frames: rawFrames,
       heightIn,
       measureAt: "wrists",
+      // A standing throw sets up tall; a seated or kneeling one never does and keeps the feet rule.
+      standsUpright: postureAllowsHeightCalibration(postureForExercise(exerciseName)),
     });
     const scaleVerdict = reconcileScaleEstimates(
       [

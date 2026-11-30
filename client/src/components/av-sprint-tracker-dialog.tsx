@@ -54,6 +54,7 @@ import { burnTrackingOverlay, type OverlayRepMarker } from "@/lib/video-overlay"
 
 import { useT } from "@/i18n";
 import { lidarFloorWitness, type LidarFloorCapture } from "@/lib/lidar-floor-witness";
+import { HEAD_HEIGHT_ERROR_M } from "@/lib/lidar-floor-ruler";
 type Step = "warning" | "calibrate" | "capture" | "analyzing" | "manual" | "review";
 
 const CHECKPOINT_COLOR = "#facc15";
@@ -173,6 +174,7 @@ export function AvSprintTrackerDialog({
   skillProgramExerciseId,
   date,
   setNumber,
+  heightIn,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -185,6 +187,8 @@ export function AvSprintTrackerDialog({
   // just appending a row (see createSkillSessionLog's own comment).
   date?: string;
   setNumber?: number;
+  /** The athlete's height, for the LiDAR record's head anchor. Recorded only: a sprint computes no scale. */
+  heightIn?: number | null;
 }) {
   const t = useT();
   const qc = useQueryClient();
@@ -456,7 +460,7 @@ export function AvSprintTrackerDialog({
     // and computes no scale, so LiDAR has no vote to join here. What it read is RECORDED: the
     // lens height above the floor and the athlete's distance from the lens, for the report.
     lidarFloorRef.current = capture
-      ? lidarFloorWitness({ recording: capture.recording, activeFormat: capture.activeFormat, frames: rawFrames, heightIn: null }).record()
+      ? lidarFloorWitness({ recording: capture.recording, activeFormat: capture.activeFormat, frames: rawFrames, heightIn, standsUpright: true, headHeightErrorM: HEAD_HEIGHT_ERROR_M.athleticStance }).record()
       : null;
     recordedBlobRef.current = blob;
     if (videoUrl) URL.revokeObjectURL(videoUrl);

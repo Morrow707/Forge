@@ -609,6 +609,7 @@ function SkillWorkoutPageInner() {
           skillProgramExerciseId={sprintExercise.id}
           date={date}
           setNumber={(visibleSetByExercise[sprintExercise.id] ?? 0) + 1}
+          heightIn={user?.heightIn}
         />
       ) : (
         <SprintTrackerDialog

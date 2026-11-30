@@ -37,8 +37,11 @@ See the RULE #1 section at the top of CLAUDE.md for the full statement.
   file and a lift that stands upright (`standsUpright`: the bar by posture, the jump always), the
   nose at 0.93 of stature on the frames where the head is highest is the anchor
   (`lidarFloor.anchoredOn: "head"`), stated looser than the feet. Lying, seated and hinged-throughout
-  lifts with no feet still fall back to the other rulers (`no_feet_on_the_floor`). The other six
-  trackers do not pass `standsUpright` yet.
+  lifts with no feet still fall back to the other rulers (`no_feet_on_the_floor`). All eight
+  native trackers pass it since the same day: kettlebell and mechanics upright, med ball by its
+  posture, the swing and the sprint as an athletic stance and the sled as a hard lean
+  (`HEAD_HEIGHT_ERROR_M`: 0.03 / 0.12 / 0.3m, stated, not measured, and only widening the
+  uncertainty). Sprint and sled now receive the athlete's height; both still only record LiDAR.
 - **A phone on the floor (2026-11-30).** The lens-height floor was 0.1m on both sides of the bridge
   (`AvLidarFloorScan.minCameraHeightM`, `MIN_CAMERA_HEIGHT_M`), which threw out a phone propped on
   the floor; both are 0.02 now. From there the feet's ray runs along the floor and is skipped, and

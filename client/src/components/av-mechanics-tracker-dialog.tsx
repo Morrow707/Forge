@@ -235,7 +235,8 @@ export function AvMechanicsTrackerDialog({
     // ruler is recorded beside it with the ratio between them; with no LiDAR reading the height
     // ruler is the scale as before; with neither, the numbers that need a scale come back blank
     // and the take still saves. This tracker runs no scale blend, so height is not averaged in.
-    const lidar = lidarFloorWitness({ recording, activeFormat, frames: nativeRawFrames, heightIn });
+    // A throw or a stride stands tall at some point: the head gives the distance with no feet seen.
+    const lidar = lidarFloorWitness({ recording, activeFormat, frames: nativeRawFrames, heightIn, standsUpright: true });
     const scaleFactor = lidar.estimate?.scale ?? heightScale ?? null;
     scaleFactorRef.current = scaleFactor;
     scaleSourceRef.current = lidar.estimate ? "lidar" : heightScale != null ? "height" : null;

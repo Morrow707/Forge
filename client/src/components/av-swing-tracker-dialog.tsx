@@ -40,6 +40,7 @@ import { analysisFailedDiagnostics, buildTrackingDiagnostics, type TrackingDiagn
 
 import { translate, useT } from "@/i18n";
 import { lidarFloorWitness, type LidarFloorCapture } from "@/lib/lidar-floor-witness";
+import { HEAD_HEIGHT_ERROR_M } from "@/lib/lidar-floor-ruler";
 // Was defined in ar-swing-tracker-dialog.tsx (the now-deleted ARKit dialog this one replaced)
 // and imported from there -- moved here, its one remaining consumer, now that the ARKit path
 // is gone.
@@ -349,14 +350,17 @@ export function AvSwingTrackerDialog({
       body3DCorrectedUncertainty: t.body3DCorrectedUncertainty,
     });
     // THE FOURTH CAMERA SYSTEM (2026-11-29): the LiDAR floor ruler votes here as it does on the
-    // bar and the jump (lidar-floor-witness.ts). A peer: a lone LiDAR read that no other ruler
-    // corroborates steps out inside reconcileScaleEstimates, and a phone with no LiDAR has no vote.
+    // bar and the jump (lidar-floor-witness.ts).
+    // Since 2026-11-30 LiDAR is the main ruler when it has a reading (reconcileScaleEstimates).
     const lidar = lidarFloorWitness({
       recording: recordingStats,
       activeFormat: captureDeviceInfo.activeFormat,
       frames: nativeRawFrames,
       heightIn,
       measureAt: "wrists",
+      // A golf or batting stance is never fully tall, so the head's height is stated loosely.
+      standsUpright: true,
+      headHeightErrorM: HEAD_HEIGHT_ERROR_M.athleticStance,
     });
     const scaleVerdict = reconcileScaleEstimates(
       [

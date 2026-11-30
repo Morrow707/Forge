@@ -1483,8 +1483,8 @@ export function AvBarTrackerDialog({
         : null;
 
     // THE FOURTH CAMERA SYSTEM: LiDAR's floor height before the take, turned into the athlete's
-    // distance from the lens at their feet -- see lidar-floor-ruler.ts. A peer in the vote like
-    // every ruler here; a lone LiDAR read that nothing agrees with steps out (isSingleWitnessRuler)
+    // distance from the lens at their feet -- see lidar-floor-ruler.ts.
+    // Since 2026-11-30 LiDAR is the main ruler when it has a reading (reconcileScaleEstimates),
     // and a take with no scan, no floor or no feet reads exactly as it did before (Rule #1).
     const lidarFovDeg = fovDegFromActiveFormat(extractCaptureDeviceInfo(diagLog).activeFormat);
     const lidarRuler = lidarFloorScale({

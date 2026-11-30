@@ -39,6 +39,8 @@ export function lidarFloorWitness(input: {
   measureAt?: "feet" | "wrists";
   /** See lidarFloorScale: lets the head stand in for feet the camera cannot see. */
   standsUpright?: boolean;
+  /** See lidarFloorScale: how loosely the head's height is known on this take. */
+  headHeightErrorM?: number;
 }) {
   const fovDeg = fovDegFromActiveFormat(input.activeFormat);
   const ruler = lidarFloorScale({
@@ -50,6 +52,7 @@ export function lidarFloorWitness(input: {
     heightIn: input.heightIn,
     measureAt: input.measureAt,
     standsUpright: input.standsUpright,
+    headHeightErrorM: input.headHeightErrorM,
   });
   const reading = ruler.reading;
   const estimate = reading

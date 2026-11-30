@@ -4898,6 +4898,7 @@ function ExerciseLogContent({
                   onCapture={handleHorizontalLoadCapture}
                   movementProfile={activeMovementProfile}
                   videoContext={videoContextFor(trackingSet)}
+                  heightIn={user?.heightIn}
                 />
               );
             }
