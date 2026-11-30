@@ -31,6 +31,7 @@ const SCAN_FRAMES = 8;
 const LITTLE_FLOOR = 0.01;
 const ANKLE_CONFIDENCE = 0.9;
 const TWO = 2;
+const PERCENT = 100;
 const SIX_DECIMALS = 6;
 const PITCH_DOWN_DEG = 12;
 const BOX_M = 0.61;
@@ -129,49 +130,101 @@ describe("the LiDAR floor ruler", () => {
   });
 });
 
-describe("the LiDAR vote under overwatch (Rule #2)", () => {
+describe("LiDAR is the main ruler, and overwatch can let it go", () => {
   const BODY_3D = 0.004;
   const DEPTH = 0.0041;
   const SHOULDER = 0.0042;
   const BODY_UNCERTAINTY = 0.2;
   const FAR_OFF = 0.0024;
   const AGREEING = 0.00405;
+  const SCALE_DIGITS = 8;
+  const load = async () => ({
+    reconcile: (await import("./pose-tracking")).reconcileScaleEstimates,
+    lidarUncertainty: (await import("./lidar-floor-ruler")).LIDAR_FLOOR_RULER_UNCERTAINTY,
+  });
 
-  it("joins and tightens a cluster it agrees with", async () => {
-    const { reconcileScaleEstimates } = await import("./pose-tracking");
-    const { LIDAR_FLOOR_RULER_UNCERTAINTY } = await import("./lidar-floor-ruler");
-    const verdict = reconcileScaleEstimates([
+  it("leads, and the rulers that agree with it are averaged in", async () => {
+    const { reconcile, lidarUncertainty } = await load();
+    const verdict = reconcile([
       { source: "body_3d", scale: BODY_3D, uncertaintyFraction: BODY_UNCERTAINTY },
       { source: "shoulder_width", scale: SHOULDER, uncertaintyFraction: BODY_UNCERTAINTY },
-      { source: "lidar", scale: AGREEING, uncertaintyFraction: LIDAR_FLOOR_RULER_UNCERTAINTY },
+      { source: "lidar", scale: AGREEING, uncertaintyFraction: lidarUncertainty },
     ]);
-    expect(verdict.agreedSources).toContain("lidar");
-    expect(verdict.blendTrace?.lidarSteppedOut).toBe(false);
+    expect(verdict.blendTrace?.clusterAnchor).toBe("lidar");
+    expect(verdict.blendTrace?.lidarLed).toBe(true);
+    expect(verdict.blendTrace?.joinedLidar).toEqual(["body_3d", "shoulder_width"]);
+    expect(verdict.weights.find((w) => w.source === "lidar")!.weightPct).toBeGreaterThan(HALF * PERCENT);
+    expect(verdict.blendTrace?.scaleWithoutLidar).toBeGreaterThan(0);
   });
 
-  it("is outvoted when two body readings agree against it", async () => {
-    const { reconcileScaleEstimates } = await import("./pose-tracking");
-    const { LIDAR_FLOOR_RULER_UNCERTAINTY } = await import("./lidar-floor-ruler");
-    const verdict = reconcileScaleEstimates([
+  it("leads alone when the other rulers disagree with it and with each other", async () => {
+    // The old rule threw LiDAR out here and averaged two body rulers a factor of two apart.
+    const { reconcile, lidarUncertainty } = await load();
+    const verdict = reconcile([
+      { source: "body_3d", scale: BODY_3D, uncertaintyFraction: BODY_UNCERTAINTY },
+      { source: "shoulder_width", scale: BODY_3D * TWO, uncertaintyFraction: BODY_UNCERTAINTY },
+      { source: "lidar", scale: FAR_OFF, uncertaintyFraction: lidarUncertainty },
+    ]);
+    expect(verdict.scale).toBeCloseTo(FAR_OFF, SCALE_DIGITS);
+    expect(verdict.agreedSources).toEqual(["lidar"]);
+    expect(verdict.blendTrace?.lidarSteppedOut).toBe(false);
+    expect(verdict.outliers.map((o) => o.source).sort()).toEqual(["body_3d", "shoulder_width"]);
+  });
+
+  it("leads with one ruler beside it even when more rulers agree with each other elsewhere", async () => {
+    const { reconcile, lidarUncertainty } = await load();
+    const verdict = reconcile([
+      { source: "height", scale: BODY_3D, uncertaintyFraction: BODY_UNCERTAINTY },
+      { source: "body_3d", scale: DEPTH, uncertaintyFraction: BODY_UNCERTAINTY },
+      { source: "shoulder_width", scale: SHOULDER, uncertaintyFraction: BODY_UNCERTAINTY },
+      { source: "plate", scale: FAR_OFF, uncertaintyFraction: lidarUncertainty },
+      { source: "lidar", scale: FAR_OFF, uncertaintyFraction: lidarUncertainty },
+    ]);
+    expect(verdict.scale).toBeCloseTo(FAR_OFF, SCALE_DIGITS);
+    expect(verdict.blendTrace?.joinedLidar).toEqual(["plate"]);
+  });
+
+  it("leads when it is the only ruler", async () => {
+    const { reconcile, lidarUncertainty } = await load();
+    const verdict = reconcile([{ source: "lidar", scale: FAR_OFF, uncertaintyFraction: lidarUncertainty }]);
+    expect(verdict.scale).toBeCloseTo(FAR_OFF, SCALE_DIGITS);
+    expect(verdict.blendTrace?.scaleWithoutLidar).toBeNull();
+  });
+
+  it("is unlocked by overwatch when nothing agrees with it and two independent rulers agree elsewhere", async () => {
+    const { reconcile, lidarUncertainty } = await load();
+    const verdict = reconcile([
+      { source: "body_3d", scale: BODY_3D, uncertaintyFraction: BODY_UNCERTAINTY },
+      { source: "shoulder_width", scale: SHOULDER, uncertaintyFraction: BODY_UNCERTAINTY },
+      { source: "lidar", scale: FAR_OFF, uncertaintyFraction: lidarUncertainty },
+    ]);
+    expect(verdict.agreedSources).not.toContain("lidar");
+    expect(verdict.scale).toBeGreaterThan(BODY_3D);
+    expect(verdict.blendTrace?.lidarSteppedOut).toBe(true);
+    expect(verdict.blendTrace?.lidarLed).toBe(false);
+    expect(verdict.blendTrace?.scaleIfLidarLed).toBe(FAR_OFF);
+    expect(verdict.outliers.some((o) => o.source === "lidar")).toBe(true);
+  });
+
+  it("is not unlocked by the two readings of one sensor agreeing with each other", async () => {
+    // body_3d and depth are both the 3D pose: one witness, so no independent pair stands against LiDAR.
+    const { reconcile, lidarUncertainty } = await load();
+    const verdict = reconcile([
       { source: "body_3d", scale: BODY_3D, uncertaintyFraction: BODY_UNCERTAINTY },
       { source: "depth", scale: DEPTH, uncertaintyFraction: BODY_UNCERTAINTY },
-      { source: "shoulder_width", scale: FAR_OFF * TWO, uncertaintyFraction: BODY_UNCERTAINTY },
-      { source: "lidar", scale: FAR_OFF, uncertaintyFraction: LIDAR_FLOOR_RULER_UNCERTAINTY },
+      { source: "lidar", scale: FAR_OFF, uncertaintyFraction: lidarUncertainty },
     ]);
-    expect(verdict.agreedSources).not.toContain("lidar");
+    expect(verdict.scale).toBeCloseTo(FAR_OFF, SCALE_DIGITS);
+    expect(verdict.blendTrace?.lidarLed).toBe(true);
   });
 
-  it("never wins by rank alone: a lone LiDAR read among disagreeing body rulers steps out", async () => {
-    const { reconcileScaleEstimates } = await import("./pose-tracking");
-    const { LIDAR_FLOOR_RULER_UNCERTAINTY } = await import("./lidar-floor-ruler");
-    const SHOULDER_FAR = BODY_3D * TWO;
-    const verdict = reconcileScaleEstimates([
+  it("changes nothing on a take with no LiDAR reading", async () => {
+    const { reconcile } = await load();
+    const verdict = reconcile([
       { source: "body_3d", scale: BODY_3D, uncertaintyFraction: BODY_UNCERTAINTY },
-      { source: "shoulder_width", scale: SHOULDER_FAR, uncertaintyFraction: BODY_UNCERTAINTY },
-      { source: "lidar", scale: FAR_OFF, uncertaintyFraction: LIDAR_FLOOR_RULER_UNCERTAINTY },
+      { source: "shoulder_width", scale: SHOULDER, uncertaintyFraction: BODY_UNCERTAINTY },
     ]);
-    expect(verdict.agreedSources).not.toContain("lidar");
-    expect(verdict.blendTrace?.lidarSteppedOut).toBe(true);
-    expect(verdict.blendTrace?.plateSteppedOut).toBe(false);
+    expect(verdict.blendTrace?.lidarLed).toBeUndefined();
+    expect(verdict.blendTrace?.scaleWithoutLidar).toBeUndefined();
   });
 });

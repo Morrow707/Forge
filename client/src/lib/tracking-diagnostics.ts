@@ -656,6 +656,11 @@ export type TrackingDiagnostics = {
       blended: boolean;
       plateSteppedOut: boolean;
       lidarSteppedOut?: boolean;
+      /** LiDAR was the main ruler; what the others read without it; who joined it. */
+      lidarLed?: boolean;
+      scaleIfLidarLed?: number;
+      scaleWithoutLidar?: number | null;
+      joinedLidar?: string[];
       /** Which of the 54 filmable identities this capture is, and the numbers it was handed. */
       identity: string;
       romBucket: string | null;

@@ -18,6 +18,20 @@ See the RULE #1 section at the top of CLAUDE.md for the full statement.
 
 **WHOLE-SYSTEM READ, 2026-11-29 (no filming). Two save-path bugs fixed; four open items named.**
 
+- **LIDAR IS THE MAIN RULER (2026-11-30, Scott's word).** `reconcileScaleEstimates`: when LiDAR
+  has a reading it anchors the take, every ruler that agrees with it is averaged in by its own
+  uncertainty, a ruler that disagrees is an outlier, and the old "lone LiDAR steps out" rule is
+  gone. **Overwatch can unlock it** on one finding only: no ruler agrees with LiDAR AND two or
+  more independent rulers agree with each other; then the others decide that take
+  (`scaleBlend.lidarSteppedOut`, `scaleIfLidarLed`). Each led take records `lidarLed`,
+  `joinedLidar` and `scaleWithoutLidar` (what the other rulers read alone), so both numbers can
+  be held against the OVR. No LiDAR reading: the blend is what it was. Mechanics: LiDAR is the
+  scale when present, height otherwise. LiDAR's own checks (`lidarFloor.refusedBecause`) still
+  keep a doubted reading out, with `scaleIfAdmitted` recorded. **Not read on a single take yet;
+  its 0.06 uncertainty is unmeasured. READ FIRST on the next export: `lidarFloor`, then
+  `scaleBlend.lidarLed` / `scaleWithoutLidar` against the sensor.** Overwatch learning is on
+  (`scripts/overwatch-learn.ts`: 8 recorded takes, no lift has 3 with a plate vote yet, no
+  version adopted); nothing learns LiDAR's trust until paired takes carry a LiDAR candidate.
 - **Eighth commit (2026-11-30): a file read that fails partway keeps the frames it read.** The
   15-second stall watchdog rejects the native call ("Analysis timed out") and the hook threw away
   every frame already handed up; the set saved with no numbers. `stalled-analysis-salvage.ts`

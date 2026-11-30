@@ -231,15 +231,14 @@ export function AvMechanicsTrackerDialog({
     }
 
     const heightScale = calibrateFromFrames(rawFrames, heightIn);
-    // THE FOURTH CAMERA SYSTEM (2026-11-29). This tracker has ONE ruler, the athlete's height, so
-    // there is no vote for LiDAR to join and nothing here to hold an untested ruler against. So:
-    // with a height ruler, height stays the scale and LiDAR is recorded beside it with the ratio
-    // between them; with NO height ruler, where wrist speed, stride length and release height
-    // used to come back blank, the LiDAR scale fills in. When one fails, another picks up.
+    // LIDAR IS THE MAIN RULER (2026-11-30). With a LiDAR reading it is the scale and the height
+    // ruler is recorded beside it with the ratio between them; with no LiDAR reading the height
+    // ruler is the scale as before; with neither, the numbers that need a scale come back blank
+    // and the take still saves. This tracker runs no scale blend, so height is not averaged in.
     const lidar = lidarFloorWitness({ recording, activeFormat, frames: nativeRawFrames, heightIn });
-    const scaleFactor = heightScale ?? lidar.estimate?.scale ?? null;
+    const scaleFactor = lidar.estimate?.scale ?? heightScale ?? null;
     scaleFactorRef.current = scaleFactor;
-    scaleSourceRef.current = heightScale != null ? "height" : lidar.estimate ? "lidar" : null;
+    scaleSourceRef.current = lidar.estimate ? "lidar" : heightScale != null ? "height" : null;
     lidarFloorRef.current = lidar.record(heightScale != null ? [{ source: "height", scale: heightScale }] : []);
     // Phase B: real depth when a frame has it -- see av-bar-tracker-dialog.tsx's own identical
     // comment for the full reasoning. rawFrames/nativeRawFrames are positionally aligned (both

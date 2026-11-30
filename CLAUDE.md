@@ -2310,6 +2310,16 @@ What this means in code, each one a thing that has already gone wrong:
   build 557/558) was a cut, not a speed-up, and is to be reversed into a stride the same way
   as the 3D pose.
 
+**LIDAR IS THE ONE EXCEPTION, BY SCOTT'S WORD (2026-11-30): "make lidar the main ruler with the
+other cameras supplementing and adding to it".** It is the only ruler that measures the distance;
+the body rulers swung 30-90% between takes of one lift. In `reconcileScaleEstimates` a LiDAR
+reading anchors the scale and every ruler that agrees with it is averaged in. Overwatch is still
+the arbiter (same day: "the ai overwatch should be able to lock and unlock a camera when its not
+sure of its accuracy"): it unlocks LiDAR on a take only when no ruler agrees with LiDAR and two or
+more independent rulers agree with each other. Nothing is refused either way; `scaleBlend` records
+`lidarLed`, `scaleWithoutLidar`, `joinedLidar`, `lidarSteppedOut` and `scaleIfLidarLed`. No other
+sensor leads. Do not put the lone-LiDAR step-out back.
+
 Before changing anything under `ios/`, `client/src/lib/*-tracking.ts` or a tracker dialog, say
 which sensor it touches and confirm the change removes nothing and appoints nothing. If it does
 either, it is wrong as written.

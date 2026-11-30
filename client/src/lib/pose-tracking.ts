@@ -885,8 +885,18 @@ export type ScaleBlendTrace = {
   pairwise: { anchor: string; other: string; ratio: number; tolerance: number; agrees: boolean }[];
   blended: boolean;
   plateSteppedOut: boolean;
-  /** The LiDAR floor reading agreed with nothing and stepped out of the vote (see isSingleWitnessRuler). */
+  /** Overwatch unlocked LiDAR on this take: nothing agreed with it and two or more independent
+   *  rulers agreed with each other. The others decided the scale. */
   lidarSteppedOut?: boolean;
+  /** What the take would have read had LiDAR led, on a take where overwatch unlocked it. */
+  scaleIfLidarLed?: number;
+  /** LiDAR had a reading and was the main ruler on this take (see LIDAR IS THE MAIN RULER). */
+  lidarLed?: boolean;
+  /** What the blend read with LiDAR left out: the number to hold against the sensor beside the
+   *  LiDAR-led one. Null when LiDAR was the only ruler. */
+  scaleWithoutLidar?: number | null;
+  /** The other rulers that agreed with LiDAR and were averaged in with it. */
+  joinedLidar?: string[];
 };
 
 export type ScaleVerdict = {
@@ -1247,9 +1257,8 @@ export function reconcileScaleEstimates(
     grip_width: 1,
     // THE FOURTH CAMERA SYSTEM: LiDAR's floor height, turned into the athlete's distance from the
     // lens (lidar-floor-ruler.ts). A measured distance with no body proportion in it, ranked with
-    // the measured grip. Rank only breaks a tie between singleton clusters, and a LiDAR reading
-    // that agrees with nothing steps out of the vote exactly as a lone plate does (see
-    // isSingleWitnessRuler), so it can boost a cluster it agrees with and can never take a take.
+    // the measured grip. Since 2026-11-30 it is the MAIN ruler whenever it has a reading (see
+    // LIDAR IS THE MAIN RULER below); this rank no longer decides anything for it.
     lidar: 1,
     // THE WRISTS' DISTANCE FROM THE LENS, TIMES THE LENS'S FIELD OF VIEW. No bone proportion
     // and no population fraction in it -- see depthRulerScale in body-3d-ruler.ts. Read 8% low
@@ -1348,6 +1357,58 @@ export function reconcileScaleEstimates(
     }
   }
 
+  // LIDAR IS THE MAIN RULER (Scott, 2026-11-30: "make lidar the main ruler with the other
+  // cameras supplementing and adding to it"). It is the one ruler that MEASURES the distance to
+  // the athlete; every other ruler infers a scale from the picture and has swung 30-90% between
+  // takes of one lift. So when LiDAR has a reading it anchors the take: every other ruler that
+  // agrees with it is averaged in by its own stated uncertainty (they supplement it and tighten
+  // it), a ruler that disagrees is recorded as an outlier, and LiDAR never steps out. With no
+  // LiDAR reading (no LiDAR on the phone, no scan, no feet seen) the blend below is exactly what
+  // it was. Nothing is refused either way (Rule #1): `scaleWithoutLidar` records what the other
+  // rulers read by themselves on the same take, so both can be held against the sensor.
+  // This is Scott's own exception to "none leads" in Rule #2, for the one sensor that measures.
+  //
+  // OVERWATCH CAN LET LIDAR GO (Scott, same day: "the ai overwatch should be able to lock and
+  // unlock a camera when its not sure of its accuracy"). LiDAR is unlocked on a take only on a
+  // positive finding against it: NO other ruler agrees with it, AND two or more independent
+  // rulers agree with each other somewhere else. Then the others decide that take, LiDAR is
+  // recorded as the outlier with what it would have read (`scaleIfLidarLed`), and the take still
+  // has its number. Rulers that merely disagree among themselves convict nothing: LiDAR stays
+  // locked and leads.
+  const lidarLead = ranked.find((e) => e.source === "lidar" && !e.demoted) ?? null;
+  let scaleWithoutLidar: number | null = null;
+  if (lidarLead) {
+    const others = estimates.filter((e) => e.source !== "lidar");
+    const withoutLidar = others.length > 0 ? reconcileScaleEstimates(others, maxAgreementTolerance) : null;
+    scaleWithoutLidar = withoutLidar?.scale ?? null;
+    const withLidar = ranked.filter(
+      (other) => other === lidarLead || scalesAgree(lidarLead, other, agreementTolerance(lidarLead, other, maxAgreementTolerance)),
+    );
+    if (withLidar.length === 1 && withoutLidar?.corroborated && withoutLidar.scale != null) {
+      return {
+        ...withoutLidar,
+        outliers: [
+          ...withoutLidar.outliers,
+          { source: "lidar", scale: lidarLead.scale, ratioToChosen: Math.round((lidarLead.scale / withoutLidar.scale) * 100) / 100 },
+        ],
+        blendTrace: withoutLidar.blendTrace
+          ? {
+              ...withoutLidar.blendTrace,
+              inputs: [
+                ...withoutLidar.blendTrace.inputs,
+                { source: "lidar", scale: lidarLead.scale, uncertaintyFraction: lidarLead.uncertaintyFraction },
+              ],
+              lidarSteppedOut: true,
+              lidarLed: false,
+              scaleIfLidarLed: lidarLead.scale,
+            }
+          : undefined,
+      };
+    }
+    best = withLidar;
+    clusterAnchor = lidarLead;
+  }
+
   // THE TWO BODY RULERS ARE AVERAGED WHEN THEY ARE ALL THE TAKE HAS, WHETHER OR NOT THEY AGREE.
   //
   // Fitted on three OVR-paired back squats, 2026-09-28. Height alone read 6%, 13% and 19% low;
@@ -1400,7 +1461,8 @@ export function reconcileScaleEstimates(
   // THE LIDAR READING IS HELD TO THE SAME RULE (2026-11-24): a single instrument stated tight
   // enough to out-weigh every body ruler, so a lone LiDAR read that nothing corroborates steps
   // out exactly as a lone plate does, and the step-out is reported the same way.
-  const singleWitness = best.length === 1 && isSingleWitnessRuler(best[0].source) ? best[0].source : null;
+  // Not asked when LiDAR leads: it anchors the take and a plate is one more ruler beside it.
+  const singleWitness = !lidarLead && best.length === 1 && isSingleWitnessRuler(best[0].source) ? best[0].source : null;
   // A plate steps out with every known-size object (they are one class); LiDAR steps out alone.
   const stepsOutWithIt = (e: ScaleEstimate) =>
     singleWitness === "lidar" ? e.source === "lidar" : isKnownSizeObjectRuler(e.source);
@@ -1490,6 +1552,13 @@ export function reconcileScaleEstimates(
     blended,
     plateSteppedOut,
     lidarSteppedOut,
+    ...(lidarLead
+      ? {
+          lidarLed: true,
+          scaleWithoutLidar: scaleWithoutLidar != null ? round(scaleWithoutLidar) : null,
+          joinedLidar: agreedSources.filter((source) => source !== "lidar"),
+        }
+      : {}),
   };
   return {
     scale,

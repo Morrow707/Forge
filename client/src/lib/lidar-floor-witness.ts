@@ -9,9 +9,10 @@
  *   - `record(others)`: the `calibration.lidarFloor` block, with every other ruler's scale over
  *     LiDAR's, which is the cross-check a reader uses to see whether LiDAR agreed.
  *
- * It decides nothing. Whether the vote counts is reconcileScaleEstimates' call (a lone LiDAR read
- * steps out there, like a lone plate). No scan, no floor, no feet or no LiDAR on the phone gives
- * a null estimate and a record that says why, and the take reads as it did before (Rule #1).
+ * It decides nothing. reconcileScaleEstimates makes LiDAR the main ruler when there is a reading
+ * (2026-11-30), with overwatch able to unlock it on a take. No scan, no floor, no feet or no
+ * LiDAR on the phone gives a null estimate and a record that says why, and the take reads from
+ * the other rulers as it did before (Rule #1).
  */
 import { fovDegFromActiveFormat } from "./body-3d-ruler";
 import { lidarFloorScale, type LidarFloorScan } from "./lidar-floor-ruler";
