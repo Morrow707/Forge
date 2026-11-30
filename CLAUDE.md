@@ -7696,6 +7696,39 @@ app: no build, no Render deploy.
   realistic`, republish the artifact, and copy `site/img3d`, `site/lab3d` and
   `site/manifest3d.json` over the app's copies** -- the app reads files, not the artifact.
 
+## The 2026-11-30 audit of video review, compare and photo imports (about 50 findings, fixed)
+
+Scott: "fix everything they find". Five commits on main (`854a9140`, `82d42e21`, `b9a753b4`,
+`1b632e3f`, `dd0b7838`); tests named `*-2026-11-30.*` and `review-files-are-cleaned-up.itest.ts`.
+- **Photo imports** are AI readings of a PHOTO (no CSV parsing). `readPhotoRows` (storage.ts) keeps a
+  row when one cell is misread and names rows it could not read (`unreadable`, drawn by
+  `PhotoImportUnreadRows`). `PHOTO_IMPORT_MAX_TOKENS` is 8,192 (2,048 cut a 20+ row sheet off and the
+  whole reading was discarded). A blank box is never a write: `applyTestingDayRow` writes only the
+  numbers present, and a sheet dated before today goes into `testing_results` on its day and becomes
+  the current numbers only when nothing newer is on record. Weigh-ins, injuries and device printouts
+  photographed twice are stored once (`alreadyOnFile`). Player-intake blanks are stored as null, the
+  batch is one transaction, the same sheet returns the same claim codes, and the claim prefers a
+  non-empty value (`||`, not `??`).
+- **`video_reviews.purged_at` had no writer.** `stampReviewsWhoseClipIsGone` marks a review whose clip
+  is stamped deleted in `uploaded_files`; both nightly jobs and a withdrawal call it.
+  `deleteUserRecord` removes voice-overs, audio cues, review-only uploads, the coach's reference
+  clips and export files; a revoked export deletes its file.
+- **A day re-save re-creates set rows**, so anything keyed on a set id must be carried across
+  (`priorRequestsByKey` in `submitWorkoutLog` does it for review asks). A saved review does NOT store
+  a usable set id for this reason, so its player draws no skeleton: that needs a lookup by clip path
+  and is not built.
+- **Review access follows the current roster** (`coachStillReachesReviewAthlete`); a self-review is
+  sent to the coach the athlete has now; a coach or admin may self-review their own lifts.
+- **Clients:** Retake opens the tracker on a tracked exercise; `VideoAnalysisDialog` takes `framesUrl`
+  and fetches the saved skeleton; `FormVideoRecorderDialog uploadNow` for a clip with nowhere to be
+  attached later; a review saved in Overlay stores opacity as 0 to 1 and replays overlaid; the
+  Reference tab lists and uploads to the staff library; live share links can be withdrawn.
+- **Left alone, with the reason:** the events save is still whole-log last-write-wins (two editors
+  on one review is rare and needs a merge design); trim in Overlay mode and trim against the link
+  are unchanged (a design question, not a bug with one right answer); a narrowed assistant's
+  claimed athlete joins their FIRST team (a waiting slot has no team column yet).
+- None of the client changes was watched in a browser or on a phone.
+
 ## The rest timer, 2026-11-30
 
 Scott: "doesn't stay when i lock my phone, doesn't give me a notification when it goes off".
