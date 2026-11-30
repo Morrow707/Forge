@@ -3010,7 +3010,7 @@ export function AvBarTrackerDialog({
     // clip's own length) to judge how much got covered -- analysis is normally FASTER than the
     // clip's real-time length (frame striding, no real-time playback constraint), so that
     // comparison would false-positive on plenty of ordinary, complete reads.
-    if (recordingStats.readerStatus === "failed" && recordingStats.frameCount > 0) {
+    if ((recordingStats.readerStatus === "failed" || recordingStats.readerStatus === "stalled") && recordingStats.frameCount > 0) {
       toast.warning(t("Analysis was cut short partway through this set, numbers below may not cover every rep."));
     }
 

@@ -160,7 +160,9 @@ export type AvAnalysisResult = {
   // count and a fast elapsed time). See AvBodyTrackingPlugin.swift's own comment on this same
   // pair for the real bar-tracking bug that motivated adding it.
   assetDurationSeconds: number;
-  readerStatus: "completed" | "failed" | "cancelled" | "reading" | "unknown" | "live";
+  // "stalled" is written by the web side (stalled-analysis-salvage.ts): the read failed or timed
+  // out partway and the take is the frames it had already handed up.
+  readerStatus: "completed" | "failed" | "cancelled" | "reading" | "unknown" | "live" | "stalled";
   // WHICH IMPLEMENTATION PRODUCED THIS TAKE.
   //
   // "live" means the trace was built from the capture buffers while the athlete was still

@@ -98,4 +98,70 @@ describe("a jump gate that convicts most of the take stands down", () => {
     expect(declined!.netRiseCm).toBeLessThan(MAX_SPIKE_RISE_CM);
     expect(declined!.peakCm).toBeGreaterThan(declined!.netRiseCm!);
   });
+
+  it.each(STUCK_CASES)("keeps every jump when $gate declines all of them, each flagged", ({ gate, stuckSeconds }) => {
+    const stuck = stuckJump(stuckSeconds);
+    const { set, events } = runFlat([stuck, stuck, stuck]);
+    expect(set!.repBreakdown).toHaveLength(REAL_REPS);
+    expect(set!.repBreakdown.every((rep) => rep.admittedDespite === gate && rep.bestEffort === true)).toBe(true);
+    expect(set!.repBreakdown.every((rep) => rep.jumpHeightCm > MIN_STUCK_HEIGHT_CM)).toBe(true);
+    expect(events.filter((e) => e.kind === gate)).toHaveLength(REAL_REPS);
+    expect(events.find((e) => e.kind === "gates_stood_down")?.value).toBe(REAL_REPS);
+  });
+
+  it.each(STUCK_CASES)("still filters one $gate candidate among good reps", ({ gate, stuckSeconds }) => {
+    const { set, events } = runFlat([FLAT_JUMP, FLAT_JUMP, stuckJump(stuckSeconds), FLAT_JUMP]);
+    expect(set!.repBreakdown).toHaveLength(REAL_REPS);
+    expect(set!.repBreakdown.some((rep) => rep.admittedDespite != null)).toBe(false);
+    expect(events.filter((e) => e.kind === gate)).toHaveLength(1);
+    expect(events.find((e) => e.kind === gate)!.peakCm).toBeGreaterThan(MIN_STUCK_HEIGHT_CM);
+    expect(events.some((e) => e.kind === "gates_stood_down")).toBe(false);
+  });
 });
+
+/**
+ * THE OTHER TWO GATES. A flat jump whose trace sticks in the air (the tracker jittering at height
+ * instead of following the fall) reads as a flight too long to be a jump, or, held longer, as a
+ * landing that never settles. Sampled at the cadence the phone delivers.
+ */
+const FLAT_FPS = 30;
+const FLAT_DT_MS = MS_PER_SECOND / FLAT_FPS;
+const FLAT_GROUND_FRAMES = 30;
+const FLAT_PEAK_M = 0.4;
+const STUCK_PEAK_M = 0.5;
+/** Where the stuck trace sits, and how far it jumps about: more than the settle tolerance. */
+const STUCK_BELOW_PEAK_M = 0.1;
+const STUCK_JITTER_M = 0.12;
+const JITTER_PERIOD_FRAMES = 2;
+const MIN_STUCK_HEIGHT_CM = 30;
+/** Past the 1.2s flight ceiling; past twice it, where the recovery valve fires. */
+const STUCK_CASES = [
+  { gate: "flight_too_long" as const, stuckSeconds: 0.9 },
+  { gate: "recovery_valve" as const, stuckSeconds: 2.2 },
+];
+
+function flatArc(peakM: number): number[] {
+  const v0 = Math.sqrt(TWO * G * peakM);
+  const frames = Math.round(((TWO * v0) / G) * FLAT_FPS);
+  return Array.from({ length: frames }, (_, i) => (v0 * i) / FLAT_FPS - (HALF * G * i * i) / (FLAT_FPS * FLAT_FPS));
+}
+
+const FLAT_JUMP = flatArc(FLAT_PEAK_M);
+
+function stuckJump(stuckSeconds: number): number[] {
+  const flight = flatArc(STUCK_PEAK_M);
+  const half = Math.floor(flight.length / TWO);
+  const stuck = Array.from({ length: Math.round(stuckSeconds * FLAT_FPS) }, (_, k) => {
+    const up = Math.floor(k / JITTER_PERIOD_FRAMES) % TWO === 0;
+    return STUCK_PEAK_M - STUCK_BELOW_PEAK_M + (up ? STUCK_JITTER_M : -STUCK_JITTER_M);
+  });
+  return [...flight.slice(0, half), ...stuck, ...flight.slice(half)];
+}
+
+function runFlat(jumps: number[][]) {
+  const heights = [...hold(0, FLAT_GROUND_FRAMES), ...jumps.flatMap((jump) => [...jump, ...hold(0, FLAT_GROUND_FRAMES)])];
+  const points: TrackedPoint[] = heights.map((h, i) => ({ t: i * FLAT_DT_MS, x: 0, y: -h, z: 0, confidence: 1 }));
+  const events: JumpSegmentationEvent[] = [];
+  const set = summarizeJumpSet(points, ATHLETE_HEIGHT_IN, undefined, null, undefined, events, {});
+  return { set, events };
+}

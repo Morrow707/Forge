@@ -18,6 +18,17 @@ See the RULE #1 section at the top of CLAUDE.md for the full statement.
 
 **WHOLE-SYSTEM READ, 2026-11-29 (no filming). Two save-path bugs fixed; four open items named.**
 
+- **Eighth commit (2026-11-30): a file read that fails partway keeps the frames it read.** The
+  15-second stall watchdog rejects the native call ("Analysis timed out") and the hook threw away
+  every frame already handed up; the set saved with no numbers. `stalled-analysis-salvage.ts`
+  (called in `use-av-body-tracking.ts`'s analysis catch) makes the take the LONGER of the file
+  read's frames so far and the live trace, `readerStatus: "stalled"`, the failure's sentence in
+  `readerErrorMessage`. Only the athlete's own cancel, or no frame on either trace, still saves
+  empty. No Swift change. Not run on a phone. The `flight_too_long` and `recovery_valve`
+  re-admissions now have their own tests (each mutation caught). Seen while writing them, not
+  changed: the grounded baseline follows any rise under the takeoff trigger per sample (about
+  4.5cm), so a trace sampled at 60Hz or faster never registers a takeoff; the phone samples at
+  about 30Hz, where an ordinary jump clears it.
 - **Seventh commit: the jump gates and the native overwatch and detector, re-read against Rule #1.**
   - **Jump gates that convict a majority stand down** (`summarizeJumpSet`). Three gates decline a
     candidate on a measurement: `short_of_box` (rise under half the typed box, only as right as

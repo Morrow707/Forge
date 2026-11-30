@@ -930,7 +930,7 @@ export function AvJumpTrackerDialog({
     // recording, so the reps/metrics below only cover whatever fraction it got through, not
     // the whole set. That distinction previously only ever reached the buried diagnostics
     // report.
-    if (recordingStats.readerStatus === "failed" && recordingStats.frameCount > 0) {
+    if ((recordingStats.readerStatus === "failed" || recordingStats.readerStatus === "stalled") && recordingStats.frameCount > 0) {
       toast.warning(translate("Analysis was cut short partway through this set, numbers below may not cover every rep."));
     }
 

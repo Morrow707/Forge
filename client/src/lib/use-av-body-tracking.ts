@@ -25,6 +25,9 @@ import {
 } from "@/lib/native-av-preview";
 import { buildSkeletonReplayFrames } from "@/lib/vision-body-landmarks";
 import type { PoseFrame } from "@/lib/pose-tracking";
+import { salvageFailedAnalysis } from "@/lib/stalled-analysis-salvage";
+
+const MS_PER_SECOND = 1000;
 
 // Every frame (analyzeAvRecording's own sampleEveryNthFrame default) was never actually
 // necessary -- interpolateOcclusionGap/kalmanSmooth (bar-tracking.ts) work off each frame's
@@ -512,46 +515,59 @@ export function useAvBodyTracking(active: boolean, orientation?: "portrait" | "l
       setAnalyzedFrames((n) => n + 1);
     });
     let recordingStats: AvAnalysisResult;
+    // Set when the analysis failed and the frames it had already read are the take.
+    let salvagedFrames: NativePoseFrame[] | null = null;
+    const analysisStartedAt = Date.now();
     try {
       recordingStats = await analyzeAvRecording(
         path, ANALYSIS_SAMPLE_STRIDE, options?.detectBox, options?.trackingMode, options?.body3DStride, options?.handPoseStride
       );
-      // The recorder's own facts about the take, carried beside the analysis pass's.
-      if (tilt.cameraTiltSamples || tilt.lidarFloor || tilt.lidarFloorUnavailableBecause) recordingStats = { ...recordingStats, ...tilt };
     } catch (err) {
       unsubscribe();
-      // AFTER the blob read, never before: deleting the original out from under an in-flight
-      // re-encode is how a failed analysis would also cost the video.
-      void blobPromise.catch(() => {}).then(() => deleteAvRecording(path));
-      recordingPathRef.current = null;
-      setAnalyzing(false);
-      lastFailureRef.current = {
-        stage: cancelledRef.current ? "cancelled" : "analysis",
-        detail: err instanceof Error ? err.message : String(err),
-        framesRead: analyzedFrames,
-      };
+      const detail = err instanceof Error ? err.message : String(err);
       if (!cancelledRef.current) {
-        setError(err instanceof Error ? err.message : "Analysis failed");
-        // This path (native analysis throwing, most commonly AvBodyTrackingPlugin's own stall
-        // watchdog giving up -- see its own comment) was previously invisible: caught here,
-        // shown to the athlete as a toast in the calling dialog, and never reported anywhere,
-        // so a real recurring hang would have had no signal telling anyone it was happening at
-        // all. framesProcessedBeforeFailure (from analyzedFrames, the same counter the "N frames
-        // processed..." UI text already reads) is the one piece of context that actually
-        // distinguishes "stuck before frame 1" from "got partway through then stalled" -- the
-        // two failure shapes the native watchdog itself can't yet tell apart from out here.
+        // Reported whether or not the take is salvaged below: a recurring native hang (most
+        // commonly AvBodyTrackingPlugin's own stall watchdog) needs a signal either way.
         Sentry.captureException(err instanceof Error ? err : new Error(String(err)), {
           tags: { avAnalysisFailure: true, trackingMode: options?.trackingMode ?? "none" },
           extra: {
-            framesProcessedBeforeFailure: analyzedFrames,
+            framesProcessedBeforeFailure: fileFrames.length,
             deviceModel: captureDeviceInfo.deviceModel,
             systemVersion: captureDeviceInfo.systemVersion,
             activeFormat: captureDeviceInfo.activeFormat,
           },
         });
       }
-      return null;
+      // RULE #1: a read that failed partway keeps what it read. Only the athlete's own cancel,
+      // or a failure with no frame on either trace, comes back with nothing.
+      const salvaged = cancelledRef.current
+        ? null
+        : salvageFailedAnalysis({
+            fileFrames,
+            liveFrames: liveFramesRef.current,
+            detail,
+            recordedSeconds: recordedSecondsRef.current,
+            elapsedSeconds: (Date.now() - analysisStartedAt) / MS_PER_SECOND,
+          });
+      if (!salvaged) {
+        // AFTER the blob read, never before: deleting the original out from under an in-flight
+        // re-encode is how a failed analysis would also cost the video.
+        void blobPromise.catch(() => {}).then(() => deleteAvRecording(path));
+        recordingPathRef.current = null;
+        setAnalyzing(false);
+        lastFailureRef.current = { stage: cancelledRef.current ? "cancelled" : "analysis", detail, framesRead: fileFrames.length };
+        if (!cancelledRef.current) setError(detail || "Analysis failed");
+        return null;
+      }
+      logDebug(
+        "CAM",
+        `analysis failed (${detail}); keeping the ${salvaged.rawFrames.length} frames already read (${salvaged.recordingStats.analysisPath} trace)`,
+      );
+      recordingStats = salvaged.recordingStats;
+      salvagedFrames = salvaged.rawFrames;
     }
+    // The recorder's own facts about the take, carried beside the analysis pass's.
+    if (tilt.cameraTiltSamples || tilt.lidarFloor || tilt.lidarFloorUnavailableBecause) recordingStats = { ...recordingStats, ...tilt };
     unsubscribe();
     liveUnsubscribeRef.current?.();
     liveUnsubscribeRef.current = null;
@@ -561,8 +577,10 @@ export function useAvBodyTracking(active: boolean, orientation?: "portrait" | "l
     const liveFrames = liveFramesRef.current;
     liveFramesRef.current = [];
     const rawFrames =
-      recordingStats.analysisPath === "live" ? liveFrames.filter((f) => f.tracked) : fileFrames;
-    if (recordingStats.analysisPath === "live") {
+      salvagedFrames ?? (recordingStats.analysisPath === "live" ? liveFrames.filter((f) => f.tracked) : fileFrames);
+    if (salvagedFrames) {
+      setAnalyzedFrames(rawFrames.length);
+    } else if (recordingStats.analysisPath === "live") {
       setAnalyzedFrames(rawFrames.length);
       options?.onAnalysisProgress?.(99);
       logDebug("CAM", `analysis came from the live trace: ${rawFrames.length} frames, no file read`);
