@@ -39,6 +39,12 @@ See the RULE #1 section at the top of CLAUDE.md for the full statement.
   (`lidarFloor.anchoredOn: "head"`), stated looser than the feet. Lying, seated and hinged-throughout
   lifts with no feet still fall back to the other rulers (`no_feet_on_the_floor`). The other six
   trackers do not pass `standsUpright` yet.
+- **A phone on the floor (2026-11-30).** The lens-height floor was 0.1m on both sides of the bridge
+  (`AvLidarFloorScan.minCameraHeightM`, `MIN_CAMERA_HEIGHT_M`), which threw out a phone propped on
+  the floor; both are 0.02 now. From there the feet's ray runs along the floor and is skipped, and
+  the head anchor gives the distance on an upright lift. Whether the scan sees enough floor from
+  5cm up is not known. Tilt and roll come from the motion sensor (`cameraPitchDeg`,
+  `cameraRollDeg`), not LiDAR; a 20 degree roll is now a test case.
 - **LiDAR-measured bones carry to other lifts, recorded only (2026-11-30).** `bonesAcrossLifts`
   pools, per bone, what the athlete's OTHER lifts learned on LiDAR-taught takes;
   `calibration.bodyModelAcrossLifts` is what they read on this take, with `fromLifts`. It does

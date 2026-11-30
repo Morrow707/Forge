@@ -6222,7 +6222,7 @@ private final class AvLidarFloorScan: NSObject, AVCaptureDepthDataOutputDelegate
     private static let minDepthM: Float = 0.2
     private static let maxDepthM: Float = 5.5
     private static let minFloorShare = 0.05
-    private static let minCameraHeightM = 0.1
+    private static let minCameraHeightM = 0.02
     private static let maxCameraHeightM = 3.0
 
     init(motion: CMMotionManager) {

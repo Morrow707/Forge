@@ -34,6 +34,7 @@ const TWO = 2;
 const PERCENT = 100;
 const SIX_DECIMALS = 6;
 const PITCH_DOWN_DEG = 12;
+const ROLL_ERROR_FLOOR_M = 0.1;
 const BOX_M = 0.61;
 const FLOOR_FRAMES = 6;
 const BOX_FRAMES = 20;
@@ -97,6 +98,28 @@ describe("the LiDAR floor ruler", () => {
         expect(reading?.scale).toBeCloseTo(expectedScale, SIX_DECIMALS);
       });
     });
+  });
+
+  it("returns the same distance with the phone rolled 20 degrees to either side", () => {
+    // A magnet mount on a rack: the motion sensor reports the roll, and gravity in the picture
+    // turns with it, so the feet sit along the rolled "down" and the distance does not change.
+    const ROLL_DEG = 20;
+    const ankle = INCHES_6_6 * METRES_PER_INCH * ANKLE_FRACTION;
+    const level = anklePixel(DISTANCE_M, ankle, 0);
+    const below = level.y - FRAME_H * HALF;
+    [ROLL_DEG, -ROLL_DEG].forEach((roll) => {
+      const g = gravityInImage(0, roll, false);
+      const rolled = { x: FRAME_W * HALF + below * g[0], y: FRAME_H * HALF + below * g[1] };
+      const { reading } = lidarFloorScale({
+        scan: GOOD_SCAN, pitchDeg: 0, rollDeg: roll, fovDeg: ULTRA_WIDE_FOV_DEG, frames: frames(rolled), heightIn: INCHES_6_6,
+      });
+      expect(reading?.distanceM, `roll ${roll}`).toBeCloseTo(DISTANCE_M, TWO_DECIMALS);
+    });
+    // Read as level, the same rolled picture gives a different distance: the roll is being used.
+    const g = gravityInImage(0, ROLL_DEG, false);
+    const rolled = { x: FRAME_W * HALF + below * g[0], y: FRAME_H * HALF + below * g[1] };
+    const asLevel = lidarFloorScale({ scan: GOOD_SCAN, pitchDeg: 0, rollDeg: 0, fovDeg: ULTRA_WIDE_FOV_DEG, frames: frames(rolled), heightIn: INCHES_6_6 });
+    expect(Math.abs((asLevel.reading?.distanceM ?? 0) - DISTANCE_M)).toBeGreaterThan(ROLL_ERROR_FLOOR_M);
   });
 
   it("refuses with a reason, never a number, when it cannot read", () => {
@@ -289,5 +312,29 @@ describe("no feet in the picture: the head gives the distance", () => {
     const { reading } = lidarFloorScale({ ...base, pitchDeg: 0, frames: withBoth, heightIn: INCHES_6_6, standsUpright: true });
     expect(reading?.anchoredOn).toBe("feet");
     expect(reading?.distanceM).toBeCloseTo(FEET_DISTANCE_M, TWO_DECIMALS);
+  });
+
+  it("reads a phone propped on the floor from the head, where the feet's ray runs along the floor", () => {
+    const FLOOR_PHONE_M = 0.06;
+    const TILT_UP_DEG = -15;
+    const scan = { ...GOOD_SCAN, cameraHeightM: FLOOR_PHONE_M };
+    const at = (heightAboveFloorM: number) => {
+      const focal = (Math.max(FRAME_W, FRAME_H) * HALF) / Math.tan(ULTRA_WIDE_FOV_DEG * DEG * HALF);
+      const drop = FLOOR_PHONE_M - heightAboveFloorM;
+      const p = TILT_UP_DEG * DEG;
+      const range = (DISTANCE_M - drop * Math.sin(p)) / Math.cos(p);
+      return { x: FRAME_W * HALF, y: FRAME_H * HALF + (focal * (drop * Math.cos(p) - range * Math.sin(p))) / DISTANCE_M };
+    };
+    const ankle = INCHES_6_6 * METRES_PER_INCH * ANKLE_FRACTION;
+    const both = frames(at(ankle)).map((f, i) => ({
+      ...f,
+      joints: [...(f.joints as unknown[]), ...(noseFrames(at(INCHES_6_6 * METRES_PER_INCH * NOSE_FRACTION), FRAMES)[i].joints as unknown[])],
+    })) as unknown as PoseFrame[];
+    const { reading, refusedBecause } = lidarFloorScale({
+      scan, rollDeg: 0, fovDeg: ULTRA_WIDE_FOV_DEG, pitchDeg: TILT_UP_DEG, frames: both, heightIn: INCHES_6_6, standsUpright: true,
+    });
+    expect(refusedBecause).toBeNull();
+    expect(reading?.anchoredOn).toBe("head");
+    expect(reading?.distanceM).toBeCloseTo(DISTANCE_M, TWO_DECIMALS);
   });
 });

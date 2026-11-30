@@ -54,7 +54,11 @@ const MIN_RAY_DOWNWARD_COMPONENT = 0.05;
 /** The floor scan has to see some floor and see it flat before its height is used. */
 export const MIN_FLOOR_SHARE = 0.05;
 export const MAX_FLOOR_SPREAD_M = 0.05;
-const MIN_CAMERA_HEIGHT_M = 0.1;
+// A PHONE PROPPED ON THE FLOOR IS A REAL SET-UP (Scott, 2026-11-30: no tripod, the phone on the
+// floor against a bag). Its lens sits 3-15cm up, which the old 0.1m floor threw out on both sides
+// of the bridge. From there the ray to the feet runs along the floor and is skipped by its own
+// test, and the head, far above the lens, gives the distance. Mirrored in AvLidarFloorScan.
+const MIN_CAMERA_HEIGHT_M = 0.02;
 const MAX_CAMERA_HEIGHT_M = 3;
 /** A distance outside LiDAR's useful range is a geometry fault, not a reading. */
 const MIN_DISTANCE_M = 0.3;
