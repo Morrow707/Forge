@@ -36,6 +36,19 @@ saved, with its video (Rule #1 held).
   nearest where the athlete was last frame; (3) only on a take with no object at all (a jump), the
   body nearest the middle of the picture. One body is always followed. `recording.bodiesInView`
   records the most people in a frame, the frames with several, and who decided.
+- **Every camera system reads the same person.** 2D body pose: the chosen athlete (all eight
+  native trackers share `processFrame`). Object detector: searches around the chosen wrists, and
+  its unfiltered sightings are what chose them. Hand pose: asks for four hands when several
+  people are in view and drops a hand farther than 0.12 of the frame from both athlete wrists
+  (`handsOfAnotherPerson`). 3D pose: the skeleton whose root lands nearest the athlete; one that
+  lands on somebody else is not emitted (`body3DOfAnotherPerson`). LiDAR and every body ruler read
+  the chosen frames. The web trackers ask MediaPipe for one pose and are unchanged.
+- **Overwatch records the choice so it can be learned.** `recording.bodiesInView.choices`: one row
+  per frame with several people, [seconds, people, the followed person's hand-to-object distance,
+  the nearest other person's, who decided], in shoulder widths. `shared/athlete-choice-evidence.ts`
+  reads them and proposes the holding distance (1.0 today, a stated guess) only from 3+ takes and
+  200+ measured frames that separate; `scripts/overwatch-learn.ts` prints it. Today: 0 takes carry
+  the record. Overwatch still learns nothing DURING a take (Rule #2).
 - **Known limits, stated:** two people each at an object (a spotter with hands at the bar, a second
   lifter in the next rack) fall back to continuity; a jump has no object, so two people on a jump
   are told apart by continuity and the middle of the picture only. The 3D pose request returns one

@@ -4134,7 +4134,9 @@ halves before splitting anything else:
   sightings against each person's wrists; then continuity; the middle of the picture only when a
   take has no object (a jump). Two people both at an object fall back to continuity. Also: the stall
   watchdog no longer counts time the app spent off screen. Nothing from these takes was scored. Not
-  run on a phone. See docs/camera-tracking-notes.md, STATUS BOARD.
+  run on a phone. The 3D pose and hand pose follow the same person; every multi-person frame is
+  recorded (`bodiesInView.choices`) and `shared/athlete-choice-evidence.ts` learns the holding
+  distance from 3+ recorded takes (0 today). See docs/camera-tracking-notes.md, STATUS BOARD.
 - **ROUND THIRTY SET 2, 2026-11-30: THE FIRST BAR LIFTS WITH LIDAR (BUILD 886).** Squat -13.7%, RDL +2.5%,
   box jump 0.0% / -1.0%. LiDAR read the squat's feet on the walk to the rack (lowest feet in the
   image) and carried the distance to the bar by the 3D pose (x1.145). Fixed: a floor lift reads the

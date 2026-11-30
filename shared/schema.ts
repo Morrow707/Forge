@@ -10303,6 +10303,10 @@ export const trackingDiagnosticsSchema = z.object({
           framesObjectNamedAthlete: z.number().optional(),
           handoversByObject: z.number().optional(),
           handoversByCentre: z.number().optional(),
+          body3DOfAnotherPerson: z.number().optional(),
+          handsOfAnotherPerson: z.number().optional(),
+          /** One row per frame with several people: see AvBodyTrackingPlugin.logChoice. */
+          choices: z.array(z.array(z.number()).max(8)).max(300).optional(),
         })
         .optional(),
       // Box-jump-only (see AvBodyTrackingPlugin.swift's detectBoxTopCandidate) -- Vision's own

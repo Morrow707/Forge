@@ -1464,17 +1464,42 @@ public class AvBodyTrackingPlugin: CAPPlugin, CAPBridgedPlugin, AVCaptureFileOut
         return hypot(dx, dy)
     }
 
-    private static func holdsAnObject(_ body: BodyInView, objects: [CGRect]) -> Bool {
+    /// The nearest a hand of this person comes to any sighting of the object, in their own
+    /// shoulder widths. nil with no hands or no sightings.
+    private static func holdDistance(_ body: BodyInView, objects: [CGRect]) -> Double? {
+        var best: Double?
         for wrist in body.wrists {
-            for object in objects where distance(from: wrist, to: object) <= athleteHoldsWithinShoulderWidths * body.shoulderWidth {
-                return true
+            for object in objects {
+                let d = distance(from: wrist, to: object) / body.shoulderWidth
+                if best == nil || d < (best ?? d) { best = d }
             }
         }
-        return false
+        return best
+    }
+
+    /// OVERWATCH'S RECORD OF THE CHOICE, so its numbers can be learned between takes like its
+    /// other three (shared/overwatch-learning.ts): one row per frame with several people in view,
+    /// [seconds, people, followed person's hand-to-object distance, the nearest other person's,
+    /// who decided]. Distances in shoulder widths, -1 when unknown. Decided by: 0 the same person
+    /// as last frame, 1 the object handed over, 2 the middle of the picture handed over, 3 the
+    /// object started the take, 4 the middle of the picture started it.
+    private static let athleteChoiceLogLimit = 300
+    private static func logChoice(
+        _ state: AvFrameRunState, at seconds: Double, bodies: [BodyInView], distances: [Double?], chosen: Int, decidedBy: Double
+    ) {
+        guard state.athleteChoiceLog.count < athleteChoiceLogLimit else { return }
+        var nearestOther = -1.0
+        for i in bodies.indices where i != chosen {
+            if let d = distances[i], nearestOther < 0 || d < nearestOther { nearestOther = d }
+        }
+        let rounded: (Double) -> Double = { ($0 * 1000).rounded() / 1000 }
+        state.athleteChoiceLog.append([
+            rounded(seconds), Double(bodies.count), rounded(distances[chosen] ?? -1), rounded(nearestOther), decidedBy,
+        ])
     }
 
     fileprivate static func athlete(
-        among observations: [VNHumanBodyPoseObservation], objects: [CGRect], state: AvFrameRunState
+        among observations: [VNHumanBodyPoseObservation], objects: [CGRect], at seconds: Double, state: AvFrameRunState
     ) -> VNHumanBodyPoseObservation? {
         var bodies: [BodyInView] = []
         for observation in observations {
@@ -1493,14 +1518,18 @@ public class AvBodyTrackingPlugin: CAPPlugin, CAPBridgedPlugin, AVCaptureFileOut
 
         var mostCentral = 0
         for i in bodies.indices where abs(bodies[i].centre.x - 0.5) < abs(bodies[mostCentral].centre.x - 0.5) { mostCentral = i }
+        let distances = bodies.map { holdDistance($0, objects: objects) }
         var holders: [Int] = []
-        for i in bodies.indices where holdsAnObject(bodies[i], objects: objects) { holders.append(i) }
+        for i in bodies.indices {
+            if let d = distances[i], d <= athleteHoldsWithinShoulderWidths { holders.append(i) }
+        }
         let namedByObject: Int? = holders.count == 1 ? holders[0] : nil
         if namedByObject != nil { state.framesObjectNamedTheAthlete += 1 }
 
         guard let last = state.athleteCentre else {
             let start = namedByObject ?? mostCentral
             state.athleteCentre = bodies[start].centre
+            logChoice(state, at: seconds, bodies: bodies, distances: distances, chosen: start, decidedBy: namedByObject != nil ? 3 : 4)
             return bodies[start].observation
         }
         var followed = 0
@@ -1527,6 +1556,7 @@ public class AvBodyTrackingPlugin: CAPPlugin, CAPBridgedPlugin, AVCaptureFileOut
                 state.framesAnotherBodyMoreCentral = 0
                 state.athleteHandoversByObject += 1
                 state.athleteCentre = bodies[named].centre
+                logChoice(state, at: seconds, bodies: bodies, distances: distances, chosen: named, decidedBy: 1)
                 return bodies[named].observation
             }
         } else {
@@ -1541,6 +1571,7 @@ public class AvBodyTrackingPlugin: CAPPlugin, CAPBridgedPlugin, AVCaptureFileOut
                 state.framesAnotherBodyMoreCentral = 0
                 state.athleteHandoversByCentre += 1
                 state.athleteCentre = bodies[mostCentral].centre
+                logChoice(state, at: seconds, bodies: bodies, distances: distances, chosen: mostCentral, decidedBy: 2)
                 return bodies[mostCentral].observation
             }
         } else {
@@ -1549,7 +1580,38 @@ public class AvBodyTrackingPlugin: CAPPlugin, CAPBridgedPlugin, AVCaptureFileOut
 
         // 2. Continuity.
         state.athleteCentre = bodies[followed].centre
+        logChoice(state, at: seconds, bodies: bodies, distances: distances, chosen: followed, decidedBy: 0)
         return bodies[followed].observation
+    }
+
+    /// THE 3D POSE FOLLOWS THE SAME PERSON. Its request picks a person of its own; with several
+    /// people in view the skeleton whose root lands nearest the athlete is read, and a skeleton
+    /// that lands on somebody else is not emitted (counted: body3DOfAnotherPerson).
+    private static let body3DBelongsWithin = 0.2
+    /// A hand farther than this from both of the athlete's wrists (normalized image units) is
+    /// somebody else's.
+    private static let handBelongsWithin = 0.12
+    @available(iOS 17.0, *)
+    fileprivate static func athleteBody3D(among results: [VNObservation]?, state: AvFrameRunState) -> VNHumanBodyPose3DObservation? {
+        let all = (results ?? []).compactMap { $0 as? VNHumanBodyPose3DObservation }
+        guard let first = all.first else { return nil }
+        guard state.mostBodiesInOneFrame > 1, let athlete = state.athleteCentre else { return first }
+        var best: VNHumanBodyPose3DObservation?
+        var bestDistance = Double.greatestFiniteMagnitude
+        for observation in all {
+            guard let root = try? observation.pointInImage(.root) else { continue }
+            let d = hypot(Double(root.x) - athlete.x, Double(root.y) - athlete.y)
+            if d < bestDistance {
+                best = observation
+                bestDistance = d
+            }
+        }
+        guard let chosen = best else { return first }
+        if bestDistance > body3DBelongsWithin {
+            state.body3DOfAnotherPerson += 1
+            return nil
+        }
+        return chosen
     }
 
     /// How many people Vision saw and who decided the athlete, for the export. Records and gates
@@ -1561,6 +1623,9 @@ public class AvBodyTrackingPlugin: CAPPlugin, CAPBridgedPlugin, AVCaptureFileOut
             "framesObjectNamedAthlete": state.framesObjectNamedTheAthlete,
             "handoversByObject": state.athleteHandoversByObject,
             "handoversByCentre": state.athleteHandoversByCentre,
+            "body3DOfAnotherPerson": state.body3DOfAnotherPerson,
+            "handsOfAnotherPerson": state.handsOfAnotherPerson,
+            "choices": state.athleteChoiceLog,
         ]
     }
 
@@ -2994,7 +3059,7 @@ public class AvBodyTrackingPlugin: CAPPlugin, CAPBridgedPlugin, AVCaptureFileOut
             chosenBody = Self.athlete(
                 among: (ctx.poseRequest.results as? [VNHumanBodyPoseObservation]) ?? [],
                 objects: ctx.coreMlDetectionEnabled ? coreMlImplementDetector.objectsLastSeen + coreMlSecondaryDetector.objectsLastSeen : [],
-                state: state
+                at: timestampSeconds, state: state
             )
             if let observation = chosenBody {
                 tracked = true
@@ -3054,6 +3119,9 @@ public class AvBodyTrackingPlugin: CAPPlugin, CAPBridgedPlugin, AVCaptureFileOut
         let handPoseStart = Date()
         let runHandPose = strideIndex % ctx.handPoseStride == 0
         do {
+            // With a second person in view, ask for their hands too so the athlete's are not
+            // crowded out, then keep only the hands at the athlete's wrists.
+            ctx.handPoseRequest.maximumHandCount = state.mostBodiesInOneFrame > 1 ? 4 : 2
             if runHandPose { try handler.perform([ctx.handPoseRequest]) }
             if runHandPose, let handObservations = ctx.handPoseRequest.results as? [VNHumanHandPoseObservation] {
                 for (handIndex, observation) in handObservations.enumerated() {
@@ -3064,6 +3132,19 @@ public class AvBodyTrackingPlugin: CAPPlugin, CAPBridgedPlugin, AVCaptureFileOut
                     // consistently control. `hand` is just a stable per-frame index (0/1)
                     // so the JS bridge can group a frame's joints back into per-hand sets.
                     guard let points = try? observation.recognizedPoints(forGroupKey: .all) else { continue }
+                    if state.mostBodiesInOneFrame > 1, let handWrist = points[VNHumanHandPoseObservation.JointName.wrist.rawValue] {
+                        let athleteWrists = [leftWristJoint, rightWristJoint].compactMap { $0 }
+                        if !athleteWrists.isEmpty {
+                            var nearest = Double.greatestFiniteMagnitude
+                            for wrist in athleteWrists {
+                                nearest = min(nearest, hypot(Double(handWrist.location.x) - wrist.x, Double(handWrist.location.y) - wrist.y))
+                            }
+                            if nearest > Self.handBelongsWithin {
+                                state.handsOfAnotherPerson += 1
+                                continue
+                            }
+                        }
+                    }
                     for (jointName, label) in Self.handPoseJoints {
                         // recognizedPoints(forGroupKey:) returns [VNRecognizedPointKey: VNRecognizedPoint] --
                         // JointName's own .rawValue is what actually indexes it, not the JointName enum
@@ -3111,7 +3192,7 @@ public class AvBodyTrackingPlugin: CAPPlugin, CAPBridgedPlugin, AVCaptureFileOut
             do {
                 try Self.body3DHandler(pixelBuffer: pixelBuffer, orientation: ctx.orientation, fieldOfViewDeg: ctx.fieldOfViewDeg, fallback: handler)
                     .perform([body3DRequest])
-                if #available(iOS 17.0, *), let observation = body3DRequest.results?.first as? VNHumanBodyPose3DObservation {
+                if #available(iOS 17.0, *), let observation = Self.athleteBody3D(among: body3DRequest.results, state: state) {
                     body3DHeightM = Double(observation.bodyHeight)
                     body3DHeightSource = observation.heightEstimation == .measured ? "measured" : "reference"
                     // THE SAME SKELETON SEEN FROM THE LENS. Vision's joint positions are in a
@@ -4112,6 +4193,9 @@ private final class AvFrameRunState {
     var mostBodiesInOneFrame = 0
     var athleteHandoversByObject = 0
     var athleteHandoversByCentre = 0
+    var body3DOfAnotherPerson = 0
+    var handsOfAnotherPerson = 0
+    var athleteChoiceLog: [[Double]] = []
     // AND THE SAME GAP PER WRIST, because a body can be in every frame while the hand doing the
     // work is not. 2026-11-10, set 3 of the single-arm row: the body's traced gap was 0.19s, so
     // the take stayed live, while the working wrist was unseen for 1.36s and a whole pull was lost

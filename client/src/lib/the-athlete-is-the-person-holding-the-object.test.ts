@@ -34,6 +34,8 @@ describe("which person the camera follows", () => {
   it("no reader takes whichever body Vision lists first", () => {
     // FORBIDDEN: the first body of the 2D pose request, in any spelling.
     expect(swift).not.toMatch(/poseRequest\.results\?\.first/);
+    expect(swift).not.toMatch(/body3DRequest\.results\?\.first/);
+    expect(swift).toMatch(/Self\.athleteBody3D\(among: body3DRequest\.results, state: state\)/);
     expect(swift).toMatch(/chosenBody = Self\.athlete\(/);
   });
 
@@ -70,10 +72,30 @@ describe("which person the camera follows", () => {
   it("the counts reach the export on both analysis paths and are declared in the schema", () => {
     expect(swift.split('result["bodiesInView"] = Self.bodiesInViewTelemetry(state)').length - 1).toBe(2);
     const schema = readFileSync(join(__dirname, "..", "..", "..", "shared", "schema.ts"), "utf8");
-    for (const field of ["mostInOneFrame", "framesWithSeveral", "framesObjectNamedAthlete", "handoversByObject", "handoversByCentre"]) {
+    expect(body("fileprivate static func bodiesInViewTelemetry(")).toContain('"choices": state.athleteChoiceLog');
+    expect(schema).toContain("choices: z.array(z.array(z.number()).max(8)).max(300).optional()");
+    for (const field of ["mostInOneFrame", "framesWithSeveral", "framesObjectNamedAthlete", "handoversByObject", "handoversByCentre", "body3DOfAnotherPerson", "handsOfAnotherPerson"]) {
       expect(body("fileprivate static func bodiesInViewTelemetry(")).toContain(`"${field}"`);
       expect(schema).toContain(`${field}: z.number().optional()`);
     }
+  });
+});
+
+describe("every camera system reads the same person", () => {
+  it("a hand far from both of the athlete's wrists is somebody else's and is not emitted", () => {
+    expect(swift).toMatch(/if nearest > Self\.handBelongsWithin \{\s*\n\s*state\.handsOfAnotherPerson \+= 1\s*\n\s*continue/);
+    expect(swift).toMatch(/ctx\.handPoseRequest\.maximumHandCount = state\.mostBodiesInOneFrame > 1 \? 4 : 2/);
+  });
+  it("a 3D skeleton that lands on somebody else is not emitted", () => {
+    const pick = body("fileprivate static func athleteBody3D(");
+    expect(pick).toMatch(/if bestDistance > body3DBelongsWithin \{\s*\n\s*state\.body3DOfAnotherPerson \+= 1\s*\n\s*return nil/);
+  });
+  it("the object detector searches around the chosen person's wrists", () => {
+    expect(swift).toMatch(/regionOfInterest: AvCoreMlImplementDetector\.regionOfInterest\(leftWrist: leftWristJoint, rightWrist: rightWristJoint\)/);
+  });
+  it("every choice with several people in view is recorded for overwatch to learn from", () => {
+    const athlete = body("fileprivate static func athlete(");
+    expect(athlete.split("logChoice(state, at: seconds").length - 1).toBe(4);
   });
 });
 

@@ -230,7 +230,7 @@ export type AvAnalysisResult = {
    *  working hand for 1.36s while the body gate read 0.19s). */
   wristGaps?: { left?: number; right?: number; either?: number; working?: number; workingSide?: string };
   /** How many people Vision saw on the take, and how often the followed body changed. */
-  bodiesInView?: { mostInOneFrame?: number; framesWithSeveral?: number; framesObjectNamedAthlete?: number; handoversByObject?: number; handoversByCentre?: number };
+  bodiesInView?: { mostInOneFrame?: number; framesWithSeveral?: number; framesObjectNamedAthlete?: number; handoversByObject?: number; handoversByCentre?: number; body3DOfAnotherPerson?: number; handsOfAnotherPerson?: number; choices?: number[][] };
   // Vision's own raw normalized (0-1, bottom-left-origin) convention, same as PoseJoint.y
   // above -- see AvBodyTrackingPlugin.swift's detectBoxTopCandidate for how this is found
   // (VNDetectRectanglesRequest, median across the whole clip) and vision-body-landmarks.ts's

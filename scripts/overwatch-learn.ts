@@ -14,6 +14,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { nextVersion, OVERWATCH_VERSIONS, type OverwatchVersion } from "../shared/overwatch-learning";
 import { learnableTakes, overwatchLearnings, unreproducibleTakes } from "../client/src/lib/overwatch-learning-score";
+import { athleteChoiceEvidence, HOLDS_WITHIN_SHOULDER_WIDTHS } from "../shared/athlete-choice-evidence";
 
 const RECORD = path.join(process.cwd(), "shared/overwatch-versions-on-record.json");
 const INDENT = 2;
@@ -49,3 +50,15 @@ if (process.argv.includes("--write") && added.length > 0) {
 } else {
   console.log("\nno new version: every lift keeps the settings it runs on");
 }
+
+// WHICH PERSON IS THE ATHLETE: every stored take that recorded a choice with several people in view.
+const FIXTURES = path.join(process.cwd(), "client", "src", "lib", "__fixtures__");
+const choices = fs
+  .readdirSync(FIXTURES)
+  .filter((f) => f.endsWith("-export.json"))
+  .flatMap((f) => JSON.parse(fs.readFileSync(path.join(FIXTURES, f), "utf8")) as { trackingDiagnostics?: { recording?: { bodiesInView?: { choices?: number[][] } } } }[])
+  .map((take) => take.trackingDiagnostics?.recording?.bodiesInView?.choices ?? []);
+const athlete = athleteChoiceEvidence(choices);
+console.log(`\nCHOOSING THE ATHLETE (a hand within ${HOLDS_WITHIN_SHOULDER_WIDTHS} shoulder widths of the object): ${athlete.why}`);
+if (athlete.proposedHoldsWithin != null) console.log(`  proposed: ${athlete.proposedHoldsWithin} shoulder widths (a native setting; change it in AvBodyTrackingPlugin.swift)`);
+
