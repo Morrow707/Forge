@@ -7,7 +7,8 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { ReadFailed } from "@/components/read-failed";
 import { useAuth } from "@/hooks/use-auth";
-import { getJson } from "@/lib/queryClient";
+import { authHeaders, getJson, resolveApiUrl } from "@/lib/queryClient";
+import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import type { ClipSummary } from "@shared/video-clips";
 import type { PoseFrame } from "@/lib/pose-tracking";
@@ -38,6 +39,9 @@ export type CompareClip = {
   exerciseName?: string;
   date?: string;
   framesUrl?: string | null;
+  /** Whose clip this is when it was picked from the Roster tab. A saved review is filed with
+   * one athlete, so the compare tool reads this before offering to save. */
+  otherAthleteId?: number | null;
   /** Frames already in hand (the workout page holds the set it just captured); wins over framesUrl. */
   skeletonFrames?: PoseFrame[] | null;
 };
@@ -79,12 +83,14 @@ function toCompareClip(c: ClipSummary, listRoute: string, owner: string | null):
 function ClipList({
   route,
   owner,
+  otherAthleteId = null,
   filter,
   excludeKey,
   onPick,
 }: {
   route: string;
   owner: string | null;
+  otherAthleteId?: number | null;
   filter: string;
   excludeKey?: string;
   onPick: (clip: CompareClip) => void;
@@ -99,8 +105,8 @@ function ClipList({
     const needle = filter.trim().toLowerCase();
     return (clips.data ?? [])
       .filter((c) => !needle || c.exerciseName.toLowerCase().includes(needle))
-      .map((c) => toCompareClip(c, route, owner));
-  }, [clips.data, filter, route, owner]);
+      .map((c) => ({ ...toCompareClip(c, route, owner), otherAthleteId }));
+  }, [clips.data, filter, route, owner, otherAthleteId]);
 
   if (clips.isError) {
     return <ReadFailed what={t("these clips")} onRetry={() => clips.refetch()} error={clips.error} />;
@@ -194,6 +200,7 @@ function RosterClips({
         <ClipList
           route={`/api/coach/roster/${chosen.id}/clips`}
           owner={chosen.name}
+          otherAthleteId={chosen.id}
           filter={filter}
           excludeKey={excludeKey}
           onPick={onPick}
@@ -272,6 +279,129 @@ function PriorClipSuggestion({
   );
 }
 
+type ReferenceClipRow = { id: number; title: string; movement: string | null; videoUrl: string; createdAt: string };
+
+/**
+ * THE STAFF'S REFERENCE LIBRARY, LISTED AND ADDED TO. The routes to list, upload and copy a
+ * reference clip have existed since the library was designed and no screen called any of them:
+ * this tab was a hard-coded "none yet, coming" for everybody.
+ */
+function ReferenceClips({
+  filter,
+  excludeKey,
+  onPick,
+}: {
+  filter: string;
+  excludeKey?: string;
+  onPick: (clip: CompareClip) => void;
+}) {
+  const t = useT();
+  const [title, setTitle] = useState("");
+  const [uploading, setUploading] = useState(false);
+  const library = useQuery<ReferenceClipRow[]>({
+    queryKey: ["/api/coach/reference-clips"],
+    queryFn: () => getJson("/api/coach/reference-clips"),
+  });
+
+  async function upload(file: File | undefined) {
+    if (!file || !title.trim()) return;
+    setUploading(true);
+    try {
+      const form = new FormData();
+      form.append("video", file);
+      form.append("title", title.trim());
+      const res = await fetch(resolveApiUrl("/api/coach/reference-clips"), {
+        method: "POST",
+        body: form,
+        credentials: "include",
+        headers: authHeaders(),
+      });
+      if (!res.ok) {
+        const body = (await res.json().catch(() => null)) as { message?: string } | null;
+        throw new Error(body?.message ?? translate("Couldn't add that clip."));
+      }
+      setTitle("");
+      await library.refetch();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : t("Couldn't add that clip."));
+    } finally {
+      setUploading(false);
+    }
+  }
+
+  if (library.isError) {
+    return <ReadFailed what={t("the reference library")} onRetry={() => void library.refetch()} error={library.error} />;
+  }
+  const needle = filter.trim().toLowerCase();
+  const rows = (library.data ?? []).filter(
+    (c) => `reference:${c.id}` !== excludeKey && (!needle || `${c.title} ${c.movement ?? ""}`.toLowerCase().includes(needle)),
+  );
+  return (
+    <div className="space-y-3">
+      <div className="flex items-center gap-2">
+        <Input
+          value={title}
+          onChange={(e) => setTitle(e.target.value)}
+          maxLength={200}
+          placeholder={t("Name a model lift to add")}
+          aria-label={t("Reference clip name")}
+          className="h-9 text-sm"
+        />
+        <label
+          className={cn(
+            "shrink-0 rounded-md border border-border px-3 py-1.5 text-sm font-medium",
+            title.trim() && !uploading ? "cursor-pointer hover:border-primary" : "pointer-events-none opacity-50",
+          )}
+        >
+          {uploading ? t("Adding…") : t("Add video")}
+          <input
+            type="file"
+            accept="video/*"
+            className="hidden"
+            disabled={!title.trim() || uploading}
+            onChange={(e) => {
+              void upload(e.target.files?.[0]);
+              e.target.value = "";
+            }}
+          />
+        </label>
+      </div>
+      {library.isLoading ? (
+        <div className="h-16 w-full animate-pulse rounded-lg bg-surface" />
+      ) : rows.length === 0 ? (
+        <p className="py-4 text-center text-sm text-muted-foreground">
+          {t("No reference clips yet. Name one above and add its video to start your staff's library.")}
+        </p>
+      ) : (
+        <div className="space-y-1">
+          {rows.map((c) => (
+            <button
+              key={c.id}
+              type="button"
+              onClick={() =>
+                onPick({
+                  key: `reference:${c.id}`,
+                  videoUrl: c.videoUrl,
+                  label: c.title,
+                  sublabel: c.movement ?? translate("Reference"),
+                  framesUrl: null,
+                })
+              }
+              className="flex w-full items-center gap-3 rounded-md border border-border px-3 py-2 text-left hover:border-primary"
+            >
+              <Library className="h-4 w-4 shrink-0 text-muted-foreground" />
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-sm font-medium">{c.title}</span>
+                <span className="block truncate text-xs text-muted-foreground">{c.movement ?? t("Reference")}</span>
+              </span>
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
 type Tab = "subject" | "roster" | "reference";
 
 /**
@@ -320,7 +450,9 @@ export function ClipPickerDialog({
   const tabs: { id: Tab; label: string; icon: typeof Film }[] = [
     { id: "subject", label: subjectTabLabel, icon: Film },
     ...(isCoach ? [{ id: "roster" as const, label: t("Roster"), icon: Users }] : []),
-    { id: "reference", label: t("Reference"), icon: Library },
+    // The reference library is the coaching staff's. For anybody else the tab could only ever be
+    // empty, so it is not drawn.
+    ...(isCoach ? [{ id: "reference" as const, label: t("Reference"), icon: Library }] : []),
   ];
 
   return (
@@ -377,11 +509,7 @@ export function ClipPickerDialog({
             initialAthleteId={subject.kind === "roster" ? subject.athleteId : undefined}
           />
         )}
-        {tab === "reference" && (
-          <p className="py-6 text-center text-sm text-muted-foreground">
-            {t("No reference clips yet. A library of model lifts to compare against is coming; until then, compare against another set or another athlete.")}
-          </p>
-        )}
+        {tab === "reference" && isCoach && <ReferenceClips filter={filter} excludeKey={excludeKey} onPick={pick} />}
       </DialogContent>
     </Dialog>
   );

@@ -6873,5 +6873,19 @@
   "Note from the reader: {note}": "Nota del lector: {note}",
   "Not open to the athletic trainer's account. Ask a coach on the staff.": "No disponible para la cuenta del preparador atlético. Pídeselo a un entrenador del equipo.",
   "Reading a photo needs the program's plan to be active.": "Leer una foto requiere que el plan del programa esté activo.",
-  "Couldn't load the saved skeleton for this set. Check the connection and tap Skeleton again.": "No se pudo cargar el esqueleto guardado de esta serie. Revisa la conexión y toca Esqueleto otra vez."
+  "Couldn't load the saved skeleton for this set. Check the connection and tap Skeleton again.": "No se pudo cargar el esqueleto guardado de esta serie. Revisa la conexión y toca Esqueleto otra vez.",
+  "Couldn't add that clip.": "No se pudo agregar ese clip.",
+  "the reference library": "la biblioteca de referencia",
+  "Name a model lift to add": "Nombra un levantamiento modelo para agregar",
+  "Reference clip name": "Nombre del clip de referencia",
+  "Add video": "Agregar video",
+  "No reference clips yet. Name one above and add its video to start your staff's library.": "Aún no hay clips de referencia. Nombra uno arriba y agrega su video para empezar la biblioteca de tu equipo técnico.",
+  "Link withdrawn. It no longer opens for anyone.": "Enlace retirado. Ya no se abre para nadie.",
+  "Couldn't withdraw that link. Try again.": "No se pudo retirar ese enlace. Inténtalo de nuevo.",
+  "Couldn't load this review's share links.": "No se pudieron cargar los enlaces para compartir de esta revisión.",
+  "Share link made {made}, open until {until}": "Enlace creado el {made}, abierto hasta el {until}",
+  "A saved review belongs to one athlete, so both clips have to be theirs. You can still compare these two here.": "Una revisión guardada pertenece a un solo atleta, así que ambos clips deben ser suyos. Aun así puedes comparar estos dos aquí.",
+  "You have marks that are not saved. Close without saving them?": "Tienes marcas sin guardar. ¿Cerrar sin guardarlas?",
+  "From the athlete": "Del atleta",
+  "The export stopped because the video stopped playing. Keep this screen open and try again.": "La exportación se detuvo porque el video dejó de reproducirse. Mantén esta pantalla abierta e inténtalo de nuevo."
 }

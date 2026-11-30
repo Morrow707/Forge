@@ -99,7 +99,10 @@ export function AskCoachForReview() {
     return <div className="h-20 w-full animate-pulse rounded-lg bg-surface" />;
   }
 
-  const rows = (clips.data ?? []).slice(0, 12);
+  // SET CLIPS ONLY. An ask names a set, and a skill clip's id is a different table's: sent as a
+  // set id it was refused, or landed on whichever set happened to share the number, and the
+  // "Waiting since" badge was drawn on the wrong row for the same reason.
+  const rows = (clips.data ?? []).filter((c) => c.source === "set").slice(0, 12);
   if (rows.length === 0) {
     return (
       <p className="text-sm text-muted-foreground">

@@ -78,19 +78,14 @@ export async function renderReviewToBlob(
   const ctx = canvas.getContext("2d");
   if (!ctx) throw new Error("This device can't render the export.");
 
-  const stream = canvas.captureStream(30);
+  const stream = canvas.captureStream(EXPORT_FRAME_RATE);
   // The voice-over is the review as much as the drawings are; an export without it would be
   // a silent film of somebody explaining something.
-  if (audio) {
-    const AudioCtor = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
-    if (AudioCtor) {
-      const actx = new AudioCtor();
-      const dest = actx.createMediaElementSource(audio);
-      const out = actx.createMediaStreamDestination();
-      dest.connect(out);
-      dest.connect(actx.destination);
-      for (const track of out.stream.getAudioTracks()) stream.addTrack(track);
-    }
+  const graph = audio ? audioGraphFor(audio) : null;
+  const recordedAudio = graph ? graph.context.createMediaStreamDestination() : null;
+  if (graph && recordedAudio) {
+    graph.source.connect(recordedAudio);
+    for (const track of recordedAudio.stream.getAudioTracks()) stream.addTrack(track);
   }
 
   const recorder = new MediaRecorder(stream, { mimeType });
@@ -109,14 +104,17 @@ export async function renderReviewToBlob(
     const t = left.currentTime;
     ctx!.clearRect(0, 0, canvas.width, canvas.height);
     ctx!.drawImage(left, 0, 0, width, height);
-    if (right) ctx!.drawImage(right, width, 0, width, height);
-
     const box = { width, height };
     drawEvents(ctx!, visibleAt(events, t, "left"), box, null);
     if (right) {
+      // The second clip keeps its own shape inside its half. Drawn to the first clip's width and
+      // height it was stretched whenever the two were filmed in different shapes, and every
+      // drawing on it with it.
+      const fit = containedIn(right.videoWidth || width, right.videoHeight || height, width, height);
+      ctx!.drawImage(right, width + fit.x, fit.y, fit.width, fit.height);
       ctx!.save();
-      ctx!.translate(width, 0);
-      drawEvents(ctx!, visibleAt(events, t, "right"), box, null);
+      ctx!.translate(width + fit.x, fit.y);
+      drawEvents(ctx!, visibleAt(events, t, "right"), { width: fit.width, height: fit.height }, null);
       ctx!.restore();
     }
     onProgress?.({ seconds: t, total });
@@ -129,30 +127,103 @@ export async function renderReviewToBlob(
   left.playbackRate = speedAt(events, 0);
   if (right) right.playbackRate = left.playbackRate;
 
-  recorder.start();
-  raf = requestAnimationFrame(paint);
-  await Promise.all([
-    left.play(),
-    right ? right.play() : Promise.resolve(),
-    audio ? audio.play() : Promise.resolve(),
-  ]);
+  const finish = async () => {
+    cancelAnimationFrame(raf);
+    left.pause();
+    right?.pause();
+    audio?.pause();
+    if (graph && recordedAudio) graph.source.disconnect(recordedAudio);
+    if (recorder.state !== "inactive") {
+      recorder.stop();
+      await stopped;
+    }
+  };
 
-  await new Promise<void>((resolve) => {
-    const check = () => {
-      if (left.ended || left.currentTime >= total) return resolve();
-      window.setTimeout(check, 100);
-    };
-    check();
-  });
+  try {
+    recorder.start();
+    raf = requestAnimationFrame(paint);
+    await Promise.all([
+      left.play(),
+      right ? right.play() : Promise.resolve(),
+      audio ? audio.play() : Promise.resolve(),
+    ]);
 
-  cancelAnimationFrame(raf);
-  left.pause();
-  right?.pause();
-  audio?.pause();
-  recorder.stop();
-  await stopped;
+    // IT ENDS, ONE WAY OR THE OTHER. The wait used to watch only for the clip reaching its end,
+    // so a clip that stopped (the screen locked, the app left, a decode that stalled) left the
+    // button on "Rendering…" for good. A clip that has not moved for a while is started once
+    // more, and if it still does not move the export stops and says so.
+    await new Promise<void>((resolve, reject) => {
+      let lastTime = left.currentTime;
+      let stillFor = 0;
+      let restarted = false;
+      const check = () => {
+        if (left.ended || left.currentTime >= total) return resolve();
+        if (left.currentTime > lastTime) {
+          lastTime = left.currentTime;
+          stillFor = 0;
+        } else {
+          stillFor += EXPORT_POLL_MS;
+        }
+        if (stillFor >= EXPORT_STALL_MS) {
+          if (restarted) {
+            return reject(new Error("The export stopped because the video stopped playing. Keep this screen open and try again."));
+          }
+          restarted = true;
+          stillFor = 0;
+          void left.play().catch(() => {});
+          void right?.play().catch(() => {});
+          void audio?.play().catch(() => {});
+        }
+        window.setTimeout(check, EXPORT_POLL_MS);
+      };
+      check();
+    });
+  } catch (err) {
+    await finish();
+    throw err;
+  }
 
+  await finish();
   return { blob: new Blob(chunks, { type: mimeType }), mimeType };
+}
+
+const EXPORT_FRAME_RATE = 30;
+const EXPORT_POLL_MS = 100;
+/** How long the clip may sit still before the export restarts it, and then gives up. */
+const EXPORT_STALL_MS = 4000;
+const HALF = 0.5;
+
+/** Where a picture of one shape sits, whole and centred, inside a frame of another. */
+export function containedIn(sourceWidth: number, sourceHeight: number, frameWidth: number, frameHeight: number) {
+  const scale = Math.min(frameWidth / sourceWidth, frameHeight / sourceHeight);
+  const width = sourceWidth * scale;
+  const height = sourceHeight * scale;
+  return { x: (frameWidth - width) * HALF, y: (frameHeight - height) * HALF, width, height };
+}
+
+type AudioGraph = { context: AudioContext; source: MediaElementAudioSourceNode };
+const audioGraphs = new WeakMap<HTMLAudioElement, AudioGraph>();
+
+/**
+ * An audio element can be wired into the audio system ONCE. A second export of the same review
+ * made a second wiring, the browser threw, and the export failed before it started. The wiring is
+ * kept per element and reused; each export adds and removes only its own recording branch.
+ */
+function audioGraphFor(audio: HTMLAudioElement): AudioGraph | null {
+  const kept = audioGraphs.get(audio);
+  if (kept) {
+    void kept.context.resume().catch(() => {});
+    return kept;
+  }
+  const AudioCtor =
+    window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+  if (!AudioCtor) return null;
+  const context = new AudioCtor();
+  const source = context.createMediaElementSource(audio);
+  source.connect(context.destination);
+  const graph = { context, source };
+  audioGraphs.set(audio, graph);
+  return graph;
 }
 
 /** The file name an export is offered under. mp4 or webm, matching what was actually recorded

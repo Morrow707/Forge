@@ -204,6 +204,18 @@ export function VideoCompareDialog({
     const left = clips.left;
     if (!left) return;
     const isSelf = subject.kind === "self";
+    // A REVIEW IS FILED WITH ONE ATHLETE. Comparing two athletes is what the Roster tab is for,
+    // and it works; saving it was refused by the server after the tap, with the server's words.
+    const subjectAthleteId = subject.kind === "roster" ? subject.athleteId : null;
+    const someoneElses = [left, clips.right].some(
+      (c) => c?.otherAthleteId != null && c.otherAthleteId !== subjectAthleteId,
+    );
+    if (someoneElses) {
+      toast.message(
+        t("A saved review belongs to one athlete, so both clips have to be theirs. You can still compare these two here."),
+      );
+      return;
+    }
     setSavingReview(true);
     try {
       const body: Record<string, unknown> = {
@@ -220,6 +232,16 @@ export function VideoCompareDialog({
         syncL: marks.syncL,
         syncR: marks.syncR,
         mode,
+        // What Overlay looked like: without it a review saved in Overlay had no opacity, mirror,
+        // size or nudge to replay with.
+        // Opacity is saved as a share from 0 to 1; the slider here runs 0 to 100.
+        overlaySettings: {
+          opacity: overlay.opacity / 100,
+          mirror: overlay.mirror,
+          scale: overlay.scale,
+          dx: overlay.dx,
+          dy: overlay.dy,
+        },
       };
       if (subject.kind === "roster") body.athleteId = subject.athleteId;
       const res = await apiRequest(
@@ -507,6 +529,22 @@ export function VideoCompareDialog({
   const bothPlaying = playing.left && playing.right;
   const anyPlaying = playing.left || playing.right;
 
+  // SPLIT AND OVERLAY DRAW THE TWO PLAYERS IN DIFFERENT PLACES, so switching rebuilds them: each
+  // clip went back to its start, and a clip that was playing left its "playing" flag set with
+  // nothing playing. The switch stops both, remembers where each was, and the new players seek
+  // there when they load.
+  const resumeAfterModeSwitch = useRef<{ left: number | null; right: number | null }>({ left: null, right: null });
+  function switchMode(next: "split" | "overlay") {
+    if (next === mode) return;
+    resumeAfterModeSwitch.current = {
+      left: videoRefs.left.current?.currentTime ?? null,
+      right: videoRefs.right.current?.currentTime ?? null,
+    };
+    driveSides("both", "pause");
+    setPlaying({ left: false, right: false });
+    setMode(next);
+  }
+
   function videoEl(side: Side) {
     const clip = clips[side];
     const v = videoRefs[side];
@@ -527,6 +565,12 @@ export function VideoCompareDialog({
         onLoadedMetadata={(e) => {
           const el = e.currentTarget;
           el.playbackRate = speedRef.current;
+          // Back to where this side was before a Split/Overlay switch rebuilt its player.
+          const resumeAt = resumeAfterModeSwitch.current[side];
+          if (resumeAt != null) {
+            el.currentTime = Math.min(resumeAt, el.duration || resumeAt);
+            resumeAfterModeSwitch.current[side] = null;
+          }
           setDurations((prev) => ({ ...prev, [side]: el.duration }));
           watchFrameRate(side);
         }}
@@ -764,7 +808,7 @@ export function VideoCompareDialog({
             <div className="flex overflow-hidden rounded-md border border-white/20 text-[11px] font-semibold">
               <button
                 type="button"
-                onClick={() => setMode("split")}
+                onClick={() => switchMode("split")}
                 className={cn("flex items-center gap-1 px-2 py-1", mode === "split" ? "bg-white text-black" : "text-white/70")}
               >
                 <Columns2 className="h-3.5 w-3.5" />
@@ -772,7 +816,7 @@ export function VideoCompareDialog({
               </button>
               <button
                 type="button"
-                onClick={() => setMode("overlay")}
+                onClick={() => switchMode("overlay")}
                 className={cn("flex items-center gap-1 px-2 py-1", mode === "overlay" ? "bg-white text-black" : "text-white/70")}
               >
                 <Layers className="h-3.5 w-3.5" />

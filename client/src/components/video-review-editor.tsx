@@ -370,6 +370,16 @@ function VideoReviewEditorInner({
     }
   }
 
+  // Leaving the screen any other way (the page navigating, the parent unmounting) stops the
+  // recorder too, so the microphone is never left open.
+  useEffect(
+    () => () => {
+      if (recorder.current && recorder.current.state !== "inactive") recorder.current.stop();
+      recorder.current = null;
+    },
+    [],
+  );
+
   function stopRecording() {
     recorder.current?.stop();
     recorder.current = null;
@@ -453,8 +463,18 @@ function VideoReviewEditorInner({
 
   const marksHere = useMemo(() => visibleAt(events, time, "left").length, [events, time]);
 
+  // CLOSING NEVER DROPS WORK SILENTLY. A voice-over still recording is stopped first, which
+  // saves the take (the microphone used to stay open behind the closed dialog); marks that are
+  // not saved are named, and the coach chooses.
+  function requestClose(next: boolean) {
+    if (next) return onOpenChange(true);
+    if (recording) stopRecording();
+    if (dirty && !window.confirm(t("You have marks that are not saved. Close without saving them?"))) return;
+    onOpenChange(false);
+  }
+
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog open={open} onOpenChange={requestClose}>
       <DialogContent className="max-w-4xl">
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>

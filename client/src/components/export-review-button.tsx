@@ -10,7 +10,8 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { toast } from "sonner";
-import { resolveApiUrl, authHeaders } from "@/lib/queryClient";
+import { useMutation, useQuery } from "@tanstack/react-query";
+import { apiRequest, getJson, resolveApiUrl, authHeaders } from "@/lib/queryClient";
 import { copyToClipboard } from "@/lib/clipboard";
 import {
   renderReviewToBlob,
@@ -35,6 +36,55 @@ import { translate, useT } from "@/i18n";
  *  - The link EXPIRES. Saying so at the moment it is handed over is the only time the coach is
  *    actually thinking about it.
  */
+/** The link as somebody outside Forge can open it. On the website the API address is a bare
+ * path, so the copied "link" was `/api/review-exports/…` with no site in front of it. */
+export function absoluteShareUrl(shareUrl: string): string {
+  return new URL(resolveApiUrl(shareUrl), window.location.origin).toString();
+}
+
+type ExportRow = { id: number; createdAt: string; expiresAt: string; revokedAt: string | null };
+
+/**
+ * The links made for one review, each with a way to withdraw it. The dialog that makes a link has
+ * always said "you can revoke it", the server has had the route since exports existed, and no
+ * screen offered it.
+ */
+function ReviewShareLinks({ reviewId, refreshKey }: { reviewId: number; refreshKey: number }) {
+  const t = useT();
+  const links = useQuery<ExportRow[]>({
+    queryKey: [`/api/coach/video-reviews/${reviewId}/exports`, refreshKey],
+    queryFn: () => getJson(`/api/coach/video-reviews/${reviewId}/exports`),
+  });
+  const revoke = useMutation({
+    mutationFn: (id: number) => apiRequest("POST", `/api/coach/review-exports/${id}/revoke`),
+    onSuccess: () => {
+      toast.success(t("Link withdrawn. It no longer opens for anyone."));
+      void links.refetch();
+    },
+    onError: () => toast.error(t("Couldn't withdraw that link. Try again.")),
+  });
+  if (links.isError) return <p className="text-xs text-muted-foreground">{t("Couldn't load this review's share links.")}</p>;
+  const live = (links.data ?? []).filter((l) => !l.revokedAt && new Date(l.expiresAt).getTime() > Date.now());
+  if (live.length === 0) return null;
+  return (
+    <ul className="space-y-1" data-testid="review-share-links">
+      {live.map((l) => (
+        <li key={l.id} className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
+          <span>
+            {t("Share link made {made}, open until {until}", {
+              made: t.date(l.createdAt, { day: "numeric", month: "short" }),
+              until: t.date(l.expiresAt, { day: "numeric", month: "short" }),
+            })}
+          </span>
+          <Button size="sm" variant="ghost" disabled={revoke.isPending} onClick={() => revoke.mutate(l.id)}>
+            {t("Withdraw")}
+          </Button>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 export function ExportReviewButton({
   review,
   sources,
@@ -47,6 +97,7 @@ export function ExportReviewButton({
   const [confirming, setConfirming] = useState(false);
   const [progress, setProgress] = useState<number | null>(null);
   const [shareUrl, setShareUrl] = useState<string | null>(null);
+  const [linksVersion, setLinksVersion] = useState(0);
 
   const supported = pickExportMimeType() !== null;
 
@@ -75,6 +126,7 @@ export function ExportReviewButton({
       }
       const saved = (await res.json()) as { shareUrl: string; expiresAt: string };
       setShareUrl(saved.shareUrl);
+      setLinksVersion((v) => v + 1);
       toast.success(t("Export ready. The link expires — see the dialog."));
     } catch (err) {
       // The review itself is untouched by a failed export, and saying so is the difference
@@ -115,6 +167,7 @@ export function ExportReviewButton({
           {t("The review is playing through to record it — keep this screen open.")}
         </p>
       )}
+      <ReviewShareLinks reviewId={review.id} refreshKey={linksVersion} />
 
       <Dialog open={confirming} onOpenChange={setConfirming}>
         <DialogContent>
@@ -159,7 +212,7 @@ export function ExportReviewButton({
               <div className="space-y-2 text-sm">
                 <p>{t("Anyone with this link can watch the review. It expires, and you can revoke it.")}</p>
                 <code className="block break-all rounded bg-muted p-2 text-xs">
-                  {shareUrl ? resolveApiUrl(shareUrl) : ""}
+                  {shareUrl ? absoluteShareUrl(shareUrl) : ""}
                 </code>
               </div>
             </DialogDescription>
@@ -167,7 +220,7 @@ export function ExportReviewButton({
           <DialogFooter>
             <Button
               onClick={() => {
-                if (shareUrl) void copyToClipboard(resolveApiUrl(shareUrl));
+                if (shareUrl) void copyToClipboard(absoluteShareUrl(shareUrl));
               }}
             >
               {t("Copy link")}

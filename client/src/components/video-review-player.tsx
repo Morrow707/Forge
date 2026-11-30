@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Play, Pause, SkipBack } from "lucide-react";
@@ -14,6 +14,7 @@ import {
   audioCuesCrossed,
   speedAt,
   videoTimeForAudioTime,
+  audioTimeForVideoTime,
   type ReviewEvent,
 } from "@shared/video-review";
 import type { PoseFrame } from "@/lib/pose-tracking";
@@ -43,6 +44,20 @@ type ReviewClip = {
   setId?: number | null;
 };
 
+type SavedOverlay = { opacity: number; mirror: boolean; scale: number; dx: number; dy: number };
+/** Opacity is saved as a share from 0 to 1 (the compare tool's slider runs 0 to 100). */
+const DEFAULT_SAVED_OVERLAY: SavedOverlay = { opacity: 0.5, mirror: false, scale: 1, dx: 0, dy: 0 };
+const PERCENT = 100;
+
+/** The second clip's place over the first, in CSS: the same numbers the compare tool draws with. */
+export function overlayStyle(saved: Partial<SavedOverlay> | null | undefined): CSSProperties {
+  const o = { ...DEFAULT_SAVED_OVERLAY, ...(saved ?? {}) };
+  return {
+    opacity: o.opacity,
+    transform: `translate(${o.dx * PERCENT}%, ${o.dy * PERCENT}%) scale(${o.mirror ? -o.scale : o.scale}, ${o.scale})`,
+  };
+}
+
 type SavedReview = {
   id: number;
   title: string;
@@ -51,6 +66,8 @@ type SavedReview = {
   syncL: number;
   syncR: number;
   mode: "split" | "overlay";
+  /** Opacity, mirror, size and nudge of the second clip, as the compare tool saved them. */
+  overlaySettings?: Partial<SavedOverlay> | null;
   voiceOverUrl: string | null;
   voiceOverStartAt: number | null;
   purgedAt: string | null;
@@ -116,6 +133,7 @@ function ReviewPlayback({
    * playback first moves past it rather than on the first paint of a paused review. */
   const lastCueT = useRef(0);
   const hasVoiceOver = !!review.voiceOverUrl;
+  const overlaid = review.mode === "overlay" && !!review.rightClip;
   const rightRef = useRef<HTMLVideoElement | null>(null);
   const leftCanvas = useRef<HTMLCanvasElement | null>(null);
   const rightCanvas = useRef<HTMLCanvasElement | null>(null);
@@ -145,8 +163,10 @@ function ReviewPlayback({
       return;
     }
     void getJson(`/api/athlete/clips/${setId}/frames`)
-      .then((r: { frames?: PoseFrame[] }) => {
-        if (!cancelled) setLeftFrames(r?.frames ?? null);
+      // The route answers `{ skeletonFrames }`. This read `frames`, a key it has never sent, so
+      // a saved review never drew a skeleton even when one was fetched.
+      .then((r: { skeletonFrames?: PoseFrame[] }) => {
+        if (!cancelled) setLeftFrames(r?.skeletonFrames ?? null);
       })
       // A missing skeleton is ordinary -- most web-captured clips have none. The review still
       // plays; only the overlay and joint-snapped guides lose their anchor.
@@ -272,6 +292,16 @@ function ReviewPlayback({
     l.currentTime = to;
     const r = rightRef.current;
     if (r) r.currentTime = rightTimeFor(to);
+    // WITH NARRATION THE SPEECH MOVES TOO. The audio is the master clock, so a scrub that moved
+    // only the video was pulled straight back on the next frame and the bar could not be
+    // dragged. Where the coach never spoke over that part of the clip (before the take began),
+    // the speech goes to its start.
+    const a = audioRef.current;
+    if (hasVoiceOver && a) {
+      const speechAt = audioTimeForVideoTime(events, to, review.voiceOverStartAt ?? 0, a.duration || Infinity);
+      a.currentTime = speechAt ?? 0;
+    }
+    lastCueT.current = to;
     // With narration, the scrub bar still moves the VIDEO -- which is what a reader means by
     // dragging it -- and the rAF loop above will pull the video back to wherever the speech is
     // on the next frame. Seeking the audio to match would need audioTimeForVideoTime and a null
@@ -289,14 +319,33 @@ function ReviewPlayback({
         </p>
       )}
 
-      <div className={cn("grid gap-2", review.rightClip ? "sm:grid-cols-2" : "grid-cols-1")}>
+      {/* A REVIEW SET UP IN OVERLAY REPLAYS IN OVERLAY: the second clip sits over the first at the
+          opacity, mirror, size and nudge it was saved with. It used to replay side by side
+          whatever it was saved as. */}
+      <div
+        className={cn(
+          "grid gap-2",
+          overlaid ? "relative grid-cols-1" : review.rightClip ? "sm:grid-cols-2" : "grid-cols-1",
+        )}
+      >
         <div className="relative overflow-hidden rounded-lg bg-black">
           <video
             ref={leftRef}
+            // The export draws these two videos onto a canvas and records it. In the iPhone
+            // app the clip comes from another origin, and without this the canvas is tainted and
+            // the recording is refused.
+            crossOrigin="anonymous"
             src={resolveApiUrl(review.leftClip.videoUrl)}
             className="block w-full"
             playsInline
             preload="metadata"
+            // The clip ending stops everything and puts the button back to Play. It stayed on
+            // Pause, and the first tap after the end did nothing visible.
+            onEnded={() => {
+              rightRef.current?.pause();
+              audioRef.current?.pause();
+              setPlaying(false);
+            }}
           />
           <canvas ref={leftCanvas} className="pointer-events-none absolute inset-0 h-full w-full" />
           <span className="absolute left-2 top-2 rounded bg-black/60 px-2 py-0.5 text-xs text-white">
@@ -304,9 +353,16 @@ function ReviewPlayback({
           </span>
         </div>
         {review.rightClip && (
-          <div className="relative overflow-hidden rounded-lg bg-black">
+          <div
+            className={cn(
+              "relative overflow-hidden rounded-lg",
+              overlaid ? "pointer-events-none absolute inset-0 bg-transparent" : "bg-black",
+            )}
+            style={overlaid ? overlayStyle(review.overlaySettings) : undefined}
+          >
             <video
               ref={rightRef}
+              crossOrigin="anonymous"
               src={resolveApiUrl(review.rightClip.videoUrl)}
               className="block w-full"
               playsInline
@@ -324,6 +380,9 @@ function ReviewPlayback({
       {hasVoiceOver && (
         <audio
           ref={audioRef}
+          // Routed through the audio system for an export: cross-origin audio without this is
+          // recorded as silence.
+          crossOrigin="anonymous"
           src={resolveApiUrl(review.voiceOverUrl!)}
           preload="metadata"
           className="hidden"

@@ -23,6 +23,8 @@ type ReviewRow = {
   leftClip: { videoUrl: string; label: string };
   sharedWithAthleteAt: string | null;
   sentToCoachAt?: string | null;
+  authorId?: number | null;
+  athleteId?: number | null;
   purgedAt: string | null;
   updatedAt: string;
 };
@@ -69,6 +71,9 @@ export function VideoReviewList({
   if (isLoading) return <div className="h-20 w-full animate-pulse rounded-lg bg-surface" />;
 
   const reviews = data ?? [];
+  /** An athlete's own review that they sent to this coach: the author is the athlete it is about. */
+  const fromAthlete = (r: ReviewRow) => mode === "coach" && r.authorId != null && r.authorId === r.athleteId;
+  const watchOnly = (r: ReviewRow) => mode === "read-only" || fromAthlete(r);
   if (reviews.length === 0) {
     return <p className="text-sm text-muted-foreground">{emptyHint}</p>;
   }
@@ -96,7 +101,15 @@ export function VideoReviewList({
                   <Lock className="h-3.5 w-3.5" /> {t("Only you")}
                 </span>
               ))}
+            {mode === "coach" && fromAthlete(r) && (
+              // The athlete's own breakdown, sent to this coach. It is theirs to edit, so the
+              // coach watches it; Edit and Export were drawn here and could only ever fail.
+              <span className="flex items-center gap-1 text-xs text-muted-foreground">
+                <Share2 className="h-3.5 w-3.5" /> {t("From the athlete")}
+              </span>
+            )}
             {mode === "coach" &&
+              !fromAthlete(r) &&
               (r.sharedWithAthleteAt ? (
                 <span className="flex items-center gap-1 text-xs text-emerald-500">
                   <Share2 className="h-3.5 w-3.5" /> {t("Shared")}
@@ -111,7 +124,7 @@ export function VideoReviewList({
             {/* Watch is where the export lives (Phase 5): burning a review requires playing
                 it through, and the player is the screen that already has both videos and the
                 voice-over loaded. A coach gets both buttons. */}
-            {mode === "coach" && (
+            {mode === "coach" && !fromAthlete(r) && (
               <Button size="sm" variant="ghost" onClick={() => setOpenId(r.id)}>
                 {t("Watch video")}
               </Button>
@@ -119,9 +132,9 @@ export function VideoReviewList({
             <Button
               size="sm"
               variant="outline"
-              onClick={() => (mode === "read-only" ? setOpenId(r.id) : setEditing(r))}
+              onClick={() => (watchOnly(r) ? setOpenId(r.id) : setEditing(r))}
             >
-              {mode === "read-only" ? t("Watch video") : t("Edit")}
+              {watchOnly(r) ? t("Watch video") : t("Edit")}
             </Button>
           </CardContent>
         </Card>
@@ -135,7 +148,7 @@ export function VideoReviewList({
           // Exporting is publishing, so it is offered only to a coach on their own reviews.
           // The server refuses anybody else regardless; this is what stops a button being
           // drawn that always fails.
-          canExport={mode === "coach"}
+          canExport={mode === "coach" && !reviews.some((r) => r.id === openId && fromAthlete(r))}
         />
       )}
       {editing && (
