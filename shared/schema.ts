@@ -10295,6 +10295,16 @@ export const trackingDiagnosticsSchema = z.object({
           workingSide: z.string().optional(),
         })
         .optional(),
+      /** How many people were in view, 2026-11-30. See AvBodyTrackingPlugin.athlete(among:state:). */
+      bodiesInView: z
+        .object({
+          mostInOneFrame: z.number().optional(),
+          framesWithSeveral: z.number().optional(),
+          framesObjectNamedAthlete: z.number().optional(),
+          handoversByObject: z.number().optional(),
+          handoversByCentre: z.number().optional(),
+        })
+        .optional(),
       // Box-jump-only (see AvBodyTrackingPlugin.swift's detectBoxTopCandidate) -- Vision's own
       // median-of-candidate-frames read on where the box's top surface sits, in normalized
       // image-space Y. This is a DIFFERENT detector from objectDetection below (that's the

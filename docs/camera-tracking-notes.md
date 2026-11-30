@@ -16,6 +16,37 @@ See the RULE #1 section at the top of CLAUDE.md for the full statement.
 
 ## STATUS BOARD -- READ THIS FIRST ON ANY CALIBRATION DAY (updated 2026-11-30, round thirty: the first LiDAR take, and two bar takes lost to a crash)
 
+**ROUND THIRTY, SET 3, 2026-11-30 (build 888): A SECOND PERSON STOOD BESIDE THE LIFT, ON PURPOSE.**
+
+Squat read 2 of 5 (13.8cm), RDL 0 of 8 ("bar path drifted 95cm"), box jump 7 for 5. OVR: squat
+29.7in / 0.84 / 1.28; RDL 23.8in / 0.91 / 1.46; jump reps 2-6 26.3in / 1.38 / 2.66. **No number
+from these three takes is scored and no setting moved: the traces mix two people.** Every take
+saved, with its video (Rule #1 held).
+
+- **Bug, native: every reader of the body pose took `results?.first`**, whichever person Vision
+  listed first. The bar point jumped sideways on 52 (RDL), 19 (squat) and 55 (jump) frames, against
+  0-12 on the same lifts an hour earlier.
+- **The athlete is the person holding the object, and overwatch decides it** (Scott: "Has to be
+  attached to the item ... If I have two 6'3 people next to each other with similar builds how
+  does it know? That's where the AI overwatch comes in."). `AvBodyTrackingPlugin.athlete(among:
+  objects:state:)`: (1) the object detector's sightings of the lift's implement, kept from BEFORE
+  any body filters them (`objectsLastSeen`), against each person's wrists in that person's own
+  shoulder widths; exactly one person at the object is the athlete, and the trace hands over after
+  3 frames (30 once the followed person has been seen holding it for 10); (2) otherwise the body
+  nearest where the athlete was last frame; (3) only on a take with no object at all (a jump), the
+  body nearest the middle of the picture. One body is always followed. `recording.bodiesInView`
+  records the most people in a frame, the frames with several, and who decided.
+- **Known limits, stated:** two people each at an object (a spotter with hands at the bar, a second
+  lifter in the next rack) fall back to continuity; a jump has no object, so two people on a jump
+  are told apart by continuity and the middle of the picture only. The 3D pose request returns one
+  person of its own choosing; its bones can be the bystander's. None of this has run on a phone,
+  and there is no Swift compiler here: the build is its first compile.
+- **Second bug, native: the stall watchdog counted time off screen.** The squat's file read came
+  back `readerStatus: stalled` after 56.7s and the take was saved off its live trace (the 11-30
+  salvage working). iOS does not analyse while Forge is off screen, the idle clock is wall time,
+  so returning from another app after 15s fired the watchdog on a read that was only waiting. A
+  check that ran late, or with the app not active, restarts the clock (`AvAnalysisProgress.touch`).
+
 **ROUND THIRTY, SET 2, 2026-11-30 (build 886, 0.5x): THE FIRST BAR LIFTS WITH LIDAR. ALL THREE SAVED.**
 
 OVR: squat 29.3in / 0.734 / 1.066; RDL 23.4in / 0.876 / 1.49; box jump reps 2-6 26.3in / 1.41 / 2.808.

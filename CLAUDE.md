@@ -4127,6 +4127,14 @@ halves before splitting anything else:
   finish line"** (`sprint-finish-view.ts`): chest crosses the tapped line, start by hinge fit, with
   `startConfidence` in `trackingDiagnostics.sprintFinishView`. From 40 yards at 0.5x the athlete is
   about 5px tall, so the start is the weak part. Native: `verify_build`, then `beta`. See the status board.
+- **ROUND THIRTY SET 3, 2026-11-30: A SECOND PERSON IN THE PICTURE (BUILD 888).** Squat 2 of 5, RDL 0 of 8,
+  box jump 7 for 5: the body pose readers took `results?.first` and the trace hopped between two
+  people. **The athlete is the person holding the object, and overwatch decides it** (Scott's rule):
+  `AvBodyTrackingPlugin.athlete(among:objects:state:)` reads the object detector's unfiltered
+  sightings against each person's wrists; then continuity; the middle of the picture only when a
+  take has no object (a jump). Two people both at an object fall back to continuity. Also: the stall
+  watchdog no longer counts time the app spent off screen. Nothing from these takes was scored. Not
+  run on a phone. See docs/camera-tracking-notes.md, STATUS BOARD.
 - **ROUND THIRTY SET 2, 2026-11-30: THE FIRST BAR LIFTS WITH LIDAR (BUILD 886).** Squat -13.7%, RDL +2.5%,
   box jump 0.0% / -1.0%. LiDAR read the squat's feet on the walk to the rack (lowest feet in the
   image) and carried the distance to the bar by the 3D pose (x1.145). Fixed: a floor lift reads the

@@ -282,6 +282,7 @@ export type TrackingDiagnostics = {
     maxTracedGapSeconds?: number;
     /** Per-wrist unseen time; see AvAnalysisResult.wristGaps in native-av-preview.ts. */
     wristGaps?: { left?: number; right?: number; either?: number; working?: number; workingSide?: string };
+    bodiesInView?: { mostInOneFrame?: number; framesWithSeveral?: number; framesObjectNamedAthlete?: number; handoversByObject?: number; handoversByCentre?: number };
     // Box-jump-only -- see shared/schema.ts's trackingDiagnosticsSchema comment on this same
     // field for the full explanation of why it's separate from objectDetection below.
     // See shared/schema.ts's trackingDiagnosticsSchema for why each of these is here. All six
@@ -1114,6 +1115,7 @@ export function buildTrackingDiagnostics(args: {
     maxTracedGapSeconds?: number;
     /** Per-wrist unseen time; see AvAnalysisResult.wristGaps in native-av-preview.ts. */
     wristGaps?: { left?: number; right?: number; either?: number; working?: number; workingSide?: string };
+    bodiesInView?: { mostInOneFrame?: number; framesWithSeveral?: number; framesObjectNamedAthlete?: number; handoversByObject?: number; handoversByCentre?: number };
     // See shared/schema.ts's trackingDiagnosticsSchema for why each of these is here. All six
     // are produced natively on every take and were stripped on every insert until the schema
     // named them.

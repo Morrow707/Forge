@@ -1397,6 +1397,173 @@ public class AvBodyTrackingPlugin: CAPPlugin, CAPBridgedPlugin, AVCaptureFileOut
         return ("right", state.maxRightWristGapSeconds ?? 0)
     }
 
+    // THE ATHLETE IS THE PERSON HOLDING THE OBJECT. A SECOND PERSON IN THE PICTURE IS NOT THEM.
+    //
+    // Vision returns one observation per person it finds, in no promised order, and every reader
+    // here took `results?.first`. With a friend standing beside the lift (round thirty set 3,
+    // 2026-11-30, build 888) the trace hopped between two bodies: a five-rep squat read 2 reps, an
+    // eight-rep RDL read 0 with the bar "drifting" 95cm, and a five-jump set read 7.
+    //
+    // Scott, the same day: "How does it know the athlete? What if a coach is moving? Has to be
+    // attached to the item, barbell, kb, whatever the object is, not just movement. If I have two
+    // 6'3 people next to each other with similar builds how does it know? That's where the AI
+    // overwatch comes in."
+    //
+    // So this is overwatch's question, answered the way overwatch answers everything: by holding
+    // the body tracker against the object tracker. Three rules, in this order.
+    //   1. THE OBJECT. The object detector's sightings of this lift's implement (every candidate
+    //      of the class, BEFORE it is checked against any body, plus a held lock) are compared
+    //      with each person's wrists, in that person's own shoulder widths. When exactly one
+    //      person has a hand at the object, that person is the athlete; if it is not the one being
+    //      followed, the trace hands over after a short run of frames.
+    //   2. CONTINUITY. With the object silent, or with two people both at an object (a spotter, a
+    //      second lifter in the next rack), the athlete is the body nearest where the athlete was
+    //      last frame. Movement alone never hands the trace to somebody else.
+    //   3. THE MIDDLE OF THE PICTURE, only on a take with no object sightings at all (a jump): the
+    //      body nearest the vertical centre line starts the take, and takes over if it stays
+    //      clearly more central than the followed one.
+    // Nothing is refused: one body is always followed, and the counts go in the export.
+    private static let athleteHandoverMargin = 0.1
+    private static let athleteCentreHandoverFrames = 8
+    private static let athleteObjectHandoverFrames = 3
+    private static let athleteConfirmedAfterFrames = 10
+    private static let athleteObjectHandoverFramesOnceConfirmed = 30
+    /// A hand within this many of the person's own shoulder widths of an object is holding it.
+    private static let athleteHoldsWithinShoulderWidths = 1.0
+    private static let fallbackShoulderWidth = 0.15
+
+    private struct BodyInView {
+        let observation: VNHumanBodyPoseObservation
+        let centre: (x: Double, y: Double)
+        let wrists: [(x: Double, y: Double)]
+        let shoulderWidth: Double
+    }
+
+    private static func bodyInView(_ observation: VNHumanBodyPoseObservation) -> BodyInView? {
+        guard let points = try? observation.recognizedPoints(.all) else { return nil }
+        let seen = points.filter { $0.value.confidence > 0.1 }
+        guard !seen.isEmpty else { return nil }
+        let x = seen.values.reduce(0.0) { $0 + Double($1.location.x) } / Double(seen.count)
+        let y = seen.values.reduce(0.0) { $0 + Double($1.location.y) } / Double(seen.count)
+        var wrists: [(x: Double, y: Double)] = []
+        for name in [VNHumanBodyPoseObservation.JointName.leftWrist, VNHumanBodyPoseObservation.JointName.rightWrist] {
+            if let p = seen[name] { wrists.append((x: Double(p.location.x), y: Double(p.location.y))) }
+        }
+        var shoulderWidth = fallbackShoulderWidth
+        if let l = seen[VNHumanBodyPoseObservation.JointName.leftShoulder], let r = seen[VNHumanBodyPoseObservation.JointName.rightShoulder] {
+            let w = hypot(Double(l.location.x - r.location.x), Double(l.location.y - r.location.y))
+            if w > 0.02 { shoulderWidth = w }
+        }
+        return BodyInView(observation: observation, centre: (x: x, y: y), wrists: wrists, shoulderWidth: shoulderWidth)
+    }
+
+    /// How far a point is from a box, zero inside it. Normalized image units.
+    private static func distance(from point: (x: Double, y: Double), to box: CGRect) -> Double {
+        let dx = max(Double(box.minX) - point.x, 0, point.x - Double(box.maxX))
+        let dy = max(Double(box.minY) - point.y, 0, point.y - Double(box.maxY))
+        return hypot(dx, dy)
+    }
+
+    private static func holdsAnObject(_ body: BodyInView, objects: [CGRect]) -> Bool {
+        for wrist in body.wrists {
+            for object in objects where distance(from: wrist, to: object) <= athleteHoldsWithinShoulderWidths * body.shoulderWidth {
+                return true
+            }
+        }
+        return false
+    }
+
+    fileprivate static func athlete(
+        among observations: [VNHumanBodyPoseObservation], objects: [CGRect], state: AvFrameRunState
+    ) -> VNHumanBodyPoseObservation? {
+        var bodies: [BodyInView] = []
+        for observation in observations {
+            if let body = bodyInView(observation) { bodies.append(body) }
+        }
+        guard !bodies.isEmpty else { return observations.first }
+        if bodies.count > state.mostBodiesInOneFrame { state.mostBodiesInOneFrame = bodies.count }
+        if bodies.count == 1 {
+            state.athleteCentre = bodies[0].centre
+            state.framesAnotherBodyMoreCentral = 0
+            state.framesObjectNamesAnotherBody = 0
+            return bodies[0].observation
+        }
+        state.framesWithSeveralBodies += 1
+        if !objects.isEmpty { state.objectSeenThisTake = true }
+
+        var mostCentral = 0
+        for i in bodies.indices where abs(bodies[i].centre.x - 0.5) < abs(bodies[mostCentral].centre.x - 0.5) { mostCentral = i }
+        var holders: [Int] = []
+        for i in bodies.indices where holdsAnObject(bodies[i], objects: objects) { holders.append(i) }
+        let namedByObject: Int? = holders.count == 1 ? holders[0] : nil
+        if namedByObject != nil { state.framesObjectNamedTheAthlete += 1 }
+
+        guard let last = state.athleteCentre else {
+            let start = namedByObject ?? mostCentral
+            state.athleteCentre = bodies[start].centre
+            return bodies[start].observation
+        }
+        var followed = 0
+        var followedDistance = hypot(bodies[0].centre.x - last.x, bodies[0].centre.y - last.y)
+        for i in bodies.indices {
+            let d = hypot(bodies[i].centre.x - last.x, bodies[i].centre.y - last.y)
+            if d < followedDistance {
+                followed = i
+                followedDistance = d
+            }
+        }
+
+        // 1. The object names somebody else: hand over after a short run. Once the object has
+        // named the FOLLOWED body for a while (they have been seen holding it), a rival needs a
+        // long run of holding it alone: plates on a rack beside a bystander are an object too.
+        if let named = namedByObject, named == followed { state.framesObjectConfirmedFollowed += 1 }
+        let handoverRun = state.framesObjectConfirmedFollowed >= athleteConfirmedAfterFrames
+            ? athleteObjectHandoverFramesOnceConfirmed : athleteObjectHandoverFrames
+        if let named = namedByObject, named != followed {
+            state.framesObjectNamesAnotherBody += 1
+            if state.framesObjectNamesAnotherBody >= handoverRun {
+                state.framesObjectConfirmedFollowed = 0
+                state.framesObjectNamesAnotherBody = 0
+                state.framesAnotherBodyMoreCentral = 0
+                state.athleteHandoversByObject += 1
+                state.athleteCentre = bodies[named].centre
+                return bodies[named].observation
+            }
+        } else {
+            state.framesObjectNamesAnotherBody = 0
+        }
+
+        // 3. No object on this take at all: the middle of the picture may take over.
+        if !state.objectSeenThisTake,
+           abs(bodies[followed].centre.x - 0.5) - abs(bodies[mostCentral].centre.x - 0.5) > athleteHandoverMargin {
+            state.framesAnotherBodyMoreCentral += 1
+            if state.framesAnotherBodyMoreCentral >= athleteCentreHandoverFrames {
+                state.framesAnotherBodyMoreCentral = 0
+                state.athleteHandoversByCentre += 1
+                state.athleteCentre = bodies[mostCentral].centre
+                return bodies[mostCentral].observation
+            }
+        } else {
+            state.framesAnotherBodyMoreCentral = 0
+        }
+
+        // 2. Continuity.
+        state.athleteCentre = bodies[followed].centre
+        return bodies[followed].observation
+    }
+
+    /// How many people Vision saw and who decided the athlete, for the export. Records and gates
+    /// nothing (Rule #1).
+    fileprivate static func bodiesInViewTelemetry(_ state: AvFrameRunState) -> [String: Any] {
+        return [
+            "mostInOneFrame": state.mostBodiesInOneFrame,
+            "framesWithSeveral": state.framesWithSeveralBodies,
+            "framesObjectNamedAthlete": state.framesObjectNamedTheAthlete,
+            "handoversByObject": state.athleteHandoversByObject,
+            "handoversByCentre": state.athleteHandoversByCentre,
+        ]
+    }
+
     /// The export's account of the hand: every gap, and which wrist the gate would read.
     /// Records and gates nothing by itself (Rule #1).
     fileprivate static func wristGapTelemetry(_ state: AvFrameRunState) -> [String: Any] {
@@ -2077,6 +2244,7 @@ public class AvBodyTrackingPlugin: CAPPlugin, CAPBridgedPlugin, AVCaptureFileOut
             result["maxTracedGapSeconds"] = maxTracedGapSeconds
         }
         result["wristGaps"] = Self.wristGapTelemetry(state)
+        result["bodiesInView"] = Self.bodiesInViewTelemetry(state)
         if let videoAsset = lastUploadCopyTelemetry {
             result["videoAsset"] = videoAsset
         }
@@ -2243,11 +2411,26 @@ public class AvBodyTrackingPlugin: CAPPlugin, CAPBridgedPlugin, AVCaptureFileOut
         // user cancel, or this same watchdog already having fired) rather than polling forever
         // for the lifetime of the app.
         func scheduleStallCheck() {
+            let scheduledAt = Date()
             DispatchQueue.global(qos: .utility).asyncAfter(deadline: .now() + checkIntervalSeconds) {
                 settleLock.lock()
                 let alreadySettled = settled
                 settleLock.unlock()
                 if alreadySettled { return }
+                // TIME OFF SCREEN IS NOT A STALL (2026-11-30). iOS does not analyse video while
+                // Forge is off screen, and the athlete switches to another app between sets. The
+                // idle clock is wall time, so coming back after 15 seconds fired this watchdog on
+                // a read that was only waiting: round thirty's set-3 squat came back "stalled"
+                // and was saved off its partial live trace. A check that ran late (the process was
+                // suspended) or with the app not active restarts the clock and looks again.
+                let ranLateBy = Date().timeIntervalSince(scheduledAt) - checkIntervalSeconds
+                var appActive = true
+                DispatchQueue.main.sync { appActive = UIApplication.shared.applicationState == .active }
+                if ranLateBy > 2.0 || !appActive {
+                    progress.touch()
+                    scheduleStallCheck()
+                    return
+                }
                 // Piggybacked on a timer that already ticks for the entire analysis pass, so
                 // the whole window in which the music was reported to die is covered with no
                 // new timer and no new failure mode. Costs a category read per tick when
@@ -2454,8 +2637,10 @@ public class AvBodyTrackingPlugin: CAPPlugin, CAPBridgedPlugin, AVCaptureFileOut
                 var active = false
                 DispatchQueue.main.sync { active = UIApplication.shared.applicationState == .active }
                 if active { break }
+                progress.touch()
                 Thread.sleep(forTimeInterval: 0.25)
             }
+            progress.touch()
             secondsWaitingForForeground += Date().timeIntervalSince(waitStart)
             if analysisCancelled { break readLoop }
             guard let resumed = try? AVAssetReader(asset: asset) else { break readLoop }
@@ -2662,6 +2847,7 @@ public class AvBodyTrackingPlugin: CAPPlugin, CAPBridgedPlugin, AVCaptureFileOut
                     result["maxTracedGapSeconds"] = maxTracedGapSeconds
                 }
                 result["wristGaps"] = Self.wristGapTelemetry(state)
+                result["bodiesInView"] = Self.bodiesInViewTelemetry(state)
                 call.resolve(result)
             }
         }
@@ -2801,9 +2987,16 @@ public class AvBodyTrackingPlugin: CAPPlugin, CAPBridgedPlugin, AVCaptureFileOut
         // (every frame gets decoded, not just the sampled ones) instead of shaving cost off
         // only the fraction of frames Vision ever touches.
         let handler = VNImageRequestHandler(cvPixelBuffer: pixelBuffer, orientation: ctx.orientation, options: [:])
+        // The one person this frame is read from -- see athlete(among:state:).
+        var chosenBody: VNHumanBodyPoseObservation?
         do {
             try handler.perform([ctx.poseRequest])
-            if let observation = ctx.poseRequest.results?.first as? VNHumanBodyPoseObservation {
+            chosenBody = Self.athlete(
+                among: (ctx.poseRequest.results as? [VNHumanBodyPoseObservation]) ?? [],
+                objects: ctx.coreMlDetectionEnabled ? coreMlImplementDetector.objectsLastSeen + coreMlSecondaryDetector.objectsLastSeen : [],
+                state: state
+            )
+            if let observation = chosenBody {
                 tracked = true
                 state.trackedCount += 1
                 // The hole in the TRACE, not in the sampler -- see maxTracedGapSeconds.
@@ -3146,7 +3339,7 @@ public class AvBodyTrackingPlugin: CAPPlugin, CAPBridgedPlugin, AVCaptureFileOut
         // returning no body; a tracked frame with few joints is a body whose joints fell under the
         // 0.1 guard above. The bench at 0.5x loses its body at the chest and nobody could say which
         // of the two it was; with this on every tracked frame, bodyLoss in the export says so.
-        if tracked, let observation = ctx.poseRequest.results?.first {
+        if tracked, let observation = chosenBody {
             eventData["bodyConfidence"] = Double(observation.confidence)
         }
         // Omit-when-empty, not always-present like joints above -- a hand out of frame is
@@ -3905,6 +4098,20 @@ private final class AvFrameRunState {
     // change the count. A lost rep is the damage; scattered jitter is not.
     var previousTracedTimestamp: Double?
     var maxTracedGapSeconds: Double?
+    // WHICH PERSON IS THE ATHLETE, WHEN VISION FINDS MORE THAN ONE (2026-11-30). See
+    // AvBodyTrackingPlugin.athlete(among:state:). The followed body's centre last frame, how many
+    // frames in a row another body has sat nearer the middle of the picture, and the counts the
+    // export carries so a take filmed beside a second person says so.
+    var athleteCentre: (x: Double, y: Double)?
+    var framesAnotherBodyMoreCentral = 0
+    var framesObjectNamesAnotherBody = 0
+    var framesObjectConfirmedFollowed = 0
+    var framesObjectNamedTheAthlete = 0
+    var objectSeenThisTake = false
+    var framesWithSeveralBodies = 0
+    var mostBodiesInOneFrame = 0
+    var athleteHandoversByObject = 0
+    var athleteHandoversByCentre = 0
     // AND THE SAME GAP PER WRIST, because a body can be in every frame while the hand doing the
     // work is not. 2026-11-10, set 3 of the single-arm row: the body's traced gap was 0.19s, so
     // the take stayed live, while the working wrist was unseen for 1.36s and a whole pull was lost
@@ -3957,6 +4164,14 @@ private final class AvAnalysisProgress {
         lock.lock()
         defer { lock.unlock() }
         return count
+    }
+
+    /// Restarts the idle clock without counting a frame: time the app spent off screen is not
+    /// time the analysis stood still.
+    func touch() {
+        lock.lock()
+        lastChangedAt = Date()
+        lock.unlock()
     }
 
     func secondsSinceLastProgress() -> TimeInterval {
@@ -5004,6 +5219,17 @@ private final class AvCoreMlImplementDetector {
     // DIFFERENT nearby object (the exact "a plate in the background looks like the med ball"
     // failure mode), not the same one legitimately moving fast.
     private var recentBoxes: [CGRect] = []
+    // WHERE THIS CLASS WAS LAST SEEN, BEFORE ANY BODY WAS ASKED. Overwatch reads these to decide
+    // which person in the picture is the athlete (AvBodyTrackingPlugin.athlete): a candidate
+    // judged against the wrong person's hands would be thrown out by the gates below, so the list
+    // is kept from before them. Forgotten after a few frames without a search.
+    private var seenOfClass: [CGRect] = []
+    private var framesSinceSeenOfClass = 0
+    private let seenOfClassKeptForFrames = 12
+    var objectsLastSeen: [CGRect] {
+        if let locked = recentBoxes.last { return [locked] + seenOfClass }
+        return seenOfClass
+    }
     // SEARCHING EVERY FRAME WHEN NOTHING IS LOCKED WAS MOST OF A SQUAT'S ANALYSIS. On the
     // 2026-09-28 squats the plate lock held on 47 of 824 frames and 0 of 773, so the full
     // CoreML detection ran on nearly every frame and found the same rack. A search every third
@@ -5086,6 +5312,8 @@ private final class AvCoreMlImplementDetector {
         trackingLabel = nil
         framesSinceReclassify = 0
         recentBoxes = []
+        seenOfClass = []
+        framesSinceSeenOfClass = 0
         trajectoryRequest = makeTrajectoryRequest()
         latestTrajectoryObservations = []
         telemetry = AvObjectLockTelemetry()
@@ -5217,6 +5445,8 @@ private final class AvCoreMlImplementDetector {
         guard visionModel != nil else { return nil }
 
         telemetry.framesTracked += 1
+        framesSinceSeenOfClass += 1
+        if framesSinceSeenOfClass > seenOfClassKeptForFrames { seenOfClass = [] }
         frameSpanRatio = nil
         if let source = body.yardstick?.source { telemetry.yardstickSource = source }
 
@@ -5616,6 +5846,8 @@ private final class AvCoreMlImplementDetector {
         telemetry.candidatesOtherClass += results.count - ofTargetLabel.count
         let allOfThisClass = ofTargetLabel.filter { $0.confidence >= minDetectionConfidence }
         telemetry.candidatesRejectedByConfidence += ofTargetLabel.count - allOfThisClass.count
+        seenOfClass = allOfThisClass.map { $0.boundingBox }
+        framesSinceSeenOfClass = 0
         // Every candidate this search weighed, passed or refused, into overwatch's per-frame
         // record -- the size and distance gates are replayed against these between takes.
         for candidate in allOfThisClass {
