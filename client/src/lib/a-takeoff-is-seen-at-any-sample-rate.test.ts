@@ -21,7 +21,15 @@ const ATHLETE_HEIGHT_IN = 70;
 const SLOW_RATE = 15;
 const PHONE_RATE = 30;
 const FAST_RATE = 120;
-const SAMPLE_RATES = [SLOW_RATE, PHONE_RATE, PHONE_RATE * TWO, FAST_RATE, FAST_RATE * TWO];
+const FASTEST_RATE = FAST_RATE * TWO;
+const SAMPLE_RATES = [SLOW_RATE, PHONE_RATE, PHONE_RATE * TWO, FAST_RATE, FASTEST_RATE];
+const FLAT_NET_RISE_TOLERANCE_CM = 1;
+const PEAK_TOLERANCE_CM = 1.5;
+/** A heel raise or a plate under the feet: past the takeoff trigger, far short of a jump. */
+const STANCE_CASES = [
+  { fps: PHONE_RATE, standM: 0.07 },
+  { fps: FAST_RATE, standM: 0.04 },
+];
 /** A change of stance: under the takeoff trigger, over the 120Hz per-sample allowance. */
 const SHIFT_M = 0.03;
 
@@ -59,5 +67,23 @@ describe("a takeoff is seen at any sample rate", () => {
     const { set } = run(trace(FAST_RATE, SHIFT_M));
     expect(set!.repBreakdown).toHaveLength(JUMPS);
     expect(set!.repBreakdown.every((rep) => Math.abs(rep.jumpHeightCm - JUMP_CM) < HEIGHT_TOLERANCE_CM)).toBe(true);
+  });
+
+  it("reads a flat jump as landing where it took off at the fastest rate", () => {
+    // Without the held-still rule the baseline is left behind after the first landing and every
+    // later jump reads a net rise of about 3cm on flat ground.
+    const { set } = run(trace(FASTEST_RATE));
+    expect(set!.repBreakdown).toHaveLength(JUMPS);
+    expect(set!.repBreakdown.every((rep) => Math.abs(rep.netRiseCm) < FLAT_NET_RISE_TOLERANCE_CM)).toBe(true);
+    expect(set!.repBreakdown.every((rep) => Math.abs(rep.peakHeightCm - JUMP_CM) < PEAK_TOLERANCE_CM)).toBe(true);
+  });
+
+  it.each(STANCE_CASES)("a stance that rises $standM m and holds is not a takeoff at $fps Hz", ({ fps, standM }) => {
+    // Left airborne, the first real jump lands inside the false flight and is declined.
+    const { set, events } = run(trace(fps, standM));
+    expect(events.filter((e) => e.kind === "stance_shift")).toHaveLength(1);
+    expect(events.some((e) => e.kind === "flight_too_long")).toBe(false);
+    expect(set!.repBreakdown).toHaveLength(JUMPS);
+    expect(set!.repBreakdown.every((rep) => rep.admittedDespite == null)).toBe(true);
   });
 });

@@ -30,8 +30,12 @@ See the RULE #1 section at the top of CLAUDE.md for the full statement.
   sampled at 60Hz or faster never registered a takeoff. The allowance is scaled by the take's
   sample interval against 30ms (`BASELINE_FOLLOW_REFERENCE_MS`); at 30Hz or slower nothing
   changes, and every paired jump replay is unchanged. `a-takeoff-is-seen-at-any-sample-rate.test.ts`
-  counts the same three jumps at 15 to 240Hz. Its held-still clause has no test that fails
-  without it.
+  counts the same three jumps at 15 to 240Hz. The held-still clause is proven at 240Hz: without it
+  every flat jump after the first reads a 3cm net rise. Found proving it, and real at 30Hz: a
+  rise past the takeoff trigger that never became a jump and then held still (a heel raise, a
+  plate underfoot) left the tracker "airborne", and the next real jump was declined as
+  `flight_too_long`. It is a `stance_shift` event now: back to grounded at the new height, no
+  rep. Every paired jump replay is unchanged.
 - **Seventh commit: the jump gates and the native overwatch and detector, re-read against Rule #1.**
   - **Jump gates that convict a majority stand down** (`summarizeJumpSet`). Three gates decline a
     candidate on a measurement: `short_of_box` (rise under half the typed box, only as right as

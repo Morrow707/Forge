@@ -515,6 +515,7 @@ export type JumpSegmentationEvent = {
     | "takeoff"
     | "rep"
     | "dismount_rejected"
+    | "stance_shift"
     | "floating_above_box"
     | "recovery_valve"
     | "flight_too_long"
@@ -770,6 +771,18 @@ export function summarizeJumpSet(
             netRiseCm: cm1(baseline - stepLevel),
             peakCm: cm1(baseline - ySmoothed[peakIdx]),
           });
+          state = "grounded";
+          baseline = stepLevel;
+          baselineIdx = i;
+          continue;
+        }
+        // A RISE THAT SETTLED WITHOUT EVER BEING A JUMP (2026-11-30). A change of stance, a heel
+        // raise held, a foot placed on a plate: it clears the takeoff trigger, never reaches the
+        // flight amplitude, and holds still. Left "airborne", the next real jump landed inside
+        // that false flight and was declined as flight_too_long. Standing still at the new
+        // height is standing: back to the ground there, no rep.
+        if (stepSettled && stepLevel - baseline <= NET_DESCENT_TOLERANCE_M && baseline - ySmoothed[peakIdx] < minAmplitudeM) {
+          events?.push({ t: rawPoints[i].t, kind: "stance_shift", value: cm1(baseline - stepLevel), peakCm: cm1(baseline - ySmoothed[peakIdx]) });
           state = "grounded";
           baseline = stepLevel;
           baselineIdx = i;
