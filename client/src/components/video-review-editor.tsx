@@ -23,7 +23,10 @@ import {
   Square as StopIcon,
 } from "lucide-react";
 import { CameraMetricCaveat } from "@/components/camera-metric-caveat";
-import { resolveApiUrl, apiRequest } from "@/lib/queryClient";
+import { resolveApiUrl, apiRequest, authHeaders, getJson } from "@/lib/queryClient";
+import { useQuery } from "@tanstack/react-query";
+import { ReadFailed } from "@/components/read-failed";
+import { Loader2 } from "lucide-react";
 import { CueDrawer } from "@/components/cue-drawer";
 import { ExercisePickerDialog } from "@/components/exercise-picker-dialog";
 import { drawEvents } from "@/lib/review-draw";
@@ -65,7 +68,58 @@ const TOOLS: { id: Tool; label: string; icon: typeof Pencil }[] = [
 
 const COLORS = ["#ef4444", "#22c55e", "#3b82f6", "#eab308", "#ffffff"];
 
-export function VideoReviewEditorDialog({
+type EditorProps = Parameters<typeof VideoReviewEditorInner>[0];
+
+/**
+ * THE EDITOR OPENS ON WHAT IS SAVED, NEVER ON NOTHING (2026-11-30). It used to start from an
+ * empty mark list unless a caller passed one, and no caller did. Reopening a saved review showed
+ * "0 marks", and Save replaces the whole log on the server, so one new line deleted every
+ * drawing and cue the review had. The saved review is read here first; the editor is not drawn
+ * until that read lands, and a read that fails says so and offers no Save.
+ */
+export function VideoReviewEditorDialog(props: EditorProps) {
+  const t = useT();
+  const base = (props.variant ?? "coach") === "coach" ? "/api/coach/video-reviews" : "/api/athlete/self-reviews";
+  const url = `${base}/${props.reviewId}`;
+  const saved = useQuery<{ events: ReviewEvent[]; leftClip?: { videoUrl?: string | null } | null }>({
+    queryKey: [url, "editor"],
+    queryFn: () => getJson(url),
+    enabled: props.open,
+    // Every open reads the server: marks saved a moment ago, by this or another screen, are the
+    // ones to edit, and the clip link is signed fresh.
+    staleTime: 0,
+    gcTime: 0,
+  });
+  if (!props.open) return null;
+  if (saved.data && !saved.isFetching) {
+    return (
+      <VideoReviewEditorInner
+        {...props}
+        key={`${props.reviewId}-${saved.dataUpdatedAt}`}
+        initialEvents={saved.data.events}
+        clipUrl={saved.data.leftClip?.videoUrl ?? props.clipUrl}
+      />
+    );
+  }
+  return (
+    <Dialog open onOpenChange={props.onOpenChange}>
+      <DialogContent className="max-w-md">
+        <DialogHeader>
+          <DialogTitle>{props.title}</DialogTitle>
+        </DialogHeader>
+        {saved.isError ? (
+          <ReadFailed what={t("this review")} onRetry={() => void saved.refetch()} />
+        ) : (
+          <div className="flex justify-center py-10">
+            <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+          </div>
+        )}
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+function VideoReviewEditorInner({
   open,
   onOpenChange,
   reviewId,
@@ -334,6 +388,8 @@ export function VideoReviewEditorDialog({
         method: "POST",
         body: form,
         credentials: "include",
+        // The iPhone app signs in with a token, not the cookie: without it this upload is a 401.
+        headers: authHeaders(),
       });
       if (!res.ok) throw new Error(String(res.status));
       toast.success(t("Voice-over saved"));

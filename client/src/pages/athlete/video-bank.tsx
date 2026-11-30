@@ -6,6 +6,8 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { ReadFailed } from "@/components/read-failed";
 import { WaitingToSendCard } from "@/components/waiting-to-send-card";
+import { VideoReviewList } from "@/components/video-review-list";
+import { useAuth } from "@/hooks/use-auth";
 import { apiRequest, ApiError, getJson, resolveApiUrl } from "@/lib/queryClient";
 import {
   listPendingVideos,
@@ -64,6 +66,7 @@ function formatWhen(iso: string): string {
 }
 
 export default function AthleteVideoBank() {
+  const { user } = useAuth();
   const t = useT();
   const [pending, setPending] = useState<PendingVideo[]>([]);
   const [localUnattached, setLocalUnattached] = useState<UnattachedUpload[]>([]);
@@ -273,6 +276,24 @@ export default function AthleteVideoBank() {
             qc.invalidateQueries({ queryKey: [UNATTACHED_ROUTE] });
           }}
         />
+      )}
+      {/* A COACH OR ADMIN WHO FILMS THEIR OWN TRAINING SAVES REVIEWS OF THEIR OWN LIFTS TOO
+          (2026-11-30), from Compare Sets on the workout screen. An athlete's list is on their
+          Progress page; this is where the other two roles find theirs. The list is reachable by
+          whoever can create the thing. */}
+      {user && user.role !== "athlete" && (
+        <Card className="mt-4">
+          <CardContent className="space-y-3 p-5">
+            <p className="font-semibold">{t("Your own reviews")}</p>
+            <VideoReviewList
+              mode="self"
+              fetchUrl="/api/athlete/self-reviews"
+              reviewUrl={(id) => `/api/athlete/self-reviews/${id}`}
+              canSend={false}
+              emptyHint={t("Break down one of your own lifts from Compare Sets on a workout and it will be saved here.")}
+            />
+          </CardContent>
+        </Card>
       )}
     </AppShell>
   );

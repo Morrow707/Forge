@@ -49,7 +49,7 @@ export function setNativeToken(token: string | null | undefined): void {
   else window.localStorage.removeItem(NATIVE_TOKEN_KEY);
 }
 
-function authHeaders(): Record<string, string> {
+export function authHeaders(): Record<string, string> {
   const token = getNativeToken();
   return {
     ...(token ? { Authorization: `Bearer ${token}` } : {}),

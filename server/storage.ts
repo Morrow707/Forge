@@ -24633,11 +24633,32 @@ ${catalog}`;
         string,
         { skeletonFrames: unknown; skeletonFramesPath: string | null; barPathTrace: unknown; armPathTrace: unknown }
       >();
+      // A REVIEW ASK SURVIVES THE SAVE (2026-11-30). video_review_requests points at a set row and
+      // cascades with it, and every save of a day deletes and re-creates every set row. So an
+      // athlete who asked their coach about set 1 and then logged set 2 deleted their own ask:
+      // it left the coach's queue and the button went back to "Ask". The asks are read here by
+      // (exercise, set number), which survives the save, and written back onto the new rows below.
+      const priorRequestsByKey = new Map<string, (typeof videoReviewRequests.$inferSelect)[]>();
       if (log) {
         const priorEntries = await tx.query.workoutLogEntries.findMany({
           where: eq(workoutLogEntries.workoutLogId, log.id),
           with: { sets: true },
         });
+        const priorSetKeyById = new Map<number, string>();
+        for (const pe of priorEntries) {
+          const key = pe.programExerciseId != null ? `pe:${pe.programExerciseId}` : `c:${pe.correctiveId}`;
+          for (const ps of pe.sets as { id: number; setNumber: number }[]) priorSetKeyById.set(ps.id, `${key}:${ps.setNumber}`);
+        }
+        if (priorSetKeyById.size > 0) {
+          const asks = await tx
+            .select()
+            .from(videoReviewRequests)
+            .where(inArray(videoReviewRequests.setId, [...priorSetKeyById.keys()]));
+          for (const ask of asks) {
+            const key = priorSetKeyById.get(ask.setId)!;
+            priorRequestsByKey.set(key, [...(priorRequestsByKey.get(key) ?? []), ask]);
+          }
+        }
         for (const pe of priorEntries) {
           const exerciseKey = pe.programExerciseId != null ? `pe:${pe.programExerciseId}` : `c:${pe.correctiveId}`;
           for (const s of pe.sets as any[]) {
@@ -25160,6 +25181,11 @@ ${catalog}`;
               };
             }),
           ).returning({ id: workoutSetEntries.id, setNumber: workoutSetEntries.setNumber });
+          // Each ask goes back onto the row that now holds its set, exactly as it was.
+          const carriedAsks = insertedSets.flatMap((row) =>
+            (priorRequestsByKey.get(`${exerciseKey}:${row.setNumber}`) ?? []).map(({ id: _oldId, ...ask }) => ({ ...ask, setId: row.id })),
+          );
+          if (carriedAsks.length > 0) await tx.insert(videoReviewRequests).values(carriedAsks);
 
           // THE ATHLETE'S SKELETON LEARNS FROM ANY SET WHOSE RULER WAS INDEPENDENT OF IT.
           //
@@ -25335,6 +25361,9 @@ ${catalog}`;
     const review = await this.getVideoReviewForCoach(coachId, reviewId);
     if (!review) return { ok: false, reason: "no_review" };
     if (review.athleteId == null) return { ok: false, reason: "no_athlete" };
+    // A corrective is an assignment: a parked athlete may not be assigned to, and the refusal
+    // names the hold (assertSeatIsNotHeld throws the sentence the assignment routes use).
+    await this.assertSeatIsNotHeld(review.athleteId, coachId);
     await this.assertExerciseIdsVisibleTo(coachId, [input.exerciseId]);
 
     const coachIds = await this.getEffectiveCoachIds(coachId);
@@ -25554,7 +25583,19 @@ ${catalog}`;
         ),
       );
     if (!row) return null;
+    if (!(await this.coachStillReachesReviewAthlete(coachId, row.athleteId))) return null;
     return { ...row, events: await this.listVideoReviewEvents(reviewId) };
+  },
+
+  /** A REVIEW ABOUT AN ATHLETE IS REACHED THROUGH THE ROSTER, LIKE EVERYTHING ELSE ABOUT THEM
+   *  (2026-11-30). Reviews were scoped to their author alone, so a coach whose athlete had left
+   *  the roster, or an assistant narrowed off their team, could still open the review, play the
+   *  athlete's clip, share it and burn a new export. The 2026-10-24 pass made a current roster
+   *  seat part of every other read of an athlete; this is the same rule. A parked athlete is
+   *  still on the roster and still readable. A review about nobody (the coach's own lift) is theirs. */
+  async coachStillReachesReviewAthlete(coachId: number, athleteId: number | null): Promise<boolean> {
+    if (athleteId == null || athleteId === coachId) return true;
+    return this.athleteIsInCoachScope(coachId, athleteId);
   },
 
   async listVideoReviewsForCoach(coachId: number, athleteId?: number | null) {
@@ -25565,11 +25606,14 @@ ${catalog}`;
       eq(videoReviews.coachId, coachId),
       or(eq(videoReviews.authorId, coachId), isNotNull(videoReviews.sentToCoachAt)),
     );
-    return db
+    const rows = await db
       .select()
       .from(videoReviews)
       .where(athleteId == null ? mine : and(mine, eq(videoReviews.athleteId, athleteId)))
       .orderBy(desc(videoReviews.updatedAt));
+    // Only athletes this coach can still reach: see coachStillReachesReviewAthlete.
+    const inScope = new Set(await this.athleteIdsInCoachScope(coachId));
+    return rows.filter((r) => r.athleteId == null || r.athleteId === coachId || inScope.has(r.athleteId));
   },
 
   async listVideoReviewEvents(reviewId: number) {
@@ -25598,10 +25642,11 @@ ${catalog}`;
     // AUTHOR, not merely the coach it is filed with. A coach can now receive an athlete's
     // self-review; editing one would rewrite what that athlete said about their own lift.
     const [existing] = await db
-      .select({ id: videoReviews.id })
+      .select({ id: videoReviews.id, sharedWithAthleteAt: videoReviews.sharedWithAthleteAt, athleteId: videoReviews.athleteId })
       .from(videoReviews)
       .where(and(eq(videoReviews.id, reviewId), eq(videoReviews.authorId, coachId)));
     if (!existing) return null;
+    if (!(await this.coachStillReachesReviewAthlete(coachId, existing.athleteId))) return null;
     const [row] = await db
       .update(videoReviews)
       .set({
@@ -25623,8 +25668,10 @@ ${catalog}`;
     // future caller closes the queue entry too. Saving a draft deliberately does not: telling
     // an athlete they have been answered by something they cannot see is worse than silence.
     if (patch.shared === true) {
-      const resolved = await this.resolveVideoReviewRequestsForReview(reviewId);
-      if (resolved.length > 0 && row.athleteId != null) {
+      await this.resolveVideoReviewRequestsForReview(reviewId);
+      // The athlete is told whenever a review is shared with them, asked for or not: a review
+      // nobody is told about is one nobody opens.
+      if (row.athleteId != null && row.athleteId !== coachId && existing.sharedWithAthleteAt == null) {
         await this.createNotification(
           row.athleteId,
           "video_review",
@@ -25648,10 +25695,11 @@ ${catalog}`;
     events: { t: number; kind: string; payload: unknown; side?: string; holdSeconds?: number | null }[],
   ) {
     const [existing] = await db
-      .select({ id: videoReviews.id })
+      .select({ id: videoReviews.id, athleteId: videoReviews.athleteId })
       .from(videoReviews)
       .where(and(eq(videoReviews.id, reviewId), eq(videoReviews.authorId, coachId)));
     if (!existing) return null;
+    if (!(await this.coachStillReachesReviewAthlete(coachId, existing.athleteId))) return null;
     return db.transaction(async (tx) => {
       await tx.delete(videoReviewEvents).where(eq(videoReviewEvents.reviewId, reviewId));
       if (events.length > 0) {
@@ -25688,10 +25736,11 @@ ${catalog}`;
     startAt: number,
   ): Promise<{ previousUrl: string | null } | null> {
     const [existing] = await db
-      .select({ id: videoReviews.id, voiceOverUrl: videoReviews.voiceOverUrl })
+      .select({ id: videoReviews.id, voiceOverUrl: videoReviews.voiceOverUrl, athleteId: videoReviews.athleteId })
       .from(videoReviews)
       .where(and(eq(videoReviews.id, reviewId), eq(videoReviews.authorId, coachId)));
     if (!existing) return null;
+    if (!(await this.coachStillReachesReviewAthlete(coachId, existing.athleteId))) return null;
     await db
       .update(videoReviews)
       .set({ voiceOverUrl, voiceOverStartAt: startAt, updatedAt: new Date() })
@@ -25704,7 +25753,14 @@ ${catalog}`;
       .select()
       .from(videoReviews)
       .where(
-        and(eq(videoReviews.athleteId, athleteId), isNotNull(videoReviews.sharedWithAthleteAt)),
+        and(
+          eq(videoReviews.athleteId, athleteId),
+          isNotNull(videoReviews.sharedWithAthleteAt),
+          // What a COACH shared. The athlete's own reviews carry the same stamp from the moment
+          // they are made and have their own list; without this they showed under "Coach
+          // reviews", drafts included, to the athlete and to their guardian.
+          ne(videoReviews.authorId, athleteId),
+        ),
       )
       .orderBy(desc(videoReviews.sharedWithAthleteAt));
   },
@@ -26246,6 +26302,16 @@ ${catalog}`;
       .from(videoReviews)
       .where(and(eq(videoReviews.id, reviewId), eq(videoReviews.authorId, athleteId)));
     if (!existing) return null;
+    // SENT TO THE COACH THE ATHLETE HAS NOW (2026-11-30). The review kept the coach it was made
+    // under, so a review made under one coach and sent after moving went to the old coach, with
+    // a playable clip; and one made as a Free Agent said "Sent" and reached nobody. The program's
+    // head coach is who it is filed with, since their list is the one that shows it.
+    let sendTo: number | null = null;
+    if (patch.sentToCoach === true) {
+      const coaches = await this.getCoachesForAthlete(athleteId);
+      if (coaches.length === 0) return "no_coach" as const;
+      sendTo = await this.getPrimaryCoachId(coaches[0].id);
+    }
     const [row] = await db
       .update(videoReviews)
       .set({
@@ -26258,13 +26324,14 @@ ${catalog}`;
         ...(patch.sentToCoach !== undefined
           ? { sentToCoachAt: patch.sentToCoach ? new Date() : null }
           : {}),
+        ...(sendTo != null ? { coachId: sendTo } : {}),
         updatedAt: new Date(),
       })
       .where(eq(videoReviews.id, reviewId))
       .returning();
-    if (patch.sentToCoach === true && existing.coachId !== athleteId) {
+    if (sendTo != null) {
       await this.createNotification(
-        existing.coachId,
+        sendTo,
         "video_review",
         "An athlete sent you their own review",
         row.title,
@@ -26439,15 +26506,29 @@ ${catalog}`;
   async resolveVideoReviewRequestsForReview(reviewId: number): Promise<number[]> {
     const [review] = await db.select().from(videoReviews).where(eq(videoReviews.id, reviewId));
     if (!review || review.athleteId == null) return [];
-    const clip = review.leftClip as { setId?: number } | null;
-    const setId = typeof clip?.setId === "number" ? clip.setId : null;
-    if (setId == null) return [];
+    // WHICH SET THE REVIEW IS ABOUT IS READ OFF ITS CLIP (2026-11-30). This looked for a `setId`
+    // on the stored clip, and the one screen that creates a review never sends one, so no ask
+    // was ever closed and no athlete was ever told their coach had answered. A set's id also
+    // changes every time its day is saved again. The clip's own path is the stable thing: the
+    // sets of this athlete that hold that file are the sets the review answers.
+    const clip = review.leftClip as { setId?: number; videoUrl?: string } | null;
+    const clipPath = typeof clip?.videoUrl === "string" ? clip.videoUrl.split("?")[0] : null;
+    const byPath = clipPath
+      ? await db
+          .select({ id: workoutSetEntries.id })
+          .from(workoutSetEntries)
+          .innerJoin(workoutLogEntries, eq(workoutLogEntries.id, workoutSetEntries.logEntryId))
+          .innerJoin(workoutLogs, eq(workoutLogs.id, workoutLogEntries.workoutLogId))
+          .where(and(eq(workoutLogs.athleteId, review.athleteId), eq(workoutSetEntries.formCheckVideoUrl, clipPath)))
+      : [];
+    const setIds = [...new Set([...(typeof clip?.setId === "number" ? [clip.setId] : []), ...byPath.map((r) => r.id)])];
+    if (setIds.length === 0) return [];
     const resolved = await db
       .update(videoReviewRequests)
       .set({ resolvedAt: new Date(), reviewId })
       .where(
         and(
-          eq(videoReviewRequests.setId, setId),
+          inArray(videoReviewRequests.setId, setIds),
           eq(videoReviewRequests.athleteId, review.athleteId),
           isNull(videoReviewRequests.resolvedAt),
         ),

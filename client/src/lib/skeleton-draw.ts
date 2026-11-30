@@ -28,21 +28,37 @@ export const POSE_CONNECTIONS: ReadonlyArray<readonly [number, number]> = [
 
 type Landmark = { x: number; y: number; visibility: number };
 
+/** A SAVED SKELETON'S CLOCK IS IN MILLISECONDS ON THE IPHONE AND SECONDS ON THE WEB (found
+ * 2026-11-30). The native capture writes each frame's time in milliseconds
+ * (buildSkeletonReplayFrames), the browser's re-analysis writes seconds (analyzeVideoPose), and
+ * every reader looked a frame up by the video's time in seconds. So on every clip filmed in the
+ * app the nearest frame to any moment was the first one, and the skeleton stood still on the
+ * opening pose while the athlete moved. No clip here runs past ten minutes, so a trace whose last
+ * time is over that many "seconds" is in milliseconds. */
+const LONGEST_CLIP_SECONDS = 600;
+const MS_PER_SECOND = 1000;
+
+/** What to multiply a frame's own time by to get seconds on the clip. */
+export function secondsPerFrameTick(frames: PoseFrame[]): number {
+  return frames.length > 0 && frames[frames.length - 1].t > LONGEST_CLIP_SECONDS ? 1 / MS_PER_SECOND : 1;
+}
+
 /** The saved frame nearest to a clip time, or null when there are none. Frames are in time
- * order, so this is a binary search rather than the dialog's linear scan -- a 30 s iOS capture
+ * order, so this is a binary search rather than a linear scan -- a 30 s iOS capture
  * carries ~450 frames and the compare tool asks twice per animation frame. */
 export function nearestSkeletonFrame(frames: PoseFrame[] | null | undefined, tSec: number): PoseFrame | null {
   if (!frames || !frames.length) return null;
+  const target = tSec / secondsPerFrameTick(frames);
   let lo = 0;
   let hi = frames.length - 1;
   while (lo < hi) {
     const mid = (lo + hi) >> 1;
-    if (frames[mid].t < tSec) lo = mid + 1;
+    if (frames[mid].t < target) lo = mid + 1;
     else hi = mid;
   }
   const candidate = frames[lo];
   const before = frames[lo - 1];
-  if (before && Math.abs(before.t - tSec) < Math.abs(candidate.t - tSec)) return before;
+  if (before && Math.abs(before.t - target) < Math.abs(candidate.t - target)) return before;
   return candidate;
 }
 

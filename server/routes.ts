@@ -6770,8 +6770,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.get("/api/coach/video-reviews", requireRole("coach"), async (req, res) => {
     const user = currentUser(req);
-    const athleteId = req.query.athleteId ? Number(req.query.athleteId) : null;
-    res.json(await storage.listVideoReviewsForCoach(user.id, athleteId));
+    const asked = req.query.athleteId ? Number(req.query.athleteId) : null;
+    if (asked != null && !Number.isInteger(asked)) return res.status(400).json({ message: "That athlete id isn't a number." });
+    res.json(await storage.listVideoReviewsForCoach(user.id, asked));
   });
 
   app.get("/api/coach/video-reviews/:id", requireRole("coach"), async (req, res) => {
@@ -6988,7 +6989,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // RECORDING, and thinking about footage somebody already has is not something to withhold
   // (CLAUDE.md, "Watching a clip you already recorded is never gated").
 
-  app.post("/api/athlete/self-reviews", requireRole("athlete"), async (req, res) => {
+  app.post("/api/athlete/self-reviews", requireRole(["athlete", "coach", "admin"]), async (req, res) => {
     const user = currentUser(req);
     // athleteId is not read from the body at all: a self-review is about its author, and a
     // field that could name somebody else is one a client could set.
@@ -6999,19 +7000,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
     res.status(201).json(await storage.createSelfReview(user.id, parsed.data));
   });
 
-  app.get("/api/athlete/self-reviews", requireRole("athlete"), async (req, res) => {
+  app.get("/api/athlete/self-reviews", requireRole(["athlete", "coach", "admin"]), async (req, res) => {
     const user = currentUser(req);
     res.json(await storage.listSelfReviewsForAthlete(user.id));
   });
 
-  app.get("/api/athlete/self-reviews/:id", requireRole("athlete"), async (req, res) => {
+  app.get("/api/athlete/self-reviews/:id", requireRole(["athlete", "coach", "admin"]), async (req, res) => {
     const user = currentUser(req);
     const review = await storage.getSelfReviewForAthlete(user.id, Number(req.params.id));
     if (!review) return res.status(404).json({ message: "Review not found" });
     res.json(review);
   });
 
-  app.patch("/api/athlete/self-reviews/:id", requireRole("athlete"), async (req, res) => {
+  app.patch("/api/athlete/self-reviews/:id", requireRole(["athlete", "coach", "admin"]), async (req, res) => {
     const user = currentUser(req);
     const schema = z.object({
       title: z.string().min(1).max(200).optional(),
@@ -7027,10 +7028,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
     const row = await storage.updateSelfReview(user.id, Number(req.params.id), parsed.data);
     if (!row) return res.status(404).json({ message: "Review not found" });
+    if (row === "no_coach") {
+      return res.status(409).json({ message: "You don't have a coach to send this to. It is saved as your own review." });
+    }
     res.json(row);
   });
 
-  app.put("/api/athlete/self-reviews/:id/events", requireRole("athlete"), async (req, res) => {
+  app.put("/api/athlete/self-reviews/:id/events", requireRole(["athlete", "coach", "admin"]), async (req, res) => {
     const user = currentUser(req);
     const parsed = replaceVideoReviewEventsSchema.safeParse(req.body);
     if (!parsed.success) {

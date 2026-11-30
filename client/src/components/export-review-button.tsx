@@ -10,7 +10,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { toast } from "sonner";
-import { resolveApiUrl } from "@/lib/queryClient";
+import { resolveApiUrl, authHeaders } from "@/lib/queryClient";
 import { copyToClipboard } from "@/lib/clipboard";
 import {
   renderReviewToBlob,
@@ -66,6 +66,8 @@ export function ExportReviewButton({
         method: "POST",
         body: form,
         credentials: "include",
+        // The iPhone app signs in with a token, not the cookie: without it this upload is a 401.
+        headers: authHeaders(),
       });
       if (!res.ok) {
         const body = (await res.json().catch(() => null)) as { message?: string } | null;

@@ -31,6 +31,7 @@ import {
   Download,
 } from "lucide-react";
 
+import { nearestSkeletonFrame } from "@/lib/skeleton-draw";
 import { useT } from "@/i18n";
 type Tool = "none" | "angle" | "draw" | "ruler";
 type PixelPoint = { x: number; y: number };
@@ -53,18 +54,9 @@ function fmtTime(sec: number): string {
   return `${m}:${String(s).padStart(2, "0")}`;
 }
 
+/** One lookup for every reader, and it knows which clock the saved frames are on. */
 function nearestFrame(frames: PoseFrame[], tSec: number): PoseFrame | null {
-  if (!frames.length) return null;
-  let best = frames[0];
-  let bestDist = Math.abs(best.t - tSec);
-  for (const f of frames) {
-    const d = Math.abs(f.t - tSec);
-    if (d < bestDist) {
-      bestDist = d;
-      best = f;
-    }
-  }
-  return best;
+  return nearestSkeletonFrame(frames, tSec);
 }
 
 function drawSkeleton(ctx: CanvasRenderingContext2D, landmarks: NormalizedLandmark[], width: number, height: number) {
