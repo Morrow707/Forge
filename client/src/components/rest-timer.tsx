@@ -36,6 +36,19 @@ function vibrateRestOver() {
 
 const PRESETS = [30, 60, 90, 120, 180];
 
+const MS_PER_SECOND = 1000;
+/** How often the countdown re-reads the clock. Short, so a phone coming back from the lock
+ *  screen shows the right number at once. */
+const CLOCK_CHECK_MS = 250;
+
+/** THE COUNTDOWN FOLLOWS THE CLOCK, NOT ITS OWN TICKS (2026-11-30). It used to take one second off
+ *  per timer tick, and a locked or backgrounded phone stops the ticks: a 90 second rest locked at
+ *  80 was still at 80 when the phone came back, minutes later. It is the time left until a fixed
+ *  end now, so it is right whenever the page gets to look, and already over if the end passed. */
+export function secondsLeft(endsAtMs: number, nowMs: number): number {
+  return Math.max(0, Math.ceil((endsAtMs - nowMs) / MS_PER_SECOND));
+}
+
 function formatClock(seconds: number) {
   const m = Math.floor(seconds / 60);
   const s = seconds % 60;
@@ -59,6 +72,8 @@ export const RestTimerControl = forwardRef<RestTimerHandle, { defaultSeconds?: n
   const [remaining, setRemaining] = useState<number | null>(null);
   const [ringing, setRinging] = useState(false);
   const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  /** When the running rest ends, on the wall clock. */
+  const endsAtRef = useRef<number | null>(null);
   const ringIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   useImperativeHandle(ref, () => ({
@@ -66,6 +81,7 @@ export const RestTimerControl = forwardRef<RestTimerHandle, { defaultSeconds?: n
       if (!seconds || seconds <= 0) return;
       setRemaining((current) => {
         if (current !== null || ringing) return current;
+        endsAtRef.current = Date.now() + seconds * MS_PER_SECOND;
         schedulePushForRest(seconds);
         return seconds;
       });
@@ -82,9 +98,14 @@ export const RestTimerControl = forwardRef<RestTimerHandle, { defaultSeconds?: n
     // A light tick in the last 5 seconds -- felt through a pocket the way
     // the visual pulse below is seen, without needing eyes on the screen.
     if (remaining <= 5) hapticLight();
-    timeoutRef.current = setTimeout(() => setRemaining((r) => (r !== null ? r - 1 : null)), 1000);
+    const readClock = () =>
+      setRemaining((r) => (r === null ? null : endsAtRef.current != null ? secondsLeft(endsAtRef.current, Date.now()) : r - 1));
+    timeoutRef.current = setInterval(readClock, CLOCK_CHECK_MS);
+    // Coming back from the lock screen or another app: read the clock now, not at the next tick.
+    document.addEventListener("visibilitychange", readClock);
     return () => {
-      if (timeoutRef.current) clearTimeout(timeoutRef.current);
+      if (timeoutRef.current) clearInterval(timeoutRef.current);
+      document.removeEventListener("visibilitychange", readClock);
     };
   }, [remaining]);
 
@@ -248,6 +269,7 @@ export const RestTimerControl = forwardRef<RestTimerHandle, { defaultSeconds?: n
               key={s}
               type="button"
               onClick={() => {
+                endsAtRef.current = Date.now() + s * MS_PER_SECOND;
                 setRemaining(s);
                 schedulePushForRest(s);
                 setOpen(false);

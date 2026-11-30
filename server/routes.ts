@@ -16253,7 +16253,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // real push, delivered by the OS, as the one channel that still reaches
   // the athlete. No-ops server-side (via sendPushToUser) if the athlete
   // never enabled push at all, so the client doesn't need to check first.
-  app.post("/api/athlete/rest-timer/schedule-push", requireRole("athlete"), async (req, res) => {
+  // EVERY ROLE THAT TRAINS (2026-11-30). This was athlete-only, so a coach or an admin logging
+  // their own training (the same workout screen, the same timer) was refused 403 by a call the
+  // client never reads the answer of: no notification, ever, and nothing said so.
+  app.post("/api/athlete/rest-timer/schedule-push", requireRole(["athlete", "coach", "admin"]), async (req, res) => {
     const user = currentUser(req);
     const schema = z.object({
       seconds: z.number().int().min(1).max(600),
@@ -16267,7 +16270,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     res.status(204).end();
   });
 
-  app.post("/api/athlete/rest-timer/cancel-push", requireRole("athlete"), async (req, res) => {
+  app.post("/api/athlete/rest-timer/cancel-push", requireRole(["athlete", "coach", "admin"]), async (req, res) => {
     const user = currentUser(req);
     cancelRestOverPush(user.id);
     res.status(204).end();
