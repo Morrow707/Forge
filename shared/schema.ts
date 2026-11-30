@@ -10673,6 +10673,16 @@ export const trackingDiagnosticsSchema = z.object({
         })
         .nullable()
         .optional(),
+      bodyModelAcrossLifts: z
+        .object({
+          scale: z.number(),
+          uncertaintyFraction: z.number(),
+          limbsVoting: z.number(),
+          limbs: z.record(z.string(), z.number()),
+          fromLifts: z.array(z.string().max(120)).max(60),
+        })
+        .nullable()
+        .optional(),
       body3DRuler: z
         .object({
           limbs: z
@@ -10824,6 +10834,7 @@ export const trackingDiagnosticsSchema = z.object({
           scaleIfAdmitted: z.number().optional().nullable(),
           distanceIfAdmittedM: z.number().optional().nullable(),
           measuredAt: z.string().max(20).optional().nullable(),
+          anchoredOn: z.string().max(20).optional().nullable(),
           uncertaintyFraction: z.number().optional().nullable(),
           refusedBecause: z.string().max(60).nullable(),
           fovDeg: z.number().nullable(),

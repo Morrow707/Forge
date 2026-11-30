@@ -410,6 +410,8 @@ export type TrackingDiagnostics = {
     /** The athlete's remembered bones for this lift, read on this take -- see
      *  shared/athlete-body-model.ts. `voted` says whether it joined the blend. */
     bodyModel?: { scale: number; uncertaintyFraction: number; limbsVoting: number; limbs: Record<string, number>; voted: boolean } | null;
+    /** The athlete's LiDAR-measured bones from their OTHER lifts, read on this take. Recorded, never voting. */
+    bodyModelAcrossLifts?: { scale: number; uncertaintyFraction: number; limbsVoting: number; limbs: Record<string, number>; fromLifts: string[] } | null;
     body3DRuler?: {
       limbs: { limb: string; metres: number; spanUnits: number; scale: number; samples?: number }[];
       heightSource: string | null;
@@ -685,6 +687,8 @@ export type TrackingDiagnostics = {
       scaleIfAdmitted?: number | null;
       distanceIfAdmittedM?: number | null;
       measuredAt?: string | null;
+      /** The point of known height that gave the distance: feet, or head when no feet were seen. */
+      anchoredOn?: string | null;
       uncertaintyFraction?: number | null;
       refusedBecause: string | null;
       fovDeg: number | null;

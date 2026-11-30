@@ -32,6 +32,19 @@ See the RULE #1 section at the top of CLAUDE.md for the full statement.
   `scaleBlend.lidarLed` / `scaleWithoutLidar` against the sensor.** Overwatch learning is on
   (`scripts/overwatch-learn.ts`: 8 recorded takes, no lift has 3 with a plate vote yet, no
   version adopted); nothing learns LiDAR's trust until paired takes carry a LiDAR candidate.
+- **No feet in the picture: the head gives LiDAR its distance (2026-11-30).** The scan gives the
+  floor; any point of known height gives the distance. With no feet seen, the athlete's height on
+  file and a lift that stands upright (`standsUpright`: the bar by posture, the jump always), the
+  nose at 0.93 of stature on the frames where the head is highest is the anchor
+  (`lidarFloor.anchoredOn: "head"`), stated looser than the feet. Lying, seated and hinged-throughout
+  lifts with no feet still fall back to the other rulers (`no_feet_on_the_floor`). The other six
+  trackers do not pass `standsUpright` yet.
+- **LiDAR-measured bones carry to other lifts, recorded only (2026-11-30).** `bonesAcrossLifts`
+  pools, per bone, what the athlete's OTHER lifts learned on LiDAR-taught takes;
+  `calibration.bodyModelAcrossLifts` is what they read on this take, with `fromLifts`. It does
+  not vote. Nothing is LiDAR-taught yet, so it is null until LiDAR takes exist. To score: compare
+  its `scale` with the scale the sensor requires, per lift, as for the per-lift model. A jump take
+  LiDAR led now teaches bones without needing a second ruler to agree (the bar already did).
 - **Eighth commit (2026-11-30): a file read that fails partway keeps the frames it read.** The
   15-second stall watchdog rejects the native call ("Analysis timed out") and the hook threw away
   every frame already handed up; the set saved with no numbers. `stalled-analysis-salvage.ts`

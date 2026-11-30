@@ -7,7 +7,7 @@
  * never a number) when it has no scan, no floor or no feet.
  */
 import { describe, expect, it } from "vitest";
-import { depthOfFloorPixel, gravityInImage, lidarFloorScale, type LidarFloorScan } from "./lidar-floor-ruler";
+import { depthOfFloorPixel, gravityInImage, LIDAR_FLOOR_RULER_UNCERTAINTY, lidarFloorScale, type LidarFloorScan } from "./lidar-floor-ruler";
 import type { PoseFrame } from "./native-av-preview";
 
 const FRAME_W = 720;
@@ -226,5 +226,68 @@ describe("LiDAR is the main ruler, and overwatch can let it go", () => {
     ]);
     expect(verdict.blendTrace?.lidarLed).toBeUndefined();
     expect(verdict.blendTrace?.scaleWithoutLidar).toBeUndefined();
+  });
+});
+
+describe("no feet in the picture: the head gives the distance", () => {
+  const NOSE_FRACTION = 0.93;
+  const NOSE_CONFIDENCE = 0.9;
+  const SQUAT_DROP_PX = 60;
+  const STANDING_FRAMES = 8;
+  const SQUATTING_FRAMES = 30;
+  const FEET_DISTANCE_M = 3;
+  const base = { scan: GOOD_SCAN, rollDeg: 0, fovDeg: ULTRA_WIDE_FOV_DEG };
+
+  function noseFrames(px: { x: number; y: number }, count: number): PoseFrame[] {
+    return Array.from({ length: count }, (_, i) => ({
+      frameIndex: i,
+      timestamp: i,
+      tracked: true,
+      frameWidth: FRAME_W,
+      frameHeight: FRAME_H,
+      joints: [{ name: "nose", x: px.x / FRAME_W, y: 1 - px.y / FRAME_H, confidence: NOSE_CONFIDENCE }],
+    })) as unknown as PoseFrame[];
+  }
+  const nosePixel = (inches: number, pitch: number) => anklePixel(DISTANCE_M, inches * METRES_PER_INCH * NOSE_FRACTION, pitch);
+
+  it("returns the known distance for a short and a tall athlete, level and tilted", () => {
+    [INCHES_5_1, INCHES_6_6].forEach((inches) => {
+      [0, PITCH_DOWN_DEG].forEach((pitch) => {
+        const { reading, refusedBecause } = lidarFloorScale({
+          ...base, pitchDeg: pitch, frames: noseFrames(nosePixel(inches, pitch), FRAMES), heightIn: inches, standsUpright: true,
+        });
+        expect(refusedBecause, `${inches}in pitch ${pitch}`).toBeNull();
+        expect(reading?.anchoredOn).toBe("head");
+        expect(reading?.distanceM, `${inches}in pitch ${pitch}`).toBeCloseTo(DISTANCE_M, TWO_DECIMALS);
+        expect(reading!.uncertaintyFraction).toBeGreaterThan(LIDAR_FLOOR_RULER_UNCERTAINTY);
+      });
+    });
+  });
+
+  it("reads the frames where the head is highest, so the bottom of a squat does not move it", () => {
+    const standing = nosePixel(INCHES_6_6, 0);
+    const squatting = { x: standing.x, y: standing.y + SQUAT_DROP_PX };
+    const { reading } = lidarFloorScale({
+      ...base, pitchDeg: 0, heightIn: INCHES_6_6, standsUpright: true,
+      frames: [...noseFrames(standing, STANDING_FRAMES), ...noseFrames(squatting, SQUATTING_FRAMES)],
+    });
+    expect(reading?.distanceM).toBeCloseTo(DISTANCE_M, TWO_DECIMALS);
+  });
+
+  it("is not asked on a lift that never stands upright, or with no height on file", () => {
+    const nose = noseFrames(nosePixel(INCHES_6_6, 0), FRAMES);
+    expect(lidarFloorScale({ ...base, pitchDeg: 0, frames: nose, heightIn: INCHES_6_6 }).refusedBecause).toBe("no_feet_on_the_floor");
+    expect(lidarFloorScale({ ...base, pitchDeg: 0, frames: nose, heightIn: null, standsUpright: true }).refusedBecause).toBe("no_feet_on_the_floor");
+  });
+
+  it("leaves the feet as the anchor whenever the feet are seen", () => {
+    const ankle = INCHES_6_6 * METRES_PER_INCH * ANKLE_FRACTION;
+    const withBoth = frames(anklePixel(FEET_DISTANCE_M, ankle, 0)).map((f, i) => ({
+      ...f,
+      joints: [...(f.joints as unknown[]), ...(noseFrames(nosePixel(INCHES_6_6, 0), FRAMES)[i].joints as unknown[])],
+    })) as unknown as PoseFrame[];
+    const { reading } = lidarFloorScale({ ...base, pitchDeg: 0, frames: withBoth, heightIn: INCHES_6_6, standsUpright: true });
+    expect(reading?.anchoredOn).toBe("feet");
+    expect(reading?.distanceM).toBeCloseTo(FEET_DISTANCE_M, TWO_DECIMALS);
   });
 });

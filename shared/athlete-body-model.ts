@@ -215,3 +215,46 @@ export function scaleFromKnownLimb(
     uncertaintyFraction: Math.max(BODY_MODEL_UNCERTAINTY_FLOOR, estimate!.spreadFraction),
   };
 }
+
+/* THE ATHLETE'S BONES AS LIDAR MEASURED THEM, CARRIED TO A DIFFERENT LIFT (2026-11-30). Scott: "an
+ * athlete starts with leg day, we can learn their limb length ... next day they are benching ...
+ * well now we know how long their forearms are, torso, ankle to knee, and knee to hip".
+ *
+ * The per-lift memory above cannot do that: a bench with no bench history has nothing to read.
+ * This pools, per bone, what the athlete's OTHER lifts learned on takes LiDAR taught (a measured
+ * distance, where the older teachers were body rulers that swung by tens of percent), and takes
+ * the middle across those lifts. A bone's apparent length differed between lifts under the old
+ * teachers; whether it still does under a measured scale is not known, so the reading is
+ * RECORDED on every take (calibration.bodyModelAcrossLifts) and does not vote. It is a learning
+ * model on the same curve as the per-lift one: it never blocks and is not tuned for early error. */
+export const CROSS_LIFT_TEACHER = "lidar";
+
+export function bonesAcrossLifts(
+  stored: StoredBodyModel | null | undefined,
+  exceptLift: string | null,
+): { model: AthleteBodyModel; fromLifts: string[] } {
+  const lifts = Object.entries(stored?.byLift ?? {}).filter(([name]) => name !== exceptLift);
+  const taught = lifts.flatMap(([name, model]) =>
+    (Object.entries(model) as [LimbKey, LimbEstimate][])
+      .filter(([, estimate]) => estimate.sources.includes(CROSS_LIFT_TEACHER) && limbLengthIsPlausible(estimate.metres))
+      .map(([limb, estimate]) => ({ name, limb, estimate })),
+  );
+  const limbs = [...new Set(taught.map((t) => t.limb))];
+  const model: AthleteBodyModel = Object.fromEntries(
+    limbs.map((limb) => {
+      const mine = taught.filter((t) => t.limb === limb).map((t) => t.estimate);
+      const metres = mine.map((e) => e.metres).sort((a, b) => a - b);
+      const mid = metres[Math.floor(metres.length / 2)];
+      const acrossLifts = metres.map((m) => Math.abs(m - mid)).sort((a, b) => a - b)[Math.floor(metres.length / 2)] / mid;
+      const estimate: LimbEstimate = {
+        metres: mid,
+        takes: mine.reduce((sum, e) => sum + e.takes, 0),
+        // The wider of how much the lifts disagree and how much one lift's own takes did.
+        spreadFraction: Math.max(acrossLifts, ...mine.map((e) => e.spreadFraction)),
+        sources: [CROSS_LIFT_TEACHER],
+      };
+      return [limb, estimate];
+    }),
+  );
+  return { model, fromLifts: [...new Set(taught.map((t) => t.name))].sort() };
+}

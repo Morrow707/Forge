@@ -80,8 +80,10 @@ export type LidarFloorReading = {
   /** How much farther from the lens the measured point is than the feet (1 = same distance).
    *  Null when the ruler is read at the feet or the 3D pose could not say: see depthRatioToFeet. */
   depthRatioToFeet: number | null;
-  /** Where the scale was read: at the feet, or carried out to the hands. */
-  measuredAt: "feet" | "wrists";
+  /** Where the scale was read: at the anchor (feet or head), or carried out to the hands. */
+  measuredAt: "feet" | "wrists" | "head";
+  /** Which point of known height above the floor gave the distance. */
+  anchoredOn: "feet" | "head";
   /** What this take's own geometry says the ruler can be trusted to: see geometryUncertainty. */
   uncertaintyFraction: number;
 };
@@ -140,9 +142,12 @@ export function depthOfFloorPixel(
   const focal = (longAxis * HALF) / Math.tan(fovDeg * DEG_TO_RAD * HALF);
   const ray: [number, number, number] = [(px - frameWidth * HALF) / focal, (py - frameHeight * HALF) / focal, 1];
   const down = ray[0] * gravity[0] + ray[1] * gravity[1] + ray[2] * gravity[2];
-  if (!(down > MIN_RAY_DOWNWARD_COMPONENT)) return null;
+  // A plane ABOVE the lens (a negative height: the athlete's head over a low tripod) is reached
+  // by a ray that points up. For a plane below the lens this is the test it always was.
+  const toward = heightAboveThatPlaneM >= 0 ? down : -down;
+  if (!(toward > MIN_RAY_DOWNWARD_COMPONENT)) return null;
   // ray has z = 1, so the multiple that reaches the plane IS the camera-space depth.
-  return heightAboveThatPlaneM / down;
+  return Math.abs(heightAboveThatPlaneM) / toward;
 }
 
 function median(values: number[]): number {
@@ -171,6 +176,7 @@ const MIN_DEPTH_RATIO = 0.5;
 const MAX_DEPTH_RATIO = 2;
 const MAD_TO_SIGMA = 1.4826;
 const ANKLES = ["leftAnkle", "rightAnkle"] as const;
+const HEAD = ["centerHead", "topHead"] as const;
 const WRISTS = ["leftWrist", "rightWrist"] as const;
 
 function meanDepth(joints: NonNullable<NativePoseFrame["body3DJoints"]>, names: readonly string[]): number | null {
@@ -180,12 +186,15 @@ function meanDepth(joints: NonNullable<NativePoseFrame["body3DJoints"]>, names: 
   return depths.length > 0 ? depths.reduce((sum, v) => sum + v, 0) / depths.length : null;
 }
 
-export function depthRatioToFeet(frames: NativePoseFrame[]): { ratio: number; sigmaFraction: number; framesUsed: number } | null {
+export function depthRatioToFeet(
+  frames: NativePoseFrame[],
+  anchor: readonly string[] = ANKLES,
+): { ratio: number; sigmaFraction: number; framesUsed: number } | null {
   const ratios = frames
     .map((f) => {
       const joints = f.body3DJoints;
       if (!joints || joints.length === 0) return null;
-      const feet = meanDepth(joints, ANKLES);
+      const feet = meanDepth(joints, anchor);
       const hands = meanDepth(joints, WRISTS);
       return feet != null && hands != null ? hands / feet : null;
     })
@@ -195,6 +204,51 @@ export function depthRatioToFeet(frames: NativePoseFrame[]): { ratio: number; si
   if (!(ratio >= MIN_DEPTH_RATIO && ratio <= MAX_DEPTH_RATIO)) return null;
   const mad = median(ratios.map((r) => Math.abs(r - ratio)));
   return { ratio, sigmaFraction: (MAD_TO_SIGMA * mad) / ratio, framesUsed: ratios.length };
+}
+
+/** The nose's height as a share of stature (standing), and how far off that can be for one person. */
+const NOSE_HEIGHT_FRACTION_OF_STATURE = 0.93;
+const NOSE_HEIGHT_ERROR_M = 0.03;
+const MIN_NOSE_VISIBILITY = 0.5;
+/** Standing tall is the HIGHEST the head got: its 10th percentile from the top of the frame. */
+const HIGHEST_HEAD_QUANTILE = 0.1;
+const STANDING_BAND_OF_FRAME = 0.02;
+
+/** The distance to the athlete from the nose at its standing height, for a take with no feet. */
+function headAnchor(
+  frames: NativePoseFrame[],
+  heightIn: number,
+  cameraHeightM: number,
+  pitchDeg: number,
+  rollDeg: number,
+  fovDeg: number,
+): { distanceM: number; planeFromCameraM: number; metresPerPixelPerMetre: number; framesUsed: number } | null {
+  const planeFromCameraM = cameraHeightM - heightIn * METRES_PER_INCH * NOSE_HEIGHT_FRACTION_OF_STATURE;
+  const seen = frames
+    .filter((f) => f.tracked && f.frameWidth > 0 && f.frameHeight > 0)
+    .map((f) => {
+      const nose = visionJointsToNormalizedLandmarks(f)[POSE_LANDMARKS.NOSE];
+      if (nose == null || (nose.visibility ?? 0) < MIN_NOSE_VISIBILITY) return null;
+      return { f, x: nose.x, y: nose.y };
+    })
+    .filter((r): r is { f: NativePoseFrame; x: number; y: number } => r != null);
+  if (seen.length < MIN_FRAMES) return null;
+  const ys = seen.map((r) => r.y).sort((a, b) => a - b);
+  const standingY = ys[Math.floor((ys.length - 1) * HIGHEST_HEAD_QUANTILE)];
+  const depths = seen
+    .filter((r) => r.y <= standingY + STANDING_BAND_OF_FRAME)
+    .map(({ f, x, y }) =>
+      depthOfFloorPixel(x * f.frameWidth, y * f.frameHeight, f.frameWidth, f.frameHeight, fovDeg, gravityInImage(pitchDeg, rollDeg, f.frameWidth > f.frameHeight), planeFromCameraM),
+    )
+    .filter((z): z is number => z != null && z >= MIN_DISTANCE_M && z <= MAX_DISTANCE_M);
+  if (depths.length < MIN_FRAMES) return null;
+  const first = seen[0].f;
+  return {
+    distanceM: median(depths),
+    planeFromCameraM,
+    metresPerPixelPerMetre: (TWO * Math.tan(fovDeg * DEG_TO_RAD * HALF)) / Math.max(first.frameWidth, first.frameHeight),
+    framesUsed: depths.length,
+  };
 }
 
 export function lidarFloorScale(input: {
@@ -207,6 +261,9 @@ export function lidarFloorScale(input: {
   /** Where the movement being measured is. "wrists" carries the feet's distance out to the hands
    *  (a bar, a bell, a ball, a club); "feet" leaves the ruler where LiDAR read it (a jump). */
   measureAt?: "feet" | "wrists";
+  /** The athlete stands upright at some point in the take (not seated, lying or hinged
+   *  throughout). Lets the head stand in for feet the camera cannot see. */
+  standsUpright?: boolean;
 }): { reading: LidarFloorReading | null; refusedBecause: LidarFloorRefusal | null; readingIfAdmitted?: LidarFloorReading | null } {
   const { scan, pitchDeg, rollDeg, fovDeg, frames, heightIn } = input;
   if (!scan) return { reading: null, refusedBecause: "no_scan" };
@@ -255,23 +312,36 @@ export function lidarFloorScale(input: {
   const onFloor = perFrame.filter((r) => r.py >= lowestFeet - FLOOR_BAND_OF_FRAME);
   const depths = onFloor.map((r) => r.z);
   const scale = perFrame.length > 0 ? perFrame[0].metresPerPixelPerMetre : null;
-  if (depths.length < MIN_FRAMES || scale == null) return { reading: null, refusedBecause: "no_feet_on_the_floor" };
-  const distanceM = median(depths);
-  // The ray's downward component at the median distance: depth = plane / down, so down = plane / depth.
-  const rayDownwardComponent = planeBelowCamera / distanceM;
+  // NO FEET IN THE PICTURE IS NOT NO READING (Scott, 2026-11-30: "why wouldn't lidar have take
+  // just because feet aren't in scene ... we know how tall the athlete is"). The scan gives the
+  // floor; any point whose height above the floor is known gives the distance. With the feet
+  // cropped or hidden and the athlete's height on file, the NOSE at its standing height is that
+  // point, read on the frames where the head is highest (standing tall), for a lift that stands
+  // upright at some point. Looser than the feet by what a nose height can be off.
+  const feetSeen = depths.length >= MIN_FRAMES && scale != null;
+  const head = feetSeen || !input.standsUpright || !(heightIn && heightIn > 0) ? null : headAnchor(frames, heightIn, scan.cameraHeightM, pitchDeg, rollDeg, fovDeg);
+  if (!feetSeen && !head) return { reading: null, refusedBecause: "no_feet_on_the_floor" };
+  const anchoredOn = feetSeen ? ("feet" as const) : ("head" as const);
+  const distanceM = feetSeen ? median(depths) : head!.distanceM;
+  const planeFromCamera = feetSeen ? planeBelowCamera : head!.planeFromCameraM;
+  const metresPerPixelPerMetre = feetSeen ? (scale as number) : head!.metresPerPixelPerMetre;
+  // The ray's component toward the plane at the median distance: depth = plane / toward.
+  const rayDownwardComponent = Math.abs(planeFromCamera) / distanceM;
   // CARRIED OUT TO THE HANDS when the tracker asks and the 3D pose can say how much farther they
   // are. Otherwise the ruler is read at the feet, as it always was. The ratio's own spread joins
   // the stated uncertainty in quadrature, so carrying the ruler can only loosen it.
-  const toHands = input.measureAt === "wrists" ? depthRatioToFeet(frames) : null;
-  const atFeet = geometryUncertainty(fovDeg, rayDownwardComponent);
+  const toHands = input.measureAt === "wrists" ? depthRatioToFeet(frames, feetSeen ? ANKLES : HEAD) : null;
+  const atAnchor = geometryUncertainty(fovDeg, rayDownwardComponent);
+  const atFeet = feetSeen ? atAnchor : Math.hypot(atAnchor, NOSE_HEIGHT_ERROR_M / Math.abs(planeFromCamera));
   const reading: LidarFloorReading = {
-    scale: distanceM * (toHands?.ratio ?? 1) * scale,
+    scale: distanceM * (toHands?.ratio ?? 1) * metresPerPixelPerMetre,
     distanceM,
-    framesUsed: depths.length,
+    framesUsed: feetSeen ? depths.length : head!.framesUsed,
     ankleHeightM,
     rayDownwardComponent,
     depthRatioToFeet: toHands?.ratio ?? null,
-    measuredAt: toHands ? "wrists" : "feet",
+    measuredAt: toHands ? "wrists" : anchoredOn,
+    anchoredOn,
     uncertaintyFraction: toHands ? Math.hypot(atFeet, toHands.sigmaFraction) : atFeet,
   };
   return doubted ? { reading: null, refusedBecause: doubted, readingIfAdmitted: reading } : { reading, refusedBecause: null };

@@ -16,6 +16,7 @@ import {
   LIFTS_WHERE_THE_BODY_MODEL_VOTES,
   RULERS_THAT_MAY_TEACH_A_LIMB,
   readBodyModel,
+  bonesAcrossLifts,
   type StoredBodyModel,
   type AthleteBodyModel,
   type LimbKey,
@@ -1431,6 +1432,9 @@ export function AvBarTrackerDialog({
       (bodyModel as StoredBodyModel | null | undefined)?.byLift?.[exerciseName] ?? null,
       limbSpansUnits,
     );
+    // The same athlete's LiDAR-measured bones from their OTHER lifts: recorded, never voting.
+    const bonesFromOtherLifts = bonesAcrossLifts(bodyModel as StoredBodyModel | null | undefined, exerciseName);
+    const acrossLiftsReading = readBodyModel(bonesFromOtherLifts.model, limbSpansUnits);
     const bodyModelVotes = LIFTS_WHERE_THE_BODY_MODEL_VOTES.includes(exerciseName);
     const bodyModelScale =
       bodyModelReading && bodyModelVotes
@@ -1492,6 +1496,8 @@ export function AvBarTrackerDialog({
       heightIn,
       // The bar is where the hands are, which at an angle is not where the feet are.
       measureAt: "wrists",
+      // With no feet in the picture the head gives the distance, on a lift that stands upright.
+      standsUpright: postureAllowsHeightCalibration(posture),
     });
     const lidarEstimate: ScaleEstimate | null = lidarRuler.reading
       ? { source: "lidar", scale: lidarRuler.reading.scale, uncertaintyFraction: lidarRuler.reading.uncertaintyFraction }
@@ -1680,6 +1686,7 @@ export function AvBarTrackerDialog({
       movementAxis?: { x: number; y: number } | null;
       positionScaleCorrection?: number | null;
       bodyModel?: { scale: number; uncertaintyFraction: number; limbsVoting: number; limbs: Record<string, number>; voted: boolean } | null;
+      bodyModelAcrossLifts?: { scale: number; uncertaintyFraction: number; limbsVoting: number; limbs: Record<string, number>; fromLifts: string[] } | null;
       body3DRuler?: {
         limbs: { limb: string; metres: number; spanUnits: number; scale: number; samples?: number }[];
         heightSource: string | null;
@@ -2485,6 +2492,7 @@ export function AvBarTrackerDialog({
         rayDownwardComponent: lidarRuler.reading ? Math.round(lidarRuler.reading.rayDownwardComponent * 1000) / 1000 : null,
         depthRatioToFeet: lidarRuler.reading?.depthRatioToFeet != null ? Math.round(lidarRuler.reading.depthRatioToFeet * 1000) / 1000 : null,
         measuredAt: lidarRuler.reading?.measuredAt ?? null,
+        anchoredOn: lidarRuler.reading?.anchoredOn ?? null,
         uncertaintyFraction: lidarRuler.reading ? Math.round(lidarRuler.reading.uncertaintyFraction * 1000) / 1000 : null,
         refusedBecause: lidarRuler.refusedBecause,
         scaleIfAdmitted: lidarRuler.readingIfAdmitted?.scale ?? null,
@@ -2507,6 +2515,15 @@ export function AvBarTrackerDialog({
             limbsVoting: bodyModelReading.limbsVoting,
             limbs: bodyModelReading.limbs as Record<string, number>,
             voted: bodyModelVotes,
+          }
+        : null;
+      calibrationDiagnostics.bodyModelAcrossLifts = acrossLiftsReading
+        ? {
+            scale: acrossLiftsReading.scale,
+            uncertaintyFraction: acrossLiftsReading.uncertaintyFraction,
+            limbsVoting: acrossLiftsReading.limbsVoting,
+            limbs: acrossLiftsReading.limbs as Record<string, number>,
+            fromLifts: bonesFromOtherLifts.fromLifts,
           }
         : null;
       // THE SHOULDER RULER, REFUSED OR NOT. Three takes across 2026-10-05/06 had this ruler

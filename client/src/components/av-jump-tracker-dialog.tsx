@@ -412,6 +412,8 @@ export function AvJumpTrackerDialog({
       fovDeg: lidarFovDeg,
       frames: nativeRawFrames,
       heightIn,
+      // A jump stands upright before it starts: the head gives the distance when no feet are seen.
+      standsUpright: true,
     });
     const lidarEstimate = lidarRuler.reading
       ? { source: "lidar" as const, scale: lidarRuler.reading.scale, uncertaintyFraction: lidarRuler.reading.uncertaintyFraction }
@@ -462,7 +464,9 @@ export function AvJumpTrackerDialog({
           voted: false,
         }
       : null;
-    const teachesLimbs = exerciseName != null && jumpVerdict.corroborated && jumpVerdict.scale != null;
+    // A take LiDAR led teaches too (2026-11-30): it is the main ruler and a measured distance.
+    const teachesLimbs =
+      exerciseName != null && jumpVerdict.scale != null && (jumpVerdict.corroborated || jumpVerdict.agreedSources.includes("lidar"));
     // A corroborated LiDAR read teaches from its own scale, as on the bar (athlete-body-model.ts).
     const lidarTeaches = teachesLimbs && lidarEstimate != null && jumpVerdict.agreedSources.includes("lidar");
     const limbTeaching = teachesLimbs
@@ -509,6 +513,7 @@ export function AvJumpTrackerDialog({
         framesUsed: lidarRuler.reading?.framesUsed ?? null,
         ankleHeightM: lidarRuler.reading ? Math.round(lidarRuler.reading.ankleHeightM * 1000) / 1000 : null,
         rayDownwardComponent: lidarRuler.reading ? Math.round(lidarRuler.reading.rayDownwardComponent * 1000) / 1000 : null,
+        anchoredOn: lidarRuler.reading?.anchoredOn ?? null,
         uncertaintyFraction: lidarRuler.reading ? Math.round(lidarRuler.reading.uncertaintyFraction * 1000) / 1000 : null,
         refusedBecause: lidarRuler.refusedBecause,
         scaleIfAdmitted: lidarRuler.readingIfAdmitted?.scale ?? null,
