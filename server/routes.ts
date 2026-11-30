@@ -9067,6 +9067,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
           deadliftMaxLbs: z.number().min(0).max(1500).optional().nullable(),
         }),
       ),
+      // The day the sheet was tested. Left out, the numbers are today's (the old behaviour).
+      testedOn: z
+        .string()
+        .regex(/^\d{4}-\d{2}-\d{2}$/, "Use YYYY-MM-DD")
+        .optional()
+        .nullable(),
     });
     const parsed = schema.safeParse(req.body);
     if (!parsed.success) return res.status(400).json({ message: parsed.error.issues[0]?.message });
@@ -9077,12 +9083,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
     const roster = await storage.getRosterForCoachIncludingHeld(user.id);
     const validIds = new Set(roster.map((a) => a.id));
     let applied = 0;
+    let blank = 0;
     for (const { athleteId, ...fields } of parsed.data.updates) {
       if (!validIds.has(athleteId)) continue;
-      await storage.updateUserProfile(athleteId, fields);
-      applied++;
+      if (await storage.applyTestingDayRow(athleteId, fields, parsed.data.testedOn)) applied++;
+      else blank++;
     }
-    res.json({ applied });
+    res.json({ applied, blank });
   });
 
   app.post("/api/coach/roster/weigh-in/analyze-photo", requireRole("coach"), requireActiveCoachPlan, async (req, res) => {
@@ -9114,13 +9121,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     // historical data entry about an athlete, which question 2 keeps open to the coach.
     const roster = await storage.getRosterForCoachIncludingHeld(user.id);
     const validIds = new Set(roster.map((a) => a.id));
-    let applied = 0;
-    for (const { athleteId, ...entry } of parsed.data.entries) {
-      if (!validIds.has(athleteId)) continue;
-      await storage.createBodyMetric(athleteId, entry);
-      applied++;
-    }
-    res.json({ applied });
+    res.json(await storage.applyWeighIns(parsed.data.entries.filter((e) => validIds.has(e.athleteId))));
   });
 
   app.post("/api/coach/roster/nutrition/analyze-photo", requireRole("coach"), requireActiveCoachPlan, async (req, res) => {
@@ -9178,24 +9179,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
           bodyPart: z.string().trim().min(1).max(60),
           occurredOn: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Use YYYY-MM-DD"),
           description: z.string().trim().max(500).optional().nullable(),
+          // The review screen's "Already resolved" tick. It was drawn, read off the form by the
+          // model, and dropped here, so every imported injury landed as still active.
+          resolved: z.boolean().optional().nullable(),
         }),
       ),
     });
     const parsed = schema.safeParse(req.body);
     if (!parsed.success) return res.status(400).json({ message: parsed.error.issues[0]?.message });
-    // INCLUDING HELD: this set resolves the ids a photographed sheet was matched to, and an id
-    // it does not contain is SILENTLY SKIPPED (`continue`), so filtering would drop a parked
-    // athlete's transcribed row with the response still reporting success. Typing up a sheet is
-    // historical data entry about an athlete, which question 2 keeps open to the coach.
+    // INCLUDING HELD: this set resolves the ids a photographed sheet was matched to. Typing up a
+    // sheet is historical data entry about an athlete, which question 2 keeps open to the coach.
     const roster = await storage.getRosterForCoachIncludingHeld(user.id);
     const validIds = new Set(roster.map((a) => a.id));
-    let applied = 0;
-    for (const { athleteId, ...entry } of parsed.data.entries) {
-      if (!validIds.has(athleteId)) continue;
-      await storage.addInjuryHistoryEntry(athleteId, entry);
-      applied++;
-    }
-    res.json({ applied });
+    const mine = parsed.data.entries.filter((e) => validIds.has(e.athleteId));
+    const result = await storage.applyInjuryIntake(mine);
+    res.json({ ...result, notOnRoster: parsed.data.entries.length - mine.length });
   });
 
   // OVR/Perch (velocity-based training device) printout/screen import --
@@ -9237,7 +9235,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       user.id,
       parsed.data.rows,
     );
-    res.status(201).json({ applied: created.length });
+    res.status(201).json({ applied: created.created.length, alreadyOnFile: created.alreadyOnFile });
   });
 
   app.get(

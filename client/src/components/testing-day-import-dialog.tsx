@@ -21,6 +21,8 @@ import { PhotoUploadField, type PhotoImportStep } from "@/components/photo-uploa
 import type { CapturedPhoto } from "@/lib/photo-capture";
 import { apiRequest, ApiError } from "@/lib/queryClient";
 import { toast } from "sonner";
+import { PhotoImportUnreadRows, invalidateRosterData } from "@/components/photo-import-unread-rows";
+import { todayIso } from "@/lib/local-date";
 import { useT } from "@/i18n";
 
 type RosterEntry = { id: number; name: string };
@@ -69,20 +71,27 @@ export function TestingDayImportDialog({
   const [step, setStep] = useState<PhotoImportStep>("capture");
   const [images, setImages] = useState<CapturedPhoto[]>([]);
   const [rows, setRows] = useState<Row[]>([]);
+  const [unreadable, setUnreadable] = useState<string[]>([]);
+  // The day the sheet was tested. An older day goes into the athlete's testing history on that
+  // day and only replaces their current numbers when nothing newer is on record.
+  const [testedOn, setTestedOn] = useState(todayIso());
 
   function reset() {
     setStep("capture");
     setImages([]);
     setRows([]);
+    setUnreadable([]);
+    setTestedOn(todayIso());
   }
 
   const analyzeMutation = useMutation({
     mutationFn: async () => {
       setStep("analyzing");
       const res = await apiRequest("POST", "/api/coach/roster/testing-day/analyze-photo", { images });
-      return res.json() as Promise<{ rows: Row[] }>;
+      return res.json() as Promise<{ rows: Row[]; unreadable?: string[] }>;
     },
     onSuccess: (data) => {
+      setUnreadable(data.unreadable ?? []);
       setRows(data.rows);
       setStep("review");
     },
@@ -97,12 +106,13 @@ export function TestingDayImportDialog({
       const updates = rows
         .filter((r) => r.athleteId != null)
         .map(({ nameOnSheet, note, ...rest }) => rest);
-      const res = await apiRequest("POST", "/api/coach/roster/testing-day/apply", { updates });
-      return res.json() as Promise<{ applied: number }>;
+      const res = await apiRequest("POST", "/api/coach/roster/testing-day/apply", { updates, testedOn });
+      return res.json() as Promise<{ applied: number; blank?: number }>;
     },
     onSuccess: (data) => {
-      qc.invalidateQueries({ queryKey: ["/api/coach/roster"] });
+      invalidateRosterData(qc);
       toast.success(t.plural(data.applied, "Updated {count} athlete", "Updated {count} athletes"));
+      if (data.blank) toast.message(t("{count} matched rows had no numbers, so nothing was changed for them.", { count: data.blank }));
       onOpenChange(false);
       reset();
     },
@@ -148,6 +158,18 @@ export function TestingDayImportDialog({
             <p className="text-sm text-muted-foreground">
               {t.plural(rows.length, "{matched} of {count} row matched to a roster athlete. Fix any mismatches or numbers before applying.", "{matched} of {count} rows matched to a roster athlete. Fix any mismatches or numbers before applying.", { matched: matchedCount })}
             </p>
+            <PhotoImportUnreadRows names={unreadable} />
+            <div className="min-w-0 space-y-1">
+              <label className="text-xs text-muted-foreground">{t("Date tested")}</label>
+              <Input
+                type="date"
+                className="w-full min-w-0 text-xs sm:w-48"
+                max={todayIso()}
+                value={testedOn}
+                onChange={(e) => setTestedOn(e.target.value || todayIso())}
+                data-testid="testing-day-date"
+              />
+            </div>
             <div className="space-y-3">
               {rows.map((row, i) => (
                 <div key={i} className="space-y-2 rounded-md border border-border p-3">
@@ -172,6 +194,11 @@ export function TestingDayImportDialog({
                       </SelectContent>
                     </Select>
                   </div>
+                  {row.note && (
+                    <p className="rounded-md bg-amber-500/10 p-2 text-xs" data-testid="testing-day-note">
+                      {t("Note from the reader: {note}", { note: row.note })}
+                    </p>
+                  )}
                   <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
                     {FIELDS.map(([key, label]) => (
                       <div key={key} className="min-w-0 space-y-1">

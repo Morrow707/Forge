@@ -22,7 +22,7 @@ import { PhotoUploadField, type PhotoImportStep } from "@/components/photo-uploa
 import type { CapturedPhoto } from "@/lib/photo-capture";
 import { apiRequest, ApiError } from "@/lib/queryClient";
 import { toast } from "sonner";
-import { todayIso } from "@/lib/local-date";
+import { PhotoImportUnreadRows, invalidateRosterData } from "@/components/photo-import-unread-rows";
 import { useT } from "@/i18n";
 
 type RosterEntry = { id: number; name: string };
@@ -56,21 +56,26 @@ export function InjuryIntakeImportDialog({
   const [step, setStep] = useState<PhotoImportStep>("capture");
   const [images, setImages] = useState<CapturedPhoto[]>([]);
   const [rows, setRows] = useState<Row[]>([]);
+  const [unreadable, setUnreadable] = useState<string[]>([]);
 
   function reset() {
     setStep("capture");
     setImages([]);
     setRows([]);
+    setUnreadable([]);
   }
 
   const analyzeMutation = useMutation({
     mutationFn: async () => {
       setStep("analyzing");
       const res = await apiRequest("POST", "/api/coach/roster/injury-intake/analyze-photo", { images });
-      return res.json() as Promise<{ rows: Row[] }>;
+      return res.json() as Promise<{ rows: Row[]; unreadable?: string[] }>;
     },
     onSuccess: (data) => {
-      setRows(data.rows.map((r) => ({ ...r, occurredOn: r.occurredOn ?? todayIso() })));
+      setUnreadable(data.unreadable ?? []);
+      // A date the form does not show stays blank and the row waits for the coach to pick one.
+      // It used to be filled with TODAY, so an old injury off a pre-season form was logged as new.
+      setRows(data.rows);
       setStep("review");
     },
     onError: (err: ApiError) => {
@@ -88,13 +93,15 @@ export function InjuryIntakeImportDialog({
         bodyPart: r.bodyPart,
         occurredOn: r.occurredOn,
         description: r.description || undefined,
+        resolved: r.resolved === true,
       }));
       const res = await apiRequest("POST", "/api/coach/roster/injury-intake/apply", { entries });
-      return res.json() as Promise<{ applied: number }>;
+      return res.json() as Promise<{ applied: number; alreadyOnFile?: number }>;
     },
     onSuccess: (data) => {
-      qc.invalidateQueries({ queryKey: ["/api/coach/roster"] });
+      invalidateRosterData(qc);
       toast.success(t.plural(data.applied, "Logged {count} entry", "Logged {count} entries"));
+      if (data.alreadyOnFile) toast.message(t("{count} already on file were left as they are.", { count: data.alreadyOnFile }));
       onOpenChange(false);
       reset();
     },
@@ -138,6 +145,7 @@ export function InjuryIntakeImportDialog({
             <p className="text-sm text-muted-foreground">
               {t.plural(rows.length, "{ready} of {count} entry ready (matched, with body part and date).", "{ready} of {count} entries ready (matched, with body part and date).", { ready: readyRows.length })}
             </p>
+            <PhotoImportUnreadRows names={unreadable} />
             <div className="space-y-3">
               {rows.map((row, i) => (
                 <div key={i} className="space-y-2 rounded-md border border-border p-3">
@@ -174,6 +182,9 @@ export function InjuryIntakeImportDialog({
                         value={row.occurredOn ?? ""}
                         onChange={(e) => updateRow(i, { occurredOn: e.target.value })}
                       />
+                      {!row.occurredOn && (
+                        <p className="text-[10px] text-amber-600">{t("No date on the form. Pick one to log this entry.")}</p>
+                      )}
                     </div>
                   </div>
                   <div className="min-w-0 space-y-1">

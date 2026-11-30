@@ -6863,5 +6863,14 @@
   "The server did not take it yet. It keeps trying.": "El servidor aún no lo aceptó. Sigue intentándolo.",
   "Waiting for a connection. It sends on its own.": "Esperando conexión. Se envía solo.",
   "{count} set or take is saved on this device and has not reached Forge yet. ": "{count} serie o toma está guardada en este dispositivo y aún no ha llegado a Forge. ",
-  "{count} sets or takes are saved on this device and have not reached Forge yet. ": "{count} series o tomas están guardadas en este dispositivo y aún no han llegado a Forge. "
+  "{count} sets or takes are saved on this device and have not reached Forge yet. ": "{count} series o tomas están guardadas en este dispositivo y aún no han llegado a Forge. ",
+  "{count} already on file were left as they are.": "{count} ya estaban registrados y se dejaron como están.",
+  "No date on the form. Pick one to log this entry.": "El formulario no tiene fecha. Elige una para registrar esta entrada.",
+  "{count} line on the sheet could not be read and is not below: {names}. Add it by hand.": "{count} línea de la hoja no se pudo leer y no aparece abajo: {names}. Agrégala a mano.",
+  "{count} lines on the sheet could not be read and are not below: {names}. Add them by hand.": "{count} líneas de la hoja no se pudieron leer y no aparecen abajo: {names}. Agrégalas a mano.",
+  "{count} matched rows had no numbers, so nothing was changed for them.": "{count} filas emparejadas no tenían números, así que no se cambió nada para ellas.",
+  "Date tested": "Fecha de la prueba",
+  "Note from the reader: {note}": "Nota del lector: {note}",
+  "Not open to the athletic trainer's account. Ask a coach on the staff.": "No disponible para la cuenta del preparador atlético. Pídeselo a un entrenador del equipo.",
+  "Reading a photo needs the program's plan to be active.": "Leer una foto requiere que el plan del programa esté activo."
 }

@@ -22,6 +22,7 @@ import type { CapturedPhoto } from "@/lib/photo-capture";
 import { apiRequest, ApiError } from "@/lib/queryClient";
 import { toast } from "sonner";
 import { todayIso } from "@/lib/local-date";
+import { PhotoImportUnreadRows, invalidateRosterData } from "@/components/photo-import-unread-rows";
 import { useT } from "@/i18n";
 
 type RosterEntry = { id: number; name: string };
@@ -61,20 +62,23 @@ export function TestingDataImportDialog({
   const [step, setStep] = useState<PhotoImportStep>("capture");
   const [images, setImages] = useState<CapturedPhoto[]>([]);
   const [rows, setRows] = useState<Row[]>([]);
+  const [unreadable, setUnreadable] = useState<string[]>([]);
 
   function reset() {
     setStep("capture");
     setImages([]);
     setRows([]);
+    setUnreadable([]);
   }
 
   const analyzeMutation = useMutation({
     mutationFn: async () => {
       setStep("analyzing");
       const res = await apiRequest("POST", "/api/coach/roster/testing-data-import/analyze-photo", { images });
-      return res.json() as Promise<{ rows: Row[] }>;
+      return res.json() as Promise<{ rows: Row[]; unreadable?: string[] }>;
     },
     onSuccess: (data) => {
+      setUnreadable(data.unreadable ?? []);
       setRows(data.rows.map((r) => ({ ...r, date: r.date ?? todayIso() })));
       setStep("review");
     },
@@ -98,11 +102,12 @@ export function TestingDataImportDialog({
         powerWatts: r.powerWatts ?? undefined,
       }));
       const res = await apiRequest("POST", "/api/coach/roster/testing-data-import/apply", { rows: applyRows });
-      return res.json() as Promise<{ applied: number }>;
+      return res.json() as Promise<{ applied: number; alreadyOnFile?: number }>;
     },
     onSuccess: (data) => {
       toast.success(t.plural(data.applied, "Imported {count} row", "Imported {count} rows"));
-      qc.invalidateQueries({ queryKey: ["/api/coach/roster"] });
+      if (data.alreadyOnFile) toast.message(t("{count} already on file were left as they are.", { count: data.alreadyOnFile }));
+      invalidateRosterData(qc);
       onOpenChange(false);
       reset();
     },
@@ -146,6 +151,7 @@ export function TestingDataImportDialog({
             <p className="text-sm text-muted-foreground">
               {t.plural(rows.length, "{ready} of {count} row ready. Review every value.", "{ready} of {count} rows ready. Review every value.", { ready: readyRows.length })}
             </p>
+            <PhotoImportUnreadRows names={unreadable} />
             <div className="space-y-3">
               {rows.map((row, i) => (
                 <div key={i} className="space-y-2 rounded-md border border-border p-3">

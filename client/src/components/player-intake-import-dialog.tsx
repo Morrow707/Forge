@@ -23,6 +23,7 @@ import type { CapturedPhoto } from "@/lib/photo-capture";
 import { apiRequest, ApiError } from "@/lib/queryClient";
 import { toast } from "sonner";
 import { Copy, Check } from "lucide-react";
+import { PhotoImportUnreadRows, invalidateRosterData } from "@/components/photo-import-unread-rows";
 import { useT } from "@/i18n";
 
 type Row = {
@@ -57,6 +58,7 @@ export function PlayerIntakeImportDialog({
   const [step, setStep] = useState<PhotoImportStep | "done">("capture");
   const [images, setImages] = useState<CapturedPhoto[]>([]);
   const [rows, setRows] = useState<Row[]>([]);
+  const [unreadable, setUnreadable] = useState<string[]>([]);
   const [created, setCreated] = useState<CreatedSlot[]>([]);
   const [copiedId, setCopiedId] = useState<number | null>(null);
 
@@ -64,6 +66,7 @@ export function PlayerIntakeImportDialog({
     setStep("capture");
     setImages([]);
     setRows([]);
+    setUnreadable([]);
     setCreated([]);
     setAttested(false);
   }
@@ -72,9 +75,10 @@ export function PlayerIntakeImportDialog({
     mutationFn: async () => {
       setStep("analyzing");
       const res = await apiRequest("POST", "/api/coach/roster/player-intake/analyze-photo", { images });
-      return res.json() as Promise<{ rows: Row[] }>;
+      return res.json() as Promise<{ rows: Row[]; unreadable?: string[] }>;
     },
     onSuccess: (data) => {
+      setUnreadable(data.unreadable ?? []);
       setRows(data.rows);
       setStep("review");
     },
@@ -156,6 +160,7 @@ export function PlayerIntakeImportDialog({
             <p className="text-sm text-muted-foreground">
               {t.plural(rows.length, "{ready} of {count} row have a name and are ready.", "{ready} of {count} rows have a name and are ready.", { ready: readyRows.length })}
             </p>
+            <PhotoImportUnreadRows names={unreadable} />
             {under13.length > 0 && (
               <div className="space-y-2 rounded-md border border-amber-500/40 bg-amber-500/5 p-3">
                 <p className="text-xs font-semibold">

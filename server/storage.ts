@@ -1846,12 +1846,60 @@ const PHOTO_IMPORT_ATHLETE_MATCH_FIELDS = {
   nameOnSheet: z.string().trim().min(1).max(120),
 };
 
-const testingDayRowSchema = z.object({
+/**
+ * How much a photographed sheet's transcription may run to. A team sheet is 30 to 60 rows of
+ * eight numbers; at the old 2,048 cap a sheet past about twenty rows was cut off, and a cut-off
+ * answer is discarded whole, so the coach read "Couldn't read that photo" for a perfectly clear
+ * photo (2026-11-30).
+ */
+const PHOTO_IMPORT_MAX_TOKENS = 8192;
+
+/**
+ * Reads the model's rows through a row schema WITHOUT throwing a whole row away for one bad cell.
+ * A field that fails its range (a misread 480 in a 40-yard column) is dropped from the row and the
+ * rest of the row kept; a row that still cannot be read is NAMED in `unreadable`, so the review
+ * screen can say which lines of the sheet are missing instead of showing a shorter list with no
+ * word about it.
+ */
+export function readPhotoRows<T>(schema: z.ZodType<T>, raw: unknown[]): { rows: T[]; unreadable: string[] } {
+  const rows: T[] = [];
+  const unreadable: string[] = [];
+  for (const candidate of raw) {
+    const first = schema.safeParse(candidate);
+    if (first.success) {
+      rows.push(first.data);
+      continue;
+    }
+    if (candidate && typeof candidate === "object") {
+      const trimmed: Record<string, unknown> = { ...(candidate as Record<string, unknown>) };
+      for (const issue of first.error.issues) {
+        const key = issue.path[0];
+        if (typeof key === "string") delete trimmed[key];
+      }
+      const second = schema.safeParse(trimmed);
+      if (second.success) {
+        rows.push(second.data);
+        continue;
+      }
+    }
+    const named =
+      candidate && typeof candidate === "object"
+        ? ((candidate as Record<string, unknown>).nameOnSheet ?? (candidate as Record<string, unknown>).name)
+        : null;
+    unreadable.push(typeof named === "string" && named.trim() ? named.trim() : "a row with no name");
+  }
+  return { rows, unreadable };
+}
+
+export const testingDayRowSchema = z.object({
   ...PHOTO_IMPORT_ATHLETE_MATCH_FIELDS,
   fortyYardDash: z.number().min(0).max(20).optional().nullable(),
   verticalJumpIn: z.number().min(0).max(60).optional().nullable(),
   broadJumpIn: z.number().min(0).max(200).optional().nullable(),
   proAgilitySeconds: z.number().min(0).max(20).optional().nullable(),
+  // In the tool and on the review screen since the day this was written, and missing HERE, so
+  // zod stripped every 3-cone time before the coach ever saw it (found 2026-11-30).
+  threeConeSeconds: z.number().min(0).max(20).optional().nullable(),
   benchMaxLbs: z.number().min(0).max(1500).optional().nullable(),
   squatMaxLbs: z.number().min(0).max(1500).optional().nullable(),
   deadliftMaxLbs: z.number().min(0).max(1500).optional().nullable(),
@@ -9713,10 +9761,8 @@ export const storage = {
       scoreValue: z.number(),
       notes: z.string().trim().max(300).optional().nullable(),
     });
-    const rows = result.rows
-      .map((r) => rowSchema.safeParse(r))
-      .filter((p) => p.success)
-      .map((p) => p.data)
+    const read = readPhotoRows(rowSchema, result.rows);
+    const rows = read.rows
       .filter((r) => byKey.has(r.testKey))
       .map((r) => {
         const test = byKey.get(r.testKey)!;
@@ -9822,6 +9868,50 @@ export const storage = {
       .values({ athleteId, ...data, bodyRegion: normalizeInjuryRegion(data.bodyPart) })
       .returning();
     return row;
+  },
+
+  /**
+   * A REVIEWED INJURY INTAKE SHEET, WRITTEN WHOLE OR NOT AT ALL (2026-11-30).
+   * An entry already on file for the same athlete, body part and date is skipped and counted, so
+   * photographing the same form twice does not double a medical history. `resolved` is the
+   * form's "already resolved" tick; `resolvedOn` stays null, because the form says the injury is
+   * over and not when, and a date nobody wrote is never made up.
+   */
+  async applyInjuryIntake(
+    entries: (SubmitInjuryInput & { athleteId: number; resolved?: boolean | null })[],
+  ): Promise<{ applied: number; alreadyOnFile: number }> {
+    if (entries.length === 0) return { applied: 0, alreadyOnFile: 0 };
+    return db.transaction(async (tx) => {
+      const existing = await tx
+        .select({
+          athleteId: injuryHistory.athleteId,
+          bodyPart: injuryHistory.bodyPart,
+          occurredOn: injuryHistory.occurredOn,
+        })
+        .from(injuryHistory)
+        .where(inArray(injuryHistory.athleteId, Array.from(new Set(entries.map((e) => e.athleteId)))));
+      const keyOf = (e: { athleteId: number; bodyPart: string; occurredOn: string }) =>
+        `${e.athleteId}|${e.bodyPart.trim().toLowerCase()}|${e.occurredOn}`;
+      const seen = new Set(existing.map(keyOf));
+      let applied = 0;
+      let alreadyOnFile = 0;
+      for (const { athleteId, resolved, ...entry } of entries) {
+        const key = keyOf({ athleteId, ...entry });
+        if (seen.has(key)) {
+          alreadyOnFile++;
+          continue;
+        }
+        seen.add(key);
+        await tx.insert(injuryHistory).values({
+          athleteId,
+          ...entry,
+          bodyRegion: normalizeInjuryRegion(entry.bodyPart),
+          resolved: resolved === true,
+        });
+        applied++;
+      }
+      return { applied, alreadyOnFile };
+    });
   },
 
   /**
@@ -31225,18 +31315,16 @@ These are heuristic biomechanics flags (knee angle, valgus knee-vs-ankle ratio, 
       `Roster (id: name) to match against:\n${rosterList}\n\nTranscribe every row visible in the photo.`,
       images,
       tool,
-      { feature: "testing-day-photo", maxTokens: 2048 },
+      { feature: "testing-day-photo", maxTokens: PHOTO_IMPORT_MAX_TOKENS },
     );
     if (!result || !Array.isArray(result.rows)) {
       return { error: "Couldn't read that photo -- try a clearer shot or enter it manually." };
     }
     const validIds = new Set(roster.map((a) => a.id));
-    const rows = result.rows
-      .map((r) => testingDayRowSchema.safeParse(r))
-      .filter((p) => p.success)
-      .map((p) => p.data)
+    const read = readPhotoRows(testingDayRowSchema, result.rows);
+    const rows = read.rows
       .map((r) => ({ ...r, athleteId: r.athleteId != null && validIds.has(r.athleteId) ? r.athleteId : null }));
-    return { rows };
+    return { rows, unreadable: read.unreadable };
   },
 
   async analyzeWeighInPhoto(
@@ -31286,22 +31374,20 @@ These are heuristic biomechanics flags (knee angle, valgus knee-vs-ankle ratio, 
       `Roster (id: name) to match against:\n${rosterList}\n\nTranscribe every row visible in the photo.`,
       images,
       tool,
-      { feature: "weigh-in-photo", maxTokens: 2048 },
+      { feature: "weigh-in-photo", maxTokens: PHOTO_IMPORT_MAX_TOKENS },
     );
     if (!result || !Array.isArray(result.rows)) {
       return { error: "Couldn't read that photo -- try a clearer shot or enter it manually." };
     }
     const validIds = new Set(roster.map((a) => a.id));
-    const rows = result.rows
-      .map((r) => weighInRowSchema.safeParse(r))
-      .filter((p) => p.success)
-      .map((p) => p.data)
+    const read = readPhotoRows(weighInRowSchema, result.rows);
+    const rows = read.rows
       .map((r) => ({
         ...r,
         athleteId: r.athleteId != null && validIds.has(r.athleteId) ? r.athleteId : null,
         weightUnit: r.weightUnit ?? "lbs",
       }));
-    return { rows };
+    return { rows, unreadable: read.unreadable };
   },
 
   // Free Agent nutrition sheets don't have a roster to match against, so
@@ -31357,18 +31443,16 @@ These are heuristic biomechanics flags (knee angle, valgus knee-vs-ankle ratio, 
         : "Transcribe every row visible in the photo.",
       images,
       tool,
-      { feature: "nutrition-sheet-photo", maxTokens: 2048 },
+      { feature: "nutrition-sheet-photo", maxTokens: PHOTO_IMPORT_MAX_TOKENS },
     );
     if (!result || !Array.isArray(result.rows)) {
       return { error: "Couldn't read that photo -- try a clearer shot or enter it manually." };
     }
     const validIds = new Set(roster.map((a) => a.id));
-    const rows = result.rows
-      .map((r) => nutritionSheetRowSchema.safeParse(r))
-      .filter((p) => p.success)
-      .map((p) => p.data)
+    const read = readPhotoRows(nutritionSheetRowSchema, result.rows);
+    const rows = read.rows
       .map((r) => ({ ...r, athleteId: r.athleteId != null && validIds.has(r.athleteId) ? r.athleteId : null }));
-    return { rows };
+    return { rows, unreadable: read.unreadable };
   },
 
   async analyzeInjuryIntakePhoto(
@@ -31420,18 +31504,16 @@ These are heuristic biomechanics flags (knee angle, valgus knee-vs-ankle ratio, 
       `Roster (id: name) to match against:\n${rosterList}\n\nTranscribe every entry visible in the photo.`,
       images,
       tool,
-      { feature: "injury-intake-photo", maxTokens: 2048 },
+      { feature: "injury-intake-photo", maxTokens: PHOTO_IMPORT_MAX_TOKENS },
     );
     if (!result || !Array.isArray(result.rows)) {
       return { error: "Couldn't read that photo -- try a clearer shot or enter it manually." };
     }
     const validIds = new Set(roster.map((a) => a.id));
-    const rows = result.rows
-      .map((r) => injuryIntakeRowSchema.safeParse(r))
-      .filter((p) => p.success)
-      .map((p) => p.data)
+    const read = readPhotoRows(injuryIntakeRowSchema, result.rows);
+    const rows = read.rows
       .map((r) => ({ ...r, athleteId: r.athleteId != null && validIds.has(r.athleteId) ? r.athleteId : null }));
-    return { rows };
+    return { rows, unreadable: read.unreadable };
   },
 
   // OVR/Perch (or similar velocity-based training device) printout import --
@@ -31490,18 +31572,88 @@ These are heuristic biomechanics flags (knee angle, valgus knee-vs-ankle ratio, 
       `Roster (id: name) to match against:\n${rosterList}\n\nTranscribe every row visible in the photo.`,
       images,
       tool,
-      { feature: "imported-testing-photo", maxTokens: 4096 },
+      { feature: "imported-testing-photo", maxTokens: PHOTO_IMPORT_MAX_TOKENS },
     );
     if (!result || !Array.isArray(result.rows)) {
       return { error: "Couldn't read that photo -- try a clearer shot or enter it manually." };
     }
     const validIds = new Set(roster.map((a) => a.id));
-    const rows = result.rows
-      .map((r) => importedTestingDataRowSchema.safeParse(r))
-      .filter((p) => p.success)
-      .map((p) => p.data)
+    const read = readPhotoRows(importedTestingDataRowSchema, result.rows);
+    const rows = read.rows
       .map((r) => ({ ...r, athleteId: r.athleteId != null && validIds.has(r.athleteId) ? r.athleteId : null }));
-    return { rows };
+    return { rows, unreadable: read.unreadable };
+  },
+
+  /**
+   * A REVIEWED WEIGH-IN SHEET, WRITTEN WHOLE OR NOT AT ALL (2026-11-30). A weigh-in already on
+   * file for the same athlete, day, weight and unit is skipped and counted, so photographing the
+   * same sheet twice does not put two points on every athlete's chart.
+   */
+  async applyWeighIns(
+    entries: { athleteId: number; date: string; weight: number; weightUnit: "lbs" | "kg" }[],
+  ): Promise<{ applied: number; alreadyOnFile: number }> {
+    if (entries.length === 0) return { applied: 0, alreadyOnFile: 0 };
+    return db.transaction(async (tx) => {
+      const existing = await tx
+        .select({
+          athleteId: bodyMetrics.athleteId,
+          date: bodyMetrics.date,
+          weight: bodyMetrics.weight,
+          weightUnit: bodyMetrics.weightUnit,
+        })
+        .from(bodyMetrics)
+        .where(inArray(bodyMetrics.athleteId, Array.from(new Set(entries.map((e) => e.athleteId)))));
+      const keyOf = (e: { athleteId: number; date: string; weight: number; weightUnit: string }) =>
+        `${e.athleteId}|${e.date}|${e.weight}|${e.weightUnit}`;
+      const seen = new Set(existing.map(keyOf));
+      const fresh = entries.filter((e) => {
+        const key = keyOf(e);
+        if (seen.has(key)) return false;
+        seen.add(key);
+        return true;
+      });
+      if (fresh.length > 0) await tx.insert(bodyMetrics).values(fresh);
+      return { applied: fresh.length, alreadyOnFile: entries.length - fresh.length };
+    });
+  },
+
+  /**
+   * ONE ATHLETE'S ROW OFF A REVIEWED TESTING SHEET (2026-11-30).
+   *
+   * - A blank box is "not on the sheet", never "clear it": only the numbers that are there are
+   *   written. The review screen sends null for a box the coach emptied, and that null used to
+   *   wipe the number already on the athlete's profile.
+   * - A sheet dated before today is written to the testing HISTORY on its own date. It becomes
+   *   the athlete's current numbers only when nothing on record is newer, so last spring's sheet
+   *   typed up in the fall does not overwrite this fall's times.
+   * - Answers false when the row held no number at all, so "updated 30 athletes" counts athletes
+   *   something was written for.
+   */
+  async applyTestingDayRow(
+    athleteId: number,
+    row: Partial<Record<(typeof TESTING_FIELDS)[number], number | null | undefined>>,
+    testedOn?: string | null,
+  ): Promise<boolean> {
+    const fields = Object.fromEntries(
+      TESTING_FIELDS.filter((f) => typeof row[f] === "number").map((f) => [f, row[f] as number]),
+    ) as Partial<Record<(typeof TESTING_FIELDS)[number], number>>;
+    if (Object.keys(fields).length === 0) return false;
+    const today = await this.todayForAthlete(athleteId);
+    if (!testedOn || testedOn >= today) {
+      await this.updateUserProfile(athleteId, fields);
+      return true;
+    }
+    await db
+      .insert(testingResults)
+      .values({ athleteId, date: testedOn, ...fields })
+      .onConflictDoUpdate({ target: [testingResults.athleteId, testingResults.date], set: fields });
+    const [newer] = await db
+      .select({ id: testingResults.id })
+      .from(testingResults)
+      .where(and(eq(testingResults.athleteId, athleteId), gt(testingResults.date, testedOn)))
+      .limit(1);
+    if (!newer) await db.update(users).set(fields).where(eq(users.id, athleteId));
+    return true;
   },
 
   async createImportedTestingDataRows(
@@ -31530,8 +31682,34 @@ These are heuristic biomechanics flags (knee angle, valgus knee-vs-ankle ratio, 
         velocityMps: r.velocityMps ?? null,
         powerWatts: r.powerWatts ?? null,
       }));
-    if (values.length === 0) return [];
-    return db.insert(importedTestingData).values(values).returning();
+    if (values.length === 0) return { created: [], alreadyOnFile: 0 };
+    // A row already on file with every number the same is the same printout photographed twice:
+    // skipped and counted, never stored a second time (2026-11-30).
+    return db.transaction(async (tx) => {
+      const existing = await tx
+        .select()
+        .from(importedTestingData)
+        .where(inArray(importedTestingData.athleteId, Array.from(new Set(values.map((v) => v.athleteId)))));
+      const keyOf = (r: {
+        athleteId: number;
+        date: string;
+        exerciseName: string;
+        setNumber: number | null;
+        loadLbs: number | null;
+        velocityMps: number | null;
+        powerWatts: number | null;
+      }) =>
+        [r.athleteId, r.date, r.exerciseName.trim().toLowerCase(), r.setNumber, r.loadLbs, r.velocityMps, r.powerWatts].join("|");
+      const seen = new Set(existing.map(keyOf));
+      const fresh = values.filter((v) => {
+        const key = keyOf(v);
+        if (seen.has(key)) return false;
+        seen.add(key);
+        return true;
+      });
+      const created = fresh.length > 0 ? await tx.insert(importedTestingData).values(fresh).returning() : [];
+      return { created, alreadyOnFile: values.length - fresh.length };
+    });
   },
 
   /**
@@ -31602,16 +31780,14 @@ These are heuristic biomechanics flags (knee angle, valgus knee-vs-ankle ratio, 
       "Transcribe every person visible on the intake sheet.",
       images,
       tool,
-      { feature: "player-intake-photo", maxTokens: 4096 },
+      { feature: "player-intake-photo", maxTokens: PHOTO_IMPORT_MAX_TOKENS },
     );
     if (!result || !Array.isArray(result.rows)) {
       return { error: "Couldn't read that photo -- try a clearer shot or enter it manually." };
     }
-    const rows = result.rows
-      .map((r) => playerIntakeRowSchema.safeParse(r))
-      .filter((p) => p.success)
-      .map((p) => p.data);
-    return { rows };
+    const read = readPhotoRows(playerIntakeRowSchema, result.rows);
+    const rows = read.rows;
+    return { rows, unreadable: read.unreadable };
   },
 
   async createProvisionalAthletes(
@@ -31630,38 +31806,78 @@ These are heuristic biomechanics flags (knee angle, valgus knee-vs-ankle ratio, 
      * fifteen-year-olds has attested about the ten-year-old, not about the other twenty. */
     coppaAttested = false,
   ) {
-    const created: (typeof provisionalAthletes.$inferSelect)[] = [];
-    for (const row of rows) {
-      let claimCode = generateClaimCode();
-      while (
-        await db.query.provisionalAthletes.findFirst({ where: eq(provisionalAthletes.claimCode, claimCode) })
-      ) {
-        claimCode = generateClaimCode();
+    // WHOLE OR NOT AT ALL, AND THE SAME SHEET TWICE GIVES THE SAME CODES (2026-11-30).
+    // - A blank sport or position and a zero height or weight are "not on the sheet" and are
+    //   stored as nothing. Stored as "" or 0 they read as present-and-empty: the claim page asked
+    //   the athlete for them and the claim then preferred the empty stored value, so that
+    //   athlete's link failed with "required" however many times they filled the form in.
+    // - Height is whole inches in the table; 70.5 used to throw after the rows above it had
+    //   already been inserted.
+    // - A person already waiting under this program with the same name (and no different age)
+    //   gets their existing slot back, code included, instead of a second slot.
+    const blankToNull = (v: string | null | undefined) => (v && v.trim() ? v.trim() : null);
+    const positiveOrNull = (v: number | null | undefined) => (typeof v === "number" && v > 0 ? v : null);
+    const coachIds = await this.getEffectiveCoachIds(coachId);
+    return db.transaction(async (tx) => {
+      const waiting = await tx
+        .select()
+        .from(provisionalAthletes)
+        .where(inArray(provisionalAthletes.coachId, coachIds));
+      const created: (typeof provisionalAthletes.$inferSelect)[] = [];
+      for (const row of rows) {
+        const name = row.name.trim();
+        const already = [...waiting, ...created].find(
+          (w) =>
+            w.name.trim().toLowerCase() === name.toLowerCase() &&
+            (w.age == null || row.age == null || w.age === row.age),
+        );
+        if (already) {
+          if (!created.includes(already)) created.push(already);
+          continue;
+        }
+        let claimCode = generateClaimCode();
+        while (
+          (await tx.select({ id: provisionalAthletes.id }).from(provisionalAthletes).where(eq(provisionalAthletes.claimCode, claimCode)).limit(1)).length > 0
+        ) {
+          claimCode = generateClaimCode();
+        }
+        const heightIn = positiveOrNull(row.heightIn);
+        const [inserted] = await tx
+          .insert(provisionalAthletes)
+          .values({
+            coachId,
+            claimCode,
+            name,
+            heightIn: heightIn == null ? null : Math.round(heightIn),
+            bodyWeightLbs: positiveOrNull(row.bodyWeightLbs),
+            age: row.age ?? null,
+            gender: row.gender ?? null,
+            coppaAttestedAt:
+              coppaAttested && needsCoppaAttestation({ age: row.age }) ? new Date() : null,
+            sport: blankToNull(row.sport),
+            position: blankToNull(row.position),
+          })
+          .returning();
+        created.push(inserted);
       }
-      const [inserted] = await db
-        .insert(provisionalAthletes)
-        .values({
-          coachId,
-          claimCode,
-          name: row.name,
-          heightIn: row.heightIn ?? null,
-          bodyWeightLbs: row.bodyWeightLbs ?? null,
-          age: row.age ?? null,
-          gender: row.gender ?? null,
-          coppaAttestedAt:
-            coppaAttested && needsCoppaAttestation({ age: row.age }) ? new Date() : null,
-          sport: row.sport ?? null,
-          position: row.position ?? null,
-        })
-        .returning();
-      created.push(inserted);
-    }
-    return created;
+      return created;
+    });
+  },
+
+  /**
+   * Whose waiting slots a coach sees and may remove. The head coach and an assistant who sees the
+   * whole roster see every slot the staff made (they used to see only their own, so a slot an
+   * assistant made was invisible to the head coach). An assistant narrowed to teams sees the ones
+   * they made: a waiting slot has no team yet, so there is nothing else to scope it by.
+   */
+  async provisionalSlotOwnersFor(coachId: number): Promise<number[]> {
+    const scope = await this.getCoachTeamScope(coachId);
+    return scope === null ? this.getEffectiveCoachIds(coachId) : [coachId];
   },
 
   async getProvisionalAthletesForCoach(coachId: number) {
     return db.query.provisionalAthletes.findMany({
-      where: eq(provisionalAthletes.coachId, coachId),
+      where: inArray(provisionalAthletes.coachId, await this.provisionalSlotOwnersFor(coachId)),
       orderBy: desc(provisionalAthletes.createdAt),
     });
   },
@@ -31669,7 +31885,12 @@ These are heuristic biomechanics flags (knee angle, valgus knee-vs-ankle ratio, 
   async deleteProvisionalAthlete(coachId: number, id: number) {
     await db
       .delete(provisionalAthletes)
-      .where(and(eq(provisionalAthletes.id, id), eq(provisionalAthletes.coachId, coachId)));
+      .where(
+        and(
+          eq(provisionalAthletes.id, id),
+          inArray(provisionalAthletes.coachId, await this.provisionalSlotOwnersFor(coachId)),
+        ),
+      );
   },
 
   // Deliberately unauthenticated lookup -- the claim page needs to show
@@ -31722,8 +31943,10 @@ These are heuristic biomechanics flags (knee angle, valgus knee-vs-ankle ratio, 
     // above -- required even though this athlete is coach-provisioned
     // (not a Free Agent today), since users.signupSport needs a real value
     // in case this athlete ever leaves their coach and becomes one later.
-    const sport = provisional.sport ?? input.sport;
-    const position = provisional.position ?? input.position;
+    // `||`, not `??`: a slot made before 2026-11-30 can hold "" or 0 for a box that was blank on
+    // the sheet, and the claim page asks for exactly those (`needsSport: !provisional.sport`).
+    const sport = provisional.sport?.trim() || input.sport;
+    const position = provisional.position?.trim() || input.position;
     if (!sport || !position) {
       return { error: "Sport and position are required to finish creating this account." as const };
     }
@@ -31731,8 +31954,8 @@ These are heuristic biomechanics flags (knee angle, valgus knee-vs-ankle ratio, 
     // calibration hard-requires a real height (see pose-tracking.ts's calibrateFromFrames), so a
     // coach-provisioned account with neither the intake sheet nor the claim form supplying one
     // would silently produce no tracked numbers from any mode.
-    const heightIn = provisional.heightIn ?? input.heightIn;
-    const bodyWeightLbs = provisional.bodyWeightLbs ?? input.bodyWeightLbs;
+    const heightIn = provisional.heightIn || input.heightIn;
+    const bodyWeightLbs = provisional.bodyWeightLbs || input.bodyWeightLbs;
     if (!heightIn || !bodyWeightLbs) {
       return { error: "Height and weight are required to finish creating this account." as const };
     }
@@ -31812,7 +32035,14 @@ These are heuristic biomechanics flags (knee angle, valgus knee-vs-ankle ratio, 
         `claimProvisionalAthlete: roster seat claim failed after account creation (user ${user.id}, coach ${provisional.coachId}): ${claimed.error}`,
       );
     }
-    await this.deleteProvisionalAthlete(provisional.coachId, provisional.id);
+    // AN ASSISTANT NARROWED TO TEAMS SEES ONLY ATHLETES ON THOSE TEAMS, so the athlete they
+    // signed up vanished from their own roster the moment the claim landed. The athlete joins the
+    // first of that coach's teams; the coach or the head coach can move them (2026-11-30).
+    const creatorTeams = await this.getCoachTeamScope(provisional.coachId);
+    if (claimed.ok && creatorTeams && creatorTeams.length > 0) {
+      await this.addAthleteToTeam(Math.min(...creatorTeams), user.id);
+    }
+    await db.delete(provisionalAthletes).where(eq(provisionalAthletes.id, provisional.id));
     return { user, coachId: provisional.coachId, tier };
   },
 

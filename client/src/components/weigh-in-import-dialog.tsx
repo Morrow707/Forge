@@ -22,6 +22,7 @@ import type { CapturedPhoto } from "@/lib/photo-capture";
 import { apiRequest, ApiError } from "@/lib/queryClient";
 import { toast } from "sonner";
 import { todayIso } from "@/lib/local-date";
+import { PhotoImportUnreadRows, invalidateRosterData } from "@/components/photo-import-unread-rows";
 import { useT } from "@/i18n";
 
 type RosterEntry = { id: number; name: string };
@@ -51,12 +52,14 @@ export function WeighInImportDialog({
   const [step, setStep] = useState<PhotoImportStep>("capture");
   const [images, setImages] = useState<CapturedPhoto[]>([]);
   const [rows, setRows] = useState<Row[]>([]);
+  const [unreadable, setUnreadable] = useState<string[]>([]);
   const [date, setDate] = useState(() => todayIso());
 
   function reset() {
     setStep("capture");
     setImages([]);
     setRows([]);
+    setUnreadable([]);
     setDate(todayIso());
   }
 
@@ -64,9 +67,10 @@ export function WeighInImportDialog({
     mutationFn: async () => {
       setStep("analyzing");
       const res = await apiRequest("POST", "/api/coach/roster/weigh-in/analyze-photo", { images });
-      return res.json() as Promise<{ rows: Row[] }>;
+      return res.json() as Promise<{ rows: Row[]; unreadable?: string[] }>;
     },
     onSuccess: (data) => {
+      setUnreadable(data.unreadable ?? []);
       setRows(data.rows);
       setStep("review");
     },
@@ -82,11 +86,12 @@ export function WeighInImportDialog({
         .filter((r) => r.athleteId != null)
         .map((r) => ({ athleteId: r.athleteId, date, weight: r.weight, weightUnit: r.weightUnit }));
       const res = await apiRequest("POST", "/api/coach/roster/weigh-in/apply", { entries });
-      return res.json() as Promise<{ applied: number }>;
+      return res.json() as Promise<{ applied: number; alreadyOnFile?: number }>;
     },
     onSuccess: (data) => {
-      qc.invalidateQueries({ queryKey: ["/api/coach/roster"] });
+      invalidateRosterData(qc);
       toast.success(t.plural(data.applied, "Logged {count} weigh-in", "Logged {count} weigh-ins"));
+      if (data.alreadyOnFile) toast.message(t("{count} already on file were left as they are.", { count: data.alreadyOnFile }));
       onOpenChange(false);
       reset();
     },
@@ -141,6 +146,7 @@ export function WeighInImportDialog({
             <p className="text-sm text-muted-foreground">
               {t.plural(rows.length, "{matched} of {count} row matched.", "{matched} of {count} rows matched.", { matched: matchedCount })}
             </p>
+            <PhotoImportUnreadRows names={unreadable} />
             <div className="space-y-2">
               {rows.map((row, i) => (
                 <div key={i} className="flex items-center gap-2 rounded-md border border-border p-2">

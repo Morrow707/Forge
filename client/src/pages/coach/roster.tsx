@@ -336,6 +336,21 @@ export default function CoachRoster() {
   // below the component for the picker's own list.
   const [photoImportPickerOpen, setPhotoImportPickerOpen] = useState(false);
   const [activePhotoImport, setActivePhotoImport] = useState<PhotoImportKind | null>(null);
+  // SAID BEFORE THE PHOTO IS TAKEN. The server refuses a reading without the program's plan, and
+  // refuses the athletic trainer every sheet but the injury intake; both used to be learned only
+  // after the sheet had been photographed and sent.
+  const { data: coachEntitlements } = useQuery<{ planActive?: boolean }>({
+    queryKey: ["/api/coach/entitlements"],
+  });
+  const photoImportBlockedReason = (kind: PhotoImportKind): string | null => {
+    if (currentCoach?.isAthleticTrainer && kind !== "injury") {
+      return t("Not open to the athletic trainer's account. Ask a coach on the staff.");
+    }
+    if (coachEntitlements?.planActive === false) {
+      return t("Reading a photo needs the program's plan to be active.");
+    }
+    return null;
+  };
 
   const [rosterSearch, setRosterSearch] = useState("");
   const [healthFilter, setHealthFilter] = useState<"all" | HealthStatus>("all");
@@ -1545,51 +1560,59 @@ export default function CoachRoster() {
             <DialogTitle>{t("Import from Photo")}</DialogTitle>
           </DialogHeader>
           <div className="space-y-2">
-            {PHOTO_IMPORT_OPTIONS.map(({ kind, label, description, icon: Icon }) => (
+            {PHOTO_IMPORT_OPTIONS.map(({ kind, label, description, icon: Icon }) => {
+              const blocked = photoImportBlockedReason(kind);
+              return (
               <button
                 key={kind}
                 type="button"
+                disabled={blocked !== null}
                 onClick={() => {
                   setPhotoImportPickerOpen(false);
                   setActivePhotoImport(kind);
                 }}
-                className="flex w-full items-center gap-3 rounded-md border border-border p-3 text-left hover:border-primary"
+                className="flex w-full items-center gap-3 rounded-md border border-border p-3 text-left hover:border-primary disabled:opacity-60 disabled:hover:border-border"
               >
                 <Icon className="h-5 w-5 shrink-0 text-primary" />
                 <div className="min-w-0">
                   <p className="text-sm font-medium">{t(label)}</p>
-                  <p className="truncate text-xs text-muted-foreground">{t(description)}</p>
+                  <p className={blocked ? "text-xs text-amber-600" : "truncate text-xs text-muted-foreground"}>
+                    {blocked ?? t(description)}
+                  </p>
                 </div>
               </button>
-            ))}
+              );
+            })}
           </div>
         </DialogContent>
       </Dialog>
 
+      {/* allSeats, parked athletes included: a sheet typed up in the off season has their names on
+          it, the server matches and accepts them, and the dropdown used to have no entry for them. */}
       <TestingDayImportDialog
         open={activePhotoImport === "testing-day"}
         onOpenChange={(o) => setActivePhotoImport(o ? "testing-day" : null)}
-        roster={roster}
+        roster={allSeats}
       />
       <WeighInImportDialog
         open={activePhotoImport === "weigh-in"}
         onOpenChange={(o) => setActivePhotoImport(o ? "weigh-in" : null)}
-        roster={roster}
+        roster={allSeats}
       />
       <NutritionSheetImportDialog
         open={activePhotoImport === "nutrition"}
         onOpenChange={(o) => setActivePhotoImport(o ? "nutrition" : null)}
-        roster={roster}
+        roster={allSeats}
       />
       <InjuryIntakeImportDialog
         open={activePhotoImport === "injury"}
         onOpenChange={(o) => setActivePhotoImport(o ? "injury" : null)}
-        roster={roster}
+        roster={allSeats}
       />
       <TestingDataImportDialog
         open={activePhotoImport === "testing-data"}
         onOpenChange={(o) => setActivePhotoImport(o ? "testing-data" : null)}
-        roster={roster}
+        roster={allSeats}
       />
       <PlayerIntakeImportDialog
         open={activePhotoImport === "player-intake"}
