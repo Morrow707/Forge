@@ -368,6 +368,8 @@ export function AvSwingTrackerDialog({
     // bar and the jump (lidar-floor-witness.ts).
     // Since 2026-11-30 LiDAR is the main ruler when it has a reading (reconcileScaleEstimates).
     const lidar = lidarFloorWitness({
+      // The feet stay on the floor: read them where they stand, not on the walk in.
+      feetStayOnTheFloor: true,
       recording: recordingStats,
       activeFormat: captureDeviceInfo.activeFormat,
       frames: nativeRawFrames,

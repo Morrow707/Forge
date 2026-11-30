@@ -1516,6 +1516,11 @@ export function AvBarTrackerDialog({
       measureAt: "wrists",
       // With no feet in the picture the head gives the distance, on a lift that stands upright.
       standsUpright: postureAllowsHeightCalibration(posture),
+      // A bar lift's feet stay on the floor: read them during the lift, not on the walk to the bar.
+      feetStayOnTheFloor: true,
+      // Standing, the bar is over the feet: its distance comes from geometry. A hinge keeps the
+      // 3D pose ratio (the 11-30 RDL read +2.5% with it and -14% by geometry; one take, Rule #5).
+      handsOverFeet: postureAllowsHeightCalibration(posture),
     });
     const lidarEstimate: ScaleEstimate | null = lidarRuler.reading
       ? { source: "lidar", scale: lidarRuler.reading.scale, uncertaintyFraction: lidarRuler.reading.uncertaintyFraction }
@@ -2510,6 +2515,8 @@ export function AvBarTrackerDialog({
         rayDownwardComponent: lidarRuler.reading ? Math.round(lidarRuler.reading.rayDownwardComponent * 1000) / 1000 : null,
         depthRatioToFeet: lidarRuler.reading?.depthRatioToFeet != null ? Math.round(lidarRuler.reading.depthRatioToFeet * 1000) / 1000 : null,
         measuredAt: lidarRuler.reading?.measuredAt ?? null,
+        handsDistanceFrom: lidarRuler.reading?.handsDistanceFrom ?? null,
+        poseDepthRatioToFeet: lidarRuler.reading?.poseDepthRatioToFeet != null ? Math.round(lidarRuler.reading.poseDepthRatioToFeet * 1000) / 1000 : null,
         anchoredOn: lidarRuler.reading?.anchoredOn ?? null,
         ...sceneRecord(lidarRuler),
         uncertaintyFraction: lidarRuler.reading ? Math.round(lidarRuler.reading.uncertaintyFraction * 1000) / 1000 : null,

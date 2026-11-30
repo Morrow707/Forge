@@ -16,6 +16,44 @@ See the RULE #1 section at the top of CLAUDE.md for the full statement.
 
 ## STATUS BOARD -- READ THIS FIRST ON ANY CALIBRATION DAY (updated 2026-11-30, round thirty: the first LiDAR take, and two bar takes lost to a crash)
 
+**ROUND THIRTY, SET 2, 2026-11-30 (build 886, 0.5x): THE FIRST BAR LIFTS WITH LIDAR. ALL THREE SAVED.**
+
+OVR: squat 29.3in / 0.734 / 1.066; RDL 23.4in / 0.876 / 1.49; box jump reps 2-6 26.3in / 1.41 / 2.808.
+
+| Lift | Reps | Range | Mean | Peak | LiDAR alone |
+|---|---|---|---|---|---|
+| Back Squat (file) | 5 of 5 | -13.7% | -10.1% | -9.0% | -17% |
+| Romanian Deadlift (file) | 8 of 8 | +2.5% | +9.6% | +7.4% | +0.8% |
+| Box Jump (live) | 5 of 5 | -1.0% (height) | 0.0% | -1.0% | within 1% of the blend |
+
+- **Bug first, a shared rule: LiDAR read the squat's feet on the walk to the rack.** `floorAnchoredScale`
+  took the lowest feet in the image (right for a box, which is above the floor). Walking from the
+  phone to the bar puts the feet lower still, so it read 106 walk-in frames of 823 and put the feet
+  at 1.95m. A lift whose feet stay on the floor now reads them where they DWELL
+  (`feetWhereTheyDwell`, `feetStayOnTheFloor`: bar, kettlebell, med ball, swing); the jump keeps the
+  lowest feet. Replayed on the squat's stored ankles: 2.79m. The RDL reads 2.13m by either rule.
+- **Second, standing lifts only: the hands' distance comes from geometry, not the 3D pose.** The
+  3D pose said the bar on the back was 14.5% farther than the feet. The bar is over the feet, so
+  the wrist's ray meets the upright plane through the ankles at its depth (`handsOverFeetRatio`,
+  `handsOverFeet`): x0.949. With both fixes the squat's LiDAR reads -1.7% and the blend **-2.05%**
+  (mean about +2.0%, peak about +3.3%). **A hinge keeps the pose ratio**: on the RDL geometry reads
+  0.926 and the take -14%, where the pose ratio (1.106) reads +2.5%. One take each way; the RDL's
+  per-rep ranges scatter 50.6-70.1cm against the sensor's 57-63, so its required scale is soft
+  (Rule #5). `lidarFloor.handsDistanceFrom` and `poseDepthRatioToFeet` record which was used and
+  what the other read. Read both on the next RDL.
+- **Steps (RULE #6), with their cost on the ledger:** squat `heightRulerUncertainty` 0.16 -> 0.17
+  (today -2.05 -> -1.92; the 17 earlier squats average 2.73% -> 2.96%); RDL
+  `body3DCorrectedUncertainty` 0.15 -> 0.14 (today +2.54 -> +2.27; the 16 earlier RDLs 7.06% ->
+  7.16%); Box Jump `body3DCorrectedUncertainty` 0.2 -> 0.19 (peak -1.0 -> -0.9, mean 0.0 -> +0.1, a
+  wash). Each moves today's take and costs the older ones a little; say so when asked.
+- **LiDAR's scan** (camera 1.64-1.69m above the floor on all four takes today; floor 21-23% of the
+  view on the bar lifts, 47-70% on the jumps). The scene's depth at the body read 2.3-3.5m on every
+  take: it is taken at Record, before the athlete is in place, so it is the background.
+- **Recorded, not fixed:** the squat's plate was boxed at 0.66 of its size and refused; the RDL's at
+  1.66 and refused. RDL mean +9.6% with range +2.5%: its drive times read 4% short. The body
+  memory voted on the RDL at +8%. The ledger has no LiDAR candidate, so today's bar takes are
+  fixtures (`ovr-2026-11-30-set-2-export.json`), not rows.
+
 **ROUND THIRTY, 2026-11-30 (build 883, 0.5x): THE FIRST LIDAR TAKE, AND A SQUAT AND AN RDL THAT WERE NEVER SAVED.**
 
 - **Bug first: every bar-lift take on 883 crashed after Stop and saved nothing.** Scott filmed Back

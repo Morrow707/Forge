@@ -66,7 +66,6 @@ const MIN_DISTANCE_M = 0.3;
 const MAX_DISTANCE_M = 15;
 const MIN_ANKLE_VISIBILITY = 0.5;
 const MIN_FRAMES = 5;
-const LOWEST_FEET_QUANTILE = 0.9;
 const FLOOR_BAND_OF_FRAME = 0.02;
 const HALF = 0.5;
 const DEGREES_IN_HALF_TURN = 180;
@@ -87,6 +86,9 @@ export type LidarFloorReading = {
   depthRatioToFeet: number | null;
   /** Where the scale was read: at the anchor (feet or head), or carried out to the hands. */
   measuredAt: "feet" | "wrists" | "head" | "scene";
+  /** How the feet's distance was carried to the hands, and what the 3D pose's ratio read beside it. */
+  handsDistanceFrom?: "over_the_feet" | "pose_depth" | null;
+  poseDepthRatioToFeet?: number | null;
   /** What gave the distance: a point of known height above the floor (feet, head), or LiDAR's
    *  own depth of the scene at the athlete's torso (lidar-scene-ruler.ts). */
   anchoredOn: "feet" | "head" | "scene";
@@ -268,6 +270,82 @@ function headAnchor(
   };
 }
 
+const LOWEST_FEET_QUANTILE = 0.9;
+
+/** THE FEET THE DISTANCE IS READ FROM, ON A JUMP: THE LOWEST FEET IN THE IMAGE (2026-11-25).
+ *  A box jump stands on a 61cm box for seconds, and a foot on the box is not on the plane the ray
+ *  is cut against. Feet on the floor are the lowest feet in the image, so only frames whose ankles
+ *  sit within a band of the lowest they went (the 90th percentile, so one stray landmark cannot
+ *  set it) are read. */
+export function feetLowestInTheImage<T extends { py: number }>(perFrame: T[]): T[] {
+  if (perFrame.length === 0) return [];
+  const ys = perFrame.map((r) => r.py).sort((a, b) => a - b);
+  const lowestFeet = ys[Math.floor((ys.length - 1) * LOWEST_FEET_QUANTILE)];
+  return perFrame.filter((r) => r.py >= lowestFeet - FLOOR_BAND_OF_FRAME);
+}
+
+/** THE FEET THE DISTANCE IS READ FROM, ON A LIFT WHOSE FEET STAY ON THE FLOOR: WHERE THEY DWELL.
+ *
+ *  The athlete walks from the phone to the bar. Those feet are on the floor but NEARER, and sit
+ *  LOWER in the image, so the lowest-feet rule above reads the walk and not the lift. Round
+ *  thirty, 2026-11-30, Back Squat set 2 on build 886 beside the OVR: it read 106 walk-in frames of
+ *  823, put the feet at 1.95m, and LiDAR's scale came out 17% under what the sensor requires
+ *  (and under what the athlete's own shoulder-to-ankle length in the frame requires). Replayed on
+ *  that take's stored ankles this rule reads 2.77m. The RDL the same day (bar at the feet, a short
+ *  walk) reads 2.13m by either rule.
+ *
+ *  Each frame's dwell is how many frames have their ankles within one band of it. The frame with
+ *  the most is where the athlete stood for the lift, and the frames within a band of it are read.
+ *  A lift whose feet never move keeps every frame. */
+export function feetWhereTheyDwell<T extends { py: number }>(perFrame: T[]): T[] {
+  if (perFrame.length === 0) return [];
+  const sorted = [...perFrame].sort((a, b) => a.py - b.py);
+  let lo = 0;
+  let hi = 0;
+  const dwell = sorted.map((r) => {
+    while (sorted[lo].py < r.py - FLOOR_BAND_OF_FRAME) lo += 1;
+    while (hi < sorted.length && sorted[hi].py <= r.py + FLOOR_BAND_OF_FRAME) hi += 1;
+    return hi - lo;
+  });
+  const busiest = sorted[dwell.indexOf(Math.max(...dwell))].py;
+  return perFrame.filter((r) => Math.abs(r.py - busiest) <= FLOOR_BAND_OF_FRAME);
+}
+
+const MIN_WRIST_VISIBILITY = 0.2;
+const MIN_RAY_TOWARD_PLANE = 0.05;
+
+/** THE HANDS' DISTANCE WHEN THE BAR IS OVER THE FEET: BY GEOMETRY, NOT BY THE 3D POSE'S DEPTH.
+ *
+ *  On a standing or hinged barbell lift the bar travels over the feet. So the hands sit in the
+ *  upright plane through the ankles that faces the lens, and where the wrist's ray meets that
+ *  plane is their depth: nothing but the floor scan, gravity and two pixels. The 3D pose's own
+ *  wrist-to-ankle depth ratio (depthRatioToFeet) said the bar on a back squat was 14.5% FARTHER
+ *  than the feet on 2026-11-30 (the sensor requires 0.97; this reads 0.95), and on the RDL the
+ *  same 3D depths read the wrists 58% too far. Returns hands depth over feet depth. */
+export function handsOverFeetRatio(
+  frames: { ankle: [number, number]; wrist: [number, number] | null; z: number; focal: number; centre: [number, number] }[],
+  gravity: [number, number, number],
+): { ratio: number; sigmaFraction: number; framesUsed: number } | null {
+  // The lens axis with its vertical part removed: the direction the upright plane faces.
+  const n: [number, number, number] = [-gravity[2] * gravity[0], -gravity[2] * gravity[1], 1 - gravity[2] * gravity[2]];
+  const ratios = frames
+    .map((f) => {
+      if (!f.wrist) return null;
+      const ra = [(f.ankle[0] - f.centre[0]) / f.focal, (f.ankle[1] - f.centre[1]) / f.focal, 1];
+      const rh = [(f.wrist[0] - f.centre[0]) / f.focal, (f.wrist[1] - f.centre[1]) / f.focal, 1];
+      const towardAnkle = ra[0] * n[0] + ra[1] * n[1] + ra[2] * n[2];
+      const towardHand = rh[0] * n[0] + rh[1] * n[1] + rh[2] * n[2];
+      if (!(towardHand > MIN_RAY_TOWARD_PLANE) || !(towardAnkle > MIN_RAY_TOWARD_PLANE)) return null;
+      return towardAnkle / towardHand;
+    })
+    .filter((r): r is number => r != null && Number.isFinite(r));
+  if (ratios.length < MIN_RATIO_FRAMES) return null;
+  const ratio = median(ratios);
+  if (!(ratio >= MIN_DEPTH_RATIO && ratio <= MAX_DEPTH_RATIO)) return null;
+  const mad = median(ratios.map((r) => Math.abs(r - ratio)));
+  return { ratio, sigmaFraction: (MAD_TO_SIGMA * mad) / ratio, framesUsed: ratios.length };
+}
+
 type LidarFloorInput = {
   scan: LidarFloorScan | null | undefined;
   pitchDeg: number | null | undefined;
@@ -278,6 +356,12 @@ type LidarFloorInput = {
   /** Where the movement being measured is. "wrists" carries the feet's distance out to the hands
    *  (a bar, a bell, a ball, a club); "feet" leaves the ruler where LiDAR read it (a jump). */
   measureAt?: "feet" | "wrists";
+  /** The feet stay on the floor for the whole lift (every bar lift): read them where they dwell,
+   *  not at their lowest in the image, which is the walk to the bar. A jump leaves this off. */
+  feetStayOnTheFloor?: boolean;
+  /** The bar travels over the feet (a standing or hinged barbell lift): carry the feet's distance
+   *  to the hands by geometry. Otherwise the 3D pose's depth ratio carries it, as before. */
+  handsOverFeet?: boolean;
   /** The athlete stands upright at some point in the take (not seated, lying or hinged
    *  throughout). Lets the head stand in for feet the camera cannot see. */
   standsUpright?: boolean;
@@ -362,18 +446,27 @@ function floorAnchoredScale(input: LidarFloorInput): LidarFloorResult {
       const g = gravityInImage(pitchDeg, rollDeg, f.frameWidth > f.frameHeight);
       const z = depthOfFloorPixel(px, py, f.frameWidth, f.frameHeight, fovDeg, g, planeBelowCamera);
       if (z == null || z < MIN_DISTANCE_M || z > MAX_DISTANCE_M) return null;
-      return { z, py: py / f.frameHeight, metresPerPixelPerMetre: (TWO * Math.tan(fovDeg * DEG_TO_RAD * HALF)) / Math.max(f.frameWidth, f.frameHeight) };
+      const wrists = [lm[POSE_LANDMARKS.LEFT_WRIST], lm[POSE_LANDMARKS.RIGHT_WRIST]].filter(
+        (w) => w != null && (w.visibility ?? 0) >= MIN_WRIST_VISIBILITY,
+      );
+      const wrist: [number, number] | null =
+        wrists.length > 0
+          ? [(wrists.reduce((sum, w) => sum + w.x, 0) / wrists.length) * f.frameWidth, (wrists.reduce((sum, w) => sum + w.y, 0) / wrists.length) * f.frameHeight]
+          : null;
+      const focal = (Math.max(f.frameWidth, f.frameHeight) * HALF) / Math.tan(fovDeg * DEG_TO_RAD * HALF);
+      return {
+        z,
+        py: py / f.frameHeight,
+        metresPerPixelPerMetre: (TWO * Math.tan(fovDeg * DEG_TO_RAD * HALF)) / Math.max(f.frameWidth, f.frameHeight),
+        ankle: [px, py] as [number, number],
+        wrist,
+        focal,
+        centre: [f.frameWidth * HALF, f.frameHeight * HALF] as [number, number],
+        gravity: g,
+      };
     })
-    .filter((r): r is { z: number; py: number; metresPerPixelPerMetre: number } => r != null);
-  // ONLY FEET ON THE FLOOR (2026-11-25). A box jump stands on a 61cm box for seconds, and a foot
-  // in the air or on the box is not on the plane the ray is cut against. Feet on the floor are the
-  // LOWEST feet in the image, so only frames whose ankles sit within FLOOR_BAND_OF_FRAME of the
-  // lowest the ankles went (its 90th percentile, so one stray landmark cannot set it) are read --
-  // however long the athlete stood on the box. A 61cm box at 3m is about 13% of the frame above
-  // the floor; ankle jitter is about 1%. A lift whose feet never move keeps every frame.
-  const ys = [...perFrame.map((r) => r.py)].sort((a, b) => a - b);
-  const lowestFeet = ys.length > 0 ? ys[Math.floor((ys.length - 1) * LOWEST_FEET_QUANTILE)] : 0;
-  const onFloor = perFrame.filter((r) => r.py >= lowestFeet - FLOOR_BAND_OF_FRAME);
+    .filter(<T,>(r: T | null): r is T => r != null);
+  const onFloor = input.feetStayOnTheFloor ? feetWhereTheyDwell(perFrame) : feetLowestInTheImage(perFrame);
   const depths = onFloor.map((r) => r.z);
   const scale = perFrame.length > 0 ? perFrame[0].metresPerPixelPerMetre : null;
   // NO FEET IN THE PICTURE IS NOT NO READING (Scott, 2026-11-30: "why wouldn't lidar have take
@@ -394,7 +487,10 @@ function floorAnchoredScale(input: LidarFloorInput): LidarFloorResult {
   // CARRIED OUT TO THE HANDS when the tracker asks and the 3D pose can say how much farther they
   // are. Otherwise the ruler is read at the feet, as it always was. The ratio's own spread joins
   // the stated uncertainty in quadrature, so carrying the ruler can only loosen it.
-  const toHands = input.measureAt === "wrists" ? depthRatioToFeet(frames, feetSeen ? ANKLES : HEAD) : null;
+  const poseRatio = input.measureAt === "wrists" ? depthRatioToFeet(frames, feetSeen ? ANKLES : HEAD) : null;
+  const overFeet =
+    input.measureAt === "wrists" && input.handsOverFeet && feetSeen ? handsOverFeetRatio(onFloor, onFloor[0].gravity) : null;
+  const toHands = overFeet ?? poseRatio;
   const atAnchor = geometryUncertainty(fovDeg, rayDownwardComponent);
   const atFeet = feetSeen ? atAnchor : Math.hypot(atAnchor, (input.headHeightErrorM ?? NOSE_HEIGHT_ERROR_M) / Math.abs(planeFromCamera));
   const reading: LidarFloorReading = {
@@ -404,6 +500,8 @@ function floorAnchoredScale(input: LidarFloorInput): LidarFloorResult {
     ankleHeightM,
     rayDownwardComponent,
     depthRatioToFeet: toHands?.ratio ?? null,
+    handsDistanceFrom: overFeet ? "over_the_feet" : poseRatio ? "pose_depth" : null,
+    poseDepthRatioToFeet: poseRatio?.ratio ?? null,
     measuredAt: toHands ? "wrists" : anchoredOn,
     anchoredOn,
     uncertaintyFraction: toHands ? Math.hypot(atFeet, toHands.sigmaFraction) : atFeet,

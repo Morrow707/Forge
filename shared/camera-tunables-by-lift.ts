@@ -383,9 +383,9 @@ export const FITTED_OVERRIDES: Record<string, Partial<CameraTunables>> = {
   // SCALE numbers (ruler uncertainties) survive 2026-11-05; every VELOCITY number fitted before
   // it was fitted on the lowering and is gone -- see VELOCITY_OVERRIDES_REMOVED_2026_11_05 and
   // the-concentric-is-the-way-up.test.ts.
-  "Romanian Deadlift": { depthRulerUncertainty: 0.6, driveOnsetFraction: 0, maxPeakToMeanRatio: 1.66, biacromialToleranceFraction: 0.28, body3DCorrectedUncertainty: 0.15 },
-  "Back Squat": { heightRulerUncertainty: 0.16, depthRulerUncertainty: 0.22, driveOnsetFraction: 0.01, velocitySmoothingMs: 130 },
-  "Box Jump": { boxRulerUncertainty: 0.07, heightRulerUncertainty: 0.05 },
+  "Romanian Deadlift": { depthRulerUncertainty: 0.6, driveOnsetFraction: 0, maxPeakToMeanRatio: 1.66, biacromialToleranceFraction: 0.28, body3DCorrectedUncertainty: 0.14 },
+  "Back Squat": { heightRulerUncertainty: 0.17, depthRulerUncertainty: 0.22, driveOnsetFraction: 0.01, velocitySmoothingMs: 130 },
+  "Box Jump": { boxRulerUncertainty: 0.07, heightRulerUncertainty: 0.05, body3DCorrectedUncertainty: 0.19 },
   "Pendlay Row": { depthRulerUncertainty: 0.6 },
   "Dumbbell Shoulder Press": {
     biacromialToleranceFraction: 0.4,
@@ -429,6 +429,10 @@ export const VELOCITY_OVERRIDES_REMOVED_2026_11_05: Record<string, string[]> = {
  *  an override with no evidence here is a number somebody guessed, and the test refuses it. */
 export const FITTED_OVERRIDE_EVIDENCE: Record<string, string> = {
   "Box Jump":
+    "2026-11-30, round thirty set 2 (RULE #6), build 886, live, OVR reps 2-6 (26.3in, 1.41, 2.808). " +
+    "body3DCorrectedUncertainty 0.2 -> 0.19. 5 of 5, mean 0.0% (1.41), peak -1.0% (2.78), ankle height on the box " +
+    "-1.0% (66.1 against 66.8cm). LiDAR 4.135e-3, blend 4.123e-3. At 0.19 the scale is x1.0007: peak -0.9%, mean " +
+    "+0.1%, a wash; set 1 moves 0.07% the other way. The two sets today sit either side of the sensor. " +
     "2026-11-30, round thirty (RULE #6), build 883, live path, 0.5x, the first take with LiDAR, OVR reps 2-6 " +
     "(26.2in, 1.404, 2.804; rep 1 the set-up jump, which the phone also set aside). heightRulerUncertainty " +
     "0.055 -> 0.05. 5 of 5. Hip peak +0.2% (2.81), mean to the apex +5.4% (1.48), ankle height on the box " +
@@ -481,6 +485,12 @@ export const FITTED_OVERRIDE_EVIDENCE: Record<string, string> = {
     "about -0.1%, peak -7.3%. Set 1 is unchanged (its box ruler stepped out of the cluster). 0.08 is " +
     "the next step. No box-jump ledger row exists yet; the next filmed box jump is its test.",
   "Back Squat":
+    "2026-11-30, round thirty set 2 (RULE #6), build 886, file path, 0.5x, the first squat with LiDAR, OVR 29.3in / " +
+    "0.734 / 1.066. heightRulerUncertainty 0.16 -> 0.17. As filmed 5 of 5, range -13.7% (64.2 against 74.4cm), mean " +
+    "-10.1%, peak -9.0%: LiDAR led at 4.639e-3, 17% under the 5.594e-3 the sensor requires, because it read the " +
+    "feet on the walk to the rack (1.95m; fixed, a shared rule: 2.79m where the feet dwell) and carried it to the " +
+    "hands by the 3D pose (x1.145; now by geometry over the feet, x0.949). Replayed with both fixes the range reads " +
+    "-2.05%, mean about +2.0%, peak about +3.3%. At 0.17 the range reads -1.92%. Earlier squat rows: see the ledger. " +
     "2026-11-23, round twenty-five set 4 (RULE #6), build 834 (filmed at height 0.15). " +
     "depthRulerUncertainty 0.2 -> 0.22 (its first entry). Set 4 read range +3.4% (78.8 against " +
     "30.0in, 76.2cm), mean 0.0% (0.85), peak +0.8%. On today's record (height 0.16) it replays " +
@@ -596,6 +606,11 @@ export const FITTED_OVERRIDE_EVIDENCE: Record<string, string> = {
     "high ones, about +0.8% on the blend, replayed on all six squat ledger rows and no other lift's. " +
     "Not a refit of HEIGHT_RULER_UNCERTAINTY, which is shared and was fitted on a squat AND an RDL.",
   "Romanian Deadlift":
+    "2026-11-30, round thirty set 2 (RULE #6), build 886, file path, 0.5x, the first RDL with LiDAR, OVR 23.4in / " +
+    "0.876 / 1.49. body3DCorrectedUncertainty 0.15 -> 0.14. 8 of 8, range +2.5% (60.8 against 59.3cm), mean +9.6%, " +
+    "peak +7.4%. LiDAR led at 4.909e-3 (+0.8% against the sensor) with the remembered bones, 3D pose and shoulder " +
+    "joining. At 0.14 the range reads +2.27% and both speeds move the same way. Carrying LiDAR to the hands by " +
+    "geometry instead of the 3D pose reads -14% on this take, so a hinge keeps the pose ratio (one take, Rule #5). " +
     "2026-11-23, round twenty-five set 4 (RULE #6), build 834, the first RDL where the remembered " +
     "bones voted (2 limbs, 0.08, +10.2%). body3DCorrectedUncertainty 0.155 -> 0.15. OVR 25.2in " +
     "(64.01cm), 0.95, 1.61; Forge 69.4cm (+8.4%), 1.01 (+6.3%), 1.62 (+0.6%). Replays +8.30% -> " +

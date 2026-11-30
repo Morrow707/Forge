@@ -10834,6 +10834,8 @@ export const trackingDiagnosticsSchema = z.object({
           scaleIfAdmitted: z.number().optional().nullable(),
           distanceIfAdmittedM: z.number().optional().nullable(),
           measuredAt: z.string().max(20).optional().nullable(),
+          handsDistanceFrom: z.string().max(20).optional().nullable(),
+          poseDepthRatioToFeet: z.number().optional().nullable(),
           anchoredOn: z.string().max(20).optional().nullable(),
           sceneDistanceM: z.number().optional().nullable(),
           sceneMedianInWindowM: z.number().optional().nullable(),

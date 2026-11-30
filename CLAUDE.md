@@ -4127,6 +4127,14 @@ halves before splitting anything else:
   finish line"** (`sprint-finish-view.ts`): chest crosses the tapped line, start by hinge fit, with
   `startConfidence` in `trackingDiagnostics.sprintFinishView`. From 40 yards at 0.5x the athlete is
   about 5px tall, so the start is the weak part. Native: `verify_build`, then `beta`. See the status board.
+- **ROUND THIRTY SET 2, 2026-11-30: THE FIRST BAR LIFTS WITH LIDAR (BUILD 886).** Squat -13.7%, RDL +2.5%,
+  box jump 0.0% / -1.0%. LiDAR read the squat's feet on the walk to the rack (lowest feet in the
+  image) and carried the distance to the bar by the 3D pose (x1.145). Fixed: a floor lift reads the
+  feet where they dwell (`feetWhereTheyDwell`), and a STANDING lift carries the distance by geometry
+  (`handsOverFeetRatio`); replayed, the squat reads -2.05%. A hinge keeps the pose ratio (geometry
+  reads the RDL -14%; one take, Rule #5). Steps: squat height 0.17, RDL 3D pose 0.14, box jump 3D
+  pose 0.19; the first two cost the older takes about 0.1-0.2% on average. The scene depth is taken
+  before the athlete is in place and reads the background.
 - **ROUND THIRTY, 2026-11-30: BUILD 883 CRASHED EVERY BAR-LIFT TAKE AFTER STOP; THE BOX JUMP WAS THE FIRST LIDAR TAKE.**
   A squat and an RDL were filmed, their clips uploaded, and no numbers saved: `bonesAcrossLifts`
   read the stored `history` key as a bone and threw, and `stopTracking` had no catch. Fixed, and

@@ -42,6 +42,8 @@ export function lidarFloorWitness(input: {
   standsUpright?: boolean;
   /** See lidarFloorScale: how loosely the head's height is known on this take. */
   headHeightErrorM?: number;
+  /** See lidarFloorScale: the feet stay on the floor for the lift (kettlebell, med ball, swing). */
+  feetStayOnTheFloor?: boolean;
 }) {
   const fovDeg = fovDegFromActiveFormat(input.activeFormat);
   const ruler = lidarFloorScale({
@@ -54,6 +56,7 @@ export function lidarFloorWitness(input: {
     measureAt: input.measureAt,
     standsUpright: input.standsUpright,
     headHeightErrorM: input.headHeightErrorM,
+    feetStayOnTheFloor: input.feetStayOnTheFloor,
     scene: input.recording?.lidarScene ?? null,
   });
   const reading = ruler.reading;
@@ -69,6 +72,8 @@ export function lidarFloorWitness(input: {
     ankleHeightM: reading ? round3(reading.ankleHeightM) : null,
     rayDownwardComponent: reading ? round3(reading.rayDownwardComponent) : null,
     depthRatioToFeet: reading?.depthRatioToFeet != null ? round3(reading.depthRatioToFeet) : null,
+    handsDistanceFrom: reading?.handsDistanceFrom ?? null,
+    poseDepthRatioToFeet: reading?.poseDepthRatioToFeet != null ? round3(reading.poseDepthRatioToFeet) : null,
     measuredAt: reading?.measuredAt ?? null,
     anchoredOn: reading?.anchoredOn ?? null,
     ...sceneRecord(ruler),
