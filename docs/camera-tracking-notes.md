@@ -47,9 +47,18 @@ the second set-up rep, so the truth is the eight after it.
   and stating itself at 0.70, so the blend leaned on the 3D pose. Overwatch stepped LiDAR out on both press sets (no
   ruler agreed with it). The remembered bones read the right row at +2.2% where the blend read -8.5%; across the row's
   11 takes with a reading they average 19.4% against the blend's 10.7%, so they still do not vote.
-- **Open:** the right row's peak reads -25% with its scale divided out, where every earlier row prefers smoothing 240
-  (165 would fix this take and cost the others). Ledger rows: row right set 2, press sets 1 and 2. Fixture:
-  `ovr-2026-12-01-set-2-export.json`.
+- **CLOSED, tested and not the cause: LiDAR on the row.** LiDAR reads the row 15-42% low on all three takes, so the
+  question was whether its lead is what sinks the row. Tested by letting LiDAR lead only when its own stated
+  uncertainty is under 0.15 to 0.4 (Scott's "unlock a camera when it's not sure"), replayed on all six LiDAR takes:
+  the right row set 2 reads -8.00% either way, the two morning rows -33/-39% either way, and the bench gets WORSE
+  (-6.81 -> -9.35%). Without LiDAR the other rulers read the row the same, so LiDAR is not what is wrong there. Not
+  shipped. What sets the row's scale is the 3D pose (-31% on average across 21 row takes) and the depth ruler (-53%),
+  balanced by the shoulder ruler (+47%); the depth step above is the move on that.
+- **CLOSED, measured and left: the right row's peak.** Set 2 right reads -25% with scale divided out; at smoothing
+  165 this take reads -1% and the six other paired rows read +3 to +42%. Sampling rate (24Hz live vs 30Hz file) does
+  not separate them (the 11-17 rows were live at 24Hz and want 240). It is this take's scatter (Rule #5), not a
+  setting, and the next row take is where it is read again. Ledger rows: row right set 2, press sets 1 and 2.
+  Fixture: `ovr-2026-12-01-set-2-export.json`.
 
 **ROUND THIRTY-ONE, 2026-12-01 (build 896, 0.5x, LiDAR on all three): THE ROW'S LIDAR WAS READ AT BOTH WRISTS.**
 
