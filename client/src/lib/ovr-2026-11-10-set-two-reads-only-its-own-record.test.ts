@@ -45,14 +45,14 @@ const PRESS_1 = "2026-11-10 Dumbbell Shoulder Press set 1";
 const BENCH_DEPTH_UNCERTAINTY = 0.18;
 const PRESS_3D_POSE_UNCERTAINTY = 0.15;
 const PRESS_DRIVE_ONSET = 0.01;
-const ROW_DRIVE_ONSET = 0.01;
+const ROW_DRIVE_ONSET = 0; // 0 since round thirty-one; round fifteen set 0.01
 /** The values each fix replaced, so the replay can read the take both ways. */
 const BENCH_DEPTH_BEFORE = 0.2;
 const PRESS_DRIVE_BEFORE = 0.02;
 const ROW_DRIVE_BEFORE = 0.02;
 
 /** liveErrorPct on the two new ledger rows (as filmed: bench -14.8, press +10.1). */
-const BENCH_SET2_LIVE = -10.52; // -10.52 after round twenty-seven; -10.18 after round twenty-six; -14.2 after round fifteen, -13.12 after round sixteen
+const BENCH_SET2_LIVE = -10.43; // -10.43 after round thirty-one; -10.52 after round twenty-seven; -10.18 after round twenty-six; -14.2 after round fifteen, -13.12 after round sixteen
 const PRESS_SET2_LIVE = 0.35; // +0.35 after round twenty-nine; +0.56 after round twenty-eight; +0.77 after round twenty-seven; +1.0 after round twenty-six; +6.46 after round fifteen, +4.32 after round sixteen, +1.78 after nineteen
 
 const TRACE_UNITS_PER_UNIT = 100;

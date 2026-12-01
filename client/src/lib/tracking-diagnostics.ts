@@ -690,6 +690,8 @@ export type TrackingDiagnostics = {
       measuredAt?: string | null;
       handsDistanceFrom?: string | null;
       poseDepthRatioToFeet?: number | null;
+      /** Which wrist the hands' distance was read at: the working one on a one-arm lift, else both. */
+      handsMeasuredAt?: string | null;
       /** The point of known height that gave the distance: feet, or head when no feet were seen. */
       anchoredOn?: string | null;
       /** LiDAR's own depth of the scene at the torso, and what the floor said on a take the scene answered. */

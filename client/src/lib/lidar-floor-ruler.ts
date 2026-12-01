@@ -89,6 +89,9 @@ export type LidarFloorReading = {
   /** How the feet's distance was carried to the hands, and what the 3D pose's ratio read beside it. */
   handsDistanceFrom?: "over_the_feet" | "pose_depth" | null;
   poseDepthRatioToFeet?: number | null;
+  /** WHICH WRIST THE HANDS' DISTANCE WAS READ AT: the working one on a one-arm lift, both on a
+   *  two-hand lift. Since 2026-12-01; absent on older takes, which read both. */
+  handsMeasuredAt?: "left" | "right" | "both";
   /** What gave the distance: a point of known height above the floor (feet, head), or LiDAR's
    *  own depth of the scene at the athlete's torso (lidar-scene-ruler.ts). */
   anchoredOn: "feet" | "head" | "scene";
@@ -195,17 +198,33 @@ function meanDepth(joints: NonNullable<NativePoseFrame["body3DJoints"]>, names: 
   return depths.length > 0 ? depths.reduce((sum, v) => sum + v, 0) / depths.length : null;
 }
 
+/** The 3D joint names of the hands the ruler is carried to: the working wrist alone on a one-arm
+ *  lift, both wrists otherwise. */
+export function wristsToMeasure(workingHand: "left" | "right" | null | undefined): readonly string[] {
+  if (workingHand === "left") return ["leftWrist"];
+  if (workingHand === "right") return ["rightWrist"];
+  return WRISTS;
+}
+
+/** The 2D landmark indices of the same hands, for the geometric carry. */
+function wristLandmarkIndices(workingHand: "left" | "right" | null | undefined): number[] {
+  if (workingHand === "left") return [POSE_LANDMARKS.LEFT_WRIST];
+  if (workingHand === "right") return [POSE_LANDMARKS.RIGHT_WRIST];
+  return [POSE_LANDMARKS.LEFT_WRIST, POSE_LANDMARKS.RIGHT_WRIST];
+}
+
 export function depthRatioToFeet(
   frames: NativePoseFrame[],
   anchor: readonly string[] = ANKLES,
+  hands: readonly string[] = WRISTS,
 ): { ratio: number; sigmaFraction: number; framesUsed: number } | null {
   const ratios = frames
     .map((f) => {
       const joints = f.body3DJoints;
       if (!joints || joints.length === 0) return null;
       const feet = meanDepth(joints, anchor);
-      const hands = meanDepth(joints, WRISTS);
-      return feet != null && hands != null ? hands / feet : null;
+      const handDepth = meanDepth(joints, hands);
+      return feet != null && handDepth != null ? handDepth / feet : null;
     })
     .filter((r): r is number => r != null);
   if (ratios.length < MIN_RATIO_FRAMES) return null;
@@ -369,6 +388,14 @@ type LidarFloorInput = {
   headHeightErrorM?: number;
   /** LiDAR's depth picture of the scene from the same scan, when the phone sent one. */
   scene?: AvLidarScene | null;
+  /** THE WORKING HAND OF A ONE-ARM LIFT (the trace's own `unilateralWorkingHand`). The ruler is
+   *  carried to that wrist alone. Round thirty-one, 2026-12-01: the single-arm row's ruler was read
+   *  at the AVERAGE of both wrists, so the hand braced on the bench pulled the hands' distance
+   *  toward the bench (3D ratio 0.80 and 0.68 where the sensor needs the working hand 1.28 and
+   *  1.17 times the feet's distance), and with LiDAR leading both sides read 33-40% low. Round
+   *  eleven fixed the same midpoint in the TRACE; this is the same fix in the ruler. Null or
+   *  absent on a two-hand lift: both wrists, as before. */
+  workingHand?: "left" | "right" | null;
 };
 
 type LidarFloorResult = {
@@ -391,7 +418,7 @@ export function lidarFloorScale(input: LidarFloorInput): LidarFloorResult {
   if (floor.reading || !scene || !input.fovDeg) return { ...floor, scene };
   const first = input.frames.find((f) => f.tracked && f.frameWidth > 0 && f.frameHeight > 0);
   if (!first) return { ...floor, scene };
-  const toHands = input.measureAt === "wrists" ? depthRatioToFeet(input.frames, TORSO_3D) : null;
+  const toHands = input.measureAt === "wrists" ? depthRatioToFeet(input.frames, TORSO_3D, wristsToMeasure(input.workingHand)) : null;
   const metresPerPixelPerMetre = (TWO * Math.tan(input.fovDeg * DEG_TO_RAD * HALF)) / Math.max(first.frameWidth, first.frameHeight);
   return {
     reading: {
@@ -401,6 +428,7 @@ export function lidarFloorScale(input: LidarFloorInput): LidarFloorResult {
       ankleHeightM: 0,
       rayDownwardComponent: 1,
       depthRatioToFeet: toHands?.ratio ?? null,
+      handsMeasuredAt: toHands ? (input.workingHand ?? "both") : undefined,
       measuredAt: toHands ? "wrists" : "scene",
       anchoredOn: "scene",
       uncertaintyFraction: toHands ? Math.hypot(LIDAR_SCENE_RULER_UNCERTAINTY, toHands.sigmaFraction) : LIDAR_SCENE_RULER_UNCERTAINTY,
@@ -446,7 +474,7 @@ function floorAnchoredScale(input: LidarFloorInput): LidarFloorResult {
       const g = gravityInImage(pitchDeg, rollDeg, f.frameWidth > f.frameHeight);
       const z = depthOfFloorPixel(px, py, f.frameWidth, f.frameHeight, fovDeg, g, planeBelowCamera);
       if (z == null || z < MIN_DISTANCE_M || z > MAX_DISTANCE_M) return null;
-      const wrists = [lm[POSE_LANDMARKS.LEFT_WRIST], lm[POSE_LANDMARKS.RIGHT_WRIST]].filter(
+      const wrists = wristLandmarkIndices(input.workingHand).map((i) => lm[i]).filter(
         (w) => w != null && (w.visibility ?? 0) >= MIN_WRIST_VISIBILITY,
       );
       const wrist: [number, number] | null =
@@ -487,7 +515,8 @@ function floorAnchoredScale(input: LidarFloorInput): LidarFloorResult {
   // CARRIED OUT TO THE HANDS when the tracker asks and the 3D pose can say how much farther they
   // are. Otherwise the ruler is read at the feet, as it always was. The ratio's own spread joins
   // the stated uncertainty in quadrature, so carrying the ruler can only loosen it.
-  const poseRatio = input.measureAt === "wrists" ? depthRatioToFeet(frames, feetSeen ? ANKLES : HEAD) : null;
+  const poseRatio =
+    input.measureAt === "wrists" ? depthRatioToFeet(frames, feetSeen ? ANKLES : HEAD, wristsToMeasure(input.workingHand)) : null;
   const overFeet =
     input.measureAt === "wrists" && input.handsOverFeet && feetSeen ? handsOverFeetRatio(onFloor, onFloor[0].gravity) : null;
   const toHands = overFeet ?? poseRatio;
@@ -502,6 +531,7 @@ function floorAnchoredScale(input: LidarFloorInput): LidarFloorResult {
     depthRatioToFeet: toHands?.ratio ?? null,
     handsDistanceFrom: overFeet ? "over_the_feet" : poseRatio ? "pose_depth" : null,
     poseDepthRatioToFeet: poseRatio?.ratio ?? null,
+    handsMeasuredAt: toHands ? (input.workingHand ?? "both") : undefined,
     measuredAt: toHands ? "wrists" : anchoredOn,
     anchoredOn,
     uncertaintyFraction: toHands ? Math.hypot(atFeet, toHands.sigmaFraction) : atFeet,

@@ -395,8 +395,8 @@ export const FITTED_OVERRIDES: Record<string, Partial<CameraTunables>> = {
     driveOnsetFraction: 0,
     maxPeakToMeanRatio: 1.5,
   },
-  "Bench Press": { body3DCorrectedUncertainty: 0.3, depthRulerUncertainty: 0.105, driveOnsetFraction: 0.03, lowVisibilityWristFloor: 0.1 },
-  "Single-Arm Dumbbell Row": { depthRulerUncertainty: 0.55, driveOnsetFraction: 0.01, biacromialToleranceFraction: 0.25 },
+  "Bench Press": { body3DCorrectedUncertainty: 0.3, depthRulerUncertainty: 0.103, driveOnsetFraction: 0.03, lowVisibilityWristFloor: 0.1 },
+  "Single-Arm Dumbbell Row": { depthRulerUncertainty: 0.55, driveOnsetFraction: 0, biacromialToleranceFraction: 0.25, body3DCorrectedUncertainty: 0.198, velocitySmoothingMs: 240 },
 };
 
 /** THE VELOCITY OVERRIDES REMOVED ON 2026-11-05, AND WHY -- kept as data so the next reader does
@@ -789,6 +789,16 @@ export const FITTED_OVERRIDE_EVIDENCE: Record<string, string> = {
   // ROUND FOURTEEN, 2026-11-10, build 728 beside the OVR. Costed by
   // client/src/lib/ovr-2026-11-10-every-lift-reads-only-its-own-record.test.ts.
   "Bench Press":
+    "2026-12-01, round thirty-one, set 1 on build 896 at 0.5x with LiDAR leading (135x8; OVR 38.61cm, 0.74, 1.03). Forge read " +
+    "35.8cm (-7.27%), mean 0.87, peak 1.14, 8 of 8, three people in view. LiDAR (4.40e-3), the plate (4.51e-3, boxed 1.19x its " +
+    "size) and the collapsed 3D pair (5.46e-3) clustered; the sensor needs about 5.25e-3. depthRulerUncertainty 0.105 -> 0.103 " +
+    "(the collapsed pair states the depth ruler's): this take -7.27 -> -7.11%; the eight bench ledger rows' mean 7.76 -> 7.85% " +
+    "(three closer, five further, each under 0.5 points). The wrists dropped under the floor on 252 frames and 32 dropouts lost " +
+    "7.9s, so the reps scatter 12.8-40.1cm against the sensor's 36.3-41.4: the velocities are the trace, not the scale. " +
+    "TIMING, same round, NOT CHANGED: on the four 0.5x benches with a fixture the window 0.01 and smoothing 360 move every " +
+    "take closer (peak 31.6 -> 4.95%), but on the older benches they cost the 09-30 set 10 its peak (1.15+ -> 1.04, the take " +
+    "that landed on the sensor) and 10-06 found 200ms the best over seven takes. Every bench since has the chest tracking hole, " +
+    "so the timing is the trace's fault; fixing the hole comes before fitting a window to it. " +
     "2026-11-24, round twenty-seven, set 2 on build 836 at 0.5x (135x8; OVR 36.58cm, 0.73, 1.05). Forge read 64.0cm (+75%): the " +
     "plate was boxed at 0.55 of its size, read as a disc and so skipped the grip check at 0.333 grips (a bug, fixed: a disc is excused " +
     "for reading too big beside the hands, never too small), which replays the take at +19.7%. Then body3DCorrectedUncertainty " +
@@ -837,6 +847,16 @@ export const FITTED_OVERRIDE_EVIDENCE: Record<string, string> = {
     "0.04, and +33.1% and +4.6% at 0.03; both takes move toward the sensor, no rep count moves, and " +
     "the peak does not move. 0.02 is the next step.",
   "Single-Arm Dumbbell Row":
+    "2026-12-01, round thirty-one, set 1 on build 896 at 0.5x with LiDAR leading (70lb; OVR 19 reps, rep 1 and rep 10 set-ups: " +
+    "right reps 2-9 48.15cm / 0.96 / 1.58, left reps 11-19 44.79cm / 0.86 / 1.39). Forge right 32.0cm (-33.5%), left 27.0cm " +
+    "(-39.7%), both 8 of 8. Without LiDAR the other rulers read +2.4% and +5.6%. The ruler's distance was carried to the AVERAGE " +
+    "of both wrists, so the braced hand pulled it toward the bench (3D ratio 0.80 and 0.68 where the sensor needs 1.28 and 1.17): " +
+    "a BUG, fixed in the shared ruler (lidar-floor-ruler.ts, workingHand), not a setting. Step: body3DCorrectedUncertainty " +
+    "0.2 -> 0.198 (the 3D pair sits above LiDAR on both sides): right -33.45 -> -33.43%, left -39.72 -> -39.70%; the eighteen " +
+    "row ledger rows' mean 8.93 -> 8.95% (eight closer, ten further, each under 0.6 points). " +
+    "TIMING, same round, costed on the eight row sides with a fixture (12-01, 11-24, 11-17, 11-10), scale divided out: " +
+    "driveOnsetFraction 0.01 -> 0 (mean 11.4 -> 9.75%; today's right +13.9 -> +6.1%) and velocitySmoothingMs 165 -> 240 (peak " +
+    "18.1 -> 7.6%; today right +17.1 -> +6.7%, left +3.4 -> -1.3%; 300 crosses four sides below zero). No rep count moves. " +
     "2026-11-24, round twenty-nine, set 4 on build 840 at 0.5x (70lb x8 a side, right first; OVR 16 reps, no set-up rep: right 1-8 " +
     "53.63cm, left 9-16 49.59cm). Right 53.7cm (+0.1%), left 50.9cm (+2.6%), both 8 of 8; the left wrist depth read 0.871m, so set 3's " +
     "impossible 0.357m did not repeat. Step: biacromialToleranceFraction 0.24 -> 0.25, left +2.64% -> +0.83%, right +0.13% -> -1.45% " +

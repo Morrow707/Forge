@@ -4114,6 +4114,14 @@ halves before splitting anything else:
   choice). And a one-arm lift's live take is re-read from the file when its working wrist was unseen
   past 1.0s (`wristGaps`, `maxLiveWorkingWristGapSeconds`); the hook also stopped dropping
   `arbiterTunables` at Record (inert: every lift holds the defaults). Native: `verify_build`, beta.
+- **ROUND THIRTY-ONE, 2026-12-01: BENCH, ROW AND DUMBBELL PRESS ON BUILD 896 WITH LIDAR.** OVR rules (Scott):
+  the row's 19 reps skip rep 1 and rep 10 (set-ups), right 2-9, left 11-19; the press skips its first two reps.
+  **Bug, shared: on a one-arm lift LiDAR was carried to the average of both wrists**, so the braced hand pulled
+  the row's distance toward the bench and, with LiDAR leading, both sides read 33-40% low (the other rulers alone
+  +2.4/+5.6%). It reads the working wrist now (`workingHand`, `lidarFloor.handsMeasuredAt`); unproven until the
+  next row take. **LiDAR candidates go in the ledger** (its uncertainty read off the row), so overwatch and the
+  camera memory learn from LiDAR takes. Steps: bench depth 0.103; row 3D 0.198, window 0, smoothing 240. Bench
+  timing swept and left (the chest hole). Press unscored: no OVR screen. See the STATUS BOARD.
 - **2026-11-25: THE "95% FOR ANYONE, FIRST TRY" BUILD (no filming).** Scott: point and shoot, no
   second phone, nothing placed on the floor, 5'1" to 6'6", 0.5x stays. (1) **LiDAR is the fourth
   camera system**: `AvLidarFloorScan` reads the floor for up to 1.5s at Record (first take of an open

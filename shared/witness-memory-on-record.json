@@ -158,80 +158,86 @@
     }
   },
   "Bench Press": {
-    "takes": 8,
+    "takes": 9,
     "rulers": {
       "body_3d": {
-        "takes": 8,
-        "leanPct": -21.7,
-        "rmsPct": 24.9,
+        "takes": 9,
+        "leanPct": -21.5,
+        "rmsPct": 23.6,
         "timesWorst": 6
       },
       "depth": {
-        "takes": 8,
-        "leanPct": -7.4,
-        "rmsPct": 36.8,
+        "takes": 9,
+        "leanPct": -7.3,
+        "rmsPct": 34.8,
         "timesWorst": 1
       },
+      "lidar": {
+        "takes": 1,
+        "leanPct": -16.2,
+        "rmsPct": 16.2,
+        "timesWorst": 0
+      },
       "plate": {
-        "takes": 4,
-        "leanPct": 14.2,
-        "rmsPct": 43.2,
+        "takes": 5,
+        "leanPct": 7.8,
+        "rmsPct": 39.1,
         "timesWorst": 0
       },
       "shoulder_width": {
-        "takes": 8,
-        "leanPct": -5.2,
+        "takes": 9,
+        "leanPct": -2.8,
         "rmsPct": 19.6,
-        "timesWorst": 1
+        "timesWorst": 2
       }
     },
     "bones": {
       "femur": {
-        "takes": 6,
-        "leanPct": -33.4,
-        "rmsPct": 35.3,
+        "takes": 7,
+        "leanPct": -28.7,
+        "rmsPct": 34.4,
         "timesWorst": 1
       },
       "forearm": {
-        "takes": 7,
-        "leanPct": -24.7,
-        "rmsPct": 27.3,
-        "timesWorst": 2
+        "takes": 8,
+        "leanPct": -25.7,
+        "rmsPct": 27.6,
+        "timesWorst": 3
       },
       "shin": {
-        "takes": 7,
-        "leanPct": -28.1,
-        "rmsPct": 31,
+        "takes": 8,
+        "leanPct": -25.9,
+        "rmsPct": 29.2,
         "timesWorst": 0
       },
       "shoulderWidth": {
-        "takes": 5,
-        "leanPct": -36,
-        "rmsPct": 36.8,
+        "takes": 6,
+        "leanPct": -35.5,
+        "rmsPct": 33.7,
         "timesWorst": 3
       },
       "torso": {
-        "takes": 7,
-        "leanPct": -14.8,
-        "rmsPct": 20.1,
+        "takes": 8,
+        "leanPct": -13.8,
+        "rmsPct": 19,
         "timesWorst": 0
       },
       "upperArm": {
-        "takes": 7,
-        "leanPct": -16.4,
-        "rmsPct": 24.6,
+        "takes": 8,
+        "leanPct": -16.3,
+        "rmsPct": 23,
         "timesWorst": 1
       }
     },
     "object": {
-      "takesWithTelemetry": 5,
+      "takesWithTelemetry": 6,
       "asked": [
         "plate"
       ],
-      "takesSeen": 3,
+      "takesSeen": 4,
       "takesLocked": 2,
-      "takesVoted": 4,
-      "medianLockShare": 0.05
+      "takesVoted": 5,
+      "medianLockShare": 0.02
     }
   },
   "Dumbbell Shoulder Press": {
@@ -470,71 +476,77 @@
     }
   },
   "Single-Arm Dumbbell Row": {
-    "takes": 18,
+    "takes": 20,
     "rulers": {
       "body_3d": {
-        "takes": 18,
-        "leanPct": -30.1,
-        "rmsPct": 29.3,
+        "takes": 20,
+        "leanPct": -31.2,
+        "rmsPct": 29.7,
         "timesWorst": 0
       },
       "depth": {
-        "takes": 18,
+        "takes": 20,
         "leanPct": -54.7,
-        "rmsPct": 54.6,
+        "rmsPct": 54.1,
         "timesWorst": 9
       },
+      "lidar": {
+        "takes": 2,
+        "leanPct": -39.5,
+        "rmsPct": 39.6,
+        "timesWorst": 0
+      },
       "shoulder_width": {
-        "takes": 17,
-        "leanPct": 44,
-        "rmsPct": 55,
-        "timesWorst": 9
+        "takes": 19,
+        "leanPct": 46.5,
+        "rmsPct": 56.2,
+        "timesWorst": 11
       }
     },
     "bones": {
       "femur": {
-        "takes": 4,
-        "leanPct": -24.7,
-        "rmsPct": 23.6,
+        "takes": 6,
+        "leanPct": -25.8,
+        "rmsPct": 26.7,
         "timesWorst": 0
       },
       "forearm": {
-        "takes": 8,
-        "leanPct": -32.7,
-        "rmsPct": 33.6,
-        "timesWorst": 2
+        "takes": 10,
+        "leanPct": -35.4,
+        "rmsPct": 36,
+        "timesWorst": 4
       },
       "shin": {
-        "takes": 7,
+        "takes": 9,
         "leanPct": -11.6,
-        "rmsPct": 16.8,
+        "rmsPct": 16.6,
         "timesWorst": 0
       },
       "shoulderWidth": {
-        "takes": 3,
-        "leanPct": -13.9,
-        "rmsPct": 13.1,
+        "takes": 5,
+        "leanPct": -1.7,
+        "rmsPct": 17.5,
         "timesWorst": 0
       },
       "torso": {
-        "takes": 4,
-        "leanPct": -40.7,
-        "rmsPct": 41.4,
+        "takes": 6,
+        "leanPct": -39.3,
+        "rmsPct": 39.1,
         "timesWorst": 3
       },
       "upperArm": {
-        "takes": 8,
-        "leanPct": -31.7,
-        "rmsPct": 32.4,
+        "takes": 10,
+        "leanPct": -33.4,
+        "rmsPct": 33.4,
         "timesWorst": 3
       }
     },
     "object": {
-      "takesWithTelemetry": 8,
+      "takesWithTelemetry": 10,
       "asked": [
         "dumbbell"
       ],
-      "takesSeen": 8,
+      "takesSeen": 10,
       "takesLocked": 1,
       "takesVoted": 0,
       "medianLockShare": 0

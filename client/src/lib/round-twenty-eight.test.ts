@@ -21,8 +21,8 @@ const PRESS_3D_STEP = 0.05;
 /** Through the live pipeline after round twenty-nine's steps. Round twenty-nine's floor moved the
  *  right side back to where it was filmed (-1.53%), recorded in its evidence; the left and the press
  *  still read closer than as filmed. */
-const ROW_RIGHT_LIVE = -1.53;
-const ROW_LEFT_LIVE = -19.07;
+const ROW_RIGHT_LIVE = -1.87; // -1.53 before round thirty-one's 3D 0.198
+const ROW_LEFT_LIVE = -19.26; // -19.07 before round thirty-one
 const PRESS_LIVE = 11.28;
 /** As filmed on build 838. */
 const ROW_RIGHT_AS_FILMED = -1.53;

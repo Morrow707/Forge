@@ -55,6 +55,14 @@ export function liveUncertainty(source: string, exercise: string, row?: LedgerRo
   if (source === "shoulder_width") return Math.max(t.biacromialToleranceFraction, row?.shoulderSpanSpreadFraction ?? 0, row?.shoulderGripFloorFraction ?? 0);
   if (source === "depth") return t.depthRulerUncertainty;
   if (source === "box") return t.boxRulerUncertainty;
+  // LIDAR STATES ITS OWN UNCERTAINTY FROM THE TAKE'S GEOMETRY (geometryUncertainty, the hands'
+  // carry in quadrature): a property of the take like the shoulder span's spread, so it is read
+  // off the row as filmed. No registry number decides it (round thirty-one, 2026-12-01).
+  if (source === "lidar") {
+    const u = row?.uncertaintiesAsFilmed.lidar;
+    if (u == null) throw new Error(`${row?.id ?? exercise}: a LiDAR candidate with no as-filmed uncertainty`);
+    return u;
+  }
   if (source === "plate") {
     // What `computeReferenceObjectScale` states for a bumper plate the detector boxed: the casting
     // tolerance over the nominal diameter, in quadrature with the detector's own measured noise.

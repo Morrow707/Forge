@@ -14,7 +14,36 @@ check that withholds a number the pipeline already computed is wrong as written:
 
 See the RULE #1 section at the top of CLAUDE.md for the full statement.
 
-## STATUS BOARD -- READ THIS FIRST ON ANY CALIBRATION DAY (updated 2026-11-30, round thirty: the first LiDAR take, and two bar takes lost to a crash)
+## STATUS BOARD -- READ THIS FIRST ON ANY CALIBRATION DAY (updated 2026-12-01, round thirty-one: LiDAR on the bench, the row and the dumbbell press)
+
+**ROUND THIRTY-ONE, 2026-12-01 (build 896, 0.5x, LiDAR on all three): THE ROW'S LIDAR WAS READ AT BOTH WRISTS.**
+
+| Lift | Forge | OVR | Off by | What was done |
+|---|---|---|---|---|
+| Single-Arm Row, right (8 of 8) | 32.0cm / 0.73 / 1.22 | reps 2-9: 48.15cm / 0.96 / 1.58 | -33.5% / -24% / -23% | LiDAR bug (below); 3D 0.2 -> 0.198; window 0.01 -> 0; smoothing 165 -> 240 |
+| Single-Arm Row, left (8 of 8) | 27.0cm / 0.56 / 0.86 | reps 11-19: 44.79cm / 0.86 / 1.39 | -39.7% / -35% / -38% | same |
+| Bench Press (8 of 8) | 35.8cm / 0.87 / 1.14 | 38.61cm / 0.74 / 1.03 | -7.3% / +17.6% / +10.7% | depth 0.105 -> 0.103 (-7.27 -> -7.11) |
+| Dumbbell Shoulder Press (8 of 8) | 52.2cm / 0.83 / 1.26 | no OVR screen yet (skip its reps 1-2) | -- | nothing fitted |
+
+- **Bug, shared (`lidar-floor-ruler.ts`, `workingHand`):** LiDAR carried the feet's distance to the AVERAGE of
+  both wrists, so on the one-arm row the hand braced on the bench pulled it toward the bench (3D ratio 0.80 and
+  0.68; the sensor needs the working hand at 1.28 and 1.17 of the feet). With LiDAR leading the shoulder ruler
+  was thrown out at 2.5x and both sides read 33-40% low; without LiDAR the same rulers read +2.4% / +5.6%. The
+  ruler now reads the trace's working wrist (`lidarFloor.handsMeasuredAt`). **Not replayable here** (the export
+  has no 3D joints): the next row take is its test. If it still reads low, the geometry carry (0.87 here) does
+  not help either: the working hand is BEHIND the feet's plane, and the next step is a lateral offset for the
+  far-side arm. Test: `lidar-reads-the-working-wrist.test.ts`.
+- **LiDAR is in the ledger now** (`ledger-replay.ts` reads its uncertainty off the row), so the bench and the row
+  takes are ledger rows and the camera memory and overwatch learn from them (bench: 2 of 3 recorded takes).
+- **Row timing (with the scale divided out):** window 0 and smoothing 240, costed on eight row sides: mean
+  11.4 -> 9.75%, peak 18.1 -> 7.6%, no rep count moves. **Bench timing was swept and NOT changed:** window 0.01 +
+  smoothing 360 helps the four 0.5x benches but costs the 09-30 set 10 its peak; the chest tracking hole is
+  the fault (252 frames under the wrist floor, 32 dropouts, 7.9s).
+- **LiDAR status:** scanned on all four takes (camera 1.29-1.33m, 8 frames). Led the bench and the row; on the
+  press overwatch unlocked it (LiDAR 3.59e-3 against a height/shoulder/3D cluster at 4.36e-3), unscored until
+  the press's OVR screen arrives.
+- **Recorded, not fixed:** the bench plate boxed at 1.19x (its scale reads -14% for that alone); three people
+  in view on the bench, athlete held throughout.
 
 **ROUND THIRTY, SET 4, 2026-11-30 (build 891, 0.5x): THREE PEOPLE IN THE PICTURE. THE LIFTER IS NOW CHOSEN AGAIN AFTER THE TAKE.**
 

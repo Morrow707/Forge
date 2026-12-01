@@ -74,6 +74,7 @@ export function lidarFloorWitness(input: {
     depthRatioToFeet: reading?.depthRatioToFeet != null ? round3(reading.depthRatioToFeet) : null,
     handsDistanceFrom: reading?.handsDistanceFrom ?? null,
     poseDepthRatioToFeet: reading?.poseDepthRatioToFeet != null ? round3(reading.poseDepthRatioToFeet) : null,
+    handsMeasuredAt: reading?.handsMeasuredAt ?? null,
     measuredAt: reading?.measuredAt ?? null,
     anchoredOn: reading?.anchoredOn ?? null,
     ...sceneRecord(ruler),

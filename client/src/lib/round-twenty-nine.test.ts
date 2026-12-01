@@ -25,8 +25,8 @@ const ROW_RIGHT_AS_FILMED = 0.13;
 const ROW_LEFT_AS_FILMED = 2.64;
 const PRESS_AS_FILMED = 22.68;
 /** Through the live pipeline after this round's steps. */
-const ROW_RIGHT_LIVE = -1.45;
-const ROW_LEFT_LIVE = 0.83;
+const ROW_RIGHT_LIVE = -1.78; // -1.45 before round thirty-one's 3D 0.198
+const ROW_LEFT_LIVE = 0.41; // +0.83 before round thirty-one
 const PRESS_LIVE = 22.3;
 const AS_FILMED: Record<string, number> = { [ROW_RIGHT]: ROW_RIGHT_AS_FILMED, [ROW_LEFT]: ROW_LEFT_AS_FILMED, [PRESS]: PRESS_AS_FILMED };
 const LIVE_AFTER: Record<string, number> = { [ROW_RIGHT]: ROW_RIGHT_LIVE, [ROW_LEFT]: ROW_LEFT_LIVE, [PRESS]: PRESS_LIVE };
@@ -60,8 +60,10 @@ describe("round twenty-nine", () => {
   it("takes one step per lift and writes it into the lift's evidence", () => {
     expect(FITTED_OVERRIDES["Single-Arm Dumbbell Row"]?.biacromialToleranceFraction).toBe(ROW_SHOULDER_STEP);
     expect(FITTED_OVERRIDES["Dumbbell Shoulder Press"]?.body3DCorrectedUncertainty).toBe(PRESS_3D_STEP);
+    // Later rounds write ABOVE this one (round thirty-one put the row's next step first), so the
+    // round's entry is asserted to be there, not to be the head.
     ["Dumbbell Shoulder Press", "Single-Arm Dumbbell Row"].forEach((lift) =>
-      expect(FITTED_OVERRIDE_EVIDENCE[lift]?.startsWith(ROUND_29_EVIDENCE_HEAD), lift).toBe(true),
+      expect(FITTED_OVERRIDE_EVIDENCE[lift]?.includes(ROUND_29_EVIDENCE_HEAD), lift).toBe(true),
     );
   });
 });

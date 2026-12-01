@@ -1499,6 +1499,37 @@ export function AvBarTrackerDialog({
           }
         : null;
 
+    // A UNILATERAL LIFT'S POINT IS THE WORKING HAND, NOT A MIDPOINT -- see workingHandForUnilateral
+    // in bar-tracking.ts. Decided once for the take off the raw wrist landmarks before the frame
+    // loop, so every frame reads the same hand. A bilateral lift leaves it null and nothing below
+    // changes; a unilateral take that cannot say (neither wrist seen on eight frames) runs the
+    // midpoint rule as before and records the null, which is a sentence rather than a blank.
+    const declaredSide: "left" | "right" | null = laterality === "unilateral" ? (side ?? null) : null;
+    const measuredWorkingHand: "left" | "right" | null =
+      laterality === "unilateral"
+        ? workingHandForUnilateral(
+            rawFrames.map((f) => {
+              const wl = visionJointsToWorldLandmarks(f);
+              const l = wl[POSE_LANDMARKS.LEFT_WRIST];
+              const r = wl[POSE_LANDMARKS.RIGHT_WRIST];
+              return {
+                left: wristConfidence(wl, "left") > 0 && l && Number.isFinite(l.y) ? l.y : null,
+                right: wristConfidence(wl, "right") > 0 && r && Number.isFinite(r.y) ? r.y : null,
+              };
+            }),
+          )
+        : null;
+    // THE MEASUREMENT WINS, THE DECLARATION FILLS IN, THE DISAGREEMENT IS WRITTEN DOWN. The set row
+    // says which side the athlete filmed (shared/unilateral-sides.ts); the take says which wrist
+    // travelled. Where both speak and differ, the hand that moved is the hand that rowed -- a
+    // Vision left/right swap and a mis-tapped side both exist, and neither is a reason to refuse
+    // the take (Rule #1) -- so the measured hand is the point and the disagreement is a fact in
+    // the export. Where the take cannot say (neither wrist seen on eight frames) the declared
+    // side is the best available answer and is used.
+    const unilateralWorkingHand: "left" | "right" | null = measuredWorkingHand ?? declaredSide;
+    const workingHandDisagreesWithDeclaredSide =
+      measuredWorkingHand != null && declaredSide != null && measuredWorkingHand !== declaredSide;
+    // The same hand is where LiDAR's ruler is carried to (round thirty-one, 2026-12-01).
     // THE FOURTH CAMERA SYSTEM: LiDAR's floor height before the take, turned into the athlete's
     // distance from the lens at their feet -- see lidar-floor-ruler.ts.
     // Since 2026-11-30 LiDAR is the main ruler when it has a reading (reconcileScaleEstimates),
@@ -1521,6 +1552,9 @@ export function AvBarTrackerDialog({
       // Standing, the bar is over the feet: its distance comes from geometry. A hinge keeps the
       // 3D pose ratio (the 11-30 RDL read +2.5% with it and -14% by geometry; one take, Rule #5).
       handsOverFeet: postureAllowsHeightCalibration(posture),
+      // A ONE-ARM LIFT IS MEASURED AT THE WORKING WRIST, not the average of both: the braced hand
+      // pulled the single-arm row's distance toward the bench (round thirty-one, 2026-12-01).
+      workingHand: unilateralWorkingHand,
     });
     const lidarEstimate: ScaleEstimate | null = lidarRuler.reading
       ? { source: "lidar", scale: lidarRuler.reading.scale, uncertaintyFraction: lidarRuler.reading.uncertaintyFraction }
@@ -1844,36 +1878,6 @@ export function AvBarTrackerDialog({
     // behind the head and, filmed from the front, never see it.
     const barOnBack = barRidesOnShoulders(exerciseName, equipment);
     let barPointFromShoulders = 0;
-    // A UNILATERAL LIFT'S POINT IS THE WORKING HAND, NOT A MIDPOINT -- see workingHandForUnilateral
-    // in bar-tracking.ts. Decided once for the take off the raw wrist landmarks before the frame
-    // loop, so every frame reads the same hand. A bilateral lift leaves it null and nothing below
-    // changes; a unilateral take that cannot say (neither wrist seen on eight frames) runs the
-    // midpoint rule as before and records the null, which is a sentence rather than a blank.
-    const declaredSide: "left" | "right" | null = laterality === "unilateral" ? (side ?? null) : null;
-    const measuredWorkingHand: "left" | "right" | null =
-      laterality === "unilateral"
-        ? workingHandForUnilateral(
-            rawFrames.map((f) => {
-              const wl = visionJointsToWorldLandmarks(f);
-              const l = wl[POSE_LANDMARKS.LEFT_WRIST];
-              const r = wl[POSE_LANDMARKS.RIGHT_WRIST];
-              return {
-                left: wristConfidence(wl, "left") > 0 && l && Number.isFinite(l.y) ? l.y : null,
-                right: wristConfidence(wl, "right") > 0 && r && Number.isFinite(r.y) ? r.y : null,
-              };
-            }),
-          )
-        : null;
-    // THE MEASUREMENT WINS, THE DECLARATION FILLS IN, THE DISAGREEMENT IS WRITTEN DOWN. The set row
-    // says which side the athlete filmed (shared/unilateral-sides.ts); the take says which wrist
-    // travelled. Where both speak and differ, the hand that moved is the hand that rowed -- a
-    // Vision left/right swap and a mis-tapped side both exist, and neither is a reason to refuse
-    // the take (Rule #1) -- so the measured hand is the point and the disagreement is a fact in
-    // the export. Where the take cannot say (neither wrist seen on eight frames) the declared
-    // side is the best available answer and is used.
-    const unilateralWorkingHand: "left" | "right" | null = measuredWorkingHand ?? declaredSide;
-    const workingHandDisagreesWithDeclaredSide =
-      measuredWorkingHand != null && declaredSide != null && measuredWorkingHand !== declaredSide;
     let barPointFromWorkingHand = 0;
     let prevCombined: { x: number; y: number; t: number }[] = [];
     let verticalSign: 1 | -1 = 1;
@@ -2517,6 +2521,7 @@ export function AvBarTrackerDialog({
         measuredAt: lidarRuler.reading?.measuredAt ?? null,
         handsDistanceFrom: lidarRuler.reading?.handsDistanceFrom ?? null,
         poseDepthRatioToFeet: lidarRuler.reading?.poseDepthRatioToFeet != null ? Math.round(lidarRuler.reading.poseDepthRatioToFeet * 1000) / 1000 : null,
+        handsMeasuredAt: lidarRuler.reading?.handsMeasuredAt ?? null,
         anchoredOn: lidarRuler.reading?.anchoredOn ?? null,
         ...sceneRecord(lidarRuler),
         uncertaintyFraction: lidarRuler.reading ? Math.round(lidarRuler.reading.uncertaintyFraction * 1000) / 1000 : null,
