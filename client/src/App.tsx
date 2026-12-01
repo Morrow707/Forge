@@ -47,7 +47,6 @@ import LoginPage from "@/pages/login";
 import AdminLoginPage from "@/pages/admin-login";
 import PublicTeamPage from "@/pages/public-team";
 import GuardianPendingPage from "@/pages/guardian-pending";
-import CheckYourEmailPage from "@/pages/check-your-email";
 import DateOfBirthRequiredPage from "@/pages/date-of-birth-required";
 import ForgotPasswordPage from "@/pages/forgot-password";
 import UnsubscribePage from "@/pages/unsubscribe";
@@ -78,6 +77,9 @@ import { homeRouteForRole } from "@shared/home-route-by-role";
 const signupLoader = () => import("@/pages/signup");
 const SignupPage = lazy(withLoadTimeout(signupLoader));
 const ClaimPage = lazy(withLoadTimeout(() => import("@/pages/claim")));
+// Only a brand-new account that has not confirmed its address ever sees this, so it is not on
+// every visitor's first paint (bundle-budget.test.ts).
+const CheckYourEmailPage = lazy(withLoadTimeout(() => import("@/pages/check-your-email")));
 const GuardianClaimPage = lazy(withLoadTimeout(() => import("@/pages/guardian-claim")));
 const AvPreviewTestPage = lazy(withLoadTimeout(() => import("@/pages/dev/av-preview-test")));
 
