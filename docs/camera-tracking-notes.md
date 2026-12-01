@@ -14,7 +14,42 @@ check that withholds a number the pipeline already computed is wrong as written:
 
 See the RULE #1 section at the top of CLAUDE.md for the full statement.
 
-## STATUS BOARD -- READ THIS FIRST ON ANY CALIBRATION DAY (updated 2026-12-01, round thirty-one: LiDAR on the bench, the row and the dumbbell press)
+## STATUS BOARD -- READ THIS FIRST ON ANY CALIBRATION DAY (updated 2026-12-01, round thirty-two: set 2 of the bench, the row and the dumbbell press on build 899)
+
+**ROUND THIRTY-TWO, 2026-12-01 (build 899, 0.5x, set 2 of all three): TWO BUGS, ONE STEP PER LIFT.**
+OVR rules (Scott): the press skips its first 3 reps (set 2: reps 4-11); the row skips the 0.39 and 0.38 reps (rep 1 and
+rep 10), right 2-9, left 11-18. Press set 1's screen shows only its last nine rows; the first visible (0.40, 15.8in) is
+the second set-up rep, so the truth is the eight after it.
+
+| take | Forge range / mean / peak | OVR | as filmed |
+|---|---|---|---|
+| Press set 2 | 55.7cm / 0.92 / 1.38 | 55.18cm / 0.89 / 1.35 | +0.9% / +2.9% / +2.1% |
+| Press set 1 (build 896) | 52.2 / 0.83 / 1.26 | 57.40 / 0.91 / 1.46 | -9.1% / -8.7% / -13.4% |
+| Row right set 2 | 39.4 / 0.87 / 0.96 | 43.05 / 0.88 / 1.41 | -8.5% / -1.4% / -32% |
+| Row left set 2 | 23.5 / 0.55 / 1.08 | 41.5 / 0.89 / 1.41 | bug, not scored |
+| Bench set 2 | 22.2 / 0.58 / 0.84, 7 of 8 | 36.45 / 0.78 / 1.10 | bug, not scored |
+
+- **Bug: the measured hand overrode the declared side.** Left row set 2: the far-side rowing wrist sat under the
+  visibility floor on 295 of 398 frames, the working-hand rule picked the RIGHT wrist (the braced hand), and the trace
+  followed the bench hand (reps of 2.0 and 0.19 m/s). Across every unilateral take on record the two disagreed once,
+  this one, and the measurement was wrong. The declared side (Film Left / Film Right) wins now; the measurement fills
+  in where no side was declared, and a disagreement is still recorded. The stored trace is the braced hand, so this
+  take cannot be replayed on the fix; the next left row is its test.
+- **Bug: the still-torso guard dropped long runs.** Bench set 2: `torsoStillThisTake` true, 89 frames dropped in runs
+  up to 1.6s, whole presses among them (`torsoJumpRejections` 89, cadence 0.65). A jumped landmark lasts a frame or
+  two, so only runs of `TORSO_JUMP_MAX_RUN_FRAMES` (5) or fewer are dropped now (`torsoJumpTimesToDrop`). The
+  stored trace already lost those frames; the next bench is the test. 99 more frames were untracked at the chest.
+- **Steps (RULE #6):** row `depthRulerUncertainty` 0.55 -> 0.6 (right set 2 -8.48 -> -8.00%, row ledger mean
+  11.56 -> 11.49, 14 closer); press `maxPeakToMeanRatio` 1.5 -> 1.52 (scale divided out: set 1 peak -5.5 -> -4.0%,
+  set 2 +1.2 -> +1.9%, 11-17 set 1 -2.6 -> -0.9%; the two sets ask for opposite scales, so no ruler step helps both);
+  bench `depthRulerUncertainty` 0.103 -> 0.1 (set 1 -7.09 -> -6.81%, bench mean 7.77 -> 7.87).
+- **LiDAR:** read at the working wrist on the right row (`handsMeasuredAt: right`), still 0.76 of the feet's distance
+  and stating itself at 0.70, so the blend leaned on the 3D pose. Overwatch stepped LiDAR out on both press sets (no
+  ruler agreed with it). The remembered bones read the right row at +2.2% where the blend read -8.5%; across the row's
+  11 takes with a reading they average 19.4% against the blend's 10.7%, so they still do not vote.
+- **Open:** the right row's peak reads -25% with its scale divided out, where every earlier row prefers smoothing 240
+  (165 would fix this take and cost the others). Ledger rows: row right set 2, press sets 1 and 2. Fixture:
+  `ovr-2026-12-01-set-2-export.json`.
 
 **ROUND THIRTY-ONE, 2026-12-01 (build 896, 0.5x, LiDAR on all three): THE ROW'S LIDAR WAS READ AT BOTH WRISTS.**
 

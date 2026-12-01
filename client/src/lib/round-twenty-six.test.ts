@@ -52,7 +52,8 @@ describe("round twenty-six", () => {
     expect(FITTED_OVERRIDE_EVIDENCE["Single-Arm Dumbbell Row"]).toMatch(/round twenty-six[\s\S]*0\.24 -> 0\.25/);
     // Round thirty-one took the bench one more step (0.105 -> 0.103); twenty-six's step is in the evidence.
     expect(FITTED_OVERRIDE_EVIDENCE["Bench Press"]).toMatch(/round twenty-six[\s\S]*0\.1 -> 0\.105/);
-    expect(FITTED_OVERRIDES["Bench Press"]?.depthRulerUncertainty).toBe(0.103);
+    // Round thirty-two took it on to 0.1.
+    expect(FITTED_OVERRIDES["Bench Press"]?.depthRulerUncertainty).toBe(0.1);
     // Round twenty-seven took the press one more step (0.065 -> 0.06); twenty-six's step is in the evidence.
     expect(FITTED_OVERRIDE_EVIDENCE["Dumbbell Shoulder Press"]).toMatch(/round twenty-six[\s\S]*0\.06 -> 0\.065/);
   });

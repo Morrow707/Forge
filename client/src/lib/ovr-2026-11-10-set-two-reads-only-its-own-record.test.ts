@@ -52,7 +52,7 @@ const PRESS_DRIVE_BEFORE = 0.02;
 const ROW_DRIVE_BEFORE = 0.02;
 
 /** liveErrorPct on the two new ledger rows (as filmed: bench -14.8, press +10.1). */
-const BENCH_SET2_LIVE = -10.43; // -10.43 after round thirty-one; -10.52 after round twenty-seven; -10.18 after round twenty-six; -14.2 after round fifteen, -13.12 after round sixteen
+const BENCH_SET2_LIVE = -10.29; // -10.29 after round thirty-two; -10.43 after round thirty-one; -10.52 after round twenty-seven; -10.18 after round twenty-six; -14.2 after round fifteen, -13.12 after round sixteen
 const PRESS_SET2_LIVE = 0.35; // +0.35 after round twenty-nine; +0.56 after round twenty-eight; +0.77 after round twenty-seven; +1.0 after round twenty-six; +6.46 after round fifteen, +4.32 after round sixteen, +1.78 after nineteen
 
 const TRACE_UNITS_PER_UNIT = 100;

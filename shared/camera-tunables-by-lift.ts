@@ -393,10 +393,10 @@ export const FITTED_OVERRIDES: Record<string, Partial<CameraTunables>> = {
     depthRulerUncertainty: 0.6,
     body3DCorrectedUncertainty: 0.05,
     driveOnsetFraction: 0,
-    maxPeakToMeanRatio: 1.5,
+    maxPeakToMeanRatio: 1.52,
   },
-  "Bench Press": { body3DCorrectedUncertainty: 0.3, depthRulerUncertainty: 0.103, driveOnsetFraction: 0.03, lowVisibilityWristFloor: 0.1 },
-  "Single-Arm Dumbbell Row": { depthRulerUncertainty: 0.55, driveOnsetFraction: 0, biacromialToleranceFraction: 0.25, body3DCorrectedUncertainty: 0.198, velocitySmoothingMs: 240 },
+  "Bench Press": { body3DCorrectedUncertainty: 0.3, depthRulerUncertainty: 0.1, driveOnsetFraction: 0.03, lowVisibilityWristFloor: 0.1 },
+  "Single-Arm Dumbbell Row": { depthRulerUncertainty: 0.6, driveOnsetFraction: 0, biacromialToleranceFraction: 0.25, body3DCorrectedUncertainty: 0.198, velocitySmoothingMs: 240 },
 };
 
 /** THE VELOCITY OVERRIDES REMOVED ON 2026-11-05, AND WHY -- kept as data so the next reader does
@@ -707,6 +707,11 @@ export const FITTED_OVERRIDE_EVIDENCE: Record<string, string> = {
     "correction. Replayed through reconcileScaleEstimates on all four; no squat, RDL or bench row " +
     "moves, since each reads its own record.",
   "Dumbbell Shoulder Press":
+    "2026-12-01, round thirty-two (RULE #6), build 899 (set 2) and 896 (set 1), 0.5x, OVR set 1 the eight after the set-up rows " +
+    "(57.40cm, 0.91, 1.46), set 2 reps 4-11 (55.18cm, 0.89, 1.35). maxPeakToMeanRatio 1.5 -> 1.52. Set 2 read +0.9% range, " +
+    "+2.9% mean, +2.1% peak as filmed; set 1 -9.1%, -8.7%, -13.4%. The two sets ask for opposite scales, so no ruler step helps " +
+    "both; set 1's own sensor peak/mean is 1.60 against the cap. Replayed, scale divided out: set 1 peak -5.5% -> -4.0%, set 2 " +
+    "+1.2% -> +1.9%, 11-17 set 1 -2.6% -> -0.9%; means and ranges unchanged. Overwatch stepped LiDAR out on both sets. " +
     "2026-11-24, round twenty-nine, set 4 on build 840 at 0.5x (30lb x12, OVR reps 5-12 after 4 set-up reps: 53.47cm, mean 1.03, " +
     "peak 1.57). Forge 65.6cm (+22.7%), 1.32, 1.96, 8 of 8, file path, 2 dropouts. The rep timing matches the sensor (0.52s against " +
     "53.47/1.03 = 0.52s), so the whole error is scale: every ruler read above the 2.641e-3 the sensor needs (bones 3.18, height 4.49, " +
@@ -789,6 +794,10 @@ export const FITTED_OVERRIDE_EVIDENCE: Record<string, string> = {
   // ROUND FOURTEEN, 2026-11-10, build 728 beside the OVR. Costed by
   // client/src/lib/ovr-2026-11-10-every-lift-reads-only-its-own-record.test.ts.
   "Bench Press":
+    "2026-12-01, round thirty-two (RULE #6), build 899. depthRulerUncertainty 0.103 -> 0.1. Set 2 (OVR 36.45cm, 0.78, 1.10) read " +
+    "22.2cm, 7 of 8: the still-torso guard dropped 89 frames in runs up to 1.6s, whole presses among them -- a bug, fixed the " +
+    "same round (only a run of 5 frames or fewer is a jumped read now); its numbers cannot choose a setting. On set 1 the step " +
+    "reads -7.09% -> -6.81%; across the 9 bench rows the mean |error| 7.77% -> 7.87% (4 closer, 4 further). " +
     "2026-12-01, round thirty-one, set 1 on build 896 at 0.5x with LiDAR leading (135x8; OVR 38.61cm, 0.74, 1.03). Forge read " +
     "35.8cm (-7.27%), mean 0.87, peak 1.14, 8 of 8, three people in view. LiDAR (4.40e-3), the plate (4.51e-3, boxed 1.19x its " +
     "size) and the collapsed 3D pair (5.46e-3) clustered; the sensor needs about 5.25e-3. depthRulerUncertainty 0.105 -> 0.103 " +
@@ -847,6 +856,12 @@ export const FITTED_OVERRIDE_EVIDENCE: Record<string, string> = {
     "0.04, and +33.1% and +4.6% at 0.03; both takes move toward the sensor, no rep count moves, and " +
     "the peak does not move. 0.02 is the next step.",
   "Single-Arm Dumbbell Row":
+    "2026-12-01, round thirty-two (RULE #6), build 899, 0.5x, OVR 18 reps with rep 1 and rep 10 the set-ups: right reps 2-9 " +
+    "(43.05cm, 0.88, 1.41), left reps 11-18 (41.5cm, 0.89, 1.41). depthRulerUncertainty 0.55 -> 0.6. The right side read -8.5% " +
+    "range (LiDAR now at the working wrist, still 0.76 of the feet's distance); at 0.6 it reads -8.0%, all three 12-01 right sides " +
+    "closer, the 21 row rows' mean |error| 11.56% -> 11.49% (14 closer, 7 further). The left side followed the braced hand (the " +
+    "measured hand overrode the declared side), a bug fixed the same round, and is not scored. The right side's peak reads -25% " +
+    "with its scale divided out where every earlier row prefers smoothing 240: open. " +
     "2026-12-01, round thirty-one, set 1 on build 896 at 0.5x with LiDAR leading (70lb; OVR 19 reps, rep 1 and rep 10 set-ups: " +
     "right reps 2-9 48.15cm / 0.96 / 1.58, left reps 11-19 44.79cm / 0.86 / 1.39). Forge right 32.0cm (-33.5%), left 27.0cm " +
     "(-39.7%), both 8 of 8. Without LiDAR the other rulers read +2.4% and +5.6%. The ruler's distance was carried to the AVERAGE " +

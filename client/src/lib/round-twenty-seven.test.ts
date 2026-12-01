@@ -57,7 +57,8 @@ describe("round twenty-seven", () => {
   it("takes one step per lift", () => {
     expect(FITTED_OVERRIDES["Bench Press"]?.body3DCorrectedUncertainty).toBe(BENCH_3D_STEP);
     expect(FITTED_OVERRIDES["Dumbbell Shoulder Press"]?.body3DCorrectedUncertainty).toBe(PRESS_3D_STEP);
-    expect(FITTED_OVERRIDES["Single-Arm Dumbbell Row"]?.depthRulerUncertainty).toBe(ROW_DEPTH_STEP);
+    // Round thirty-two took the row back to 0.6; twenty-seven's 0.55 is in the evidence.
+    expect(FITTED_OVERRIDE_EVIDENCE["Single-Arm Dumbbell Row"]).toMatch(new RegExp(`round twenty-seven[\\s\\S]*${ROW_DEPTH_STEP}`));
     ["Bench Press", "Dumbbell Shoulder Press", "Single-Arm Dumbbell Row"].forEach((lift) =>
       expect(FITTED_OVERRIDE_EVIDENCE[lift]?.includes(ROUND_27_EVIDENCE_HEAD), lift).toBe(true),
     );

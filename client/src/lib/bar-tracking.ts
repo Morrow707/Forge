@@ -4345,6 +4345,32 @@ export function torsoRestSpreadGrips(
   return mid(anchors.map((a) => Math.hypot(a.x - refX, a.y - refY))) / gripWidthUnits;
 }
 
+/** The longest run of consecutive jumped torso reads that is still a jumped landmark rather than
+ *  a body that moved. "A jumped landmark lasts a frame or two" (below); five frames is a sixth of
+ *  a second at the 30Hz analysis rate. Round thirty-two, 2026-12-01: bench set 2 lost 89 frames
+ *  in runs up to 1.6s long to this guard, whole presses among them. */
+export const TORSO_JUMP_MAX_RUN_FRAMES = 5;
+
+/** The frame times to drop: jumped reads in runs no longer than `maxRun`. A longer run is kept,
+ *  because a glitch does not last half a second. */
+export function torsoJumpTimesToDrop(
+  frames: { t: number; jumped: boolean }[],
+  maxRun: number,
+): Set<number> {
+  const drop = new Set<number>();
+  let run: number[] = [];
+  const close = () => {
+    if (run.length > 0 && run.length <= maxRun) for (const t of run) drop.add(t);
+    run = [];
+  };
+  for (const f of frames) {
+    if (f.jumped) run.push(f.t);
+    else close();
+  }
+  close();
+  return drop;
+}
+
 /** A SUSTAINED excursion is a lift, not a glitch. The MAD above is a statement about the
  *  typical frame, and on 2026-09-28 it was fooled by a back squat: the athlete stands for most
  *  of the take (walk-out, the pause between reps, the re-rack), so the typical frame IS

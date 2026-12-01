@@ -104,6 +104,8 @@ import {
   torsoLongestExcursionFrames,
   torsoRestSpreadGrips,
   TORSO_ANCHOR_HISTORY,
+  TORSO_JUMP_MAX_RUN_FRAMES,
+  torsoJumpTimesToDrop,
   computeArmDriveAsymmetry,
   computeRepTrustScores,
   implausibleRangeOfMotion,
@@ -1519,14 +1521,16 @@ export function AvBarTrackerDialog({
             }),
           )
         : null;
-    // THE MEASUREMENT WINS, THE DECLARATION FILLS IN, THE DISAGREEMENT IS WRITTEN DOWN. The set row
-    // says which side the athlete filmed (shared/unilateral-sides.ts); the take says which wrist
-    // travelled. Where both speak and differ, the hand that moved is the hand that rowed -- a
-    // Vision left/right swap and a mis-tapped side both exist, and neither is a reason to refuse
-    // the take (Rule #1) -- so the measured hand is the point and the disagreement is a fact in
-    // the export. Where the take cannot say (neither wrist seen on eight frames) the declared
-    // side is the best available answer and is used.
-    const unilateralWorkingHand: "left" | "right" | null = measuredWorkingHand ?? declaredSide;
+    // THE DECLARATION WINS, THE MEASUREMENT FILLS IN, THE DISAGREEMENT IS WRITTEN DOWN (round
+    // thirty-two, 2026-12-01). The set row says which side the athlete filmed (Film Left / Film
+    // Right, shared/unilateral-sides.ts); the take says which wrist travelled. Round eleven let
+    // the measurement win, and across every unilateral take on record the two disagreed ONCE --
+    // the 12-01 left row, whose rowing arm was on the far side of the body and under Vision's
+    // visibility floor on 295 of 398 frames -- and the measurement was wrong: the trace followed
+    // the braced hand on the bench and read reps of 2.0 and 0.19 m/s. The athlete's own tap is
+    // the stronger witness, so it is the point and the measurement is recorded beside it. Where
+    // no side was declared (a row saved before sides existed) the measured hand is used.
+    const unilateralWorkingHand: "left" | "right" | null = declaredSide ?? measuredWorkingHand;
     const workingHandDisagreesWithDeclaredSide =
       measuredWorkingHand != null && declaredSide != null && measuredWorkingHand !== declaredSide;
     // The same hand is where LiDAR's ruler is carried to (round thirty-one, 2026-12-01).
@@ -1864,6 +1868,8 @@ export function AvBarTrackerDialog({
     const torsoAnchorStable: boolean[] = [];
     let torsoAnchorHistory: { x: number; y: number }[] = [];
     const torsoJumpFrameTimes = new Set<number>();
+    // Every judged frame in order, so a run of jumps can be told from a single jumped read.
+    const torsoJumpFrameSequence: { t: number; jumped: boolean }[] = [];
     let barPointSideFlipped = 0;
     let barPointFromBothHands = 0;
     let barPointFromLoneHandCarried = 0;
@@ -2037,6 +2043,7 @@ export function AvBarTrackerDialog({
         const gripWidthUnits = span ? Math.hypot(span.x, span.y) * 2 : null;
         torsoAnchorStable.push(torsoAnchorIsStable(torsoAnchor, torsoAnchorHistory, gripWidthUnits));
         if (!torsoAnchorStable[torsoAnchorStable.length - 1]) torsoJumpFrameTimes.add(t);
+        torsoJumpFrameSequence.push({ t, jumped: !torsoAnchorStable[torsoAnchorStable.length - 1] });
         torsoAnchorHistory = [...torsoAnchorHistory, torsoAnchor].slice(-TORSO_ANCHOR_HISTORY);
       } else {
         torsoAnchors.push(null);
@@ -2331,8 +2338,13 @@ export function AvBarTrackerDialog({
     const torsoSpreadGrips = torsoSpreadRaw == null ? null : Math.round(torsoSpreadRaw * 1000) / 1000;
     let torsoJumpRejections = 0;
     if (torsoStillThisTake && torsoJumpFrameTimes.size > 0) {
+      // ONLY A SHORT RUN IS A JUMPED POSE READ (round thirty-two, 2026-12-01). A jumped landmark
+      // lasts a frame or two; bench set 2 lost 89 frames in runs up to 1.6s long, whole presses
+      // among them, and read 22cm of range against the sensor's 36. A run longer than
+      // TORSO_JUMP_MAX_RUN_FRAMES is the body (or the read of it) having moved, not a glitch.
+      const droppable = torsoJumpTimesToDrop(torsoJumpFrameSequence, TORSO_JUMP_MAX_RUN_FRAMES);
       const before = trace.length;
-      const kept = trace.filter((p) => !torsoJumpFrameTimes.has(p.t));
+      const kept = trace.filter((p) => !droppable.has(p.t));
       // NEVER LET THIS EMPTY A TAKE. If most of the set reads as a jumped torso then the
       // stillness premise is what is wrong, not the frames -- the same reasoning
       // dropAcrossAxisOutliers and rejectImplausibleScales both apply to their own guards.

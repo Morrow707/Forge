@@ -25,8 +25,8 @@ const ROW_RIGHT_AS_FILMED = 0.13;
 const ROW_LEFT_AS_FILMED = 2.64;
 const PRESS_AS_FILMED = 22.68;
 /** Through the live pipeline after this round's steps. */
-const ROW_RIGHT_LIVE = -1.78; // -1.45 before round thirty-one's 3D 0.198
-const ROW_LEFT_LIVE = 0.41; // +0.83 before round thirty-one
+const ROW_RIGHT_LIVE = -1.3; // -1.78 before round thirty-two's depth 0.6; -1.45 before round thirty-one's 3D 0.198
+const ROW_LEFT_LIVE = 0.57; // +0.41 before round thirty-two; +0.83 before round thirty-one
 const PRESS_LIVE = 22.3;
 const AS_FILMED: Record<string, number> = { [ROW_RIGHT]: ROW_RIGHT_AS_FILMED, [ROW_LEFT]: ROW_LEFT_AS_FILMED, [PRESS]: PRESS_AS_FILMED };
 const LIVE_AFTER: Record<string, number> = { [ROW_RIGHT]: ROW_RIGHT_LIVE, [ROW_LEFT]: ROW_LEFT_LIVE, [PRESS]: PRESS_LIVE };

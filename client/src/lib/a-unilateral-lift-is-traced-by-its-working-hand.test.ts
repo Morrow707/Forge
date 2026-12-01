@@ -101,9 +101,12 @@ describe("the bar dialog hands a unilateral lift to its working hand", () => {
     expect(stmt).toMatch(/workingHandForUnilateral\(/);
     // Decided before the per-frame loop, so one hand serves the whole take.
     expect(decl).toBeLessThan(src.indexOf("for (const f of rawFrames)"));
-    // The measurement wins, the declared side (the set row's) fills in where it cannot say, and a
-    // disagreement between the two is recorded rather than refused.
-    expect(src).toMatch(/const unilateralWorkingHand: "left" \| "right" \| null = measuredWorkingHand \?\? declaredSide;/);
+    // The declared side (the set row's Film Left / Film Right) wins, the measurement fills in where
+    // no side was declared, and a disagreement between the two is recorded rather than refused
+    // (round thirty-two: the one disagreement on record was the measurement following the braced
+    // hand on a far-side arm).
+    expect(src).toMatch(/const unilateralWorkingHand: "left" \| "right" \| null = declaredSide \?\? measuredWorkingHand;/);
+    expect(src).not.toMatch(/= measuredWorkingHand \?\? declaredSide;/);
     expect(src).toMatch(/measuredWorkingHand != null && declaredSide != null && measuredWorkingHand !== declaredSide/);
   });
 

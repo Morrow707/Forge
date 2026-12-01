@@ -134,6 +134,10 @@ describe("the count-trim removes surplus and never a set", () => {
     // is the damaged one), and the bench's wrists sat under the floor on 229 of 409 frames.
     "ovr-2026-11-24-export.json:2026-11-24-single-arm-dumbbell-row-left": 7,
     "ovr-2026-11-24-export.json:2026-11-24-bench-press": 7,
+    // Round thirty-two (2026-12-01, build 899): bench set 2's stored trace is missing 89 frames the
+    // still-torso guard dropped in long runs (fixed the same round: only a run of five frames or
+    // fewer is a jumped read now) plus the frames Vision did not track at the chest.
+    "ovr-2026-12-01-set-2-export.json:2026-12-01 Bench Press set 2": 7,
   };
 
   it.each(
