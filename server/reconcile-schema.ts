@@ -2642,6 +2642,11 @@ CREATE INDEX IF NOT EXISTS "password_reset_tokens_token_hash_idx" ON "password_r
 CREATE INDEX IF NOT EXISTS "password_reset_tokens_user_idx" ON "password_reset_tokens" ("user_id");
 CREATE INDEX IF NOT EXISTS "email_verification_tokens_token_hash_idx" ON "email_verification_tokens" ("token_hash");
 CREATE INDEX IF NOT EXISTS "email_verification_tokens_user_idx" ON "email_verification_tokens" ("user_id");
+-- 2026-12-01: the signup "check your email" step. The users column defaults FALSE so every
+-- existing account is left alone; signup and the intake-slot claim insert true.
+ALTER TABLE "users" ADD COLUMN IF NOT EXISTS "email_confirmation_required" boolean NOT NULL DEFAULT false;
+ALTER TABLE "email_verification_tokens" ADD COLUMN IF NOT EXISTS "code_hash" text;
+ALTER TABLE "email_verification_tokens" ADD COLUMN IF NOT EXISTS "code_attempts" integer NOT NULL DEFAULT 0;
 
 -- ---------------------------------------------------------------------------
 -- Anonymous archive. See shared/schema.ts's own block comment for the five rules governing

@@ -293,6 +293,14 @@ export const users = pgTable(
     // nagging them -- every real signup path explicitly overrides this to
     // false at insert time.
     emailVerified: boolean("email_verified").notNull().default(true),
+    // THE SIGNUP STEP "CHECK YOUR EMAIL" (2026-12-01). True on an account made by signing up or by
+    // claiming a coach's intake slot, where the person typed the address and nothing has proven it.
+    // While this is true and emailVerified is false the app shows one screen and nothing else (the
+    // gate in client/src/App.tsx). False everywhere else, which is why the column default is false:
+    // every account that existed before the step keeps working with the old banner, and an account
+    // whose address arrived by email (a guardian's invite) is never asked. Scott: an athlete who
+    // mistyped his address at signup was let straight into a dashboard under the wrong address.
+    emailConfirmationRequired: boolean("email_confirmation_required").notNull().default(false),
     name: text("name").notNull(),
     role: roleEnum("role").notNull(),
     coachCode: text("coach_code"),
@@ -3518,6 +3526,11 @@ export const emailVerificationTokens = pgTable("email_verification_tokens", {
     .notNull()
     .references(() => users.id, { onDelete: "cascade" }),
   tokenHash: text("token_hash").notNull(),
+  // The 6-digit code printed in the same email, hashed, for a link a mail filter mangled. Tried at
+  // most CONFIRMATION_CODE_MAX_ATTEMPTS times against this row (codeAttempts), then refused until a
+  // new email is sent: six digits is a million guesses and only a cap makes it a secret.
+  codeHash: text("code_hash"),
+  codeAttempts: integer("code_attempts").notNull().default(0),
   expiresAt: timestamp("expires_at").notNull(),
   usedAt: timestamp("used_at"),
   createdAt: timestamp("created_at").notNull().defaultNow(),

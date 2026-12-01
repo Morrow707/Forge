@@ -47,6 +47,7 @@ import LoginPage from "@/pages/login";
 import AdminLoginPage from "@/pages/admin-login";
 import PublicTeamPage from "@/pages/public-team";
 import GuardianPendingPage from "@/pages/guardian-pending";
+import CheckYourEmailPage from "@/pages/check-your-email";
 import DateOfBirthRequiredPage from "@/pages/date-of-birth-required";
 import ForgotPasswordPage from "@/pages/forgot-password";
 import UnsubscribePage from "@/pages/unsubscribe";
@@ -286,6 +287,12 @@ function ProtectedRoute({
   // means "not logged in." See useAuth's isError comment.
   if (isError) return <ConnectionProblem />;
   if (!user) return <Redirect to="/login" />;
+  // A new account proves its address before anything else (pages/check-your-email.tsx): first,
+  // because a typo'd address must not get a dashboard, a plan or a roster seat under it. Only an
+  // account made by signing up or claiming an intake slot is asked; every older account is not.
+  if (user.emailConfirmationRequired && !user.emailVerified) {
+    return <CheckYourEmailPage />;
+  }
   // Guardian pages are reachable by anyone holding a guardian link, not only
   // by an account whose role is "guardian" -- a parent who trains here as a
   // Free Agent keeps one account and switches into their child's view. Every

@@ -8577,6 +8577,19 @@ that goes red with the fix reverted:
   default. Before April 2027: read `xcodebuild -version` in a `verify_build` log; if it still says
   26, make that step select `/Applications/Xcode_27*.app` (never a beta), and run `verify_build`.
 
+- **2026-12-01: A NEW ACCOUNT CONFIRMS ITS EMAIL BEFORE IT GETS THE APP.** Scott, after an athlete
+  mistyped his address at signup and landed in a dashboard under it: "check your email to accept and
+  once they go and approve in their email the message auto leaves". `users.emailConfirmationRequired`
+  (default FALSE, so every older account is untouched) is set by signup and by the intake-slot claim
+  (a claim link is handed over, not emailed, so the typed address is unproven). While it is true and
+  `emailVerified` is false, `ProtectedRoute` shows `pages/check-your-email.tsx` and nothing else: the
+  address in bold, a 6-digit code box (the code is in the same email, hashed, 5 wrong guesses per email
+  then a new email is needed), Resend (60s wait), "Wrong address? Change it" (sends a new email to the
+  new address), Sign out. It re-reads the account every 5s, on focus and on app resume, so it moves on
+  by itself when the link is tapped anywhere. A guardian's invite arrives by email and is never asked.
+  The support fix is More -> Users -> **Mark email confirmed**. Changing to an address on the exempt
+  list now comps the account. `a-new-account-proves-its-email.itest.ts`. An old iPhone build has no
+  screen, only the banner, so the step reaches the phone with the next build.
 - **2026-11-21: AN EXEMPT ACCOUNT IS TOLD SO, AND IS NOT ASKED FOR A PLAN.** The exempt list worked
   (either order: listed first is comped at signup, listed after is comped at once; emails are
   matched lower-case), but a new exempt Free Agent was still sent to the plans screen and read

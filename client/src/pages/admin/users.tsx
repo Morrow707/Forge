@@ -157,6 +157,19 @@ export default function AdminUsers() {
     onError: (err: ApiError) => toast.error(err.message || t("Couldn't reset MFA")),
   });
 
+  // "Mark email confirmed": the support fix for somebody stuck on the Check your email screen
+  // because their school's mail filter never delivered Forge's email.
+  const confirmEmailMutation = useMutation({
+    mutationFn: async (id: number) => {
+      await apiRequest("POST", `/api/admin/users/${id}/confirm-email`);
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["/api/admin/users"] });
+      toast.success(t("Email marked confirmed. They can carry on in Forge now."));
+    },
+    onError: (err: ApiError) => toast.error(err.message || t("Couldn't mark that email confirmed")),
+  });
+
   const roleChangeMutation = useMutation({
     mutationFn: async ({ id, role }: { id: number; role: string }) => {
       await apiRequest("PATCH", `/api/admin/users/${id}/role`, { role });
@@ -325,6 +338,18 @@ export default function AdminUsers() {
                               <KeyRound className="h-3.5 w-3.5" />
                               {t("Reset MFA")}
                             </Button>
+                            {!detail.emailVerified && (
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                onClick={() => confirmEmailMutation.mutate(detail.id)}
+                                disabled={confirmEmailMutation.isPending}
+                                data-testid="admin-confirm-email"
+                              >
+                                <MailWarning className="h-3.5 w-3.5" />
+                                {confirmEmailMutation.isPending ? t("Confirming…") : t("Mark email confirmed")}
+                              </Button>
+                            )}
                             {detail.role !== "guardian" && (
                               <div className="flex items-center gap-1.5">
                                 <span className="text-xs text-muted-foreground">{t("Change role:")}</span>

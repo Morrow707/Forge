@@ -119,4 +119,11 @@ describe("the welcome email a coach-provisioned athlete receives", () => {
     const coaches = await storage.getCoachesForAthlete(athlete!.id);
     expect(coaches.map((c) => c.id)).toContain(coach.id);
   });
+
+  it("is asked to confirm the address it typed: a claim link is handed over, not emailed", async () => {
+    const { email } = await claimAsProvisionalAthlete("Marcus Delacroix");
+    const athlete = await storage.getUserByEmail(email);
+    expect(athlete?.emailConfirmationRequired).toBe(true);
+    expect(athlete?.emailVerified).toBe(false);
+  });
 });

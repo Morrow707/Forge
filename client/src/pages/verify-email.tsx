@@ -70,6 +70,9 @@ export default function VerifyEmailPage() {
                 <>
                   <CheckCircle2 className="h-10 w-10 text-success" />
                   <p className="font-semibold">{t("Email confirmed.")}</p>
+                  <p className="text-sm text-muted-foreground">
+                    {t("You can go back to Forge now. It moves on by itself.")}
+                  </p>
                 </>
               ) : (
                 <>

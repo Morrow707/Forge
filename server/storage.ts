@@ -222,7 +222,10 @@ import {
   type DocumentKind,
   type DocumentStatus,
 } from "@shared/required-documents";
-import { createHash, createHmac, randomBytes, randomUUID } from "node:crypto";
+import { createHash, createHmac, randomBytes, randomUUID, randomInt as cryptoRandomInt } from "node:crypto";
+
+/** Wrong guesses allowed on one confirmation email's 6-digit code before a new email is needed. */
+export const CONFIRMATION_CODE_MAX_ATTEMPTS = 5;
 import { promises as fsPromises } from "node:fs";
 import path from "node:path";
 import { UPLOADS_ROOT } from "./uploaded-files";
@@ -22600,16 +22603,57 @@ ${entriesText}${libraryReference ? `\n\n${libraryReference}` : ""}`;
   // generateResetToken/hashResetToken as-is; there's nothing
   // password-specific about either), for confirming email ownership
   // instead of a password reset.
-  async createEmailVerificationToken(userId: number) {
+  async createEmailVerificationToken(userId: number): Promise<{ token: string; code: string }> {
     await db.delete(emailVerificationTokens).where(eq(emailVerificationTokens.userId, userId));
     const token = generateResetToken();
+    // Six digits, zero-padded, from the CSPRNG. Only its hash is stored (the same hash the link uses).
+    const code = String(cryptoRandomInt(0, 1_000_000)).padStart(6, "0");
     const expiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000);
     await db.insert(emailVerificationTokens).values({
       userId,
       tokenHash: hashResetToken(token),
+      codeHash: hashResetToken(code),
       expiresAt,
     });
-    return token;
+    return { token, code };
+  },
+
+  /** The 6-digit code from the email, typed by the signed-in person. The code is checked against
+   *  THIS account's current, unused, unexpired email only, and each wrong guess is counted on that
+   *  email; past CONFIRMATION_CODE_MAX_ATTEMPTS it stops being accepted and a new email is needed. */
+  async verifyEmailCode(userId: number, rawCode: string): Promise<"confirmed" | "wrong" | "expired"> {
+    const code = rawCode.replace(/\D/g, "");
+    const row = await db.query.emailVerificationTokens.findFirst({
+      where: and(
+        eq(emailVerificationTokens.userId, userId),
+        isNull(emailVerificationTokens.usedAt),
+        gt(emailVerificationTokens.expiresAt, new Date()),
+      ),
+    });
+    if (!row || !row.codeHash || row.codeAttempts >= CONFIRMATION_CODE_MAX_ATTEMPTS) return "expired";
+    if (code.length !== 6 || hashResetToken(code) !== row.codeHash) {
+      await db
+        .update(emailVerificationTokens)
+        .set({ codeAttempts: sql`${emailVerificationTokens.codeAttempts} + 1` })
+        .where(eq(emailVerificationTokens.id, row.id));
+      return "wrong";
+    }
+    await this.consumeEmailVerificationToken(row.id, userId);
+    return "confirmed";
+  },
+
+  /** More -> Users, "Mark email confirmed": the support fix for an address a school's mail filter
+   *  will not deliver to. Clears any link in flight; recorded in the billing/audit log. */
+  async adminConfirmEmail(userId: number, adminId: number) {
+    const [row] = await db
+      .update(users)
+      .set({ emailVerified: true })
+      .where(eq(users.id, userId))
+      .returning({ id: users.id });
+    if (!row) return false;
+    await db.delete(emailVerificationTokens).where(eq(emailVerificationTokens.userId, userId));
+    await this.logBillingEvent(userId, "admin.email_marked_confirmed", { adminId });
+    return true;
   },
 
   async getValidEmailVerificationToken(rawToken: string) {
@@ -32049,6 +32093,9 @@ These are heuristic biomechanics flags (knee angle, valgus knee-vs-ankle ratio, 
       name: provisional.name,
       role: "athlete",
       emailVerified: false,
+      // The athlete typed this address on the claim form; the claim link was handed to them by
+      // their coach, not emailed, so nothing has proven it yet. Same step as a signup.
+      emailConfirmationRequired: true,
       dateOfBirth,
       // A claim code only ever exists because a coach created this
       // provisional slot -- that coach is acting as the provisioning agent

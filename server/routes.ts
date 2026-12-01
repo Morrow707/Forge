@@ -10609,6 +10609,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
     res.json({ ok: true });
   });
 
+  // "Mark email confirmed": the support fix when a school's mail filter will not deliver Forge's
+  // confirmation email, so somebody is stuck on the "Check your email" screen. It confirms the
+  // account as it stands; it never reveals the address to the admin.
+  app.post("/api/admin/users/:id/confirm-email", requireRole("admin"), async (req, res) => {
+    const userId = Number(req.params.id);
+    const ok = await storage.adminConfirmEmail(userId, currentUser(req).id);
+    if (!ok) return res.status(404).json({ message: "User not found" });
+    res.json({ ok: true });
+  });
+
   // ---------- Admin user management ----------
   // A searchable/browsable directory of every account on the platform --
   // the coach/athlete "lookup" tools elsewhere in admin (billing.tsx) only
@@ -15443,11 +15453,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
     // never undoes the change of address.
     let confirmationSent = false;
     try {
-      const token = await storage.createEmailVerificationToken(user.id);
+      const { token, code } = await storage.createEmailVerificationToken(user.id);
       const result = await sendEmail({
         to: updated.email,
         subject: "Confirm your Forge email",
-        html: buildVerifyEmailEmail(`${sharedPublicOrigin(req)}/verify-email?token=${token}`),
+        html: buildVerifyEmailEmail(`${sharedPublicOrigin(req)}/verify-email?token=${token}`, code),
         brandForUserId: user.id,
       });
       confirmationSent = result.sent;

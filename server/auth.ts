@@ -268,6 +268,14 @@ const resendVerificationLimiter = rateLimit({
   message: { message: "Too many requests. Please try again later." },
 });
 
+const verifyEmailCodeLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 10,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { message: "Too many attempts. Please try again in a few minutes." },
+});
+
 export function toPublicUser(user: any): PublicUser {
   // agreedToTermsText is a full snapshot of whatever the agreement said at
   // signup -- potentially long, and not something any client-side UI reads,
@@ -828,6 +836,8 @@ export function setupAuth(app: Express) {
         name,
         role,
         emailVerified: false,
+        // The "Check your email" step: nobody has proven this address yet (see the column).
+        emailConfirmationRequired: true,
         dateOfBirth,
         sport: role === "athlete" ? sport : null,
         position: role === "athlete" ? position : null,
@@ -1316,13 +1326,13 @@ export function setupAuth(app: Express) {
   function sendVerificationEmail(req: any, user: { id: number; email: string }) {
     storage
       .createEmailVerificationToken(user.id)
-      .then((token) => {
+      .then(({ token, code }) => {
         const origin = publicOrigin(req);
         const verifyLink = `${origin}/verify-email?token=${token}`;
         return sendEmail({
           to: user.email,
           subject: "Confirm your Forge email",
-          html: buildVerifyEmailEmail(verifyLink),
+          html: buildVerifyEmailEmail(verifyLink, code),
           brandForUserId: user.id,
         });
       })
@@ -2320,6 +2330,19 @@ export function setupAuth(app: Express) {
     } catch (err) {
       next(err);
     }
+  });
+
+  // The 6-digit code from the confirmation email, for when the link itself never works (a school's
+  // filter rewrote it, or the email was opened somewhere the link cannot reach). Signed in, and
+  // rate limited on top of the per-email attempt cap in storage.verifyEmailCode.
+  app.post("/api/auth/verify-email-code", requireAuth, verifyEmailCodeLimiter, async (req, res) => {
+    const user = req.user as any;
+    if (user.emailVerified) return res.json({ ok: true });
+    const code = typeof req.body?.code === "string" ? req.body.code : "";
+    const result = await storage.verifyEmailCode(user.id, code);
+    if (result === "confirmed") return res.json({ ok: true });
+    if (result === "wrong") return res.status(400).json({ message: "That code doesn't match. Check the newest email from Forge." });
+    return res.status(400).json({ message: "That code has expired or been tried too many times. Tap Resend email for a new one." });
   });
 
   app.post("/api/auth/resend-verification", requireAuth, resendVerificationLimiter, async (req, res) => {
