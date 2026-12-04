@@ -14,7 +14,43 @@ check that withholds a number the pipeline already computed is wrong as written:
 
 See the RULE #1 section at the top of CLAUDE.md for the full statement.
 
-## STATUS BOARD -- READ THIS FIRST ON ANY CALIBRATION DAY (updated 2026-12-01, round thirty-two: set 2 of the bench, the row and the dumbbell press on build 899)
+## STATUS BOARD -- READ THIS FIRST ON ANY CALIBRATION DAY (updated 2026-12-04, round thirty-three: the bench, the row and the dumbbell press, set 1, on the camera code of build 901)
+
+**ROUND THIRTY-THREE, 2026-12-04 (0.5x, filmed between build 901 and 907; the camera code is the same in both): ONE BUG, ONE STEP PER LIFT.**
+OVR rules (Scott): the press skips its first 2 reps (reps 3-10); the row skips the two reps near 0.5 m/s (rep 1 and
+rep 10), right arm first, right 2-9, left 11-18.
+
+| take | Forge range / mean / peak | OVR | as filmed | live after the step |
+|---|---|---|---|---|
+| Bench | 37.8cm / 0.69 / 1.16, 5 of 8 | 37.59 / 0.73 / 1.01 | +0.6% range (velocities not scored: the bug) | +0.47% |
+| Press | 59.7 / 0.95 / 1.44, 8 of 8 | 56.32 / 0.871 / 1.40 | +6.0% / +9.1% / +2.7% | +5.88% |
+| Row right | 29.0 / 0.59 / 0.97 | 42.89 / 0.881 / 1.39 | -32.4% | -32.17% |
+| Row left | 21.6 / 0.52 / 0.75 | 43.62 / 0.895 / 1.44 | -50.5% | -50.19% |
+
+- **Bug: the lifter came apart in two and 298 frames were blanked** (`chooseTheLifter`,
+  `client/src/lib/the-lifter-among-several-people.ts`). A second person was in view on 12 frames; the lifter's link broke and
+  came back as a second piece (407 and 310 frames, each 98% the phone's own choice) that met the first on a few of those
+  frames. The fold took only a piece sharing NO frame, so the second piece stayed out and every frame the winning piece lacked
+  was blanked: holes at 14.1, 15.8, 16.7 and 17.7s, reps 4-8 merged into two. A piece that shares at most 10% of its frames
+  with the lifter is the lifter now and fills the frames the lifter lacks; a real second person shares nearly all of theirs
+  (the tests' bystander 97%, the seated person 87%). Test: `the-lifter-among-several-people.test.ts` (red on the old fold).
+  The stored trace lost those frames; the next bench with somebody in view is the test.
+- **Steps (RULE #6):** bench `body3DCorrectedUncertainty` 0.3 -> 0.29 (+0.56 -> +0.47%, bench average 7.13 -> 7.09% over 10
+  sets); press `body3DCorrectedUncertainty` 0.05 -> 0.045 (+6.00 -> +5.88%, average 8.36 -> 8.22% over 13; 12-01 set 1
+  -9.06 -> -9.29%); row `depthRulerUncertainty` 0.6 -> 0.65 (right -32.39 -> -32.17%, left -50.48 -> -50.19%, average
+  14.09 -> 14.01% over 23). 46 earlier rows re-pinned.
+- **Points at next, the row (not changed this round): LiDAR leads the row and reads it low on every take.** It carries the
+  feet's distance to the working hand by the 3D pose's depth ratio, which put the hand at 0.64 (right) and 0.53 (left) of the
+  feet's distance; the sensor needs about 1.16 and 1.35 (the hand behind the feet's plane). The collapsed 3D pair then agreed
+  with LiDAR (ratio 1.36 / 1.33 inside the 0.4 window), so LiDAR kept the lead: one source, the 3D pose, vouching for itself
+  through two rulers. Without LiDAR the other rulers read +9.8% / -22.7%. LiDAR has read the row 15-50% low on all five
+  takes since 12-01. Round thirty-two's "LiDAR is not the cause" was right for that one take and is not right for these two.
+  The next row work is the hand's distance on a bent-over one-arm lift, or not letting a ruler built on the same 3D depth
+  count as agreement with LiDAR -- costed on every LiDAR row before either ships.
+- **Overwatch:** stepped LiDAR out on the bench and the press (no ruler agreed with it). The learner now has 3 recorded bench
+  takes with the OVR and holds (no setting better held out). Ledger rows: all four takes. Fixture:
+  `ovr-2026-12-04-export.json`.
+
 
 **ROUND THIRTY-TWO, 2026-12-01 (build 899, 0.5x, set 2 of all three): TWO BUGS, ONE STEP PER LIFT.**
 OVR rules (Scott): the press skips its first 3 reps (set 2: reps 4-11); the row skips the 0.39 and 0.38 reps (rep 1 and

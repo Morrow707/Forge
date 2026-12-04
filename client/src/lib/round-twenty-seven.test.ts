@@ -17,13 +17,13 @@ const BENCH_SET_2 = "2026-11-24-bench-press-set-2";
 /** Range of motion as filmed, against the sensor: the bench read 64cm for a 36.58cm press. */
 const BENCH_AS_FILMED_PCT = 75;
 /** Through the live pipeline once the undersized plate is refused and the 3D step is taken. */
-const BENCH_LIVE_PCT = 17.84;
+const BENCH_LIVE_PCT = 17.39; // 17.39 after round thirty-three
 const WHOLE_POINTS = 0;
 const ONE_DECIMAL = 1;
 const PERCENT = 100;
-const BENCH_3D_STEP = 0.3;
+const BENCH_3D_STEP = 0.29; // 0.29 after round thirty-three
 /** Round twenty-seven set 0.06; twenty-eight took it to 0.055 and twenty-nine to 0.05; the evidence keeps all three. */
-const PRESS_3D_STEP = 0.05;
+const PRESS_3D_STEP = 0.045; // 0.045 after round thirty-three
 const ROW_DEPTH_STEP = 0.55;
 const ROUND_27_EVIDENCE_HEAD = "2026-11-24, round twenty-seven";
 

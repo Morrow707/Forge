@@ -30,6 +30,13 @@ const MIN_JOINT_CONFIDENCE = 0.1;
 const TRAVEL_DEADBAND = 0.04;
 const HOLDS_WITHIN_SHOULDER_WIDTHS = 1;
 const FALLBACK_SHOULDER_WIDTH = 0.15;
+/** A piece that shares at most this share of its own frames with the lifter is the lifter too (see
+ *  the fold below). A second person in the picture shares nearly all of theirs: the bystander in
+ *  the tests shares 97%, the seated person 87%. Round thirty-three, 2026-12-04: the bench's lifter
+ *  came apart in two pieces of 407 and 310 frames, each 98% the phone's own choice, that met on a
+ *  few of the 12 frames with a second person in view; the rule that folded only a piece sharing NO
+ *  frame left the second piece out, and its 298 frames were blanked. 5 reps of 8. */
+const MAX_SHARED_FRAME_SHARE_OF_A_PIECE = 0.1;
 
 type Point = { x: number; y: number };
 type Body = { joints: PoseJoint[]; centre: Point; handHeight: number | null; holds: boolean | null; chosenByPhone: boolean };
@@ -142,13 +149,19 @@ export function chooseTheLifter(frames: PoseFrame[]): { frames: PoseFrame[]; cho
   const scoreOf = (p: Person) => p.travel * (1 + (p.framesMeasuredAgainstObject > 0 ? p.framesHolding / p.framesMeasuredAgainstObject : 0));
   const ranked = [...people].sort((a, b) => scoreOf(b) - scoreOf(a));
   // ONE PERSON, POSSIBLY IN PIECES. Vision loses a body for a moment and the link breaks, so the
-  // lifter can be two or three "people" end to end. One person is never in a frame twice: any
-  // piece that shares no frame with the lifter so far is the same lifter, and is folded in.
+  // lifter can be two or three "people" end to end. One person is never in a frame twice: a piece
+  // that shares no frame with the lifter so far is the same lifter, and is folded in. A piece that
+  // shares only a few of its frames is the lifter too: a link that broke can pick the lifter up
+  // again on a frame where the second person was also linked, so the two pieces meet there. It
+  // fills the frames the lifter lacks and the lifter keeps its own where both have one. A second
+  // person shares nearly every frame of theirs with the lifter and is never folded.
   const lifter = ranked[0];
   for (const piece of ranked.slice(1)) {
-    const shares = [...piece.byFrame.keys()].some((index) => lifter.byFrame.has(index));
-    if (shares) continue;
-    piece.byFrame.forEach((joints, index) => lifter.byFrame.set(index, joints));
+    const shared = [...piece.byFrame.keys()].filter((index) => lifter.byFrame.has(index)).length;
+    if (shared > piece.byFrame.size * MAX_SHARED_FRAME_SHARE_OF_A_PIECE) continue;
+    piece.byFrame.forEach((joints, index) => {
+      if (!lifter.byFrame.has(index)) lifter.byFrame.set(index, joints);
+    });
     lifter.frames += piece.frames;
     lifter.framesChosenByPhone += piece.framesChosenByPhone;
     lifter.travel += piece.travel;

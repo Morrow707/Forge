@@ -4114,6 +4114,12 @@ halves before splitting anything else:
   choice). And a one-arm lift's live take is re-read from the file when its working wrist was unseen
   past 1.0s (`wristGaps`, `maxLiveWorkingWristGapSeconds`); the hook also stopped dropping
   `arbiterTunables` at Record (inert: every lift holds the defaults). Native: `verify_build`, beta.
+- **ROUND THIRTY-THREE, 2026-12-04: BENCH, ROW AND DUMBBELL PRESS, SET 1, ON BUILD 901'S CAMERA.** OVR rules (Scott): the
+  press skips its first 2 reps; the row skips the two reps near 0.5 m/s (rep 1 and rep 10), right 2-9, left 11-18. Bug: the
+  bench read 5 of 8 because `chooseTheLifter` split the lifter into two pieces around a second person and blanked 298
+  frames; a piece sharing at most 10% of its frames with the lifter is the lifter now. Steps: bench 3D 0.29, press 3D
+  0.045, row depth 0.65. LiDAR reads the row 32-50% low by putting the hand in front of the feet; next row work. See the
+  STATUS BOARD.
 - **ROUND THIRTY-TWO, 2026-12-01: SET 2 ON BUILD 899.** Press set 2 +0.9% range, +2.9% mean, +2.1% peak. Two bugs:
   (1) the left row's measured working hand (the braced right wrist; the rowing arm was on the far side, under the
   visibility floor) overrode the declared side, so the trace followed the bench hand. **The declared side wins now**;

@@ -8,8 +8,8 @@
     "meanAbsPct": 7.16
   },
   "Bench Press": {
-    "sets": 9,
-    "meanAbsPct": 7.87
+    "sets": 10,
+    "meanAbsPct": 7.09
   },
   "Pendlay Row": {
     "sets": 3,
@@ -20,11 +20,11 @@
     "meanAbsPct": 4.14
   },
   "Dumbbell Shoulder Press": {
-    "sets": 12,
-    "meanAbsPct": 8.56
+    "sets": 13,
+    "meanAbsPct": 8.22
   },
   "Single-Arm Dumbbell Row": {
-    "sets": 21,
-    "meanAbsPct": 11.49
+    "sets": 23,
+    "meanAbsPct": 14.01
   }
 }

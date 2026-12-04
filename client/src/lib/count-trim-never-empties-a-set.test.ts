@@ -138,6 +138,10 @@ describe("the count-trim removes surplus and never a set", () => {
     // still-torso guard dropped in long runs (fixed the same round: only a run of five frames or
     // fewer is a jumped read now) plus the frames Vision did not track at the chest.
     "ovr-2026-12-01-set-2-export.json:2026-12-01 Bench Press set 2": 7,
+    // Round thirty-three (2026-12-04): the bench's stored trace is missing the 298 frames
+    // chooseTheLifter blanked when the lifter came apart in two pieces with a second person in view
+    // (fixed the same round: a piece sharing few frames with the lifter is the lifter).
+    "ovr-2026-12-04-export.json:2026-12-04 Bench Press set 1": 5,
   };
 
   it.each(

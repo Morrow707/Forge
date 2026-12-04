@@ -16,7 +16,7 @@ import { errorPctFor } from "./ledger-replay";
 
 const ONE_DECIMAL = 1;
 const ROW_SHOULDER_STEP = 0.25;
-const PRESS_3D_STEP = 0.05;
+const PRESS_3D_STEP = 0.045; // 0.045 after round thirty-three
 const ROW_RIGHT = "2026-11-24-single-arm-dumbbell-row-right-set-4";
 const ROW_LEFT = "2026-11-24-single-arm-dumbbell-row-left-set-4";
 const PRESS = "2026-11-24-dumbbell-shoulder-press-set-4";
@@ -25,9 +25,9 @@ const ROW_RIGHT_AS_FILMED = 0.13;
 const ROW_LEFT_AS_FILMED = 2.64;
 const PRESS_AS_FILMED = 22.68;
 /** Through the live pipeline after this round's steps. */
-const ROW_RIGHT_LIVE = -1.3; // -1.78 before round thirty-two's depth 0.6; -1.45 before round thirty-one's 3D 0.198
-const ROW_LEFT_LIVE = 0.57; // +0.41 before round thirty-two; +0.83 before round thirty-one
-const PRESS_LIVE = 22.3;
+const ROW_RIGHT_LIVE = -0.9; // -1.3 before round thirty-three's depth 0.65; -1.78 before round thirty-two's depth 0.6; -1.45 before round thirty-one's 3D 0.198
+const ROW_LEFT_LIVE = 0.7; // +0.57 before round thirty-three; +0.41 before round thirty-two; +0.83 before round thirty-one
+const PRESS_LIVE = 21.95; // 22.3 before round thirty-three's 3D 0.045
 const AS_FILMED: Record<string, number> = { [ROW_RIGHT]: ROW_RIGHT_AS_FILMED, [ROW_LEFT]: ROW_LEFT_AS_FILMED, [PRESS]: PRESS_AS_FILMED };
 const LIVE_AFTER: Record<string, number> = { [ROW_RIGHT]: ROW_RIGHT_LIVE, [ROW_LEFT]: ROW_LEFT_LIVE, [PRESS]: PRESS_LIVE };
 const ROUND_29_EVIDENCE_HEAD = "2026-11-24, round twenty-nine";

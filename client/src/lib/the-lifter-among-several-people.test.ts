@@ -113,6 +113,24 @@ describe("who did the lift, decided after the take", () => {
     expect(out.choice?.framesSwapped).toBe(14 * FPS);
   });
 
+  it("a lifter whose link a second person broke is still one lifter: no frame of theirs is blanked", () => {
+    // Round thirty-three, 2026-12-04, the bench: two pieces of the same lifter met on a frame with
+    // a second person in view, the old fold (only a piece sharing NO frame) refused the smaller
+    // one, and 298 of its frames went blank. 5 reps of 8. Here the phone picks the bystander first
+    // on the one frame with two people, the bystander takes the lifter's link, and the lifter goes
+    // on as a second piece for the rest of the take.
+    const SPLIT = 5 * FPS;
+    const frames = Array.from({ length: SECONDS * FPS }, (_, i) => {
+      const athlete = person(0.5, lifting(i));
+      const bystander = person(0.62, 0.5);
+      return i === SPLIT ? frame(i, bystander, [athlete]) : frame(i, athlete, []);
+    });
+    const out = chooseTheLifter(frames);
+    expect(out.choice?.framesLifterMissing).toBe(0);
+    expect(out.frames.every((f) => f.tracked)).toBe(true);
+    out.frames.forEach((f, i) => expect(wristY(f)).toBeCloseTo(0.3 + 0.3 * lifting(i), 6));
+  });
+
   it("hands and 3D joints read for somebody else do not ride along on a swapped frame", () => {
     const frames = Array.from({ length: 4 * FPS }, (_, i) =>
       frame(i, person(0.2, 0.5), [person(0.5, lifting(i))], {

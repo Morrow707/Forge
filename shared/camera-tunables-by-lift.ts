@@ -391,12 +391,12 @@ export const FITTED_OVERRIDES: Record<string, Partial<CameraTunables>> = {
     biacromialToleranceFraction: 0.4,
     heightRulerUncertainty: 0.4,
     depthRulerUncertainty: 0.6,
-    body3DCorrectedUncertainty: 0.05,
+    body3DCorrectedUncertainty: 0.045,
     driveOnsetFraction: 0,
     maxPeakToMeanRatio: 1.52,
   },
-  "Bench Press": { body3DCorrectedUncertainty: 0.3, depthRulerUncertainty: 0.1, driveOnsetFraction: 0.03, lowVisibilityWristFloor: 0.1 },
-  "Single-Arm Dumbbell Row": { depthRulerUncertainty: 0.6, driveOnsetFraction: 0, biacromialToleranceFraction: 0.25, body3DCorrectedUncertainty: 0.198, velocitySmoothingMs: 240 },
+  "Bench Press": { body3DCorrectedUncertainty: 0.29, depthRulerUncertainty: 0.1, driveOnsetFraction: 0.03, lowVisibilityWristFloor: 0.1 },
+  "Single-Arm Dumbbell Row": { depthRulerUncertainty: 0.65, driveOnsetFraction: 0, biacromialToleranceFraction: 0.25, body3DCorrectedUncertainty: 0.198, velocitySmoothingMs: 240 },
 };
 
 /** THE VELOCITY OVERRIDES REMOVED ON 2026-11-05, AND WHY -- kept as data so the next reader does
@@ -707,6 +707,9 @@ export const FITTED_OVERRIDE_EVIDENCE: Record<string, string> = {
     "correction. Replayed through reconcileScaleEstimates on all four; no squat, RDL or bench row " +
     "moves, since each reads its own record.",
   "Dumbbell Shoulder Press":
+    "2026-12-04, round thirty-three (RULE #6), 0.5x, the camera code of build 901, OVR reps 3-10 (the first 2 set-ups): 56.32cm, " +
+    "0.871, 1.40. Forge 59.7cm (+6.0%), mean 0.95, peak 1.44, 8 of 8. body3DCorrectedUncertainty 0.05 -> 0.045: this take " +
+    "+6.00% -> +5.88%, the 13 press sets average 8.36% -> 8.22%; 12-01 set 1 moves the other way, -9.06% -> -9.29%. " +
     "2026-12-01, round thirty-two (RULE #6), build 899 (set 2) and 896 (set 1), 0.5x, OVR set 1 the eight after the set-up rows " +
     "(57.40cm, 0.91, 1.46), set 2 reps 4-11 (55.18cm, 0.89, 1.35). maxPeakToMeanRatio 1.5 -> 1.52. Set 2 read +0.9% range, " +
     "+2.9% mean, +2.1% peak as filmed; set 1 -9.1%, -8.7%, -13.4%. The two sets ask for opposite scales, so no ruler step helps " +
@@ -794,6 +797,9 @@ export const FITTED_OVERRIDE_EVIDENCE: Record<string, string> = {
   // ROUND FOURTEEN, 2026-11-10, build 728 beside the OVR. Costed by
   // client/src/lib/ovr-2026-11-10-every-lift-reads-only-its-own-record.test.ts.
   "Bench Press":
+    "2026-12-04, round thirty-three (RULE #6), 0.5x, the camera code of build 901, 135x8, OVR 37.59cm, 0.73, 1.01. Forge 37.8cm " +
+    "(+0.56%), 5 of 8 reps from the lifter-split bug fixed the same round. body3DCorrectedUncertainty 0.3 -> 0.29: this take " +
+    "+0.56% -> +0.47%, the 10 bench sets average 7.13% -> 7.09%. " +
     "2026-12-01, round thirty-two (RULE #6), build 899. depthRulerUncertainty 0.103 -> 0.1. Set 2 (OVR 36.45cm, 0.78, 1.10) read " +
     "22.2cm, 7 of 8: the still-torso guard dropped 89 frames in runs up to 1.6s, whole presses among them -- a bug, fixed the " +
     "same round (only a run of 5 frames or fewer is a jumped read now); its numbers cannot choose a setting. On set 1 the step " +
@@ -856,6 +862,10 @@ export const FITTED_OVERRIDE_EVIDENCE: Record<string, string> = {
     "0.04, and +33.1% and +4.6% at 0.03; both takes move toward the sensor, no rep count moves, and " +
     "the peak does not move. 0.02 is the next step.",
   "Single-Arm Dumbbell Row":
+    "2026-12-04, round thirty-three (RULE #6), 0.5x, the camera code of build 901, 70lb, OVR rep 1 and rep 10 set-ups: right " +
+    "reps 2-9 42.89cm, left 11-18 43.62cm. Forge right 29.0cm (-32.4%), left 21.6cm (-50.5%): LiDAR led with the hands at 0.64 " +
+    "and 0.53 of the feet's distance. depthRulerUncertainty 0.6 -> 0.65: right -32.39% -> -32.17%, left -50.48% -> -50.19%, the " +
+    "23 row sets average 14.09% -> 14.01%. " +
     "2026-12-01, round thirty-two (RULE #6), build 899, 0.5x, OVR 18 reps with rep 1 and rep 10 the set-ups: right reps 2-9 " +
     "(43.05cm, 0.88, 1.41), left reps 11-18 (41.5cm, 0.89, 1.41). depthRulerUncertainty 0.55 -> 0.6. The right side read -8.5% " +
     "range (LiDAR now at the working wrist, still 0.76 of the feet's distance); at 0.6 it reads -8.0%, all three 12-01 right sides " +
