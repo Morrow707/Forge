@@ -142,9 +142,9 @@ export function HardyPanel({ open, onClose }: { open: boolean; onClose: () => vo
             {turns.map((turn, i) => (
               <div key={i} className={cn("max-w-[88%] rounded-xl px-3 py-2", turn.who === "me" ? "ml-auto bg-[#0EB4FF] text-[#06122B]" : "bg-secondary")}>
                 <p className="whitespace-pre-wrap">{turn.text}</p>
-                {/* A page answer carries `link` too, for older iPhone builds; this build draws the
-                    page buttons below instead, so the same place is never offered twice. */}
-                {turn.link && (turn.pages?.length ?? 0) === 0 && (
+                {/* A page answer carries `link` too, for older iPhone builds; when it is one of the
+                    page buttons below, it is not drawn twice. A day link beside a page stays. */}
+                {turn.link && !(turn.pages ?? []).some((p) => p.path === turn.link) && (
                   <button type="button" onClick={() => go(turn.link!)} className="mt-1.5 rounded-md border bg-card px-2.5 py-1 text-xs font-semibold text-foreground">
                     {turn.date ? t("Take me there · {date}", { date: niceDate(turn.date) }) : t("Take me there")}
                   </button>

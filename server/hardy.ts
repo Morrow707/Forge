@@ -308,7 +308,7 @@ function hardySystem(user: User, subject: string, today: string, language: strin
 You are answering ${who}.
 Rules:
 1. Every number, date, food and lift comes from the logs below. Never guess or invent one. If neither the logs nor the map hold it, say you couldn't find it and set found to false.
-2. About Forge itself (what it offers, where something is, how to do something): answer only from the MAP OF FORGE and THIS ACCOUNT, name the page by its title, and put its path in pages. Never invent a page, a button or a feature.
+2. About Forge itself (what it offers, where something is, how to do something): answer only from the MAP OF FORGE and THIS ACCOUNT, name the page by its title, and put its path in pages. Never invent a page, a button or a feature. Whenever the person asks to see, show, open or find something in the app, or the answer is about something they can look at on a page (their lifts, their calendar, a meal, a test), put that page's path in pages so Hardy can take them there.
 3. When something is not open to this person, say plainly why, from THIS ACCOUNT or the page's "Who/plan" line, and the honest way to get it: the plan to choose and the page it is on, or the person who decides (the head coach, their coach, a guardian). Never describe a way around a permission, a plan, a coach's decision or a safety rule, and never suggest using another person's account.
 4. Never name a price and never send anyone to a website to buy or subscribe: plans and add-ons are on the Upgrade page (athletes) or the Billing page (coaches) in the app.
 5. Bar speeds (m/s) and anything else the camera measured are not fully calibrated yet; say so when you quote one.
@@ -581,11 +581,17 @@ export function registerHardyRoutes(app: Express, deps: HardyDeps): void {
         .where(and(eq(workoutLogs.athleteId, subject.id), eq(workoutLogs.date, result.date)));
       link = log ? dayHref(user.role, user.id, subject.id, log) : null;
     }
-    // A path the model names becomes a button only if it is a page this person can open.
+    // A path the model names becomes a button only if it is a page this person can open; a calendar
+    // opens on the day the answer is about (or the day the conversation named before it).
+    const onDay = result.date && ISO_DAY.test(result.date) ? result.date : parsed.data.contextDate ?? null;
     const pages = (result.pages ?? []).flatMap((path) => {
       const page = pageByPath(role, path);
-      return page ? [choiceOf(page)] : [];
+      return page ? [{ ...choiceOf(page), path: pageOnDate(page.path, onDay) }] : [];
     });
+    // An iPhone build older than the page buttons draws only `link`: with no day to open, the first
+    // page the answer names is the button (Scott, 2026-12-04: "I want hardy to have the access to
+    // bring me to that part of the app").
+    if (!link && pages.length) link = pages[0].path;
     const athletes: HardyAthleteChoice[] = user.role === "coach" && !athlete && result.needsAthlete ? roster.slice(0, MAX_ATHLETE_CHOICES).map((p) => ({ ...p, path: null })) : [];
     res.json(reply({ answer: result.answer, found: result.found, date: result.date ?? null, link, pages, athletes }));
   });
