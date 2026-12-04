@@ -32,6 +32,21 @@ import {
 } from "@shared/schema";
 import { ageInYears } from "@shared/anvil-eligibility";
 import {
+  appMapForPrompt,
+  asksToGo,
+  hardyPagesFor,
+  pageByPath,
+  rosterAthleteHref,
+  rosterTabFor,
+  choiceOf,
+  type HardyPageChoice,
+} from "@shared/hardy-navigation";
+import type { HardyRole, RosterAthleteTab } from "@shared/hardy-app-map";
+import spanishCatalog from "../client/src/i18n/es.json";
+
+/** A page's Spanish title, so a sentence in Spanish finds the page too. */
+const spanishTitle = (title: string): string | undefined => (spanishCatalog as Record<string, string>)[title];
+import {
   HARDY_GROUPS,
   hardyKindOf,
   hardyReport,
@@ -46,7 +61,11 @@ const currentUser = (req: Request) => req.user as User;
 
 /** Why AI answers are or are not open to this person; decided in routes.ts, which owns the plan rules. */
 export type HardyAiAccess = { allowed: true } | { allowed: false; reason: "coached" | "plan" | "minor" | "off" };
-export type HardyDeps = { aiAccessFor: (user: User) => Promise<HardyAiAccess> };
+export type HardyDeps = {
+  aiAccessFor: (user: User) => Promise<HardyAiAccess>;
+  /** What this person's account opens, in plain sentences, from the resolvers every gate reads. */
+  accessFactsFor: (user: User) => Promise<string[]>;
+};
 
 const BAD_REQUEST = 400;
 const FORBIDDEN = 403;
@@ -63,8 +82,16 @@ const ADULT_YEARS = 18;
 const SEARCH_WINDOW_DAYS = 730;
 const CONTEXT_SET_DAYS = 180;
 const CONTEXT_FOOD_DAYS = 60;
-const CONTEXT_MAX_CHARS = 60_000;
-const ANSWER_MAX_TOKENS = 900;
+const CONTEXT_MAX_CHARS = 90_000;
+const ANSWER_MAX_TOKENS = 1_200;
+/** The schedule Hardy reads: a week back and two ahead. */
+const SCHEDULE_PAST_DAYS = 7;
+const SCHEDULE_AHEAD_DAYS = 14;
+const TESTING_DAYS_SHOWN = 3;
+const ROSTER_LINES = 150;
+const PROGRAM_LINES = 60;
+/** Athlete buttons offered at once when Hardy asks "which athlete?". */
+const MAX_ATHLETE_CHOICES = 12;
 const WEEK = 7;
 const FOUR_WEEKS = 28;
 const REPORT_PERIODS = [WEEK, FOUR_WEEKS] as const;
@@ -108,6 +135,31 @@ function dayHref(role: User["role"], viewerId: number, athleteId: number, log: {
   return `${base}/${log.assignmentId}/${log.programDayId}/${log.date}`;
 }
 
+/** Where a food entry lives for this reader: an athlete's own Nutrition page, or for a coach the
+ * athlete's Nutrition tab. A coach or admin who logged food for themselves has no nutrition page of
+ * their own, so their own entry opens their training calendar (it used to point at the ATHLETE
+ * page, which a coach cannot open). */
+function foodHref(user: User, athleteId: number): string {
+  if (user.role === "coach" && athleteId !== user.id) return `/coach/roster/${athleteId}?tab=nutrition`;
+  return { athlete: "/athlete/nutrition", coach: "/coach/my", admin: "/admin/my", guardian: "/" }[user.role];
+}
+
+/** The athletes a coach's sentence names, out of those they may see: a full name first, then a
+ * first name as a whole word, so "Al" never matches "always". */
+export function athletesNamedIn(question: string, people: { id: number; name: string }[]): { id: number; name: string }[] {
+  // Anything but a letter, an apostrophe or a space becomes a space: "Jordan's squat?" keeps
+  // "jordan's squat" (the "?" matches); "o'neil" keeps its apostrophe (no match).
+  // https://regex101.com/?regex=%5B%5Ea-z'%20%5D%2B&testString=jordan's%20squat%3F
+  const lower = ` ${question.toLowerCase().replace(/[^a-z' ]+/g, " ")} `;
+  const byFull = people.filter((p) => p.name.trim() && lower.includes(` ${p.name.toLowerCase().trim()} `));
+  if (byFull.length) return byFull;
+  const firstWord = (p: { name: string }) => p.name.trim().split(" ")[0]?.toLowerCase() ?? "";
+  return people.filter((p) => {
+    const first = firstWord(p);
+    return first.length > 1 && (lower.includes(` ${first} `) || lower.includes(` ${first}'s `) || lower.includes(` ${first}s `));
+  });
+}
+
 /** Whose logs this person may search: their own, plus a coach's roster. */
 async function searchableAthletes(user: User): Promise<{ id: number; name: string }[]> {
   const self = { id: user.id, name: user.name };
@@ -122,17 +174,19 @@ export async function hardySearch(user: User, query: string, todayIso: string): 
   const nameOf = new Map(people.map((p) => [p.id, p.name]));
   const lower = query.toLowerCase();
   // A coach naming an athlete narrows to them.
-  const named = user.role === "coach" ? people.filter((p) => p.id !== user.id && lower.includes(p.name.split(" ")[0].toLowerCase())) : [];
+  const named = user.role === "coach" ? athletesNamedIn(query, people.filter((p) => p.id !== user.id)) : [];
   const scope = named.length ? named.map((p) => p.id) : ids;
   const date = dateIn(query, todayIso);
   const weekday = WEEKDAYS.findIndex((d) => lower.includes(d));
   const nameWords = new Set(named.flatMap((p) => p.name.toLowerCase().split(" ")));
-  // Drops an ISO date already read above ("2026-07-14" goes, "2026" stays), then splits into
-  // letters-only words: "bench, july 14" gives ["bench", "july"].
+  // Drops an ISO date already read above: "2026-07-14" matches and goes, "2026" alone does not.
+  // https://regex101.com/?regex=%5Cb%5Cd%7B4%7D-%5Cd%7B2%7D-%5Cd%7B2%7D%5Cb&testString=bench%202026-07-14
+  const withoutIsoDates = lower.replace(/\b\d{4}-\d{2}-\d{2}\b/g, " ");
+  // Splits on anything that is not a letter: "bench, july 14" gives ["bench", "july"] (", " and
+  // " 14" match); "bench" alone does not match.
   // https://regex101.com/?regex=%5B%5Ea-z%5D%2B&testString=bench%2C%20july%2014
-  const terms = lower
-    .replace(/\b\d{4}-\d{2}-\d{2}\b/g, " ")
-    .split(/[^a-z]+/)
+  const words = withoutIsoDates.split(/[^a-z]+/);
+  const terms = words
     .filter((t) => t.length >= MIN_TERM && !STOP.has(t) && !MONTHS.some((mo) => t.startsWith(mo)) && !WEEKDAYS.includes(t) && !nameWords.has(t));
   if (!date && weekday < 0 && terms.length === 0) return [];
 
@@ -184,7 +238,7 @@ export async function hardySearch(user: User, query: string, todayIso: string): 
     athleteName: nameOf.get(f.athleteId) ?? "",
     kind: "food",
     label: `${f.description}${f.kcal != null ? ` · ${f.kcal} kcal` : ""}${f.protein != null ? ` · ${Math.round(f.protein)} g protein` : ""}`,
-    href: user.role === "coach" && f.athleteId !== user.id ? `/coach/roster/${f.athleteId}?tab=nutrition` : "/athlete/nutrition",
+    href: foodHref(user, f.athleteId),
   }));
   return [...workoutHits, ...foodHits].sort((a, b) => (a.date < b.date ? 1 : -1)).slice(0, MAX_HITS);
 }
@@ -226,35 +280,158 @@ export async function historyContext(athleteId: number): Promise<string> {
   return lines.join("\n").slice(0, CONTEXT_MAX_CHARS);
 }
 
-type AiAnswer = { answer: string; found: boolean; medical: boolean; date?: string };
+type AiAnswer = { answer: string; found: boolean; medical: boolean; date?: string; pages?: string[]; needsAthlete?: boolean };
 const answerTool = {
   name: "answer",
-  description: "Answer the person's question from their logs.",
+  description: "Answer the person's question about their training, their roster or Forge itself.",
   input_schema: {
     type: "object",
     properties: {
-      answer: { type: "string", description: "1 to 4 plain sentences. Name the date and entry each fact came from." },
-      found: { type: "boolean", description: "False when the logs do not hold what was asked." },
+      answer: { type: "string", description: "1 to 5 plain sentences. Name the date and entry each fact from the logs came from." },
+      found: { type: "boolean", description: "False when neither the logs nor the map of Forge hold what was asked." },
       medical: { type: "boolean", description: "True when the question is about pain, injury or a medical condition." },
-      date: { type: "string", description: "The single most relevant day, YYYY-MM-DD, when there is one." },
+      date: { type: "string", description: "The single most relevant training day, YYYY-MM-DD, when there is one." },
+      pages: { type: "array", items: { type: "string" }, description: "Up to 3 page paths from the MAP OF FORGE that the answer sends the person to. Only paths listed there." },
+      needsAthlete: { type: "boolean", description: "Coach only: true when the question is about one athlete and no athlete was named, so you are asking which athlete." },
     },
     required: ["answer", "found", "medical"],
   },
 };
 
-function hardySystem(user: User, subject: string, today: string) {
-  return `You are Hardy, the assistant inside Forge, a training app. Today is ${today}.
-You are answering ${user.role === "coach" ? `a coach about their athlete ${subject}` : `${subject} about their own training`}.
+const LANGUAGE_NAME: Record<string, string> = { es: "Spanish" };
+
+function hardySystem(user: User, subject: string, today: string, language: string | null) {
+  const who = user.role === "coach" ? `a coach${subject ? `, about their athlete ${subject}` : ", about themselves, their roster or Forge"}` : `${user.name}, about their own training or Forge`;
+  const lang = language && LANGUAGE_NAME[language] ? `\n10. Answer in ${LANGUAGE_NAME[language]}.` : "";
+  return `You are Hardy, the assistant inside Forge, a training app. You know Forge inside out: every page this person can open is in the MAP OF FORGE below, with what it does and who it is for, and their own account is described under THIS ACCOUNT. Today is ${today}.
+You are answering ${who}.
 Rules:
-1. Every number, date, food and lift comes from the logs below. Never guess or invent one. If the logs do not hold it, say "I couldn't find that in the logs" and set found to false.
-2. Name the date (and the entry) each fact came from. 1 to 4 short plain sentences, no markdown, no emoji.
-3. Bar speeds (m/s) are camera readings that are not fully calibrated yet; say so when you quote one.
-4. Describe patterns as observations ("came after"), never as causes.
-5. For pain, injury or anything medical: say to see a doctor or athletic trainer, set medical to true, and give no other advice about it.
-6. Brief training or nutrition advice is fine when asked, grounded in these logs. Never change anything: you can only answer.`;
+1. Every number, date, food and lift comes from the logs below. Never guess or invent one. If neither the logs nor the map hold it, say you couldn't find it and set found to false.
+2. About Forge itself (what it offers, where something is, how to do something): answer only from the MAP OF FORGE and THIS ACCOUNT, name the page by its title, and put its path in pages. Never invent a page, a button or a feature.
+3. When something is not open to this person, say plainly why, from THIS ACCOUNT or the page's "Who/plan" line, and the honest way to get it: the plan to choose and the page it is on, or the person who decides (the head coach, their coach, a guardian). Never describe a way around a permission, a plan, a coach's decision or a safety rule, and never suggest using another person's account.
+4. Never name a price and never send anyone to a website to buy or subscribe: plans and add-ons are on the Upgrade page (athletes) or the Billing page (coaches) in the app.
+5. Bar speeds (m/s) and anything else the camera measured are not fully calibrated yet; say so when you quote one.
+6. Describe patterns in the logs as observations ("came after"), never as causes.
+7. For pain, injury or anything medical: say to see a doctor or athletic trainer, set medical to true, and give no other advice about it.
+8. Brief training or nutrition advice is fine when asked, grounded in these logs. You only answer: you cannot change, save or send anything.
+9. A coach who asks about one athlete without naming them: ask which athlete (set needsAthlete to true), and if a page fits, put it in pages too. 1 to 5 short plain sentences, no markdown, no emoji.${lang}`;
 }
 
-const askSchema = z.object({ question: z.string().trim().min(1).max(QUESTION_MAX), today: z.string().length(ISO_DATE_LENGTH).optional() });
+const isoDaysAhead = (days: number) => isoDaysAgo(-days);
+
+/** The subject's schedule, testing, body weight and nutrition targets, as lines for the model. */
+async function subjectExtras(athleteId: number): Promise<string[]> {
+  const calendar = (await storage.getCalendarForAthlete(athleteId, isoDaysAgo(SCHEDULE_PAST_DAYS), isoDaysAhead(SCHEDULE_AHEAD_DAYS))) as unknown as Record<string, unknown>[];
+  const testing = (await storage.getTestingHistoryForAthlete(athleteId)).slice(-TESTING_DAYS_SHOWN);
+  const body = (await storage.getBodyMetricsForAthlete(athleteId)).slice(-1)[0];
+  const targets = await storage.getNutritionTargetsForAthlete(athleteId);
+  const text = (v: unknown) => (typeof v === "string" ? v : "");
+  const scheduleLine = (e: Record<string, unknown>) => {
+    const done = e.completed === true ? " (done)" : "";
+    const rest = e.isRestDay === true ? " (rest day)" : "";
+    return `${text(e.date)} ${text(e.programName) || text(e.skillProgramName)}: ${text(e.title)}${rest}${done}`;
+  };
+  const testLine = (t: (typeof testing)[number]) =>
+    `${t.date}: 40yd ${t.fortyYardDash ?? "-"}s, vertical ${t.verticalJumpIn ?? "-"}in, broad ${t.broadJumpIn ?? "-"}in, pro agility ${t.proAgilitySeconds ?? "-"}s, 3-cone ${t.threeConeSeconds ?? "-"}s, bench ${t.benchMaxLbs ?? "-"}lb, squat ${t.squatMaxLbs ?? "-"}lb, deadlift ${t.deadliftMaxLbs ?? "-"}lb`;
+  const targetsLine = targets ? JSON.stringify(Object.fromEntries(Object.entries(targets).filter(([k, v]) => v != null && !["id", "athleteId", "createdAt", "updatedAt", "setByCoachId"].includes(k)))) : "none set";
+  return [
+    `SCHEDULE (${SCHEDULE_PAST_DAYS} days back to ${SCHEDULE_AHEAD_DAYS} ahead; date program: day):`,
+    ...(calendar.length ? calendar.map(scheduleLine) : ["nothing scheduled"]),
+    "TESTING (most recent days):",
+    ...(testing.length ? testing.map(testLine) : ["none on file"]),
+    `LATEST BODY WEIGHT: ${body ? `${body.weight} on ${body.date}` : "none on file"}`,
+    `NUTRITION TARGETS: ${targetsLine}`,
+  ];
+}
+
+/** A coach's roster, teams and programs, so "who hasn't trained" or "what programs do I have" is
+ * answered from the program they run. Names only: the per-athlete detail comes when one is named. */
+async function coachExtras(coachId: number): Promise<string[]> {
+  const roster = await storage.getRosterForCoachIncludingHeld(coachId);
+  const teams = await storage.getTeamsForCoach(coachId);
+  const programs = await storage.getProgramsByCoach(coachId);
+  const rosterLine = (a: (typeof roster)[number]) => `${a.name}${a.heldAt ? " (on off-season hold)" : ""}`;
+  return [
+    `ROSTER (${roster.length} athletes):`,
+    ...roster.slice(0, ROSTER_LINES).map(rosterLine),
+    `TEAMS: ${teams.map((t) => t.name).join(", ") || "none"}`,
+    `PROGRAMS THEY HAVE (${programs.length}): ${programs.slice(0, PROGRAM_LINES).map((p) => p.name).join("; ") || "none"}`,
+  ];
+}
+
+async function languageOf(userId: number): Promise<string | null> {
+  const [row] = await db.select({ language: users.language }).from(users).where(eq(users.id, userId));
+  return row?.language ?? null;
+}
+
+/** Everything Hardy is handed for one answer: what this account opens, the map of every page it
+ * can reach, a coach's roster and programs, and the subject's logs, schedule and numbers. */
+export async function hardyContextFor(user: User, athlete: { id: number; name: string } | undefined, deps: HardyDeps): Promise<{ context: string; language: string | null }> {
+  const subject = athlete ?? { id: user.id, name: user.name };
+  const [facts, logs, extras, coachLines, language] = await Promise.all([
+    deps.accessFactsFor(user),
+    historyContext(subject.id),
+    subjectExtras(subject.id),
+    user.role === "coach" && !athlete ? coachExtras(user.id) : Promise.resolve([] as string[]),
+    languageOf(user.id),
+  ]);
+  const context = [
+    "THIS ACCOUNT:",
+    `${user.name}, ${user.role}.`,
+    ...facts,
+    "",
+    "MAP OF FORGE (path | title | what it does | who or which plan):",
+    appMapForPrompt(user.role as HardyRole),
+    "",
+    ...coachLines,
+    "",
+    `LOGS FOR ${subject.name}${athlete ? "" : " (themselves)"}:`,
+    ...extras,
+    logs,
+  ].join("\n").slice(0, CONTEXT_MAX_CHARS);
+  return { context, language };
+}
+
+export type HardyAthleteChoice = { id: number; name: string; path: string | null };
+export type HardyReply = {
+  answer: string;
+  found: boolean;
+  date: string | null;
+  link: string | null;
+  pages: HardyPageChoice[];
+  athletes: HardyAthleteChoice[];
+  /** Which sentence the panel draws for a "take me there" reply, so it can be drawn in the
+   * reader's language: "pages", "page_or_athlete", "which_athlete" or "one_athlete". */
+  navigation: "pages" | "page_or_athlete" | "which_athlete" | "one_athlete" | null;
+};
+
+const reply = (r: Partial<HardyReply> & { answer: string }): HardyReply => ({ found: true, date: null, link: null, pages: [], athletes: [], navigation: null, ...r });
+
+/** A sentence that asks to GO somewhere, answered with no model and nothing counted against the
+ * day: the page, or for a coach Scott's own question back, "which athlete, or just the page?". */
+function navigationReply(user: User, question: string, named: { id: number; name: string }[], roster: { id: number; name: string }[]): HardyReply | null {
+  const role = user.role as HardyRole;
+  const tab: RosterAthleteTab | null = role === "coach" ? rosterTabFor(question, spanishTitle) : null;
+  if (role === "coach" && named.length === 1) {
+    const a = named[0];
+    const title = tab ? `${a.name} · ${tab.title}` : a.name;
+    return reply({ answer: `Here's ${title}.`, pages: [{ path: rosterAthleteHref(a.id, tab), title, what: tab?.what ?? "", gate: null }], navigation: "one_athlete" });
+  }
+  const pages = hardyPagesFor(question, role, undefined, spanishTitle);
+  const others = roster.filter((p) => p.id !== user.id).slice(0, MAX_ATHLETE_CHOICES);
+  const athletes: HardyAthleteChoice[] = role === "coach" && tab ? others.map((p) => ({ id: p.id, name: p.name, path: rosterAthleteHref(p.id, tab) })) : [];
+  if (pages.length && athletes.length) return reply({ answer: `Do you want the ${pages[0].title} page, or one athlete's ${tab?.title}?`, pages, athletes, navigation: "page_or_athlete" });
+  if (athletes.length) return reply({ answer: `Which athlete's ${tab?.title}?`, athletes, navigation: "which_athlete" });
+  if (pages.length) return reply({ answer: pages.length > 1 ? "Here's where that is." : `Here's ${pages[0].title}.`, pages, navigation: "pages" });
+  return null;
+}
+
+const askSchema = z.object({
+  question: z.string().trim().min(1).max(QUESTION_MAX),
+  today: z.string().length(ISO_DATE_LENGTH).optional(),
+  /** The athlete a coach picked from Hardy's "which athlete?" buttons. */
+  athleteId: z.number().int().positive().optional(),
+});
 const searchSchema = z.object({ q: z.string().trim().min(1).max(QUESTION_MAX), today: z.string().length(ISO_DATE_LENGTH).optional() });
 
 async function groupOf(user: User): Promise<HardyGroup> {
@@ -322,45 +499,70 @@ export function registerHardyRoutes(app: Express, deps: HardyDeps): void {
     const parsed = searchSchema.safeParse(req.query);
     if (!parsed.success || user.role === "guardian") return res.status(HTTP.badRequest).json({ message: "Type something to search for." });
     const today = parsed.data.today ?? isoDaysAgo(0);
-    const hits = await hardySearch(user, parsed.data.q, today);
-    void recordQuestion(user, parsed.data.q, hits.length ? "answered" : "missed", today);
-    res.json({ hits });
+    const q = parsed.data.q;
+    // Pages first, for everyone on every plan: "nutrition", "take me to billing", "Jordan's testing".
+    const people = await searchableAthletes(user);
+    const named = user.role === "coach" ? athletesNamedIn(q, people.filter((p) => p.id !== user.id)) : [];
+    const tab = user.role === "coach" ? rosterTabFor(q, spanishTitle) : null;
+    const athletePages: HardyPageChoice[] = named.length === 1 && tab ? [{ path: rosterAthleteHref(named[0].id, tab), title: `${named[0].name} · ${tab.title}`, what: tab.what, gate: null }] : [];
+    const pages = [...athletePages, ...hardyPagesFor(q, user.role as HardyRole, undefined, spanishTitle)];
+    // "Take me to X" is a request for a page, not a search through the logs for the word "take".
+    const hits = asksToGo(q) && pages.length ? [] : await hardySearch(user, q, today);
+    void recordQuestion(user, q, hits.length || pages.length ? "answered" : "missed", today);
+    res.json({ hits, pages });
   });
 
   app.post("/api/hardy/ask", requireAuth, async (req, res) => {
     const user = currentUser(req);
     const parsed = askSchema.safeParse(req.body);
     if (!parsed.success) return res.status(HTTP.badRequest).json({ message: parsed.error.issues[0]?.message });
+    const { question } = parsed.data;
     const today = parsed.data.today ?? isoDaysAgo(0);
+    const people = await searchableAthletes(user);
+    const roster = people.filter((p) => p.id !== user.id);
+    const picked = parsed.data.athleteId != null ? roster.filter((p) => p.id === parsed.data.athleteId) : [];
+    const namedInQuestion = user.role === "coach" ? athletesNamedIn(question, roster) : [];
+    const named = picked.length ? picked : namedInQuestion;
+
+    // GOING SOMEWHERE is answered here: no model, nothing counted against the day, and open to
+    // everyone who can open Hardy, whatever their plan.
+    if (user.role !== "guardian" && asksToGo(question)) {
+      const nav = navigationReply(user, question, named, people);
+      if (nav) {
+        void recordQuestion(user, question, "answered", today);
+        return res.json(nav);
+      }
+    }
+
     const access = aiEnabled ? await deps.aiAccessFor(user) : ({ allowed: false, reason: "off" } as const);
     if (!access.allowed) {
-      void recordQuestion(user, parsed.data.question, REFUSAL[access.reason].outcome, today);
+      void recordQuestion(user, question, REFUSAL[access.reason].outcome, today);
       return res.status(HTTP.forbidden).json({ message: REFUSAL[access.reason].message });
     }
-    const people = await searchableAthletes(user);
-    const lower = parsed.data.question.toLowerCase();
-    const named = user.role === "coach" ? people.find((p) => p.id !== user.id && lower.includes(p.name.split(" ")[0].toLowerCase())) : undefined;
-    if (user.role === "coach" && !named && people.length > 1) {
-      void recordQuestion(user, parsed.data.question, "missed", today);
-      return res.json({ answer: `Name the athlete you mean, for example "${people[1].name.split(" ")[0]}'s heaviest squat".`, found: false });
+    // Two athletes share the name the coach used: ask which, with a button each.
+    if (named.length > 1) {
+      return res.json(reply({ answer: "Which athlete do you mean?", found: false, athletes: named.slice(0, MAX_ATHLETE_CHOICES).map((p) => ({ ...p, path: null })), navigation: null }));
     }
     // The limit is taken here, after every refusal and reply that costs nothing, and before the
     // logs are read or the model is asked.
     if (!(await takeHardyAsk(user.id)).allowed) return res.status(HTTP.tooMany).json({ message: HARDY_LIMIT_MESSAGE });
-    const subject = named ?? { id: user.id, name: user.name };
-    const context = await historyContext(subject.id);
+
+    const athlete = named[0];
+    const subject = athlete ?? { id: user.id, name: user.name };
+    const role = user.role as HardyRole;
+    const { context, language } = await hardyContextFor(user, athlete, deps);
     const result = await askClaudeStructured<AiAnswer>(
-      hardySystem(user, subject.name, today),
-      `LOGS FOR ${subject.name}:\n${context}\n\nQUESTION: ${parsed.data.question}`,
+      hardySystem(user, athlete?.name ?? "", today, language),
+      `${context}\n\nQUESTION: ${question}`,
       answerTool,
       { model: fastModel, maxTokens: ANSWER_MAX_TOKENS, feature: "hardy" },
     );
     if (!result?.answer) {
-      void recordQuestion(user, parsed.data.question, "missed", today);
-      return res.json({ answer: "I couldn't answer that just now. Search still finds anything logged.", found: false });
+      void recordQuestion(user, question, "missed", today);
+      return res.json(reply({ answer: "I couldn't answer that just now. Search still finds anything logged.", found: false }));
     }
     const found: HardyOutcome = result.found ? "answered" : "missed";
-    void recordQuestion(user, parsed.data.question, result.medical ? "medical" : found, today);
+    void recordQuestion(user, question, result.medical ? "medical" : found, today);
     let link: string | null = null;
     if (result.date && ISO_DAY.test(result.date)) {
       const [log] = await db
@@ -369,7 +571,13 @@ export function registerHardyRoutes(app: Express, deps: HardyDeps): void {
         .where(and(eq(workoutLogs.athleteId, subject.id), eq(workoutLogs.date, result.date)));
       link = log ? dayHref(user.role, user.id, subject.id, log) : null;
     }
-    res.json({ answer: result.answer, found: result.found, date: result.date ?? null, link });
+    // A path the model names becomes a button only if it is a page this person can open.
+    const pages = (result.pages ?? []).flatMap((path) => {
+      const page = pageByPath(role, path);
+      return page ? [choiceOf(page)] : [];
+    });
+    const athletes: HardyAthleteChoice[] = user.role === "coach" && !athlete && result.needsAthlete ? roster.slice(0, MAX_ATHLETE_CHOICES).map((p) => ({ ...p, path: null })) : [];
+    res.json(reply({ answer: result.answer, found: result.found, date: result.date ?? null, link, pages, athletes }));
   });
 
   // ---- the admin report: what people ask Hardy, counts only, every row behind a floor ----

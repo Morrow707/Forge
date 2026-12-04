@@ -1877,6 +1877,40 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
       return (await isKnownAdult(user.id, user.role, today)) ? { allowed: true } : { allowed: false, reason: "minor" };
     },
+    // WHAT THIS PERSON'S ACCOUNT OPENS, in plain sentences, from the same resolvers every gate
+    // reads (2026-12-03). Hardy repeats these, so "can I film my lifts" or "how do I get the AI
+    // coach" is answered from the rule that decides it, never from a guess.
+    accessFactsFor: async (user) => {
+      const facts: string[] = [];
+      const camera = await cameraAccessFor(user);
+      const skills = await skillsAccessFor(user);
+      const row = await storage.getUser(user.id);
+      if (user.role === "admin") facts.push("Admin account: every Forge screen in More, plus their own training under My Calendar.");
+      if (user.role === "coach") {
+        const primaryId = await storage.getPrimaryCoachId(user.id);
+        const trainer = await storage.isAthleticTrainer(user.id);
+        facts.push(primaryId === user.id ? "Head (primary) coach of their program: billing, branding and the coaching staff are theirs." : "Assistant coach on another coach's staff: billing, branding and staff changes belong to the head coach.");
+        if (trainer) facts.push("Athletic trainer on the staff: can read the roster, mark hurt or healthy, set return-to-training clearance, file medical documents and message athletes; cannot build or assign programs, billing or branding.");
+        facts.push((await coachPlanIsActive(user.id)) ? "The program's plan is active." : "The program has no active plan: the camera, skill recording and the coach AI tools need the head coach to choose one on Billing.");
+        facts.push((await coachesCornerAccessFor(user)).unlocked ? "Coaches Corner is open to them." : "Coaches Corner is not on this account; the head coach can add it on Billing or the Coaches Corner page.");
+      }
+      if (user.role === "athlete") {
+        const coached = await athleteHasCoach(user.id);
+        if (coached) {
+          facts.push("Coached athlete: their coach assigns their training. Forge gives a coached athlete no AI coaching and no program building of their own; changes to the program go through the coach.");
+        } else {
+          const tier = row?.freeAgentTier ? FREE_AGENT_TIERS[row.freeAgentTier as keyof typeof FREE_AGENT_TIERS]?.label : null;
+          facts.push(`Free Agent (training without a coach). Plan: ${tier ?? "none chosen yet"}.`);
+          facts.push(addOnIsActive(row?.freeAgentAddOns, row?.addOnTerms, ALL_CLASSES_ADD_ON_ID) ? "Has the All Classes add-on: every chapter of every Forge class." : "No All Classes add-on: the first chapter of each Forge class is free, the rest come with the All Classes add-on on the Upgrade page.");
+        }
+      }
+      const freeAgent = user.role === "athlete" && !(await athleteHasCoach(user.id));
+      const noCameraWhy = freeAgent ? "Cannot film yet: the camera comes with the AI Coach + Video plan on the Upgrade page." : "Cannot film yet: the camera follows the program's plan, which the head coach chooses.";
+      facts.push(camera.allowed ? "Can film sets with the camera." : noCameraWhy);
+      const skillsWhenNotRecording = skills.allowed ? "Can open skills and their history but not record new skill sessions." : "Skills are not on this account.";
+      if (user.role !== "admin") facts.push(skills.canRecord ? "Can record skill drills." : skillsWhenNotRecording);
+      return facts;
+    },
   });
   // attachNativeTokenAuth is mounted inside setupAuth itself now (before the
   // auth routes it needs to cover) -- see its own comment there for why.

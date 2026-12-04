@@ -17,7 +17,11 @@ import { formatDate, msg, translate, useT } from "@/i18n";
 
 type Access = { search: boolean; ask: boolean; why: string | null };
 type Hit = { date: string; athleteId: number; athleteName: string; kind: "workout" | "food" | "checkin"; label: string; href: string };
-type Turn = { who: "me" | "hardy"; text: string; link?: string | null; date?: string | null };
+type PageChoice = { path: string; title: string; what: string; gate: string | null };
+type AthleteChoice = { id: number; name: string; path: string | null };
+type Navigation = "pages" | "page_or_athlete" | "which_athlete" | "one_athlete" | null;
+type Reply = { answer: string; link: string | null; date: string | null; pages?: PageChoice[]; athletes?: AthleteChoice[]; navigation?: Navigation };
+type Turn = { who: "me" | "hardy"; text: string; link?: string | null; date?: string | null; pages?: PageChoice[]; athletes?: AthleteChoice[]; question?: string };
 
 const PANEL_WIDTH = 380;
 
@@ -46,14 +50,26 @@ export function HardyPanel({ open, onClose }: { open: boolean; onClose: () => vo
   const [turns, setTurns] = useState<Turn[]>([]);
   const [q, setQ] = useState("");
   const [hits, setHits] = useState<Hit[] | null>(null);
+  const [pages, setPages] = useState<PageChoice[]>([]);
+
+  /** A "take me there" reply's sentence, drawn here so it reads in the reader's language. */
+  const navigationText = (r: Reply): string => {
+    const first = r.pages?.[0];
+    if (r.navigation === "page_or_athlete" && first) return t("Do you want the {page} page, or one athlete's?", { page: t(first.title) });
+    if (r.navigation === "which_athlete") return t("Which athlete?");
+    if (r.navigation === "pages" && first && (r.pages?.length ?? 0) === 1) return t("Here's {page}.", { page: t(first.title) });
+    if (r.navigation === "pages") return t("Here's where that is.");
+    return r.answer;
+  };
 
   const ask = useMutation({
-    mutationFn: async (text: string) => {
-      const res = await apiRequest("POST", "/api/hardy/ask", { question: text, today: todayIso() });
-      return (await res.json()) as { answer: string; link: string | null; date: string | null };
+    mutationFn: async ({ text, athleteId }: { text: string; athleteId?: number; athleteName?: string }) => {
+      const res = await apiRequest("POST", "/api/hardy/ask", { question: text, today: todayIso(), ...(athleteId ? { athleteId } : {}) });
+      return (await res.json()) as Reply;
     },
-    onMutate: (text) => setTurns((t) => [...t, { who: "me", text }]),
-    onSuccess: (r) => setTurns((t) => [...t, { who: "hardy", text: r.answer, link: r.link, date: r.date }]),
+    onMutate: ({ text, athleteName }) => setTurns((t) => [...t, { who: "me", text: athleteName ? `${athleteName}: ${text}` : text }]),
+    onSuccess: (r, { text }) =>
+      setTurns((t) => [...t, { who: "hardy", text: r.navigation ? navigationText(r) : r.answer, link: r.link, date: r.date, pages: r.pages, athletes: r.athletes, question: text }]),
     onError: (e) =>
       setTurns((prev) => [
         ...prev,
@@ -63,10 +79,16 @@ export function HardyPanel({ open, onClose }: { open: boolean; onClose: () => vo
   const search = useMutation({
     mutationFn: async (text: string) => {
       const res = await apiRequest("GET", `/api/hardy/search?q=${encodeURIComponent(text)}&today=${todayIso()}`);
-      return ((await res.json()) as { hits: Hit[] }).hits;
+      return (await res.json()) as { hits: Hit[]; pages?: PageChoice[] };
     },
-    onSuccess: setHits,
-    onError: () => setHits([]),
+    onSuccess: (r) => {
+      setHits(r.hits);
+      setPages(r.pages ?? []);
+    },
+    onError: () => {
+      setHits([]);
+      setPages([]);
+    },
   });
   const go = (href: string) => {
     onClose();
@@ -107,7 +129,7 @@ export function HardyPanel({ open, onClose }: { open: boolean; onClose: () => vo
           <div className="flex-1 space-y-2 overflow-y-auto p-3 text-sm" aria-live="polite">
             {turns.length === 0 && (
               <div className="rounded-lg bg-secondary p-3 text-muted-foreground">
-                {t("Ask about any day, meal or lift. Try \"What day did I squat the heaviest?\" or \"What did I eat the week before my last PR?\" Every answer comes from your logs.")}
+                {t("Ask about any day, meal or lift, or about Forge itself. Try \"What day did I squat the heaviest?\", \"Take me to nutrition\" or \"What can Forge do for me?\"")}
               </div>
             )}
             {turns.map((turn, i) => (
@@ -117,6 +139,30 @@ export function HardyPanel({ open, onClose }: { open: boolean; onClose: () => vo
                   <button type="button" onClick={() => go(turn.link!)} className="mt-1.5 rounded-md border bg-card px-2.5 py-1 text-xs font-semibold text-foreground">
                     {turn.date ? t("Take me there · {date}", { date: niceDate(turn.date) }) : t("Take me there")}
                   </button>
+                )}
+                {(turn.pages?.length ?? 0) > 0 && (
+                  <div className="mt-1.5 flex flex-wrap gap-1.5">
+                    {turn.pages!.map((p) => (
+                      <button key={p.path} type="button" onClick={() => go(p.path)} className="rounded-md border bg-card px-2.5 py-1 text-xs font-semibold text-foreground">
+                        {t("Open {page}", { page: t(p.title) })}
+                      </button>
+                    ))}
+                  </div>
+                )}
+                {(turn.athletes?.length ?? 0) > 0 && (
+                  <div className="mt-1.5 flex flex-wrap gap-1.5" aria-label={t("Pick an athlete")}>
+                    {turn.athletes!.map((a) => (
+                      <button
+                        key={a.id}
+                        type="button"
+                        disabled={ask.isPending}
+                        onClick={() => (a.path ? go(a.path) : turn.question && ask.mutate({ text: turn.question, athleteId: a.id, athleteName: a.name }))}
+                        className="rounded-full border border-[#0EB4FF] bg-card px-2.5 py-1 text-xs font-semibold text-foreground disabled:opacity-50"
+                      >
+                        {a.name}
+                      </button>
+                    ))}
+                  </div>
                 )}
               </div>
             ))}
@@ -129,14 +175,14 @@ export function HardyPanel({ open, onClose }: { open: boolean; onClose: () => vo
               const text = question.trim();
               if (!text || ask.isPending) return;
               setQuestion("");
-              ask.mutate(text);
+              ask.mutate({ text });
             }}
           >
             <input
               aria-label={t("Ask Hardy")}
               value={question}
               onChange={(e) => setQuestion(e.target.value)}
-              placeholder={t("Ask about a day, meal or lift")}
+              placeholder={t("Ask anything, or say where to go")}
               className="h-10 min-w-0 flex-1 rounded-lg border bg-background px-3 text-sm"
               maxLength={400}
             />
@@ -144,7 +190,7 @@ export function HardyPanel({ open, onClose }: { open: boolean; onClose: () => vo
               {t("Ask")}
             </button>
           </form>
-          <p className="px-3 pb-2 text-[10.5px] text-muted-foreground">{t("Answers come from your logs and aren't saved. Not medical advice.")}</p>
+          <p className="px-3 pb-2 text-[10.5px] text-muted-foreground">{t("Answers come from your logs and Forge's own pages, and aren't saved. Not medical advice.")}</p>
         </>
       ) : (
         <>
@@ -168,7 +214,7 @@ export function HardyPanel({ open, onClose }: { open: boolean; onClose: () => vo
                 aria-label={t("Search your logs")}
                 value={q}
                 onChange={(e) => setQ(e.target.value)}
-                placeholder={t('e.g. "squat", "July 14", "oatmeal"')}
+                placeholder={t('e.g. "squat", "July 14", "nutrition"')}
                 className="h-10 w-full rounded-lg border bg-background pl-8 pr-3 text-sm"
                 maxLength={400}
               />
@@ -178,11 +224,27 @@ export function HardyPanel({ open, onClose }: { open: boolean; onClose: () => vo
             </button>
           </form>
           <div className="flex-1 overflow-y-auto p-2.5 text-sm">
-            {hits == null && !search.isPending && <p className="p-1 text-muted-foreground">{t("Search by a date, a lift, a food or a word from a note.")}</p>}
+            {hits == null && !search.isPending && <p className="p-1 text-muted-foreground">{t("Search by a date, a lift, a food, a word from a note, or a page, like \"nutrition\" or \"billing\".")}</p>}
+            {pages.length > 0 && !search.isPending && (
+              <div className="mb-2">
+                <p className="px-1 pb-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">{t("Pages")}</p>
+                <ul className="space-y-1.5">
+                  {pages.map((p) => (
+                    <li key={p.path}>
+                      <button type="button" onClick={() => go(p.path)} className="w-full rounded-lg border border-[#0EB4FF]/60 p-2.5 text-left hover:bg-secondary">
+                        <span className="block text-[13px] font-semibold">{t(p.title)}</span>
+                        <span className="mt-0.5 block text-xs text-muted-foreground">{t(p.what)}</span>
+                        {p.gate && <span className="mt-0.5 block text-[11px] text-muted-foreground">{t(p.gate)}</span>}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
             {search.isPending && <p className="p-1 text-muted-foreground">{t("Searching…")}</p>}
-            {hits?.length === 0 && (
+            {hits?.length === 0 && pages.length === 0 && (
               <p className="p-1 text-muted-foreground">
-                {t('Nothing found for "{query}". Try a lift name, a food, or a date like "July 14".', { query: q })}
+                {t('Nothing found for "{query}". Try a lift name, a food, a date like "July 14", or a page like "nutrition".', { query: q })}
               </p>
             )}
             {hits && hits.length > 0 && (

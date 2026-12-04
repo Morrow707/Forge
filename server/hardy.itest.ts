@@ -3,7 +3,7 @@ import { coachAthletes, foodLogEntries, hardyQuestionEvents, workoutLogEntries, 
 import { db } from "./db";
 import { makeAssignedProgram, makeExercise, resetDatabase } from "./test-support/fixtures";
 import { loginAs, makeLoginableUser, startTestServer, type TestClient, type TestServer } from "./test-support/http-app";
-import { HARDY_ASKS_PER_DAY, takeHardyAsk } from "./hardy";
+import { HARDY_ASKS_PER_DAY, hardyContextFor, takeHardyAsk } from "./hardy";
 
 /* HARDY ON REAL POSTGRES (2026-11-11): search reaches the person's own logs (a coach: their roster)
  * and nobody else's; a coached athlete is not offered answers in a sentence; and what the admin
@@ -113,6 +113,61 @@ describe("Hardy", () => {
     expect(rows[0]).toMatchObject({ kind: "Training", words: ["squat"], userGroup: "Coached athletes", day: OWN_DAY });
     expect(JSON.stringify(rows[0])).not.toContain(NOT_RECORDED);
     expect(rows[0].askerKey, "the key is a hash, not the account id").not.toBe(String(coached.id));
+  });
+
+  it("a coach asking to be taken to nutrition gets the page or one athlete's tab, with no model", async () => {
+    const res = await coachClient.request("POST", "/api/hardy/ask", { body: { question: "Hardy bring me to my nutrition" } });
+    expect(res.status).toBe(OK);
+    expect(res.body.navigation).toBe("page_or_athlete");
+    expect(res.body.pages[0].path).toBe("/coach/nutrition");
+    expect(res.body.athletes).toEqual([{ id: coached.id, name: "Jordan Logs", path: `/coach/roster/${coached.id}?tab=nutrition` }]);
+  });
+
+  it("a coach naming the athlete goes straight to that athlete's tab", async () => {
+    const res = await coachClient.request("POST", "/api/hardy/ask", { body: { question: "take me to Jordan's testing" } });
+    expect(res.body).toMatchObject({ navigation: "one_athlete", pages: [{ path: `/coach/roster/${coached.id}?tab=testing` }] });
+  });
+
+  it("anyone can be taken to a page, even with no answers in a sentence on their plan", async () => {
+    const res = await coachedClient.request("POST", "/api/hardy/ask", { body: { question: "take me to my calendar" } });
+    expect(res.status).toBe(OK);
+    expect(res.body.pages[0].path).toBe("/athlete/calendar");
+    const question = await coachedClient.request("POST", "/api/hardy/ask", { body: { question: "What day did I squat the heaviest?" } });
+    expect(question.status, "a real question still needs answers to be open").toBe(FORBIDDEN);
+  });
+
+  it("search finds pages, and a request to go is not searched through the logs", async () => {
+    const res = await coachedClient.request("GET", `/api/hardy/search?q=nutrition&today=2026-11-11`);
+    expect(res.body.pages.map((p: { path: string }) => p.path)).toContain("/athlete/nutrition");
+    const go = await coachedClient.request("GET", `/api/hardy/search?q=${encodeURIComponent("take me to nutrition")}&today=2026-11-11`);
+    expect(go.body.hits).toEqual([]);
+    expect(go.body.pages[0].path).toBe("/athlete/nutrition");
+  });
+
+  it("a coach's own food entry opens a page a coach can open", async () => {
+    await db.insert(foodLogEntries).values({ athleteId: coach.id, date: DAY, description: "Coach Granola Bar", source: "manual" });
+    const res = await coachClient.request("GET", `/api/hardy/search?q=granola&today=2026-11-11`);
+    expect(res.body.hits).toHaveLength(1);
+    expect(res.body.hits[0].href).toBe("/coach/my");
+  });
+
+  it("hands the model this account, the map of its pages, a coach's roster and the subject's logs", async () => {
+    const deps = { aiAccessFor: async () => ({ allowed: true }) as const, accessFactsFor: async () => ["Head (primary) coach of their program."] };
+    const asCoach = { id: coach.id, role: "coach" as const, name: "Hardy Coach", email: "" };
+    const own = await hardyContextFor(asCoach, undefined, deps);
+    expect(own.context).toContain("Head (primary) coach of their program.");
+    expect(own.context).toContain("/coach/nutrition | Nutrition");
+    expect(own.context, "an athlete page is not a coach's to open").not.toContain("/athlete/nutrition");
+    expect(own.context).toContain("ROSTER (1 athletes):");
+    expect(own.context).toContain("Jordan Logs");
+    const aboutJordan = await hardyContextFor(asCoach, { id: coached.id, name: "Jordan Logs" }, deps);
+    expect(aboutJordan.context).toContain("LOGS FOR Jordan Logs:");
+    expect(aboutJordan.context).toContain(`${DAY} Hardy Back Squat`);
+    expect(aboutJordan.context, "the food entry is older than the 60-day food window").not.toContain("Oatmeal with berries");
+    expect(aboutJordan.context).toContain("FOOD LOG");
+    expect(aboutJordan.context).toContain("SCHEDULE");
+    expect(aboutJordan.context).toContain("TESTING");
+    expect(aboutJordan.context, "the roster is for a question about the coach's own program").not.toContain("ROSTER (");
   });
 
   it("the admin report is admin-only", async () => {

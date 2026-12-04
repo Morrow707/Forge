@@ -30,15 +30,22 @@ describe("Hardy's daily limit", () => {
     const h = askHandler();
     const take = h.indexOf("await takeHardyAsk(user.id)");
     expect(take).toBeGreaterThan(-1);
-    expect(take).toBeLessThan(h.indexOf("historyContext("));
+    const readsLogs = h.indexOf("hardyContextFor(");
+    expect(readsLogs, "the logs are read through hardyContextFor").toBeGreaterThan(-1);
+    expect(take).toBeLessThan(readsLogs);
     expect(take).toBeLessThan(h.indexOf("askClaudeStructured"));
   });
 
-  it("is counted only after the refusals and the name-the-athlete reply, which cost nothing", () => {
+  it("is counted only after the refusals, the take-me-there reply and the which-athlete reply, which cost nothing", () => {
     const h = askHandler();
     const take = h.indexOf("await takeHardyAsk(user.id)");
-    expect(h.indexOf("if (!access.allowed)")).toBeLessThan(take);
-    expect(h.indexOf("Name the athlete you mean")).toBeLessThan(take);
+    // Each must be FOUND before it is compared: a missing sentence has index -1, which is "before"
+    // everything and would pass for a reply that no longer exists.
+    ["if (!access.allowed)", "navigationReply(", "Which athlete do you mean?"].forEach((free) => {
+      const at = h.indexOf(free);
+      expect(at, free).toBeGreaterThan(-1);
+      expect(at, free).toBeLessThan(take);
+    });
   });
 
   it("answers 429 with a sentence that names the way through", () => {

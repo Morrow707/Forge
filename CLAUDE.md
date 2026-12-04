@@ -8591,6 +8591,14 @@ that goes red with the fix reverted:
   default. Before April 2027: read `xcodebuild -version` in a `verify_build` log; if it still says
   26, make that step select `/Applications/Xcode_27*.app` (never a beta), and run `verify_build`.
 
+- **2026-12-03: HARDY KNOWS EVERY PAGE AND TAKES PEOPLE THERE.** Scott: "hardy bring me to my nutrition",
+  "which athlete are you talking about or, just bring me to the page?", "It should be a master on forge."
+  `shared/hardy-app-map.ts` lists every signed-in page per role (what it does, who or which plan, everyday
+  words), held to App.tsx by `hardy-app-map.test.ts`: **a new page fails that test until it is added to the
+  map** (or to `HARDY_PAGES_LEFT_OFF` with a reason). "Take me to X" is answered with no model, for every
+  plan, in Search and in Ask; a coach gets "the page, or one athlete's?" with athlete buttons. AI answers
+  now get the map, the account's own facts (`accessFactsFor` in routes.ts) and a coach's roster and
+  programs. Who may ask in a sentence is unchanged. See docs/hardy/README.md. Client: `verify_build`.
 - **2026-12-01: A NEW ACCOUNT CONFIRMS ITS EMAIL BEFORE IT GETS THE APP.** Scott, after an athlete
   mistyped his address at signup and landed in a dashboard under it: "check your email to accept and
   once they go and approve in their email the message auto leaves". `users.emailConfirmationRequired`

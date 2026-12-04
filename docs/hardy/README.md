@@ -66,3 +66,28 @@ stand-in for Forge's screens); the published copy is https://claude.ai/artifact/
 - **NOT in this version** (the prototype has them): changes by confirm card, reports and PDFs, the
   Hardy tab, goals, reminders, meet mode, program drafting, photo logging, the weekly recap. Each is
   its own build; the prototype is the spec.
+
+## Hardy knows Forge (2026-12-03)
+Scott: "hardy bring me to my nutrition", "what does forge have to offer", "which athlete are you
+talking about or, just bring me to the page?", "It should be a master on forge."
+- **The map** (`shared/hardy-app-map.ts`): every signed-in page, per role, with what it does (read off
+  the page components), who or which plan it needs, and everyday words. `hardy-app-map.test.ts` holds it
+  to App.tsx: a new page fails until it is added or left off with a reason. No prices and no website.
+- **Take me there, for everyone on every plan, with no model** (`shared/hardy-navigation.ts`): Search
+  shows matching pages first; in Ask, "take me to / bring me to / open / where is" answers with buttons.
+  A coach asking for a page that also exists per athlete (nutrition, testing, goals...) gets "Do you want
+  the Nutrition page, or one athlete's?" with a button per athlete opening `/coach/roster/<id>?tab=...`;
+  naming the athlete goes straight there. Spanish works too ("llévame a nutrición").
+- **Answers know the app and the account**: the model gets the map of the pages this person can open,
+  THIS ACCOUNT (plan, role, head coach or assistant, athletic trainer, camera, skills, add-ons, from the
+  same resolvers every gate uses: `accessFactsFor` in routes.ts), a coach's roster, teams and programs,
+  and the subject's logs plus schedule (a week back, two ahead), testing, body weight and nutrition
+  targets. "How do I get around that" is answered with the honest route (the plan and its page, or who
+  decides), never a way past a permission, a plan or a coach's decision; no prices, no website. It answers
+  in the person's language. A coach no longer has to name an athlete to ask about themselves or Forge.
+- **Unchanged**: who gets answers in a sentence (adults where AI help is already allowed; never a coached
+  athlete or a minor), the 50-a-day limit (navigation is not counted), nothing saved.
+- Fixed on the way: a coach's own food entry linked to the athlete nutrition page a coach cannot open;
+  first names now match as whole words.
+- **Not run against the real model** in the sandbox (no key): the context it is handed is proven on real
+  Postgres (`hardyContextFor` in hardy.itest.ts); the first real answers are the test of the prompt.
