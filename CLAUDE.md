@@ -8591,6 +8591,14 @@ that goes red with the fix reverted:
   default. Before April 2027: read `xcodebuild -version` in a `verify_build` log; if it still says
   26, make that step select `/Applications/Xcode_27*.app` (never a beta), and run `verify_build`.
 
+- **2026-12-04: A COACHED ATHLETE LOGS A MEAL BY PHOTO ON THE COACH'S PLAN.** Scott: "So we should add the
+  photo food logging, that is just a quick thing". The one exception to "a coached athlete gets no AI"
+  (2026-10-10): `POST /api/athlete/food/analyze-photo` is gated by `mealPhotoAccessFor` (routes.ts) --
+  a coached athlete on a coach with a live plan, or a Free Agent on an AI plan (a tier the athlete holds
+  still counts). A coach with no live plan gives 403 `coachPlanInactive`, never the paywall. The chat
+  coach, AI form check, readiness note and weekly digest stay Free Agent only. `/api/athlete/entitlements`
+  carries `mealPhoto` and the scanner's photo button reads it. Site copy says so on /pricing and the
+  landing page. `the-cheapest-plan-has-no-ai.itest.ts`. Client: `verify_build`, batches.
 - **2026-12-03: HARDY KNOWS EVERY PAGE AND TAKES PEOPLE THERE.** Scott: "hardy bring me to my nutrition",
   "which athlete are you talking about or, just bring me to the page?", "It should be a master on forge."
   `shared/hardy-app-map.ts` lists every signed-in page per role (what it does, who or which plan, everyday

@@ -60,7 +60,7 @@ export default function PricingPage() {
             {t("Pricing")}
           </h1>
           <p className="max-w-md text-sm text-muted-foreground">
-            {t("One roster-based plan per program. Every tier includes AI coaching, form-check video analysis, programming, and nutrition, personalization scales with you.")}
+            {t("One roster-based plan per program. Every tier includes the coach's AI tools, form-check video review, programming and nutrition, and personalization scales with you.")}
           </p>
         </div>
 
@@ -96,6 +96,9 @@ export default function PricingPage() {
                 },
               )}
             </CardDescription>
+            <p className="pt-2 text-sm text-foreground">
+              {t("On a coach's team, every athlete gets the camera, skills, their coach's programs, video review, nutrition targets and photo food logging included. The AI coach is for athletes training on their own.")}
+            </p>
           </CardHeader>
           <CardContent>
             <div className="grid grid-cols-2 gap-x-6 gap-y-2 text-sm sm:grid-cols-4">

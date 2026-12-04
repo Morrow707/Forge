@@ -1279,6 +1279,43 @@ function requirePaidAiAccess(entitlement: AiEntitlement) {
   };
 }
 
+/** MAY THIS ATHLETE LOG A MEAL BY PHOTO (2026-12-04). Scott: "So we should add the photo food
+ * logging, that is just a quick thing". The one AI feature a COACHED athlete gets, as an exception
+ * to the 2026-10-10 rule that a coached athlete gets no AI: reading a plate is a logging shortcut,
+ * not coaching. A coached athlete is covered by their coach's live plan, as the camera is (a tier
+ * they hold themselves still counts). A Free Agent needs a plan with the AI coach, as before. The
+ * chat coach, the AI form check and the weekly summary stay Free Agent only. */
+export type MealPhotoAccess = {
+  allowed: boolean;
+  reason: "coached_athlete" | "entitled" | "coach_plan_inactive" | "tier_excludes_ai";
+};
+async function mealPhotoAccessFor(user: { id: number; email: string }): Promise<MealPhotoAccess> {
+  const coached = await athleteHasCoach(user.id);
+  if (coached && (await athleteHasPayingCoach(user.id))) return { allowed: true, reason: "coached_athlete" };
+  if (await hasAthletePaidForAiAccess(user.id, user.email, "strengthAi")) return { allowed: true, reason: "entitled" };
+  return { allowed: false, reason: coached ? "coach_plan_inactive" : "tier_excludes_ai" };
+}
+
+export const MEAL_PHOTO_COACH_PLAN_INACTIVE =
+  "Your coach's Forge plan isn't active, so logging a meal by photo is paused. Barcode, search and manual entry still work.";
+
+const MEAL_PHOTO_FORBIDDEN = 403;
+const MEAL_PHOTO_PAYMENT_REQUIRED = 402;
+
+async function requireMealPhotoAccess(req: any, res: any, next: any) {
+  const access = await mealPhotoAccessFor(currentUser(req));
+  if (access.allowed) return next();
+  if (access.reason === "coach_plan_inactive") {
+    // 403, never 402 with freeAgentPaywall: the plan is the program's, not theirs to buy here.
+    return res.status(MEAL_PHOTO_FORBIDDEN).json({ message: MEAL_PHOTO_COACH_PLAN_INACTIVE, coachPlanInactive: true });
+  }
+  return res.status(MEAL_PHOTO_PAYMENT_REQUIRED).json({
+    message: "Logging a meal by photo is part of the AI Coach plans. Barcode, search and manual entry stay on every plan.",
+    freeAgentPaywall: true,
+    entitlement: "strengthAi",
+  });
+}
+
 // Camera-tracking access -- recording/saving a clip and the AI form-check that reads it. Distinct
 // from requireFreeAgent, which only asks "do you have a coach". See shared/video-retention.ts for
 // the separate cap a coached athlete's video is already bounded by.
@@ -12423,6 +12460,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       aiCoach:
         !(await athleteHasCoach(user.id)) &&
         (await hasAthletePaidForAiAccess(user.id, user.email, "strengthAi")),
+      // MAY THIS ACCOUNT LOG A MEAL BY PHOTO -- the same answer the route gives (mealPhotoAccessFor):
+      // a coached athlete on a live coach plan, or a Free Agent on an AI plan. The button reads this.
+      mealPhoto: (await mealPhotoAccessFor(user)).allowed,
       // Whether this account already keeps the larger video limits, from a purchase, an
       // admin's tick or a comp. The storage card reads it so it never offers to sell what the
       // account already has; getVideoRetentionLimits is the rule the nightly sweep enforces.
@@ -13093,7 +13133,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // AND IT IS PART OF THE AI PLANS, NOT BASIC (2026-11-13). Basic is sold in its own words as
   // "No AI coach", and this is a main-model vision call on every plate. Logging a meal by
   // barcode, search or hand stays on every plan.
-  app.post("/api/athlete/food/analyze-photo", requireRole("athlete"), requireFreeAgent, requirePaidAiAccess("strengthAi"), async (req, res) => {
+  //
+  // AND A COACHED ATHLETE GETS IT AGAIN (2026-12-04, Scott: "So we should add the photo food
+  // logging"), covered by their coach's live plan -- see mealPhotoAccessFor. The two objections
+  // above are answered by the plan: the program's plan now prices the call, and a coach with no
+  // live plan pauses it. It is the ONE AI feature a coached athlete has.
+  app.post("/api/athlete/food/analyze-photo", requireRole("athlete"), requireMealPhotoAccess, async (req, res) => {
     const schema = z.object({
       images: z
         .array(z.object({ mediaType: z.enum(["image/jpeg", "image/png"]), data: z.string().min(1) }))

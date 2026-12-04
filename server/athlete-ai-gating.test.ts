@@ -35,7 +35,6 @@ describe("athlete AI is Free Agent only", () => {
     "/api/athlete/skill-programs/:id/chat",
     "/api/athlete/skill-programs/:id/form-check",
     "/api/athlete/assignments/:assignmentId/days/:programDayId/modified-workout",
-    "/api/athlete/food/analyze-photo",
     "/api/athlete/regress-exercise",
   ];
   for (const path of refuses) {
@@ -43,6 +42,14 @@ describe("athlete AI is Free Agent only", () => {
       expect(declaration(path)).toContain("requireFreeAgent");
     });
   }
+
+  // The meal photo is the one exception (Scott, 2026-12-04): a coached athlete reads a plate on
+  // their coach's live plan. It is gated by plan, never open.
+  it("/api/athlete/food/analyze-photo is gated by the coach's plan or an AI plan", () => {
+    const d = declaration("/api/athlete/food/analyze-photo");
+    expect(d).toContain("requireMealPhotoAccess");
+    expect(d).not.toContain("requireFreeAgent");
+  });
 
   // Answer empty: the client fires these on its own, so a 403 would render
   // as an error the athlete never asked for.

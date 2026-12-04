@@ -48,12 +48,11 @@ describe("athlete AI controls follow the account, not the program", () => {
     expect(skill).toContain("day?.programAiAuthored && isFreeAgent === true");
   });
 
-  it("gates the meal photo shortcut on it", () => {
+  it("gates the meal photo shortcut on the server's own answer", () => {
     const scanner = read("client/src/components/food-scanner-dialog.tsx");
-    // A Free Agent, and (2026-11-13) on a plan that has the AI coach: Basic is sold as "No AI
-    // coach" and the route refuses it, so the button reads the server's own answer.
-    expect(scanner).toContain("const isFreeAgent = useIsFreeAgent() === true");
-    expect(scanner).toContain("const canAnalyzePhoto = isFreeAgent && entitlements?.aiCoach === true");
+    // A Free Agent on a plan that has the AI coach, or (2026-12-04) a coached athlete on a coach
+    // whose plan is live: the button reads `mealPhoto`, the same rule the route uses.
+    expect(scanner).toContain("const canAnalyzePhoto = entitlements?.mealPhoto === true");
     expect(scanner).toContain("{canAnalyzePhoto && (");
     // The rest of food logging is untouched.
     expect(scanner).toContain('setMode("search")');

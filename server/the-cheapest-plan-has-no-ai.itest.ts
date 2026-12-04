@@ -1,5 +1,9 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { eq } from "drizzle-orm";
 import { storage } from "./storage";
+import { db } from "./db";
+import { users } from "@shared/schema";
+import { BILLING_TIER_ORDER } from "@shared/billing-tiers";
 import type { FreeAgentTierId } from "@shared/free-agent-tiers";
 import { resetDatabase, makeCoach } from "./test-support/fixtures";
 import { addToRoster, loginAs, makeLoginableUser, startTestServer, type TestServer } from "./test-support/http-app";
@@ -14,6 +18,7 @@ import { addToRoster, loginAs, makeLoginableUser, startTestServer, type TestServ
 // asked, so it is observable without one.
 
 const PAYMENT_REQUIRED = 402;
+const FORBIDDEN = 403;
 const ONE_PIXEL_PNG =
   "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==";
 
@@ -57,6 +62,38 @@ describe("the AI features that were open on the cheapest plan", () => {
     const paid = await freeAgentHolding("ai_coach");
     expect((await basic.client.get("/api/athlete/entitlements")).body.aiCoach).toBe(false);
     expect((await paid.client.get("/api/athlete/entitlements")).body.aiCoach).toBe(true);
+  });
+
+  // THE MEAL PHOTO IS THE ONE AI FEATURE A COACHED ATHLETE HAS (Scott, 2026-12-04), on the
+  // coach's live plan. The chat coach stays refused to the same athlete.
+  it("a coached athlete on a coach with a live plan gets past the gate on the meal photo, and not the chat", async () => {
+    const coach = await makeCoach({ isBetaAccount: false });
+    await db.update(users).set({ billingTier: BILLING_TIER_ORDER[0] }).where(eq(users.id, coach.id));
+    const { athlete, client } = await freeAgentHolding(null);
+    await addToRoster(coach.id, athlete.id);
+    const res = await client.post("/api/athlete/food/analyze-photo", photo);
+    expect(res.status, JSON.stringify(res.body)).not.toBe(PAYMENT_REQUIRED);
+    expect(res.status, JSON.stringify(res.body)).not.toBe(FORBIDDEN);
+    expect((await client.get("/api/athlete/entitlements")).body.mealPhoto).toBe(true);
+    expect((await client.get("/api/athlete/chat")).status).toBe(FORBIDDEN);
+  });
+
+  it("a coached athlete whose coach has no live plan is paused, with a 403 and no plans to buy", async () => {
+    const coach = await makeCoach({ isBetaAccount: false });
+    const { athlete, client } = await freeAgentHolding(null);
+    await addToRoster(coach.id, athlete.id);
+    const res = await client.post("/api/athlete/food/analyze-photo", photo);
+    expect(res.status, JSON.stringify(res.body)).toBe(FORBIDDEN);
+    expect(res.body.coachPlanInactive).toBe(true);
+    expect(res.body.freeAgentPaywall).toBeUndefined();
+    expect((await client.get("/api/athlete/entitlements")).body.mealPhoto).toBe(false);
+  });
+
+  it("a Free Agent's mealPhoto follows the AI plan", async () => {
+    const basic = await freeAgentHolding("basic");
+    const paid = await freeAgentHolding("ai_coach");
+    expect((await basic.client.get("/api/athlete/entitlements")).body.mealPhoto).toBe(false);
+    expect((await paid.client.get("/api/athlete/entitlements")).body.mealPhoto).toBe(true);
   });
 
   it("a coached athlete reads false too: their program is their plan, and they get no AI", async () => {

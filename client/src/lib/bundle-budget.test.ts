@@ -39,6 +39,10 @@ import { join } from "node:path";
  * RAISED again the same day, 568 -> 572 kB (172 -> 174 kB gzipped), for the t() calls in the eager public
  * pages (landing, pricing, for-high-schools, for-athletes, camera-validation, movement, the legal
  * index): +0.7 kB on the entry, +1.1 kB gzipped. The words are the same English; only how they are produced moved.
+ * RAISED 2026-12-04, gzip 174 -> 175 kB, for the team line on the landing and pricing pages ("On a coach's
+ * team, every athlete gets ... photo food logging included") and the reworded pricing and food sentences,
+ * after coached athletes got the meal photo: main read 177,576 bytes gzipped, this change 178,189 (+613).
+ * Raw size stays inside 572 kB.
  *
  * Runs only when dist/public exists (CI builds after `npm test`; a developer who has not built
  * sees it skipped, not failed). scripts/check-first-paint.mjs is the build-time twin that always
@@ -47,7 +51,7 @@ const DIST = join(__dirname, "..", "..", "..", "dist", "public");
 const built = existsSync(join(DIST, "index.html"));
 
 const EAGER_BUDGET_BYTES = 572 * 1024;
-const EAGER_BUDGET_GZIP_BYTES = 174 * 1024;
+const EAGER_BUDGET_GZIP_BYTES = 175 * 1024;
 
 /** Chunks that must never be on the first paint, and what each one is. */
 const MUST_BE_LAZY: Array<[string, string]> = [

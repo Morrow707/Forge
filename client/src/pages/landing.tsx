@@ -434,7 +434,7 @@ export default function LandingPage() {
               {t("in seconds.")}
             </h2>
             <p className="mt-4 text-muted-foreground">
-              {t("Scan a barcode or type it in (or, on an AI Coach plan, snap a photo), Forge fills in the macros (and the micros) automatically and rolls them up against whatever targets the coach set. No spreadsheets, no manual math, just a running total that updates the moment food gets logged.")}
+              {t("Scan a barcode or type it in (or snap a photo, on a coach's team or an AI Coach plan), Forge fills in the macros (and the micros) automatically and rolls them up against whatever targets the coach set. No spreadsheets, no manual math, just a running total that updates the moment food gets logged.")}
             </p>
           </div>
         </div>
@@ -489,6 +489,9 @@ export default function LandingPage() {
               </div>
             ))}
           </div>
+          <p className="mx-auto mt-8 max-w-2xl text-center text-sm text-muted-foreground">
+            {t("On a coach's team, every athlete gets the camera, skills, their coach's programs, video review, nutrition targets and photo food logging included. The AI coach is for athletes training on their own.")}
+          </p>
         </div>
       </section>
 

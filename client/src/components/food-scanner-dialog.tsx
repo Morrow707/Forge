@@ -21,7 +21,6 @@ import {
   disableTorch,
 } from "@/lib/native-camera";
 import { capturePhotoFromVideo, downscalePhotoFile, type CapturedPhoto } from "@/lib/photo-capture";
-import { useIsFreeAgent } from "@/hooks/use-is-free-agent";
 import { cn } from "@/lib/utils";
 import { RadioChipGroup } from "@/components/filter-chip-group";
 import {
@@ -163,12 +162,13 @@ export function FoodScannerDialog({
   // refuses it, so the button asks the server the same question the route does rather than
   // being drawn for somebody it will turn away. Asked only of a Free Agent -- nobody else has
   // an entitlements answer to give.
-  const isFreeAgent = useIsFreeAgent() === true;
-  const { data: entitlements } = useQuery<{ aiCoach?: boolean }>({
+  //
+  // Since 2026-12-04 a coached athlete has it too, on their coach's live plan, so the button asks
+  // the server's own answer (`mealPhoto`, the same rule the route uses) for every athlete.
+  const { data: entitlements } = useQuery<{ mealPhoto?: boolean }>({
     queryKey: ["/api/athlete/entitlements"],
-    enabled: isFreeAgent,
   });
-  const canAnalyzePhoto = isFreeAgent && entitlements?.aiCoach === true;
+  const canAnalyzePhoto = entitlements?.mealPhoto === true;
   const [mode, setMode] = useState<Mode>("scan");
   const [source, setSource] = useState<Source>("barcode");
   const [candidate, setCandidate] = useState<FoodCandidate>(emptyManual());

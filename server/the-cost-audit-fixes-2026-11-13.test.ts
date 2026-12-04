@@ -265,8 +265,9 @@ describe("the per-account daily ceiling on model calls", () => {
 });
 
 describe("the cheapest Free Agent plan is sold as 'No AI coach'", () => {
-  it("a meal photo needs a plan that has the AI coach", () => {
-    expect(middlewareOf("post", "/api/athlete/food/analyze-photo")).toContain('requirePaidAiAccess("strengthAi")');
+  it("a meal photo needs a plan that has the AI coach, or a coach's live plan (2026-12-04)", () => {
+    expect(middlewareOf("post", "/api/athlete/food/analyze-photo")).toContain("requireMealPhotoAccess");
+    expect(routes).toContain('if (await hasAthletePaidForAiAccess(user.id, user.email, "strengthAi")) return { allowed: true, reason: "entitled" };');
   });
 
   it("the daily readiness note and the weekly summary answer nothing without one", () => {
@@ -279,11 +280,11 @@ describe("the cheapest Free Agent plan is sold as 'No AI coach'", () => {
   });
 
   it("the app is told, so the photo button is not drawn for somebody the route refuses", () => {
-    expect(handlerOf("get", "/api/athlete/entitlements")).toContain("aiCoach:");
+    expect(handlerOf("get", "/api/athlete/entitlements")).toContain("mealPhoto: (await mealPhotoAccessFor(user)).allowed");
     const dialog = stripComments(
       readFileSync(join(__dirname, "../client/src/components/food-scanner-dialog.tsx"), "utf8"),
     );
-    expect(dialog).toContain("const canAnalyzePhoto = isFreeAgent && entitlements?.aiCoach === true;");
+    expect(dialog).toContain("const canAnalyzePhoto = entitlements?.mealPhoto === true;");
   });
 
   it("the swap and the pain substitution stay on every plan", () => {
