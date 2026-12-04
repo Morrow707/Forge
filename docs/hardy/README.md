@@ -91,3 +91,9 @@ talking about or, just bring me to the page?", "It should be a master on forge."
   first names now match as whole words.
 - **Not run against the real model** in the sandbox (no key): the context it is handed is proven on real
   Postgres (`hardyContextFor` in hardy.itest.ts); the first real answers are the test of the prompt.
+- **Older iPhone builds and the calendar's day** (2026-12-04, Scott on build 901: "Can you bring me
+  to the calendar?" got "Here's My Calendar." with nothing to tap). A page answer also carries `link`
+  (its first page), because a build older than the page buttons draws "Take me there" from `link`
+  alone; the current panel hides that button when it draws the page buttons. The panel sends the
+  last day Hardy named (`contextDate`), and a calendar page is linked as `?date=YYYY-MM-DD`, which
+  `CalendarView` opens as that week (`client/src/lib/calendar-linked-date.ts`).
