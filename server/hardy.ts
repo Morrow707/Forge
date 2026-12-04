@@ -35,6 +35,7 @@ import {
   appMapForPrompt,
   asksToGo,
   hardyPagesFor,
+  pageOnDate,
   pageByPath,
   rosterAthleteHref,
   rosterTabFor,
@@ -409,20 +410,27 @@ const reply = (r: Partial<HardyReply> & { answer: string }): HardyReply => ({ fo
 
 /** A sentence that asks to GO somewhere, answered with no model and nothing counted against the
  * day: the page, or for a coach Scott's own question back, "which athlete, or just the page?". */
-function navigationReply(user: User, question: string, named: { id: number; name: string }[], roster: { id: number; name: string }[]): HardyReply | null {
+function navigationReply(user: User, question: string, named: { id: number; name: string }[], roster: { id: number; name: string }[], contextDate?: string | null): HardyReply | null {
   const role = user.role as HardyRole;
   const tab: RosterAthleteTab | null = role === "coach" ? rosterTabFor(question, spanishTitle) : null;
   if (role === "coach" && named.length === 1) {
     const a = named[0];
     const title = tab ? `${a.name} · ${tab.title}` : a.name;
-    return reply({ answer: `Here's ${title}.`, pages: [{ path: rosterAthleteHref(a.id, tab), title, what: tab?.what ?? "", gate: null }], navigation: "one_athlete" });
+    const path = rosterAthleteHref(a.id, tab);
+    return reply({ answer: `Here's ${title}.`, pages: [{ path, title, what: tab?.what ?? "", gate: null }], link: path, navigation: "one_athlete" });
   }
-  const pages = hardyPagesFor(question, role, undefined, spanishTitle);
+  // A calendar opens on the day the conversation just named, if it named one.
+  const pages = hardyPagesFor(question, role, undefined, spanishTitle).map((p) => ({ ...p, path: pageOnDate(p.path, contextDate) }));
+  // `link` is the first page too, for an iPhone build older than the page buttons (before
+  // d302bc16): it draws "Take me there" off `link` and ignores `pages`, so without this the
+  // answer "Here's My Calendar." arrived with nothing to tap (Scott, 2026-12-04, build 901).
+  const link = pages[0]?.path ?? null;
+  const date = link && link.includes("?date=") ? contextDate ?? null : null;
   const others = roster.filter((p) => p.id !== user.id).slice(0, MAX_ATHLETE_CHOICES);
   const athletes: HardyAthleteChoice[] = role === "coach" && tab ? others.map((p) => ({ id: p.id, name: p.name, path: rosterAthleteHref(p.id, tab) })) : [];
-  if (pages.length && athletes.length) return reply({ answer: `Do you want the ${pages[0].title} page, or one athlete's ${tab?.title}?`, pages, athletes, navigation: "page_or_athlete" });
+  if (pages.length && athletes.length) return reply({ answer: `Do you want the ${pages[0].title} page, or one athlete's ${tab?.title}?`, pages, athletes, link, date, navigation: "page_or_athlete" });
   if (athletes.length) return reply({ answer: `Which athlete's ${tab?.title}?`, athletes, navigation: "which_athlete" });
-  if (pages.length) return reply({ answer: pages.length > 1 ? "Here's where that is." : `Here's ${pages[0].title}.`, pages, navigation: "pages" });
+  if (pages.length) return reply({ answer: pages.length > 1 ? "Here's where that is." : `Here's ${pages[0].title}.`, pages, link, date, navigation: "pages" });
   return null;
 }
 
@@ -431,6 +439,8 @@ const askSchema = z.object({
   today: z.string().length(ISO_DATE_LENGTH).optional(),
   /** The athlete a coach picked from Hardy's "which athlete?" buttons. */
   athleteId: z.number().int().positive().optional(),
+  /** The latest day Hardy named in this conversation, so "bring me to the calendar" opens on it. */
+  contextDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
 });
 const searchSchema = z.object({ q: z.string().trim().min(1).max(QUESTION_MAX), today: z.string().length(ISO_DATE_LENGTH).optional() });
 
@@ -527,7 +537,7 @@ export function registerHardyRoutes(app: Express, deps: HardyDeps): void {
     // GOING SOMEWHERE is answered here: no model, nothing counted against the day, and open to
     // everyone who can open Hardy, whatever their plan.
     if (user.role !== "guardian" && asksToGo(question)) {
-      const nav = navigationReply(user, question, named, people);
+      const nav = navigationReply(user, question, named, people, parsed.data.contextDate);
       if (nav) {
         void recordQuestion(user, question, "answered", today);
         return res.json(nav);

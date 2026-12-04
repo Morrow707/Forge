@@ -136,6 +136,19 @@ describe("Hardy", () => {
     expect(question.status, "a real question still needs answers to be open").toBe(FORBIDDEN);
   });
 
+  it("the calendar opens on the day the conversation named, and an older iPhone build gets a button", async () => {
+    // Scott, 2026-12-04, on build 901: his last week's lifts, then "Can you bring me to the
+    // calendar?" -> "Here's My Calendar." with nothing to tap. That build reads `link`, not `pages`.
+    const res = await coachedClient.request("POST", "/api/hardy/ask", { body: { question: "Can you bring me to the calendar?", contextDate: "2026-12-01" } });
+    expect(res.status).toBe(OK);
+    expect(res.body.pages[0].path).toBe("/athlete/calendar?date=2026-12-01");
+    expect(res.body.link, "the button an older build draws").toBe("/athlete/calendar?date=2026-12-01");
+    expect(res.body.date).toBe("2026-12-01");
+    const plain = await coachedClient.request("POST", "/api/hardy/ask", { body: { question: "take me to nutrition", contextDate: "2026-12-01" } });
+    expect(plain.body.link, "a page that is not a calendar takes no date").toBe("/athlete/nutrition");
+    expect(plain.body.date).toBeNull();
+  });
+
   it("search finds pages, and a request to go is not searched through the logs", async () => {
     const res = await coachedClient.request("GET", `/api/hardy/search?q=nutrition&today=2026-11-11`);
     expect(res.body.pages.map((p: { path: string }) => p.path)).toContain("/athlete/nutrition");

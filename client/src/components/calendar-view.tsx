@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { useSearch } from "wouter";
+import { linkedCalendarDate } from "@/lib/calendar-linked-date";
 import { getJson } from "@/lib/queryClient";
 import {
   addDays,
@@ -233,8 +235,19 @@ export function CalendarView({
   dayPreviewFetchUrl?: (entry: CalendarEntry) => string;
 }) {
   const t = useT();
-  const [view, setView] = useState<CalendarViewMode>(initialView);
-  const [cursor, setCursor] = useState(() => new Date());
+  // `?date=YYYY-MM-DD` opens the calendar on that day's week (Hardy's "bring me to the calendar"
+  // after it named a day). Read on every change of the URL, not only on mount: wouter's navigate()
+  // to the page already on screen does not remount it.
+  const search = useSearch();
+  const linkedDate = linkedCalendarDate(search);
+  const [view, setView] = useState<CalendarViewMode>(linkedDate ? "week" : initialView);
+  const [cursor, setCursor] = useState(() => linkedDate ?? new Date());
+  useEffect(() => {
+    if (!linkedDate) return;
+    setView("week");
+    setCursor(linkedDate);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [search]);
   const lastRangeKey = useRef<string>("");
 
   const { start, end } = rangeFor(view, cursor);

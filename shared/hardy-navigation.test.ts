@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { appMapForPrompt, asksToGo, hardyPagesFor, rosterAthleteHref, rosterTabFor } from "./hardy-navigation";
+import { appMapForPrompt, asksToGo, hardyPagesFor, pageOnDate, rosterAthleteHref, rosterTabFor } from "./hardy-navigation";
 
 /* "Hardy, bring me to my nutrition" (Scott, 2026-12-03): which page a sentence means, for the
  * person's own role, with no model involved. */
@@ -59,5 +59,13 @@ describe("Hardy's take-me-there", () => {
     expect(athlete).not.toContain("/coach/");
     expect(athlete).not.toContain("/admin/");
     expect(appMapForPrompt("coach")).toContain("ONE ATHLETE'S PAGE");
+  });
+
+  it("opens a calendar on the day the conversation named, and nothing else", () => {
+    expect(pageOnDate("/admin/my", "2026-12-01")).toBe("/admin/my?date=2026-12-01");
+    expect(pageOnDate("/coach/calendar", "2026-11-30")).toBe("/coach/calendar?date=2026-11-30");
+    expect(pageOnDate("/athlete/nutrition", "2026-12-01")).toBe("/athlete/nutrition");
+    expect(pageOnDate("/admin/my", null)).toBe("/admin/my");
+    expect(pageOnDate("/admin/my", "Dec 1")).toBe("/admin/my");
   });
 });

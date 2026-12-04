@@ -30,6 +30,19 @@ const GO_PHRASES = [
   "llevame", "llévame", "ir a", "abre ", "abrir ", "muestrame", "muéstrame", "donde esta", "dónde está",
 ];
 
+/** The pages that are a calendar. Hardy opens one of these on a date when the conversation has just
+ * named one (Scott, 2026-12-04: asked for his last week's lifts, then "can you bring me to the
+ * calendar?" -- the calendar should open on that week, not on today). */
+export const HARDY_CALENDAR_PATHS: readonly string[] = ["/athlete/calendar", "/coach/calendar", "/coach/my", "/admin/my"];
+const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
+
+/** A calendar page opened on `date` (`?date=YYYY-MM-DD`, read by CalendarView); any other page, or
+ * no date, unchanged. */
+export function pageOnDate(path: string, date: string | null | undefined): string {
+  if (!date || !ISO_DATE.test(date) || !HARDY_CALENDAR_PATHS.includes(path)) return path;
+  return `${path}?date=${date}`;
+}
+
 export function asksToGo(question: string): boolean {
   const q = ` ${question.toLowerCase().trim()} `;
   return GO_PHRASES.some((p) => q.includes(` ${p}`));
