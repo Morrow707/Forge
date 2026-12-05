@@ -1077,6 +1077,14 @@ export const NOT_AN_ANVIL_SIGNAL: Record<string, string> = {
     "the day it decides anything it will be because the uncertainties differ by device -- which is a " +
     "measurement nobody has made.",
   "imported_testing_data.notes": NON_SIGNAL_REASON.FREE_TEXT,
+  "imported_testing_data.photoId":
+    "Which kept photo the row was read from (2026-12-05). Provenance for checking the number against " +
+    "the picture, not a measurement.",
+  "imported_testing_data.photoRead":
+    "What the photo reader returned before the coach changed it. The saved velocity and power are the " +
+    "values a channel reads; this is the audit trail beside them, and reading both would count one set twice.",
+  "imported_testing_data.editedAt": NON_SIGNAL_REASON.AUDIT_TIMESTAMP,
+  "imported_testing_data.editedByUserId": NON_SIGNAL_REASON.STRUCTURE,
   "workout_set_entries.side":
     "WHICH LIMB DID THE WORK, added 2026-11-06 for unilateral lifts. Not a signal and not merely " +
     "structural either: it SPLITS a series. A left-arm row and a right-arm row of the same " +

@@ -146,6 +146,10 @@ const GATED_UPLOAD_DIRS = new Set([
   // file on the server. Gated so the static route refuses the bare path, which is the whole
   // reason the files can sit under UPLOADS_ROOT at all.
   "set-traces",
+  // testing-data-photos: the picture a coach took of a device printout or screen (2026-12-05,
+  // server/testing-data-photos.ts). It names athletes and carries their numbers, so the bare
+  // path is refused and only a signed URL in a coach's response opens it.
+  "testing-data-photos",
 ]);
 
 // Matches only a bare, freshly-stored path with no query string yet --

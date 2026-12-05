@@ -159,6 +159,8 @@ import {
   PERIODIZATION_PHASE_LABEL,
   NUTRITION_GOAL_LABEL,
   importedTestingData,
+  testingDataPhotos,
+  type PhotoReadValues,
   provisionalAthletes,
   adminSavedViews,
   adminAthleteQueryFiltersSchema,
@@ -414,6 +416,7 @@ import { BUILDER_CHAT_HISTORY_MESSAGES, COACH_CHAT_HISTORY_MESSAGES, recentForAi
 import { cachedBuilderSystem, sharedGuidelinesText } from "./ai-cache-layout";
 import { rememberedAiAnswer } from "./ai-answer-cache";
 import { deleteUploadedFile, statUploadedFile, getUploadsDiskFreeBytes } from "./uploaded-files";
+import { purgeUnreferencedTestingDataPhotos } from "./testing-data-photos";
 import { deriveBodyWitnessTrace } from "./body-witness-trace";
 import {
   setTracePathFor,
@@ -5427,6 +5430,16 @@ export const storage = {
     }
 
     await db.delete(users).where(eq(users.id, userId));
+
+    // A device-printout photo is kept for as long as any row read from it exists (2026-12-05). The
+    // athlete's rows just went with the account; a photo nobody's row points at any more goes now,
+    // files first. Best-effort: the account is already gone and a leftover photo is retried on the
+    // next deletion, never a reason to report the deletion as failed.
+    try {
+      await purgeUnreferencedTestingDataPhotos();
+    } catch (err) {
+      console.error("testing-data photo cleanup on account delete failed:", err);
+    }
   },
 
   // Self-service change while already logged in -- the only OTHER way to
@@ -31673,6 +31686,10 @@ These are heuristic biomechanics flags (knee angle, valgus knee-vs-ankle ratio, 
       input_schema: {
         type: "object",
         properties: {
+          deviceName: {
+            type: "string",
+            description: "The device or app the printout or screen comes from (e.g. Perch, OVR Velocity, GymAware), only if it is shown or its layout is unmistakable; otherwise leave it out.",
+          },
           rows: {
             type: "array",
             items: {
@@ -31694,7 +31711,7 @@ These are heuristic biomechanics flags (knee angle, valgus knee-vs-ankle ratio, 
         required: ["rows"],
       },
     };
-    const result = await askClaudeVisionStructured<{ rows: unknown[] }>(
+    const result = await askClaudeVisionStructured<{ rows: unknown[]; deviceName?: unknown }>(
       system,
       `Roster (id: name) to match against:\n${rosterList}\n\nTranscribe every row visible in the photo.`,
       images,
@@ -31708,7 +31725,9 @@ These are heuristic biomechanics flags (knee angle, valgus knee-vs-ankle ratio, 
     const read = readPhotoRows(importedTestingDataRowSchema, result.rows);
     const rows = read.rows
       .map((r) => ({ ...r, athleteId: r.athleteId != null && validIds.has(r.athleteId) ? r.athleteId : null }));
-    return { rows, unreadable: read.unreadable };
+    const deviceName =
+      typeof result.deviceName === "string" && result.deviceName.trim() ? result.deviceName.trim().slice(0, 80) : null;
+    return { rows, unreadable: read.unreadable, deviceName };
   },
 
   /**
@@ -31794,7 +31813,12 @@ These are heuristic biomechanics flags (knee angle, valgus knee-vs-ankle ratio, 
       loadLbs?: number | null;
       velocityMps?: number | null;
       powerWatts?: number | null;
+      /** What the photo reader returned for this row before the coach changed it; null or absent
+       *  for a row the coach added by hand. */
+      photoRead?: PhotoReadValues | null;
     }[],
+    /** The kept photo these rows were read from (server/testing-data-photos.ts). */
+    photoId: number | null = null,
   ) {
     const allowed = new Set(athleteIds);
     const values = rows
@@ -31808,6 +31832,8 @@ These are heuristic biomechanics flags (knee angle, valgus knee-vs-ankle ratio, 
         loadLbs: r.loadLbs ?? null,
         velocityMps: r.velocityMps ?? null,
         powerWatts: r.powerWatts ?? null,
+        photoId,
+        photoRead: r.photoRead ?? null,
       }));
     if (values.length === 0) return { created: [], alreadyOnFile: 0 };
     // A row already on file with every number the same is the same printout photographed twice:
@@ -31857,12 +31883,77 @@ These are heuristic biomechanics flags (knee angle, valgus knee-vs-ankle ratio, 
   async getImportedTestingDataForAthlete(coachId: number, athleteId: number) {
     const athlete = await this.getRosterAthleteForCoach(coachId, athleteId);
     if (!athlete) return null;
-    return db.query.importedTestingData.findMany({
-      where: eq(importedTestingData.athleteId, athleteId),
+    const uploader = alias(users, "testing_photo_uploader");
+    const editor = alias(users, "testing_row_editor");
+    const rows = await db
+      .select({
+        row: importedTestingData,
+        photoDeviceName: testingDataPhotos.deviceName,
+        photoPaths: testingDataPhotos.photoPaths,
+        photoUploadedAt: testingDataPhotos.createdAt,
+        uploadedByName: uploader.name,
+        editedByName: editor.name,
+      })
+      .from(importedTestingData)
+      .leftJoin(testingDataPhotos, eq(testingDataPhotos.id, importedTestingData.photoId))
+      .leftJoin(uploader, eq(uploader.id, testingDataPhotos.uploadedByUserId))
+      .leftJoin(editor, eq(editor.id, importedTestingData.editedByUserId))
+      .where(eq(importedTestingData.athleteId, athleteId))
       // Date first, then set order within a session -- a printout's rows are a
       // sequence and reading them out of order loses the progression.
-      orderBy: [desc(importedTestingData.date), asc(importedTestingData.setNumber)],
-    });
+      .orderBy(desc(importedTestingData.date), asc(importedTestingData.setNumber));
+    // Provenance rides on each row: which device, who uploaded it and when, the kept photo (its
+    // /uploads path is signed by the res.json sweep on the way out), what the photo reader
+    // returned, and the last change made by hand.
+    return rows.map((r) => ({
+      ...r.row,
+      photo: r.row.photoId
+        ? {
+            id: r.row.photoId,
+            deviceName: r.photoDeviceName ?? null,
+            photoPaths: r.photoPaths ?? [],
+            uploadedAt: r.photoUploadedAt ?? null,
+            uploadedByName: r.uploadedByName ?? null,
+          }
+        : null,
+      editedByName: r.editedByName ?? null,
+    }));
+  },
+
+  /**
+   * A COACH CORRECTS OR FILLS IN A SAVED PRINTOUT ROW (2026-12-05, Scott: "let the coach type in
+   * any value the photo missed, before or after saving"). Only the fields sent change; a null
+   * clears that one box. The photo reader's original values stay in `photoRead` untouched, so a
+   * number typed by hand can always be told from one read off the picture. Null when the row is
+   * not this athlete's.
+   */
+  async updateImportedTestingDataRow(
+    athleteId: number,
+    rowId: number,
+    editedByUserId: number,
+    patch: {
+      date?: string;
+      exerciseName?: string;
+      setNumber?: number | null;
+      loadLbs?: number | null;
+      velocityMps?: number | null;
+      powerWatts?: number | null;
+    },
+  ) {
+    const fields = Object.fromEntries(Object.entries(patch).filter(([, v]) => v !== undefined));
+    if (Object.keys(fields).length === 0) {
+      const [row] = await db
+        .select()
+        .from(importedTestingData)
+        .where(and(eq(importedTestingData.id, rowId), eq(importedTestingData.athleteId, athleteId)));
+      return row ?? null;
+    }
+    const [row] = await db
+      .update(importedTestingData)
+      .set({ ...fields, editedAt: new Date(), editedByUserId })
+      .where(and(eq(importedTestingData.id, rowId), eq(importedTestingData.athleteId, athleteId)))
+      .returning();
+    return row ?? null;
   },
 
   // No roster to match against -- these are brand new people, not existing

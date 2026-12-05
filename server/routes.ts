@@ -14,6 +14,7 @@ import {
   targetsNeedingVideo,
 } from "./exercise-video-backfill";
 import { youTubeConfigured } from "./youtube-catalog";
+import { createTestingDataPhoto, purgeUnreferencedTestingDataPhotos, saveTestingDataPhotoFiles } from "./testing-data-photos";
 import { BIOMETRIC_DOCUMENT_NAME } from "@shared/contact";
 import { needsCoppaAttestation } from "@shared/coach-attestation";
 import { FILMING_ROLES_WITHOUT_A_PLAN_PANEL_SET } from "@shared/roles-that-film-their-own-training";
@@ -437,6 +438,16 @@ const photoImagesSchema = z
   .array(z.object({ mediaType: z.enum(["image/jpeg", "image/png"]), data: z.string().min(1) }))
   .min(1)
   .max(4);
+
+// What the photo reader returned for one printout row, before the coach changed it (2026-12-05).
+const importedTestingPhotoReadSchema = z.object({
+  date: z.string().max(20).nullable().optional(),
+  exerciseName: z.string().max(120).nullable().optional(),
+  setNumber: z.number().nullable().optional(),
+  loadLbs: z.number().nullable().optional(),
+  velocityMps: z.number().nullable().optional(),
+  powerWatts: z.number().nullable().optional(),
+});
 
 // A tracked set has no fixed length -- a slow-tempo, high-rep set run
 // through the native ARKit recorder (no explicit bitrate set on that
@@ -9291,8 +9302,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
           loadLbs: z.number().min(0).max(2000).optional().nullable(),
           velocityMps: z.number().min(0).max(10).optional().nullable(),
           powerWatts: z.number().min(0).max(20000).optional().nullable(),
+          // What the photo reader returned for this row before the coach changed it; absent for
+          // a row the coach added by hand (2026-12-05).
+          photoRead: importedTestingPhotoReadSchema.optional().nullable(),
         }),
       ),
+      // The pictures the rows were read from and the device they show, kept so the numbers can
+      // be checked against them later (2026-12-05). Optional: rows typed with no photo still save.
+      images: photoImagesSchema.optional(),
+      deviceName: z.string().trim().max(80).optional().nullable(),
     });
     const parsed = schema.safeParse(req.body);
     if (!parsed.success) return res.status(400).json({ message: parsed.error.issues[0]?.message });
@@ -9301,12 +9319,55 @@ export async function registerRoutes(app: Express): Promise<Server> {
     // athlete's transcribed row with the response still reporting success. Typing up a sheet is
     // historical data entry about an athlete, which question 2 keeps open to the coach.
     const roster = await storage.getRosterForCoachIncludingHeld(user.id);
+    const images = parsed.data.images ?? [];
+    const photoId =
+      images.length > 0
+        ? await createTestingDataPhoto({
+            uploadedByUserId: user.id,
+            deviceName: parsed.data.deviceName?.trim() || null,
+            photoPaths: await saveTestingDataPhotoFiles(images, user.id),
+          })
+        : null;
     const created = await storage.createImportedTestingDataRows(
       roster.map((a) => a.id),
       user.id,
       parsed.data.rows,
+      photoId,
     );
-    res.status(201).json({ applied: created.created.length, alreadyOnFile: created.alreadyOnFile });
+    // Every row was already on file (the same printout photographed twice): the new copy of the
+    // picture has nothing pointing at it, so it goes again at once.
+    if (photoId != null && created.created.length === 0) await purgeUnreferencedTestingDataPhotos();
+    res.status(201).json({
+      applied: created.created.length,
+      alreadyOnFile: created.alreadyOnFile,
+      photoKept: photoId != null && created.created.length > 0,
+    });
+  });
+
+  // A coach corrects or fills in a saved printout row (2026-12-05). Scoped like the read: an
+  // athlete this coach cannot see is a 404, and a row that is not this athlete's is a 404.
+  app.patch("/api/coach/roster/:athleteId/testing-data-import/:rowId", requireRole("coach"), async (req, res) => {
+    const user = currentUser(req);
+    const athleteId = Number(req.params.athleteId);
+    const rowId = Number(req.params.rowId);
+    if (!Number.isInteger(athleteId) || !Number.isInteger(rowId)) return res.status(404).json({ message: "Row not found" });
+    const athlete = await storage.getRosterAthleteForCoach(user.id, athleteId);
+    if (!athlete) return res.status(404).json({ message: "Athlete not found" });
+    const parsed = z
+      .object({
+        date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Use YYYY-MM-DD").optional(),
+        exerciseName: z.string().trim().min(1).max(120).optional(),
+        setNumber: z.number().int().min(1).max(50).nullable().optional(),
+        loadLbs: z.number().min(0).max(2000).nullable().optional(),
+        velocityMps: z.number().min(0).max(10).nullable().optional(),
+        powerWatts: z.number().min(0).max(20000).nullable().optional(),
+      })
+      .strict()
+      .safeParse(req.body);
+    if (!parsed.success) return res.status(400).json({ message: parsed.error.issues[0]?.message });
+    const row = await storage.updateImportedTestingDataRow(athleteId, rowId, user.id, parsed.data);
+    if (!row) return res.status(404).json({ message: "Row not found" });
+    res.json(row);
   });
 
   app.get(

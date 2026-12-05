@@ -4452,6 +4452,32 @@ export type SubmitInjuryInput = z.infer<typeof submitInjurySchema>;
 // for the same reason: a coach reviewing the transcription is trusted to
 // fix a misread name, but auto-matching it into the real exercise bank
 // would let an OCR error quietly create garbage exercises.
+// THE PHOTO A PRINTOUT IMPORT WAS READ FROM (2026-12-05, Scott: "keep the original photo and where
+// it came from ... so the numbers can be checked professionally later"). One row per import: the
+// pictures as files under the gated testing-data-photos directory, the device as the screen named
+// it (or the coach typed it), and who uploaded it. A picture can hold several athletes' rows, so it
+// belongs to the import and not to an athlete; server/testing-data-photos.ts removes a photo and its
+// files once no row points at it any more (an athlete's account deleted takes their rows with it).
+export const testingDataPhotos = pgTable("testing_data_photos", {
+  id: serial("id").primaryKey(),
+  uploadedByUserId: integer("uploaded_by_user_id").references(() => users.id, { onDelete: "set null" }),
+  deviceName: text("device_name"),
+  photoPaths: json("photo_paths").$type<string[]>().notNull(),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+export type TestingDataPhoto = typeof testingDataPhotos.$inferSelect;
+
+/** What the photo reader returned for one row, before the coach changed anything. Kept beside
+ *  the saved numbers so a value typed by hand can always be told from one read off the picture. */
+export type PhotoReadValues = {
+  date?: string | null;
+  exerciseName?: string | null;
+  setNumber?: number | null;
+  loadLbs?: number | null;
+  velocityMps?: number | null;
+  powerWatts?: number | null;
+};
+
 export const importedTestingData = pgTable(
   "imported_testing_data",
   {
@@ -4469,6 +4495,14 @@ export const importedTestingData = pgTable(
     source: text("source").notNull().default("photo import"),
     notes: text("notes"),
     createdAt: timestamp("created_at").notNull().defaultNow(),
+    // Provenance (2026-12-05). Null on a row saved before photos were kept.
+    photoId: integer("photo_id").references(() => testingDataPhotos.id, { onDelete: "set null" }),
+    // What the photo reader returned for this row, before the coach changed it; null for a row
+    // the coach added by hand or one saved before this was kept.
+    photoRead: json("photo_read").$type<PhotoReadValues>(),
+    // The last change made after saving, and by whom.
+    editedAt: timestamp("edited_at"),
+    editedByUserId: integer("edited_by_user_id").references(() => users.id, { onDelete: "set null" }),
   },
   (table) => ({
     athleteIdx: index("imported_testing_data_athlete_idx").on(table.athleteId, table.date),

@@ -421,6 +421,10 @@ export type ReadingNumbers = {
   loadKg: number | null;
   reps: number | null;
   jumpHeightCm: number | null;
+  /** A bar speed the source printed without saying whether it is the mean or the peak (a
+   *  photographed printout's single "velocity" column). Never folded into either: a guess at
+   *  which one it is would put a peak beside means. */
+  velocityMps: number | null;
   /** Per rep, where the device reports reps. */
   repNumbers: RepNumbers[];
 };
@@ -436,6 +440,7 @@ const EMPTY: ReadingNumbers = {
   loadKg: null,
   reps: null,
   jumpHeightCm: null,
+  velocityMps: null,
   repNumbers: [],
 };
 
@@ -533,4 +538,82 @@ export function readingDeviceName(vendor: string, raw: unknown): string {
   const named = vendor === "csv" && raw && typeof raw === "object" ? (raw as CsvRowRaw).deviceName : null;
   if (typeof named === "string" && named.trim()) return named.trim();
   return isDeviceVendor(vendor) ? VENDORS[vendor].name : vendor;
+}
+
+// ---------------------------------------------------------------------------------------------
+// Photographed printout rows counted beside device data (2026-12-05, Scott: "make photo rows
+// count like other device data on the athlete's profile: in totals, averages and history").
+
+/** The numbers a saved printout row carries, in the same shape a device reading's numbers take.
+ *  Its single velocity column stays `velocityMps`, never guessed into mean or peak. */
+export function photoRowNumbers(row: {
+  loadLbs: number | null;
+  velocityMps: number | null;
+  powerWatts: number | null;
+}): ReadingNumbers {
+  return {
+    ...EMPTY,
+    loadKg: row.loadLbs == null ? null : row.loadLbs / LB_PER_KG,
+    velocityMps: row.velocityMps,
+    powerW: row.powerWatts,
+  };
+}
+
+export type ExerciseSummary = {
+  exercise: string;
+  /** Readings counted for this exercise (a set, a test, a row). */
+  count: number;
+  firstAt: string;
+  lastAt: string;
+  avgMeanVelocityMps: number | null;
+  bestMeanVelocityMps: number | null;
+  bestPeakVelocityMps: number | null;
+  avgVelocityMps: number | null;
+  bestVelocityMps: number | null;
+  avgPowerW: number | null;
+  bestPowerW: number | null;
+  heaviestLoadKg: number | null;
+  bestJumpHeightCm: number | null;
+};
+
+const mean = (xs: number[]): number | null => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : null);
+const most = (xs: number[]): number | null => (xs.length ? Math.max(...xs) : null);
+const present = (xs: (number | null)[]): number[] => xs.filter((x): x is number => typeof x === "number" && Number.isFinite(x));
+
+/** Totals, averages and bests per exercise, over every reading given -- device syncs, CSV rows
+ *  and photographed printout rows alike. A reading with no exercise name is grouped under its
+ *  kind (e.g. "countermovement jump"), so a jump test is counted too. Exercises are matched case
+ *  and spacing aside; the first spelling seen is the one shown. Busiest exercise first. */
+export function summarizeReadingsByExercise(
+  readings: readonly { exerciseName: string | null; metricKind: string; recordedAt: string | Date; numbers: ReadingNumbers }[],
+): ExerciseSummary[] {
+  const groups = readings.reduce((acc, r) => {
+    const label = (r.exerciseName?.trim() || r.metricKind.split("_").join(" ")).trim();
+    const key = normalizeName(label);
+    const list = acc.get(key) ?? { label, items: [] as typeof readings[number][] };
+    list.items.push(r);
+    acc.set(key, list);
+    return acc;
+  }, new Map<string, { label: string; items: (typeof readings)[number][] }>());
+  return [...groups.values()]
+    .map(({ label, items }) => {
+      const times = items.map((r) => new Date(r.recordedAt).toISOString()).sort();
+      const pick = (f: (n: ReadingNumbers) => number | null) => present(items.map((r) => f(r.numbers)));
+      return {
+        exercise: label,
+        count: items.length,
+        firstAt: times[0],
+        lastAt: times[times.length - 1],
+        avgMeanVelocityMps: mean(pick((n) => n.meanVelocityMps)),
+        bestMeanVelocityMps: most(pick((n) => n.meanVelocityMps)),
+        bestPeakVelocityMps: most(pick((n) => n.peakVelocityMps)),
+        avgVelocityMps: mean(pick((n) => n.velocityMps)),
+        bestVelocityMps: most(pick((n) => n.velocityMps)),
+        avgPowerW: mean(pick((n) => n.powerW)),
+        bestPowerW: most(pick((n) => n.powerW)),
+        heaviestLoadKg: most(pick((n) => n.loadKg)),
+        bestJumpHeightCm: most(pick((n) => n.jumpHeightCm)),
+      };
+    })
+    .sort((a, b) => b.count - a.count || a.exercise.localeCompare(b.exercise));
 }

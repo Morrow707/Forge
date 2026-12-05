@@ -30,6 +30,8 @@ import {
   deviceConnections,
   deviceReadings,
   exercises,
+  importedTestingData,
+  testingDataPhotos,
   users,
   workoutLogEntries,
   workoutLogs,
@@ -46,7 +48,9 @@ import {
   isConnectableVendor,
   matchVendorAthlete,
   parseCsv,
+  photoRowNumbers,
   readingDeviceName,
+  summarizeReadingsByExercise,
   readingNumbers,
   CSV_FIELDS,
   type ConnectableVendor,
@@ -440,12 +444,37 @@ export async function readingsForAthlete(primaryId: number, athleteId: number) {
     .limit(READINGS_PER_ATHLETE);
   return rows.map((r) => ({
     id: r.id,
+    source: "device" as const,
     vendor: r.vendor,
     deviceName: readingDeviceName(r.vendor, r.raw),
     recordedAt: r.recordedAt,
     metricKind: r.metricKind,
     exerciseName: r.exerciseName,
     numbers: readingNumbers(r.vendor, r.raw),
+  }));
+}
+
+/** A coach's photographed printout rows for one athlete, in the shape a device reading takes, so
+ *  they count in the same history, totals and averages (2026-12-05). Coach-facing only: nothing
+ *  here reaches the admin calibration export, which reads device_readings alone. The row's date
+ *  is a day, so it is placed at noon UTC to sort among readings without moving to another day. */
+export async function photoReadingsForAthlete(athleteId: number) {
+  const rows = await db
+    .select({ row: importedTestingData, deviceName: testingDataPhotos.deviceName })
+    .from(importedTestingData)
+    .leftJoin(testingDataPhotos, eq(testingDataPhotos.id, importedTestingData.photoId))
+    .where(eq(importedTestingData.athleteId, athleteId))
+    .orderBy(desc(importedTestingData.date))
+    .limit(READINGS_PER_ATHLETE);
+  return rows.map(({ row, deviceName }) => ({
+    id: row.id,
+    source: "photo" as const,
+    vendor: "photo",
+    deviceName: deviceName ? `${deviceName} (photo)` : "Printout photo",
+    recordedAt: new Date(`${row.date}T12:00:00Z`),
+    metricKind: "bar_velocity_set",
+    exerciseName: row.exerciseName,
+    numbers: photoRowNumbers(row),
   }));
 }
 
@@ -739,10 +768,19 @@ export function registerDeviceIntegrationRoutes(app: Express): void {
       return res.status(HTTP.notFound).json({ message: "Athlete not found" });
     }
     const refusal = await consentRefusalFor(athleteId);
-    res.json({
-      readings: await readingsForAthlete(await primaryOf(user.id), athleteId),
-      consentSentence: refusal ? CONSENT_REFUSAL_SENTENCE[refusal] : null,
-    });
+    const fromDevices = await readingsForAthlete(await primaryOf(user.id), athleteId);
+    const fromPhotos = await photoReadingsForAthlete(athleteId);
+    const readings = [...fromDevices, ...fromPhotos].sort((a, b) => b.recordedAt.getTime() - a.recordedAt.getTime());
+    // The refusal sentence says Forge stores no device readings for this athlete, which is true of
+    // syncs and CSV uploads. A coach's photographed printout rows are not refused today (that rule
+    // is waiting on Scott, 2026-12-05), so when there are some the sentence says so rather than
+    // sitting above rows it claims do not exist.
+    const consentSentence = refusal
+      ? fromPhotos.length > 0
+        ? `${CONSENT_REFUSAL_SENTENCE[refusal]} Rows a coach saved from a photographed printout are shown below.`
+        : CONSENT_REFUSAL_SENTENCE[refusal]
+      : null;
+    res.json({ readings, summary: summarizeReadingsByExercise(readings), consentSentence });
   });
 
   app.get("/api/admin/device-connections", requireRole("admin"), async (_req, res) => {

@@ -6,11 +6,13 @@ import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ReadFailed } from "@/components/read-failed";
 import { getJson } from "@/lib/queryClient";
-import type { ReadingNumbers } from "@shared/device-integrations";
+import type { ExerciseSummary, ReadingNumbers } from "@shared/device-integrations";
 import { translate, useT } from "@/i18n";
 
 type Reading = {
   id: number;
+  /** "device" for a sync or CSV upload, "photo" for a coach's photographed printout row. */
+  source: "device" | "photo";
   vendor: string;
   deviceName: string;
   recordedAt: string;
@@ -30,6 +32,7 @@ export function keyNumbers(n: ReadingNumbers): string[] {
     [n.reps, (v) => translate("{n} reps", { n: v.toFixed(ZERO) })],
     [n.meanVelocityMps, (v) => translate("mean {v} m/s", { v: v.toFixed(TWO) })],
     [n.peakVelocityMps, (v) => translate("peak {v} m/s", { v: v.toFixed(TWO) })],
+    [n.velocityMps, (v) => `${v.toFixed(TWO)} m/s`],
     [n.powerW, (v) => `${v.toFixed(ZERO)} W`],
     [n.jumpHeightCm, (v) => translate("jump {v} cm", { v: v.toFixed(ONE) })],
   ];
@@ -39,7 +42,10 @@ export function keyNumbers(n: ReadingNumbers): string[] {
 export function AthleteDeviceData({ athleteId }: { athleteId: number }) {
   const t = useT();
   const url = `/api/coach/roster/${athleteId}/device-readings`;
-  const q = useQuery<{ readings: Reading[]; consentSentence: string | null }>({ queryKey: [url], queryFn: () => getJson(url) });
+  const q = useQuery<{ readings: Reading[]; summary?: ExerciseSummary[]; consentSentence: string | null }>({
+    queryKey: [url],
+    queryFn: () => getJson(url),
+  });
   if (q.isError) return <ReadFailed what={t("this athlete's device data")} onRetry={() => void q.refetch()} error={q.error} />;
   if (!q.data) return null;
   if (q.data.readings.length === 0 && !q.data.consentSentence) return null;
@@ -50,8 +56,9 @@ export function AthleteDeviceData({ athleteId }: { athleteId: number }) {
       </CardHeader>
       <CardContent className="space-y-2">
         {q.data.consentSentence && <p className="text-sm text-muted-foreground">{q.data.consentSentence}</p>}
+        <ExerciseSummaryTable rows={q.data.summary ?? []} />
         {q.data.readings.map((r) => (
-          <div key={r.id} className="flex flex-wrap items-baseline justify-between gap-x-3 border-b py-1 text-sm last:border-0">
+          <div key={`${r.source}-${r.id}`} className="flex flex-wrap items-baseline justify-between gap-x-3 border-b py-1 text-sm last:border-0">
             <span className="min-w-0">
               <span className="font-medium">{r.exerciseName ?? r.metricKind.split("_").join(" ")}</span>{" "}
               <span className="text-xs text-muted-foreground">
@@ -64,4 +71,58 @@ export function AthleteDeviceData({ athleteId }: { athleteId: number }) {
       </CardContent>
     </Card>
   );
+}
+
+/** Totals, averages and bests per exercise over every reading above -- syncs, CSV rows and a
+ *  coach's photographed printout rows alike (2026-12-05). A column nothing measured is left out. */
+function ExerciseSummaryTable({ rows }: { rows: ExerciseSummary[] }) {
+  const t = useT();
+  if (rows.length === 0) return null;
+  const columns: { key: string; label: string; cell: (r: ExerciseSummary) => string | null }[] = [
+    { key: "count", label: t("Readings"), cell: (r) => String(r.count) },
+    { key: "mean", label: t("Mean velocity, average / best"), cell: (r) => pair(r.avgMeanVelocityMps, r.bestMeanVelocityMps, TWO, " m/s") },
+    { key: "peak", label: t("Best peak velocity"), cell: (r) => one(r.bestPeakVelocityMps, TWO, " m/s") },
+    { key: "printed", label: t("Velocity as printed, average / best"), cell: (r) => pair(r.avgVelocityMps, r.bestVelocityMps, TWO, " m/s") },
+    { key: "power", label: t("Power, average / best"), cell: (r) => pair(r.avgPowerW, r.bestPowerW, ZERO, " W") },
+    { key: "load", label: t("Heaviest load"), cell: (r) => one(r.heaviestLoadKg, ONE, " kg") },
+    { key: "jump", label: t("Best jump"), cell: (r) => one(r.bestJumpHeightCm, ONE, " cm") },
+  ];
+  const shown = columns.filter((c) => rows.some((r) => c.cell(r) !== null));
+  return (
+    <div className="overflow-x-auto rounded-md border" data-testid="device-data-summary">
+      <table className="w-full text-left text-xs">
+        <thead>
+          <tr className="border-b text-muted-foreground">
+            <th className="px-2 py-1 font-medium">{t("Exercise")}</th>
+            {shown.map((c) => (
+              <th key={c.key} className="px-2 py-1 font-medium">
+                {c.label}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((r) => (
+            <tr key={r.exercise} className="border-b last:border-0">
+              <td className="px-2 py-1">{t.exercise(r.exercise)}</td>
+              {shown.map((c) => (
+                <td key={c.key} className="px-2 py-1 tabular-nums">
+                  {c.cell(r) ?? "--"}
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+function one(v: number | null, digits: number, unit: string): string | null {
+  return v == null ? null : `${v.toFixed(digits)}${unit}`;
+}
+
+function pair(avg: number | null, best: number | null, digits: number, unit: string): string | null {
+  if (avg == null && best == null) return null;
+  return `${avg == null ? "--" : avg.toFixed(digits)} / ${best == null ? "--" : best.toFixed(digits)}${unit}`;
 }

@@ -54,6 +54,8 @@ export const NUMERIC_ROUTE_PARAMS = [
   "pageNumber",
   // The velocity-zone team route (POST /api/coach/teams/:teamId/velocity-zones/:exerciseId).
   "teamId",
+  // A saved printout row (PATCH /api/coach/roster/:athleteId/testing-data-import/:rowId, 2026-12-05).
+  "rowId",
 ] as const;
 
 /** Whitespace, "", "1.5", "1e3", "0x1", "abc", "0", "-1" and Number's other

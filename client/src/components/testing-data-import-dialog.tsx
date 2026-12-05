@@ -36,7 +36,12 @@ type Row = {
   loadLbs?: number | null;
   velocityMps?: number | null;
   powerWatts?: number | null;
+  /** What the photo reader returned for this row before anything was changed; null for a row the
+   *  coach added by hand. Saved beside the numbers so a typed value can be told from a read one. */
+  photoRead?: PhotoRead | null;
 };
+
+type PhotoRead = Omit<Row, "athleteId" | "nameOnSheet" | "photoRead">;
 
 /** Photo of an OVR/Perch (or similar velocity-based training device)
  * printout or screen -> transcribes the table into a standalone,
@@ -63,23 +68,39 @@ export function TestingDataImportDialog({
   const [images, setImages] = useState<CapturedPhoto[]>([]);
   const [rows, setRows] = useState<Row[]>([]);
   const [unreadable, setUnreadable] = useState<string[]>([]);
+  const [deviceName, setDeviceName] = useState("");
 
   function reset() {
     setStep("capture");
     setImages([]);
     setRows([]);
     setUnreadable([]);
+    setDeviceName("");
   }
 
   const analyzeMutation = useMutation({
     mutationFn: async () => {
       setStep("analyzing");
       const res = await apiRequest("POST", "/api/coach/roster/testing-data-import/analyze-photo", { images });
-      return res.json() as Promise<{ rows: Row[]; unreadable?: string[] }>;
+      return res.json() as Promise<{ rows: Row[]; unreadable?: string[]; deviceName?: string | null }>;
     },
     onSuccess: (data) => {
       setUnreadable(data.unreadable ?? []);
-      setRows(data.rows.map((r) => ({ ...r, date: r.date ?? todayIso() })));
+      setDeviceName(data.deviceName ?? "");
+      setRows(
+        data.rows.map((r) => ({
+          ...r,
+          date: r.date ?? todayIso(),
+          photoRead: {
+            date: r.date ?? null,
+            exerciseName: r.exerciseName,
+            setNumber: r.setNumber ?? null,
+            loadLbs: r.loadLbs ?? null,
+            velocityMps: r.velocityMps ?? null,
+            powerWatts: r.powerWatts ?? null,
+          },
+        })),
+      );
       setStep("review");
     },
     onError: (err: ApiError) => {
@@ -100,8 +121,14 @@ export function TestingDataImportDialog({
         loadLbs: r.loadLbs ?? undefined,
         velocityMps: r.velocityMps ?? undefined,
         powerWatts: r.powerWatts ?? undefined,
+        photoRead: r.photoRead ?? undefined,
       }));
-      const res = await apiRequest("POST", "/api/coach/roster/testing-data-import/apply", { rows: applyRows });
+      // The pictures go with the rows so Forge keeps them beside the numbers read off them.
+      const res = await apiRequest("POST", "/api/coach/roster/testing-data-import/apply", {
+        rows: applyRows,
+        images,
+        deviceName: deviceName.trim() || undefined,
+      });
       return res.json() as Promise<{ applied: number; alreadyOnFile?: number }>;
     },
     onSuccess: (data) => {
@@ -116,6 +143,11 @@ export function TestingDataImportDialog({
 
   function updateRow(i: number, patch: Partial<Row>) {
     setRows((prev) => prev.map((r, idx) => (idx === i ? { ...r, ...patch } : r)));
+  }
+
+  // A row the photo missed entirely, typed by hand. It carries no photo reading.
+  function addRow() {
+    setRows((prev) => [...prev, { athleteId: null, nameOnSheet: "", exerciseName: "", date: todayIso(), photoRead: null }]);
   }
 
   return (
@@ -152,6 +184,19 @@ export function TestingDataImportDialog({
               {t.plural(rows.length, "{ready} of {count} row ready. Review every value.", "{ready} of {count} rows ready. Review every value.", { ready: readyRows.length })}
             </p>
             <PhotoImportUnreadRows names={unreadable} />
+            <div className="min-w-0 space-y-1">
+              <label className="text-[10px] text-muted-foreground">{t("Device (as the printout or screen names it)")}</label>
+              <Input
+                className="h-8 w-full min-w-0 text-xs"
+                value={deviceName}
+                placeholder={t("e.g. Perch, OVR Velocity")}
+                onChange={(e) => setDeviceName(e.target.value)}
+                data-testid="testing-import-device-name"
+              />
+              <p className="text-[10px] text-muted-foreground">
+                {t("The photo is kept with these rows so the numbers can be checked against it later.")}
+              </p>
+            </div>
             <div className="space-y-3">
               {rows.map((row, i) => (
                 <div key={i} className="space-y-2 rounded-md border border-border p-3">
@@ -164,7 +209,9 @@ export function TestingDataImportDialog({
                         <SelectValue placeholder={t("Match athlete")} />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="none">{t("Unmatched (\"{name}\")", { name: row.nameOnSheet })}</SelectItem>
+                        <SelectItem value="none">
+                          {row.nameOnSheet ? t("Unmatched (\"{name}\")", { name: row.nameOnSheet }) : t("Pick an athlete")}
+                        </SelectItem>
                         {roster.map((a) => (
                           <SelectItem key={a.id} value={String(a.id)}>
                             {a.name}
@@ -232,6 +279,9 @@ export function TestingDataImportDialog({
                 </div>
               ))}
             </div>
+            <Button type="button" variant="outline" size="sm" onClick={addRow} data-testid="testing-import-add-row">
+              {t("Add a row the photo missed")}
+            </Button>
           </div>
         )}
 

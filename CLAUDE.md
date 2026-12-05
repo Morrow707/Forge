@@ -8597,6 +8597,21 @@ that goes red with the fix reverted:
   default. Before April 2027: read `xcodebuild -version` in a `verify_build` log; if it still says
   26, make that step select `/Applications/Xcode_27*.app` (never a beta), and run `verify_build`.
 
+- **2026-12-05: A PRINTOUT PHOTO IS KEPT, EDITABLE AND COUNTED.** Scott asked for three changes to the
+  coach's OVR/Perch photo import. (1) The picture is kept (`testing_data_photos`, gated `testing-data-photos`
+  dir, `server/testing-data-photos.ts`) with the device the screen names (the model reads it, the coach can
+  change it), who uploaded it and when; each row keeps `photoRead` (what the reader returned) so a typed value
+  is told from a read one. A photo goes when no row points at it (the same sheet saved twice; the last athlete
+  on it deleted). (2) The review screen has "Add a row the photo missed"; after saving, the coach edits a row
+  on the athlete's Testing tab (`PATCH /api/coach/roster/:athleteId/testing-data-import/:rowId`,
+  `editedAt`/`editedByUserId`). (3) Photo rows join "Device data" with a per-exercise summary
+  (`summarizeReadingsByExercise`); a printout's single velocity is `velocityMps`, never filed as mean or peak.
+  **HELD, NOT BUILT: Scott's opted-out rule** (keep an opted-out athlete's photo rows for the coach, hide
+  them from admins). It conflicts with what counsel was told in question 26 and with the Video and
+  Biometric Consent (sections 6 and 7) and the guardian Notice (section 4); the photo path has never
+  applied the consent rule (CSV and sync do). Still open: the AI read was faked in the browser check (no
+  key here) and no real printout has been read. `a-printout-photo-is-kept-and-counts.itest.ts`. Client:
+  `verify_build`, batches.
 - **2026-12-04: A COACHED ATHLETE LOGS A MEAL BY PHOTO ON THE COACH'S PLAN.** Scott: "So we should add the
   photo food logging, that is just a quick thing". The one exception to "a coached athlete gets no AI"
   (2026-10-10): `POST /api/athlete/food/analyze-photo` is gated by `mealPhotoAccessFor` (routes.ts) --

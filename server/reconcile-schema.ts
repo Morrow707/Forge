@@ -1512,6 +1512,20 @@ CREATE TABLE IF NOT EXISTS "imported_testing_data" (
 );
 CREATE INDEX IF NOT EXISTS "imported_testing_data_athlete_idx" ON "imported_testing_data" ("athlete_id", "date");
 
+-- The photo a printout import was read from, and each row's provenance (2026-12-05).
+CREATE TABLE IF NOT EXISTS "testing_data_photos" (
+  "id" serial PRIMARY KEY,
+  "uploaded_by_user_id" integer REFERENCES "users"("id") ON DELETE SET NULL,
+  "device_name" text,
+  "photo_paths" json NOT NULL,
+  "created_at" timestamp NOT NULL DEFAULT now()
+);
+ALTER TABLE "imported_testing_data" ADD COLUMN IF NOT EXISTS "photo_id" integer REFERENCES "testing_data_photos"("id") ON DELETE SET NULL;
+ALTER TABLE "imported_testing_data" ADD COLUMN IF NOT EXISTS "photo_read" json;
+ALTER TABLE "imported_testing_data" ADD COLUMN IF NOT EXISTS "edited_at" timestamp;
+ALTER TABLE "imported_testing_data" ADD COLUMN IF NOT EXISTS "edited_by_user_id" integer REFERENCES "users"("id") ON DELETE SET NULL;
+CREATE INDEX IF NOT EXISTS "imported_testing_data_photo_idx" ON "imported_testing_data" ("photo_id");
+
 CREATE TABLE IF NOT EXISTS "provisional_athletes" (
   "id" serial PRIMARY KEY,
   "coach_id" integer NOT NULL REFERENCES "users"("id") ON DELETE CASCADE,
