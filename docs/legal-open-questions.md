@@ -525,8 +525,10 @@ guardian; administrators cannot see them and they are left out of every admin re
 For an athlete under 13, camera and equipment readings are blocked unless a linked guardian has
 completed verified consent and has not withdrawn it. The Privacy Policy (s2, s7), the Notice to
 Parent or Guardian (s3, s4) and the Video and Biometric Consent (s3, s6, s7) carry counsel's wording.
-Two choices made in building it, for counsel to confirm: an athlete with **no date of birth on file**
-is treated as under 13 (nothing stored), because the age cannot be shown to be 13 or older; and
+An athlete with **no date of birth on file** is locked out of their account until they add it
+(Scott, 2026-12-05: "athletes cannot use the account until bday has been set"), and nothing is
+stored for them from any equipment in the meantime. One choice made in building it, for counsel to
+confirm:
 "hidden from administrators" is decided on every read from the athlete's consent at that moment, so
 readings stored while consent was on file disappear from admin surfaces if it is later withdrawn,
 and reappear if it is given again.

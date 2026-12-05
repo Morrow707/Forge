@@ -8616,8 +8616,9 @@ that goes red with the fix reverted:
   withdrew (no link now + a WITHDRAWN row by someone else), `hiddenFromAdmins` and left out of every admin
   surface: the calibration export, the admin device-connections counts, and the Anvil when an admin reads
   it. Under 13: nothing stored without a linked guardian's card check (`hasGuardianPaymentVerification`;
-  a withdrawal removes the link, so it fails). **No date of birth = under 13** (our choice, told to
-  counsel). A refused photo row is named back in `notSaved`, never dropped; a refused athlete's saved row
+  a withdrawal removes the link, so it fails). **No date of birth: nothing stored, and the athlete is locked out
+  until it is set** (Scott: "athletes cannot use the account until bday has been set"; the guardian gate
+  in routes.ts, `date_of_birth_required`, and `DateOfBirthRequiredPage`, already built). A refused photo row is named back in `notSaved`, never dropped; a refused athlete's saved row
   cannot be edited (403). A new admin surface that reads `device_readings` or `imported_testing_data`
   must filter with `athletesHiddenFromAdmins`. Documents carry counsel's wording: Privacy s2 and s7,
   Notice s3 and s4, Video and Biometric Consent s3, s6, s7 (all registered versions; the consent change
