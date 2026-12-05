@@ -48,6 +48,10 @@ import { ReportProblemDialog } from "@/components/report-problem-dialog";
 import { localIsoDate } from "@/lib/local-date";
 import { ReadFailed } from "@/components/read-failed";
 import { PasswordInput } from "@/components/ui/password-input";
+import { AthleteDeviceData } from "@/components/athlete-device-data";
+import { derivePrivacyTier } from "@shared/privacy-tiers";
+
+const isAdultDob = (dob: string) => derivePrivacyTier(dob) === "tier3_adult_18plus";
 
 /** A date as this page has always printed it in English, and in the reader's locale otherwise. */
 function dayLabel(t: T, date: Date, englishPattern: string, options: Intl.DateTimeFormatOptions): string {
@@ -66,6 +70,7 @@ type GuardianAthlete = {
   seasonPhase: string | null;
   trainingStylePreference: string | null;
   trackingOptOut: boolean | null;
+  dateOfBirth?: string | null;
 };
 
 type CalendarEntry = {
@@ -481,6 +486,9 @@ export default function GuardianDashboardPage() {
                 <GuardianAgreementsCard athleteId={athlete.id} athleteName={athlete.name} />
                 <GuardianCoachConversationsCard athleteId={athlete.id} athleteName={athlete.name} />
                 <GuardianCoachMessagesCard athleteId={athlete.id} athleteName={athlete.name} />
+                {athlete.dateOfBirth && !isAdultDob(athlete.dateOfBirth) && (
+                  <AthleteDeviceData athleteId={athlete.id} url={`/api/guardian/athletes/${athlete.id}/device-readings`} />
+                )}
                 <GuardianWeeklySummaryCard athleteId={athlete.id} athleteName={athlete.name} />
                 <GuardianBiometricConsentCard athleteId={athlete.id} athleteName={athlete.name} />
 

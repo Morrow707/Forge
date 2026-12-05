@@ -23,9 +23,11 @@ import { and, desc, eq, gte, inArray, isNotNull, isNull, sql } from "drizzle-orm
 import { db } from "./db";
 import { requireRole } from "./auth";
 import { storage } from "./storage";
+import { derivePrivacyTier } from "@shared/privacy-tiers";
 import { decryptFieldStrict, encryptField } from "./field-encryption";
 import { adapterFor, DeviceVendorError, type FetchLike, type VendorReading } from "./device-adapters";
 import {
+  consentRecords,
   deviceAthleteLinks,
   deviceConnections,
   deviceReadings,
@@ -43,7 +45,9 @@ import {
   VENDORS,
   csvRowKey,
   csvRowsFor,
-  deviceConsentRefusal,
+  deviceReadingDecision,
+  HIDDEN_FROM_ADMINS_SENTENCE,
+  type DeviceReadingDecision,
   guessCsvMapping,
   isConnectableVendor,
   matchVendorAthlete,
@@ -57,6 +61,7 @@ import {
   type CsvMapping,
   type CsvPreviewRow,
   type DeviceConsentRefusal,
+  type DeviceReadingAge,
   type MatchCandidate,
   type VendorAthlete,
 } from "@shared/device-integrations";
@@ -146,19 +151,75 @@ async function scopedRoster(coachId: number): Promise<MatchCandidate[]> {
   return candidatesFor(await storage.athleteIdsInCoachScope(coachId));
 }
 
-export async function consentRefusalFor(athleteId: number): Promise<DeviceConsentRefusal | null> {
-  const [row] = await db.select({ trackingOptOut: users.trackingOptOut }).from(users).where(eq(users.id, athleteId));
-  if (!row) return "tracking_off";
-  return deviceConsentRefusal({
+function readingAge(dateOfBirth: string | null): DeviceReadingAge {
+  if (!dateOfBirth) return "unknown";
+  const tier = derivePrivacyTier(dateOfBirth);
+  if (tier === "tier1_under13") return "under_13";
+  return tier === "tier2_teen_13_17" ? "13_to_17" : "adult";
+}
+
+/** A guardian withdrew consent and no guardian is linked now (a withdrawal removes the link, so a
+ *  guardian who claims again and consents again is a current consent, not a withdrawn one). The
+ *  withdrawal record is a WITHDRAWN consent row written by somebody other than the athlete. */
+async function guardianHasWithdrawn(athleteId: number): Promise<boolean> {
+  if (await storage.getGuardianLinkForAthlete(athleteId)) return false;
+  const [row] = await db
+    .select({ id: consentRecords.id })
+    .from(consentRecords)
+    .where(
+      and(
+        eq(consentRecords.userId, athleteId),
+        isNotNull(consentRecords.givenByUserId),
+        sql`${consentRecords.givenByUserId} <> ${athleteId}`,
+        sql`${consentRecords.documentText} LIKE 'WITHDRAWN %'`,
+      ),
+    )
+    .limit(1);
+  return row != null;
+}
+
+/** Counsel's rule (2026-12-05) for one athlete, decided from today's facts on every call, so a
+ *  consent given or withdrawn later changes what is stored next and what an admin can see now. */
+export async function deviceReadingDecisionFor(athleteId: number): Promise<DeviceReadingDecision> {
+  const [row] = await db
+    .select({ trackingOptOut: users.trackingOptOut, dateOfBirth: users.dateOfBirth })
+    .from(users)
+    .where(eq(users.id, athleteId));
+  if (!row) return { store: false, refusal: "no_date_of_birth", hiddenFromAdmins: true };
+  const age = readingAge(row.dateOfBirth);
+  const [biometricConsentOnFile, guardianVerifiedConsent, guardianWithdrew] = await Promise.all([
+    storage.hasBiometricConsent(athleteId),
+    age === "under_13" ? storage.hasGuardianPaymentVerification(athleteId) : Promise.resolve(false),
+    guardianHasWithdrawn(athleteId),
+  ]);
+  return deviceReadingDecision({
+    age,
     trackingOptOut: row.trackingOptOut,
-    biometricConsentOnFile: await storage.hasBiometricConsent(athleteId),
+    biometricConsentOnFile,
+    guardianVerifiedConsent,
+    guardianWithdrew,
   });
 }
 
-async function consentRefusals(athleteIds: number[]): Promise<Map<number, DeviceConsentRefusal | null>> {
+export async function consentRefusalFor(athleteId: number): Promise<DeviceConsentRefusal | null> {
+  return (await deviceReadingDecisionFor(athleteId)).refusal;
+}
+
+export async function deviceReadingDecisions(athleteIds: number[]): Promise<Map<number, DeviceReadingDecision>> {
   const unique = Array.from(new Set(athleteIds));
-  const entries = await Promise.all(unique.map(async (id) => [id, await consentRefusalFor(id)] as const));
+  const entries = await Promise.all(unique.map(async (id) => [id, await deviceReadingDecisionFor(id)] as const));
   return new Map(entries);
+}
+
+async function consentRefusals(athleteIds: number[]): Promise<Map<number, DeviceConsentRefusal | null>> {
+  const decisions = await deviceReadingDecisions(athleteIds);
+  return new Map(Array.from(decisions.entries()).map(([id, d]) => [id, d.refusal]));
+}
+
+/** The athletes among `athleteIds` whose equipment readings no admin may see. */
+export async function athletesHiddenFromAdmins(athleteIds: number[]): Promise<Set<number>> {
+  const decisions = await deviceReadingDecisions(athleteIds);
+  return new Set(Array.from(decisions.entries()).filter(([, d]) => d.hiddenFromAdmins).map(([id]) => id));
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -435,11 +496,17 @@ function connectionView(c: typeof deviceConnections.$inferSelect) {
   };
 }
 
-export async function readingsForAthlete(primaryId: number, athleteId: number) {
+/** One athlete's device readings: from one program (`primaryId`, the coach's view), or from every
+ *  program (null, a minor's guardian's view, 2026-12-05). */
+export async function readingsForAthlete(primaryId: number | null, athleteId: number) {
   const rows = await db
     .select()
     .from(deviceReadings)
-    .where(and(eq(deviceReadings.athleteId, athleteId), eq(deviceReadings.coachId, primaryId)))
+    .where(
+      primaryId === null
+        ? eq(deviceReadings.athleteId, athleteId)
+        : and(eq(deviceReadings.athleteId, athleteId), eq(deviceReadings.coachId, primaryId)),
+    )
     .orderBy(desc(deviceReadings.recordedAt))
     .limit(READINGS_PER_ATHLETE);
   return rows.map((r) => ({
@@ -507,10 +574,14 @@ export async function calibrationPairs(opts: { days: number; windowMinutes: numb
     .innerJoin(workoutLogs, eq(workoutLogEntries.workoutLogId, workoutLogs.id))
     .leftJoin(exercises, eq(workoutLogEntries.exerciseId, exercises.id))
     .where(and(isNotNull(workoutSetEntries.meanVelocityMps), gte(workoutLogs.date, sinceIso)));
-  const readings = await db
+  const allReadings = await db
     .select()
     .from(deviceReadings)
     .where(and(eq(deviceReadings.metricKind, "bar_velocity_set"), gte(deviceReadings.recordedAt, new Date(since.getTime() - DAY_MS))));
+  // Counsel's rule: an athlete whose equipment readings are hidden from admins is left out of
+  // this export entirely, decided from today's consent state.
+  const hidden = await athletesHiddenFromAdmins(allReadings.map((r) => r.athleteId));
+  const readings = allReadings.filter((r) => !hidden.has(r.athleteId));
 
   const cameraSets: CameraSetForPairing[] = sets.map((s) => {
     const clock = s.videoUploadedAt ?? s.completedAt;
@@ -590,6 +661,21 @@ async function connectionInProgram(primaryId: number, connectionId: number) {
 
 const NOT_PRIMARY = "Only the head coach connects or disconnects a device for the program.";
 
+/** The same Device data a coach sees, for a minor's guardian (counsel's rule, 2026-12-05:
+ *  equipment readings are shown to the coach and, for a minor, their guardian). The caller has
+ *  already checked the guardian link and the athlete's age. */
+export async function guardianDeviceReadings(athleteId: number) {
+  const decision = await deviceReadingDecisionFor(athleteId);
+  const fromDevices = await readingsForAthlete(null, athleteId);
+  const fromPhotos = await photoReadingsForAthlete(athleteId);
+  const readings = [...fromDevices, ...fromPhotos].sort((a, b) => b.recordedAt.getTime() - a.recordedAt.getTime());
+  return {
+    readings,
+    summary: summarizeReadingsByExercise(readings),
+    consentSentence: decision.refusal ? CONSENT_REFUSAL_SENTENCE[decision.refusal] : null,
+  };
+}
+
 export function registerDeviceIntegrationRoutes(app: Express): void {
   app.get("/api/coach/devices", requireRole("coach"), async (req, res) => {
     const user = currentUser(req);
@@ -602,7 +688,7 @@ export function registerDeviceIntegrationRoutes(app: Express): void {
       ? await db.select().from(deviceAthleteLinks).where(inArray(deviceAthleteLinks.connectionId, connections.map((c) => c.id)))
       : [];
     const linked = links.filter((l) => l.athleteId && inScope.has(l.athleteId));
-    const refusals = await consentRefusals(linked.map((l) => l.athleteId as number));
+    const decisions = await deviceReadingDecisions(linked.map((l) => l.athleteId as number));
     const vendorOf = new Map(connections.map((c) => [c.id, c.vendor]));
     res.json({
       canManage: await isPrimaryCoach(user.id),
@@ -612,7 +698,8 @@ export function registerDeviceIntegrationRoutes(app: Express): void {
         .filter((l) => !l.athleteId)
         .map((l) => ({ linkId: l.id, connectionId: l.connectionId, vendor: vendorOf.get(l.connectionId), vendorAthleteName: l.vendorAthleteName })),
       linked: linked.map((l) => {
-        const refusal = refusals.get(l.athleteId as number) ?? null;
+        const decision = decisions.get(l.athleteId as number);
+        const refusal = decision?.refusal ?? null;
         return {
           linkId: l.id,
           connectionId: l.connectionId,
@@ -621,7 +708,11 @@ export function registerDeviceIntegrationRoutes(app: Express): void {
           athleteId: l.athleteId,
           athleteName: names.get(l.athleteId as number) ?? null,
           matchedBy: l.matchedBy,
-          consentSentence: refusal ? CONSENT_REFUSAL_SENTENCE[refusal] : null,
+          consentSentence: refusal
+            ? CONSENT_REFUSAL_SENTENCE[refusal]
+            : decision?.hiddenFromAdmins
+              ? HIDDEN_FROM_ADMINS_SENTENCE
+              : null,
         };
       }),
       roster: roster.map((r) => ({ id: r.id, name: r.name })),
@@ -767,19 +858,17 @@ export function registerDeviceIntegrationRoutes(app: Express): void {
     if (!Number.isInteger(athleteId) || !(await storage.athleteIsInCoachScope(user.id, athleteId))) {
       return res.status(HTTP.notFound).json({ message: "Athlete not found" });
     }
-    const refusal = await consentRefusalFor(athleteId);
+    const decision = await deviceReadingDecisionFor(athleteId);
     const fromDevices = await readingsForAthlete(await primaryOf(user.id), athleteId);
     const fromPhotos = await photoReadingsForAthlete(athleteId);
     const readings = [...fromDevices, ...fromPhotos].sort((a, b) => b.recordedAt.getTime() - a.recordedAt.getTime());
-    // The refusal sentence says Forge stores no device readings for this athlete, which is true of
-    // syncs and CSV uploads. A coach's photographed printout rows are not refused today (that rule
-    // is waiting on Scott, 2026-12-05), so when there are some the sentence says so rather than
-    // sitting above rows it claims do not exist.
-    const consentSentence = refusal
-      ? fromPhotos.length > 0
-        ? `${CONSENT_REFUSAL_SENTENCE[refusal]} Rows a coach saved from a photographed printout are shown below.`
-        : CONSENT_REFUSAL_SENTENCE[refusal]
-      : null;
+    // Rows stored before a refusal applied (an athlete whose guardian later withdrew, for
+    // example) are still the coach's to read; the sentence says what is stored from now on.
+    const consentSentence = decision.refusal
+      ? CONSENT_REFUSAL_SENTENCE[decision.refusal]
+      : decision.hiddenFromAdmins
+        ? HIDDEN_FROM_ADMINS_SENTENCE
+        : null;
     res.json({ readings, summary: summarizeReadingsByExercise(readings), consentSentence });
   });
 
@@ -795,11 +884,21 @@ export function registerDeviceIntegrationRoutes(app: Express): void {
       })
       .from(deviceConnections)
       .orderBy(desc(deviceConnections.updatedAt));
-    const readingCounts = await db
-      .select({ connectionId: deviceReadings.connectionId, n: sql<number>`count(*)::int` })
+    const perAthlete = await db
+      .select({ connectionId: deviceReadings.connectionId, athleteId: deviceReadings.athleteId, n: sql<number>`count(*)::int` })
       .from(deviceReadings)
       .where(isNotNull(deviceReadings.connectionId))
-      .groupBy(deviceReadings.connectionId);
+      .groupBy(deviceReadings.connectionId, deviceReadings.athleteId);
+    // Counsel's rule: an athlete hidden from admins is left out of every admin report, counts too.
+    const hidden = await athletesHiddenFromAdmins(perAthlete.map((r) => r.athleteId));
+    const readingCounts = perAthlete
+      .filter((r) => !hidden.has(r.athleteId))
+      .reduce<{ connectionId: number | null; n: number }[]>((acc, r) => {
+        const found = acc.find((a) => a.connectionId === r.connectionId);
+        if (found) found.n += r.n;
+        else acc.push({ connectionId: r.connectionId, n: r.n });
+        return acc;
+      }, []);
     const unmatchedCounts = await db
       .select({ connectionId: deviceAthleteLinks.connectionId, n: sql<number>`count(*)::int` })
       .from(deviceAthleteLinks)

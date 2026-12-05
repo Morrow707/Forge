@@ -97,6 +97,10 @@ export const BIOMETRIC_RELEASE_PRIOR_SHIPPED = [
   // child did not carry "nothing here waives a right that cannot lawfully be waived, including
   // a right belonging to a person under 18". Both fixed; this is the text they replaced.
   "e2f21ac408046074dfe8278ee6cceeece1b544b334d42582f17be023f4fe064f",
+  // 2026-12-05, counsel's final rule on training-equipment readings: s3 gained the
+  // administrators sentence, s6 and s7 say what turning tracking off and withdrawing do and do
+  // not stop. This is the text they replaced.
+  "cefcad4207a9530a0690fab46b627369bdf7093a27c62b7999e9746c32263e7a",
 ] as const;
 
 /** PREVIOUS versions of the notice to parent or guardian, oldest first. See above.
@@ -120,6 +124,9 @@ export const PARENTAL_NOTICE_PRIOR_SHIPPED = [
   // 2026-10-03, counsel's answer to open question 5: under-13 consent must be verified by a card
   // transaction or another COPPA-compliant step before activation.
   "9d1daabfad4224bc61f4baf36694857d350eb966f10a0c7156f018696662647c",
+  // 2026-12-05, counsel's final rule on training-equipment readings: s3 gained the equipment
+  // bullet, s4 the under-13 and turning-it-off sentences.
+  "e0caa35a0e68b31fd3b9f2bde9d1d7e52c40cc9e7d0f057abc829dd1fa58cc1a",
 ] as const;
 
 /* THE THREE DOCUMENTS THAT HAD NO LANE AT ALL, added 2026-10-08.
@@ -180,6 +187,9 @@ export const PRIVACY_POLICY_PRIOR_SHIPPED = [
   // "Information we collect", the Apple Health to AI provider disclosure verbatim, and the
   // under-13 verification sentence.
   "651fb59d1f569f871068466e59996deda1803aeef00f3ff076257c13d8634d2b",
+  // 2026-12-05, counsel's final rule on training-equipment readings: s2 gained the equipment
+  // bullet, s7 the coach line's administrators sentence. Source and stored shapes are identical.
+  "03ff9da41c41c30abb3dc21b1f222cb938321d1f1ead2dc397c66ac24e109e9e",
 ] as const;
 /** EVERY stored shape of the terms of service Forge ever shipped, current one excluded.
 

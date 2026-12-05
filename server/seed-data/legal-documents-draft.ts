@@ -72,6 +72,7 @@ This Privacy Policy describes what Forge Performance Systems LLC ("Forge") colle
 - Wellness and health-adjacent data: daily sleep/soreness/stress/hydration self-reports, injury history, goniometer joint-mobility readings, movement-screen results.
 - Nutrition data an athlete chooses to log, including photos of meals when using photo-based logging.
 - Apple Health data, only if you turn on Health sync: sleep, resting heart rate, heart rate variability, VO2 max, respiratory rate, weight, and heart rate around a training session, used to pre-fill your daily check-in and to estimate recovery. Forge reads this data and never writes to Apple Health.
+- Training equipment readings: readings from training equipment a coach connects or uploads (velocity sensors, force plates and similar devices, including a photograph of a device's screen or printout), such as bar speed, power, jump height and force. Forge stores them for the athlete's coach and, for a minor, their guardian. Turning camera tracking off does not stop a coach recording these readings for an athlete aged 13 or older; it does stop Forge administrators from viewing them (see Section 7). For an athlete under 13, nothing from camera tracking or from training equipment is measured or stored until a linked guardian completes verified consent (and, for camera measurement, turns tracking on).
 - Usage data: login timestamps, device/app version, and similar technical data needed to operate and secure the Service.
 - Pre-Registration and Launch Notifications: If you submit your email address on our website to receive platform updates or launch news, we collect and retain your email address solely to deliver requested notifications regarding Forge. We do not sell or share waitlist email addresses with third parties for independent marketing purposes. You may opt out of receiving launch communications at any time by utilizing the 'unsubscribe' link included in any email.
 
@@ -92,7 +93,7 @@ We do not sell personal information. We share information with:
 - Service providers who process data on our behalf to run the Service: our AI provider (Anthropic) for AI-generated features, which receives the text of a request at the moment it is made and does not retain it to train models; our email provider (Resend) for account and notification emails; public food-database lookups (Open Food Facts, USDA FoodData Central) for nutrition logging; Stripe for payment processing on the website; Sentry for error reporting so we can fix crashes, which receives technical details of the failure and an account identifier; and an IP geolocation service, which receives the IP address of a sign-in so we can show you an approximate location for your own sessions and alert you to a sign-in from a new device.
 - When Apple Health sync is enabled, Forge transmits pre-filled daily check-in metrics (including sleep, heart rate, HRV, VO2 max, respiratory rate, weight, and session heart rate) to our third-party AI provider strictly to generate real-time training recommendations. This data is processed securely, is never sold or used for advertising, and is never retained to train third-party AI models.
 - Apple and Google, as required to operate push notifications and distribute the app through their platforms.
-- A coach, for their own roster athletes' data, as the core function of the Service.
+- A coach, for their own roster athletes' data, as the core function of the Service. If an athlete has turned camera tracking off, has no Video and Biometric Consent on file, or their guardian has withdrawn consent, their training equipment readings are visible only to the coach and, for a minor, their guardian: Forge administrators cannot see them, and they are left out of every admin report and export.
 - Platform-wide aggregate analytics an admin can view are stripped of name, email, and team before an admin ever sees them. Individual-level rows carry a code that changes between queries and that nothing maps back to an account, so one query's results cannot be joined to another's or resolved to a person.
 - De-identified group statistics with a research organisation, ONLY for athletes whose guardian, or who themselves if 18 or over, has separately and affirmatively agreed to it. This is off by default and is not part of any membership. Declining changes nothing about the Service or what you pay.
 
@@ -169,14 +170,15 @@ Forge supervises nothing. Nobody employed by Forge is present at a session, watc
 - Nutrition the athlete chooses to log, including meal photos.
 - If the athlete turns on Apple Health sync on their own phone: sleep, heart rate and related recovery readings, used to pre-fill their check-in. Forge never writes to Apple Health.
 - Where camera tracking is on: the measurements above, and the video itself only when the athlete ticks "save clip for coach" after a set. A clip they do not save is not kept.
+- Readings from the training equipment your athlete's coach uses (velocity sensors, force plates and similar devices), when the coach connects that equipment, uploads its file or photographs its screen. They are kept for the coach and you. While camera tracking is off, or the Video and Biometric Consent has not been given or has been withdrawn, Forge administrators cannot see them, and they are left out of every admin report and export.
 
 Some of what is measured from video is biometric information under Illinois' Biometric Information Privacy Act and comparable state laws. It is covered by a separate document, the Video and Biometric Consent, which you agree to when you claim the account.
 
 4. CAMERA TRACKING, AND WHICH WAY THE SWITCH STARTS
 
-For an athlete UNDER 13, camera tracking starts OFF. Nobody with authority has agreed to it yet, so nothing is measured from video until you turn it on yourself from your guardian dashboard. You do not have to. Training and logging work normally without it.
+For an athlete UNDER 13, camera tracking starts OFF. Nobody with authority has agreed to it yet, so nothing is measured or stored, from the camera or from school training equipment, until you complete verified consent (and, for camera measurement, turn tracking on yourself from your guardian dashboard). You do not have to. Training and logging work normally without it.
 
-For an athlete aged 13 to 17, camera tracking starts ON, and you can turn it off at any time from your guardian dashboard. Turning it off stops further collection from that point.
+For an athlete aged 13 to 17, camera tracking starts ON, and you can turn it off at any time from your guardian dashboard. Turning it off stops further camera collection from that point. It does not stop the coach recording readings from school training equipment; those stay visible only to the coach and you, and Forge administrators cannot see them.
 
 5. WHO CAN SEE IT
 

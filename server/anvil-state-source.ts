@@ -100,6 +100,9 @@ export async function fetchAnvilStateInputs(
   athleteId: number,
   from: string,
   to: string,
+  /** False when the reader is an admin and the athlete's equipment readings are hidden from
+   *  admins (counsel's rule, 2026-12-05): the printout rows are then not read at all. */
+  includeEquipmentReadings = true,
 ): Promise<Map<string, AnvilStateInput>> {
   const deviceFrom = shiftIso(from, -ANVIL_DEVICE_WINDOW_DAYS);
 
@@ -271,6 +274,7 @@ export async function fetchAnvilStateInputs(
       .from(importedTestingData)
       .where(
         and(
+          includeEquipmentReadings ? sql`true` : sql`false`,
           eq(importedTestingData.athleteId, athleteId),
           gte(importedTestingData.date, from),
           lte(importedTestingData.date, to),
@@ -544,8 +548,9 @@ export async function fetchAnvilContext(
   athleteId: number,
   from: string,
   to: string,
+  includeEquipmentReadings = true,
 ): Promise<Map<string, { state: AnvilAthleteState; context: AnvilDayContext }>> {
-  const inputs = await fetchAnvilStateInputs(athleteId, from, to);
+  const inputs = await fetchAnvilStateInputs(athleteId, from, to, includeEquipmentReadings);
   const out = new Map<string, { state: AnvilAthleteState; context: AnvilDayContext }>();
   for (const [date, input] of inputs) {
     const state = assembleAnvilState(input);

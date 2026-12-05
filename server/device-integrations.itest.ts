@@ -3,6 +3,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { eq } from "drizzle-orm";
 import {
   coachAthletes,
+  guardianLinks,
   coachStaff,
   consentRecords,
   deviceAthleteLinks,
@@ -27,8 +28,10 @@ import type { FetchLike } from "./device-adapters";
  *   - the head coach connects GymAware; the key is stored encrypted; a sync stores readings for
  *     athletes matched by name, lists the one it cannot match, and a second sync stores nothing new;
  *   - linking the unmatched athlete pulls their readings on the next sync;
- *   - an athlete who turned tracking off, or has no biometric consent, gets nothing stored, and
- *     the coach is told which;
+ *   - counsel's rule (2026-12-05): an athlete 13 or older who turned tracking off, has no biometric
+ *     consent, or whose guardian withdrew, has readings STORED for the coach and hidden from every
+ *     admin surface; an under-13 athlete gets nothing stored without a linked guardian's verified,
+ *     unwithdrawn consent;
  *   - a CSV upload previews, imports, shows the rows it could not match, and a re-upload adds nothing;
  *   - an assistant cannot connect; a narrowed assistant cannot read an athlete outside their team,
  *     and a coach from another program cannot read at all;
@@ -47,6 +50,11 @@ let jordan: Awaited<ReturnType<typeof makeLoginableUser>>;
 let sam: Awaited<ReturnType<typeof makeLoginableUser>>;
 let optedOut: Awaited<ReturnType<typeof makeLoginableUser>>;
 let noConsent: Awaited<ReturnType<typeof makeLoginableUser>>;
+let kid: Awaited<ReturnType<typeof makeLoginableUser>>;
+let kidVerified: Awaited<ReturnType<typeof makeLoginableUser>>;
+let teenWithdrawn: Awaited<ReturnType<typeof makeLoginableUser>>;
+let guardian: Awaited<ReturnType<typeof makeLoginableUser>>;
+let formerGuardian: Awaited<ReturnType<typeof makeLoginableUser>>;
 let primaryClient: TestClient;
 let staffClient: TestClient;
 let outsiderClient: TestClient;
@@ -59,7 +67,18 @@ const gaAthletes = [
   { athleteReference: "g-sam", displayName: "Sammy L" },
   { athleteReference: "g-opt", firstName: "Opted", lastName: "Out" },
   { athleteReference: "g-none", firstName: "No", lastName: "Consent" },
+  { athleteReference: "g-kid", firstName: "Kid", lastName: "Unverified" },
+  { athleteReference: "g-kidv", firstName: "Kid", lastName: "Verified" },
+  { athleteReference: "g-teen", firstName: "Teen", lastName: "Withdrawn" },
 ];
+
+/** A date of birth `years` old today, less a day so the birthday has passed. */
+const bornYearsAgo = (years: number) => {
+  const d = new Date();
+  d.setUTCFullYear(d.getUTCFullYear() - years);
+  d.setUTCDate(d.getUTCDate() - 1);
+  return d.toISOString().slice(0, 10);
+};
 
 const gymawareSet = (reference: string, athleteReference: string, recordedS: number, meanVelocities: number[]) => ({
   reference,
@@ -103,9 +122,38 @@ beforeAll(async () => {
   sam = await makeLoginableUser({ role: "athlete", name: "Sam Lee" } as never);
   optedOut = await makeLoginableUser({ role: "athlete", name: "Opted Out" } as never);
   noConsent = await makeLoginableUser({ role: "athlete", name: "No Consent" } as never);
+  kid = await makeLoginableUser({ role: "athlete", name: "Kid Unverified", dateOfBirth: bornYearsAgo(11) } as never);
+  kidVerified = await makeLoginableUser({ role: "athlete", name: "Kid Verified", dateOfBirth: bornYearsAgo(11) } as never);
+  teenWithdrawn = await makeLoginableUser({ role: "athlete", name: "Teen Withdrawn", dateOfBirth: bornYearsAgo(15) } as never);
+  guardian = await makeLoginableUser({ role: "guardian", name: "Parent" } as never);
+  formerGuardian = await makeLoginableUser({ role: "guardian", name: "Former Parent" } as never);
+  // The verified kid's guardian is linked and their card check is on file; the unverified kid's
+  // guardian is linked with no check. The teen's guardian withdrew, which removes the link.
+  await db.insert(guardianLinks).values([
+    { athleteId: kidVerified.id, guardianId: guardian.id },
+    { athleteId: kid.id, guardianId: formerGuardian.id },
+  ]);
+  await db.insert(consentRecords).values([
+    {
+      userId: kidVerified.id,
+      consentType: "guardian_payment_verification",
+      documentText: "Guardian card check (test)",
+      documentVersion: "test",
+      givenByUserId: guardian.id,
+    },
+    {
+      userId: teenWithdrawn.id,
+      consentType: "biometric_waiver",
+      documentText: "WITHDRAWN 2026-12-01T00:00:00Z\n\nConsent previously given under the following text was withdrawn by the linked guardian:\n\ntest",
+      documentVersion: "test",
+      givenByUserId: formerGuardian.id,
+    },
+  ]);
   await db.insert(coachStaff).values({ primaryCoachId: primary.id, staffCoachId: staff.id });
-  await db.insert(coachAthletes).values([jordan, sam, optedOut, noConsent].map((a) => ({ coachId: primary.id, athleteId: a.id })));
-  await Promise.all([jordan, sam, optedOut].map((a) => giveBiometricConsent(a.id)));
+  await db
+    .insert(coachAthletes)
+    .values([jordan, sam, optedOut, noConsent, kid, kidVerified, teenWithdrawn].map((a) => ({ coachId: primary.id, athleteId: a.id })));
+  await Promise.all([jordan, sam, optedOut, kid, kidVerified].map((a) => giveBiometricConsent(a.id)));
   await db.update(users).set({ trackingOptOut: true }).where(eq(users.id, optedOut.id));
   await db.update(users).set({ trackingOptOut: false }).where(eq(users.id, noConsent.id));
   // The assistant is assigned to a team holding Sam only, so Jordan is outside their scope.
@@ -131,6 +179,9 @@ beforeEach(async () => {
     gymawareSet("set-s1", "g-sam", NOW_S - 3500, [0.7, 0.68]),
     gymawareSet("set-o1", "g-opt", NOW_S - 3400, [0.6]),
     gymawareSet("set-n1", "g-none", NOW_S - 3300, [0.65]),
+    gymawareSet("set-k1", "g-kid", NOW_S - 3200, [0.55]),
+    gymawareSet("set-kv1", "g-kidv", NOW_S - 3100, [0.58]),
+    gymawareSet("set-t1", "g-teen", NOW_S - 3000, [0.62]),
   ];
 });
 
@@ -140,17 +191,22 @@ async function connectGymAware(client: TestClient = primaryClient) {
   });
 }
 
+/** What a sync stores: everyone but the unmatched Sam and the unverified under-13. */
+const STORED = ["set-j1", "set-kv1", "set-n1", "set-o1", "set-t1"];
+/** What an admin may see of it: only athletes with consent on file, tracking on, no withdrawal. */
+const ADMIN_VISIBLE = ["set-j1", "set-kv1"];
+
 const readingIds = async () => (await db.select({ id: deviceReadings.vendorReadingId }).from(deviceReadings)).map((r) => r.id).sort();
 
 describe("device integrations", () => {
   it("connects GymAware with the key encrypted, stores matched athletes' sets, and lists the unmatched one", async () => {
     const res = await connectGymAware();
     expect(res.status).toBe(HTTP.created);
-    expect(res.body.sync).toMatchObject({ status: "active", stored: 1, unmatchedReadings: 1 });
+    expect(res.body.sync).toMatchObject({ status: "active", stored: STORED.length, unmatchedReadings: 1 });
     const [conn] = await db.select().from(deviceConnections);
     expect(isEncryptedField(conn.credentials), "the token is stored encrypted").toBe(true);
     expect(conn.credentials).not.toContain("good-token");
-    expect(await readingIds()).toEqual(["set-j1"]);
+    expect(await readingIds()).toEqual(STORED);
 
     const page = await primaryClient.request("GET", "/api/coach/devices");
     expect(page.status).toBe(HTTP.ok);
@@ -165,21 +221,52 @@ describe("device integrations", () => {
     await db.update(deviceConnections).set({ syncCursor: null }).where(eq(deviceConnections.id, conn.id));
     const again = await primaryClient.request("POST", `/api/coach/devices/connections/${conn.id}/sync`);
     expect(again.status).toBe(HTTP.ok);
-    expect(again.body).toMatchObject({ stored: 0, alreadyHad: 1 });
-    expect(await readingIds()).toEqual(["set-j1"]);
+    expect(again.body).toMatchObject({ stored: 0, alreadyHad: STORED.length });
+    expect(await readingIds()).toEqual(STORED);
   });
 
-  it("stores nothing for an athlete who turned tracking off or has no biometric consent, and says which", async () => {
+  it("an athlete 13 or older with tracking off, no consent or a withdrawn guardian is stored for the coach and hidden from admins", async () => {
+    await connectGymAware();
+    expect(await readingIds()).toEqual(expect.arrayContaining(["set-o1", "set-n1", "set-t1"]));
+    const optedDetail = await primaryClient.request("GET", `/api/coach/roster/${optedOut.id}/device-readings`);
+    expect(optedDetail.body.readings).toHaveLength(1);
+    expect(optedDetail.body.consentSentence).toContain("Forge administrators cannot see them");
+    const teenDetail = await primaryClient.request("GET", `/api/coach/roster/${teenWithdrawn.id}/device-readings`);
+    expect(teenDetail.body.readings).toHaveLength(1);
+    expect(teenDetail.body.consentSentence).toContain("Forge administrators cannot see them");
+    // An athlete with consent on file and tracking on carries no sentence at all.
+    const jordanDetail = await primaryClient.request("GET", `/api/coach/roster/${jordan.id}/device-readings`);
+    expect(jordanDetail.body.consentSentence).toBeNull();
+
+    // Every admin surface leaves them out: the calibration export and the connection counts.
+    const pairs = await adminClient.request("GET", "/api/admin/device-calibration/pairs");
+    expect(pairs.body.deviceReadingsConsidered).toBe(ADMIN_VISIBLE.length);
+    const health = await adminClient.request("GET", "/api/admin/device-connections");
+    expect(health.body.connections[0].readings).toBe(ADMIN_VISIBLE.length);
+  });
+
+  it("an under-13 athlete gets nothing stored without a linked guardian's verified consent, and the coach is told", async () => {
     const res = await connectGymAware();
     const reasons = Object.fromEntries(
       res.body.sync.skippedForConsent.map((s: { athleteId: number; reason: string }) => [s.athleteId, s.reason]),
     );
-    expect(reasons).toEqual({ [optedOut.id]: "tracking_off", [noConsent.id]: "no_biometric_consent" });
-    expect(await readingIds()).not.toContain("set-o1");
-    expect(await readingIds()).not.toContain("set-n1");
-    const detail = await primaryClient.request("GET", `/api/coach/roster/${optedOut.id}/device-readings`);
+    expect(reasons).toEqual({ [kid.id]: "under_13_without_verified_guardian_consent" });
+    expect(await readingIds()).not.toContain("set-k1");
+    expect(await readingIds()).toContain("set-kv1");
+    const detail = await primaryClient.request("GET", `/api/coach/roster/${kid.id}/device-readings`);
     expect(detail.body.readings).toEqual([]);
-    expect(detail.body.consentSentence).toContain("turned tracking off");
+    expect(detail.body.consentSentence).toContain("under 13");
+  });
+
+  it("a minor's guardian reads the same equipment readings; another guardian cannot", async () => {
+    await connectGymAware();
+    const parent = await loginAs(server.baseUrl, guardian);
+    const res = await parent.request("GET", `/api/guardian/athletes/${kidVerified.id}/device-readings`);
+    expect(res.status).toBe(HTTP.ok);
+    expect(res.body.readings).toHaveLength(1);
+    expect(res.body.summary[0]).toMatchObject({ exercise: "Back Squat" });
+    // A child this guardian is not linked to is a 404 with nothing in it.
+    expect((await parent.request("GET", `/api/guardian/athletes/${kid.id}/device-readings`)).status).toBe(HTTP.notFound);
   });
 
   it("linking the unmatched athlete pulls their sets on the next sync", async () => {
@@ -192,7 +279,7 @@ describe("device integrations", () => {
     expect(conn.syncCursor, "a new link re-reads the lookback window").toBeNull();
     const sync = await syncConnection(conn.id);
     expect(sync.stored).toBe(1);
-    expect(await readingIds()).toEqual(["set-j1", "set-s1"]);
+    expect(await readingIds()).toEqual([...STORED, "set-s1"].sort());
     const [link] = await db.select().from(deviceAthleteLinks).where(eq(deviceAthleteLinks.id, linkId));
     expect(link.matchedBy).toBe("coach");
     await db.update(deviceAthleteLinks).set({ athleteId: null, matchedBy: null }).where(eq(deviceAthleteLinks.id, linkId));
@@ -250,17 +337,19 @@ describe("device integrations", () => {
       `Jordan Reyes,${new Date().toISOString()},Bench Press,185,0.55,0.9`,
       `Somebody Else,${new Date().toISOString()},Bench Press,135,0.6,1.0`,
       `Opted Out,${new Date().toISOString()},Bench Press,135,0.6,1.0`,
+      `Kid Unverified,${new Date().toISOString()},Bench Press,95,0.6,1.0`,
     ].join("\n");
     const preview = await primaryClient.request("POST", "/api/coach/devices/csv/preview", { body: { csv, deviceName: "OVR Velocity" } });
     expect(preview.status).toBe(HTTP.ok);
-    expect(preview.body.totals).toMatchObject({ rows: 3, ready: 1, unmatched: 1, consent: 1 });
+    expect(preview.body.totals).toMatchObject({ rows: 4, ready: 2, unmatched: 1, consent: 1 });
     expect(preview.body.unmatchedRows.map((r: { athleteName: string }) => r.athleteName)).toEqual(["Somebody Else"]);
     const body = { csv, deviceName: "OVR Velocity", mapping: preview.body.mapping };
     const imported = await primaryClient.request("POST", "/api/coach/devices/csv/import", { body });
-    expect(imported.body.imported).toBe(1);
-    expect(imported.body.notImported.map((r: { athleteName: string }) => r.athleteName).sort()).toEqual(["Opted Out", "Somebody Else"]);
+    // The opted-out adult's row is stored (hidden from admins); the unverified under-13's is not.
+    expect(imported.body.imported).toBe(2);
+    expect(imported.body.notImported.map((r: { athleteName: string }) => r.athleteName).sort()).toEqual(["Kid Unverified", "Somebody Else"]);
     const again = await primaryClient.request("POST", "/api/coach/devices/csv/import", { body });
-    expect(again.body).toMatchObject({ imported: 0, alreadyHad: 1 });
+    expect(again.body).toMatchObject({ imported: 0, alreadyHad: 2 });
     const readings = await primaryClient.request("GET", `/api/coach/roster/${jordan.id}/device-readings`);
     expect(readings.body.readings[0]).toMatchObject({ deviceName: "OVR Velocity", vendor: "csv" });
     expect(readings.body.readings[0].numbers.meanVelocityMps).toBe(0.55);
@@ -310,7 +399,7 @@ describe("device integrations", () => {
     expect(pair.athleteId, "no id that resolves to a person").toBeUndefined();
     expect(pair.reps[0].meanVelocity.errorPct).toBeCloseTo((0.84 / 0.81 - 1) * 100, 6);
     const health = await adminClient.request("GET", "/api/admin/device-connections");
-    expect(health.body.connections[0]).toMatchObject({ vendor: "gymaware", status: "active", readings: 1, unmatched: 1 });
+    expect(health.body.connections[0]).toMatchObject({ vendor: "gymaware", status: "active", readings: ADMIN_VISIBLE.length, unmatched: 1 });
     expect(JSON.stringify(health.body)).not.toContain("credentials");
   });
 

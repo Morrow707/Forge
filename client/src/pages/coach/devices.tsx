@@ -378,7 +378,7 @@ function CsvUpload({ roster }: { roster: DevicesPage["roster"] }) {
                       <td className="p-1">{r.exerciseName ?? "–"}</td>
                       <td className="p-1">{fmt(r.numbers.meanVelocityMps)}</td>
                       <td className="p-1">{fmt(r.numbers.peakVelocityMps)}</td>
-                      <td className="p-1 text-muted-foreground">{r.consentSentence ?? r.problem ?? (r.athleteId ? "" : t("No athlete matched"))}</td>
+                      <td className="p-1 text-muted-foreground">{(r.consentSentence ? t(r.consentSentence) : null) ?? r.problem ?? (r.athleteId ? "" : t("No athlete matched"))}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -435,7 +435,7 @@ export default function CoachDevices() {
                     <div key={l.linkId} className="text-sm">
                       <span className="font-medium">{l.vendorAthleteName ?? t("Unnamed")}</span>{" "}
                       {t("is {name}", { name: l.athleteName ?? t("a Forge athlete") })}
-                      {l.consentSentence && <p className="text-xs text-muted-foreground">{l.consentSentence}</p>}
+                      {l.consentSentence && <p className="text-xs text-muted-foreground">{t(l.consentSentence)}</p>}
                     </div>
                   ))}
                 </CardContent>

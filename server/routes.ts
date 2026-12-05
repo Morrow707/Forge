@@ -51,7 +51,14 @@ import { registerThrowingWorkloadRoutes } from "./throwing-workload";
 import { registerParentWeeklySummaryRoutes } from "./parent-weekly-summary";
 import { registerEquipmentProfileRoutes } from "./equipment-profile-routes";
 import { registerProgramImportRoutes } from "./program-import-routes";
-import { registerDeviceIntegrationRoutes } from "./device-integrations";
+import {
+  registerDeviceIntegrationRoutes,
+  deviceReadingDecisions,
+  deviceReadingDecisionFor,
+  athletesHiddenFromAdmins,
+  guardianDeviceReadings,
+} from "./device-integrations";
+import { CONSENT_REFUSAL_SENTENCE } from "@shared/device-integrations";
 import { registerCoachMessageRoutes } from "./coach-messages";
 import { registerCoachNeedsTodayRoutes } from "./coach-needs-today";
 import { registerLanguageRoutes } from "./language-routes";
@@ -9319,6 +9326,29 @@ export async function registerRoutes(app: Express): Promise<Server> {
     // athlete's transcribed row with the response still reporting success. Typing up a sheet is
     // historical data entry about an athlete, which question 2 keeps open to the coach.
     const roster = await storage.getRosterForCoachIncludingHeld(user.id);
+    // COUNSEL'S RULE (2026-12-05), the same one a device sync and a CSV upload follow: an under-13
+    // athlete without a linked guardian's verified, unwithdrawn consent (or an athlete with no
+    // date of birth) gets nothing stored. Those rows are named back, never dropped silently.
+    const rosterIds = new Set(roster.map((a) => a.id));
+    const decisions = await deviceReadingDecisions(
+      parsed.data.rows.map((r) => r.athleteId).filter((id) => rosterIds.has(id)),
+    );
+    const refusedIds = new Set(
+      Array.from(decisions.entries()).filter(([, d]) => !d.store).map(([id]) => id),
+    );
+    const namesById = new Map(roster.map((a: { id: number; name: string }) => [a.id, a.name]));
+    const notSaved = Array.from(refusedIds).map((athleteId) => {
+      const refusal = decisions.get(athleteId)?.refusal;
+      return {
+        athleteId,
+        athleteName: namesById.get(athleteId) ?? null,
+        rows: parsed.data.rows.filter((r) => r.athleteId === athleteId).length,
+        why: refusal ? CONSENT_REFUSAL_SENTENCE[refusal] : null,
+      };
+    });
+    if (parsed.data.rows.length > 0 && parsed.data.rows.every((r) => refusedIds.has(r.athleteId))) {
+      return res.status(201).json({ applied: 0, alreadyOnFile: 0, photoKept: false, notSaved });
+    }
     const images = parsed.data.images ?? [];
     const photoId =
       images.length > 0
@@ -9329,7 +9359,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           })
         : null;
     const created = await storage.createImportedTestingDataRows(
-      roster.map((a) => a.id),
+      roster.map((a) => a.id).filter((id) => !refusedIds.has(id)),
       user.id,
       parsed.data.rows,
       photoId,
@@ -9341,6 +9371,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       applied: created.created.length,
       alreadyOnFile: created.alreadyOnFile,
       photoKept: photoId != null && created.created.length > 0,
+      notSaved,
     });
   });
 
@@ -9353,6 +9384,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
     if (!Number.isInteger(athleteId) || !Number.isInteger(rowId)) return res.status(404).json({ message: "Row not found" });
     const athlete = await storage.getRosterAthleteForCoach(user.id, athleteId);
     if (!athlete) return res.status(404).json({ message: "Athlete not found" });
+    // A correction is a new value stored, so counsel's under-13 rule refuses it the same way.
+    const decision = await deviceReadingDecisionFor(athleteId);
+    if (decision.refusal) return res.status(403).json({ message: CONSENT_REFUSAL_SENTENCE[decision.refusal] });
     const parsed = z
       .object({
         date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Use YYYY-MM-DD").optional(),
@@ -12610,7 +12644,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   /** `days` of one person's checks, scored and packaged. The whole history is read and only the
    * range is returned -- see `assembleAnvilWeek` on why trimming before scoring is wrong. */
-  async function anvilWeekFor(athleteId: number, days: number) {
+  async function anvilWeekFor(athleteId: number, days: number, viewerRole?: string) {
     const rows = await storage.getAnvilChecksOldestFirst(athleteId);
     const range = anvilRange(todayIso(), days);
     const week = assembleAnvilWeek(athleteId, rows, range);
@@ -12619,7 +12653,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
     // mapped and tested and reaching no screen until this line. The agreement an adult ticks
     // promises exactly this in words, so the cost of the thirteen range queries is the cost of
     // the sentence being true.
-    const context = await fetchAnvilContext(athleteId, range.from, range.to);
+    // An admin reading this week never sees the equipment readings of an athlete they are
+    // hidden from (counsel's rule, 2026-12-05); the coach and the athlete do.
+    const includeEquipmentReadings =
+      viewerRole !== "admin" || !(await athletesHiddenFromAdmins([athleteId])).has(athleteId);
+    const context = await fetchAnvilContext(athleteId, range.from, range.to, includeEquipmentReadings);
     return attachDayContext(
       week,
       new Map(Array.from(context.entries()).map(([date, { context: c }]) => [date, c])),
@@ -12634,7 +12672,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
    * athlete's whole history would be the whole table. Bounded by the scope set, which is what
    * a coach's roster already is.
    */
-  async function anvilRosterWeek(coachId: number, days: number): Promise<AnvilRosterWeek> {
+  async function anvilRosterWeek(coachId: number, days: number, viewerRole?: string): Promise<AnvilRosterWeek> {
     const range = anvilRange(todayIso(), days);
     const inRange = await storage.getAnvilChecksForCoachRoster(coachId, range);
     const names = new Map<number, string>();
@@ -12643,7 +12681,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       Array.from(names.entries()).map(async ([athleteId, athleteName]) => ({
         athleteId,
         athleteName,
-        week: await anvilWeekFor(athleteId, days),
+        week: await anvilWeekFor(athleteId, days, viewerRole),
       })),
     );
     athletes.sort((a, b) => a.athleteName.localeCompare(b.athleteName));
@@ -12836,7 +12874,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get("/api/coach/anvil/week", requireRole(["coach", "admin"]), async (req, res) => {
     const user = currentUser(req);
     const days = Math.min(Math.max(Number(req.query.days) || 7, 1), 90);
-    res.json(await anvilRosterWeek(user.id, days));
+    res.json(await anvilRosterWeek(user.id, days, user.role));
   });
 
   /** One athlete, for the coach's athlete page. Scoped exactly as every other per-athlete coach
@@ -12851,7 +12889,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ message: "Athlete not found." });
       }
       const days = Math.min(Math.max(Number(req.query.days) || 28, 1), 365);
-      res.json(await anvilWeekFor(athleteId, days));
+      res.json(await anvilWeekFor(athleteId, days, user.role));
     },
   );
 
@@ -12861,7 +12899,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get("/api/coach/anvil/week.pdf", requireRole(["coach", "admin"]), async (req, res) => {
     const user = currentUser(req);
     const days = Math.min(Math.max(Number(req.query.days) || 7, 1), 90);
-    const week = await anvilRosterWeek(user.id, days);
+    const week = await anvilRosterWeek(user.id, days, user.role);
     const coach = await storage.getUser(user.id);
     const pdf = await buildAnvilWeekPdf({ week, coachName: coach?.name ?? "Forge" });
     res.setHeader("Content-Type", "application/pdf");
@@ -16478,6 +16516,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
       return res.status(403).json({ message: `${athlete.name} is 18 or over, so their coach conversations are their own.` });
     }
     res.json(await storage.getCoachCommentsForAthlete(athlete.id));
+  });
+
+  // A MINOR'S TRAINING-EQUIPMENT READINGS, for their guardian (counsel's rule, 2026-12-05: shown
+  // to the coach and, for a minor, their guardian). Read-only. An adult's are their own.
+  app.get("/api/guardian/athletes/:athleteId/device-readings", requireGuardianAccess, async (req, res) => {
+    const user = currentUser(req);
+    const athlete = await storage.getAthleteForGuardianScoped(user.id, Number(req.params.athleteId));
+    if (!athlete) return res.status(404).json({ message: "No athlete linked to this account." });
+    const adult = !!athlete.dateOfBirth && derivePrivacyTier(athlete.dateOfBirth) === "tier3_adult_18plus";
+    if (adult) {
+      return res.status(403).json({ message: `${athlete.name} is 18 or over, so their training data is their own.` });
+    }
+    res.json(await guardianDeviceReadings(athlete.id));
   });
 
   // There used to be a PATCH .../profile here, letting a guardian edit their

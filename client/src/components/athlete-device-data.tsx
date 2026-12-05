@@ -39,9 +39,10 @@ export function keyNumbers(n: ReadingNumbers): string[] {
   return parts.flatMap(([v, f]) => (v == null ? [] : [f(v)]));
 }
 
-export function AthleteDeviceData({ athleteId }: { athleteId: number }) {
+/** `url` defaults to the coach's read; a minor's guardian passes their own (2026-12-05). */
+export function AthleteDeviceData({ athleteId, url: urlOverride }: { athleteId: number; url?: string }) {
   const t = useT();
-  const url = `/api/coach/roster/${athleteId}/device-readings`;
+  const url = urlOverride ?? `/api/coach/roster/${athleteId}/device-readings`;
   const q = useQuery<{ readings: Reading[]; summary?: ExerciseSummary[]; consentSentence: string | null }>({
     queryKey: [url],
     queryFn: () => getJson(url),
@@ -55,7 +56,7 @@ export function AthleteDeviceData({ athleteId }: { athleteId: number }) {
         <CardTitle className="text-base">{t("Device data")}</CardTitle>
       </CardHeader>
       <CardContent className="space-y-2">
-        {q.data.consentSentence && <p className="text-sm text-muted-foreground">{q.data.consentSentence}</p>}
+        {q.data.consentSentence && <p className="text-sm text-muted-foreground">{t(q.data.consentSentence)}</p>}
         <ExerciseSummaryTable rows={q.data.summary ?? []} />
         {q.data.readings.map((r) => (
           <div key={`${r.source}-${r.id}`} className="flex flex-wrap items-baseline justify-between gap-x-3 border-b py-1 text-sm last:border-0">

@@ -131,8 +131,8 @@ describe("photo import fixes, 2026-11-30", () => {
     expect(await db.select().from(bodyMetrics).where(eq(bodyMetrics.athleteId, athleteId))).toHaveLength(1);
 
     const rows = [{ athleteId, date: "2026-11-30", exerciseName: "Back Squat", setNumber: 1, loadLbs: BENCH, velocityMps: 0.8 }];
-    expect((await coach.post("/api/coach/roster/testing-data-import/apply", { rows })).body).toEqual({ applied: 1, alreadyOnFile: 0, photoKept: false });
-    expect((await coach.post("/api/coach/roster/testing-data-import/apply", { rows })).body).toEqual({ applied: 0, alreadyOnFile: 1, photoKept: false });
+    expect((await coach.post("/api/coach/roster/testing-data-import/apply", { rows })).body).toEqual({ applied: 1, alreadyOnFile: 0, photoKept: false, notSaved: [] });
+    expect((await coach.post("/api/coach/roster/testing-data-import/apply", { rows })).body).toEqual({ applied: 0, alreadyOnFile: 1, photoKept: false, notSaved: [] });
     expect(await db.select().from(importedTestingData).where(eq(importedTestingData.athleteId, athleteId))).toHaveLength(1);
   });
 

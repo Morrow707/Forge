@@ -8606,12 +8606,22 @@ that goes red with the fix reverted:
   on the athlete's Testing tab (`PATCH /api/coach/roster/:athleteId/testing-data-import/:rowId`,
   `editedAt`/`editedByUserId`). (3) Photo rows join "Device data" with a per-exercise summary
   (`summarizeReadingsByExercise`); a printout's single velocity is `velocityMps`, never filed as mean or peak.
-  **HELD, NOT BUILT: Scott's opted-out rule** (keep an opted-out athlete's photo rows for the coach, hide
-  them from admins). It conflicts with what counsel was told in question 26 and with the Video and
-  Biometric Consent (sections 6 and 7) and the guardian Notice (section 4); the photo path has never
-  applied the consent rule (CSV and sync do). Still open: the AI read was faked in the browser check (no
-  key here) and no real printout has been read. `a-printout-photo-is-kept-and-counts.itest.ts`. Client:
-  `verify_build`, batches.
+  Still open: the AI read was faked in the browser check (no key here) and no real printout has been read.
+  `a-printout-photo-is-kept-and-counts.itest.ts`. Client: `verify_build`, batches.
+- **2026-12-05: COUNSEL'S RULE FOR EQUIPMENT READINGS (device sync, CSV, photographed printout).**
+  `deviceReadingDecision` (shared/device-integrations.ts) is the one rule, decided per athlete on every
+  call by `deviceReadingDecisionFor` (server/device-integrations.ts). 13 or older: always STORED, shown to
+  the coach and, for a minor, their guardian (new: `/api/guardian/athletes/:id/device-readings`, the
+  Device data card on the guardian dashboard); with tracking off, no biometric consent, or a guardian who
+  withdrew (no link now + a WITHDRAWN row by someone else), `hiddenFromAdmins` and left out of every admin
+  surface: the calibration export, the admin device-connections counts, and the Anvil when an admin reads
+  it. Under 13: nothing stored without a linked guardian's card check (`hasGuardianPaymentVerification`;
+  a withdrawal removes the link, so it fails). **No date of birth = under 13** (our choice, told to
+  counsel). A refused photo row is named back in `notSaved`, never dropped; a refused athlete's saved row
+  cannot be edited (403). A new admin surface that reads `device_readings` or `imported_testing_data`
+  must filter with `athletesHiddenFromAdmins`. Documents carry counsel's wording: Privacy s2 and s7,
+  Notice s3 and s4, Video and Biometric Consent s3, s6, s7 (all registered versions; the consent change
+  re-asks everyone who films). `device-integrations.itest.ts`, `a-printout-photo-is-kept-and-counts.itest.ts`.
 - **2026-12-04: A COACHED ATHLETE LOGS A MEAL BY PHOTO ON THE COACH'S PLAN.** Scott: "So we should add the
   photo food logging, that is just a quick thing". The one exception to "a coached athlete gets no AI"
   (2026-10-10): `POST /api/athlete/food/analyze-photo` is gated by `mealPhotoAccessFor` (routes.ts) --

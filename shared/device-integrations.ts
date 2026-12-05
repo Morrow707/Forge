@@ -112,23 +112,53 @@ export const METRIC_KINDS = ["countermovement_jump", "force_plate_test", "bar_ve
 export type MetricKind = (typeof METRIC_KINDS)[number];
 
 // ---------------------------------------------------------------------------------------------
-// Consent. Device readings are biometric data about athletes who may be minors, so they are gated
-// exactly where the camera's capture data is gated: the athlete has not turned tracking off, and
-// a biometric release is on file (given by the athlete, or by a guardian for a minor).
+// Consent. Counsel's rule, 2026-12-05, for every training-equipment reading: a device sync, a CSV
+// upload and a photographed printout all go through `deviceReadingDecision`.
+//
+//   - 13 or older: the reading is stored and shown to the coach and, for a minor, their guardian.
+//     When camera tracking is off, no Video and Biometric Consent is on file, or a guardian has
+//     withdrawn consent, Forge administrators cannot see it and it is left out of every admin
+//     report and export (`hiddenFromAdmins`, decided again on every read).
+//   - Under 13: nothing is stored unless a linked guardian has completed verified consent and has
+//     not withdrawn it.
+//   - No date of birth on file: treated as under 13, because the age cannot be shown to be 13 or
+//     older and the under-13 rule is the one that fails closed.
 
-export type DeviceConsentRefusal = "tracking_off" | "no_biometric_consent";
+export type DeviceReadingAge = "under_13" | "13_to_17" | "adult" | "unknown";
 
-export function deviceConsentRefusal(input: { trackingOptOut: boolean; biometricConsentOnFile: boolean }): DeviceConsentRefusal | null {
-  if (input.trackingOptOut) return "tracking_off";
-  if (!input.biometricConsentOnFile) return "no_biometric_consent";
-  return null;
+export type DeviceConsentRefusal = "under_13_without_verified_guardian_consent" | "no_date_of_birth";
+
+export type DeviceReadingDecision =
+  | { store: false; refusal: DeviceConsentRefusal; hiddenFromAdmins: true }
+  | { store: true; refusal: null; hiddenFromAdmins: boolean };
+
+export function deviceReadingDecision(input: {
+  age: DeviceReadingAge;
+  trackingOptOut: boolean;
+  biometricConsentOnFile: boolean;
+  /** A linked guardian's verified consent is on file and has not been withdrawn. */
+  guardianVerifiedConsent: boolean;
+  /** A guardian has withdrawn consent for this athlete. */
+  guardianWithdrew: boolean;
+}): DeviceReadingDecision {
+  if (input.age === "unknown") return { store: false, refusal: "no_date_of_birth", hiddenFromAdmins: true };
+  if (input.age === "under_13" && !input.guardianVerifiedConsent) {
+    return { store: false, refusal: "under_13_without_verified_guardian_consent", hiddenFromAdmins: true };
+  }
+  const hiddenFromAdmins = input.trackingOptOut || !input.biometricConsentOnFile || input.guardianWithdrew;
+  return { store: true, refusal: null, hiddenFromAdmins };
 }
 
 export const CONSENT_REFUSAL_SENTENCE: Record<DeviceConsentRefusal, string> = {
-  tracking_off: "This athlete has turned tracking off, so Forge stores no device readings for them.",
-  no_biometric_consent:
-    "No video and biometric consent is on file for this athlete, so Forge stores no device readings for them until it is given.",
+  under_13_without_verified_guardian_consent:
+    "This athlete is under 13 and no linked guardian has completed verified consent, so Forge stores no camera or equipment readings for them until one does.",
+  no_date_of_birth:
+    "No date of birth is on file for this athlete, so Forge stores no equipment readings for them until one is added.",
 };
+
+/** Shown to the coach on an athlete whose readings are kept but hidden from Forge administrators. */
+export const HIDDEN_FROM_ADMINS_SENTENCE =
+  "Camera tracking is off or no video and biometric consent is on file for this athlete. Their equipment readings are kept for you and, for a minor, their guardian. Forge administrators cannot see them, and they are left out of every admin report and export.";
 
 // ---------------------------------------------------------------------------------------------
 // Matching a device's athlete to a Forge athlete. Email first, then an exact name (case and

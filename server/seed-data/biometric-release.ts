@@ -75,6 +75,8 @@ The athlete. Their parent or legal guardian, through the guardian dashboard. The
 
 There is no public or general-audience visibility for athlete media anywhere in Forge.
 
+If this consent has not been given, has been withdrawn, or camera tracking is off, Forge administrators cannot see any training-equipment reading for that athlete.
+
 4. NO PROMOTIONAL USE, AND NO SALE
 
 Forge does not use an athlete's video, image or likeness for advertising, marketing, promotion or any public-facing purpose. Forge does not sell, rent, lease or trade personal information, and does not sell biometric data.
@@ -93,7 +95,7 @@ Deleting a video does not delete the numbers derived from it. Range of motion, v
 
 A parent or guardian may view their athlete's stored video and derived performance data at any time through the guardian dashboard, and may request the removal of any particular recording. There is no right of prior approval over the automated analysis itself, or over its technical output, which software produces at the time of upload.
 
-Camera tracking is optional. An athlete can train and log sets normally without it. A guardian can switch it off for their athlete at any time, and doing so stops further collection from that point on.
+Camera tracking is optional. An athlete can train and log sets normally without it. A guardian can switch it off for their athlete at any time, and doing so stops further camera collection from that point on. Turning tracking off does not stop a coach recording readings from school training equipment for an athlete aged 13 to 17 or an adult; those readings are hidden from Forge administrators and left out of every admin report and export.
 
 7. WITHDRAWING THIS CONSENT
 
@@ -101,6 +103,8 @@ This consent may be withdrawn at any time, without giving a reason, and withdraw
 
 - A parent or guardian withdraws from the guardian dashboard. Doing so permanently deletes every raw video stored for that athlete, records the date and what was withdrawn, and suspends the athlete's access to Forge until a parent or guardian consents again.
 - An adult athlete withdraws by turning camera tracking off in their account, or by writing to the address below.
+
+Withdrawal stops all camera and biometric measurement. For an athlete aged 13 to 17 or an adult, readings from school training equipment that a coach records stay visible only to the coach and, for a minor, their guardian. For an athlete under 13, withdrawal blocks both: nothing more is measured or stored, from the camera or from training equipment.
 
 Withdrawal operates from the point it takes effect and does not undo processing that already happened. As in Section 5, the numeric training record survives; its deletion can be requested separately.
 

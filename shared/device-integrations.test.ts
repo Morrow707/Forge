@@ -5,7 +5,7 @@ import {
   VENDORS,
   csvRowKey,
   csvRowsFor,
-  deviceConsentRefusal,
+  deviceReadingDecision,
   guessCsvMapping,
   gymawareReadingNumbers,
   hawkinReadingNumbers,
@@ -43,11 +43,37 @@ describe("matching a device's athlete to a Forge athlete", () => {
   });
 });
 
-describe("consent", () => {
-  it("stores nothing for an athlete who turned tracking off, or has no biometric consent", () => {
-    expect(deviceConsentRefusal({ trackingOptOut: true, biometricConsentOnFile: true })).toBe("tracking_off");
-    expect(deviceConsentRefusal({ trackingOptOut: false, biometricConsentOnFile: false })).toBe("no_biometric_consent");
-    expect(deviceConsentRefusal({ trackingOptOut: false, biometricConsentOnFile: true })).toBeNull();
+describe("consent (counsel's rule, 2026-12-05)", () => {
+  const base = { trackingOptOut: false, biometricConsentOnFile: true, guardianVerifiedConsent: false, guardianWithdrew: false };
+  it("13 or older: always stored; hidden from admins when tracking is off, consent is missing or a guardian withdrew", () => {
+    for (const age of ["13_to_17", "adult"] as const) {
+      expect(deviceReadingDecision({ ...base, age })).toEqual({ store: true, refusal: null, hiddenFromAdmins: false });
+      expect(deviceReadingDecision({ ...base, age, trackingOptOut: true })).toMatchObject({ store: true, hiddenFromAdmins: true });
+      expect(deviceReadingDecision({ ...base, age, biometricConsentOnFile: false })).toMatchObject({ store: true, hiddenFromAdmins: true });
+      expect(deviceReadingDecision({ ...base, age, guardianWithdrew: true })).toMatchObject({ store: true, hiddenFromAdmins: true });
+    }
+  });
+  it("under 13: nothing stored without a linked guardian's verified, unwithdrawn consent", () => {
+    expect(deviceReadingDecision({ ...base, age: "under_13" })).toMatchObject({
+      store: false,
+      refusal: "under_13_without_verified_guardian_consent",
+    });
+    expect(deviceReadingDecision({ ...base, age: "under_13", guardianVerifiedConsent: true })).toEqual({
+      store: true,
+      refusal: null,
+      hiddenFromAdmins: false,
+    });
+    // Verified, but tracking off: stored for the coach and guardian, hidden from admins.
+    expect(deviceReadingDecision({ ...base, age: "under_13", guardianVerifiedConsent: true, trackingOptOut: true })).toMatchObject({
+      store: true,
+      hiddenFromAdmins: true,
+    });
+  });
+  it("no date of birth fails closed, as under 13 does", () => {
+    expect(deviceReadingDecision({ ...base, age: "unknown", guardianVerifiedConsent: true })).toMatchObject({
+      store: false,
+      refusal: "no_date_of_birth",
+    });
   });
 });
 

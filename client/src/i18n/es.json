@@ -7055,5 +7055,10 @@
   "Device (as the printout or screen names it)": "Dispositivo (como lo nombra la hoja o la pantalla)",
   "e.g. Perch, OVR Velocity": "p. ej., Perch, OVR Velocity",
   "The photo is kept with these rows so the numbers can be checked against it later.": "La foto se guarda con estas filas para poder comprobar los números más tarde.",
-  "Add a row the photo missed": "Añadir una fila que la foto no leyó"
+  "Add a row the photo missed": "Añadir una fila que la foto no leyó",
+  "Not saved for {name}: {why}": "No se guardó para {name}: {why}",
+  "an athlete": "un atleta",
+  "This athlete is under 13 and no linked guardian has completed verified consent, so Forge stores no camera or equipment readings for them until one does.": "Este atleta tiene menos de 13 años y ningún padre o tutor vinculado ha completado el consentimiento verificado, así que Forge no guarda lecturas de cámara ni de equipo hasta que lo haga.",
+  "No date of birth is on file for this athlete, so Forge stores no equipment readings for them until one is added.": "Este atleta no tiene fecha de nacimiento registrada, así que Forge no guarda lecturas de equipo hasta que se agregue.",
+  "Camera tracking is off or no video and biometric consent is on file for this athlete. Their equipment readings are kept for you and, for a minor, their guardian. Forge administrators cannot see them, and they are left out of every admin report and export.": "El seguimiento con cámara está desactivado o no hay consentimiento de video y biométrico registrado para este atleta. Sus lecturas de equipo se guardan para ti y, si es menor, para su padre o tutor. Los administradores de Forge no pueden verlas y quedan fuera de todo informe y exportación de administración."
 }

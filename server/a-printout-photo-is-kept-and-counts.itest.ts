@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeAll, afterAll, beforeEach } from "vitest";
 import { eq } from "drizzle-orm";
 import { db } from "./db";
-import { importedTestingData, testingDataPhotos } from "@shared/schema";
+import { importedTestingData, testingDataPhotos, users } from "@shared/schema";
 import { storage } from "./storage";
 import { readUploadedFile } from "./uploaded-files";
 import { signMediaUrlsDeep } from "./media-url-signing";
@@ -32,6 +32,7 @@ const SET_ONE = 1;
 const SET_TWO = 2;
 const ROWS_SAVED = 2;
 const UNKNOWN_ROW = 999999;
+const UNDER_13_AGE = 11;
 // A kept photo's stored path: "/uploads/testing-data-photos/0b7e...-4c2a.png" matches,
 // "/uploads/form-videos/x.png" and "/uploads/testing-data-photos/x.jpg" do not.
 const KEPT_PHOTO_PATH = /^\/uploads\/testing-data-photos\/[0-9a-f-]+\.png$/;
@@ -157,6 +158,19 @@ describe("a printout photo is kept, editable and counted", () => {
     const again = await apply();
     expect(again.body).toMatchObject({ applied: 0, alreadyOnFile: ROWS_SAVED, photoKept: false });
     expect(await db.select().from(testingDataPhotos)).toHaveLength(1);
+  });
+
+  it("an under-13 athlete with no verified guardian consent gets nothing saved, and the coach is told why (counsel, 2026-12-05)", async () => {
+    const elevenYearsAgo = new Date();
+    elevenYearsAgo.setUTCFullYear(elevenYearsAgo.getUTCFullYear() - UNDER_13_AGE);
+    await db.update(users).set({ dateOfBirth: elevenYearsAgo.toISOString().slice(0, 10) }).where(eq(users.id, athleteId));
+    const res = await apply();
+    expect(res.status).toBe(HTTP.created);
+    expect(res.body).toMatchObject({ applied: 0, photoKept: false });
+    expect(res.body.notSaved[0]).toMatchObject({ athleteId, rows: ROWS_SAVED });
+    expect(res.body.notSaved[0].why).toContain("under 13");
+    expect(await db.select().from(importedTestingData)).toHaveLength(0);
+    expect(await db.select().from(testingDataPhotos)).toHaveLength(0);
   });
 
   it("the picture and its file go when the last athlete on it is deleted", async () => {

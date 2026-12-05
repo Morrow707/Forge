@@ -25,6 +25,9 @@ import { todayIso } from "@/lib/local-date";
 import { PhotoImportUnreadRows, invalidateRosterData } from "@/components/photo-import-unread-rows";
 import { useT } from "@/i18n";
 
+/** A refusal under counsel's rule is a sentence the coach has to read, so it stays up longer. */
+const NOT_SAVED_TOAST_MS = 12000;
+
 type RosterEntry = { id: number; name: string };
 
 type Row = {
@@ -129,11 +132,20 @@ export function TestingDataImportDialog({
         images,
         deviceName: deviceName.trim() || undefined,
       });
-      return res.json() as Promise<{ applied: number; alreadyOnFile?: number }>;
+      return res.json() as Promise<{
+        applied: number;
+        alreadyOnFile?: number;
+        notSaved?: { athleteId: number; athleteName: string | null; rows: number; why: string | null }[];
+      }>;
     },
     onSuccess: (data) => {
       toast.success(t.plural(data.applied, "Imported {count} row", "Imported {count} rows"));
       if (data.alreadyOnFile) toast.message(t("{count} already on file were left as they are.", { count: data.alreadyOnFile }));
+      (data.notSaved ?? []).forEach((n) =>
+        toast.warning(t("Not saved for {name}: {why}", { name: n.athleteName ?? t("an athlete"), why: n.why ? t(n.why) : "" }), {
+          duration: NOT_SAVED_TOAST_MS,
+        }),
+      );
       invalidateRosterData(qc);
       onOpenChange(false);
       reset();

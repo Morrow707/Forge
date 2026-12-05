@@ -35,7 +35,7 @@ describe("the pinned current versions", () => {
 
   it("biometric release", () => {
     expect(sha256(BIOMETRIC_RELEASE)).toBe(
-      "cefcad4207a9530a0690fab46b627369bdf7093a27c62b7999e9746c32263e7a",
+      "2e2554b908fdbda3ad4209ad7a552428436d3e406c9f0a12000cee6b40302a4c",
     );
   });
 

@@ -509,10 +509,30 @@ grant Forge access) by pasting a key the device company issued to the school, or
 device exported. Forge then copies that athlete's readings (jump heights, forces, bar speeds, power)
 into the athlete's Forge record and shows them to the coach. To match a device's athlete to a Forge
 athlete, Forge reads the name and, where the device provides it, the email the school entered in the
-device's own system. Nothing is stored for an athlete who has turned camera tracking off or who has
-no video and biometric consent on file. An admin export lines those readings up beside Forge's camera
-measurements of the same sets, with athletes shown as "Athlete 1", "Athlete 2", to calibrate the
-camera. The keys are stored encrypted and never shown back.
+device's own system. A coach can also photograph a device's screen or printout and save the rows it
+reads. Nothing from camera tracking is stored for an athlete who has turned camera tracking off or
+who has no Video and Biometric Consent on file. Equipment readings for an athlete 13 or older are
+kept for the coach and, for a minor, their guardian, hidden from Forge administrators and excluded
+from every admin report and export. For an athlete under 13, nothing is stored without a linked
+guardian's verified consent that has not been withdrawn. An admin export lines the readings Forge
+administrators may see up beside Forge's camera measurements of the same sets, with athletes shown as
+"Athlete 1", "Athlete 2", to calibrate the camera. The keys are stored encrypted and never shown back.
+
+**Counsel's final rule, 2026-12-05, built the same day.** For an athlete 13 or older with tracking
+off, no Video and Biometric Consent, or a guardian who withdrew consent, equipment readings
+(photographed printouts included) are stored and shown to the coach and, for a minor, their
+guardian; administrators cannot see them and they are left out of every admin report and export.
+For an athlete under 13, camera and equipment readings are blocked unless a linked guardian has
+completed verified consent and has not withdrawn it. The Privacy Policy (s2, s7), the Notice to
+Parent or Guardian (s3, s4) and the Video and Biometric Consent (s3, s6, s7) carry counsel's wording.
+Two choices made in building it, for counsel to confirm: an athlete with **no date of birth on file**
+is treated as under 13 (nothing stored), because the age cannot be shown to be 13 or older; and
+"hidden from administrators" is decided on every read from the athlete's consent at that moment, so
+readings stored while consent was on file disappear from admin surfaces if it is later withdrawn,
+and reappear if it is given again.
+
+**(d) Still open:** whether a reading stored for a 13 to 17 athlete before their guardian withdrew
+should be kept for the coach and guardian (it is today) or deleted with the video.
 
 We would like counsel's view on these, in this order:
 
