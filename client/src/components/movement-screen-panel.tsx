@@ -5,6 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
+import { Checkbox } from "@/components/ui/checkbox";
 import {
   Select,
   SelectContent,
@@ -19,7 +20,13 @@ import { apiRequest, ApiError, getJson } from "@/lib/queryClient";
 import { toast } from "sonner";
 import { parseISO, formatISO } from "date-fns";
 import { Plus, ClipboardCheck, AlertTriangle, Camera, PenLine, Loader2, Ruler } from "lucide-react";
-import { resolveMovementScreenUnitLabel, formatMovementScreenScore } from "@shared/movement-screen";
+import {
+  resolveMovementScreenUnitLabel,
+  formatMovementScreenScore,
+  Y_BALANCE_DIRECTIONS,
+  type MovementScreenChange,
+  type YBalanceSide,
+} from "@shared/movement-screen";
 import { OverheadSquatCaptureDialog } from "@/components/overhead-squat-capture-dialog";
 import { AvOverheadSquatCaptureDialog } from "@/components/av-overhead-squat-capture-dialog";
 import { isAvPreviewPlatform } from "@/lib/native-av-preview";
@@ -54,8 +61,10 @@ type ScreenResult = {
   side: "left" | "right" | null;
   scoreValue: number;
   flagged: boolean;
+  pain: boolean;
   notes: string | null;
   correctives: { id: number; name: string; muscleGroup: string }[];
+  change: MovementScreenChange | null;
 };
 type PhotoRow = {
   testKey: string;
@@ -65,6 +74,7 @@ type PhotoRow = {
   unitLabel: string | null;
   side: "left" | "right" | null;
   scoreValue: number;
+  pain?: boolean;
   notes: string | null;
 };
 
@@ -151,7 +161,14 @@ export function MovementScreenPanel({ athleteId }: { athleteId: number }) {
 
 function ScreenDetailDialog({ screenId, onClose }: { screenId: number; onClose: () => void }) {
   const t = useT();
-  const { data, isLoading } = useQuery<{ date: string; notes: string | null; results: ScreenResult[] }>({
+  const { data, isLoading } = useQuery<{
+    date: string;
+    notes: string | null;
+    legLengthIn: number | null;
+    previousDate: string | null;
+    yBalance: YBalanceSide[];
+    results: ScreenResult[];
+  }>({
     queryKey: [`/api/coach/movement-screens/${screenId}`],
     queryFn: () => getJson(`/api/coach/movement-screens/${screenId}`),
   });
@@ -167,6 +184,30 @@ function ScreenDetailDialog({ screenId, onClose }: { screenId: number; onClose: 
           <div className="h-32 animate-pulse rounded-md bg-surface" />
         ) : (
           <div className="space-y-2">
+            <p className="text-xs text-muted-foreground">
+              {data.previousDate
+                ? t("Compared with the screen on {date}.", {
+                    date: t.date(parseISO(data.previousDate), { month: "short", day: "numeric", year: "numeric" }),
+                  })
+                : t("First screen on record, nothing to compare with yet.")}
+            </p>
+            {data.yBalance.length > 0 && (
+              <div className="rounded-md border border-border p-2.5 text-sm">
+                <p className="font-semibold">{t("Y-Balance by leg length")}</p>
+                <p className="text-xs text-muted-foreground">
+                  {t("Reach as a percent of leg length ({leg} in).", { leg: data.legLengthIn ?? 0 })}
+                </p>
+                {data.yBalance.map((side) => (
+                  <div key={side.side} className="mt-1.5 text-xs">
+                    <span className="font-semibold">{side.side === "left" ? t("Left") : t("Right")}:</span>{" "}
+                    {side.reachPct.map((r) => `${t(r.label)} ${r.pct}%`).join(" · ")}
+                    {side.compositePct != null && (
+                      <span className="font-semibold"> · {t("Composite {pct}%", { pct: side.compositePct })}</span>
+                    )}
+                  </div>
+                ))}
+              </div>
+            )}
             {data.results.map((r) => (
               <div
                 key={r.id}
@@ -180,6 +221,12 @@ function ScreenDetailDialog({ screenId, onClose }: { screenId: number; onClose: 
                   <span className="font-mono text-xs">{formatMovementScreenScore(r.scoreType, r.scoreValue, r.unitLabel)}</span>
                 </div>
                 <p className="text-xs text-muted-foreground">{t(r.category)}</p>
+                {r.pain && (
+                  <Badge variant="destructive" className="mt-1">
+                    {t("Pain")}
+                  </Badge>
+                )}
+                {r.change && <ChangeLine r={r} change={r.change} />}
                 {r.flagged && r.correctives.length > 0 && (
                   <div className="mt-2 space-y-1 border-t border-destructive/20 pt-2">
                     <p className="text-xs font-semibold text-destructive">{t("Suggested correctives")}</p>
@@ -212,6 +259,10 @@ function NewScreenDialog({
   const [date, setDate] = useState(formatISO(new Date(), { representation: "date" }));
   const [notes, setNotes] = useState("");
   const [scores, setScores] = useState<Record<string, string>>({});
+  // Keyed like scores ("testKey" or "testKey:left"). A pained test is saved
+  // even with no number typed, and the server scores a pained grade 0.
+  const [pain, setPain] = useState<Record<string, boolean>>({});
+  const [legLength, setLegLength] = useState("");
   const [photos, setPhotos] = useState<CapturedPhoto[]>([]);
   const [photoRows, setPhotoRows] = useState<PhotoRow[] | null>(null);
   const [squatCaptureOpen, setSquatCaptureOpen] = useState(false);
@@ -224,6 +275,11 @@ function NewScreenDialog({
   async function measureFieldWithAR(key: string) {
     const result = await measureWithAR();
     if (result) setScores((s) => ({ ...s, [key]: result.inches.toFixed(1) }));
+  }
+
+  async function measureLegLengthWithAR() {
+    const result = await measureWithAR();
+    if (result) setLegLength(result.inches.toFixed(1));
   }
 
   const { data: batteries = [] } = useQuery<Battery[]>({
@@ -250,23 +306,26 @@ function NewScreenDialog({
   const create = useMutation({
     mutationFn: async () => {
       const manualRows: PhotoRow[] = (batteryDetail?.tests ?? []).flatMap((t) => {
-        if (t.side === "bilateral") {
-          const raw = scores[t.testKey];
-          if (!raw) return [];
+        const row = (key: string, side: "left" | "right" | null): PhotoRow[] => {
+          const raw = scores[key];
+          const hurt = pain[key] === true;
+          if (!raw && !hurt) return [];
           return [
-            { testKey: t.testKey, label: t.label, category: t.category, scoreType: t.scoreType, unitLabel: t.unitLabel, side: null, scoreValue: Number(raw), notes: null },
+            {
+              testKey: t.testKey,
+              label: t.label,
+              category: t.category,
+              scoreType: t.scoreType,
+              unitLabel: t.unitLabel,
+              side,
+              scoreValue: raw ? Number(raw) : 0,
+              pain: hurt,
+              notes: null,
+            },
           ];
-        }
-        const out: PhotoRow[] = [];
-        const left = scores[`${t.testKey}:left`];
-        const right = scores[`${t.testKey}:right`];
-        if (left) {
-          out.push({ testKey: t.testKey, label: t.label, category: t.category, scoreType: t.scoreType, unitLabel: t.unitLabel, side: "left", scoreValue: Number(left), notes: null });
-        }
-        if (right) {
-          out.push({ testKey: t.testKey, label: t.label, category: t.category, scoreType: t.scoreType, unitLabel: t.unitLabel, side: "right", scoreValue: Number(right), notes: null });
-        }
-        return out;
+        };
+        if (t.side === "bilateral") return row(t.testKey, null);
+        return [...row(`${t.testKey}:left`, "left"), ...row(`${t.testKey}:right`, "right")];
       });
       const results = mode === "photo" && photoRows ? photoRows : manualRows;
       if (results.length === 0) throw new Error("Enter at least one score first");
@@ -275,6 +334,7 @@ function NewScreenDialog({
         date,
         captureMethod: mode === "photo" ? "photo_import" : "manual",
         notes: notes.trim() || null,
+        legLengthIn: legLength && Number(legLength) > 0 ? Number(legLength) : null,
         results,
       });
       return res.json();
@@ -333,6 +393,35 @@ function NewScreenDialog({
 
           {batteryId != null && mode === "manual" && batteryDetail && (
             <div className="space-y-3">
+              {batteryDetail.tests.some((bt) => Y_BALANCE_DIRECTIONS.some((d) => d.testKey === bt.testKey)) && (
+                <div className="rounded-md border border-border p-3">
+                  <Label>{t("Leg length (in)")}</Label>
+                  <p className="text-xs text-muted-foreground">
+                    {t("Optional. With it, each Y-Balance reach is also shown as a percent of leg length, plus a composite score.")}
+                  </p>
+                  <div className="mt-2 flex gap-1">
+                    <Input
+                      type="number"
+                      step="0.1"
+                      placeholder={t("Leg length")}
+                      value={legLength}
+                      onChange={(e) => setLegLength(e.target.value)}
+                    />
+                    {arSupported && (
+                      <Button
+                        type="button"
+                        size="icon"
+                        variant="outline"
+                        title={t("Measure with AR")}
+                        aria-label={t("Measure leg length with AR")}
+                        onClick={() => void measureLegLengthWithAR()}
+                      >
+                        <Ruler className="h-3.5 w-3.5" />
+                      </Button>
+                    )}
+                  </div>
+                </div>
+              )}
               {batteryDetail.tests.map((test) => (
                 <div key={test.testKey} className="rounded-md border border-border p-3">
                   <div className="flex items-center justify-between gap-2">
@@ -402,6 +491,14 @@ function NewScreenDialog({
                       </div>
                     </div>
                   )}
+                  <PainBoxes
+                    keys={test.side === "bilateral" ? [{ key: test.testKey, label: t("Pain") }] : [
+                      { key: `${test.testKey}:left`, label: t("Pain, left") },
+                      { key: `${test.testKey}:right`, label: t("Pain, right") },
+                    ]}
+                    pain={pain}
+                    setPain={setPain}
+                  />
                 </div>
               ))}
               {(() => {
@@ -473,5 +570,56 @@ function NewScreenDialog({
         </div>
       </DialogContent>
     </Dialog>
+  );
+}
+
+// A pained test is a 0 on a graded scale and is always flagged, whatever was typed.
+function PainBoxes({
+  keys,
+  pain,
+  setPain,
+}: {
+  keys: { key: string; label: string }[];
+  pain: Record<string, boolean>;
+  setPain: (update: (p: Record<string, boolean>) => Record<string, boolean>) => void;
+}) {
+  return (
+    <div className="mt-2 flex flex-wrap gap-4">
+      {keys.map(({ key, label }) => (
+        <label key={key} className="flex items-center gap-2 text-xs text-muted-foreground">
+          <Checkbox
+            checked={pain[key] === true}
+            onCheckedChange={(v) => setPain((p) => ({ ...p, [key]: v === true }))}
+          />
+          {label}
+        </label>
+      ))}
+    </div>
+  );
+}
+
+function ChangeLine({ r, change }: { r: ScreenResult; change: MovementScreenChange }) {
+  const t = useT();
+  const signed = `${change.change > 0 ? "+" : ""}${change.change}`;
+  const colour =
+    change.direction === "better" ? "text-emerald-600" : change.direction === "worse" ? "text-destructive" : "text-muted-foreground";
+  // The flag gets its own colour: a reach can grow while the gap between the
+  // two sides grows too, so "better" and "newly flagged" can both be true.
+  const flagNote =
+    change.wasFlagged && !r.flagged
+      ? { text: t("no longer flagged"), colour: "text-emerald-600" }
+      : !change.wasFlagged && r.flagged
+        ? { text: t("newly flagged"), colour: "text-destructive" }
+        : null;
+  return (
+    <p className="mt-1 text-xs">
+      <span className={colour}>
+        {t("Last time {value}, change {change}", {
+          value: formatMovementScreenScore(r.scoreType, change.previousValue, r.unitLabel),
+          change: signed,
+        })}
+      </span>
+      {flagNote && <span className={flagNote.colour}> · {flagNote.text}</span>}
+    </p>
   );
 }

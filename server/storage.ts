@@ -263,6 +263,11 @@ import {
   MOVEMENT_SCREEN_LOW_GRADE_THRESHOLD,
   MOVEMENT_SCREEN_ASYMMETRY_FLAG_PCT,
   testKeyFromForgeStandardScreen,
+  asymmetryRuleFor,
+  sidesAreAsymmetric,
+  yBalanceByLegLength,
+  changeFromPrevious,
+  resultKey,
   resolveMovementScreenUnitLabel,
 } from "@shared/movement-screen";
 import type {
@@ -9602,6 +9607,8 @@ export const storage = {
           unitLabel: t.unitLabel,
           side: t.side,
           instructions: t.instructions,
+          asymmetryUnit: t.asymmetryUnit,
+          asymmetryThreshold: t.asymmetryThreshold,
           sortOrder: t.sortOrder,
         })),
       );
@@ -9640,6 +9647,8 @@ export const storage = {
         unitLabel: t.unitLabel ?? null,
         side: t.side,
         instructions: t.instructions ?? null,
+        asymmetryUnit: t.side === "unilateral" ? (t.asymmetryUnit ?? null) : null,
+        asymmetryThreshold: t.side === "unilateral" ? (t.asymmetryThreshold ?? null) : null,
         sortOrder: i,
       })),
     );
@@ -9680,13 +9689,36 @@ export const storage = {
         date: input.date,
         captureMethod: input.captureMethod,
         notes: input.notes ?? null,
+        legLengthIn: input.legLengthIn ?? null,
       })
       .returning();
+
+    // Each test's own side-to-side rule, read from the battery the screen was
+    // filled out from. A test the battery no longer has (or a screen with no
+    // battery) falls back to the standard rule for its key -- asymmetryRuleFor.
+    const ruleRows = input.batteryId
+      ? await db
+          .select({
+            testKey: movementScreenBatteryTests.testKey,
+            asymmetryUnit: movementScreenBatteryTests.asymmetryUnit,
+            asymmetryThreshold: movementScreenBatteryTests.asymmetryThreshold,
+          })
+          .from(movementScreenBatteryTests)
+          .where(eq(movementScreenBatteryTests.batteryId, input.batteryId))
+      : [];
+    const ruleFor = (testKey: string) => {
+      const row = ruleRows.find((r) => r.testKey === testKey);
+      return asymmetryRuleFor(testKey, row?.asymmetryUnit, row?.asymmetryThreshold);
+    };
+
+    // A pained graded test is scored 0: pain is what a 0 means on that scale.
+    const scoreOf = (r: (typeof input.results)[number]) =>
+      r.pain && r.scoreType === "grade_0_3" ? 0 : r.scoreValue;
 
     const byTestKey = new Map<string, { side: string | null; value: number }[]>();
     for (const r of input.results) {
       const list = byTestKey.get(r.testKey) ?? [];
-      list.push({ side: r.side ?? null, value: r.scoreValue });
+      list.push({ side: r.side ?? null, value: scoreOf(r) });
       byTestKey.set(r.testKey, list);
     }
     const asymmetryFlagged = new Set<string>();
@@ -9694,9 +9726,7 @@ export const storage = {
       const left = entries.find((e) => e.side === "left");
       const right = entries.find((e) => e.side === "right");
       if (!left || !right) continue;
-      const bigger = Math.max(left.value, right.value);
-      const asymmetryPct = bigger > 0 ? (Math.abs(left.value - right.value) / bigger) * 100 : 0;
-      if (asymmetryPct > MOVEMENT_SCREEN_ASYMMETRY_FLAG_PCT) {
+      if (sidesAreAsymmetric(ruleFor(testKey), left.value, right.value)) {
         asymmetryFlagged.add(`${testKey}:left`);
         asymmetryFlagged.add(`${testKey}:right`);
       }
@@ -9704,9 +9734,11 @@ export const storage = {
 
     await db.insert(movementScreenResults).values(
       input.results.map((r) => {
-        const gradeFlag = r.scoreType === "grade_0_3" && r.scoreValue <= MOVEMENT_SCREEN_LOW_GRADE_THRESHOLD;
-        const asymmetryPctFlag = r.scoreType === "asymmetry_pct" && r.scoreValue > MOVEMENT_SCREEN_ASYMMETRY_FLAG_PCT;
+        const scoreValue = scoreOf(r);
+        const gradeFlag = r.scoreType === "grade_0_3" && scoreValue <= MOVEMENT_SCREEN_LOW_GRADE_THRESHOLD;
+        const asymmetryPctFlag = r.scoreType === "asymmetry_pct" && scoreValue > MOVEMENT_SCREEN_ASYMMETRY_FLAG_PCT;
         const sideFlag = r.side ? asymmetryFlagged.has(`${r.testKey}:${r.side}`) : false;
+        const pain = r.pain === true;
         return {
           screenId: screen.id,
           testKey: r.testKey,
@@ -9715,8 +9747,9 @@ export const storage = {
           scoreType: r.scoreType,
           unitLabel: r.unitLabel ?? null,
           side: r.side ?? null,
-          scoreValue: r.scoreValue,
-          flagged: gradeFlag || asymmetryPctFlag || sideFlag,
+          scoreValue,
+          flagged: pain || gradeFlag || asymmetryPctFlag || sideFlag,
+          pain,
           notes: r.notes ?? null,
         };
       }),
@@ -9761,7 +9794,86 @@ export const storage = {
         return { ...r, correctives };
       }),
     );
-    return { ...screen, results };
+    // The athlete's screen before this one (by date, then by id on the same
+    // day), so every result can say what it was last time and which way it
+    // moved. Matched on test key and side, never on battery: a test renamed or
+    // a battery swapped still lines up by key.
+    const [previous] = await db
+      .select({ id: movementScreens.id, date: movementScreens.date })
+      .from(movementScreens)
+      .where(
+        and(
+          eq(movementScreens.athleteId, screen.athleteId),
+          or(
+            lt(movementScreens.date, screen.date),
+            and(eq(movementScreens.date, screen.date), lt(movementScreens.id, screen.id)),
+          ),
+        ),
+      )
+      .orderBy(desc(movementScreens.date), desc(movementScreens.id))
+      .limit(1);
+    const previousResults = previous
+      ? await db.select().from(movementScreenResults).where(eq(movementScreenResults.screenId, previous.id))
+      : [];
+    const previousByKey = new Map(previousResults.map((p) => [resultKey(p), p]));
+    const withChange = results.map((r) => {
+      const prev = previousByKey.get(resultKey(r));
+      return { ...r, change: prev ? changeFromPrevious(r.scoreType, r, prev) : null };
+    });
+    return {
+      ...screen,
+      results: withChange,
+      previousDate: previous?.date ?? null,
+      yBalance: yBalanceByLegLength(screen.results, screen.legLengthIn),
+    };
+  },
+
+  // The team flag board: each athlete in this coach's scope with their latest
+  // screen and what it flagged. Scoped exactly as the roster is
+  // (getRosterForCoach, so a narrowed assistant sees only their teams). It is
+  // a view of the season's roster, so an athlete on an off-season hold is left
+  // off it (question 5 in shared/roster-hold.ts); their record is still on
+  // their own page.
+  async getMovementScreenFlagBoard(coachId: number) {
+    const roster = await this.getRosterForCoach(coachId);
+    const athleteIds = roster.map((a) => a.id);
+    if (athleteIds.length === 0) return [];
+    const screens = await db
+      .select({ id: movementScreens.id, athleteId: movementScreens.athleteId, date: movementScreens.date })
+      .from(movementScreens)
+      .where(inArray(movementScreens.athleteId, athleteIds))
+      .orderBy(desc(movementScreens.date), desc(movementScreens.id));
+    const latest = new Map<number, { id: number; date: string }>();
+    for (const sc of screens) if (!latest.has(sc.athleteId)) latest.set(sc.athleteId, { id: sc.id, date: sc.date });
+    const latestIds = Array.from(latest.values()).map((l) => l.id);
+    const flaggedRows = latestIds.length
+      ? await db
+          .select({
+            screenId: movementScreenResults.screenId,
+            testKey: movementScreenResults.testKey,
+            label: movementScreenResults.label,
+            side: movementScreenResults.side,
+            pain: movementScreenResults.pain,
+          })
+          .from(movementScreenResults)
+          .where(and(inArray(movementScreenResults.screenId, latestIds), eq(movementScreenResults.flagged, true)))
+      : [];
+    return roster
+      .map((a) => {
+        const last = latest.get(a.id) ?? null;
+        return {
+          athleteId: a.id,
+          name: a.name,
+          lastScreenId: last?.id ?? null,
+          lastScreenDate: last?.date ?? null,
+          flags: last
+            ? flaggedRows
+                .filter((f) => f.screenId === last.id)
+                .map((f) => ({ testKey: f.testKey, label: f.label, side: f.side, pain: f.pain }))
+            : [],
+        };
+      })
+      .sort((x, y) => y.flags.length - x.flags.length || x.name.localeCompare(y.name));
   },
 
   // Vision transcription of ONE athlete's filled-out score sheet -- unlike

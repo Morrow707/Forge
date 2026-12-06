@@ -14,7 +14,8 @@ import { apiRequest, ApiError, getJson } from "@/lib/queryClient";
 import { shareOrDownloadFile } from "@/lib/share-file";
 import { toast } from "sonner";
 import { Copy, Printer, Trash2, ArrowUp, ArrowDown, Plus, X, ClipboardCheck, Loader2 } from "lucide-react";
-import { inferMovementScreenScoreType } from "@shared/movement-screen";
+import { inferMovementScreenScoreType, asymmetryRuleFor } from "@shared/movement-screen";
+import { Link } from "wouter";
 import { useT } from "@/i18n";
 
 type Battery = {
@@ -33,6 +34,16 @@ type Test = {
   unitLabel: string | null;
   side: "bilateral" | "unilateral";
   instructions: string | null;
+  asymmetryUnit?: "pct" | "in" | null;
+  asymmetryThreshold?: number | null;
+};
+
+type FlagBoardRow = {
+  athleteId: number;
+  name: string;
+  lastScreenId: number | null;
+  lastScreenDate: string | null;
+  flags: { testKey: string; label: string; side: "left" | "right" | null; pain: boolean }[];
 };
 
 function slugify(label: string) {
@@ -89,6 +100,7 @@ export default function MovementScreensPage() {
 
   return (
     <AppShell title={t("Movement Screens")}>
+      <FlagBoard />
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {isLoading ? (
           <div className="h-32 animate-pulse rounded-md bg-surface sm:col-span-2 lg:col-span-3" />
@@ -317,6 +329,9 @@ function BatteryEditorDialog({ batteryId, onClose }: { batteryId: number; onClos
                       </div>
                     </div>
                   </div>
+                  {test.side === "unilateral" && (
+                    <SideRuleField test={test} onChange={(patch) => updateTest(i, patch)} />
+                  )}
                   <Textarea
                     value={test.instructions ?? ""}
                     onChange={(e) => updateTest(i, { instructions: e.target.value })}
@@ -364,5 +379,112 @@ function BatteryEditorDialog({ batteryId, onClose }: { batteryId: number; onClos
         )}
       </DialogContent>
     </Dialog>
+  );
+}
+
+// The team flag board: every athlete in this coach's season roster, the date of
+// their latest screen and what it flagged, most flags first. Each name opens the
+// athlete's page, where the screen and its history live.
+function FlagBoard() {
+  const t = useT();
+  const { data = [], isLoading, isError, refetch } = useQuery<FlagBoardRow[]>({
+    queryKey: ["/api/coach/movement-screens/flag-board"],
+    queryFn: () => getJson("/api/coach/movement-screens/flag-board"),
+  });
+  const screened = data.filter((r) => r.lastScreenId != null);
+  return (
+    <Card className="mb-4">
+      <CardHeader>
+        <CardTitle className="text-base">{t("Team flag board")}</CardTitle>
+        <CardDescription>{t("Each athlete's latest screen and what it flagged. Tap a name to open their screens.")}</CardDescription>
+      </CardHeader>
+      <CardContent>
+        {isLoading ? (
+          <div className="h-24 animate-pulse rounded-md bg-surface" />
+        ) : isError ? (
+          <ReadFailed what={t("the team flag board")} onRetry={() => void refetch()} />
+        ) : data.length === 0 ? (
+          <p className="text-sm text-muted-foreground">{t("No athletes on your roster yet.")}</p>
+        ) : (
+          <div className="space-y-1.5">
+            {screened.length === 0 && (
+              <p className="text-sm text-muted-foreground">{t("Nobody has been screened yet.")}</p>
+            )}
+            {data.map((row) => (
+              <div
+                key={row.athleteId}
+                className="flex flex-col gap-1 rounded-md border border-border p-2.5 text-sm sm:flex-row sm:items-center sm:justify-between"
+              >
+                <div className="min-w-0">
+                  <Link href={`/coach/roster/${row.athleteId}`} className="font-semibold hover:underline">
+                    {row.name}
+                  </Link>
+                  <p className="text-xs text-muted-foreground">
+                    {row.lastScreenDate
+                      ? t("Last screened {date}", {
+                          date: t.date(new Date(`${row.lastScreenDate}T00:00:00`), { month: "short", day: "numeric", year: "numeric" }),
+                        })
+                      : t("Not screened yet")}
+                  </p>
+                </div>
+                <div className="flex flex-wrap gap-1">
+                  {row.flags.length === 0 && row.lastScreenDate ? (
+                    <Badge variant="outline">{t("No flags")}</Badge>
+                  ) : (
+                    row.flags.map((f, i) => (
+                      <Badge key={i} variant="destructive">
+                        {f.label}
+                        {f.side ? ` (${f.side === "left" ? t("L") : t("R")})` : ""}
+                        {f.pain ? `, ${t("pain")}` : ""}
+                      </Badge>
+                    ))
+                  )}
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </CardContent>
+    </Card>
+  );
+}
+
+// When the two sides of this test get flagged: more than N percent or N inches
+// apart. Empty means the test's standard rule (asymmetryRuleFor).
+function SideRuleField({ test, onChange }: { test: Test; onChange: (patch: Partial<Test>) => void }) {
+  const t = useT();
+  const rule = asymmetryRuleFor(test.testKey, test.asymmetryUnit, test.asymmetryThreshold);
+  return (
+    <div className="space-y-1">
+      <Label className="text-[10px] uppercase text-muted-foreground">{t("Flag both sides when they are more than")}</Label>
+      <div className="flex gap-1.5">
+        <Input
+          type="number"
+          step="0.1"
+          className="w-24"
+          value={rule.threshold}
+          onChange={(e) => {
+            const n = Number(e.target.value);
+            onChange({ asymmetryUnit: rule.unit, asymmetryThreshold: n > 0 ? n : null });
+          }}
+        />
+        <Button
+          type="button"
+          size="sm"
+          variant={rule.unit === "pct" ? "default" : "outline"}
+          onClick={() => onChange({ asymmetryUnit: "pct", asymmetryThreshold: rule.threshold })}
+        >
+          {t("% apart")}
+        </Button>
+        <Button
+          type="button"
+          size="sm"
+          variant={rule.unit === "in" ? "default" : "outline"}
+          onClick={() => onChange({ asymmetryUnit: "in", asymmetryThreshold: rule.threshold })}
+        >
+          {t("in apart")}
+        </Button>
+      </div>
+    </div>
   );
 }

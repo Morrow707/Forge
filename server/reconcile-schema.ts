@@ -1875,6 +1875,12 @@ CREATE TABLE IF NOT EXISTS "movement_screen_results" (
 CREATE INDEX IF NOT EXISTS "movement_screen_results_screen_idx" ON "movement_screen_results" ("screen_id");
 ALTER TABLE "movement_screen_results" ALTER COLUMN "category" TYPE text USING "category"::text;
 ALTER TABLE "movement_screen_results" ADD COLUMN IF NOT EXISTS "unit_label" text;
+-- 2026-12-06: a pain box per result, a side-to-side rule per test, and leg
+-- length per screen for Y-Balance by leg length.
+ALTER TABLE "movement_screen_results" ADD COLUMN IF NOT EXISTS "pain" boolean NOT NULL DEFAULT false;
+ALTER TABLE "movement_screen_battery_tests" ADD COLUMN IF NOT EXISTS "asymmetry_unit" text;
+ALTER TABLE "movement_screen_battery_tests" ADD COLUMN IF NOT EXISTS "asymmetry_threshold" real;
+ALTER TABLE "movement_screens" ADD COLUMN IF NOT EXISTS "leg_length_in" real;
 
 `;
 

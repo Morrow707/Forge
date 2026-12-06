@@ -4031,6 +4031,11 @@ export const movementScreenBatteryTests = pgTable(
     unitLabel: text("unit_label"),
     side: lateralityEnum("side").notNull(),
     instructions: text("instructions"),
+    // This test's own side-to-side rule (shared/movement-screen.ts,
+    // asymmetryRuleFor): "pct" or "in", with the gap past which both sides
+    // are flagged. Null takes the standard rule for the test key, else 10%.
+    asymmetryUnit: text("asymmetry_unit"),
+    asymmetryThreshold: real("asymmetry_threshold"),
     sortOrder: integer("sort_order").notNull().default(0),
   },
   (table) => ({
@@ -4057,6 +4062,9 @@ export const movementScreens = pgTable(
     date: date("date").notNull(),
     captureMethod: movementScreenCaptureMethodEnum("capture_method").notNull().default("manual"),
     notes: text("notes"),
+    // Leg length on the day, in inches (typed, or the LiDAR ruler), so
+    // Y-Balance reach can be read as a percent of it -- see yBalanceByLegLength.
+    legLengthIn: real("leg_length_in"),
     createdAt: timestamp("created_at").notNull().defaultNow(),
   },
   (table) => ({
@@ -4090,6 +4098,9 @@ export const movementScreenResults = pgTable(
     side: bodySideEnum("side"),
     scoreValue: real("score_value").notNull(),
     flagged: boolean("flagged").notNull().default(false),
+    // The athlete had pain doing it. A pained graded test is scored 0 and
+    // every pained test is flagged, whatever number was entered.
+    pain: boolean("pain").notNull().default(false),
     notes: text("notes"),
   },
   (table) => ({
@@ -4116,6 +4127,8 @@ export const movementScreenBatteryTestInputSchema = z.object({
   unitLabel: movementScreenUnitLabelSchema,
   side: z.enum(["bilateral", "unilateral"]),
   instructions: z.string().trim().max(500).optional().nullable(),
+  asymmetryUnit: z.enum(["pct", "in"]).optional().nullable(),
+  asymmetryThreshold: z.number().positive().max(100).optional().nullable(),
 });
 export type MovementScreenBatteryTestInput = z.infer<typeof movementScreenBatteryTestInputSchema>;
 
@@ -4134,6 +4147,7 @@ export const movementScreenResultInputSchema = z.object({
   unitLabel: movementScreenUnitLabelSchema,
   side: z.enum(["left", "right"]).optional().nullable(),
   scoreValue: z.number(),
+  pain: z.boolean().optional(),
   notes: z.string().trim().max(300).optional().nullable(),
 });
 export type MovementScreenResultInput = z.infer<typeof movementScreenResultInputSchema>;
@@ -4146,6 +4160,7 @@ export const createMovementScreenSchema = z.object({
     .regex(/^\d{4}-\d{2}-\d{2}$/, "Use YYYY-MM-DD"),
   captureMethod: z.enum(["manual", "photo_import", "camera_assisted"]).default("manual"),
   notes: z.string().trim().max(1000).optional().nullable(),
+  legLengthIn: z.number().positive().max(60).optional().nullable(),
   results: z.array(movementScreenResultInputSchema).min(1).max(30),
 });
 export type CreateMovementScreenInput = z.infer<typeof createMovementScreenSchema>;

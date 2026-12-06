@@ -9058,6 +9058,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
     res.status(201).json(screen);
   });
 
+  // Registered before /:id, which would otherwise take "flag-board" as an id.
+  app.get("/api/coach/movement-screens/flag-board", requireRole("coach"), async (req, res) => {
+    res.json(await storage.getMovementScreenFlagBoard(currentUser(req).id));
+  });
+
   app.get("/api/coach/movement-screens/:id", requireRole("coach"), async (req, res) => {
     const user = currentUser(req);
     const detail = await storage.getMovementScreenDetail(user.id, Number(req.params.id));

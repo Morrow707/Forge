@@ -8597,6 +8597,18 @@ that goes red with the fix reverted:
   default. Before April 2027: read `xcodebuild -version` in a `verify_build` log; if it still says
   26, make that step select `/Applications/Xcode_27*.app` (never a beta), and run `verify_build`.
 
+- **2026-12-06: THE MOVEMENT SCREEN GETS A PAIN BOX, A SIDE RULE PER TEST, Y-BALANCE BY LEG LENGTH,
+  LAST-VERSUS-THIS AND A TEAM FLAG BOARD.** Scott approved the plan ("everything out sounds good").
+  `movement_screen_results.pain` (a pained graded test is saved as 0, every pained test is flagged);
+  `movement_screen_battery_tests.asymmetry_unit` / `asymmetry_threshold` (`asymmetryRuleFor` in
+  `shared/movement-screen.ts`: a test's own rule, else Y-Balance anterior 1.6 in apart, else 10%),
+  edited per Left/Right test in the battery editor; `movement_screens.leg_length_in` (typed or the
+  LiDAR ruler) gives each Y-Balance reach as a percent of leg length and a composite, computed on read;
+  the screen detail names the previous screen and each result's change and flag change; the Movement
+  Screens page has a team flag board (`GET /api/coach/movement-screens/flag-board`, season roster,
+  roster-scoped). Not yet: pain on a photo-imported sheet, the camera graders for single-leg squat,
+  lunge, push-up and landings (next, on the 3D skeleton every frame and LiDAR).
+  `movement-screen-fixes.itest.ts`, `shared/movement-screen-fixes.test.ts`. Client: `verify_build`.
 - **2026-12-05: A PRINTOUT PHOTO IS KEPT, EDITABLE AND COUNTED.** Scott asked for three changes to the
   coach's OVR/Perch photo import. (1) The picture is kept (`testing_data_photos`, gated `testing-data-photos`
   dir, `server/testing-data-photos.ts`) with the device the screen names (the model reads it, the coach can
