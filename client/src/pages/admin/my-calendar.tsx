@@ -9,7 +9,7 @@ import { useCalendarEventsLayer } from "@/components/calendar-event-dialog";
 import { CalendarLinkDialog } from "@/components/calendar-link-dialog";
 import { apiRequest } from "@/lib/queryClient";
 import { ReadFailed } from "@/components/read-failed";
-import { Dumbbell, CalendarDays } from "lucide-react";
+import { Dumbbell, CalendarDays, TrendingUp } from "lucide-react";
 import { useT } from "@/i18n";
 
 export default function AdminMyCalendar() {
@@ -39,6 +39,12 @@ export default function AdminMyCalendar() {
       actions={
         <div className="flex flex-wrap items-center gap-2">
           {eventsLayer.addButton}
+          <Button asChild variant="outline" size="sm">
+            <Link href="/admin/my/progress">
+              <TrendingUp className="h-4 w-4" />
+              {t("My Progress")}
+            </Link>
+          </Button>
           <Button variant="outline" size="sm" onClick={() => setSyncOpen(true)}>
             <CalendarDays className="h-4 w-4" />
             {t("Calendar Sync")}

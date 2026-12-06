@@ -303,6 +303,7 @@ import {
   redeemCodeInputSchema,
   updateFreeAgentBillingSchema,
   createBodyMetricSchema,
+  updateBodyMetricSchema,
   recordAthleteHeightSchema,
   createAnnotationSchema,
   testingTrendsQuerySchema,
@@ -8801,6 +8802,25 @@ export async function registerRoutes(app: Express): Promise<Server> {
     },
   );
 
+  // A coach corrects a weigh-in on file for a roster athlete (a mistyped testing-day number).
+  app.patch(
+    "/api/coach/roster/:athleteId/body-metrics/:id",
+    requireRole("coach"),
+    async (req, res) => {
+      const user = currentUser(req);
+      const athleteId = Number(req.params.athleteId);
+      const onRoster = await storage.getRosterAthleteForCoach(user.id, athleteId);
+      if (!onRoster) return res.status(404).json({ message: "Athlete not found" });
+      const parsed = updateBodyMetricSchema.safeParse(req.body);
+      if (!parsed.success) {
+        return res.status(400).json({ message: parsed.error.issues[0]?.message });
+      }
+      const entry = await storage.updateBodyMetric(athleteId, Number(req.params.id), parsed.data);
+      if (!entry) return res.status(404).json({ message: "Entry not found" });
+      res.json(entry);
+    },
+  );
+
   // The coach's half of the dated heights, same roster-membership gate as the weigh-in above --
   // a height is measured on a testing day with a coach holding the tape far more often than it is
   // typed at home, which is the whole reason this pair exists. No delete here on purpose: a
@@ -13379,13 +13399,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
     res.send(pdf);
   });
 
-  app.get("/api/athlete/body-metrics", requireRole("athlete"), async (req, res) => {
+  // A WEIGH-IN IS FOR EVERY ROLE THAT TRAINS (Scott, 2026-12-06: "coaches could log weights
+  // that's fine"). These were athlete-only, so a coach or admin logging their own training had
+  // nowhere to record a body weight. The account only ever reads and writes its OWN rows.
+  app.get("/api/athlete/body-metrics", requireRole(["athlete", "coach", "admin"]), async (req, res) => {
     const user = currentUser(req);
     const entries = await storage.getBodyMetricsForAthlete(user.id);
     res.json(entries);
   });
 
-  app.post("/api/athlete/body-metrics", requireRole("athlete"), async (req, res) => {
+  app.post("/api/athlete/body-metrics", requireRole(["athlete", "coach", "admin"]), async (req, res) => {
     const user = currentUser(req);
     const parsed = createBodyMetricSchema.safeParse(req.body);
     if (!parsed.success) {
@@ -13395,7 +13418,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
     res.status(201).json(entry);
   });
 
-  app.delete("/api/athlete/body-metrics/:id", requireRole("athlete"), async (req, res) => {
+  app.patch("/api/athlete/body-metrics/:id", requireRole(["athlete", "coach", "admin"]), async (req, res) => {
+    const user = currentUser(req);
+    const parsed = updateBodyMetricSchema.safeParse(req.body);
+    if (!parsed.success) {
+      return res.status(400).json({ message: parsed.error.issues[0]?.message });
+    }
+    const entry = await storage.updateBodyMetric(user.id, Number(req.params.id), parsed.data);
+    if (!entry) return res.status(404).json({ message: "Entry not found" });
+    res.json(entry);
+  });
+
+  app.delete("/api/athlete/body-metrics/:id", requireRole(["athlete", "coach", "admin"]), async (req, res) => {
     const user = currentUser(req);
     await storage.deleteBodyMetric(user.id, Number(req.params.id));
     res.status(204).end();

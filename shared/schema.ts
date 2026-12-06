@@ -11640,6 +11640,16 @@ export const createBodyMetricSchema = z.object({
   notes: z.string().max(500).optional(),
 });
 export type CreateBodyMetricInput = z.infer<typeof createBodyMetricSchema>;
+
+/** Correcting a weigh-in already on file. Body fat: a number sets it, null clears it, an absent
+ *  key leaves what is stored (the coach's editor never shows the field, so it never sends it). */
+export const updateBodyMetricSchema = z.object({
+  date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Invalid date"),
+  weight: z.coerce.number().positive(),
+  weightUnit: z.enum(["lbs", "kg"]),
+  bodyFatPercent: z.coerce.number().min(0).max(100).nullable().optional(),
+});
+export type UpdateBodyMetricInput = z.infer<typeof updateBodyMetricSchema>;
 export type BodyMetric = typeof bodyMetrics.$inferSelect;
 
 /**

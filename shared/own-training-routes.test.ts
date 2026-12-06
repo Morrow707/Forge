@@ -18,6 +18,7 @@ import {
   OWN_TRAINING_ROUTES,
   ownTrainingCalendarRoute,
   ownTrainingDayRoute,
+  ownTrainingProgressRoute,
 } from "./own-training-routes";
 
 const APP = readFileSync(join(__dirname, "..", "client", "src", "App.tsx"), "utf8");
@@ -45,6 +46,14 @@ describe("own-training routes", () => {
   it("every calendar path is routed, and routed for THAT role", () => {
     for (const role of Object.keys(OWN_TRAINING_ROUTES)) {
       const path = ownTrainingCalendarRoute(role);
+      expect(roleGuarding(path), `${path} is not a <Route> in App.tsx`).not.toBeNull();
+      expect(roleGuarding(path), `${path} is routed for the wrong role`).toBe(role);
+    }
+  });
+
+  it("every progress path is routed, and routed for THAT role", () => {
+    for (const role of Object.keys(OWN_TRAINING_ROUTES)) {
+      const path = ownTrainingProgressRoute(role);
       expect(roleGuarding(path), `${path} is not a <Route> in App.tsx`).not.toBeNull();
       expect(roleGuarding(path), `${path} is routed for the wrong role`).toBe(role);
     }

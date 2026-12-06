@@ -23,15 +23,10 @@ import {
   ResponsiveContainer,
 } from "recharts";
 import { todayIso } from "@/lib/local-date";
+import { ReadFailed } from "@/components/read-failed";
+import { WeighInList, type WeighIn } from "@/components/weigh-in-list";
 import { useT } from "@/i18n";
 
-type BodyMetric = {
-  id: number;
-  date: string;
-  weight: number;
-  weightUnit: "lbs" | "kg";
-  bodyFatPercent: number | null;
-};
 
 /** Coach view of an athlete's body metrics -- normally athlete-logged, but a
  * coach can add an entry directly too (e.g. a weigh-in during a testing
@@ -45,7 +40,7 @@ export function BodyMetricsPanel({
 }) {
   const t = useT();
   const qc = useQueryClient();
-  const { data, isLoading } = useQuery<BodyMetric[]>({
+  const { data, isLoading, isError, refetch } = useQuery<WeighIn[]>({
     queryKey: [fetchUrl],
     queryFn: () => getJson(fetchUrl),
   });
@@ -53,7 +48,6 @@ export function BodyMetricsPanel({
   const [date, setDate] = useState(() => todayIso());
   const [weight, setWeight] = useState("");
   const [weightUnit, setWeightUnit] = useState<"lbs" | "kg">("lbs");
-  const [bodyFatPercent, setBodyFatPercent] = useState("");
 
   const addMetric = useMutation({
     mutationFn: async () => {
@@ -61,14 +55,12 @@ export function BodyMetricsPanel({
         date,
         weight: Number(weight),
         weightUnit,
-        bodyFatPercent: bodyFatPercent ? Number(bodyFatPercent) : undefined,
       });
       return res.json();
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: [fetchUrl] });
       setWeight("");
-      setBodyFatPercent("");
       toast.success(t("Logged"));
     },
     onError: () => toast.error(t("Couldn't save that entry")),
@@ -139,6 +131,10 @@ export function BodyMetricsPanel({
 
       {isLoading ? (
         <div className="h-40 animate-pulse rounded-md bg-surface" />
+      ) : isError ? (
+        // A read that failed is not an empty log: "no entries" here invites a second copy of a
+        // weigh-in that is already on file.
+        <ReadFailed what={t("these weigh-ins")} onRetry={() => void refetch()} />
       ) : !data?.length ? (
         <p className="py-8 text-center text-sm text-muted-foreground">{t("No entries logged yet.")}</p>
       ) : (
@@ -168,25 +164,17 @@ export function BodyMetricsPanel({
               </ResponsiveContainer>
             </div>
           )}
-          <div className="max-h-56 space-y-2 overflow-y-auto">
-            {[...data].reverse().map((m) => (
-              <div
-                key={m.id}
-                className="flex items-center justify-between rounded-md border border-border p-2.5 text-sm"
-              >
-                <span className="font-semibold">
-                  {m.weight} {m.weightUnit}
-                  {m.bodyFatPercent != null && (
-                    <span className="ml-2 font-normal text-muted-foreground">
-                      {t("{pct}% BF", { pct: m.bodyFatPercent })}
-                    </span>
-                  )}
-                </span>
-                <span className="text-xs text-muted-foreground">
-                  {t.date(parseISO(m.date), { month: "short", day: "numeric", year: "numeric" })}
-                </span>
-              </div>
-            ))}
+          <div className="max-h-56 overflow-y-auto">
+            {/* The coach corrects a mistyped date or weight; deleting an entry stays the
+                athlete's own act, and so does body fat (shown when the server sent one, which it
+                never does for a minor, and left untouched by a coach's edit). */}
+            <WeighInList
+              entries={data}
+              baseUrl={fetchUrl}
+              canDelete={false}
+              showBodyFat
+              editBodyFat={false}
+            />
           </div>
         </div>
       )}

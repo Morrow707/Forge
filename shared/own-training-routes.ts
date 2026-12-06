@@ -25,6 +25,8 @@
  *  see SkillDayViewDialog's call sites), so a skill warning uses `calendar`. */
 export type OwnTrainingRoutes = {
   readonly calendar: string;
+  /** Where the account's own progress lives: its weigh-ins, and what is added to them later. */
+  readonly progress: string;
   readonly day: (assignmentId: number, programDayId: number, date: string) => string;
 };
 
@@ -35,14 +37,17 @@ export type OwnTrainingRoutes = {
 export const OWN_TRAINING_ROUTES: Readonly<Record<string, OwnTrainingRoutes>> = Object.freeze({
   athlete: {
     calendar: "/athlete/calendar",
+    progress: "/athlete/progress",
     day: (a, d, date) => `/athlete/day/${a}/${d}/${date}`,
   },
   coach: {
     calendar: "/coach/my",
+    progress: "/coach/my/progress",
     day: (a, d, date) => `/coach/my/day/${a}/${d}/${date}`,
   },
   admin: {
     calendar: "/admin/my",
+    progress: "/admin/my/progress",
     day: (a, d, date) => `/admin/my/day/${a}/${d}/${date}`,
   },
 });
@@ -63,6 +68,10 @@ export function ownTrainingCalendarRoute(role: string): string {
 
 /** Both ids are `notNull` on workout_logs, so there is no "logged off-program" case to handle
  *  here -- a set always hangs off an assignment and a program day. */
+export function ownTrainingProgressRoute(role: string): string {
+  return routesFor(role).progress;
+}
+
 export function ownTrainingDayRoute(
   role: string,
   assignmentId: number,

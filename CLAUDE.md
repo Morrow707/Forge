@@ -8609,6 +8609,20 @@ that goes red with the fix reverted:
   roster-scoped). Not yet: pain on a photo-imported sheet, the camera graders for single-leg squat,
   lunge, push-up and landings (next, on the 3D skeleton every frame and LiDAR).
   `movement-screen-fixes.itest.ts`, `shared/movement-screen-fixes.test.ts`. Client: `verify_build`.
+- **2026-12-06: WEIGH-INS ARE FOR EVERY ROLE THAT TRAINS, AN ENTRY CAN BE CORRECTED, BODY FAT IS HIDDEN FOR MINORS.**
+  Scott: "coaches could log weights that's fine", "hide 3 for minors". Part one of six (then: weigh-ins feed the
+  age-and-sport comparison and coaches count in it, Scott's own admin account left out; goals for coaches and
+  admins; goal edit; the PR share card on the new page; coaches get AI suggestions for their own goals; share
+  cards keep the full name; no goal-hit card). `/api/athlete/body-metrics` (GET/POST/PATCH/DELETE) is open to
+  athlete, coach and admin, own rows only; a coach corrects a roster athlete's entry with
+  `PATCH /api/coach/roster/:athleteId/body-metrics/:id` (no delete). `shared/body-metrics-rules.ts`
+  (`bodyFatIsHiddenFor`): under 18 by date of birth, or an athlete with no birthday; storage drops it on write
+  and blanks it on read, the screens do not draw the box. One card for all three roles
+  (`own-weigh-in-card.tsx`, list and edit in `weigh-in-list.tsx`); the coach's view of an athlete now tells a
+  failed load from an empty log. New page `/coach/my/progress` and `/admin/my/progress` (`pages/my-progress.tsx`),
+  linked from both own calendars, in `own-training-routes.ts` and the Hardy map. The dated height stays
+  athlete-only. `a-weigh-in-is-for-every-role-that-trains.itest.ts` (10 cases); watched in a browser as a coach
+  at 390px. Client and server: `verify_build`, batches.
 - **2026-12-05: A PRINTOUT PHOTO IS KEPT, EDITABLE AND COUNTED.** Scott asked for three changes to the
   coach's OVR/Perch photo import. (1) The picture is kept (`testing_data_photos`, gated `testing-data-photos`
   dir, `server/testing-data-photos.ts`) with the device the screen names (the model reads it, the coach can

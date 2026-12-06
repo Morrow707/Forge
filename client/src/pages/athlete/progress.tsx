@@ -1,18 +1,9 @@
 import { useState } from "react";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { AppShell } from "@/components/app-shell";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import { apiRequest, getJson } from "@/lib/queryClient";
+import { getJson } from "@/lib/queryClient";
 import { useAuth } from "@/hooks/use-auth";
 import { shareOrDownloadFile, shareOrDownloadBlob } from "@/lib/share-file";
 import { renderPrShareCard } from "@/lib/share-card";
@@ -20,20 +11,9 @@ import { shareCardBrandFromCache } from "@/lib/share-card";
 import { toast } from "sonner";
 import { parseISO } from "date-fns";
 import {
-  LineChart,
-  Line,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip,
-  ResponsiveContainer,
-} from "recharts";
-import {
   Crown,
   CalendarCheck,
   Flame,
-  Scale,
-  Trash2,
   TrendingUp,
   Share2,
   Target,
@@ -48,7 +28,7 @@ import { GoalsPanel } from "@/components/goals-panel";
 import { VideoReviewList } from "@/components/video-review-list";
 import { AskCoachForReview } from "@/components/ask-coach-for-review";
 import { StrengthProfileCard } from "@/components/strength-profile-card";
-import { StandingHeightPanel } from "@/components/standing-height-panel";
+import { OwnWeighInCard } from "@/components/own-weigh-in-card";
 import { VideoWorkbenchCard } from "@/components/video-workbench";
 import { ReadFailed } from "@/components/read-failed";
 import { WeaknessReportPanel } from "@/components/weakness-report-panel";
@@ -60,9 +40,8 @@ import { TrainingHistoryExportDialog } from "@/components/training-history-expor
 import { ExerciseTrendDialog } from "@/components/exercise-trend-dialog";
 import { MuscleHeatMap } from "@/components/muscle-heat-map";
 import { useIsFreeAgent } from "@/hooks/use-is-free-agent";
-import { todayIso } from "@/lib/local-date";
 
-import { formatDate, msg, useT } from "@/i18n";
+import { msg, useT } from "@/i18n";
 type ProgressSummary = {
   totalWorkoutsCompleted: number;
   workoutsThisMonth: number;
@@ -78,15 +57,6 @@ type ProgressSummary = {
   }[];
 };
 
-type BodyMetric = {
-  id: number;
-  date: string;
-  weight: number;
-  weightUnit: "lbs" | "kg";
-  bodyFatPercent: number | null;
-  notes: string | null;
-};
-
 type WellnessEntry = {
   restingHeartRate: number | null;
   hrv: number | null;
@@ -100,7 +70,6 @@ const RECOVERY_HISTORY_DAYS = 90;
 export default function AthleteProgress() {
   const t = useT();
   const { user } = useAuth();
-  const qc = useQueryClient();
   const [sharingProfile, setSharingProfile] = useState(false);
   const [sharingPrIndex, setSharingPrIndex] = useState<number | null>(null);
   const [trendExercise, setTrendExercise] = useState<{ id: number; name: string } | null>(null);
@@ -181,15 +150,6 @@ export default function AthleteProgress() {
     queryFn: () => getJson("/api/athlete/program-trophies"),
   });
 
-  const {
-    data: metrics,
-    isError: metricsFailed,
-    refetch: refetchMetrics,
-  } = useQuery<BodyMetric[]>({
-    queryKey: ["/api/athlete/body-metrics"],
-    queryFn: () => getJson("/api/athlete/body-metrics"),
-  });
-
   // Same 90-day window and queryKey as the Recovery & Vitals page (see
   // recovery.tsx) so the two share a react-query cache entry instead of
   // double-fetching. Averages here recompute from this raw data on every
@@ -198,45 +158,6 @@ export default function AthleteProgress() {
     queryKey: ["/api/athlete/wellness/history", RECOVERY_HISTORY_DAYS],
     queryFn: () => getJson(`/api/athlete/wellness/history?limit=${RECOVERY_HISTORY_DAYS}`),
   });
-
-  const [date, setDate] = useState(() => todayIso());
-  const [weight, setWeight] = useState("");
-  const [weightUnit, setWeightUnit] = useState<"lbs" | "kg">(user?.preferredWeightUnit ?? "lbs");
-  const [bodyFatPercent, setBodyFatPercent] = useState("");
-
-  const addMetric = useMutation({
-    mutationFn: async () => {
-      const res = await apiRequest("POST", "/api/athlete/body-metrics", {
-        date,
-        weight: Number(weight),
-        weightUnit,
-        bodyFatPercent: bodyFatPercent ? Number(bodyFatPercent) : undefined,
-      });
-      return res.json();
-    },
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ["/api/athlete/body-metrics"] });
-      setWeight("");
-      setBodyFatPercent("");
-      toast.success(t("Logged"));
-    },
-    onError: () => toast.error(t("Couldn't save that entry")),
-  });
-
-  const deleteMetric = useMutation({
-    mutationFn: async (id: number) => {
-      await apiRequest("DELETE", `/api/athlete/body-metrics/${id}`);
-    },
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["/api/athlete/body-metrics"] }),
-    // Without this a failed delete is completely silent: the row stays on screen
-    // with no toast, which reads as the button doing nothing.
-    onError: () => toast.error(t("Couldn't delete that entry")),
-  });
-
-  const chartData = (metrics ?? []).map((m) => ({
-    label: formatDate(parseISO(m.date), { month: "short", day: "numeric" }),
-    weight: m.weight,
-  }));
 
   return (
     <AppShell
@@ -577,172 +498,8 @@ export default function AthleteProgress() {
             </Card>
           )}
 
-          <Card className="mt-4">
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <Scale className="h-5 w-5 text-primary" />
-                {t("Body Metrics")}
-              </CardTitle>
-              <CardDescription>
-                {t("Track your weight over time. No photos, just the numbers.")}
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <form
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  if (!weight) {
-                    toast.error(t("Enter a weight"));
-                    return;
-                  }
-                  addMetric.mutate();
-                }}
-                className="grid grid-cols-2 gap-3"
-              >
-                {/* Date gets its own row so iOS's native date picker (which
-                    ignores the grid column's width and renders at its own
-                    intrinsic size) can't overlap the Weight field beside
-                    it -- capped to a sane max-width, though, so the box
-                    itself doesn't balloon out to the full card width for
-                    a value this short. */}
-                <div className="col-span-2 min-w-0 space-y-1.5">
-                  <Label htmlFor="metric-date">{t("Date")}</Label>
-                  <Input
-                    id="metric-date"
-                    type="date"
-                    value={date}
-                    onChange={(e) => setDate(e.target.value)}
-                    max={todayIso()}
-                    className="w-full max-w-[200px] min-w-0"
-                  />
-                </div>
-                <div className="min-w-0 space-y-1.5">
-                  <Label htmlFor="metric-weight">{t("Weight")}</Label>
-                  <Input
-                    id="metric-weight"
-                    type="number"
-                    inputMode="decimal"
-                    step="0.1"
-                    min="0"
-                    value={weight}
-                    onChange={(e) => setWeight(e.target.value)}
-                    placeholder="185"
-                  />
-                </div>
-                <div className="min-w-0 space-y-1.5">
-                  <Label htmlFor="metric-unit">{t("Unit")}</Label>
-                  <Select value={weightUnit} onValueChange={(v) => setWeightUnit(v as "lbs" | "kg")}>
-                    <SelectTrigger id="metric-unit">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="lbs">{t("lbs")}</SelectItem>
-                      <SelectItem value="kg">{t("kg")}</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-                <div className="col-span-2 min-w-0 space-y-1.5">
-                  <Label htmlFor="metric-bf">{t("Body fat % (optional)")}</Label>
-                  <Input
-                    id="metric-bf"
-                    type="number"
-                    inputMode="decimal"
-                    step="0.1"
-                    min="0"
-                    max="100"
-                    value={bodyFatPercent}
-                    onChange={(e) => setBodyFatPercent(e.target.value)}
-                    placeholder="15"
-                  />
-                </div>
-                <Button type="submit" disabled={addMetric.isPending} className="col-span-2 w-full">
-                  {t("Log Entry")}
-                </Button>
-              </form>
-
-              {/* The same component the coach's metrics tab uses, so the prompt and the cadence
-                  cannot diverge between the two surfaces that type a body measurement. */}
-              <div className="border-t pt-4">
-                <StandingHeightPanel fetchUrl="/api/athlete/heights" />
-              </div>
-
-              {chartData.length >= 2 && (
-                <div className="h-56">
-                  <ResponsiveContainer width="100%" height="100%">
-                    <LineChart data={chartData} margin={{ left: 4, right: 12 }}>
-                      <CartesianGrid strokeDasharray="3 3" className="stroke-border" />
-                      <XAxis dataKey="label" tick={{ fontSize: 11 }} />
-                      <YAxis
-                        tick={{ fontSize: 11 }}
-                        width={40}
-                        domain={["auto", "auto"]}
-                        tickFormatter={(v) => `${v}`}
-                      />
-                      <Tooltip
-                        contentStyle={{
-                          background: "hsl(var(--card))",
-                          border: "1px solid hsl(var(--border))",
-                        }}
-                      />
-                      <Line
-                        type="monotone"
-                        dataKey="weight"
-                        name="Weight"
-                        stroke="hsl(var(--primary))"
-                        strokeWidth={2}
-                        dot={{ r: 3 }}
-                      />
-                    </LineChart>
-                  </ResponsiveContainer>
-                </div>
-              )}
-
-              <div className="space-y-2">
-                {metricsFailed && (
-                  <ReadFailed
-                    what={t("your body metrics")}
-                    onRetry={() => void refetchMetrics()}
-                  />
-                )}
-                {!metricsFailed && !metrics?.length && (
-                  <p className="py-4 text-center text-sm text-muted-foreground">
-                    {t("No entries yet, log your first weigh-in above.")}
-                  </p>
-                )}
-                {[...(metrics ?? [])]
-                  .reverse()
-                  .slice(0, 10)
-                  .map((m) => (
-                    <div
-                      key={m.id}
-                      className="flex items-center justify-between rounded-md border border-border p-3"
-                    >
-                      <div>
-                        <p className="font-semibold">
-                          {m.weight} {m.weightUnit}
-                          {m.bodyFatPercent != null && (
-                            <span className="ml-2 text-sm font-normal text-muted-foreground">
-                              {t("{bodyFatPercent}% BF", { bodyFatPercent: m.bodyFatPercent })}</span>
-                          )}
-                        </p>
-                        <p className="text-xs text-muted-foreground">
-                          {t.date(parseISO(m.date), { month: "short", day: "numeric", year: "numeric" })}
-                        </p>
-                      </div>
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="icon"
-                        aria-label={t("Delete entry")}
-                        onClick={() => deleteMetric.mutate(m.id)}
-                      >
-                        <Trash2 className="h-4 w-4" />
-                      </Button>
-                    </div>
-                  ))}
-              </div>
-            </CardContent>
-          </Card>
+          {/* The one weigh-in card every role that trains uses (own-weigh-in-card.tsx). */}
+          <OwnWeighInCard showHeight />
 
           {/* Bottom of the page, deliberately -- cool to see, but it's a
               record of what's already been earned, not something the

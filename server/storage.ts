@@ -189,6 +189,7 @@ import { anvilEligibility } from "@shared/anvil-eligibility";
 import { ANVIL_AGREEMENT, ANVIL_AGREEMENT_VERSION } from "@shared/anvil-agreement";
 import { DEMO_ACCOUNT_EMAILS_SQL_LIST } from "./demo-accounts";
 import { ageFromDateOfBirth } from "@shared/privacy-tiers";
+import { bodyFatIsHiddenFor } from "@shared/body-metrics-rules";
 import {
   BROADEST_COHORT,
   canNarrowByGender,
@@ -289,6 +290,7 @@ import type {
   CreateSkillDayCommentInput,
   CreateExerciseReportInput,
   CreateBodyMetricInput,
+  UpdateBodyMetricInput,
   RecordAthleteHeightInput,
   ClaimProvisionalAthleteInput,
   TestingMetric,
@@ -8929,14 +8931,25 @@ export const storage = {
   },
 
   // ---------- Body metrics (weight/composition over time, no photos) ----------
+  // Body fat % is hidden for a minor: blanked here on every read and dropped on every write, so
+  // no screen has to remember (see shared/body-metrics-rules.ts). An account that cannot be found
+  // is treated as hidden.
+  async bodyFatIsHiddenForAccount(accountId: number) {
+    const account = await this.getUser(accountId);
+    return !account || bodyFatIsHiddenFor(account);
+  },
+
   async getBodyMetricsForAthlete(athleteId: number) {
-    return db.query.bodyMetrics.findMany({
+    const rows = await db.query.bodyMetrics.findMany({
       where: eq(bodyMetrics.athleteId, athleteId),
       orderBy: asc(bodyMetrics.date),
     });
+    if (!(await this.bodyFatIsHiddenForAccount(athleteId))) return rows;
+    return rows.map((r) => ({ ...r, bodyFatPercent: null }));
   },
 
   async createBodyMetric(athleteId: number, input: CreateBodyMetricInput) {
+    const hideBodyFat = await this.bodyFatIsHiddenForAccount(athleteId);
     const [row] = await db
       .insert(bodyMetrics)
       .values({
@@ -8944,11 +8957,30 @@ export const storage = {
         date: input.date,
         weight: input.weight,
         weightUnit: input.weightUnit,
-        bodyFatPercent: input.bodyFatPercent ?? null,
+        bodyFatPercent: hideBodyFat ? null : (input.bodyFatPercent ?? null),
         notes: input.notes || null,
       })
       .returning();
     return row;
+  },
+
+  // Correct an entry already on file. Scoped to athleteId exactly as the delete below is, so an
+  // id that belongs to somebody else changes nothing and reads as not found.
+  async updateBodyMetric(athleteId: number, id: number, input: UpdateBodyMetricInput) {
+    const hideBodyFat = await this.bodyFatIsHiddenForAccount(athleteId);
+    const patch: Partial<typeof bodyMetrics.$inferInsert> = {
+      date: input.date,
+      weight: input.weight,
+      weightUnit: input.weightUnit,
+    };
+    if (hideBodyFat) patch.bodyFatPercent = null;
+    else if (input.bodyFatPercent !== undefined) patch.bodyFatPercent = input.bodyFatPercent;
+    const [row] = await db
+      .update(bodyMetrics)
+      .set(patch)
+      .where(and(eq(bodyMetrics.id, id), eq(bodyMetrics.athleteId, athleteId)))
+      .returning();
+    return row ?? null;
   },
 
   // Scoped to athleteId so an athlete can only ever delete their own entry.

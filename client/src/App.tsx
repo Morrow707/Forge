@@ -121,6 +121,7 @@ const WeightRoomTvPage = lazy(withLoadTimeout(() => import("@/pages/weight-room-
 const CoachTeamBoard = lazy(withLoadTimeout(() => import("@/pages/coach/team-board")));
 const CoachMessages = lazy(withLoadTimeout(() => import("@/pages/coach/messages")));
 const CoachMyCalendar = lazy(withLoadTimeout(() => import("@/pages/coach/my-calendar")));
+const MyProgress = lazy(withLoadTimeout(() => import("@/pages/my-progress")));
 const TeamAboutPage = lazy(withLoadTimeout(() => import("@/pages/team-about")));
 const AthleteDashboard = lazy(withLoadTimeout(() => import("@/pages/athlete/dashboard")));
 const GuardianDashboard = lazy(withLoadTimeout(() => import("@/pages/guardian-dashboard")));
@@ -635,6 +636,9 @@ function Router() {
         <Route path="/admin/anvil">
           <ProtectedRoute role="admin" component={CoachAnvilWeek} />
         </Route>
+        <Route path="/coach/my/progress">
+          <ProtectedRoute role="coach" component={MyProgress} />
+        </Route>
         <Route path="/coach/my">
           <ProtectedRoute role="coach" component={CoachMyCalendar} />
         </Route>
@@ -772,6 +776,9 @@ function Router() {
         </Route>
         <Route path="/admin">
           <ProtectedRoute role="admin" component={AdminDashboard} />
+        </Route>
+        <Route path="/admin/my/progress">
+          <ProtectedRoute role="admin" component={MyProgress} />
         </Route>
         <Route path="/admin/my">
           <ProtectedRoute role="admin" component={AdminMyCalendar} />
