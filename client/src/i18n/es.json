@@ -7117,5 +7117,12 @@
   "Measured hip joint to ankle joint, which reads a little shorter than a tape from the front of the hip bone to the inner ankle. Change it if you measured with a tape.": "Medido de la articulación de la cadera a la del tobillo, que da un poco menos que una cinta desde el frente del hueso de la cadera hasta el tobillo interno. Cámbialo si lo mediste con cinta.",
   "Use this length": "Usar esta longitud",
   "Measure with the camera": "Medir con la cámara",
-  "Measure leg length with the camera": "Medir la longitud de pierna con la cámara"
+  "Measure leg length with the camera": "Medir la longitud de pierna con la cámara",
+  "Your body weight": "Tu peso corporal",
+  "Forge needs your body weight before you log your own training. Your lifts are scored against it. You can update it any time on My Progress.": "Forge necesita tu peso corporal antes de que registres tu propio entrenamiento. Tus levantamientos se puntúan con él. Puedes actualizarlo cuando quieras en Mi progreso.",
+  "Body weight saved": "Peso corporal guardado",
+  "Couldn't save your body weight": "No se pudo guardar tu peso corporal",
+  "Leave out of comparison numbers": "Dejar fuera de las cifras de comparación",
+  "This account's numbers are now left out of the comparisons.": "Las cifras de esta cuenta ya no cuentan en las comparaciones.",
+  "This account's numbers count in the comparisons again.": "Las cifras de esta cuenta vuelven a contar en las comparaciones."
 }

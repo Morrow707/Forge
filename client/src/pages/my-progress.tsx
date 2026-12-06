@@ -5,6 +5,7 @@ import { OwnWeighInCard } from "@/components/own-weigh-in-card";
 import { useAuth } from "@/hooks/use-auth";
 import { ownTrainingCalendarRoute } from "@shared/own-training-routes";
 import { CalendarDays } from "lucide-react";
+import { OwnWeightRequired } from "@/components/own-weight-required";
 import { useT } from "@/i18n";
 
 /**
@@ -28,6 +29,7 @@ export default function MyProgress() {
         </Button>
       }
     >
+      <OwnWeightRequired />
       <OwnWeighInCard showHeight={false} />
     </AppShell>
   );

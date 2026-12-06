@@ -10,6 +10,7 @@ import { CalendarLinkDialog } from "@/components/calendar-link-dialog";
 import { apiRequest } from "@/lib/queryClient";
 import { ReadFailed } from "@/components/read-failed";
 import { Dumbbell, CalendarDays, TrendingUp } from "lucide-react";
+import { OwnWeightRequired } from "@/components/own-weight-required";
 import { useT } from "@/i18n";
 
 // A coach's own training calendar reuses the exact same CalendarView as
@@ -104,6 +105,7 @@ export default function CoachMyCalendar() {
         fetchUrl="/api/coach/my/calendar-link"
       />
       {eventsLayer.dialog}
+      <OwnWeightRequired />
     </AppShell>
   );
 }

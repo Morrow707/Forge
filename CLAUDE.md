@@ -8647,6 +8647,17 @@ that goes red with the fix reverted:
   overhead squat takes its feet from the same read (one pass per take). MediaPipe loads only when the clip is read
   (`every-tracker-gets-the-second-skeleton.test.ts`). Not run on a phone or in a browser; every threshold is a guess.
   Still to build: LiDAR depth at MediaPipe's feet and hands, MediaPipe hands against the object tracker.
+- **2026-12-06: COACHES AND ADMINS COUNT IN THE COMPARISONS, WEIGH-INS FEED THEM, AND A TICK LEAVES AN ACCOUNT OUT.**
+  Part three of six (Scott: "if we need weight then make it mandatory"). `rebuildCohortNorms` selects every role in
+  `ROLES_THAT_FILM_THEIR_OWN_TRAINING_LIST` and reads body weight as the newest weigh-in, the profile number
+  otherwise. The strength percentile's peers accept a weigh-in in place of a profile weight. Both leave out
+  `users.exclude_from_comparisons`, set on More -> Users, "Leave out of comparison numbers"
+  (`POST /api/admin/users/:id/comparison-exclusion`); Scott ticks his own admin account, since his email cannot go
+  in this public repo. A coach or admin with no weight on file meets `OwnWeightRequired` (a step that cannot be
+  dismissed, saved as a weigh-in) on My Training, My Progress and their own workout day; it is not asked at coach
+  signup, and a failed read never shows it. Athletes were already required at signup. The cohort norms can still
+  widen past the age band when a group is thin (the page says what was dropped); the strength percentile never does;
+  the oldest band is 25+. `coaches-count-in-the-comparison.itest.ts`. Watched in a browser. Client: `verify_build`.
 - **2026-12-06: WEIGH-INS ARE FOR EVERY ROLE THAT TRAINS, AN ENTRY CAN BE CORRECTED, BODY FAT IS HIDDEN FOR MINORS.**
   Scott: "coaches could log weights that's fine", "hide 3 for minors". Part one of six (then: weigh-ins feed the
   age-and-sport comparison and coaches count in it, Scott's own admin account left out; goals for coaches and

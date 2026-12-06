@@ -1,7 +1,10 @@
 import { WorkoutPage } from "@/pages/workout";
+import { OwnWeightRequired } from "@/components/own-weight-required";
 
 export default function CoachMyWorkout() {
   return (
+    <>
+    <OwnWeightRequired />
     <WorkoutPage
       apiBase="/api/coach/my"
       routeBase="/coach/my"
@@ -13,5 +16,6 @@ export default function CoachMyWorkout() {
       // apiBase points at, which has no /programs routes of its own).
       programsApiBase="/api/coach"
     />
+    </>
   );
 }

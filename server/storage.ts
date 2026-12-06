@@ -22813,6 +22813,18 @@ ${entriesText}${libraryReference ? `\n\n${libraryReference}` : ""}`;
     return true;
   },
 
+  /** An admin's tick: leave this account's numbers out of every comparison (or put them back). */
+  async adminSetComparisonExclusion(userId: number, exclude: boolean, adminId: number) {
+    const [row] = await db
+      .update(users)
+      .set({ excludeFromComparisons: exclude })
+      .where(eq(users.id, userId))
+      .returning({ id: users.id });
+    if (!row) return false;
+    await this.logBillingEvent(userId, "admin.comparison_exclusion_set", { adminId, exclude });
+    return true;
+  },
+
   async getValidEmailVerificationToken(rawToken: string) {
     const tokenHash = hashResetToken(rawToken);
     const row = await db.query.emailVerificationTokens.findFirst({
@@ -26390,7 +26402,11 @@ ${catalog}`;
         AND wse.weight_lbs IS NOT NULL AND wse.reps_count IS NOT NULL
         AND wse.weight_lbs > 0 AND wse.reps_count > 0
         AND wse.reps_count <= ${MAX_SCORING_REPS}
-        AND u.body_weight_lbs IS NOT NULL AND u.body_weight_lbs > 0
+        -- A weight to divide by: the profile number or any weigh-in. A lift with neither scores
+        -- NULL and is dropped below.
+        AND (u.body_weight_lbs > 0
+             OR EXISTS (SELECT 1 FROM body_metrics bm0 WHERE bm0.athlete_id = u.id AND bm0.weight > 0))
+        AND u.exclude_from_comparisons = false
         AND u.date_of_birth IS NOT NULL
         -- Same age band, computed the same way ageBandFor does, and the athlete's own rows are
         -- included: they are part of their own cohort, and excluding them would shift every

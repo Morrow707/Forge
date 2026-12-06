@@ -1,5 +1,6 @@
 import type { Pool } from "pg";
 import { DEMO_ACCOUNT_EMAILS_SQL_LIST } from "./demo-accounts";
+import { ROLES_THAT_FILM_THEIR_OWN_TRAINING_LIST } from "@shared/roles-that-film-their-own-training";
 import { ageFromDateOfBirth } from "@shared/privacy-tiers";
 import {
   NORM_MIN_COHORT,
@@ -64,9 +65,22 @@ export async function rebuildCohortNorms(): Promise<{ cohorts: number; norms: nu
     // It also keeps the bands honest over time: a stored age is a fact about
     // the day it was typed, a date of birth is a fact about the person.
     const { rows: athletes } = await pool.query(
-      `SELECT age, date_of_birth, gender, sport, position, ${PROFILE_METRICS.map((m) => m.column).join(", ")}
+      `SELECT age, date_of_birth, gender, sport, position, ${PROFILE_METRICS.map((m) =>
+        // Body weight is the newest weigh-in when there is one, the profile number otherwise
+        // (the rule the strength score uses), so a weigh-in reaches the averages.
+        m.column === "body_weight_lbs"
+          ? `COALESCE((SELECT CASE WHEN bm.weight_unit = 'kg' THEN bm.weight * 2.20462 ELSE bm.weight END
+                         FROM body_metrics bm
+                        WHERE bm.athlete_id = users.id AND bm.weight > 0
+                        ORDER BY bm.date DESC, bm.id DESC LIMIT 1), body_weight_lbs)::real AS body_weight_lbs`
+          : m.column,
+      ).join(", ")}
          FROM users
-        WHERE role = 'athlete' AND tracking_opt_out = false
+        -- Every role that trains counts (Scott, 2026-12-06: an older population is wanted);
+        -- an account an admin ticked "Leave out of comparison numbers" does not.
+        WHERE role IN (${ROLES_THAT_FILM_THEIR_OWN_TRAINING_LIST.map((r) => `'${r}'`).join(", ")})
+          AND tracking_opt_out = false
+          AND exclude_from_comparisons = false
           -- The three demo accounts exist for screenshots (server/demo-accounts.ts); whatever
           -- gets typed on them for a picture is not a measurement of anybody. They were deleted
           -- once (2026-10-11) for exactly this, so the exclusion is by name and not by hoping
