@@ -12,6 +12,7 @@ import {
 } from "./pose-tracking";
 import { postureForExercise, postureAllowsHeightCalibration, romBucketForExercise } from "./exercise-camera-profile";
 import { cameraTunablesFor } from "@shared/camera-tunables-by-lift";
+import { learnedLidarFor } from "@shared/lidar-learning";
 
 /* THE LEDGER REPLAY, moved out of the-ledger-replays-every-paired-take.test.ts on 2026-11-11 so
  * the same code that PINS every sealed take also SWEEPS a proposed setting across them
@@ -26,6 +27,19 @@ import { cameraTunablesFor } from "@shared/camera-tunables-by-lift";
  * (shared/lift-standing.ts holds the rule).
  *
  * Read by a test and a script, never by a page. */
+
+export type ReplayOptions = { applyLearnedLidar?: boolean };
+
+/** The row with a learned LiDAR correction applied to its LiDAR candidate, as the phone applies it. */
+export function learnedLidarRow(row: LedgerRow, v: { biasFraction: number; uncertaintyFloor: number }): LedgerRow {
+  const lidar = row.uncertaintiesAsFilmed.lidar;
+  if (lidar == null) return row;
+  return {
+    ...row,
+    candidates: row.candidates.map((c) => (c.source === "lidar" ? { ...c, scaleX1000: c.scaleX1000 / (1 + v.biasFraction) } : c)),
+    uncertaintiesAsFilmed: { ...row.uncertaintiesAsFilmed, lidar: Math.max(lidar, v.uncertaintyFloor) },
+  };
+}
 
 /** A proposed change to one lift's scale settings: the four the replay reads. */
 export type LedgerSettingsPatch = Partial<{
@@ -109,7 +123,12 @@ export function asFilmedX1000(row: LedgerRow): number {
 
 /** The same candidates through the pipeline as it stands, posture gate included -- because a
  *  relabel moves a take as far as a refit does and is a different event. */
-export function liveX1000(row: LedgerRow, patch: LedgerSettingsPatch = {}): number {
+export function liveX1000(row: LedgerRow, patch: LedgerSettingsPatch = {}, opts: ReplayOptions = {}): number {
+  // LIDAR'S LEARNED VERSION FOR THE LIFT, applied exactly as the phone applies it
+  // (shared/lidar-learning.ts), so the replay never certifies a blend no phone produces. The
+  // learner itself replays with it off and supplies its own candidate correction.
+  const learned = opts.applyLearnedLidar === false ? null : learnedLidarFor(row.exercise);
+  if (learned) row = learnedLidarRow(row, learned);
   const heightVotesToday = postureAllowsHeightCalibration(postureForExercise(row.exercise));
   // THE STATURE YARDSTICK RUNS EXACTLY WHERE THE HEIGHT RULER VOTES (2026-11-06), so a candidate it
   // convicted on a posture where it no longer runs is admitted today; a grip refusal stands, since
@@ -135,6 +154,6 @@ export function liveX1000(row: LedgerRow, patch: LedgerSettingsPatch = {}): numb
 
 /** The take's error against its sensor, in per cent, through the live pipeline with an optional
  *  proposed patch to its lift's settings. */
-export function errorPctFor(row: LedgerRow, patch: LedgerSettingsPatch = {}): number {
-  return errorPctAgainstSensor(liveX1000(row, patch), row);
+export function errorPctFor(row: LedgerRow, patch: LedgerSettingsPatch = {}, opts: ReplayOptions = {}): number {
+  return errorPctAgainstSensor(liveX1000(row, patch, opts), row);
 }

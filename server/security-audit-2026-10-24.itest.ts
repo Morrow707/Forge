@@ -13,6 +13,7 @@ import {
   teams,
   unattachedVideoUploads,
   users,
+  workoutSetEntries,
 } from "@shared/schema";
 import { storage } from "./storage";
 import {
@@ -325,12 +326,21 @@ describe("what other people are shown", () => {
     const consentingMinor = await filmed({ researchDataConsent: true, dateOfBirth: TEEN_DOB });
     const optedOut = await filmed({ researchDataConsent: true, trackingOptOut: true });
     const noConsent = await filmed({ researchDataConsent: false });
+    // THE FRAMES THE DETECTOR WAS SURE OF ride with the clip (client/src/lib/detector-teaching.ts):
+    // a good one comes through; one whose box is outside the picture is dropped, not passed on.
+    const sure = { t: 1.2, clipT: 1.1, label: "plate", classIndex: 1, cx: 0.6, cy: 0.5, w: 0.1, h: 0.1, confidence: 0.95 };
+    await db
+      .update(workoutSetEntries)
+      .set({ trackingDiagnostics: { recording: { detectorTeaching: { frames: [sure, { ...sure, clipT: 2, cx: 1.7 }] } } } as never })
+      .where(eq(workoutSetEntries.formCheckVideoUrl, consentingAdult));
     const client = await loginAs(server.baseUrl, admin);
     const res = await client.get("/api/admin/detector-training-clips");
     expect(res.status).toBe(200);
     const urls = (res.body.clips as { videoUrl: string }[]).map((c) => c.videoUrl.split("?")[0]);
     expect(urls).toEqual([consentingAdult]);
     for (const excluded of [consentingMinor, optedOut, noConsent]) expect(urls).not.toContain(excluded);
+    const { t: _apple, ...expected } = sure;
+    expect(res.body.clips[0].teachingFrames).toEqual([expected]);
   });
 });
 

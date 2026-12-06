@@ -15,8 +15,10 @@
 import type { PoseFrame } from "./pose-tracking";
 import type { PoseFrame as NativePoseFrame } from "./native-av-preview";
 import {
+  TEACHING_CONFIDENCE,
   combineSkeletons,
   timesToSearch,
+  type LearnedSecondSkeleton,
   type SecondSkeletonReport,
   type SecondSkeletonSample,
 } from "./second-skeleton";
@@ -59,6 +61,7 @@ export type SecondSkeletonRun = {
   finish: (
     appleFrames: NativePoseFrame[],
     frameSize: { width: number; height: number } | null,
+    learned?: LearnedSecondSkeleton | null,
   ) => Promise<{ frames: NativePoseFrame[]; report: SecondSkeletonRunReport; mediapipeFrames: PoseFrame[] }>;
 };
 
@@ -86,6 +89,8 @@ const emptyReport = (unavailableBecause: string | null, durationMs: number): Sec
   disputesKept: 0,
   otherPersonSkipped: 0,
   usedAlone: false,
+  teaching: { confidenceAtLeast: TEACHING_CONFIDENCE, frames: 0, joints: {}, errorMedianTorso: null, errorP90Torso: null },
+  learnedVersion: null,
 });
 
 const message = (err: unknown) => (err instanceof Error ? err.message : String(err));
@@ -155,7 +160,7 @@ export function startSecondSkeleton(
       abandoned = true;
       cleanUp();
     },
-    async finish(appleFrames, frameSize) {
+    async finish(appleFrames, frameSize, learned = null) {
       const appleDoneAt = performance.now();
       const deadline = appleDoneAt + SECOND_SKELETON_EXTRA_WAIT_MS;
       try {
@@ -203,7 +208,7 @@ export function startSecondSkeleton(
         );
         cleanUp();
         const mediapipeFrames = [...frames].sort((a, b) => a.t - b.t);
-        const combined = combineSkeletons(appleFrames, asSamples(mediapipeFrames), frameSize ? { frameSize } : {});
+        const combined = combineSkeletons(appleFrames, asSamples(mediapipeFrames), { frameSize: frameSize ?? undefined, learned });
         return {
           frames: combined.frames,
           mediapipeFrames,

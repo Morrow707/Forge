@@ -2276,6 +2276,27 @@ export async function registerRoutes(app: Express): Promise<Server> {
     });
   });
 
+  // A take's sure frames, re-checked here: a diagnostics blob is client-written, so only frames with
+  // a known class and a box inside the picture are handed to the training page.
+  const teachingFrameSchema = z.object({
+    clipT: z.number().min(0),
+    label: z.string().max(40),
+    classIndex: z.number().int().min(0),
+    cx: z.number().min(0).max(1),
+    cy: z.number().min(0).max(1),
+    w: z.number().gt(0).max(1),
+    h: z.number().gt(0).max(1),
+    confidence: z.number().min(0).max(1),
+  });
+  const teachingFramesOf = (teaching: unknown) => {
+    const frames = (teaching as { frames?: unknown } | null)?.frames;
+    if (!Array.isArray(frames)) return [];
+    return frames.flatMap((f) => {
+      const parsed = teachingFrameSchema.safeParse(f);
+      return parsed.success ? [parsed.data] : [];
+    });
+  };
+
   app.get("/api/admin/detector-training-clips", requireRole("admin"), async (req, res) => {
     const limit = Math.min(Math.max(parseInt(String(req.query.limit ?? "40"), 10) || 40, 1), 200);
     // Research-consenting adults who have not opted out, and nothing else -- the filter is in
@@ -2306,6 +2327,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         trackingLevel: r.trackingLevel,
         videoUrl: r.videoUrl,
         uploadedAt: r.uploadedAt,
+        teachingFrames: teachingFramesOf(r.teaching),
       })),
     });
   });

@@ -28,6 +28,8 @@ import { buildSkeletonReplayFrames } from "@/lib/vision-body-landmarks";
 import type { PoseFrame } from "@/lib/pose-tracking";
 import { salvageFailedAnalysis } from "@/lib/stalled-analysis-salvage";
 import { describeSecondSkeleton, startSecondSkeleton } from "@/lib/second-skeleton-runner";
+import { learnedSecondSkeletonFor } from "@shared/second-skeleton-learning";
+import { detectorTeachingFrames } from "@/lib/detector-teaching";
 
 const MS_PER_SECOND = 1000;
 
@@ -405,6 +407,8 @@ export function useAvBodyTracking(active: boolean, orientation?: "portrait" | "l
     // they are two different waits, and one bar wearing both labels was reported twice as
     // "still only shows the processing bar".
     onAnalysisProgress?: (percent: number) => void;
+    /** The exercise or drill filmed: picks the lift's learned settings for the second skeleton. */
+    liftName?: string;
   }): Promise<
     | {
         blob: Blob;
@@ -442,6 +446,8 @@ export function useAvBodyTracking(active: boolean, orientation?: "portrait" | "l
     onBlobReady?: (blob: Blob) => void;
     onRecordingStopped?: () => void;
     onAnalysisProgress?: (percent: number) => void;
+    /** The exercise or drill filmed: picks the lift's learned settings for the second skeleton. */
+    liftName?: string;
   }): Promise<
     | {
         blob: Blob;
@@ -613,9 +619,17 @@ export function useAvBodyTracking(active: boolean, orientation?: "portrait" | "l
     const second = await secondSkeleton.finish(
       lifterFrames,
       frameSize ?? (liveSize ? { width: liveSize.frameWidth, height: liveSize.frameHeight } : null),
+      learnedSecondSkeletonFor(options?.liftName),
     );
     const rawFrames = second.frames;
-    recordingStats = { ...recordingStats, secondSkeleton: second.report };
+    // THE OBJECT DETECTOR'S SURE FRAMES, marked for training (detector-teaching.ts): read off
+    // Apple's own frames, where the detector ran, on the saved clip's clock.
+    const clipOffset = second.report.agreement.usable ? (second.report.agreement.timeOffsetSeconds ?? 0) : 0;
+    recordingStats = {
+      ...recordingStats,
+      secondSkeleton: second.report,
+      detectorTeaching: detectorTeachingFrames(lifterFrames, options?.trackingMode, clipOffset),
+    };
     logDebug("CAM", describeSecondSkeleton(second.report));
     if (salvagedFrames) {
       setAnalyzedFrames(rawFrames.length);

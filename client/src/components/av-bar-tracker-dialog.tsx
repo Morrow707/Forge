@@ -1,4 +1,5 @@
 import { runMetricsStep, useCountedCapture } from "@/lib/metrics-step-salvage";
+import { applyLearnedLidar } from "@shared/lidar-learning";
 import { useEffect, useMemo, useState } from "react";
 import { declareObjectSystem } from "@shared/capture-object-system";
 import { logDebug } from "@/lib/debug-console";
@@ -1039,6 +1040,8 @@ export function AvBarTrackerDialog({
       // this same in-flight upload instead of starting a fresh one once they're ready for it.
       let uploadPromise: Promise<{ status: "uploaded"; url: string } | { status: "queued" }> | null = null;
       const result = await stopRecordingAndAnalyze({
+        // The lift's learned way of reading MediaPipe beside Apple's skeleton (second-skeleton-learning.ts).
+        liftName: exerciseName ?? undefined,
         onAnalysisProgress: (percent) => onAnalysisProgress?.(forSetNumber, percent),
         trackingMode: coreMlTrackingMode,
         // Overwatch's three thresholds for THIS lift -- see arbiterTunables above. Sent at Stop
@@ -1560,8 +1563,12 @@ export function AvBarTrackerDialog({
       // pulled the single-arm row's distance toward the bench (round thirty-one, 2026-12-01).
       workingHand: unilateralWorkingHand,
     });
-    const lidarEstimate: ScaleEstimate | null = lidarRuler.reading
-      ? { source: "lidar", scale: lidarRuler.reading.scale, uncertaintyFraction: lidarRuler.reading.uncertaintyFraction }
+    // LIDAR'S LEARNED READING FOR THIS LIFT (shared/lidar-learning.ts): its habitual error against
+    // the OVR taken out, adopted only once it brought this lift's earlier takes closer. No version
+    // on record: the reading exactly as measured.
+    const lidarLearned = lidarRuler.reading ? applyLearnedLidar(lidarRuler.reading, exerciseName) : null;
+    const lidarEstimate = lidarLearned
+      ? { source: "lidar" as const, scale: lidarLearned.scale, uncertaintyFraction: lidarLearned.uncertaintyFraction }
       : null;
 
     // Every candidate is checked against the athlete's own height before any of them is ranked --
@@ -2537,6 +2544,8 @@ export function AvBarTrackerDialog({
         anchoredOn: lidarRuler.reading?.anchoredOn ?? null,
         ...sceneRecord(lidarRuler),
         uncertaintyFraction: lidarRuler.reading ? Math.round(lidarRuler.reading.uncertaintyFraction * 1000) / 1000 : null,
+        learnedVersion: lidarLearned?.learnedVersion ?? null,
+        scaleBeforeLearning: lidarLearned?.scaleBeforeLearning ?? null,
         refusedBecause: lidarRuler.refusedBecause,
         scaleIfAdmitted: lidarRuler.readingIfAdmitted?.scale ?? null,
         distanceIfAdmittedM: lidarRuler.readingIfAdmitted ? Math.round(lidarRuler.readingIfAdmitted.distanceM * 1000) / 1000 : null,

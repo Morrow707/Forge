@@ -10421,6 +10421,39 @@ export const trackingDiagnosticsSchema = z.object({
           disputesKept: z.number().optional(),
           otherPersonSkipped: z.number().optional(),
           usedAlone: z.boolean().optional(),
+          teaching: z
+            .object({
+              confidenceAtLeast: z.number().optional(),
+              frames: z.number().optional(),
+              joints: z.record(z.string().max(40), z.object({ n: z.number(), dx: z.number(), dy: z.number() })).optional(),
+              errorMedianTorso: z.number().nullable().optional(),
+              errorP90Torso: z.number().nullable().optional(),
+            })
+            .optional(),
+          learnedVersion: z.string().max(80).nullable().optional(),
+        })
+        .optional(),
+      /** The object detector's sure frames, marked for training, 2026-12-06. See client/src/lib/detector-teaching.ts. */
+      detectorTeaching: z
+        .object({
+          confidenceAtLeast: z.number().optional(),
+          candidates: z.number().optional(),
+          frames: z
+            .array(
+              z.object({
+                t: z.number(),
+                clipT: z.number(),
+                label: z.string().max(40),
+                classIndex: z.number(),
+                cx: z.number(),
+                cy: z.number(),
+                w: z.number(),
+                h: z.number(),
+                confidence: z.number(),
+              }),
+            )
+            .max(20)
+            .optional(),
         })
         .optional(),
       // Box-jump-only (see AvBodyTrackingPlugin.swift's detectBoxTopCandidate) -- Vision's own
@@ -10971,6 +11004,9 @@ export const trackingDiagnosticsSchema = z.object({
           sceneCellsUsed: z.number().optional().nullable(),
           floorRefusedBecause: z.string().max(60).optional().nullable(),
           uncertaintyFraction: z.number().optional().nullable(),
+          /** The lift's learned LiDAR version applied to this reading, and the scale before it (shared/lidar-learning.ts). */
+          learnedVersion: z.string().max(80).optional().nullable(),
+          scaleBeforeLearning: z.number().optional().nullable(),
           refusedBecause: z.string().max(60).nullable(),
           fovDeg: z.number().nullable(),
           ratioTo: z.record(z.string().max(40), z.number()),

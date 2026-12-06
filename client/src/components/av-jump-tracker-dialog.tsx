@@ -1,4 +1,5 @@
 import { runMetricsStep, useCountedCapture } from "@/lib/metrics-step-salvage";
+import { applyLearnedLidar } from "@shared/lidar-learning";
 import { useEffect, useState } from "react";
 import { readBodyModel, type StoredBodyModel, type AthleteBodyModel } from "@shared/athlete-body-model";
 import { measureLimbSpansInUnits, measureLimbsInMetres } from "@/lib/measure-limbs";
@@ -213,6 +214,8 @@ export function AvJumpTrackerDialog({
       // in-flight upload rather than starting a fresh one.
       let uploadPromise: Promise<{ status: "uploaded"; url: string } | { status: "queued" }> | null = null;
       const result = await stopRecordingAndAnalyze({
+        // The lift's learned way of reading MediaPipe beside Apple's skeleton (second-skeleton-learning.ts).
+        liftName: exerciseName ?? undefined,
         onAnalysisProgress: (percent) => onAnalysisProgress?.(forSetNumber, percent),
         detectBox: usesBox === true,
         ...JUMP_SENSOR_STRIDES,
@@ -433,8 +436,12 @@ export function AvJumpTrackerDialog({
       // A jump stands upright before it starts: the head gives the distance when no feet are seen.
       standsUpright: true,
     });
-    const lidarEstimate = lidarRuler.reading
-      ? { source: "lidar" as const, scale: lidarRuler.reading.scale, uncertaintyFraction: lidarRuler.reading.uncertaintyFraction }
+    // LIDAR'S LEARNED READING FOR THIS LIFT (shared/lidar-learning.ts): its habitual error against
+    // the OVR taken out, adopted only once it brought this lift's earlier takes closer. No version
+    // on record: the reading exactly as measured.
+    const lidarLearned = lidarRuler.reading ? applyLearnedLidar(lidarRuler.reading, exerciseName) : null;
+    const lidarEstimate = lidarLearned
+      ? { source: "lidar" as const, scale: lidarLearned.scale, uncertaintyFraction: lidarLearned.uncertaintyFraction }
       : null;
     const jumpScaleCandidates = [
       ...(boxScale != null
@@ -534,6 +541,8 @@ export function AvJumpTrackerDialog({
         anchoredOn: lidarRuler.reading?.anchoredOn ?? null,
         ...sceneRecord(lidarRuler),
         uncertaintyFraction: lidarRuler.reading ? Math.round(lidarRuler.reading.uncertaintyFraction * 1000) / 1000 : null,
+        learnedVersion: lidarLearned?.learnedVersion ?? null,
+        scaleBeforeLearning: lidarLearned?.scaleBeforeLearning ?? null,
         refusedBecause: lidarRuler.refusedBecause,
         scaleIfAdmitted: lidarRuler.readingIfAdmitted?.scale ?? null,
         distanceIfAdmittedM: lidarRuler.readingIfAdmitted ? Math.round(lidarRuler.readingIfAdmitted.distanceM * 1000) / 1000 : null,

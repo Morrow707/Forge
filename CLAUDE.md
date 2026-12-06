@@ -8634,6 +8634,25 @@ that goes red with the fix reverted:
   tracker's clip (recorded only), overwatch reading both, LiDAR depth at MediaPipe's feet and hands (needs saved depth
   images), MediaPipe hands against the object tracker. MediaPipe never replaces Apple's tracker (Rule #2). Nothing
   here has run on a phone.
+- **2026-12-06: THE CAMERAS ARE TAUGHT BY THE FRAMES THEY WERE SURE OF.** Scott: "Can we have media pipe and lidar
+  learn? Ai overwatch is there can we have ai overwatch teach it? When any camera system is like 90% confident maybe we
+  mark those frames and say this is what we're looking for." Neither model changes on the phone; what learns is how Forge
+  reads each one, per lift, between takes, and a confidence alone never teaches (a second witness must agree).
+  (1) **LiDAR, taught by the OVR**: `shared/lidar-learning.ts` (versions in `lidar-versions-on-record.json`, applied by
+  `applyLearnedLidar` in the bar and jump dialogs and `lidarFloorWitness`, recorded as `calibration.lidarFloor.
+  learnedVersion` / `scaleBeforeLearning`), scored by `client/src/lib/lidar-learning-score.ts` through the ledger's blend:
+  a lift's bias and uncertainty floor adopted only when they bring its takes closer, held out and all in, 3+ takes. The
+  ledger replay applies the version too (`ReplayOptions`), so it never certifies a blend no phone produces. First run
+  adopted two: single-arm row (32.5% -> 18.8% held out; standing 14.01 -> 11.57% over 23 sets) and dumbbell press
+  (5.3 -> 4.6%; 8.22 -> 8.07% over 13); bench waits (2 takes). (2) **MediaPipe, taught by joints both skeletons were 90%
+  sure of and agreed on**: `second-skeleton.ts` records `teaching` per take (measured on MediaPipe's RAW read, so a
+  version never teaches itself); `shared/second-skeleton-learning.ts` learns each lift's joint gaps and agreement line,
+  adopted only when they shrink the gap held out; the hook passes `liftName` and records `learnedVersion`. 0 takes carry
+  it yet. (3) **The object detector**: `client/src/lib/detector-teaching.ts` marks up to 12 frames per take where the box
+  was 90%+ sure and within a grip width of a hand (`recording.detectorTeaching`, numbers only); the admin's
+  detector-training page offers "N sure frames, labelled", which pulls exactly those frames with a YOLO label each, to
+  be checked before they join the training photos. That page lists research-consenting adults only, so Scott's own
+  account needs research consent on file for his takes to appear. Run `scripts/teach-the-cameras.ts --write` each round.
 - **2026-12-06: MEDIAPIPE IS A SECOND SKELETON BESIDE APPLE'S ON ALL EIGHT NATIVE TRACKERS.** Scott: "nothing rejects so
   if media pipe doesn't know ai overwatch should be searching for something that's accurate, if media pipe does know then
   we can use it. All camera systems work separately but together." `use-av-body-tracking.ts` starts

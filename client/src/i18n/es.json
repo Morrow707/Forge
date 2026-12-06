@@ -7117,5 +7117,7 @@
   "Measured hip joint to ankle joint, which reads a little shorter than a tape from the front of the hip bone to the inner ankle. Change it if you measured with a tape.": "Medido de la articulación de la cadera a la del tobillo, que da un poco menos que una cinta desde el frente del hueso de la cadera hasta el tobillo interno. Cámbialo si lo mediste con cinta.",
   "Use this length": "Usar esta longitud",
   "Measure with the camera": "Medir con la cámara",
-  "Measure leg length with the camera": "Medir la longitud de pierna con la cámara"
+  "Measure leg length with the camera": "Medir la longitud de pierna con la cámara",
+  "Sure frames are the moments the detector was at least 90% sure and the box sat at the athlete's hand. Each comes with its box written as a training label. Check every one before it goes into the training photos.": "Los fotogramas seguros son los momentos en que el detector estaba al menos 90% seguro y el recuadro estaba en la mano del atleta. Cada uno viene con su recuadro escrito como etiqueta de entrenamiento. Revisa cada uno antes de que entre en las fotos de entrenamiento.",
+  "{n} sure frames, labelled": "{n} fotogramas seguros, etiquetados"
 }

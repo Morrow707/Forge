@@ -16,6 +16,13 @@ See the RULE #1 section at the top of CLAUDE.md for the full statement.
 
 ## STATUS BOARD -- READ THIS FIRST ON ANY CALIBRATION DAY (updated 2026-12-04, round thirty-three: the bench, the row and the dumbbell press, set 1, on the camera code of build 901)
 
+**ALSO 2026-12-06: THE CAMERAS LEARN BETWEEN TAKES.** LiDAR now has learned versions for the single-arm row (bias
+-0.4173, floor 0.2562) and the dumbbell press (bias -0.2514): every ledger row of both moved closer to the OVR (row right
+-33.45 -> -18.76%, left -39.18 -> -23.06%, 12-04 right -32.17 -> -16.98%, left -50.19 -> -44.55%, set 2 -7.62 -> -3.07%;
+press -9.29 -> -7.61%, +0.75 -> +0.44%). The row's left side is still far out: one bias cannot cover both sides (LiDAR
+reads the left lower). MediaPipe and the detector record their sure frames from build 919; nothing learned for them yet.
+Run `scripts/teach-the-cameras.ts --write` after each round's ledger rows and fixture.
+
 **NEW SINCE ROUND THIRTY-THREE, 2026-12-06, NOT YET FILMED: MEDIAPIPE IS A SECOND SKELETON ON ALL EIGHT TRACKERS.**
 `client/src/lib/second-skeleton.ts` (the joint-by-joint rule) and `second-skeleton-runner.ts` (the passes), joined in
 `use-av-body-tracking.ts`. MediaPipe reads the saved 720p copy (15 reads a second, started the moment the copy exists),

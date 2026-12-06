@@ -1,3 +1,4 @@
+import type { DetectorTeaching } from "./detector-teaching";
 import type { SecondSkeletonRunReport } from "./second-skeleton-runner";
 import { measureFrameSampling, measureTraceSampling, type TraceSampling } from "./trace-sampling";
 import type { PoseFrame as NativePoseFrame } from "@/lib/native-av-preview";
@@ -286,6 +287,8 @@ export type TrackingDiagnostics = {
     bodiesInView?: { mostInOneFrame?: number; framesWithSeveral?: number; framesObjectNamedAthlete?: number; handoversByObject?: number; handoversByCentre?: number; body3DOfAnotherPerson?: number; handsOfAnotherPerson?: number; choices?: number[][]; afterTheTake?: { people?: number; framesWithSeveralPeople?: number; scores?: { handTravel?: number; atTheObjectShare?: number | null; frames?: number; followedByPhoneShare?: number }[]; framesSwapped?: number; framesLifterMissing?: number; changedThePerson?: boolean } | null };
     /** MediaPipe beside Apple's body tracker, 2026-12-06. See second-skeleton-runner.ts. */
     secondSkeleton?: SecondSkeletonRunReport;
+    /** The detector's sure frames, marked for training, 2026-12-06. See detector-teaching.ts. */
+    detectorTeaching?: DetectorTeaching;
     // Box-jump-only -- see shared/schema.ts's trackingDiagnosticsSchema comment on this same
     // field for the full explanation of why it's separate from objectDetection below.
     // See shared/schema.ts's trackingDiagnosticsSchema for why each of these is here. All six
@@ -703,6 +706,9 @@ export type TrackingDiagnostics = {
       sceneCellsUsed?: number | null;
       floorRefusedBecause?: string | null;
       uncertaintyFraction?: number | null;
+      /** The lift's learned LiDAR version applied, and the scale before it (shared/lidar-learning.ts). */
+      learnedVersion?: string | null;
+      scaleBeforeLearning?: number | null;
       refusedBecause: string | null;
       fovDeg: number | null;
       ratioTo: Record<string, number>;
@@ -1123,6 +1129,8 @@ export function buildTrackingDiagnostics(args: {
     bodiesInView?: { mostInOneFrame?: number; framesWithSeveral?: number; framesObjectNamedAthlete?: number; handoversByObject?: number; handoversByCentre?: number; body3DOfAnotherPerson?: number; handsOfAnotherPerson?: number; choices?: number[][]; afterTheTake?: { people?: number; framesWithSeveralPeople?: number; scores?: { handTravel?: number; atTheObjectShare?: number | null; frames?: number; followedByPhoneShare?: number }[]; framesSwapped?: number; framesLifterMissing?: number; changedThePerson?: boolean } | null };
     /** MediaPipe beside Apple's body tracker, 2026-12-06. See second-skeleton-runner.ts. */
     secondSkeleton?: SecondSkeletonRunReport;
+    /** The detector's sure frames, marked for training, 2026-12-06. See detector-teaching.ts. */
+    detectorTeaching?: DetectorTeaching;
     // See shared/schema.ts's trackingDiagnosticsSchema for why each of these is here. All six
     // are produced natively on every take and were stripped on every insert until the schema
     // named them.

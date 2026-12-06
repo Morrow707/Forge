@@ -424,7 +424,7 @@ export function AvSprintTrackerDialog({
     setReadFailed(false);
     if (recordingTimeoutRef.current) clearTimeout(recordingTimeoutRef.current);
     changeStep("analyzing");
-    const result = await stopRecordingAndAnalyze();
+    const result = await stopRecordingAndAnalyze({ liftName: drillName });
     if (!result) {
       // THE TAKE WAS FILMED, SO IT GETS A ROW (Rule #1, 2026-11-29). This used to go straight back
       // to the camera with nothing written: no row, no reason, no trace that a camera ran.

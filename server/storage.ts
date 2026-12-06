@@ -27619,6 +27619,9 @@ ${catalog}`;
         trackingLevel: programExercises.trackingLevel,
         videoUrl: workoutSetEntries.formCheckVideoUrl,
         uploadedAt: workoutSetEntries.videoUploadedAt,
+        // The frames the detector was sure of on this take, with their boxes (client/src/lib/
+        // detector-teaching.ts): times and numbers only, read out of the take's own diagnostics.
+        teaching: sql<unknown>`${workoutSetEntries.trackingDiagnostics}->'recording'->'detectorTeaching'`,
       })
       .from(workoutSetEntries)
       .innerJoin(workoutLogEntries, eq(workoutSetEntries.logEntryId, workoutLogEntries.id))

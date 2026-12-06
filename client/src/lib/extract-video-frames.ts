@@ -30,6 +30,9 @@ export async function extractFramesFromVideo(
   count: number,
   namePrefix: string,
   onProgress?: (done: number, total: number) => void,
+  /** Exact moments to pull instead of evenly spaced ones: the frames a take marked as sure
+   *  (detector-teaching.ts). `count` is ignored when given. */
+  atSeconds?: number[],
 ): Promise<ExtractedFrame[]> {
   const video = document.createElement("video");
   // CROSS-ORIGIN ON THE PHONE (2026-11-20, "The operation is insecure." after a set): an uploaded
@@ -62,11 +65,14 @@ export async function extractFramesFromVideo(
   const ctx = canvas.getContext("2d");
   if (!ctx) throw new Error("This browser cannot draw video frames to a canvas.");
 
+  // Inset from both ends when evenly spaced: the first and last frames of a recording are the
+  // athlete reaching for the phone, which is a picture of a hand and not of a lift.
+  const times = atSeconds
+    ? atSeconds.map((at) => Math.min(Math.max(at, 0), duration))
+    : Array.from({ length: count }, (_, i) => duration * ((i + 0.5) / count));
   const frames: ExtractedFrame[] = [];
-  for (let i = 0; i < count; i++) {
-    // Inset from both ends: the first and last frames of a recording are the athlete reaching
-    // for the phone, which is a picture of a hand and not of a lift.
-    const t = duration * ((i + 0.5) / count);
+  for (let i = 0; i < times.length; i++) {
+    const t = times[i];
     await new Promise<void>((resolve, reject) => {
       const onSeeked = () => {
         video.removeEventListener("error", onError);
@@ -95,7 +101,7 @@ export async function extractFramesFromVideo(
         atSeconds: Math.round(t * 1000) / 1000,
       });
     }
-    onProgress?.(i + 1, count);
+    onProgress?.(i + 1, times.length);
   }
 
   video.removeAttribute("src");

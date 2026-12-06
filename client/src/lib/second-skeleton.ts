@@ -59,7 +59,36 @@ export type SecondSkeletonReport = {
   otherPersonSkipped: number;
   /** Apple saw too little of the body to compare against, so MediaPipe's read stands alone. */
   usedAlone: boolean;
+  /** WHAT THIS TAKE TEACHES (Scott, 2026-12-06: "When any camera system is like 90% confident
+   *  maybe we mark those frames and say this is what we're looking for"). Joints where Apple and
+   *  MediaPipe were BOTH at least 90% sure, agreed, and Apple's joint sat where its neighbours put
+   *  it: the habitual gap between the two skeletons on those joints, in torso lengths (Apple minus
+   *  MediaPipe, x right, y up). shared/second-skeleton-learning.ts learns each lift's settings from
+   *  these between takes. Measured on MediaPipe's RAW read, so a learned setting never teaches itself. */
+  teaching: SecondSkeletonTeaching;
+  /** The learned version this take ran on, or null for the starting guesses. */
+  learnedVersion: string | null;
 };
+
+export type SecondSkeletonTeaching = {
+  confidenceAtLeast: number;
+  frames: number;
+  joints: Record<string, { n: number; dx: number; dy: number }>;
+  errorMedianTorso: number | null;
+  errorP90Torso: number | null;
+};
+
+/** A lift's learned settings for combining the two skeletons (shared/second-skeleton-versions-on-record.json). */
+export type LearnedSecondSkeleton = {
+  version: string;
+  /** Apple minus MediaPipe, torso lengths, per joint: added to MediaPipe's read before it is used. */
+  jointOffsets: Record<string, { dx: number; dy: number }>;
+  agreementMaxErrorTorso: number;
+};
+
+/** "90% confident" -- both skeletons this sure of a joint before it may teach. */
+export const TEACHING_CONFIDENCE = 0.9;
+const P90 = 0.9;
 
 // Apple Vision's joint names and MediaPipe's BlazePose landmark numbers for the same joint. Written
 // out here rather than read from pose-tracking.ts, which loads MediaPipe itself: the eight native
@@ -120,6 +149,29 @@ function median(values: number[]): number | null {
   if (values.length === 0) return null;
   const sorted = [...values].sort((a, b) => a - b);
   return sorted[Math.floor((sorted.length - 1) * MEDIAN)];
+}
+
+function percentile(values: number[], q: number): number | null {
+  if (values.length === 0) return null;
+  const sorted = [...values].sort((a, b) => a - b);
+  return sorted[Math.floor((sorted.length - 1) * q)];
+}
+
+/** MediaPipe's read moved by a lift's learned habitual gap, scaled by this frame's torso. */
+function withOffsets(
+  read: Read,
+  offsets: LearnedSecondSkeleton["jointOffsets"] | undefined,
+  torsoPx: number,
+  frame: { frameWidth: number; frameHeight: number },
+): Read {
+  if (!offsets) return read;
+  return new Map(
+    [...read.entries()].map(([name, j]) => {
+      const o = offsets[name];
+      if (!o) return [name, j];
+      return [name, { ...j, x: j.x + (o.dx * torsoPx) / frame.frameWidth, y: j.y + (o.dy * torsoPx) / frame.frameHeight }];
+    }),
+  );
 }
 
 function readOfSample(sample: SecondSkeletonSample, transform: SkeletonTransform): Read {
@@ -186,6 +238,7 @@ function scoreAlignment(
   transform: SkeletonTransform,
   offset: number,
   tolerance: number,
+  offsets?: LearnedSecondSkeleton["jointOffsets"],
 ) {
   const errors: number[] = [];
   const framesWithError = new Set<number>();
@@ -196,7 +249,7 @@ function scoreAlignment(
     const apple = readOfFrame(frame);
     const torso = torsoPixels(apple, frame);
     if (!torso) return;
-    const mp = readOfSample(s, transform);
+    const mp = withOffsets(readOfSample(s, transform), offsets, torso, frame);
     JOINTS.forEach(({ name }) => {
       const a = known(apple, name);
       const m = known(mp, name);
@@ -216,6 +269,7 @@ function scoreAlignment(
 export function compareSkeletons(
   appleFrames: NativePoseFrame[],
   samples: SecondSkeletonSample[],
+  learned?: LearnedSecondSkeleton | null,
 ): SecondSkeletonReport["agreement"] {
   const tolerance = Math.max(MIN_MATCH_SECONDS, medianFrameGap(appleFrames) * MATCH_FRACTION_OF_FRAME_GAP);
   const offsets = Array.from(
@@ -223,7 +277,7 @@ export function compareSkeletons(
     (_, k) => -MAX_CLOCK_OFFSET_SECONDS + k * CLOCK_OFFSET_STEP_SECONDS,
   );
   const scored = (Object.keys(TRANSFORMS) as SkeletonTransform[]).flatMap((transform) =>
-    offsets.map((offset) => scoreAlignment(appleFrames, samples, transform, offset, tolerance)),
+    offsets.map((offset) => scoreAlignment(appleFrames, samples, transform, offset, tolerance, learned?.jointOffsets)),
   );
   const enough = scored.filter(
     (c) => c.error != null && c.frames >= MIN_FRAMES_TO_COMPARE && c.joints >= MIN_JOINTS_TO_COMPARE,
@@ -245,7 +299,7 @@ export function compareSkeletons(
       notUsedBecause: "too_few_frames_to_compare",
     };
   }
-  const usable = (best.error as number) <= AGREEMENT_MAX_ERROR_TORSO;
+  const usable = (best.error as number) <= (learned?.agreementMaxErrorTorso ?? AGREEMENT_MAX_ERROR_TORSO);
   return {
     framesCompared: best.frames,
     jointsCompared: best.joints,
@@ -317,9 +371,10 @@ function predictedFromNeighbours(frames: NativePoseFrame[], i: number, name: str
 export function combineSkeletons(
   appleFrames: NativePoseFrame[],
   samples: SecondSkeletonSample[],
-  options: { frameSize?: { width: number; height: number } } = {},
+  options: { frameSize?: { width: number; height: number }; learned?: LearnedSecondSkeleton | null } = {},
 ): { frames: NativePoseFrame[]; report: SecondSkeletonReport } {
-  const agreement = compareSkeletons(appleFrames, samples);
+  const learned = options.learned ?? null;
+  const agreement = compareSkeletons(appleFrames, samples, learned);
   const report: SecondSkeletonReport = {
     samplesWithBody: samples.length,
     agreement,
@@ -329,6 +384,8 @@ export function combineSkeletons(
     disputesKept: 0,
     otherPersonSkipped: 0,
     usedAlone: false,
+    teaching: { confidenceAtLeast: TEACHING_CONFIDENCE, frames: 0, joints: {}, errorMedianTorso: null, errorP90Torso: null },
+    learnedVersion: learned?.version ?? null,
   };
   const appleSawTooLittle = appleFrames.length < MIN_FRAMES_TO_COMPARE && samples.length >= MIN_FRAMES_TO_COMPARE;
   if (appleSawTooLittle && options.frameSize) {
@@ -341,12 +398,15 @@ export function combineSkeletons(
 
   const merged = appleFrames.map((f) => ({ ...f, joints: [...f.joints] }));
   const inserted: NativePoseFrame[] = [];
+  const lessons: { name: string; dx: number; dy: number; error: number }[] = [];
+  const teachingFrames = new Set<number>();
 
   onAppleClock.forEach((sample) => {
-    const mp = readOfSample(sample, transform);
+    const raw = readOfSample(sample, transform);
     const i = nearestFrameIndex(appleFrames, sample.t);
     const matched = i >= 0 && Math.abs(appleFrames[i].timestamp - sample.t) <= tolerance;
     const lifter = lifterAround(appleFrames, sample.t);
+    const mp = lifter ? withOffsets(raw, learned?.jointOffsets, lifter.torso, lifter.frame) : raw;
     if (!lifter || !isSamePerson(mp, lifter)) {
       report.otherPersonSkipped += 1;
       return;
@@ -369,6 +429,11 @@ export function combineSkeletons(
     const apple = readOfFrame(frame);
     const torso = torsoPixels(apple, frame) ?? lifter.torso;
     JOINTS.forEach(({ name }) => {
+      const lesson = teachingLesson(appleFrames, i, name, apple, raw, frame, torso);
+      if (lesson) {
+        lessons.push(lesson);
+        teachingFrames.add(i);
+      }
       const m = known(mp, name);
       if (!m) return;
       const a = known(apple, name);
@@ -390,8 +455,59 @@ export function combineSkeletons(
     });
   });
 
+  report.teaching = summarizeLessons(lessons, teachingFrames.size);
   const frames = [...merged, ...inserted].sort((a, b) => a.timestamp - b.timestamp);
   return { frames, report };
+}
+
+/** One joint on one frame, IF it may teach: both skeletons at least 90% sure, the two within the
+ *  dispute distance, and Apple's joint where its own neighbours put it (a joint that jumped teaches
+ *  nothing). Measured on MediaPipe's raw read. */
+function teachingLesson(
+  appleFrames: NativePoseFrame[],
+  i: number,
+  name: string,
+  apple: Read,
+  raw: Read,
+  frame: NativePoseFrame,
+  torso: number,
+): { name: string; dx: number; dy: number; error: number } | null {
+  const a = apple.get(name);
+  const m = raw.get(name);
+  if (!a || !m || a.confidence < TEACHING_CONFIDENCE || m.confidence < TEACHING_CONFIDENCE) return null;
+  const error = pixelDistance(a, m, frame) / torso;
+  if (error > DISPUTE_TORSO) return null;
+  const predicted = predictedFromNeighbours(appleFrames, i, name);
+  if (predicted && pixelDistance(a, predicted, frame) / torso > NEIGHBOUR_AGREE_TORSO) return null;
+  return {
+    name,
+    dx: ((a.x - m.x) * frame.frameWidth) / torso,
+    dy: ((a.y - m.y) * frame.frameHeight) / torso,
+    error,
+  };
+}
+
+const LESSON_DECIMALS = 10000;
+const round4 = (n: number) => Math.round(n * LESSON_DECIMALS) / LESSON_DECIMALS;
+
+function summarizeLessons(lessons: { name: string; dx: number; dy: number; error: number }[], frames: number): SecondSkeletonTeaching {
+  const names = [...new Set(lessons.map((l) => l.name))];
+  const joints = Object.fromEntries(
+    names.map((name) => {
+      const mine = lessons.filter((l) => l.name === name);
+      return [name, { n: mine.length, dx: round4(median(mine.map((l) => l.dx)) ?? 0), dy: round4(median(mine.map((l) => l.dy)) ?? 0) }];
+    }),
+  );
+  const errors = lessons.map((l) => l.error);
+  const p50 = median(errors);
+  const p90 = percentile(errors, P90);
+  return {
+    confidenceAtLeast: TEACHING_CONFIDENCE,
+    frames,
+    joints,
+    errorMedianTorso: p50 == null ? null : round4(p50),
+    errorP90Torso: p90 == null ? null : round4(p90),
+  };
 }
 
 /**

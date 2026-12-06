@@ -14,6 +14,7 @@
  * LiDAR on the phone gives a null estimate and a record that says why, and the take reads from
  * the other rulers as it did before (Rule #1).
  */
+import { applyLearnedLidar } from "@shared/lidar-learning";
 import { fovDegFromActiveFormat } from "./body-3d-ruler";
 import { lidarFloorScale, type LidarFloorScan } from "./lidar-floor-ruler";
 import type { AvLidarScene, PoseFrame as NativePoseFrame } from "./native-av-preview";
@@ -44,6 +45,8 @@ export function lidarFloorWitness(input: {
   headHeightErrorM?: number;
   /** See lidarFloorScale: the feet stay on the floor for the lift (kettlebell, med ball, swing). */
   feetStayOnTheFloor?: boolean;
+  /** The exercise or drill: picks the lift's learned LiDAR version (shared/lidar-learning.ts). */
+  exercise?: string | null;
 }) {
   const fovDeg = fovDegFromActiveFormat(input.activeFormat);
   const ruler = lidarFloorScale({
@@ -60,8 +63,9 @@ export function lidarFloorWitness(input: {
     scene: input.recording?.lidarScene ?? null,
   });
   const reading = ruler.reading;
-  const estimate = reading
-    ? { source: "lidar" as const, scale: reading.scale, uncertaintyFraction: reading.uncertaintyFraction }
+  const learned = reading ? applyLearnedLidar(reading, input.exercise) : null;
+  const estimate = learned
+    ? { source: "lidar" as const, scale: learned.scale, uncertaintyFraction: learned.uncertaintyFraction }
     : null;
   const record = (others: { source: string; scale: number | null | undefined }[] = []) => ({
     scan: input.recording?.lidarFloor ?? null,
@@ -79,6 +83,8 @@ export function lidarFloorWitness(input: {
     anchoredOn: reading?.anchoredOn ?? null,
     ...sceneRecord(ruler),
     uncertaintyFraction: reading ? round3(reading.uncertaintyFraction) : null,
+    learnedVersion: learned?.learnedVersion ?? null,
+    scaleBeforeLearning: learned?.scaleBeforeLearning ?? null,
     refusedBecause: ruler.refusedBecause,
     // What it WOULD have read when its own checks kept it out of the vote: recorded, never voting.
     scaleIfAdmitted: ruler.readingIfAdmitted?.scale ?? null,

@@ -11,6 +11,7 @@ import { extractFramesFromVideo } from "@/lib/extract-video-frames";
 import { buildStoredZip, type ZipEntry } from "@/lib/zip-store";
 import { shareOrDownloadBlob, describeSaveOutcome } from "@/lib/share-file";
 import { translate, useT } from "@/i18n";
+import { yoloLine, type DetectorTeachingFrame } from "@/lib/detector-teaching";
 
 type Clip = {
   seq: number;
@@ -21,7 +22,11 @@ type Clip = {
   trackingLevel: string | null;
   videoUrl: string;
   uploadedAt: string | null;
+  /** The moments the detector was sure of on this take, with their boxes (detector-teaching.ts). */
+  teachingFrames?: TeachingFrame[];
 };
+
+type TeachingFrame = Pick<DetectorTeachingFrame, "clipT" | "label" | "classIndex" | "cx" | "cy" | "w" | "h" | "confidence">;
 
 /**
  * TURNING FILMED SETS INTO DETECTOR TRAINING DATA.
@@ -50,21 +55,28 @@ export function DetectorTrainingFrames() {
     queryKey: ["/api/admin/detector-training-clips?limit=40"],
   });
 
-  async function pull(clip: Clip) {
+  // SURE FRAMES COME WITH THEIR LABEL: the box the detector drew at 90% or more, with the body
+  // agreeing, written as a YOLO label beside each picture. A person still looks at each before it
+  // joins the training photos -- this is "this is what we're looking for", not a verdict.
+  async function pull(clip: Clip, sure = false) {
     const count = Math.min(Math.max(parseInt(framesPerClip, 10) || 8, 1), 40);
+    const teaching = sure ? (clip.teachingFrames ?? []) : [];
     setBusySetId(clip.seq);
     setProgress(0);
     try {
       const frames = await extractFramesFromVideo(
         resolveApiUrl(clip.videoUrl),
         count,
-        `${clip.exerciseName.replace(/[^a-z0-9]+/gi, "-").toLowerCase()}-${clip.date}-set${clip.setNumber ?? "x"}`,
+        `${clip.exerciseName.replace(/[^a-z0-9]+/gi, "-").toLowerCase()}-${clip.date}-set${clip.setNumber ?? "x"}${sure ? "-sure" : ""}`,
         (done, total) => setProgress(Math.round((done / total) * 100)),
+        sure ? teaching.map((f) => f.clipT) : undefined,
       );
       if (frames.length === 0) throw new Error(translate("No frames came out of that clip."));
       const entries: ZipEntry[] = [];
-      for (const f of frames) {
+      for (const [i, f] of frames.entries()) {
         entries.push({ name: f.name, bytes: new Uint8Array(await f.blob.arrayBuffer()) });
+        const label = sure ? teaching[i] : undefined;
+        if (label) entries.push({ name: f.name.replace(/\.jpg$/, ".txt"), bytes: new TextEncoder().encode(`${yoloLine(label)}\n`) });
       }
       // A manifest beside the images, because a folder of jpegs cannot say which clip they came
       // from or when -- and "which clip was this frame from" is the first question asked when a
@@ -80,7 +92,13 @@ export function DetectorTrainingFrames() {
               setNumber: clip.setNumber,
               trackingLevel: clip.trackingLevel,
               athlete: clip.athlete,
-              frames: frames.map((f) => ({ name: f.name, atSeconds: f.atSeconds })),
+              frames: frames.map((f, i) => ({
+                name: f.name,
+                atSeconds: f.atSeconds,
+                ...(sure && teaching[i]
+                  ? { label: teaching[i].label, confidence: teaching[i].confidence, yolo: yoloLine(teaching[i]) }
+                  : {}),
+              })),
             },
             null,
             1,
@@ -131,6 +149,9 @@ export function DetectorTrainingFrames() {
             {t("Spread evenly across the set, not taken from one second of it, consecutive frames are near-duplicates and a model learns nothing from seeing the same picture forty times.")}
           </p>
         </div>
+        <p className="text-xs text-muted-foreground">
+          {t("Sure frames are the moments the detector was at least 90% sure and the box sat at the athlete's hand. Each comes with its box written as a training label. Check every one before it goes into the training photos.")}
+        </p>
 
         {isLoading && <p className="text-muted-foreground">{t("Loading clips...")}</p>}
         {isError && <p className="text-destructive">{t("Could not load the clip list.")}</p>}
@@ -151,20 +172,27 @@ export function DetectorTrainingFrames() {
                     {clip.trackingLevel ? ` · ${clip.trackingLevel}` : ""}
                   </p>
                 </div>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  disabled={busySetId !== null}
-                  onClick={() => pull(clip)}
-                >
-                  {busySetId === clip.seq ? (
-                    <>
-                      <Loader2 className="h-4 w-4 animate-spin" /> {progress}%
-                    </>
-                  ) : (
-                    t("Pull frames")
+                <div className="flex shrink-0 flex-wrap justify-end gap-1.5">
+                  {(clip.teachingFrames?.length ?? 0) > 0 && (
+                    <Button variant="default" size="sm" disabled={busySetId !== null} onClick={() => pull(clip, true)}>
+                      {t("{n} sure frames, labelled", { n: clip.teachingFrames?.length ?? 0 })}
+                    </Button>
                   )}
-                </Button>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    disabled={busySetId !== null}
+                    onClick={() => pull(clip)}
+                  >
+                    {busySetId === clip.seq ? (
+                      <>
+                        <Loader2 className="h-4 w-4 animate-spin" /> {progress}%
+                      </>
+                    ) : (
+                      t("Pull frames")
+                    )}
+                  </Button>
+                </div>
               </div>
             ))}
           </div>

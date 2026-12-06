@@ -183,7 +183,7 @@ export function AvMechanicsTrackerDialog({
 
   async function handleStop() {
     changeStep("analyzing");
-    const result = await stopRecordingAndAnalyze();
+    const result = await stopRecordingAndAnalyze({ liftName: drillName });
     if (!result) {
       // THE TAKE WAS FILMED, SO IT GETS A ROW (Rule #1, 2026-11-29). This used to go straight back
       // to the camera with nothing written: no row, no reason, no trace that a camera ran.
@@ -236,7 +236,7 @@ export function AvMechanicsTrackerDialog({
     // ruler is the scale as before; with neither, the numbers that need a scale come back blank
     // and the take still saves. This tracker runs no scale blend, so height is not averaged in.
     // A throw or a stride stands tall at some point: the head gives the distance with no feet seen.
-    const lidar = lidarFloorWitness({ recording, activeFormat, frames: nativeRawFrames, heightIn, standsUpright: true });
+    const lidar = lidarFloorWitness({ recording, activeFormat, frames: nativeRawFrames, heightIn, standsUpright: true, exercise: drillName });
     const scaleFactor = lidar.estimate?.scale ?? heightScale ?? null;
     scaleFactorRef.current = scaleFactor;
     scaleSourceRef.current = lidar.estimate ? "lidar" : heightScale != null ? "height" : null;

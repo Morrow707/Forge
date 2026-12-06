@@ -218,6 +218,8 @@ export function AvSwingTrackerDialog({
     // Pinned before anything can close the dialog -- see capturedSetRef.
     capturedSetRef.current = setNumber ?? null;
     const result = await stopRecordingAndAnalyze({
+      // The lift's learned way of reading MediaPipe beside Apple's skeleton (second-skeleton-learning.ts).
+      liftName: exerciseName ?? undefined,
       // THE CAMERA CLOSES WHEN THE RECORDER STOPS, not when the analysis ends -- same
       // change the bar and jump dialogs got, and the reason this one needed a set number
       // threading through it first. Only when the parent gave us somewhere to hand the
@@ -368,6 +370,7 @@ export function AvSwingTrackerDialog({
     // bar and the jump (lidar-floor-witness.ts).
     // Since 2026-11-30 LiDAR is the main ruler when it has a reading (reconcileScaleEstimates).
     const lidar = lidarFloorWitness({
+      exercise: exerciseName,
       // The feet stay on the floor: read them where they stand, not on the walk in.
       feetStayOnTheFloor: true,
       recording: recordingStats,

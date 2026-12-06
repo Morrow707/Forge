@@ -1,0 +1,30 @@
+{
+  "versions": [
+    {
+      "id": "lidar-dumbbell-shoulder-press-v1",
+      "exercise": "Dumbbell Shoulder Press",
+      "date": "2026-12-06",
+      "biasFraction": -0.2514,
+      "uncertaintyFloor": 0.06,
+      "evidence": {
+        "takes": 3,
+        "meanAbsErrorPctBefore": 5.3,
+        "heldOutMeanAbsErrorPct": 4.63,
+        "allInMeanAbsErrorPct": 4.64
+      }
+    },
+    {
+      "id": "lidar-single-arm-dumbbell-row-v1",
+      "exercise": "Single-Arm Dumbbell Row",
+      "date": "2026-12-06",
+      "biasFraction": -0.4173,
+      "uncertaintyFloor": 0.2562,
+      "evidence": {
+        "takes": 5,
+        "meanAbsErrorPctBefore": 32.52,
+        "heldOutMeanAbsErrorPct": 18.79,
+        "allInMeanAbsErrorPct": 21.28
+      }
+    }
+  ]
+}

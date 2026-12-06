@@ -2358,7 +2358,7 @@ liveErrorPct: 0.06,
     shippedScaleX1000: 3.580201340526091,
     reportedRomCm: 32.0,
     sensorRomCm: 48.15,
-    liveErrorPct: -33.45,
+    liveErrorPct: -18.76,
     notes:
       "THE FIRST LEDGER ROW WITH A LIDAR CANDIDATE. 70lb, OVR 19 reps with rep 1 and rep 10 set-ups (Scott): right arm reps 2-9, " +
       "18.95in = 48.15cm, mean 0.96, peak 1.58. Forge 32.0cm (-33.5% as filmed), mean 0.73, peak 1.22, 8 of 8, file path, 0.5x. " +
@@ -2385,7 +2385,7 @@ liveErrorPct: 0.06,
     shippedScaleX1000: 2.423252146301169,
     reportedRomCm: 27.0,
     sensorRomCm: 44.79,
-    liveErrorPct: -39.18,
+    liveErrorPct: -23.06,
     notes:
       "Left arm, OVR reps 11-19 (rep 10 the set-up): 17.63in = 44.79cm, mean 0.86, peak 1.39. Forge 27.0cm (-39.7% as filmed), " +
       "mean 0.56, peak 0.86, 8 of 8 (the OVR counted 9 pulls), file path. LiDAR led at 1.66m to the feet, carried at 0.68; the " +
@@ -2437,7 +2437,7 @@ liveErrorPct: 0.06,
     shippedScaleX1000: 3.2521904984034317,
     reportedRomCm: 39.4,
     sensorRomCm: 43.05,
-    liveErrorPct: -7.62,
+    liveErrorPct: -3.07,
     notes:
       "Set 2, 70lb, the first take with LiDAR read at the working wrist (build 899). OVR 18 reps, rep 1 and rep 10 the set-ups " +
       "(Scott): right arm reps 2-9, 16.95in = 43.05cm, mean 0.88, peak 1.41. Forge 39.4cm (-8.5% as filmed), mean 0.87, peak 0.96, " +
@@ -2463,7 +2463,7 @@ liveErrorPct: 0.06,
     shippedScaleX1000: 4.359145066928978,
     reportedRomCm: 52.2,
     sensorRomCm: 57.4,
-    liveErrorPct: -9.29,
+    liveErrorPct: -7.61,
     notes:
       "Set 1, 30lb dumbbells x 8 at 0.5x. Scott's screen shows the set's last nine OVR rows; the first visible (0.40, 15.8in) is the " +
       "second set-up rep (skip the first two), so the truth is the eight after it: 22.6in = 57.40cm, mean 0.91, peak 1.46. Forge 52.2cm " +
@@ -2488,7 +2488,7 @@ liveErrorPct: 0.06,
     shippedScaleX1000: 4.47179764603897,
     reportedRomCm: 55.7,
     sensorRomCm: 55.18,
-    liveErrorPct: 0.75,
+    liveErrorPct: 0.44,
     notes:
       "Set 2, 30lb dumbbells x 11 on the OVR, the first 3 the set-ups (Scott): reps 4-11, 21.73in = 55.18cm, mean 0.89, peak 1.35. " +
       "Forge 55.7cm (+0.9% as filmed), mean 0.92 (+2.9%), peak 1.38 (+2.1%), 8 of 8. Overwatch stepped LiDAR out again. Round thirty-two.",
@@ -2562,7 +2562,7 @@ liveErrorPct: 0.06,
     shippedScaleX1000: 2.963384864263383,
     reportedRomCm: 29,
     sensorRomCm: 42.89,
-    liveErrorPct: -32.17,
+    liveErrorPct: -16.98,
     notes:
       "Round thirty-three, 70lb, OVR 18 reps, the two at about 0.5 m/s (rep 1 and rep 10) the set-ups (Scott): right arm reps 2-9, " +
       "16.89in = 42.89cm, mean 0.881, peak 1.39. Forge 29.0cm (-32.4%), mean 0.59, peak 0.97, 8 of 8, the declared side traced. " +
@@ -2588,7 +2588,7 @@ liveErrorPct: 0.06,
     shippedScaleX1000: 2.3003863217064165,
     reportedRomCm: 21.6,
     sensorRomCm: 43.62,
-    liveErrorPct: -50.19,
+    liveErrorPct: -44.55,
     notes:
       "Round thirty-three, 70lb, left arm OVR reps 11-18: 17.18in = 43.62cm, mean 0.895, peak 1.44. Forge 21.6cm (-50.5%), mean 0.52, " +
       "peak 0.75, 8 of 8 (6 in the range), the declared side traced. LiDAR led (hands at 0.529 of the feet's distance) with the 3D pair " +
