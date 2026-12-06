@@ -24,6 +24,8 @@ const NO_IMPLEMENT_IN_THE_SCENE = [
   "av-horizontal-load-tracker-dialog.tsx",
   "av-goniometer-capture-dialog.tsx",
   "av-overhead-squat-capture-dialog.tsx",
+  // An athlete standing still for a leg length (2026-12-06): no equipment in the picture.
+  "av-leg-length-capture-dialog.tsx",
 ];
 
 describe("every AV dialog with an implement asks the object detector for it", () => {

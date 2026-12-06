@@ -8,6 +8,7 @@ import { AvCameraChrome } from "@/components/av-camera-chrome";
 import { visionJointsToWorldLandmarks, visionBody3DToWorldLandmarks } from "@/lib/vision-body-landmarks";
 import { assessOverheadSquat, type OverheadSquatAssessment } from "@/lib/movement-screen-vision";
 import { OverheadSquatResult } from "@/components/overhead-squat-result";
+import { logDebug } from "@/lib/debug-console";
 import type { PoseFrame } from "@/lib/pose-tracking";
 import { useT } from "@/i18n";
 
@@ -99,13 +100,24 @@ export function AvOverheadSquatCaptureDialog({
     if (body) setResult(body);
     setReadingFeet(true);
     const clipUrl = URL.createObjectURL(captured.blob);
+    // How long MediaPipe takes on a real phone is the open question before it runs beside every
+    // tracker (Scott, 2026-12-06), so every pass says so in the debug console.
+    const passStartedAt = performance.now();
     try {
       const { analyzeVideoPose } = await import("@/lib/video-pose-analysis");
       const footFrames = await analyzeVideoPose(clipUrl);
+      logDebug(
+        "SCREEN",
+        `MediaPipe pass: ${footFrames.length} frames with a body in ${Math.round(performance.now() - passStartedAt)}ms; Apple had ${frames.length} frames`,
+      );
       const full = body ? assessOverheadSquat(frames, footFrames) : assessOverheadSquat(footFrames);
       if (full) setResult(full);
       else if (!body) setNoReading(true);
-    } catch {
+    } catch (err) {
+      logDebug(
+        "SCREEN",
+        `MediaPipe pass failed after ${Math.round(performance.now() - passStartedAt)}ms: ${err instanceof Error ? err.message : String(err)}`,
+      );
       setFeetUnread(true);
       if (!body) setNoReading(true);
     } finally {

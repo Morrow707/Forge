@@ -29,6 +29,7 @@ import {
 } from "@shared/movement-screen";
 import { OverheadSquatCaptureDialog } from "@/components/overhead-squat-capture-dialog";
 import { AvOverheadSquatCaptureDialog } from "@/components/av-overhead-squat-capture-dialog";
+import { AvLegLengthCaptureDialog } from "@/components/av-leg-length-capture-dialog";
 import { isAvPreviewPlatform } from "@/lib/native-av-preview";
 import { isArMeasureSupported, measureWithAR } from "@/lib/ar-measure";
 import { ReadFailed } from "@/components/read-failed";
@@ -277,10 +278,9 @@ function NewScreenDialog({
     if (result) setScores((s) => ({ ...s, [key]: result.inches.toFixed(1) }));
   }
 
-  async function measureLegLengthWithAR() {
-    const result = await measureWithAR();
-    if (result) setLegLength(result.inches.toFixed(1));
-  }
+  // Leg length is read by Apple's body tracker and the LiDAR floor ruler, never ARKit (Scott,
+  // 2026-12-06: "No ARKit, it doesn't work well with other systems"). Typing always works.
+  const [legLengthCaptureOpen, setLegLengthCaptureOpen] = useState(false);
 
   const { data: batteries = [] } = useQuery<Battery[]>({
     queryKey: ["/api/coach/movement-screens/batteries"],
@@ -407,19 +407,26 @@ function NewScreenDialog({
                       value={legLength}
                       onChange={(e) => setLegLength(e.target.value)}
                     />
-                    {arSupported && (
+                    {isAvPreviewPlatform() && (
                       <Button
                         type="button"
                         size="icon"
                         variant="outline"
-                        title={t("Measure with AR")}
-                        aria-label={t("Measure leg length with AR")}
-                        onClick={() => void measureLegLengthWithAR()}
+                        title={t("Measure with the camera")}
+                        aria-label={t("Measure leg length with the camera")}
+                        onClick={() => setLegLengthCaptureOpen(true)}
                       >
                         <Ruler className="h-3.5 w-3.5" />
                       </Button>
                     )}
                   </div>
+                  {isAvPreviewPlatform() && (
+                    <AvLegLengthCaptureDialog
+                      open={legLengthCaptureOpen}
+                      onOpenChange={setLegLengthCaptureOpen}
+                      onUseLength={(inches) => setLegLength(String(inches))}
+                    />
+                  )}
                 </div>
               )}
               {batteryDetail.tests.map((test) => (

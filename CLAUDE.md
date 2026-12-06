@@ -8622,6 +8622,18 @@ that goes red with the fix reverted:
   guess (`ANKLE_ROLL_FAULT_DEG` 8, `FEET_TURNED_OUT_FAULT_DEG` 30, `HEEL_LIFT_FAULT_DEG` 10). Not built: the
   Apple-vs-MediaPipe ankle comparison, LiDAR depth at the foot, the other screen tests. Not checked on a phone or
   a real foot. `movement-screen-feet.test.ts`. Client: `verify_build`.
+- **2026-12-06: Y-BALANCE LEG LENGTH IS MEASURED WITHOUT ARKIT, AND MEDIAPIPE RUNS BESIDE EVERY CAMERA SYSTEM NEXT.**
+  Scott: "No ARKit, it doesn't work well with other systems" and "Yes to both". The leg-length button now opens
+  `av-leg-length-capture-dialog.tsx`: a 3-second standing take, Apple's hip and ankle joints times the LiDAR floor
+  ruler's metres per pixel (`client/src/lib/leg-length-from-take.ts`). It measures hip joint to ankle joint, which reads
+  a little short of the ASIS-to-inner-ankle tape; no correction is applied, the coach can change the number, typing
+  always works, and no LiDAR or no legs seen gives a sentence, never a number. The hop and Y-Balance distance buttons
+  still use ARKit (`ar-measure.ts`) until the skeleton-plus-LiDAR distance step replaces them. The overhead squat's
+  MediaPipe pass logs its time and frame count (`SCREEN` in the debug console): Scott's first take on a phone answers
+  whether MediaPipe can run beside all eight trackers. Agreed order after that: MediaPipe as a second skeleton on every
+  tracker's clip (recorded only), overwatch reading both, LiDAR depth at MediaPipe's feet and hands (needs saved depth
+  images), MediaPipe hands against the object tracker. MediaPipe never replaces Apple's tracker (Rule #2). Nothing
+  here has run on a phone.
 - **2026-12-06: WEIGH-INS ARE FOR EVERY ROLE THAT TRAINS, AN ENTRY CAN BE CORRECTED, BODY FAT IS HIDDEN FOR MINORS.**
   Scott: "coaches could log weights that's fine", "hide 3 for minors". Part one of six (then: weigh-ins feed the
   age-and-sport comparison and coaches count in it, Scott's own admin account left out; goals for coaches and

@@ -7108,5 +7108,14 @@
   "Seen, fine": "Visto, bien",
   "Seen, flagged": "Visto, marcado",
   "Not visible from this angle": "No se ve desde este ángulo",
-  "Not seen on this take": "No se vio en esta toma"
+  "Not seen on this take": "No se vio en esta toma",
+  "LiDAR gave no distance on this take, so there is no leg length. Type it in instead.": "LiDAR no dio una distancia en esta toma, así que no hay longitud de pierna. Escríbela a mano.",
+  "The hips and ankles were not seen clearly on this take, so there is no leg length. Type it in instead.": "Las caderas y los tobillos no se vieron con claridad en esta toma, así que no hay longitud de pierna. Escríbela a mano.",
+  "Stand still with the hips and feet in frame, then record a few seconds.": "Quédate quieto con las caderas y los pies en el encuadre y graba unos segundos.",
+  "Leg length: {inches} in": "Longitud de pierna: {inches} in",
+  "Left {left}, right {right}": "Izquierda {left}, derecha {right}",
+  "Measured hip joint to ankle joint, which reads a little shorter than a tape from the front of the hip bone to the inner ankle. Change it if you measured with a tape.": "Medido de la articulación de la cadera a la del tobillo, que da un poco menos que una cinta desde el frente del hueso de la cadera hasta el tobillo interno. Cámbialo si lo mediste con cinta.",
+  "Use this length": "Usar esta longitud",
+  "Measure with the camera": "Medir con la cámara",
+  "Measure leg length with the camera": "Medir la longitud de pierna con la cámara"
 }
