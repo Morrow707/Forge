@@ -20,7 +20,7 @@ See the RULE #1 section at the top of CLAUDE.md for the full statement.
 -0.4173, floor 0.2562) and the dumbbell press (bias -0.2514): every ledger row of both moved closer to the OVR (row right
 -33.45 -> -18.76%, left -39.18 -> -23.06%, 12-04 right -32.17 -> -16.98%, left -50.19 -> -44.55%, set 2 -7.62 -> -3.07%;
 press -9.29 -> -7.61%, +0.75 -> +0.44%). The row's left side is still far out: one bias cannot cover both sides (LiDAR
-reads the left lower). MediaPipe and the detector record their sure frames from build 919; nothing learned for them yet.
+reads the left lower). MediaPipe and the detector record their sure frames from build 920; nothing learned for them yet.
 Run `scripts/teach-the-cameras.ts --write` after each round's ledger rows and fixture.
 
 **NEW SINCE ROUND THIRTY-THREE, 2026-12-06, NOT YET FILMED: MEDIAPIPE IS A SECOND SKELETON ON ALL EIGHT TRACKERS.**
