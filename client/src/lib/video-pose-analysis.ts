@@ -132,3 +132,71 @@ async function analyseLoadedVideo(
   onProgress?.(1);
   return frames;
 }
+
+/** A loaded clip MediaPipe can be asked about at any time in it, in any order. The second
+ *  skeleton (second-skeleton-runner.ts) reads a clip once evenly, then searches the moments Apple's
+ *  body tracker lost the lifter. Close it when done: it holds a media session open. */
+export type PoseVideoSession = {
+  duration: number;
+  /** The lifter MediaPipe sees at `t` seconds, or null when it sees nobody (or the seek stalled). */
+  readAt: (t: number) => Promise<PoseFrame | null>;
+  close: () => void;
+};
+
+// A seek that never reports back is a read with nobody in it, never a hang.
+const SEEK_TIMEOUT_MS = 2000;
+const SAME_TIME_SECONDS = 1e-4;
+
+function seekTo(video: HTMLVideoElement, t: number): Promise<boolean> {
+  if (Math.abs(video.currentTime - t) < SAME_TIME_SECONDS) return Promise.resolve(true);
+  return new Promise((resolve) => {
+    const timer = setTimeout(() => {
+      video.removeEventListener("seeked", onSeeked);
+      resolve(false);
+    }, SEEK_TIMEOUT_MS);
+    function onSeeked() {
+      clearTimeout(timer);
+      video.removeEventListener("seeked", onSeeked);
+      resolve(true);
+    }
+    video.addEventListener("seeked", onSeeked);
+    video.currentTime = t;
+  });
+}
+
+export async function openPoseVideoSession(videoUrl: string): Promise<PoseVideoSession> {
+  const landmarker = await getOfflinePoseLandmarker();
+  const video = document.createElement("video");
+  // Same three settings, same reasons, as analyzeVideoPose above.
+  video.crossOrigin = "anonymous";
+  video.src = resolveApiUrl(videoUrl);
+  video.muted = true;
+  video.playsInline = true;
+  const close = () => {
+    video.pause();
+    video.removeAttribute("src");
+    video.load();
+  };
+  try {
+    await new Promise<void>((resolve, reject) => {
+      video.addEventListener("loadedmetadata", () => resolve(), { once: true });
+      video.addEventListener("error", () => reject(new Error("Could not load this video for analysis.")), { once: true });
+    });
+    const duration = await resolveVideoDuration(video);
+    const readAt = async (t: number): Promise<PoseFrame | null> => {
+      const at = Math.max(0, Math.min(t, duration));
+      if (!(await seekTo(video, at))) return null;
+      // Always forward, whatever order the times are asked in: see analyseLoadedVideo's comment.
+      const timestampMs = Math.max(Math.round(performance.now()), lastOfflineTimestampMs + 1);
+      const detection = landmarker.detectForVideo(video, timestampMs);
+      lastOfflineTimestampMs = timestampMs;
+      const landmarks = detection.landmarks[0];
+      const worldLandmarks = detection.worldLandmarks[0];
+      return landmarks && worldLandmarks && isPlausibleHumanFrame(landmarks) ? { t: at, landmarks, worldLandmarks } : null;
+    };
+    return { duration: Number.isFinite(duration) ? duration : 0, readAt, close };
+  } catch (err) {
+    close();
+    throw err;
+  }
+}

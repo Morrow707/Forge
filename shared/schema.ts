@@ -10393,6 +10393,36 @@ export const trackingDiagnosticsSchema = z.object({
             .optional(),
         })
         .optional(),
+      /** MediaPipe beside Apple's body tracker, 2026-12-06. See client/src/lib/second-skeleton-runner.ts. */
+      secondSkeleton: z
+        .object({
+          ran: z.boolean().optional(),
+          durationMs: z.number().optional(),
+          samplesRead: z.number().optional(),
+          searched: z.number().optional(),
+          foundBySearch: z.number().optional(),
+          stoppedEarlyBecause: z.string().nullable().optional(),
+          unavailableBecause: z.string().max(500).nullable().optional(),
+          samplesWithBody: z.number().optional(),
+          agreement: z
+            .object({
+              framesCompared: z.number().optional(),
+              jointsCompared: z.number().optional(),
+              medianErrorTorso: z.number().nullable().optional(),
+              transform: z.string().nullable().optional(),
+              timeOffsetSeconds: z.number().nullable().optional(),
+              usable: z.boolean().optional(),
+              notUsedBecause: z.string().nullable().optional(),
+            })
+            .optional(),
+          framesFilled: z.number().optional(),
+          jointsFilled: z.record(z.string(), z.number()).optional(),
+          jointsReplacedAsJumped: z.number().optional(),
+          disputesKept: z.number().optional(),
+          otherPersonSkipped: z.number().optional(),
+          usedAlone: z.boolean().optional(),
+        })
+        .optional(),
       // Box-jump-only (see AvBodyTrackingPlugin.swift's detectBoxTopCandidate) -- Vision's own
       // median-of-candidate-frames read on where the box's top surface sits, in normalized
       // image-space Y. This is a DIFFERENT detector from objectDetection below (that's the

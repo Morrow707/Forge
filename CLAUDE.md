@@ -8634,6 +8634,19 @@ that goes red with the fix reverted:
   tracker's clip (recorded only), overwatch reading both, LiDAR depth at MediaPipe's feet and hands (needs saved depth
   images), MediaPipe hands against the object tracker. MediaPipe never replaces Apple's tracker (Rule #2). Nothing
   here has run on a phone.
+- **2026-12-06: MEDIAPIPE IS A SECOND SKELETON BESIDE APPLE'S ON ALL EIGHT NATIVE TRACKERS.** Scott: "nothing rejects so
+  if media pipe doesn't know ai overwatch should be searching for something that's accurate, if media pipe does know then
+  we can use it. All camera systems work separately but together." `use-av-body-tracking.ts` starts
+  `startSecondSkeleton` on the saved 720p copy beside Apple's file read and joins it before the replay frames are built
+  (`second-skeleton-runner.ts`: an even pass at 15 reads a second, then a search of every moment Apple lost the lifter or
+  saw a key joint faintly, trying the frame either side; at most 10s after Apple finishes, plus 3s grace; any failure keeps
+  Apple's frames and records why). `second-skeleton.ts` is overwatch's rule: used only when the skeletons agree (median
+  0.2 torso, rotation and a 0.2s clock shift searched); fills lost frames and faint joints from the same person only;
+  replaces an Apple joint only when it jumped and MediaPipe's did not; MediaPipe alone when Apple saw almost nothing.
+  `recording.secondSkeleton` is in the diagnostics (schema declared), filled frames carry `filledBy: "mediapipe"`, and the
+  overhead squat takes its feet from the same read (one pass per take). MediaPipe loads only when the clip is read
+  (`every-tracker-gets-the-second-skeleton.test.ts`). Not run on a phone or in a browser; every threshold is a guess.
+  Still to build: LiDAR depth at MediaPipe's feet and hands, MediaPipe hands against the object tracker.
 - **2026-12-06: WEIGH-INS ARE FOR EVERY ROLE THAT TRAINS, AN ENTRY CAN BE CORRECTED, BODY FAT IS HIDDEN FOR MINORS.**
   Scott: "coaches could log weights that's fine", "hide 3 for minors". Part one of six (then: weigh-ins feed the
   age-and-sport comparison and coaches count in it, Scott's own admin account left out; goals for coaches and

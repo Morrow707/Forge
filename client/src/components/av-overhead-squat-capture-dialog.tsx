@@ -52,7 +52,6 @@ export function AvOverheadSquatCaptureDialog({
   const [noReading, setNoReading] = useState(false);
   // Apple's body pose has an ankle and no foot, so the feet are read in a second pass over the
   // clip the phone just recorded, with MediaPipe's heel and toe points, on the phone itself.
-  const [readingFeet, setReadingFeet] = useState(false);
   const [feetUnread, setFeetUnread] = useState(false);
   const recordTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -61,7 +60,6 @@ export function AvOverheadSquatCaptureDialog({
       if (recordTimeoutRef.current) clearTimeout(recordTimeoutRef.current);
       setResult(null);
       setNoReading(false);
-      setReadingFeet(false);
       setFeetUnread(false);
     }
   }, [open]);
@@ -75,7 +73,6 @@ export function AvOverheadSquatCaptureDialog({
   function startCapture() {
     setResult(null);
     setNoReading(false);
-    setReadingFeet(false);
     setFeetUnread(false);
     startRecording();
     recordTimeoutRef.current = setTimeout(() => void finishRecording(), RECORD_MS);
@@ -93,37 +90,22 @@ export function AvOverheadSquatCaptureDialog({
       landmarks: [],
       worldLandmarks: visionBody3DToWorldLandmarks(frame) ?? visionJointsToWorldLandmarks(frame),
     }));
-    // The body read first, so the grade shows straight away; the feet follow when the second
-    // pass finishes. Rule #1: a take with no body in it is never refused, it simply has no
-    // suggested grade, and if Apple's pose saw nothing MediaPipe's pass may still have.
+    // Rule #1: a take with no body in it is never refused, it simply has no suggested grade, and
+    // if Apple's pose saw nothing MediaPipe's read of the clip may still have.
     const body = assessOverheadSquat(frames, []);
     if (body) setResult(body);
-    setReadingFeet(true);
-    const clipUrl = URL.createObjectURL(captured.blob);
-    // How long MediaPipe takes on a real phone is the open question before it runs beside every
-    // tracker (Scott, 2026-12-06), so every pass says so in the debug console.
-    const passStartedAt = performance.now();
-    try {
-      const { analyzeVideoPose } = await import("@/lib/video-pose-analysis");
-      const footFrames = await analyzeVideoPose(clipUrl);
-      logDebug(
-        "SCREEN",
-        `MediaPipe pass: ${footFrames.length} frames with a body in ${Math.round(performance.now() - passStartedAt)}ms; Apple had ${frames.length} frames`,
-      );
-      const full = body ? assessOverheadSquat(frames, footFrames) : assessOverheadSquat(footFrames);
-      if (full) setResult(full);
-      else if (!body) setNoReading(true);
-    } catch (err) {
-      logDebug(
-        "SCREEN",
-        `MediaPipe pass failed after ${Math.round(performance.now() - passStartedAt)}ms: ${err instanceof Error ? err.message : String(err)}`,
-      );
-      setFeetUnread(true);
-      if (!body) setNoReading(true);
-    } finally {
-      URL.revokeObjectURL(clipUrl);
-      setReadingFeet(false);
-    }
+    // The feet come from the second skeleton the hook already ran on this clip (MediaPipe beside
+    // Apple's, see second-skeleton-runner.ts): one MediaPipe pass per take, never two.
+    const footFrames = captured.secondSkeletonFrames;
+    const second = captured.recordingStats.secondSkeleton;
+    logDebug(
+      "SCREEN",
+      `MediaPipe: ${footFrames.length} frames with a body in ${second?.durationMs ?? 0}ms; Apple had ${frames.length} frames`,
+    );
+    if (second && !second.ran) setFeetUnread(true);
+    const full = body ? assessOverheadSquat(frames, footFrames) : assessOverheadSquat(footFrames);
+    if (full) setResult(full);
+    else if (!body) setNoReading(true);
   }
 
   function closeDialog() {
@@ -209,7 +191,7 @@ export function AvOverheadSquatCaptureDialog({
 
             {result && (
               <div className="absolute inset-x-4 bottom-24 max-h-[55vh] overflow-y-auto rounded-lg border border-white/20 bg-black/70 p-3 text-white backdrop-blur-sm">
-                <OverheadSquatResult result={result} readingFeet={readingFeet} feetUnread={feetUnread} muted="text-white/70" />
+                <OverheadSquatResult result={result} readingFeet={false} feetUnread={feetUnread} muted="text-white/70" />
               </div>
             )}
           </div>

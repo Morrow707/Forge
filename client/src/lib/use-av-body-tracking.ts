@@ -27,6 +27,7 @@ import {
 import { buildSkeletonReplayFrames } from "@/lib/vision-body-landmarks";
 import type { PoseFrame } from "@/lib/pose-tracking";
 import { salvageFailedAnalysis } from "@/lib/stalled-analysis-salvage";
+import { describeSecondSkeleton, startSecondSkeleton } from "@/lib/second-skeleton-runner";
 
 const MS_PER_SECOND = 1000;
 
@@ -411,6 +412,8 @@ export function useAvBodyTracking(active: boolean, orientation?: "portrait" | "l
         skeletonFrames: PoseFrame[];
         captureDeviceInfo: CaptureDeviceInfo;
         recordingStats: AvAnalysisResult;
+        /** MediaPipe's own read of the saved copy, in its own picture (see second-skeleton-runner.ts). */
+        secondSkeletonFrames: PoseFrame[];
       }
     | null
   > {
@@ -446,6 +449,8 @@ export function useAvBodyTracking(active: boolean, orientation?: "portrait" | "l
         skeletonFrames: PoseFrame[];
         captureDeviceInfo: CaptureDeviceInfo;
         recordingStats: AvAnalysisResult;
+        /** MediaPipe's own read of the saved copy, in its own picture (see second-skeleton-runner.ts). */
+        secondSkeletonFrames: PoseFrame[];
       }
     | null
   > {
@@ -492,6 +497,13 @@ export function useAvBodyTracking(active: boolean, orientation?: "portrait" | "l
     // second handler only stops the browser reporting it as unhandled in the window between the
     // two, which is now long enough to matter.
     blobPromise.catch(() => {});
+    // THE SECOND SKELETON STARTS HERE, beside Apple's file read: MediaPipe reads the saved copy as
+    // soon as it exists. Loaded on demand, so MediaPipe never enters the app's first download.
+    const secondSkeleton = startSecondSkeleton(blobPromise, async (url) =>
+      (await import("./video-pose-analysis")).openPoseVideoSession(url),
+    );
+    // The picture's size, from any frame Apple sends, for frames MediaPipe fills where Apple saw nobody.
+    let frameSize: { width: number; height: number } | null = null;
 
     // The file read's frames, if there is a file read. Live frames have been collecting in
     // liveFramesRef since Record was tapped; which set is the take is decided below from what
@@ -499,6 +511,7 @@ export function useAvBodyTracking(active: boolean, orientation?: "portrait" | "l
     const fileFrames: NativePoseFrame[] = [];
     const unsubscribe = onAvPoseFrame((frame) => {
       if (frame.source === "live") return;
+      if (!frameSize && frame.frameWidth > 0) frameSize = { width: frame.frameWidth, height: frame.frameHeight };
       // BEFORE the tracked check, deliberately. Progress means "how far through the clip has
       // the analysis got", and a frame Vision found no body in is just as analyzed as one it
       // did -- gating this on `tracked` would make the bar crawl on exactly the takes that are
@@ -551,6 +564,7 @@ export function useAvBodyTracking(active: boolean, orientation?: "portrait" | "l
             elapsedSeconds: (Date.now() - analysisStartedAt) / MS_PER_SECOND,
           });
       if (!salvaged) {
+        secondSkeleton.abandon();
         // AFTER the blob read, never before: deleting the original out from under an in-flight
         // re-encode is how a failed analysis would also cost the video.
         void blobPromise.catch(() => {}).then(() => deleteAvRecording(path));
@@ -582,7 +596,7 @@ export function useAvBodyTracking(active: boolean, orientation?: "portrait" | "l
     // WITH SEVERAL PEOPLE IN THE PICTURE, THE LIFTER IS PICKED AGAIN NOW THAT THE TAKE IS WHOLE.
     // See the-lifter-among-several-people.ts. A take with one person in it comes back untouched.
     const lifter = chooseTheLifter(framesAsThePhoneChose);
-    const rawFrames = lifter.choice ? lifter.frames.filter((f) => f.tracked) : framesAsThePhoneChose;
+    const lifterFrames = lifter.choice ? lifter.frames.filter((f) => f.tracked) : framesAsThePhoneChose;
     if (lifter.choice) {
       recordingStats = { ...recordingStats, bodiesInView: { ...recordingStats.bodiesInView, afterTheTake: lifter.choice } };
       logDebug(
@@ -592,6 +606,17 @@ export function useAvBodyTracking(active: boolean, orientation?: "portrait" | "l
           `${lifter.choice.framesSwapped} frames moved to them, ${lifter.choice.framesLifterMissing} left empty`,
       );
     }
+    // THE SECOND SKELETON JOINS HERE: overwatch puts MediaPipe's read beside Apple's, joint by joint,
+    // and searches the moments Apple lost the lifter. See second-skeleton.ts. Never refuses: on any
+    // failure Apple's frames come back exactly as they were, with the reason recorded.
+    const liveSize = liveFrames.find((f) => f.frameWidth > 0);
+    const second = await secondSkeleton.finish(
+      lifterFrames,
+      frameSize ?? (liveSize ? { width: liveSize.frameWidth, height: liveSize.frameHeight } : null),
+    );
+    const rawFrames = second.frames;
+    recordingStats = { ...recordingStats, secondSkeleton: second.report };
+    logDebug("CAM", describeSecondSkeleton(second.report));
     if (salvagedFrames) {
       setAnalyzedFrames(rawFrames.length);
     } else if (recordingStats.analysisPath === "live") {
@@ -620,7 +645,7 @@ export function useAvBodyTracking(active: boolean, orientation?: "portrait" | "l
       return null;
     }
     void deleteAvRecording(path);
-    return { blob, rawFrames, skeletonFrames, captureDeviceInfo, recordingStats };
+    return { blob, rawFrames, skeletonFrames, captureDeviceInfo, recordingStats, secondSkeletonFrames: second.mediapipeFrames };
   }
 
   function cancelAnalysis() {

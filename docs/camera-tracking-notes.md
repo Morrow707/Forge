@@ -16,6 +16,19 @@ See the RULE #1 section at the top of CLAUDE.md for the full statement.
 
 ## STATUS BOARD -- READ THIS FIRST ON ANY CALIBRATION DAY (updated 2026-12-04, round thirty-three: the bench, the row and the dumbbell press, set 1, on the camera code of build 901)
 
+**NEW SINCE ROUND THIRTY-THREE, 2026-12-06, NOT YET FILMED: MEDIAPIPE IS A SECOND SKELETON ON ALL EIGHT TRACKERS.**
+`client/src/lib/second-skeleton.ts` (the joint-by-joint rule) and `second-skeleton-runner.ts` (the passes), joined in
+`use-av-body-tracking.ts`. MediaPipe reads the saved 720p copy (15 reads a second, started the moment the copy exists),
+then searches every moment Apple lost the lifter or saw a key joint faintly. Used only when the two skeletons agree
+(median joint gap 0.2 torso or less, with the clip's rotation and a clock shift of up to 0.2s searched); then it fills
+frames Apple lost, fills joints Apple saw faintly, and replaces an Apple joint only when it jumped from its neighbours and
+MediaPipe's did not. Another person's body is never used. Apple saw almost nothing: MediaPipe's read is used alone (Rule #1).
+Waits at most 10s after Apple finishes (+3s grace). Read `recording.secondSkeleton` in the export (and the CAM line in the
+debug console) on the next take: whether it ran, how long, `agreement.usable` / `medianErrorTorso` / `transform` /
+`timeOffsetSeconds`, `framesFilled`, `jointsFilled`, `jointsReplacedAsJumped`, `disputesKept`. Every threshold is a guess.
+Frames it filled carry `filledBy: "mediapipe"`. Expected first effect: the bench's lost-at-the-chest frames and the row's
+far-side wrist. Not run on a phone or in a browser yet.
+
 **ROUND THIRTY-THREE, 2026-12-04 (0.5x, filmed between build 901 and 907; the camera code is the same in both): ONE BUG, ONE STEP PER LIFT.**
 OVR rules (Scott): the press skips its first 2 reps (reps 3-10); the row skips the two reps near 0.5 m/s (rep 1 and
 rep 10), right arm first, right 2-9, left 11-18.

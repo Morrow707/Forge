@@ -1,3 +1,4 @@
+import type { SecondSkeletonRunReport } from "./second-skeleton-runner";
 import { registerPlugin } from "@capacitor/core";
 import { Capacitor } from "@capacitor/core";
 
@@ -145,6 +146,8 @@ export type PoseFrame = {
   // request. See body-3d-ruler.ts for what the client does with the difference.
   body3DHeightM?: number;
   body3DHeightSource?: "measured" | "reference";
+  /** A frame Apple lost the body on, filled from the MediaPipe read of the clip (second-skeleton.ts). */
+  filledBy?: "mediapipe";
 };
 
 /** LiDAR's depth picture of the scene at Record, upright like the video: a coarse grid of
@@ -233,6 +236,8 @@ export type AvAnalysisResult = {
   wristGaps?: { left?: number; right?: number; either?: number; working?: number; workingSide?: string };
   /** How many people Vision saw on the take, and how often the followed body changed. */
   bodiesInView?: { mostInOneFrame?: number; framesWithSeveral?: number; framesObjectNamedAthlete?: number; handoversByObject?: number; handoversByCentre?: number; body3DOfAnotherPerson?: number; handsOfAnotherPerson?: number; choices?: number[][]; afterTheTake?: { people?: number; framesWithSeveralPeople?: number; scores?: { handTravel?: number; atTheObjectShare?: number | null; frames?: number; followedByPhoneShare?: number }[]; framesSwapped?: number; framesLifterMissing?: number; changedThePerson?: boolean } | null };
+  /** MediaPipe beside Apple's body tracker, 2026-12-06. See second-skeleton-runner.ts. */
+  secondSkeleton?: SecondSkeletonRunReport;
   // Vision's own raw normalized (0-1, bottom-left-origin) convention, same as PoseJoint.y
   // above -- see AvBodyTrackingPlugin.swift's detectBoxTopCandidate for how this is found
   // (VNDetectRectanglesRequest, median across the whole clip) and vision-body-landmarks.ts's
