@@ -8609,6 +8609,19 @@ that goes red with the fix reverted:
   roster-scoped). Not yet: pain on a photo-imported sheet, the camera graders for single-leg squat,
   lunge, push-up and landings (next, on the 3D skeleton every frame and LiDAR).
   `movement-screen-fixes.itest.ts`, `shared/movement-screen-fixes.test.ts`. Client: `verify_build`.
+- **2026-12-06: THE OVERHEAD SQUAT CAMERA READS THE FEET AND SAYS WHAT EACH ANGLE CAN SEE.** Scott: "Seeing an
+  ankle roll is easy it's tibia angle to foot, it's a joint." Apple's body pose has no foot points, so
+  `client/src/lib/movement-screen-feet.ts` reads MediaPipe's heel and toe (already shipped): ankle rolling in or
+  out (shin against the ankle-to-heel line, across the body, against the athlete's own standing angle), feet
+  turned out, heels lifting. On the phone it runs on the clip just recorded, on the device, after the body grade
+  shows (`analyzeVideoPose` on a blob URL; `resolveApiUrl` now passes `blob:`/`data:` through). Every check is
+  marked seen-fine / seen-flagged / not visible from this angle / not seen (`ScreenCheck`), the filming angle is
+  stated as a fact (`filmingViewOf`), and a foot fault counts toward the suggested grade. Rule #1: the browser
+  camera no longer refuses to record until a full body is in frame, and a take with no body says there is no
+  suggested grade and the coach enters it (it used to say "record it again"). Every threshold is an uncalibrated
+  guess (`ANKLE_ROLL_FAULT_DEG` 8, `FEET_TURNED_OUT_FAULT_DEG` 30, `HEEL_LIFT_FAULT_DEG` 10). Not built: the
+  Apple-vs-MediaPipe ankle comparison, LiDAR depth at the foot, the other screen tests. Not checked on a phone or
+  a real foot. `movement-screen-feet.test.ts`. Client: `verify_build`.
 - **2026-12-06: WEIGH-INS ARE FOR EVERY ROLE THAT TRAINS, AN ENTRY CAN BE CORRECTED, BODY FAT IS HIDDEN FOR MINORS.**
   Scott: "coaches could log weights that's fine", "hide 3 for minors". Part one of six (then: weigh-ins feed the
   age-and-sport comparison and coaches count in it, Scott's own admin account left out; goals for coaches and

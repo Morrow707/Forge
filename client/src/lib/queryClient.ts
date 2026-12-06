@@ -27,6 +27,9 @@ const NATIVE_API_BASE_URL = PUBLIC_ORIGIN;
 export function resolveApiUrl(url: string): string {
   if (!Capacitor.isNativePlatform()) return url;
   if (/^[a-z][a-z0-9+.-]*:\/\//i.test(url)) return url;
+  // A clip the phone just recorded is a blob: (or data:) URL on the device itself; it has no
+  // "//" after its scheme, so the line above would not catch it and it would be sent to the API.
+  if (/^(blob|data):/i.test(url)) return url;
   return `${NATIVE_API_BASE_URL}${url}`;
 }
 

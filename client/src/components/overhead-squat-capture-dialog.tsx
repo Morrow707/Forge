@@ -5,6 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { ensureCameraPermission } from "@/lib/native-camera";
 import { getPoseLandmarker, isFullBodyInFrame, type PoseFrame } from "@/lib/pose-tracking";
 import { assessOverheadSquat, type OverheadSquatAssessment } from "@/lib/movement-screen-vision";
+import { OverheadSquatResult } from "@/components/overhead-squat-result";
 import { Camera, Loader2, CheckCircle2, AlertTriangle } from "lucide-react";
 import type { PoseLandmarker } from "@mediapipe/tasks-vision";
 import { WebCameraChrome } from "@/components/web-camera-chrome";
@@ -44,6 +45,7 @@ export function OverheadSquatCaptureDialog({
   const [recording, setRecording] = useState(false);
   const [progress, setProgress] = useState(0);
   const [result, setResult] = useState<OverheadSquatAssessment | null>(null);
+  const [noReading, setNoReading] = useState(false);
 
   useEffect(() => {
     if (!open) return;
@@ -53,6 +55,7 @@ export function OverheadSquatCaptureDialog({
     setRecording(false);
     setProgress(0);
     setResult(null);
+    setNoReading(false);
     framesRef.current = [];
     recordingRef.current = false;
 
@@ -107,14 +110,18 @@ export function OverheadSquatCaptureDialog({
         const worldLandmarks = landmarks ? detection.worldLandmarks[0] ?? null : null;
         setPoseVisible(!!landmarks && isFullBodyInFrame(landmarks));
 
-        if (recordingRef.current && landmarks && worldLandmarks) {
-          framesRef.current.push({ t: now, landmarks, worldLandmarks });
+        // The take runs its full time whether or not a body is in frame on a given moment: a
+        // frame with nobody in it is simply not kept, and the take is never refused (Rule #1).
+        if (recordingRef.current) {
+          if (landmarks && worldLandmarks) framesRef.current.push({ t: now, landmarks, worldLandmarks });
           const elapsed = now - recordStartRef.current;
           setProgress(Math.min(1, elapsed / RECORD_MS));
           if (elapsed >= RECORD_MS) {
             recordingRef.current = false;
             setRecording(false);
-            setResult(assessOverheadSquat(framesRef.current));
+            const assessment = assessOverheadSquat(framesRef.current);
+            setResult(assessment);
+            setNoReading(assessment === null);
           }
         }
       }
@@ -138,6 +145,7 @@ export function OverheadSquatCaptureDialog({
     setRecording(true);
     setProgress(0);
     setResult(null);
+    setNoReading(false);
   }
 
   return (
@@ -180,28 +188,19 @@ export function OverheadSquatCaptureDialog({
           )}
         </div>
 
+        {noReading && !recording && (
+          <p className="text-sm text-muted-foreground">
+            {t("No body was found in this take, so there is no suggested grade. Enter the grade yourself.")}
+          </p>
+        )}
         {!result ? (
-          <Button type="button" onClick={startRecording} disabled={!poseVisible || recording || !!cameraError}>
+          <Button type="button" onClick={startRecording} disabled={recording || !!cameraError || modelLoading}>
             {recording ? <Loader2 className="h-4 w-4 animate-spin" /> : <Camera className="h-4 w-4" />}
             {recording ? t("Recording...") : t("Record Rep")}
           </Button>
         ) : (
           <div className="space-y-3 rounded-lg border border-border p-3">
-            <div className="flex items-center justify-between">
-              <p className="text-sm font-semibold">{t("Suggested grade")}</p>
-              <Badge variant={result.suggestedGrade >= 2 ? "default" : "destructive"} className="text-base">
-                {result.suggestedGrade}/3
-              </Badge>
-            </div>
-            {result.faults.length > 0 ? (
-              <ul className="space-y-1 text-xs text-muted-foreground">
-                {result.faults.map((f) => (
-                  <li key={f.code}>• {f.label}</li>
-                ))}
-              </ul>
-            ) : (
-              <p className="text-xs text-muted-foreground">{t("No compensations detected.")}</p>
-            )}
+            <OverheadSquatResult result={result} muted="text-muted-foreground" />
             <div className="flex justify-end gap-2">
               <Button type="button" variant="outline" size="sm" onClick={startRecording}>
                 {t("Retry")}

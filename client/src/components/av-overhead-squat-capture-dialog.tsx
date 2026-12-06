@@ -7,6 +7,7 @@ import { useAvBodyTracking } from "@/lib/use-av-body-tracking";
 import { AvCameraChrome } from "@/components/av-camera-chrome";
 import { visionJointsToWorldLandmarks, visionBody3DToWorldLandmarks } from "@/lib/vision-body-landmarks";
 import { assessOverheadSquat, type OverheadSquatAssessment } from "@/lib/movement-screen-vision";
+import { OverheadSquatResult } from "@/components/overhead-squat-result";
 import type { PoseFrame } from "@/lib/pose-tracking";
 import { useT } from "@/i18n";
 
@@ -48,6 +49,10 @@ export function AvOverheadSquatCaptureDialog({
 
   const [result, setResult] = useState<OverheadSquatAssessment | null>(null);
   const [noReading, setNoReading] = useState(false);
+  // Apple's body pose has an ankle and no foot, so the feet are read in a second pass over the
+  // clip the phone just recorded, with MediaPipe's heel and toe points, on the phone itself.
+  const [readingFeet, setReadingFeet] = useState(false);
+  const [feetUnread, setFeetUnread] = useState(false);
   const recordTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
@@ -55,6 +60,8 @@ export function AvOverheadSquatCaptureDialog({
       if (recordTimeoutRef.current) clearTimeout(recordTimeoutRef.current);
       setResult(null);
       setNoReading(false);
+      setReadingFeet(false);
+      setFeetUnread(false);
     }
   }, [open]);
 
@@ -67,6 +74,8 @@ export function AvOverheadSquatCaptureDialog({
   function startCapture() {
     setResult(null);
     setNoReading(false);
+    setReadingFeet(false);
+    setFeetUnread(false);
     startRecording();
     recordTimeoutRef.current = setTimeout(() => void finishRecording(), RECORD_MS);
   }
@@ -83,12 +92,26 @@ export function AvOverheadSquatCaptureDialog({
       landmarks: [],
       worldLandmarks: visionBody3DToWorldLandmarks(frame) ?? visionJointsToWorldLandmarks(frame),
     }));
-    const assessment = assessOverheadSquat(frames);
-    if (!assessment) {
-      setNoReading(true);
-      return;
+    // The body read first, so the grade shows straight away; the feet follow when the second
+    // pass finishes. Rule #1: a take with no body in it is never refused, it simply has no
+    // suggested grade, and if Apple's pose saw nothing MediaPipe's pass may still have.
+    const body = assessOverheadSquat(frames, []);
+    if (body) setResult(body);
+    setReadingFeet(true);
+    const clipUrl = URL.createObjectURL(captured.blob);
+    try {
+      const { analyzeVideoPose } = await import("@/lib/video-pose-analysis");
+      const footFrames = await analyzeVideoPose(clipUrl);
+      const full = body ? assessOverheadSquat(frames, footFrames) : assessOverheadSquat(footFrames);
+      if (full) setResult(full);
+      else if (!body) setNoReading(true);
+    } catch {
+      setFeetUnread(true);
+      if (!body) setNoReading(true);
+    } finally {
+      URL.revokeObjectURL(clipUrl);
+      setReadingFeet(false);
     }
-    setResult(assessment);
   }
 
   function closeDialog() {
@@ -149,9 +172,8 @@ export function AvOverheadSquatCaptureDialog({
             )}
 
             {noReading && !recording && !analyzing && (
-              <div className="absolute inset-x-4 top-1/2 -translate-y-1/2 flex items-center gap-2 rounded-md bg-destructive/90 px-3 py-2 text-sm text-white">
-                <AlertTriangle className="h-4 w-4 shrink-0" />
-                {t("Couldn't get a clear enough read on that one. Record it again whenever you're ready.")}
+              <div className="absolute inset-x-4 top-1/2 -translate-y-1/2 rounded-md bg-black/70 px-3 py-2 text-sm text-white">
+                {t("No body was found in this take, so there is no suggested grade. Enter the grade yourself.")}
               </div>
             )}
 
@@ -174,22 +196,8 @@ export function AvOverheadSquatCaptureDialog({
             )}
 
             {result && (
-              <div className="absolute inset-x-4 bottom-4 space-y-3 rounded-lg border border-white/20 bg-black/70 p-3 backdrop-blur-sm">
-                <div className="flex items-center justify-between">
-                  <p className="text-sm font-semibold text-white">{t("Suggested grade")}</p>
-                  <Badge variant={result.suggestedGrade >= 2 ? "default" : "destructive"} className="text-base">
-                    {result.suggestedGrade}/3
-                  </Badge>
-                </div>
-                {result.faults.length > 0 ? (
-                  <ul className="space-y-1 text-xs text-white/70">
-                    {result.faults.map((f) => (
-                      <li key={f.code}>{`• ${t(f.label)}`}</li>
-                    ))}
-                  </ul>
-                ) : (
-                  <p className="text-xs text-white/70">{t("No compensations detected.")}</p>
-                )}
+              <div className="absolute inset-x-4 bottom-24 max-h-[55vh] overflow-y-auto rounded-lg border border-white/20 bg-black/70 p-3 text-white backdrop-blur-sm">
+                <OverheadSquatResult result={result} readingFeet={readingFeet} feetUnread={feetUnread} muted="text-white/70" />
               </div>
             )}
           </div>
