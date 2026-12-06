@@ -73,6 +73,7 @@ type UserDetail = UserRow & {
   freeAgentTier: string | null;
   billingTier: string | null;
   isBetaAccount: boolean;
+  excludeFromComparisons?: boolean;
   trialExpiresAt: string | null;
   provisionedViaCoachConsent: boolean;
   requiresGuardianNotice: boolean;
@@ -168,6 +169,23 @@ export default function AdminUsers() {
       toast.success(t("Email marked confirmed. They can carry on in Forge now."));
     },
     onError: (err: ApiError) => toast.error(err.message || t("Couldn't mark that email confirmed")),
+  });
+
+  // "Leave out of comparison numbers": for an account used to test with numbers that are not
+  // real training, so they never move what other people are compared against.
+  const comparisonMutation = useMutation({
+    mutationFn: async ({ id, exclude }: { id: number; exclude: boolean }) => {
+      await apiRequest("POST", `/api/admin/users/${id}/comparison-exclusion`, { exclude });
+    },
+    onSuccess: (_d, v) => {
+      qc.invalidateQueries({ queryKey: ["/api/admin/users"] });
+      toast.success(
+        v.exclude
+          ? t("This account's numbers are now left out of the comparisons.")
+          : t("This account's numbers count in the comparisons again."),
+      );
+    },
+    onError: (err: ApiError) => toast.error(err.message || t("Couldn't change that")),
   });
 
   const roleChangeMutation = useMutation({
@@ -349,6 +367,17 @@ export default function AdminUsers() {
                                 <MailWarning className="h-3.5 w-3.5" />
                                 {confirmEmailMutation.isPending ? t("Confirming…") : t("Mark email confirmed")}
                               </Button>
+                            )}
+                            {detail.role !== "guardian" && (
+                              <label className="flex items-center gap-1.5 text-xs" data-testid="admin-comparison-exclusion">
+                                <input
+                                  type="checkbox"
+                                  checked={detail.excludeFromComparisons === true}
+                                  disabled={comparisonMutation.isPending}
+                                  onChange={(e) => comparisonMutation.mutate({ id: detail.id, exclude: e.target.checked })}
+                                />
+                                {t("Leave out of comparison numbers")}
+                              </label>
                             )}
                             {detail.role !== "guardian" && (
                               <div className="flex items-center gap-1.5">

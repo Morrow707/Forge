@@ -444,6 +444,11 @@ export const users = pgTable(
     // for the shape, the convergence rule, and why only an independent ruler may teach a bone.
     bodyModel: json("body_model"),
     bodyWeightLbs: real("body_weight_lbs"),
+    // An admin's tick (More -> Users): this account's numbers are left out of every comparison
+    // other people are measured against (the nightly age-and-sport averages and the strength
+    // percentile's peers). For an account used to test with numbers that are not real training.
+    // The account still sees its own numbers. Never set by the account itself.
+    excludeFromComparisons: boolean("exclude_from_comparisons").notNull().default(false),
     // Required at signup (see signupSchema) and editable anytime afterward
     // via ProfileFieldsForm -- an athlete switching sports updates this
     // freely. signupSport above is the one that stays locked; this one

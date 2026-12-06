@@ -1594,6 +1594,8 @@ ALTER TABLE "users" ADD COLUMN IF NOT EXISTS "is_beta_account" boolean NOT NULL 
 -- Render in the same hour; this is the per-row half that those switches read.
 ALTER TABLE "users" ALTER COLUMN "is_beta_account" SET DEFAULT false;
 ALTER TABLE "users" ADD COLUMN IF NOT EXISTS "trial_expires_at" timestamp;
+-- An admin tick that keeps a test account out of the comparisons (2026-12-06).
+ALTER TABLE "users" ADD COLUMN IF NOT EXISTS "exclude_from_comparisons" boolean NOT NULL DEFAULT false;
 
 CREATE TABLE IF NOT EXISTS "redeem_codes" (
   "id" serial PRIMARY KEY,

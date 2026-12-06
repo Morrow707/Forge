@@ -215,6 +215,31 @@ describe("the strength profile", () => {
     expect(body).not.toMatch(/@example\.test/);
   });
 
+  it("counts coach and admin peers whose only weight is a weigh-in, and skips a ticked-out account", async () => {
+    const { bodyMetrics } = await import("@shared/schema");
+    await logSet({ exerciseId: forgeSquat, weightLbs: 315, reps: 5 });
+    const peers: number[] = [];
+    for (let i = 0; i < NORM_MIN_COHORT; i++) {
+      // No profile weight at all: before 2026-12-06 these peers were dropped.
+      const peer = await makeLoginableUser({
+        role: i % 2 === 0 ? "coach" : "admin",
+        dateOfBirth: "2004-06-01",
+        bodyWeightLbs: null,
+      } as never);
+      await db.insert(bodyMetrics).values({ athleteId: peer.id, date: "2025-12-01", weight: 180, weightUnit: "lbs" } as never);
+      await logSet({ exerciseId: forgeSquat, weightLbs: 100 + i, reps: 5, forAthlete: peer.id });
+      peers.push(peer.id);
+    }
+    const first = await athlete.get("/api/athlete/strength-profile");
+    // The peers plus the athlete's own rows.
+    expect(first.body.cohortSize).toBe(NORM_MIN_COHORT + 1);
+
+    await db.update(users).set({ excludeFromComparisons: true }).where(eq(users.id, peers[0]));
+    const second = await athlete.get("/api/athlete/strength-profile");
+    expect(second.body.cohortSize).toBe(NORM_MIN_COHORT);
+    await db.delete(bodyMetrics);
+  });
+
   it("leaves an opted-out athlete out of the distribution", async () => {
     await logSet({ exerciseId: forgeSquat, weightLbs: 225, reps: 5 });
     const optedOut = await makeLoginableUser({

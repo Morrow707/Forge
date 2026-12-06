@@ -10,6 +10,7 @@ import { CalendarLinkDialog } from "@/components/calendar-link-dialog";
 import { apiRequest } from "@/lib/queryClient";
 import { ReadFailed } from "@/components/read-failed";
 import { Dumbbell, CalendarDays, TrendingUp } from "lucide-react";
+import { OwnWeightRequired } from "@/components/own-weight-required";
 import { useT } from "@/i18n";
 
 export default function AdminMyCalendar() {
@@ -95,6 +96,7 @@ export default function AdminMyCalendar() {
         fetchUrl="/api/admin/my/calendar-link"
       />
       {eventsLayer.dialog}
+      <OwnWeightRequired />
     </AppShell>
   );
 }

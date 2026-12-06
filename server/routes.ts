@@ -10832,6 +10832,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
     res.json({ ok: true });
   });
 
+  // "Leave out of comparison numbers": keeps a test account's numbers out of the age-and-sport
+  // averages and the strength percentile's peers. Any role; the account keeps its own numbers.
+  app.post("/api/admin/users/:id/comparison-exclusion", requireRole("admin"), async (req, res) => {
+    const parsed = z.object({ exclude: z.boolean() }).safeParse(req.body);
+    if (!parsed.success) return res.status(400).json({ message: "Say whether to leave this account out." });
+    const ok = await storage.adminSetComparisonExclusion(Number(req.params.id), parsed.data.exclude, currentUser(req).id);
+    if (!ok) return res.status(404).json({ message: "User not found" });
+    res.json({ ok: true, exclude: parsed.data.exclude });
+  });
+
   // ---------- Admin user management ----------
   // A searchable/browsable directory of every account on the platform --
   // the coach/athlete "lookup" tools elsewhere in admin (billing.tsx) only

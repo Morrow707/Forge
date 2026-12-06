@@ -7118,6 +7118,13 @@
   "Use this length": "Usar esta longitud",
   "Measure with the camera": "Medir con la cámara",
   "Measure leg length with the camera": "Medir la longitud de pierna con la cámara",
+  "Your body weight": "Tu peso corporal",
+  "Forge needs your body weight before you log your own training. Your lifts are scored against it. You can update it any time on My Progress.": "Forge necesita tu peso corporal antes de que registres tu propio entrenamiento. Tus levantamientos se puntúan con él. Puedes actualizarlo cuando quieras en Mi progreso.",
+  "Body weight saved": "Peso corporal guardado",
+  "Couldn't save your body weight": "No se pudo guardar tu peso corporal",
+  "Leave out of comparison numbers": "Dejar fuera de las cifras de comparación",
+  "This account's numbers are now left out of the comparisons.": "Las cifras de esta cuenta ya no cuentan en las comparaciones.",
+  "This account's numbers count in the comparisons again.": "Las cifras de esta cuenta vuelven a contar en las comparaciones.",
   "Sure frames are the moments the detector was at least 90% sure and the box sat at the athlete's hand. Each comes with its box written as a training label. Check every one before it goes into the training photos.": "Los fotogramas seguros son los momentos en que el detector estaba al menos 90% seguro y el recuadro estaba en la mano del atleta. Cada uno viene con su recuadro escrito como etiqueta de entrenamiento. Revisa cada uno antes de que entre en las fotos de entrenamiento.",
   "{n} sure frames, labelled": "{n} fotogramas seguros, etiquetados"
 }
