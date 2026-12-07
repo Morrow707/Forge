@@ -145,6 +145,27 @@ describe("the second skeleton beside Apple's", () => {
     expect(times).toEqual([...times].sort((a, b) => a - b));
   });
 
+  it("records when it stepped in and how much of each joint's blind time it closed", () => {
+    const apple = appleTake();
+    const { report } = combineSkeletons(apple, indexes.map((i) => mediapipeSample(i)));
+    const effect = report.effect!;
+    expect(effect.framesBefore).toBe(apple.length);
+    expect(effect.framesAfter).toBe(apple.length + report.framesFilled);
+    // The lost frames come back as ONE run, at the times they were lost.
+    const lost = effect.spans.filter((span) => span.what === "frame");
+    expect(lost).toHaveLength(1);
+    expect(lost[0].n).toBe(report.framesFilled);
+    expect(lost[0].from).toBeCloseTo(time(MISSING_FROM), 2);
+    expect(lost[0].to).toBeCloseTo(time(MISSING_TO), 2);
+    expect(effect.spans.some((span) => span.what === "joint" && span.joint === "leftWrist")).toBe(true);
+    expect(effect.spans.some((span) => span.what === "jumped" && span.joint === "leftWrist")).toBe(true);
+    // The hole Apple had is shorter once MediaPipe joined.
+    const hip = effect.longestUnseenSeconds.leftHip;
+    expect(hip.before!).toBeGreaterThan(hip.after!);
+    expect(hip.before!).toBeCloseTo(time(MISSING_TO + 1) - time(MISSING_FROM - 1), 2);
+    expect(effect.spansDropped).toBe(0);
+  });
+
   it("fills a joint Apple saw too faintly", () => {
     const { frames, report } = combineSkeletons(appleTake(), indexes.map((i) => mediapipeSample(i)));
     expect(report.jointsFilled.leftWrist).toBe(1);

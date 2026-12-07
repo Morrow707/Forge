@@ -8666,6 +8666,17 @@ that goes red with the fix reverted:
   overhead squat takes its feet from the same read (one pass per take). MediaPipe loads only when the clip is read
   (`every-tracker-gets-the-second-skeleton.test.ts`). Not run on a phone or in a browser; every threshold is a guess.
   Still to build: LiDAR depth at MediaPipe's feet and hands, MediaPipe hands against the object tracker.
+- **2026-12-07: THE EXPORT SAYS WHEN MEDIAPIPE STEPPED IN.** Scott, before a filming session: "does everything we
+  have running show up in the diagnostic export?" Every system's record was already declared in the schema
+  (`recording.secondSkeleton`, `detectorTeaching`, `bodiesInView`, `overwatch`, `objectLock.frames`,
+  `calibration.lidarFloor` with its learned version). Missing: WHERE in the take MediaPipe filled, and what it did to
+  each joint's blind time. `recording.secondSkeleton.effect` (`client/src/lib/second-skeleton-effect.ts`): frames
+  before and after, per key joint the longest unseen stretch with Apple alone and with MediaPipe, and runs of fills
+  (`frame` / `joint` / `jumped`, seconds on the bar trace's clock, at most 150). The debug console's MediaPipe line
+  ends with the wrists' before and after. Records only. `tracking-diagnostics-roundtrip.test.ts` does NOT catch a
+  nested field being stripped; `the-second-skeleton-record-survives-the-save.test.ts` does (mutation caught). Read on
+  the next bench: fills at the bottom of each press and a shorter wrist gap mean the chest hole is closing. Not built:
+  the take's numbers with Apple alone beside the numbers with MediaPipe. Calibration work: beta on commit.
 - **2026-12-07: A SMALL LINE UNDER AN EXERCISE COMPARES THE SET JUST TYPED.** Scott: "Build it, small, out of the
   way, just like train heroic, it's not the main part of exercise, but just an added thing." On the workout screen
   (athlete, coach and admin own training) the open exercise card shows one grey line under "Prescribed": "245 lbs × 5:

@@ -239,6 +239,14 @@ const TWO_DECIMALS = 2;
 const THREE_DECIMALS = 3;
 
 /** One line for the debug console, so a take on a phone says what MediaPipe did and how long it took. */
+/** The wrists' longest unseen stretch, Apple alone then with MediaPipe, for the debug console. */
+function describeWristGaps(r: SecondSkeletonRunReport): string | null {
+  const gaps = r.effect?.longestUnseenSeconds;
+  if (!gaps) return null;
+  const side = (name: string) => `${gaps[name]?.before ?? "never seen"}s -> ${gaps[name]?.after ?? "never seen"}s`;
+  return `longest unseen: left wrist ${side("leftWrist")}, right wrist ${side("rightWrist")}`;
+}
+
 export function describeSecondSkeleton(r: SecondSkeletonRunReport): string {
   if (!r.ran) return `second skeleton (MediaPipe) did not run: ${r.unavailableBecause} after ${r.durationMs}ms`;
   const agreement = r.agreement.usable
@@ -251,6 +259,7 @@ export function describeSecondSkeleton(r: SecondSkeletonRunReport): string {
     r.usedAlone ? "used alone, Apple saw too little" : null,
     `${r.framesFilled} frames filled, ${jointsFilled} joints filled, ${r.jointsReplacedAsJumped} jumped joints replaced, ${r.disputesKept} disputes kept Apple`,
     r.stoppedEarlyBecause ? "stopped at the deadline" : null,
+    describeWristGaps(r),
   ]
     .filter((part): part is string => part != null)
     .join("; ");

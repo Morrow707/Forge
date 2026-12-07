@@ -16,6 +16,14 @@ See the RULE #1 section at the top of CLAUDE.md for the full statement.
 
 ## STATUS BOARD -- READ THIS FIRST ON ANY CALIBRATION DAY (updated 2026-12-04, round thirty-three: the bench, the row and the dumbbell press, set 1, on the camera code of build 901)
 
+**ALSO 2026-12-07: READ THESE FIRST ON THE FIRST TAKES WITH MEDIAPIPE.** In each capture's `trackingDiagnostics.recording`:
+`secondSkeleton.ran` / `unavailableBecause` / `durationMs` (did it run on the phone at all), `agreement.usable` and
+`medianErrorTorso` (did it line up with Apple), `framesFilled` / `jointsFilled`, and new in this build
+`secondSkeleton.effect`: `longestUnseenSeconds` per joint (Apple alone, then with MediaPipe) and `spans` (when each
+fill happened, seconds on the bar trace's clock). On the bench, fills at the bottom of each press and a shorter wrist
+gap are the test of the chest hole. Code: `client/src/lib/second-skeleton-effect.ts`. Not built: the take's numbers
+recomputed on Apple's frames alone.
+
 **ALSO 2026-12-06: THE CAMERAS LEARN BETWEEN TAKES.** LiDAR now has learned versions for the single-arm row (bias
 -0.4173, floor 0.2562) and the dumbbell press (bias -0.2514): every ledger row of both moved closer to the OVR (row right
 -33.45 -> -18.76%, left -39.18 -> -23.06%, 12-04 right -32.17 -> -16.98%, left -50.19 -> -44.55%, set 2 -7.62 -> -3.07%;

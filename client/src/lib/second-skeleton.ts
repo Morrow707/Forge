@@ -25,6 +25,7 @@
  */
 import type { NormalizedLandmark } from "@mediapipe/tasks-vision";
 import type { PoseFrame as NativePoseFrame, PoseJoint } from "./native-av-preview";
+import { measureEffect, type FillEvent, type SecondSkeletonEffect } from "./second-skeleton-effect";
 
 /** A MediaPipe read of the clip at time `t` (seconds from the start of the recording). */
 export type SecondSkeletonSample = { t: number; landmarks: NormalizedLandmark[] };
@@ -68,6 +69,9 @@ export type SecondSkeletonReport = {
   teaching: SecondSkeletonTeaching;
   /** The learned version this take ran on, or null for the starting guesses. */
   learnedVersion: string | null;
+  /** When in the take MediaPipe stepped in and what it did to each joint's blind time. See
+   *  second-skeleton-effect.ts. Absent when MediaPipe added nothing. */
+  effect?: SecondSkeletonEffect;
 };
 
 export type SecondSkeletonTeaching = {
@@ -400,6 +404,7 @@ export function combineSkeletons(
   const inserted: NativePoseFrame[] = [];
   const lessons: { name: string; dx: number; dy: number; error: number }[] = [];
   const teachingFrames = new Set<number>();
+  const events: FillEvent[] = [];
 
   onAppleClock.forEach((sample) => {
     const raw = readOfSample(sample, transform);
@@ -423,6 +428,7 @@ export function combineSkeletons(
         filledBy: "mediapipe",
       });
       report.framesFilled += 1;
+      events.push({ t: sample.t, what: "frame" });
       return;
     }
     const frame = merged[i];
@@ -440,6 +446,7 @@ export function combineSkeletons(
       if (!a) {
         frame.joints = [...frame.joints.filter((j) => j.name !== name), { name, x: m.x, y: m.y, confidence: m.confidence }];
         report.jointsFilled[name] = (report.jointsFilled[name] ?? 0) + 1;
+        events.push({ t: frame.timestamp, what: "joint", joint: name });
         return;
       }
       if (pixelDistance(a, m, frame) / torso <= DISPUTE_TORSO) return;
@@ -449,6 +456,7 @@ export function combineSkeletons(
       if (appleJumped && mediapipeFits) {
         frame.joints = frame.joints.map((j) => (j.name === name ? { name, x: m.x, y: m.y, confidence: m.confidence } : j));
         report.jointsReplacedAsJumped += 1;
+        events.push({ t: frame.timestamp, what: "jumped", joint: name });
         return;
       }
       report.disputesKept += 1;
@@ -457,7 +465,17 @@ export function combineSkeletons(
 
   report.teaching = summarizeLessons(lessons, teachingFrames.size);
   const frames = [...merged, ...inserted].sort((a, b) => a.timestamp - b.timestamp);
+  report.effect = effectOrNothing(appleFrames, frames, events);
   return { frames, report };
+}
+
+/** The effect record never costs a take its frames: a throw here records nothing. */
+function effectOrNothing(before: NativePoseFrame[], after: NativePoseFrame[], events: FillEvent[]): SecondSkeletonEffect | undefined {
+  try {
+    return measureEffect(before, after, events, KNOWN_CONFIDENCE, medianFrameGap(before));
+  } catch {
+    return undefined;
+  }
 }
 
 /** One joint on one frame, IF it may teach: both skeletons at least 90% sure, the two within the
@@ -534,7 +552,8 @@ function mediapipeAlone(
     }))
     .filter((f) => f.joints.length > 0);
   const frames = [...appleFrames, ...filled].sort((a, b) => a.timestamp - b.timestamp);
-  return { frames, report: { ...report, usedAlone: true, framesFilled: filled.length } };
+  const effect = effectOrNothing(appleFrames, frames, filled.map((f) => ({ t: f.timestamp, what: "frame" as const })));
+  return { frames, report: { ...report, usedAlone: true, framesFilled: filled.length, effect } };
 }
 
 /** The joints a tracker's numbers are mostly made of: a frame where Apple saw one of these faintly

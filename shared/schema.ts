@@ -10436,6 +10436,30 @@ export const trackingDiagnosticsSchema = z.object({
             })
             .optional(),
           learnedVersion: z.string().max(80).nullable().optional(),
+          /** When MediaPipe stepped in and what it did to each joint's blind time
+           *  (client/src/lib/second-skeleton-effect.ts). Seconds on the bar trace's clock. */
+          effect: z
+            .object({
+              framesBefore: z.number().optional(),
+              framesAfter: z.number().optional(),
+              longestUnseenSeconds: z
+                .record(z.string().max(40), z.object({ before: z.number().nullable(), after: z.number().nullable() }))
+                .optional(),
+              spans: z
+                .array(
+                  z.object({
+                    what: z.string().max(10),
+                    joint: z.string().max(40).optional(),
+                    from: z.number(),
+                    to: z.number(),
+                    n: z.number(),
+                  }),
+                )
+                .max(150)
+                .optional(),
+              spansDropped: z.number().optional(),
+            })
+            .optional(),
         })
         .optional(),
       /** The object detector's sure frames, marked for training, 2026-12-06. See client/src/lib/detector-teaching.ts. */
