@@ -1757,6 +1757,7 @@ export function AvBarTrackerDialog({
       movementAxis?: { x: number; y: number } | null;
       positionScaleCorrection?: number | null;
       bodyModel?: { scale: number; uncertaintyFraction: number; limbsVoting: number; limbs: Record<string, number>; voted: boolean } | null;
+      bodyModelStored?: Record<string, { metres: number; takes: number; spreadFraction: number }> | null;
       bodyModelAcrossLifts?: { scale: number; uncertaintyFraction: number; limbsVoting: number; limbs: Record<string, number>; fromLifts: string[] } | null;
       body3DRuler?: {
         limbs: { limb: string; metres: number; spanUnits: number; scale: number; samples?: number }[];
@@ -2572,6 +2573,17 @@ export function AvBarTrackerDialog({
             limbs: bodyModelReading.limbs as Record<string, number>,
             voted: bodyModelVotes,
           }
+        : null;
+      // WHAT THE MEMORY HOLDS FOR THIS LIFT, whether or not it could be read (2026-12-07). The RDL
+      // of that day had `bodyModel: null` and nothing said why: no bones stored, or bones whose
+      // spread across takes is past LIMB_CONVERGED_MAX_SPREAD. Each bone's length, takes and spread.
+      const storedForLift = (bodyModel as StoredBodyModel | null | undefined)?.byLift?.[exerciseName] ?? null;
+      calibrationDiagnostics.bodyModelStored = storedForLift
+        ? Object.fromEntries(
+            Object.entries(storedForLift)
+              .filter(([, e]) => e != null)
+              .map(([limb, e]) => [limb, { metres: e!.metres, takes: e!.takes, spreadFraction: e!.spreadFraction }]),
+          )
         : null;
       calibrationDiagnostics.bodyModelAcrossLifts = acrossLiftsReading
         ? {

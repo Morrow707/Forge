@@ -33,6 +33,12 @@ export type SecondSkeletonRunReport = SecondSkeletonReport & {
   foundBySearch: number;
   stoppedEarlyBecause: "deadline" | null;
   unavailableBecause: string | null;
+  /** WHERE THE TIME WENT (2026-12-07). A box jump's pass took 52s for 169 reads and never reached
+   *  its search, where an RDL the same hour read 445 in 11s; `durationMs` alone could not say
+   *  whether the clip opened late, each read was slow, or Apple was the one being waited for.
+   *  Milliseconds: the copy becoming ready and the clip opening, the even pass, how long after
+   *  the start Apple's frames arrived, and the search. Null where that step never ran. */
+  timing?: { openedAfterMs: number | null; evenPassMs: number | null; appleReadyAfterMs: number | null; searchMs: number | null };
 };
 
 /** Reads per second in the even pass, and the most it takes on a long clip. */
@@ -119,6 +125,8 @@ export function startSecondSkeleton(
   let urlRef: string | null = null;
   let evenPassStoppedEarly = false;
   let samplesRead = 0;
+  let openedAt: number | null = null;
+  let evenPassEndedAt: number | null = null;
   // Set when the take moved on without the pass: a clip that opens afterwards is closed at once.
   let abandoned = false;
 
@@ -137,6 +145,7 @@ export function startSecondSkeleton(
         return "abandoned";
       }
       const session = sessionRef;
+      openedAt = performance.now();
       const count = Math.min(MAX_EVEN_SAMPLES, Math.floor(session.duration * EVEN_PASS_HZ) + 1);
       const times = Array.from({ length: count }, (_, k) => (count > 1 ? (k * session.duration) / (count - 1) : 0));
       evenPassStoppedEarly = await inOrder(
@@ -148,6 +157,7 @@ export function startSecondSkeleton(
         },
         () => stopRequested,
       );
+      evenPassEndedAt = performance.now();
       return null;
     } catch (err) {
       return message(err);
@@ -190,6 +200,7 @@ export function startSecondSkeleton(
         const searchTimes = timesToSearch(appleFrames, asSamples(frames), session.duration, MAX_SEARCHES);
         let searched = 0;
         let foundBySearch = 0;
+        const searchStartedAt = performance.now();
         const searchStoppedEarly = await inOrder(
           searchTimes,
           async (t) => {
@@ -206,6 +217,7 @@ export function startSecondSkeleton(
           },
           () => performance.now() > deadline,
         );
+        const searchMs = Math.round(performance.now() - searchStartedAt);
         cleanUp();
         const mediapipeFrames = [...frames].sort((a, b) => a.t - b.t);
         const combined = combineSkeletons(appleFrames, asSamples(mediapipeFrames), { frameSize: frameSize ?? undefined, learned });
@@ -221,6 +233,12 @@ export function startSecondSkeleton(
             foundBySearch,
             stoppedEarlyBecause: evenPassStoppedEarly || searchStoppedEarly ? "deadline" : null,
             unavailableBecause: null,
+            timing: {
+              openedAfterMs: openedAt != null ? Math.round(openedAt - startedAt) : null,
+              evenPassMs: openedAt != null && evenPassEndedAt != null ? Math.round(evenPassEndedAt - openedAt) : null,
+              appleReadyAfterMs: Math.round(appleDoneAt - startedAt),
+              searchMs,
+            },
           },
         };
       } catch (err) {

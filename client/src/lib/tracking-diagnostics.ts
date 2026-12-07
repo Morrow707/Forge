@@ -422,6 +422,9 @@ export type TrackingDiagnostics = {
     /** The athlete's remembered bones for this lift, read on this take -- see
      *  shared/athlete-body-model.ts. `voted` says whether it joined the blend. */
     bodyModel?: { scale: number; uncertaintyFraction: number; limbsVoting: number; limbs: Record<string, number>; voted: boolean } | null;
+    /** What the body memory holds for this lift, per bone, whether or not it could be read: a bone
+     *  with fewer than 3 takes or a spread past 8% is stored and not used. Null: nothing stored. */
+    bodyModelStored?: Record<string, { metres: number; takes: number; spreadFraction: number }> | null;
     /** The athlete's LiDAR-measured bones from their OTHER lifts, read on this take. Recorded, never voting. */
     bodyModelAcrossLifts?: { scale: number; uncertaintyFraction: number; limbsVoting: number; limbs: Record<string, number>; fromLifts: string[] } | null;
     body3DRuler?: {

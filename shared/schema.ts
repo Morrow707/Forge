@@ -10460,6 +10460,14 @@ export const trackingDiagnosticsSchema = z.object({
           searched: z.number().optional(),
           foundBySearch: z.number().optional(),
           stoppedEarlyBecause: z.string().nullable().optional(),
+          timing: z
+            .object({
+              openedAfterMs: z.number().nullable().optional(),
+              evenPassMs: z.number().nullable().optional(),
+              appleReadyAfterMs: z.number().nullable().optional(),
+              searchMs: z.number().nullable().optional(),
+            })
+            .optional(),
           unavailableBecause: z.string().max(500).nullable().optional(),
           samplesWithBody: z.number().optional(),
           agreement: z
@@ -10914,6 +10922,11 @@ export const trackingDiagnosticsSchema = z.object({
           limbs: z.record(z.string(), z.number()),
           voted: z.boolean(),
         })
+        .nullable()
+        .optional(),
+      // What the memory holds for this lift, per bone, read or not (2026-12-07).
+      bodyModelStored: z
+        .record(z.string().max(40), z.object({ metres: z.number(), takes: z.number(), spreadFraction: z.number() }))
         .nullable()
         .optional(),
       bodyModelAcrossLifts: z
