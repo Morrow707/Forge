@@ -26,7 +26,7 @@ describe("round twenty-five", () => {
     // set 1 moved them 0.13 -> 0.14 and 0.08 -> 0.07; set 2 one more step each
     expect(cameraTunablesFor("Back Squat", "squat").values.heightRulerUncertainty).toBe(0.18); // 0.17 until round thirty set 4, 0.16 until round thirty, 0.15 until round twenty-five set 3
     expect(cameraTunablesFor("Box Jump").values.heightRulerUncertainty).toBe(0.05); // 0.06 until round twenty-five set 3, 0.05 until its set 4, 0.055 until round thirty
-    expect(cameraTunablesFor("Romanian Deadlift", "deadlift").values.body3DCorrectedUncertainty).toBe(0.14); // 0.15 until round thirty, 0.16 until round twenty-five set 3, 0.155 until its set 4
+    expect(cameraTunablesFor("Romanian Deadlift", "deadlift").values.body3DCorrectedUncertainty).toBe(0.13); // 0.14 until round thirty-four, 0.15 until round thirty, 0.16 until round twenty-five set 3, 0.155 until its set 4
     expect(cameraTunablesFor("Conventional Deadlift", "deadlift").values.body3DCorrectedUncertainty).not.toBe(0.15);
     expect(cameraTunablesFor("Depth Jump").values.heightRulerUncertainty).not.toBe(0.06);
   });

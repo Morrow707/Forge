@@ -4914,6 +4914,15 @@ private struct AvObjectLockTelemetry {
     /// guard that cannot be shown to have fired is a guard nobody can tune.
     var freshDetectionsSeededOnLastBox = 0
     var breaksLowConfidence = 0
+    /// WHY THE LOCK BROKE THE FRAME AFTER IT WAS FOUND (2026-12-07). On thirteen of seventeen
+    /// takes at 0.5x every fresh detection was counted as "lost to low confidence" and the lock
+    /// held 0 frames, with detections as sure as 0.97. That one counter covered three things:
+    /// Vision's tracker throwing, returning nothing, and returning a low confidence. These split
+    /// it and keep the confidence it returned, so the next export says which.
+    var breaksTrackerError = 0
+    var breaksNoObservation = 0
+    var confidenceAtBreakSum = 0.0
+    var confidenceAtBreakCount = 0
     var breaksImplausibleJump = 0
     var breaksTrajectoryDisagreement = 0
     /// The new one. A lock the body tracker says is nowhere near the athlete.
@@ -4976,6 +4985,9 @@ private struct AvObjectLockTelemetry {
             "freshDetections": freshDetections,
             "freshDetectionsSeededOnLastBox": freshDetectionsSeededOnLastBox,
             "breaksLowConfidence": breaksLowConfidence,
+            "breaksTrackerError": breaksTrackerError,
+            "breaksNoObservation": breaksNoObservation,
+            "meanConfidenceAtBreak": confidenceAtBreakCount > 0 ? (confidenceAtBreakSum / Double(confidenceAtBreakCount) as Any) : (NSNull() as Any),
             "breaksImplausibleJump": breaksImplausibleJump,
             "breaksTrajectoryDisagreement": breaksTrajectoryDisagreement,
             "breaksWristGate": breaksWristGate,
@@ -5646,9 +5658,15 @@ private final class AvCoreMlImplementDetector {
         if let request = trackingRequest {
             do {
                 try sequenceHandler.perform([request], on: pixelBuffer, orientation: orientation)
-                guard let observation = request.results?.first as? VNDetectedObjectObservation,
-                    observation.confidence >= minDetectionConfidence
+                let tracked = request.results?.first as? VNDetectedObjectObservation
+                guard let observation = tracked, observation.confidence >= minDetectionConfidence
                 else {
+                    if let seen = tracked {
+                        telemetry.confidenceAtBreakSum += Double(seen.confidence)
+                        telemetry.confidenceAtBreakCount += 1
+                    } else {
+                        telemetry.breaksNoObservation += 1
+                    }
                     trackingRequest = nil
                     recentBoxes = []
                     telemetry.breaksLowConfidence += 1
@@ -5847,6 +5865,7 @@ private final class AvCoreMlImplementDetector {
                 trackingRequest = nil
                 recentBoxes = []
                 telemetry.breaksLowConfidence += 1
+                telemetry.breaksTrackerError += 1
                 return nil
             }
         }

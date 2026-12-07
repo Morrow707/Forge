@@ -145,6 +145,11 @@ export type ObjectLockDiagnostics = {
   /** Aimed by the object's own last box rather than by this frame's wrist. */
   freshDetectionsSeededOnLastBox?: number;
   breaksLowConfidence: number;
+  /** Why the lock broke the frame after it was found: Vision's tracker threw, returned nothing,
+   *  or returned this mean confidence (2026-12-07). All three are counted in breaksLowConfidence. */
+  breaksTrackerError?: number;
+  breaksNoObservation?: number;
+  meanConfidenceAtBreak?: number | null;
   breaksImplausibleJump: number;
   breaksTrajectoryDisagreement: number;
   breaksWristGate: number;
@@ -700,6 +705,11 @@ export type TrackingDiagnostics = {
       handsMeasuredAt?: string | null;
       /** The point of known height that gave the distance: feet, or head when no feet were seen. */
       anchoredOn?: string | null;
+      /** Which lens height gave the distance (the floor scan's, or the athlete's standing height's
+       *  when a thin scan disagreed), what the standing height says, and the scan's over it. */
+      lensHeightFrom?: string | null;
+      lensHeightFromStandingM?: number | null;
+      scanOverStandingRatio?: number | null;
       /** LiDAR's own depth of the scene at the torso, and what the floor said on a take the scene answered. */
       sceneDistanceM?: number | null;
       sceneMedianInWindowM?: number | null;

@@ -26,7 +26,7 @@ import {
 import { measureLegVisibility, measureLimbsInMetres, measureLimbSpansInUnits, type LegVisibility } from "@/lib/measure-limbs";
 import { measureBodyLoss } from "@/lib/body-loss";
 import { lidarFloorScale, type LidarFloorScan } from "@/lib/lidar-floor-ruler";
-import { sceneRecord } from "@/lib/lidar-floor-witness";
+import { lensRecord, sceneRecord } from "@/lib/lidar-floor-witness";
 import { DEPTH_RULER_BIAS, DEPTH_RULER_UNCERTAINTY, body3DScaleFromFrames, depthRulerScale, fovDegFromActiveFormat } from "@/lib/body-3d-ruler";
 import { measureAxisForeshortening } from "@/lib/axis-foreshortening";
 import { ASSUMED_STATURE_IN, body3DCandidate } from "@/lib/body-scale-fallback";
@@ -1559,6 +1559,9 @@ export function AvBarTrackerDialog({
       // Standing, the bar is over the feet: its distance comes from geometry. A hinge keeps the
       // 3D pose ratio (the 11-30 RDL read +2.5% with it and -14% by geometry; one take, Rule #5).
       handsOverFeet: postureAllowsHeightCalibration(posture),
+      // A standing lift stands tall, and a deadlift stands tall at its lockout: a floor scan that
+      // saw little floor is checked against the athlete's own standing height there.
+      standsTall: postureAllowsHeightCalibration(posture) || romBucketForExercise(exerciseName) === "deadlift",
       // A ONE-ARM LIFT IS MEASURED AT THE WORKING WRIST, not the average of both: the braced hand
       // pulled the single-arm row's distance toward the bench (round thirty-one, 2026-12-01).
       workingHand: unilateralWorkingHand,
@@ -2543,6 +2546,7 @@ export function AvBarTrackerDialog({
         handsMeasuredAt: lidarRuler.reading?.handsMeasuredAt ?? null,
         anchoredOn: lidarRuler.reading?.anchoredOn ?? null,
         ...sceneRecord(lidarRuler),
+        ...lensRecord(lidarRuler.reading),
         uncertaintyFraction: lidarRuler.reading ? Math.round(lidarRuler.reading.uncertaintyFraction * 1000) / 1000 : null,
         learnedVersion: lidarLearned?.learnedVersion ?? null,
         scaleBeforeLearning: lidarLearned?.scaleBeforeLearning ?? null,

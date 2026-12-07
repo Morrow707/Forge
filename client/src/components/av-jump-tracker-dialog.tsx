@@ -23,7 +23,7 @@ import { AvCameraChrome } from "@/components/av-camera-chrome";
 import { visionJointsToWorldLandmarks, visionBoxTopToWorldY } from "@/lib/vision-body-landmarks";
 import { bodyScaleFallbacks, lastResortScale } from "@/lib/body-scale-fallback";
 import { lidarFloorScale, type LidarFloorScan } from "@/lib/lidar-floor-ruler";
-import { sceneRecord } from "@/lib/lidar-floor-witness";
+import { lensRecord, sceneRecord } from "@/lib/lidar-floor-witness";
 import { fovDegFromActiveFormat } from "@/lib/body-3d-ruler";
 import {
   deriveJumpPoint, deriveHipPoint,
@@ -435,6 +435,8 @@ export function AvJumpTrackerDialog({
       heightIn,
       // A jump stands upright before it starts: the head gives the distance when no feet are seen.
       standsUpright: true,
+      // And stands tall on the floor before it: a thin floor scan is checked against that.
+      standsTall: true,
     });
     // LIDAR'S LEARNED READING FOR THIS LIFT (shared/lidar-learning.ts): its habitual error against
     // the OVR taken out, adopted only once it brought this lift's earlier takes closer. No version
@@ -540,6 +542,7 @@ export function AvJumpTrackerDialog({
         rayDownwardComponent: lidarRuler.reading ? Math.round(lidarRuler.reading.rayDownwardComponent * 1000) / 1000 : null,
         anchoredOn: lidarRuler.reading?.anchoredOn ?? null,
         ...sceneRecord(lidarRuler),
+        ...lensRecord(lidarRuler.reading),
         uncertaintyFraction: lidarRuler.reading ? Math.round(lidarRuler.reading.uncertaintyFraction * 1000) / 1000 : null,
         learnedVersion: lidarLearned?.learnedVersion ?? null,
         scaleBeforeLearning: lidarLearned?.scaleBeforeLearning ?? null,

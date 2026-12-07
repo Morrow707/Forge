@@ -97,6 +97,13 @@ export type LidarFloorReading = {
   anchoredOn: "feet" | "head" | "scene";
   /** What this take's own geometry says the ruler can be trusted to: see geometryUncertainty. */
   uncertaintyFraction: number;
+  /** WHICH LENS HEIGHT GAVE THE DISTANCE: the floor scan's, or the one the athlete's own standing
+   *  height gives when a thin scan disagrees with it. See lensHeightFromStanding. */
+  lensHeightFrom?: "scan" | "standing_height";
+  /** The lens height the athlete's standing height gives, on every take that can say (recorded
+   *  whether or not it was used), and the scan's height over it. */
+  lensHeightFromStandingM?: number | null;
+  scanOverStandingRatio?: number | null;
 };
 
 /** HOW WRONG THIS TAKE'S OWN GEOMETRY LETS THE RULER BE (2026-11-29).
@@ -289,6 +296,71 @@ function headAnchor(
   };
 }
 
+/** THE LENS HEIGHT THE ATHLETE'S OWN STANDING HEIGHT GIVES (2026-12-07).
+ *
+ *  Round thirty-four, a Romanian Deadlift on build 920 beside the OVR read +25%. The floor scan had
+ *  put the lens at 1.786m with 7% of its points on the floor; the same tripod read 1.64-1.68m on
+ *  six takes a week earlier (16-70% floor), and the athlete's own standing height in the picture
+ *  put it near 1.63m. A lens read too high is an athlete read too far away, by the same share.
+ *
+ *  The ankle sits a known height above the floor and so does the shoulder of an athlete standing
+ *  tall (acromial height, 0.818 of stature in the standard anthropometric tables). Standing, the
+ *  two are over each other, so the two rays meet one upright line: that fixes the distance and the
+ *  lens height together, with no scan. It needs the athlete's height on file and a moment standing
+ *  tall with the feet on the floor, read on the frames whose shoulder-to-ankle span is longest.
+ *
+ *  It is a CHECK on the scan, not a second scan: see floorAnchoredScale for when it is used. */
+const SHOULDER_HEIGHT_FRACTION_OF_STATURE = 0.818;
+const STANDING_TALL_QUANTILE = 0.9;
+const MIN_SHOULDER_VISIBILITY = 0.5;
+const MIN_RAY_SEPARATION = 0.05;
+/** A scan that put less than this share of its points on the floor is a thin read of the floor. */
+export const THIN_FLOOR_SHARE = 0.15;
+/** How far a thin scan's lens height may sit from the standing height's before the standing
+ *  height's is used. The six well-floored scans of 2026-11-30 sat within 5% of it but one. */
+export const LENS_HEIGHT_DISAGREEMENT = 0.05;
+/** What the standing-height lens height can be off by: shoulder height as a share of stature
+ *  varies a few percent between people. Stated, not measured. */
+export const LENS_FROM_STANDING_UNCERTAINTY = 0.04;
+
+type StandingFrame = {
+  ankle: [number, number];
+  shoulder: [number, number] | null;
+  focal: number;
+  centre: [number, number];
+  gravity: [number, number, number];
+};
+
+export function lensHeightFromStanding(frames: StandingFrame[], heightIn: number | null | undefined, ankleHeightM: number): number | null {
+  if (!(heightIn && heightIn > 0)) return null;
+  const shoulderHeightM = heightIn * METRES_PER_INCH * SHOULDER_HEIGHT_FRACTION_OF_STATURE;
+  const seen = frames.filter((f): f is StandingFrame & { shoulder: [number, number] } => f.shoulder != null);
+  if (seen.length < MIN_FRAMES) return null;
+  const spans = seen.map((f) => f.ankle[1] - f.shoulder[1]).sort((a, b) => a - b);
+  const tall = spans[Math.floor((spans.length - 1) * STANDING_TALL_QUANTILE)];
+  const heights = seen
+    .filter((f) => f.ankle[1] - f.shoulder[1] >= tall)
+    .map((f) => {
+      const g = f.gravity;
+      // The lens axis with its vertical part removed, as a unit vector: straight ahead along the floor.
+      const flat = Math.sqrt(Math.max(0, 1 - g[2] * g[2]));
+      if (!(flat > MIN_RAY_SEPARATION)) return null;
+      const n = [(-g[2] * g[0]) / flat, (-g[2] * g[1]) / flat, (1 - g[2] * g[2]) / flat];
+      const slope = (p: [number, number]) => {
+        const ray = [(p[0] - f.centre[0]) / f.focal, (p[1] - f.centre[1]) / f.focal, 1];
+        const ahead = ray[0] * n[0] + ray[1] * n[1] + ray[2] * n[2];
+        return ahead > MIN_RAY_SEPARATION ? (ray[0] * g[0] + ray[1] * g[1] + ray[2] * g[2]) / ahead : null;
+      };
+      const toAnkle = slope(f.ankle);
+      const toShoulder = slope(f.shoulder);
+      if (toAnkle == null || toShoulder == null || !(toAnkle - toShoulder > MIN_RAY_SEPARATION)) return null;
+      const distanceAlongFloor = (shoulderHeightM - ankleHeightM) / (toAnkle - toShoulder);
+      return ankleHeightM + distanceAlongFloor * toAnkle;
+    })
+    .filter((h): h is number => h != null && Number.isFinite(h) && h >= MIN_CAMERA_HEIGHT_M && h <= MAX_CAMERA_HEIGHT_M);
+  return heights.length >= MIN_RATIO_FRAMES ? median(heights) : null;
+}
+
 const LOWEST_FEET_QUANTILE = 0.9;
 
 /** THE FEET THE DISTANCE IS READ FROM, ON A JUMP: THE LOWEST FEET IN THE IMAGE (2026-11-25).
@@ -386,6 +458,10 @@ type LidarFloorInput = {
   standsUpright?: boolean;
   /** How far the nose can be from its standing height on this take (HEAD_HEIGHT_ERROR_M). */
   headHeightErrorM?: number;
+  /** The athlete stands tall with the feet on the floor at some point: a standing lift, a jump,
+   *  the lockout of a deadlift. Lets the standing height check a thin floor scan
+   *  (lensHeightFromStanding). Left off for a seated, lying or bent-over-throughout lift. */
+  standsTall?: boolean;
   /** LiDAR's depth picture of the scene from the same scan, when the phone sent one. */
   scene?: AvLidarScene | null;
   /** THE WORKING HAND OF A ONE-ARM LIFT (the trace's own `unilateralWorkingHand`). The ruler is
@@ -482,8 +558,16 @@ function floorAnchoredScale(input: LidarFloorInput): LidarFloorResult {
           ? [(wrists.reduce((sum, w) => sum + w.x, 0) / wrists.length) * f.frameWidth, (wrists.reduce((sum, w) => sum + w.y, 0) / wrists.length) * f.frameHeight]
           : null;
       const focal = (Math.max(f.frameWidth, f.frameHeight) * HALF) / Math.tan(fovDeg * DEG_TO_RAD * HALF);
+      const shoulders = [lm[POSE_LANDMARKS.LEFT_SHOULDER], lm[POSE_LANDMARKS.RIGHT_SHOULDER]].filter(
+        (sh) => sh != null && (sh.visibility ?? 0) >= MIN_SHOULDER_VISIBILITY,
+      );
+      const shoulder: [number, number] | null =
+        shoulders.length > 0
+          ? [(shoulders.reduce((sum, sh) => sum + sh.x, 0) / shoulders.length) * f.frameWidth, (shoulders.reduce((sum, sh) => sum + sh.y, 0) / shoulders.length) * f.frameHeight]
+          : null;
       return {
         z,
+        shoulder,
         py: py / f.frameHeight,
         metresPerPixelPerMetre: (TWO * Math.tan(fovDeg * DEG_TO_RAD * HALF)) / Math.max(f.frameWidth, f.frameHeight),
         ankle: [px, py] as [number, number],
@@ -507,8 +591,18 @@ function floorAnchoredScale(input: LidarFloorInput): LidarFloorResult {
   const head = feetSeen || !input.standsUpright || !(heightIn && heightIn > 0) ? null : headAnchor(frames, heightIn, scan.cameraHeightM, pitchDeg, rollDeg, fovDeg);
   if (!feetSeen && !head) return { reading: null, refusedBecause: "no_feet_on_the_floor" };
   const anchoredOn = feetSeen ? ("feet" as const) : ("head" as const);
-  const distanceM = feetSeen ? median(depths) : head!.distanceM;
-  const planeFromCamera = feetSeen ? planeBelowCamera : head!.planeFromCameraM;
+  // A THIN SCAN IS HELD AGAINST THE ATHLETE'S OWN STANDING HEIGHT (overwatch's check on the fourth
+  // system, 2026-12-07; see lensHeightFromStanding). Recorded on every take that can say. USED
+  // only on a positive finding: the scan saw little floor AND its lens height sits more than
+  // LENS_HEIGHT_DISAGREEMENT from the standing height's. The distance to a floor point is the
+  // lens height over the ray's slope, so it moves by the same share. Stated looser, never refused.
+  const standingLensM = feetSeen && input.standsTall ? lensHeightFromStanding(onFloor, heightIn, ankleHeightM) : null;
+  const scanOverStanding = standingLensM != null ? scan.cameraHeightM / standingLensM : null;
+  const useStanding =
+    standingLensM != null && scanOverStanding != null && scan.floorShare < THIN_FLOOR_SHARE && Math.abs(scanOverStanding - 1) > LENS_HEIGHT_DISAGREEMENT;
+  const lensShare = useStanding ? (standingLensM - ankleHeightM) / planeBelowCamera : 1;
+  const distanceM = feetSeen ? median(depths) * lensShare : head!.distanceM;
+  const planeFromCamera = feetSeen ? planeBelowCamera * lensShare : head!.planeFromCameraM;
   const metresPerPixelPerMetre = feetSeen ? (scale as number) : head!.metresPerPixelPerMetre;
   // The ray's component toward the plane at the median distance: depth = plane / toward.
   const rayDownwardComponent = Math.abs(planeFromCamera) / distanceM;
@@ -521,7 +615,11 @@ function floorAnchoredScale(input: LidarFloorInput): LidarFloorResult {
     input.measureAt === "wrists" && input.handsOverFeet && feetSeen ? handsOverFeetRatio(onFloor, onFloor[0].gravity) : null;
   const toHands = overFeet ?? poseRatio;
   const atAnchor = geometryUncertainty(fovDeg, rayDownwardComponent);
-  const atFeet = feetSeen ? atAnchor : Math.hypot(atAnchor, (input.headHeightErrorM ?? NOSE_HEIGHT_ERROR_M) / Math.abs(planeFromCamera));
+  const atFeet = !feetSeen
+    ? Math.hypot(atAnchor, (input.headHeightErrorM ?? NOSE_HEIGHT_ERROR_M) / Math.abs(planeFromCamera))
+    : useStanding
+      ? Math.hypot(atAnchor, LENS_FROM_STANDING_UNCERTAINTY)
+      : atAnchor;
   const reading: LidarFloorReading = {
     scale: distanceM * (toHands?.ratio ?? 1) * metresPerPixelPerMetre,
     distanceM,
@@ -535,6 +633,9 @@ function floorAnchoredScale(input: LidarFloorInput): LidarFloorResult {
     measuredAt: toHands ? "wrists" : anchoredOn,
     anchoredOn,
     uncertaintyFraction: toHands ? Math.hypot(atFeet, toHands.sigmaFraction) : atFeet,
+    lensHeightFrom: useStanding ? "standing_height" : "scan",
+    lensHeightFromStandingM: standingLensM,
+    scanOverStandingRatio: scanOverStanding,
   };
   return doubted ? { reading: null, refusedBecause: doubted, readingIfAdmitted: reading } : { reading, refusedBecause: null };
 }

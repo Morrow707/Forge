@@ -45,6 +45,9 @@ export function lidarFloorWitness(input: {
   headHeightErrorM?: number;
   /** See lidarFloorScale: the feet stay on the floor for the lift (kettlebell, med ball, swing). */
   feetStayOnTheFloor?: boolean;
+  /** See lidarFloorScale: the athlete stands tall at some point, so a thin floor scan can be
+   *  checked against their standing height. Defaults to `standsUpright`. */
+  standsTall?: boolean;
   /** The exercise or drill: picks the lift's learned LiDAR version (shared/lidar-learning.ts). */
   exercise?: string | null;
 }) {
@@ -60,6 +63,7 @@ export function lidarFloorWitness(input: {
     standsUpright: input.standsUpright,
     headHeightErrorM: input.headHeightErrorM,
     feetStayOnTheFloor: input.feetStayOnTheFloor,
+    standsTall: input.standsTall ?? input.standsUpright,
     scene: input.recording?.lidarScene ?? null,
   });
   const reading = ruler.reading;
@@ -82,6 +86,7 @@ export function lidarFloorWitness(input: {
     measuredAt: reading?.measuredAt ?? null,
     anchoredOn: reading?.anchoredOn ?? null,
     ...sceneRecord(ruler),
+    ...lensRecord(reading),
     uncertaintyFraction: reading ? round3(reading.uncertaintyFraction) : null,
     learnedVersion: learned?.learnedVersion ?? null,
     scaleBeforeLearning: learned?.scaleBeforeLearning ?? null,
@@ -108,5 +113,17 @@ export function sceneRecord(ruler: { scene?: { distanceM: number; cellsUsed: num
     sceneMedianInWindowM: ruler.scene ? round3(ruler.scene.medianInWindowM) : null,
     sceneCellsUsed: ruler.scene?.cellsUsed ?? null,
     floorRefusedBecause: ruler.floorRefusedBecause ?? null,
+  };
+}
+
+/** Which lens height gave the distance, and what the athlete's standing height says it is, for the
+ *  `calibration.lidarFloor` block (lensHeightFromStanding in lidar-floor-ruler.ts). */
+export function lensRecord(
+  reading: { lensHeightFrom?: string; lensHeightFromStandingM?: number | null; scanOverStandingRatio?: number | null } | null | undefined,
+) {
+  return {
+    lensHeightFrom: reading?.lensHeightFrom ?? null,
+    lensHeightFromStandingM: reading?.lensHeightFromStandingM != null ? round3(reading.lensHeightFromStandingM) : null,
+    scanOverStandingRatio: reading?.scanOverStandingRatio != null ? round3(reading.scanOverStandingRatio) : null,
   };
 }

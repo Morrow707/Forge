@@ -297,6 +297,11 @@ export type AvObjectLockTelemetry = {
   framesLockHeld: number;
   freshDetections: number;
   breaksLowConfidence: number;
+  /** Why the lock broke the frame after it was found: Vision's tracker threw, returned nothing,
+   *  or returned this mean confidence (2026-12-07). All three are counted in breaksLowConfidence. */
+  breaksTrackerError?: number;
+  breaksNoObservation?: number;
+  meanConfidenceAtBreak?: number | null;
   breaksImplausibleJump: number;
   breaksTrajectoryDisagreement: number;
   /** A lock the BODY tracker said was nowhere near the athlete. The check that did not exist

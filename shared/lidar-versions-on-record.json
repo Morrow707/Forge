@@ -25,6 +25,19 @@
         "heldOutMeanAbsErrorPct": 18.79,
         "allInMeanAbsErrorPct": 21.28
       }
+    },
+    {
+      "id": "lidar-back-squat-v1",
+      "exercise": "Back Squat",
+      "date": "2026-12-07",
+      "biasFraction": -0.0879,
+      "uncertaintyFloor": 0.06,
+      "evidence": {
+        "takes": 3,
+        "meanAbsErrorPctBefore": 8.25,
+        "heldOutMeanAbsErrorPct": 7.38,
+        "allInMeanAbsErrorPct": 2.44
+      }
     }
   ]
 }

@@ -14,7 +14,54 @@ check that withholds a number the pipeline already computed is wrong as written:
 
 See the RULE #1 section at the top of CLAUDE.md for the full statement.
 
-## STATUS BOARD -- READ THIS FIRST ON ANY CALIBRATION DAY (updated 2026-12-04, round thirty-three: the bench, the row and the dumbbell press, set 1, on the camera code of build 901)
+## STATUS BOARD -- READ THIS FIRST ON ANY CALIBRATION DAY (updated 2026-12-07, round thirty-four: squat, RDL and box jump on build 920, the first takes with MediaPipe)
+
+**ROUND THIRTY-FOUR, 2026-12-07 (build 920, 0.5x, in pants on purpose): ONE LIDAR BUG, ONE STEP PER LIFT.**
+OVR rule (Scott): the OVR calls the box jump "Jump Squat" and its rep 1 is the set-up; compare reps 2-6.
+
+| Lift | Forge range / mean / peak | OVR | As filmed | After this round (replayed) |
+|---|---|---|---|---|
+| Romanian Deadlift, 8 of 8 (live) | 72.5cm / 0.94 / 1.69 | 58.13cm / 0.78 / 1.31 | +24.7% / +20% / +29% | about +9% range |
+| Back Squat, 5 of 5 (file) | 71.8cm / 0.73 / 1.20 | 76.5cm / 0.79 / 1.19 | -6.1% / -7.6% / +0.8% | about +1% to +2% range |
+| Box Jump, 5 of 5 (live) | 69.2cm / 1.40 / 2.52 | 72.3cm / 1.436 / 2.88 | -4.3% / -2.5% / -12.5% | mean about +4%, peak about -7% |
+
+- **Why the RDL was 25% high: LiDAR, which leads the scale, was wrong, and overwatch did not catch it.** Three things
+  stacked. (1) The floor scan put the lens at 1.786m with 7% of its points on the floor; the same tripod read
+  1.64-1.68m on six takes on 11-30 (16-70% floor) and the athlete's standing height in the picture puts it near 1.65m.
+  (2) The 3D pose put the hands 8.9% beyond the feet. (3) The plate (boxed at the right edge of the frame, 40% high)
+  and the shoulder ruler (+28%) agreed with LiDAR, so it was not unlocked. The 3D bone read -2.7% and was outvoted.
+  Every per-lift setting from earlier rounds was in the build (`calibration.liftRecord`).
+- **Bug fixed, shared (`client/src/lib/lidar-floor-ruler.ts`, `lensHeightFromStanding`):** the ankle and the shoulder of
+  an athlete standing tall are at known heights (0.039 and 0.818 of stature), so the two rays give the lens height with
+  no scan. A scan that saw under 15% floor (`THIN_FLOOR_SHARE`) AND sits more than 5% from that height
+  (`LENS_HEIGHT_DISAGREEMENT`) gives way to it, stated 4% looser. Recorded on every take:
+  `calibration.lidarFloor.lensHeightFrom` / `lensHeightFromStandingM` / `scanOverStandingRatio`. Asked for by a standing
+  lift, a jump and a deadlift (`standsTall`); never by a seated, lying or bent-over-throughout lift. Replayed on stored
+  shoulders and ankles: used on today's RDL (ratio 1.08) and box jump (1.05), not on today's squat, not on any 11-30
+  take. Test: `a-thin-floor-scan-is-checked-against-standing-height.test.ts` (two mutations caught). **Not run on a
+  phone. Both thresholds are fitted on nine takes.**
+- **RDL step:** its own `body3DCorrectedUncertainty` 0.14 -> 0.13. The 18 RDL rows average 7.86% -> 7.89%.
+- **Squat step:** LiDAR read 8.7% under the scale the sensor needs today and 8.7% on 11-30 set 4, so the squat has its
+  first learned LiDAR version (`lidar-back-squat-v1`, bias -0.0879). The three squat rows with LiDAR replay
+  -13.73 / -6.55 / -4.48% -> -4.82 / +0.20 / +2.30%. The 11-30 squat and RDL LiDAR takes were never ledger rows; they
+  are now (five rows added).
+- **Box jump: no number moved.** With the lens check LiDAR reads 5% nearer, no ruler agrees with it, overwatch lets it
+  go, and the height and 3D rulers set the scale 6.6% higher. Its ratio (1.054 on the stored trace) sits right at the
+  5% line, so on the phone's full frames this take could fall either side of it; the after column is an estimate.
+- **Tried and NOT shipped: reading a jump's feet where they stand to jump** (the 11-30 squat's rule). It fits today's
+  take and reads the three 11-30 jump takes' drive speeds 12-28% high. Do not re-propose it from today's take alone.
+- **Tried and NOT shipped: carrying LiDAR to an RDL's hands by geometry.** Lands today's take, reads 11-30's 12% low.
+- **MediaPipe ran on all three and agreed with Apple** (median gap 0.07-0.09 torso). RDL: 11s, 16 frames and about 100
+  body joints filled. Squat: 36s, wrists filled 313 times, elbows 250. Box jump: 52s and it hit its deadline before the
+  search step. Most fills are face points, which nothing reads.
+- **Open, read on the next take:** (1) the object lock held 0 frames on 13 of 17 recent 0.5x takes, every detection
+  dropped the next frame; the native counter now splits why (`objectLock.breaksTrackerError`, `breaksNoObservation`,
+  `meanConfidenceAtBreak`). (2) The plate is boxed 0.84-0.86 of its size at the frame's edge on both bar lifts.
+  (3) LiDAR's floor reading scatters about 15% between takes of one lift and still states 6%. (4) The native scan
+  itself is unchanged; it takes the 98th percentile of the points below the lens, which sits in the noise when little
+  floor is in view. (5) The RDL had no body-memory reading today (`bodyModel: null`); the squat and jump did.
+  (6) The bones LiDAR taught today are 1.6-1.8x too long (a learning model; not tuned).
+
 
 **ALSO 2026-12-07: READ THESE FIRST ON THE FIRST TAKES WITH MEDIAPIPE.** In each capture's `trackingDiagnostics.recording`:
 `secondSkeleton.ran` / `unavailableBecause` / `durationMs` (did it run on the phone at all), `agreement.usable` and
