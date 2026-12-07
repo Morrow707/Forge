@@ -120,6 +120,11 @@ const OWNERSHIP_CHECKS = [
   // Same shape, server/weight-room.ts: takes the caller's id first and updates only a display
   // link whose coach_id is that id, so another coach's link id matches nothing.
   "revokeDisplayLink",
+  // Lift history from another app (server/lift-history-import.ts). Both take the caller's own id
+  // first and filter on athlete_id = that id, so another athlete's import id or exercise reads and
+  // deletes nothing (an-athlete-brings-their-history.itest.ts drives the 404).
+  "importedPointsFor(",
+  "deleteImport(",
 ];
 
 // Routes whose path parameter names global Forge content or a deliberately

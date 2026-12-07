@@ -17,6 +17,16 @@ import { useT } from "@/i18n";
 
 const round1 = (n: number) => Math.round(n * 10) / 10;
 
+/** A set brought from another app (shared/lift-history-import.ts), drawn as its own labelled series. */
+type ImportedPoint = {
+  date: string;
+  weight: number;
+  weightUnit: "lbs" | "kg";
+  reps: number;
+  estimatedOneRm: number;
+  sourceApp: string;
+};
+
 type ExerciseHistoryPoint = {
   date: string;
   weight: number;
@@ -43,6 +53,12 @@ export function ExerciseTrendDialog({
     queryFn: () => getJson(`/api/athlete/exercise-history?exerciseId=${exercise!.id}`),
     enabled: exercise != null,
   });
+  // Only an athlete's own trend reads this; any failure leaves the chart showing Forge's sets alone.
+  const { data: imported = [] } = useQuery<ImportedPoint[]>({
+    queryKey: ["/api/athlete/imported-history/exercise", exercise?.id],
+    queryFn: () => getJson(`/api/athlete/imported-history/exercise/${exercise!.id}`),
+    enabled: exercise != null,
+  });
 
   // One axis needs one unit. This took the unit off whichever point came
   // first and stamped it on the whole chart while plotting every point's raw
@@ -54,7 +70,8 @@ export function ExerciseTrendDialog({
   // is logging in now and what every other number on their screen is already
   // shown in. Older points are converted onto it.
   const unit = history[history.length - 1]?.weightUnit ?? history[0]?.weightUnit ?? "lbs";
-  const chartData = history.map((p) => ({
+  const forgePoints = history.map((p) => ({
+    date: p.date,
     label: t.date(parseISO(p.date), { month: "short", day: "numeric" }),
     // Rounded like every other weight the app shows -- a converted value is
     // otherwise 220.46200000000002 in the tooltip.
@@ -64,7 +81,21 @@ export function ExerciseTrendDialog({
         ? round1(convertWeight(p.estimatedOneRm, p.weightUnit ?? unit, unit))
         : null,
     isPR: p.isPR,
+    importedWeight: null as number | null,
+    importedFrom: null as string | null,
   }));
+  // Imported sets are a separate series, never mixed into Forge's line, and each one names its app.
+  const importedPoints = imported.map((p) => ({
+    date: p.date,
+    label: t.date(parseISO(p.date), { month: "short", day: "numeric", year: "2-digit" }),
+    weight: null as number | null,
+    estimatedOneRm: null as number | null,
+    isPR: false,
+    importedWeight: round1(convertWeight(p.weight, p.weightUnit, unit)),
+    importedFrom: p.sourceApp,
+  }));
+  const chartData = [...importedPoints, ...forgePoints].sort((a, b) => a.date.localeCompare(b.date));
+  const importedApps = Array.from(new Set(imported.map((p) => p.sourceApp)));
 
   return (
     <Dialog open={exercise != null} onOpenChange={onOpenChange}>
@@ -97,7 +128,7 @@ export function ExerciseTrendDialog({
                     border: "1px solid hsl(var(--border))",
                   }}
                   formatter={(value: unknown, name: unknown, item: any) => [
-                    `${value} ${unit}${item?.payload?.isPR ? ` — ${t("PR!")}` : ""}`,
+                    `${value} ${unit}${item?.payload?.isPR ? ` — ${t("PR!")}` : ""}${item?.payload?.importedFrom ? ` — ${t("Imported from {app}", { app: item.payload.importedFrom })}` : ""}`,
                     String(name),
                   ]}
                 />
@@ -120,9 +151,26 @@ export function ExerciseTrendDialog({
                   connectNulls
                   dot={{ r: 2 }}
                 />
+                {importedApps.length > 0 && (
+                  <Line
+                    type="monotone"
+                    dataKey="importedWeight"
+                    name={t("Imported")}
+                    stroke="hsl(var(--muted-foreground))"
+                    strokeWidth={1}
+                    strokeDasharray="2 3"
+                    connectNulls
+                    dot={{ r: 3, strokeWidth: 1, fill: "hsl(var(--background))" }}
+                  />
+                )}
               </LineChart>
             </ResponsiveContainer>
           </div>
+        )}
+        {importedApps.length > 0 && chartData.length > 0 && (
+          <p className="text-xs text-muted-foreground">
+            {t("The dotted line is your heaviest set each day imported from {apps}. It is shown for your history only.", { apps: importedApps.join(", ") })}
+          </p>
         )}
       </DialogContent>
     </Dialog>

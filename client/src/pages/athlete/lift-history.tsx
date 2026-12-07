@@ -9,6 +9,9 @@ import { Crown } from "lucide-react";
 import { ExerciseTrendDialog } from "@/components/exercise-trend-dialog";
 import { PinnedExercisePicker } from "@/components/pinned-exercise-picker";
 import { ReadFailed } from "@/components/read-failed";
+import { ImportedHistorySection, useImportedHistory } from "@/components/imported-history-section";
+import { useAuth } from "@/hooks/use-auth";
+import { convertWeight } from "@/lib/progression";
 
 import { useT } from "@/i18n";
 type PrEntry = {
@@ -28,6 +31,17 @@ export default function AthleteLiftHistory() {
   const t = useT();
   const [trendExercise, setTrendExercise] = useState<{ id: number; name: string } | null>(null);
   const [liftFilter, setLiftFilter] = useState("");
+  const { user } = useAuth();
+  const unit = user?.preferredWeightUnit ?? "lbs";
+  // A best brought from another app, shown under the Forge PR on the same lift when it is heavier,
+  // labelled with the app. It never changes which Forge set is the PR.
+  const imported = useImportedHistory();
+  const importedBestFor = (exerciseId: number, weight: number, prUnit: string) => {
+    const best = imported.data?.bests.find((b) => b.exerciseId === exerciseId);
+    if (!best) return null;
+    const asPr = convertWeight(best.weight, best.unit, prUnit === "kg" ? "kg" : "lbs");
+    return asPr > weight ? best : null;
+  };
 
   const { data, isLoading, isError, refetch } = useQuery<PrEntry[]>({
     queryKey: ["/api/athlete/pr-history"],
@@ -84,6 +98,14 @@ export default function AthleteLiftHistory() {
                     {pr.exerciseName}
                   </p>
                   <p className="text-xs text-muted-foreground">{t.date(parseISO(pr.date), { month: "short", day: "numeric", year: "numeric" })}</p>
+                  {(() => {
+                    const before = importedBestFor(pr.exerciseId, pr.weight, pr.unit);
+                    return before ? (
+                      <p className="text-xs text-muted-foreground">
+                        {t("Best before Forge: {weight} {unit} × {reps}, imported from {app}", { weight: before.weight, unit: before.unit, reps: before.reps, app: before.sourceApp })}
+                      </p>
+                    ) : null;
+                  })()}
                 </div>
                 <p className="font-display text-lg font-bold text-primary">
                   {pr.weight} {pr.unit} × {pr.reps}
@@ -94,6 +116,8 @@ export default function AthleteLiftHistory() {
           </CardContent>
         </Card>
       )}
+
+      <ImportedHistorySection onOpenTrend={setTrendExercise} unit={unit} />
 
       <ExerciseTrendDialog
         exercise={trendExercise}

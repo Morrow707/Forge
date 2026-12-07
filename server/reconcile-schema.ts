@@ -1526,6 +1526,27 @@ ALTER TABLE "imported_testing_data" ADD COLUMN IF NOT EXISTS "edited_at" timesta
 ALTER TABLE "imported_testing_data" ADD COLUMN IF NOT EXISTS "edited_by_user_id" integer REFERENCES "users"("id") ON DELETE SET NULL;
 CREATE INDEX IF NOT EXISTS "imported_testing_data_photo_idx" ON "imported_testing_data" ("photo_id");
 
+-- Lift history an athlete brought from another app, kept apart from Forge's logged sets (2026-12-07).
+CREATE TABLE IF NOT EXISTS "imported_lift_records" (
+  "id" serial PRIMARY KEY,
+  "athlete_id" integer NOT NULL REFERENCES "users"("id") ON DELETE CASCADE,
+  "import_id" text NOT NULL,
+  "source_app" text NOT NULL,
+  "source_kind" text NOT NULL,
+  "exercise_id" integer REFERENCES "exercises"("id") ON DELETE SET NULL,
+  "exercise_name_as_written" text NOT NULL,
+  "date" date NOT NULL,
+  "weight" real NOT NULL,
+  "weight_unit" text NOT NULL,
+  "weight_lbs" real NOT NULL,
+  "reps" integer NOT NULL,
+  "sets" integer NOT NULL DEFAULT 1,
+  "marked_pr" boolean NOT NULL DEFAULT false,
+  "created_at" timestamp NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS "imported_lift_records_athlete_idx" ON "imported_lift_records" ("athlete_id", "date");
+CREATE UNIQUE INDEX IF NOT EXISTS "imported_lift_records_same_set" ON "imported_lift_records" ("athlete_id", "date", "exercise_name_as_written", "weight_lbs", "reps", "sets");
+
 CREATE TABLE IF NOT EXISTS "provisional_athletes" (
   "id" serial PRIMARY KEY,
   "coach_id" integer NOT NULL REFERENCES "users"("id") ON DELETE CASCADE,

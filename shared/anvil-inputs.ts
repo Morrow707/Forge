@@ -181,6 +181,9 @@ export const ANVIL_SIGNAL_TABLES: Record<string, string> = {
  * than an omission nobody can see.
  */
 export const NOT_A_SIGNAL_TABLE: Record<string, string> = {
+  // ---- LIFT HISTORY FROM ANOTHER APP (2026-12-07) ----
+  imported_lift_records:
+    "Weights and reps an athlete brought from another app, kept as labelled history only (Scott: \"it's more for history\"). Typed into someone else's app before Forge saw it, so not comparable with the athlete's own Forge mornings, and server/imported-history-stays-out-of-forge-numbers.test.ts forbids any reader but its own module.",
   // ---- DEVICE INTEGRATIONS (2026-11-21) ----
   // A LOOKUP, NOT A MEASUREMENT. Which vendor athlete id is which Forge athlete (server/device-integrations.ts).
   device_athlete_links:

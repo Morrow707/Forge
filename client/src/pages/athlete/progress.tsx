@@ -368,9 +368,12 @@ export default function AthleteProgress() {
             </CardHeader>
             <CardContent className="space-y-2">
               {!isError && !data?.recentPRs.length && (
-                <p className="py-6 text-center text-sm text-muted-foreground">
-                  {t("Log some sets to start tracking PRs.")}
-                </p>
+                <div className="py-6 text-center text-sm text-muted-foreground">
+                  <p>{t("Log some sets to start tracking PRs.")}</p>
+                  <Link href="/athlete/lift-history" className="mt-1 inline-block text-primary underline-offset-2 hover:underline">
+                    {t("Used another app before? Bring your history")}
+                  </Link>
+                </div>
               )}
               {data?.recentPRs.slice(0, 5).map((pr, i) => (
                 <div

@@ -9091,3 +9091,18 @@ knows Smith Machine, Safety Squat Bar, Flywheel, GHD, Stability Ball, Slider, Hu
   waits up to 1.5s at Record for the scan. Nothing has run on a phone; LiDAR's 0.06 is still
   unmeasured. `every-native-tracker-asks-lidar.test.ts` scans the dialog directory. See the STATUS
   BOARD in docs/camera-tracking-notes.md.
+- **2026-12-07: AN ATHLETE BRINGS THEIR LIFT HISTORY FROM ANOTHER APP, LABELLED.** Scott: "pr uploads
+  will be incorporated too, but make sure they are labeled, it's more for history ... Some apps don't
+  offer export, screenshots?" Full Lift History has a "Before Forge" card and "Bring your history"
+  (`client/src/components/lift-history-import-dialog.tsx`): the app's CSV or Excel export is read with
+  no model when its date, exercise, weight and reps columns are found by heading
+  (`shared/lift-history-import.ts`); screenshots (up to 10) or an unrecognised file go to the model
+  (`server/lift-history-import.ts`, feature `lift-history-import`). The athlete matches each lift
+  ("Bench Press (Barbell)" is tried as "Bench Press"; a flagged lift defaults to the best guess, marked),
+  dates any undated set, then saves. Rows live in `imported_lift_records`, NEVER in
+  `workout_set_entries`, so the percentile, cohort norms, leaderboards, trophies, PR digests, the camera
+  and the Anvil never see them; `imported-history-stays-out-of-forge-numbers.test.ts` fails if any file
+  but its module reads the table. Shown, always as "Imported from <app>": the best set per lift, volume
+  by month, a dotted line on the trend, and "Best before Forge" under a lighter Forge PR. A whole import
+  can be removed. Any athlete may use it (a record, not coaching). The model path has not run against
+  the real model (no key here); the first real screenshot is its test. Client: `verify_build`.

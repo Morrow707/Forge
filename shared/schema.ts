@@ -4530,6 +4530,56 @@ export const importedTestingData = pgTable(
 );
 export type ImportedTestingDataRow = typeof importedTestingData.$inferSelect;
 
+/**
+ * LIFT HISTORY AN ATHLETE BROUGHT FROM ANOTHER APP (2026-12-07). Scott: "pr uploads will be
+ * incorporated too, but make sure they are labeled, it's more for history."
+ *
+ * Its own table ON PURPOSE, never rows in workout_set_entries: everything that reads logged sets
+ * (the strength percentile, cohort norms, leaderboards, trophies, PR celebrations, the coach's
+ * "this week's PRs", the camera's memory, the Anvil) reads that table and so leaves these out by
+ * construction. Only the readers named in shared/lift-history-import.ts show them, each labelled
+ * with the app they came from. Weight and reps only: another app holds no camera data.
+ */
+export const importedLiftRecords = pgTable(
+  "imported_lift_records",
+  {
+    id: serial("id").primaryKey(),
+    athleteId: integer("athlete_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    /** One upload's rows share this, so a whole import can be removed at once. */
+    importId: text("import_id").notNull(),
+    /** The app the athlete named (or "Another app"): shown on every row. */
+    sourceApp: text("source_app").notNull(),
+    /** "file" (an export) or "screenshot". */
+    sourceKind: text("source_kind").notNull(),
+    exerciseId: integer("exercise_id").references(() => exercises.id, { onDelete: "set null" }),
+    exerciseNameAsWritten: text("exercise_name_as_written").notNull(),
+    date: date("date").notNull(),
+    weight: real("weight").notNull(),
+    weightUnit: text("weight_unit").notNull(),
+    weightLbs: real("weight_lbs").notNull(),
+    reps: integer("reps").notNull(),
+    sets: integer("sets").notNull().default(1),
+    /** The other app called this a personal record. */
+    markedPr: boolean("marked_pr").notNull().default(false),
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+  },
+  (table) => ({
+    athleteIdx: index("imported_lift_records_athlete_idx").on(table.athleteId, table.date),
+    // The same set uploaded twice is stored once.
+    sameSetUnique: uniqueIndex("imported_lift_records_same_set").on(
+      table.athleteId,
+      table.date,
+      table.exerciseNameAsWritten,
+      table.weightLbs,
+      table.reps,
+      table.sets,
+    ),
+  }),
+);
+export type ImportedLiftRecord = typeof importedLiftRecords.$inferSelect;
+
 // A roster slot created from a photographed intake sheet before the athlete
 // it describes has ever signed themselves up -- there's no existing path
 // for a coach to create a live, login-capable account on someone else's

@@ -50,6 +50,7 @@ import { registerAthleticTrainerRoutes } from "./athletic-trainer-routes";
 import { registerThrowingWorkloadRoutes } from "./throwing-workload";
 import { registerParentWeeklySummaryRoutes } from "./parent-weekly-summary";
 import { registerEquipmentProfileRoutes } from "./equipment-profile-routes";
+import { registerLiftHistoryImportRoutes } from "./lift-history-import";
 import { registerProgramImportRoutes } from "./program-import-routes";
 import {
   registerDeviceIntegrationRoutes,
@@ -1916,6 +1917,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
   registerEquipmentProfileRoutes(app);
   registerWeightRoomSheetRoutes(app, { requireActiveCoachPlan });
   registerProgramImportRoutes(app, { requireActiveCoachPlan, requireFreeAgent, requirePaidAiAccess });
+  // An athlete's own lifts from another app, labelled wherever they show (server/lift-history-import.ts).
+  registerLiftHistoryImportRoutes(app);
   registerDeviceIntegrationRoutes(app);
   registerCoachMessageRoutes(app);
   registerCoachNeedsTodayRoutes(app);
