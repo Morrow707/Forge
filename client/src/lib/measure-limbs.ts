@@ -90,6 +90,48 @@ const visible = (p: Landmark | undefined): p is Landmark =>
  * purpose: this is the one path that can write a wrong number into an athlete's permanent record
  * and have every future take inherit it wearing the authority of a measurement.
  */
+/* MEASURED WHERE THE ATHLETE STANDS FOR THE LIFT, NOT ON THE WALK TO IT (2026-12-07).
+ *
+ * The maximum-over-frames rule above rests on "a limb can never project long". That holds at one
+ * distance from the lens. An athlete who walks from the phone to the bar is NEARER on those frames,
+ * so every bone is longer in the picture there, and a high percentile over the whole take picks
+ * exactly those frames. On the 2026-12-07 Romanian Deadlift the take taught an upper arm of 0.58m
+ * (its 3D pose read 0.32m on the same take): 1.45x from the walk-in, the rest from the scale. And
+ * how close the athlete walks changes every take, so a bone taught this way never settles and the
+ * memory never reads it (it wants a bone steady to 8% across takes).
+ *
+ * These are the frames whose feet sit where the feet DWELL: the same rule LiDAR's floor ruler
+ * reads the feet by (feetWhereTheyDwell), so the bones are measured at the distance the take's
+ * scale describes. A take with no feet in view, or too few such frames, keeps every frame.
+ *
+ * Used by the athlete's shared skeleton (shared/athlete-body-model.ts, athleteSkeleton), for
+ * teaching AND for reading. The per-lift memory keeps the older whole-take measurement, so no
+ * number it produces moves. */
+const AT_THE_LIFT_BAND_OF_FRAME = 0.02;
+
+export function framesAtTheLift<T extends { worldLandmarks: Landmark[] }>(frames: T[], frameHeightUnits: number | null | undefined): T[] {
+  if (!frameHeightUnits || !(frameHeightUnits > 0)) return frames;
+  const band = AT_THE_LIFT_BAND_OF_FRAME * frameHeightUnits;
+  const feet = frames.map((f) => {
+    const ankles = [f.worldLandmarks[POSE_LANDMARKS.LEFT_ANKLE], f.worldLandmarks[POSE_LANDMARKS.RIGHT_ANKLE]].filter(visible);
+    return ankles.length > 0 ? ankles.reduce((sum, a) => sum + a.y, 0) / ankles.length : null;
+  });
+  const seen = feet.filter((y): y is number => y != null).sort((a, b) => a - b);
+  if (seen.length < MIN_LIMB_SAMPLES) return frames;
+  // The feet height with the most frames within one band of it: where the athlete stood.
+  const dwellAt = seen.reduce(
+    (best, y, i) => {
+      const lo = seen.findIndex((v) => v >= y - band);
+      const after = seen.findIndex((v) => v > y + band);
+      const count = (after === -1 ? seen.length : after) - lo;
+      return count > best.count ? { y: seen[i], count } : best;
+    },
+    { y: seen[0], count: 0 },
+  );
+  const kept = frames.filter((_, i) => feet[i] != null && Math.abs((feet[i] as number) - dwellAt.y) <= band);
+  return kept.length >= MIN_LIMB_SAMPLES ? kept : frames;
+}
+
 /** The same spans, in the tracker's own units, for a take that has NO trustworthy scale.
  *
  *  This is the other direction: rather than learning a bone, it measures the bone the camera can

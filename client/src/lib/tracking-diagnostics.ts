@@ -422,6 +422,25 @@ export type TrackingDiagnostics = {
     /** The athlete's remembered bones for this lift, read on this take -- see
      *  shared/athlete-body-model.ts. `voted` says whether it joined the blend. */
     bodyModel?: { scale: number; uncertaintyFraction: number; limbsVoting: number; limbs: Record<string, number>; voted: boolean } | null;
+    /** The athlete's one skeleton (athleteSkeleton, shared/athlete-body-model.ts): what it read on
+     *  this take, which lift taught each bone, every lift's reading of each bone, how many frames
+     *  stood at the lift, and what this take teaches it. Recorded, never voting. */
+    bodySkeleton?: {
+      scale: number | null;
+      uncertaintyFraction: number | null;
+      limbsVoting: number;
+      limbs: Record<string, number>;
+      taughtBy: Record<string, string>;
+      known: Record<string, { lift: string; metres: number; takes: number; spreadFraction: number }[]>;
+      framesAtTheLift?: number;
+      framesInTake?: number;
+      /** Whether the skeleton voted in this take's scale, and the scale without it. */
+      voted?: boolean;
+      scaleWithout?: number | null;
+      taught?: { metres: Record<string, number>; source: string; lift: string } | null;
+      /** Readings left out of the skeleton, and why: outside_stature, outside_settled_band. */
+      flagged?: Record<string, { metres: number; because: string }>;
+    } | null;
     /** What the body memory holds for this lift, per bone, whether or not it could be read: a bone
      *  with fewer than 3 takes or a spread past 8% is stored and not used. Null: nothing stored. */
     bodyModelStored?: Record<string, { metres: number; takes: number; spreadFraction: number }> | null;

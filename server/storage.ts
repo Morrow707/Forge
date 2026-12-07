@@ -432,7 +432,7 @@ import {
   deleteSetTraceFile,
   deleteAthleteTraceDir,
 } from "./set-trace-files";
-import { learnFromTake, learnFromTakeForLift, type BodyModelWithHistory } from "./body-model-learning";
+import { learnFromTake, learnFromTakeForLift, learnSkeletonFromTake, type BodyModelWithHistory } from "./body-model-learning";
 import { scaleSourceIsAnchored, type AnchoredScaleSource } from "@shared/load-velocity-profile";
 import { LBS_PER_KG } from "@shared/weight-units";
 import { isGatedUploadPath } from "./media-url-signing";
@@ -25553,9 +25553,39 @@ ${catalog}`;
           // ledger stamp follows.
           for (const s of entry.sets ?? []) {
             const d = s.trackingDiagnostics as
-              | { limbMeasurementsM?: Record<string, number> | null; limbMeasurementSource?: string | null; limbMeasurementLift?: string | null; calibration?: { scaleSource?: string | null } }
+              | {
+                  limbMeasurementsM?: Record<string, number> | null;
+                  limbMeasurementSource?: string | null;
+                  limbMeasurementLift?: string | null;
+                  calibration?: {
+                    scaleSource?: string | null;
+                    bodySkeleton?: { taught?: { metres?: Record<string, number> | null; source?: string | null; lift?: string | null } | null } | null;
+                  };
+                }
               | null
               | undefined;
+            // THE ATHLETE'S ONE SKELETON (2026-12-07, athleteSkeleton in shared/athlete-body-model.ts):
+            // its own store and its own write, so a take that teaches it and not the per-lift
+            // memory (or the other way round) still lands. Best-effort like the fold below.
+            const taught = d?.calibration?.bodySkeleton?.taught;
+            if (taught?.metres && taught.lift) {
+              try {
+                const [current] = await tx
+                  .select({ bodyModel: users.bodyModel, heightIn: users.heightIn })
+                  .from(users)
+                  .where(eq(users.id, athleteId));
+                const next = learnSkeletonFromTake(
+                  (current?.bodyModel ?? null) as BodyModelWithHistory | null,
+                  taught.lift.slice(0, 120),
+                  taught.metres,
+                  taught.source ?? null,
+                  current?.heightIn ?? null,
+                );
+                if (next) await tx.update(users).set({ bodyModel: next }).where(eq(users.id, athleteId));
+              } catch (err) {
+                console.error("Could not fold limb measurements into the athlete's skeleton", err);
+              }
+            }
             if (!d?.limbMeasurementsM) continue;
             try {
               const [current] = await tx

@@ -149,7 +149,11 @@ export type LimbEstimate = {
 
 export type AthleteBodyModel = Partial<Record<LimbKey, LimbEstimate>>;
 /** The stored column: the bones per lift (see byLift above), beside the older flat estimates. */
-export type StoredBodyModel = AthleteBodyModel & { byLift?: Record<string, AthleteBodyModel> };
+export type StoredBodyModel = AthleteBodyModel & {
+  byLift?: Record<string, AthleteBodyModel>;
+  /** The athlete's one skeleton, taught per lift by the at-the-lift measurement: see athleteSkeleton. */
+  skeleton?: { byLift?: Record<string, AthleteBodyModel> };
+};
 
 /** A limb whose estimates disagree by more than this across takes has not converged, and using
  *  it as a ruler would launder that disagreement into a confident-looking number. */
@@ -268,3 +272,145 @@ export function bonesAcrossLifts(
   );
   return { model, fromLifts: [...new Set(taught.map((t) => t.name))].sort() };
 }
+
+
+/* ONE SKELETON PER ATHLETE, TAUGHT BY EVERY LIFT (2026-12-07). Scott: "Is there a way for the other
+ * lifts to teach other lifts? Not necessarily take over, but teach? If squat can get good lower leg
+ * length measurements it can teach RDLs? Or if bench gets really good upper extremity limb length?
+ * ... my limb measurements shouldn't move from lift to lift, only get better."
+ *
+ * Each lift keeps its own readings of each bone (bodyModel.skeleton.byLift, taught only by a ruler
+ * the body had no hand in: SKELETON_TEACHERS, never "consensus"). The skeleton takes each bone from
+ * the lift that has measured it most steadily: of the lifts whose reading of that bone has settled
+ * (3+ takes within LIMB_CONVERGED_MAX_SPREAD), the one with the smallest spread. So a squat can
+ * teach the shin an RDL reads, and a side-on row the forearm a bench reads.
+ *
+ * It is a separate store from byLift above, started empty, because the bones there were measured
+ * over the whole take (walk-in included, see framesAtTheLift in measure-limbs.ts) and would outvote
+ * the new readings for weeks.
+ *
+ * THE CAMERA USES IT (Scott, the same day: "have the camera use those readings. Still take new ones
+ * for accuracy standards, but use what we know the bone lengths are, have a predisposed knowledge
+ * of what they could/should be, but be open for change and correction"). Once two or more bones
+ * have settled and can be seen on a take, the skeleton votes in that take's scale as one more
+ * ruler at its own stated uncertainty (SKELETON_MIN_BONES_TO_VOTE). It never leads (Rule #2; LiDAR
+ * still does), every take still measures its bones afresh and teaches them, and the take records
+ * what its scale would have been without the skeleton (calibration.bodySkeleton.scaleWithout).
+ * OPEN TO CORRECTION: a settled bone refuses readings outside its band, but three in a row on the
+ * same side re-open it (learnSkeletonFromTake), and lifts that disagree loosen it.
+ *
+ * EACH LIFT'S OWN SETTINGS STAY ITS OWN. No number in a lift's record moves because another lift
+ * was filmed; what is shared is the athlete's bone lengths. It never blocks (Rule #1) and is not
+ * tuned for early error. The height-table lengths (BONE_SHARE_OF_STATURE) are the sanity check on
+ * a reading, NOT a ruler: read as one on the 2026-12-07 takes they sat 14-23% over the scale the
+ * OVR requires, because Vision's joints give shorter bones than the tables do. */
+export const SKELETON_MIN_BONES_TO_VOTE = 2;
+/** This many out-of-band readings of a settled bone in a row, all on one side, re-open it. */
+export const REFUSALS_THAT_REOPEN_A_BONE = 3;
+export const SKELETON_TEACHERS = ["plate", "gravity", "grip_width", "lidar"] as const;
+
+export type SkeletonCandidate = { lift: string; metres: number; takes: number; spreadFraction: number };
+
+export function athleteSkeleton(stored: StoredBodyModel | null | undefined): {
+  model: AthleteBodyModel;
+  taughtBy: Partial<Record<LimbKey, string>>;
+  known: Partial<Record<LimbKey, SkeletonCandidate[]>>;
+} {
+  const readings = Object.entries(stored?.skeleton?.byLift ?? {}).flatMap(([lift, model]) =>
+    (Object.entries(model ?? {}) as [LimbKey, LimbEstimate | undefined][])
+      .filter((entry): entry is [LimbKey, LimbEstimate] => isLimbEstimate(entry[1]))
+      .filter(([, e]) => limbLengthIsPlausible(e.metres) && e.sources.some((src) => (SKELETON_TEACHERS as readonly string[]).includes(src)))
+      .map(([limb, estimate]) => ({ lift, limb, estimate })),
+  );
+  const limbs = [...new Set(readings.map((r) => r.limb))];
+  const model: AthleteBodyModel = {};
+  const taughtBy: Partial<Record<LimbKey, string>> = {};
+  const known: Partial<Record<LimbKey, SkeletonCandidate[]>> = {};
+  limbs.forEach((limb) => {
+    const mine = readings.filter((r) => r.limb === limb);
+    known[limb] = mine.map((r) => ({ lift: r.lift, metres: r.estimate.metres, takes: r.estimate.takes, spreadFraction: r.estimate.spreadFraction }));
+    const settled = mine.filter((r) => limbHasConverged(r.estimate)).sort((a, b) => a.estimate.metres - b.estimate.metres);
+    if (settled.length === 0) return;
+    // The middle of the lifts that have settled it (the mean of the two middles for an even count),
+    // stated no tighter than the lifts disagree: lifts that read a bone differently loosen it, and
+    // past LIMB_CONVERGED_MAX_SPREAD it stops being read until more takes bring them together.
+    const mid = Math.floor(settled.length / 2);
+    const metres = settled.length % 2 === 1 ? settled[mid].estimate.metres : (settled[mid - 1].estimate.metres + settled[mid].estimate.metres) / 2;
+    const disagreement = Math.max(...settled.map((r) => Math.abs(r.estimate.metres / metres - 1)));
+    model[limb] = {
+      metres,
+      takes: settled.reduce((sum, r) => sum + r.estimate.takes, 0),
+      spreadFraction: Math.max(disagreement, Math.min(...settled.map((r) => r.estimate.spreadFraction))),
+      sources: [...new Set(settled.flatMap((r) => r.estimate.sources))],
+    };
+    taughtBy[limb] = settled.map((r) => r.lift).sort().join(", ");
+  });
+  return { model, taughtBy, known };
+}
+
+/* A BONE READING THAT CANNOT BE THIS ATHLETE'S IS FLAGGED AND LEFT OUT (Scott, 2026-12-07): "if it's
+ * way off it should flag it, and know that a bone can't be that long for someone who's 6'3 ... The
+ * pool should only get closer to real bone length, maybe it's 32.47 cm so anything 33 and above
+ * should be rejected and under 31.5 should be rejected as wrong and not used ... Don't reject the
+ * case, just look for something else, remember bad numbers are still better than no numbers".
+ *
+ * Two checks, on ONE BONE READING, never on the take (Rule #1: the take keeps every number it has
+ * and teaches whatever bones pass).
+ *  1. AGAINST THE ATHLETE'S HEIGHT. Each bone is a known share of stature in the standard
+ *     anthropometric tables (Drillis and Contini): a reading more than BONE_STATURE_TOLERANCE
+ *     from that share of the height on file is not this athlete's bone. The 12-07 RDL taught an
+ *     upper arm of 0.58m to a 6'3" athlete whose table value is 0.35m.
+ *  2. AGAINST THE BONE ONCE IT HAS SETTLED. A settled bone (3+ takes within
+ *     LIMB_CONVERGED_MAX_SPREAD) only takes readings within SETTLED_BONE_BAND of it, so it can
+ *     only tighten.
+ * A refused reading is recorded with its reason, on the take and in the store, and is not folded
+ * in. Grip width has no share of stature (it is a choice, per lift) and is never taught here.
+ * Both numbers are stated, not measured. Known cost of the second: a bone that settles on a wrong
+ * length keeps refusing right ones; the refused readings are kept so that can be seen. */
+export const BONE_SHARE_OF_STATURE: Partial<Record<LimbKey, number>> = {
+  upperArm: 0.186,
+  forearm: 0.146,
+  femur: 0.245,
+  shin: 0.246,
+  torso: 0.288,
+  shoulderWidth: 0.23,
+};
+export const BONE_STATURE_TOLERANCE = 0.2;
+export const SETTLED_BONE_BAND = 0.03;
+const METRES_PER_INCH_OF_STATURE = 0.0254;
+
+export type BoneVerdict = "taught" | "outside_stature" | "outside_settled_band" | "not_a_skeleton_bone";
+
+export function skeletonBoneVerdict(
+  limb: LimbKey,
+  metres: number,
+  heightIn: number | null | undefined,
+  settled: LimbEstimate | undefined,
+): BoneVerdict {
+  const share = BONE_SHARE_OF_STATURE[limb];
+  if (share == null) return "not_a_skeleton_bone";
+  if (heightIn && heightIn > 0) {
+    const expected = heightIn * METRES_PER_INCH_OF_STATURE * share;
+    if (Math.abs(metres / expected - 1) > BONE_STATURE_TOLERANCE) return "outside_stature";
+  }
+  if (limbHasConverged(settled) && Math.abs(metres / settled!.metres - 1) > SETTLED_BONE_BAND) return "outside_settled_band";
+  return "taught";
+}
+
+/** One take's bone readings sorted into what teaches the skeleton and what is flagged, with why. */
+export function sortSkeletonReadings(
+  measurements: Partial<Record<LimbKey, number>>,
+  heightIn: number | null | undefined,
+  stored: StoredBodyModel | null | undefined,
+): { taught: Partial<Record<LimbKey, number>>; refused: Partial<Record<LimbKey, { metres: number; because: BoneVerdict }>> } {
+  const settled = athleteSkeleton(stored).model;
+  const taught: Partial<Record<LimbKey, number>> = {};
+  const refused: Partial<Record<LimbKey, { metres: number; because: BoneVerdict }>> = {};
+  (Object.entries(measurements) as [LimbKey, number][]).forEach(([limb, metres]) => {
+    const verdict = skeletonBoneVerdict(limb, metres, heightIn, settled[limb]);
+    if (verdict === "taught") taught[limb] = metres;
+    else refused[limb] = { metres, because: verdict };
+  });
+  return { taught, refused };
+}
+

@@ -10924,6 +10924,32 @@ export const trackingDiagnosticsSchema = z.object({
         })
         .nullable()
         .optional(),
+      // The athlete's one skeleton, taught by every lift and read on this take (2026-12-07): see
+      // athleteSkeleton in shared/athlete-body-model.ts. Recorded, never voting. `taught` is what
+      // this take teaches it, folded in by the server on save.
+      bodySkeleton: z
+        .object({
+          scale: z.number().nullable(),
+          uncertaintyFraction: z.number().nullable(),
+          limbsVoting: z.number(),
+          limbs: z.record(z.string().max(40), z.number()),
+          taughtBy: z.record(z.string().max(40), z.string().max(120)),
+          known: z.record(
+            z.string().max(40),
+            z.array(z.object({ lift: z.string().max(120), metres: z.number(), takes: z.number(), spreadFraction: z.number() })).max(80),
+          ),
+          framesAtTheLift: z.number().optional(),
+          framesInTake: z.number().optional(),
+          voted: z.boolean().optional(),
+          scaleWithout: z.number().nullable().optional(),
+          taught: z
+            .object({ metres: z.record(z.string().max(40), z.number()), source: z.string().max(40), lift: z.string().max(120) })
+            .nullable()
+            .optional(),
+          flagged: z.record(z.string().max(40), z.object({ metres: z.number(), because: z.string().max(40) })).optional(),
+        })
+        .nullable()
+        .optional(),
       // What the memory holds for this lift, per bone, read or not (2026-12-07).
       bodyModelStored: z
         .record(z.string().max(40), z.object({ metres: z.number(), takes: z.number(), spreadFraction: z.number() }))

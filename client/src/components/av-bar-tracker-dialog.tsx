@@ -19,11 +19,16 @@ import {
   RULERS_THAT_MAY_TEACH_A_LIMB,
   readBodyModel,
   bonesAcrossLifts,
+  athleteSkeleton,
+  sortSkeletonReadings,
+  SKELETON_MIN_BONES_TO_VOTE,
+  SKELETON_TEACHERS,
+  type SkeletonCandidate,
   type StoredBodyModel,
   type AthleteBodyModel,
   type LimbKey,
 } from "@shared/athlete-body-model";
-import { measureLegVisibility, measureLimbsInMetres, measureLimbSpansInUnits, type LegVisibility } from "@/lib/measure-limbs";
+import { framesAtTheLift, measureLegVisibility, measureLimbsInMetres, measureLimbSpansInUnits, type LegVisibility } from "@/lib/measure-limbs";
 import { measureBodyLoss } from "@/lib/body-loss";
 import { lidarFloorScale, type LidarFloorScan } from "@/lib/lidar-floor-ruler";
 import { lensRecord, sceneRecord } from "@/lib/lidar-floor-witness";
@@ -1457,9 +1462,19 @@ export function AvBarTrackerDialog({
     // The same athlete's LiDAR-measured bones from their OTHER lifts: recorded, never voting.
     const bonesFromOtherLifts = bonesAcrossLifts(bodyModel as StoredBodyModel | null | undefined, exerciseName);
     const acrossLiftsReading = readBodyModel(bonesFromOtherLifts.model, limbSpansUnits);
+    // THE ATHLETE'S ONE SKELETON, TAUGHT BY EVERY LIFT (athleteSkeleton, 2026-12-07). Its bones are
+    // measured where the athlete stood for the lift, not on the walk to it (framesAtTheLift), for
+    // reading here and for teaching below. Recorded on every take. Once two or more of its bones
+    // have settled and can be seen, it votes in this take's scale as one more ruler (Scott: "have
+    // the camera use those readings"); it never leads, and the take still measures and teaches.
+    const liftFrames = framesAtTheLift(calibrationInput, rawFrames.find((f) => f.frameHeight > 0)?.frameHeight ?? null);
+    const skeleton = athleteSkeleton(bodyModel as StoredBodyModel | null | undefined);
+    const skeletonReading = readBodyModel(skeleton.model, measureLimbSpansInUnits(liftFrames));
     const bodyModelVotes = LIFTS_WHERE_THE_BODY_MODEL_VOTES.includes(exerciseName);
-    const bodyModelScale =
-      bodyModelReading && bodyModelVotes
+    const skeletonVotes = skeletonReading != null && skeletonReading.limbsVoting >= SKELETON_MIN_BONES_TO_VOTE;
+    const bodyModelScale = skeletonVotes
+      ? { source: "body_model" as const, scale: skeletonReading.scale, uncertaintyFraction: skeletonReading.uncertaintyFraction }
+      : bodyModelReading && bodyModelVotes
         ? { source: "body_model" as const, scale: bodyModelReading.scale, uncertaintyFraction: bodyModelReading.uncertaintyFraction }
         : null;
     const shoulderScaleValue = shoulderScale.scale;
@@ -1758,6 +1773,7 @@ export function AvBarTrackerDialog({
       positionScaleCorrection?: number | null;
       bodyModel?: { scale: number; uncertaintyFraction: number; limbsVoting: number; limbs: Record<string, number>; voted: boolean } | null;
       bodyModelStored?: Record<string, { metres: number; takes: number; spreadFraction: number }> | null;
+      bodySkeleton?: NonNullable<TrackingDiagnostics["calibration"]>["bodySkeleton"];
       bodyModelAcrossLifts?: { scale: number; uncertaintyFraction: number; limbsVoting: number; limbs: Record<string, number>; fromLifts: string[] } | null;
       body3DRuler?: {
         limbs: { limb: string; metres: number; spanUnits: number; scale: number; samples?: number }[];
@@ -2571,9 +2587,42 @@ export function AvBarTrackerDialog({
             uncertaintyFraction: bodyModelReading.uncertaintyFraction,
             limbsVoting: bodyModelReading.limbsVoting,
             limbs: bodyModelReading.limbs as Record<string, number>,
-            voted: bodyModelVotes,
+            voted: bodyModelVotes && !skeletonVotes,
           }
         : null;
+      // The skeleton is taught only by a ruler the body had no hand in: a corroborated LiDAR read,
+      // or a plate, gravity or measured grip that set the scale. Never by the rulers' consensus.
+      const skeletonTeacher =
+        lidarTeacherScale != null
+          ? { scale: lidarTeacherScale, source: "lidar" }
+          : independentTeacher && (SKELETON_TEACHERS as readonly string[]).includes(scaleSource)
+            ? { scale: scaleFactor, source: scaleSource as string }
+            : null;
+      const skeletonMetres = skeletonTeacher ? measureLimbsInMetres(liftFrames, skeletonTeacher.scale) : null;
+      calibrationDiagnostics.bodySkeleton = {
+        scale: skeletonReading?.scale ?? null,
+        uncertaintyFraction: skeletonReading?.uncertaintyFraction ?? null,
+        limbsVoting: skeletonReading?.limbsVoting ?? 0,
+        limbs: (skeletonReading?.limbs ?? {}) as Record<string, number>,
+        taughtBy: skeleton.taughtBy as Record<string, string>,
+        known: skeleton.known as Record<string, SkeletonCandidate[]>,
+        framesAtTheLift: liftFrames.length,
+        framesInTake: calibrationInput.length,
+        // Whether it voted in this take's scale, and what the scale reads without it.
+        voted: skeletonVotes,
+        scaleWithout: skeletonVotes
+          ? (reconcileScaleEstimates(plausibleScales.filter((c) => c.source !== "body_model"), scaleTunables.maxScaleAgreementTolerance).scale ?? null)
+          : null,
+        taught:
+          skeletonTeacher && skeletonMetres && Object.keys(skeletonMetres).length > 0
+            ? { metres: skeletonMetres as Record<string, number>, source: skeletonTeacher.source, lift: exerciseName }
+            : null,
+        // Which of those readings cannot be this athlete's bone (their height, or the bone once it
+        // has settled) and so will not be folded in. The take is untouched either way (Rule #1).
+        flagged: skeletonMetres
+          ? (sortSkeletonReadings(skeletonMetres, heightIn, bodyModel as StoredBodyModel | null | undefined).refused as Record<string, { metres: number; because: string }>)
+          : {},
+      };
       // WHAT THE MEMORY HOLDS FOR THIS LIFT, whether or not it could be read (2026-12-07). The RDL
       // of that day had `bodyModel: null` and nothing said why: no bones stored, or bones whose
       // spread across takes is past LIMB_CONVERGED_MAX_SPREAD. Each bone's length, takes and spread.

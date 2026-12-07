@@ -16,6 +16,33 @@ See the RULE #1 section at the top of CLAUDE.md for the full statement.
 
 ## STATUS BOARD -- READ THIS FIRST ON ANY CALIBRATION DAY (updated 2026-12-07, round thirty-four: squat, RDL and box jump on build 920, the first takes with MediaPipe)
 
+**ALSO 2026-12-07: THE ATHLETE HAS ONE SKELETON, TAUGHT BY EVERY LIFT, AND THE CAMERA USES IT (not filmed yet).**
+Scott: "Is there a way for the other lifts to teach other lifts? ... my limb measurements shouldn't move from lift to
+lift, only get better", "if it's way off it should flag it ... Don't reject the case", "have the camera use those
+readings ... be open for change and correction".
+- **Why the old memory never read anything:** a take measured each bone as the longest it looked over the WHOLE take, and
+  an athlete walking in from the phone is nearer, so every bone looked longer there. The 12-07 RDL taught an upper arm of
+  0.58m (its 3D pose read 0.32m). How close the athlete walks changes every take, so no bone held within 8% and none was
+  ever read back. `calibration.bodyModelStored` now shows the per-lift store's bones, takes and spread.
+- **Code:** `framesAtTheLift` (`client/src/lib/measure-limbs.ts`: only the frames whose feet sit where they dwell),
+  `athleteSkeleton` / `skeletonBoneVerdict` / `sortSkeletonReadings` (`shared/athlete-body-model.ts`),
+  `learnSkeletonFromTake` (`server/body-model-learning.ts`), wired in `av-bar-tracker-dialog.tsx` and the save in
+  `server/storage.ts`. Store: `users.bodyModel.skeleton.byLift`, started EMPTY; the older `byLift` store and its RDL
+  vote are untouched.
+- **Rules:** taught only by a corroborated LiDAR read, a plate, gravity or a measured grip (never the rulers' consensus).
+  A reading more than 20% from the bone's table share of the athlete's height is flagged `outside_stature` and not
+  folded in. A settled bone (3+ takes within 8%) takes only readings within 3% of it (`outside_settled_band`); three
+  such readings in a row on one side re-open it. Several lifts that settled one bone give their middle, stated no
+  tighter than they disagree. The take is never refused and teaches whatever bones pass (Rule #1).
+- **Voting:** once two or more settled bones are seen on a take the skeleton votes as `body_model` at its own
+  uncertainty (floor 0.08). LiDAR still leads. `calibration.bodySkeleton` records the reading, `taughtBy`, every lift's
+  reading of each bone (`known`), `framesAtTheLift`, `taught`, `flagged`, `voted` and `scaleWithout`.
+- **It will not vote on the first takes:** the store is empty and a bone needs three takes that agree.
+- **Not done:** the jump tracker neither teaches nor reads it. Whether three LiDAR-taught takes ever agree within 8% is
+  unknown (LiDAR's own scale has scattered about 15%). The height-table lengths are the sanity check only: read as a
+  ruler on the 12-07 takes they sat 14-23% over the scale the OVR requires. Every threshold here is stated, not
+  measured. The walk-in fix could not be replayed on a real take (the export holds no per-bone landmarks).
+
 **ROUND THIRTY-FOUR, 2026-12-07 (build 920, 0.5x, in pants on purpose): ONE LIDAR BUG, ONE STEP PER LIFT.**
 OVR rule (Scott): the OVR calls the box jump "Jump Squat" and its rep 1 is the set-up; compare reps 2-6.
 

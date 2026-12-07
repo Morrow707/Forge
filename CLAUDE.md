@@ -4114,6 +4114,15 @@ halves before splitting anything else:
   choice). And a one-arm lift's live take is re-read from the file when its working wrist was unseen
   past 1.0s (`wristGaps`, `maxLiveWorkingWristGapSeconds`); the hook also stopped dropping
   `arbiterTunables` at Record (inert: every lift holds the defaults). Native: `verify_build`, beta.
+- **2026-12-07: THE ATHLETE HAS ONE SKELETON, TAUGHT BY EVERY LIFT, AND THE CAMERA USES IT.** Scott: "Is there a way for the
+  other lifts to teach other lifts? ... my limb measurements shouldn't move from lift to lift, only get better" and "have the
+  camera use those readings ... be open for change and correction". `users.bodyModel.skeleton` (new, started empty):
+  bones measured only where the athlete stands for the lift (`framesAtTheLift`; the old whole-take measurement taught a
+  0.58m upper arm from the walk-in), taught only by LiDAR, a plate, gravity or a measured grip. A reading 20% off the
+  bone's share of the athlete's height, or 3% off a settled bone, is flagged and not folded in; three in a row on one
+  side re-open the bone; the take is never refused. Two or more settled bones seen on a take vote in its scale as
+  `body_model`; LiDAR still leads. Each lift's own settings stay its own. Bar tracker only; not filmed yet; a bone needs
+  three agreeing takes before it votes. See `athleteSkeleton` in `shared/athlete-body-model.ts` and the STATUS BOARD.
 - **ROUND THIRTY-FOUR, 2026-12-07: SQUAT, RDL, BOX JUMP ON BUILD 920, THE FIRST TAKES WITH MEDIAPIPE.** RDL +24.7% range,
   squat -6.1%, box jump -4.3% height (OVR reps 2-6). The RDL's cause: LiDAR leads the scale and its floor scan put the
   lens 12cm too high on 7% floor; the plate and shoulder rulers agreed with it, so overwatch did not unlock it. Fix,

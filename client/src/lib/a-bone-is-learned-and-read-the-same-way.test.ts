@@ -54,7 +54,14 @@ describe("a bone is learned and read the same way", () => {
     const taught = firstArgs(dialog, "measureLimbsInMetres");
     expect(read.length).toBeGreaterThan(0);
     expect(taught.length).toBeGreaterThan(0);
-    for (const arg of taught) expect(arg).toBe(read[0]);
+    // Two stores since 2026-12-07, each taught from the landmarks it is read from: the per-lift
+    // memory from the whole take's raw landmarks, the athlete's one skeleton from the raw
+    // landmarks of the frames where the athlete stood for the lift. What is FORBIDDEN is a bone
+    // taught from landmarks nothing reads it from, `frames` (already scaled) above all.
+    for (const arg of taught) expect(read).toContain(arg);
+    expect(taught).not.toContain("frames");
+    expect(read).not.toContain("frames");
+    expect(dialog).toMatch(/const liftFrames = framesAtTheLift\(calibrationInput,/);
   });
 
   it("three takes taught in metres give back each take's scale", () => {
