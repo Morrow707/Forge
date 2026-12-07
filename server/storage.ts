@@ -26472,6 +26472,72 @@ ${catalog}`;
     };
   },
 
+  /**
+   * One set, just logged, against everybody the same age on the SAME lift (2026-12-07).
+   *
+   * The small line under an exercise on the workout screen. Same rules as the strength profile
+   * above: hand-typed weight and reps only, a Forge-official lift only, twelve reps or fewer,
+   * estimated max over body weight on the day, the age band never widened, and no number under
+   * NORM_MIN_COHORT other people. A percentile, never a rank and never a name. The caller is
+   * left out of the peers, so the answer does not move with whether this set has saved yet, and
+   * an account ticked out of the comparisons still sees its own line.
+   */
+  async getSetComparisonForUser(
+    userId: number,
+    input: { exerciseId: number; weightLbs: number; reps: number; date: string },
+  ): Promise<{ percentile: number | null; peerCount: number; ageBand: string | null }> {
+    const nothing = { percentile: null, peerCount: 0, ageBand: null };
+    if (!(input.weightLbs > 0) || !(input.reps > 0) || input.reps > MAX_SCORING_REPS) return nothing;
+    const user = await this.getUser(userId);
+    if (!user) return nothing;
+    const band = ageBandFor(user.dateOfBirth ? ageFromDateOfBirth(user.dateOfBirth) : null);
+    const bounds = ageBandBounds(band);
+    if (!band || !bounds) return nothing;
+    const [exercise] = await db
+      .select({ isForgeOfficial: exercises.isForgeOfficial })
+      .from(exercises)
+      .where(eq(exercises.id, input.exerciseId));
+    if (!exercise?.isForgeOfficial) return nothing;
+
+    const own = await db.execute<{ bodyweight: number | null }>(sql`
+      SELECT ${bodyweightAtLiftSql(sql`${userId}`, sql`${input.date}`, sql`${user.bodyWeightLbs ?? null}::real`)} AS bodyweight
+    `);
+    const bodyweight = Number(own.rows?.[0]?.bodyweight ?? 0);
+    if (!(bodyweight > 0)) return nothing;
+    const ratio = (input.weightLbs * (1 + input.reps / 30)) / bodyweight;
+
+    const peers = await db.execute<{ ratio: number | null }>(sql`
+      SELECT MAX(wse.weight_lbs * (1 + wse.reps_count / 30.0)
+          / NULLIF(${bodyweightAtLiftSql(sql`wl.athlete_id`, sql`wl.date`, sql`u.body_weight_lbs`)}, 0)) AS ratio
+      FROM workout_set_entries wse
+      JOIN workout_log_entries wle ON wle.id = wse.log_entry_id
+      JOIN workout_logs wl ON wl.id = wle.workout_log_id
+      JOIN users u ON u.id = wl.athlete_id
+      WHERE wle.exercise_id = ${input.exerciseId}
+        AND u.id <> ${userId}
+        AND wse.weight_lbs > 0 AND wse.reps_count > 0
+        AND wse.reps_count <= ${MAX_SCORING_REPS}
+        AND (u.body_weight_lbs > 0
+             OR EXISTS (SELECT 1 FROM body_metrics bm0 WHERE bm0.athlete_id = u.id AND bm0.weight > 0))
+        AND u.exclude_from_comparisons = false
+        AND u.tracking_opt_out = false
+        AND u.date_of_birth IS NOT NULL
+        AND date_part('year', age(u.date_of_birth::date)) BETWEEN ${bounds.min} AND ${bounds.max}
+        AND u.email NOT IN (${sql.raw(DEMO_ACCOUNT_EMAILS_SQL_LIST)})
+      GROUP BY u.id
+    `);
+    const ratios = (peers.rows ?? []).map((r) => Number(r.ratio)).filter((r) => r > 0);
+    if (ratios.length < NORM_MIN_COHORT) {
+      return { percentile: null, peerCount: ratios.length, ageBand: band };
+    }
+    const below = ratios.filter((r) => r < ratio).length;
+    return {
+      percentile: Math.round((below / ratios.length) * 100),
+      peerCount: ratios.length,
+      ageBand: band,
+    };
+  },
+
   // ---------- Burned-in export (Phase 5 of docs/video-review-plan.md) ----------
   //
   // The one place a review becomes a real video file, because a file is the only thing that can

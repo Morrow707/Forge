@@ -240,6 +240,45 @@ describe("the strength profile", () => {
     await db.delete(bodyMetrics);
   });
 
+  it("the after-set line: one set against thirty others the same age on the same lift", async () => {
+    const q = (weight: number, reps = 5, extra = "") =>
+      athlete.get(`/api/athlete/set-comparison?exerciseId=${forgeSquat}&weight=${weight}&reps=${reps}&date=2026-01-10${extra}`);
+    // Under thirty other people: no number.
+    for (let i = 0; i < NORM_MIN_COHORT - 1; i++) {
+      const peer = await makeLoginableUser({ role: i % 3 === 0 ? "coach" : "athlete", dateOfBirth: "2004-06-01", bodyWeightLbs: 180 } as never);
+      await logSet({ exerciseId: forgeSquat, weightLbs: 100 + i * 10, reps: 5, forAthlete: peer.id });
+    }
+    const thin = await q(225);
+    expect(thin.status).toBe(200);
+    expect(thin.body.percentile).toBeNull();
+    expect(thin.body.peerCount).toBe(NORM_MIN_COHORT - 1);
+
+    const last = await makeLoginableUser({ role: "athlete", dateOfBirth: "2004-06-01", bodyWeightLbs: 180 } as never);
+    await logSet({ exerciseId: forgeSquat, weightLbs: 390, reps: 5, forAthlete: last.id });
+    // Peers lift 100..380 and 390 at 180 lb; the athlete is 180 lb too. 245 beats 100..240 (15 of 30).
+    const mid = await q(245);
+    expect(mid.body).toMatchObject({ percentile: 50, peerCount: NORM_MIN_COHORT });
+    expect(typeof mid.body.ageBand).toBe("string");
+    expect(JSON.stringify(mid.body)).not.toMatch(/name|email|rank/i);
+    expect((await q(1000)).body.percentile).toBe(100);
+    // kg is converted: 111.13 kg is 245 lb.
+    expect((await q(111.13, 5, "&unit=kg")).body.percentile).toBe(50);
+    // Past twelve reps there is no estimate, so no number.
+    expect((await q(245, 13)).body.percentile).toBeNull();
+    // The caller's own logged sets are not among the peers.
+    await logSet({ exerciseId: forgeSquat, weightLbs: 900, reps: 5 });
+    expect((await q(245)).body.peerCount).toBe(NORM_MIN_COHORT);
+    // A ticked-out peer, an opted-out peer and a different age are not counted.
+    await db.update(users).set({ excludeFromComparisons: true }).where(eq(users.id, last.id));
+    expect((await q(245)).body).toMatchObject({ percentile: null, peerCount: NORM_MIN_COHORT - 1 });
+    await db.update(users).set({ excludeFromComparisons: false, dateOfBirth: "1980-06-01" }).where(eq(users.id, last.id));
+    expect((await q(245)).body.peerCount).toBe(NORM_MIN_COHORT - 1);
+    // A lift that is not a Forge one is never compared.
+    expect((await q(245)).status).toBe(200);
+    expect((await athlete.get(`/api/athlete/set-comparison?exerciseId=${coachSquat}&weight=245&reps=5&date=2026-01-10`)).body.percentile).toBeNull();
+    expect((await athlete.get(`/api/athlete/set-comparison?exerciseId=${forgeSquat}&weight=0&reps=5&date=2026-01-10`)).status).toBe(400);
+  });
+
   it("leaves an opted-out athlete out of the distribution", async () => {
     await logSet({ exerciseId: forgeSquat, weightLbs: 225, reps: 5 });
     const optedOut = await makeLoginableUser({

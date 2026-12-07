@@ -7193,6 +7193,32 @@ export async function registerRoutes(app: Express): Promise<Server> {
     res.json(profile);
   });
 
+  // One set just logged, against everybody the same age on the same lift. The small line on
+  // the workout screen; open to every role that trains. See getSetComparisonForUser.
+  const setComparisonQuerySchema = z.object({
+    exerciseId: z.coerce.number().int().positive(),
+    weight: z.coerce.number().positive().max(2500),
+    unit: z.enum(["lbs", "kg"]).default("lbs"),
+    reps: z.coerce.number().int().positive().max(100),
+    date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  });
+  app.get("/api/athlete/set-comparison", requireRole(["athlete", "coach", "admin"]), async (req, res) => {
+    const user = currentUser(req);
+    const parsed = setComparisonQuerySchema.safeParse(req.query);
+    if (!parsed.success) {
+      return res.status(400).json({ message: parsed.error.issues[0]?.message });
+    }
+    const { exerciseId, weight, unit, reps, date } = parsed.data;
+    res.json(
+      await storage.getSetComparisonForUser(user.id, {
+        exerciseId,
+        weightLbs: unit === "kg" ? weight * 2.20462 : weight,
+        reps,
+        date,
+      }),
+    );
+  });
+
   // The coach's read of one of their athletes, through the same resolver every other
   // per-athlete coach route uses, so per-team narrowing applies here too.
   app.get("/api/coach/roster/:athleteId/strength-profile", requireRole("coach"), async (req, res) => {

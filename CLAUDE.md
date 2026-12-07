@@ -8666,6 +8666,18 @@ that goes red with the fix reverted:
   overhead squat takes its feet from the same read (one pass per take). MediaPipe loads only when the clip is read
   (`every-tracker-gets-the-second-skeleton.test.ts`). Not run on a phone or in a browser; every threshold is a guess.
   Still to build: LiDAR depth at MediaPipe's feet and hands, MediaPipe hands against the object tracker.
+- **2026-12-07: A SMALL LINE UNDER AN EXERCISE COMPARES THE SET JUST TYPED.** Scott: "Build it, small, out of the
+  way, just like train heroic, it's not the main part of exercise, but just an added thing." On the workout screen
+  (athlete, coach and admin own training) the open exercise card shows one grey line under "Prescribed": "245 lbs × 5:
+  ahead of 50% of lifters aged 25+ on this lift, for body weight" (`client/src/components/set-comparison-line.tsx`,
+  `GET /api/athlete/set-comparison`, `storage.getSetComparisonForUser`). It takes the best completed set on the card
+  by estimated max and asks 0.9s after typing stops. Same rules as the strength profile: hand-typed weight and reps,
+  Forge-official lift, 12 reps or fewer, estimated max over body weight on the day, same age band only, 30 OTHER
+  people or nothing, a percentile and never a rank or a name; ticked-out, opted-out and demo accounts are not peers.
+  The difference from the profile: peers are compared on the SAME exercise, not the muscle group, and the caller is
+  not among the peers. It draws nothing when there is no answer, the read failed, or the group is under 30, which is
+  every lift on production today. Case in `strength-profile.itest.ts`; watched in a browser at 390px. Client:
+  `verify_build`, batches.
 - **2026-12-06: COACHES AND ADMINS COUNT IN THE COMPARISONS, WEIGH-INS FEED THEM, AND A TICK LEAVES AN ACCOUNT OUT.**
   Part three of six (Scott: "if we need weight then make it mandatory"). `rebuildCohortNorms` selects every role in
   `ROLES_THAT_FILM_THEIR_OWN_TRAINING_LIST` and reads body weight as the newest weigh-in, the profile number

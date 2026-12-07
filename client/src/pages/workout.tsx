@@ -9,6 +9,7 @@ import { useParams, useLocation } from "wouter";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { AppShell } from "@/components/app-shell";
 import { VelocityZonePanel } from "@/components/velocity-zone-panel";
+import { SetComparisonLine } from "@/components/set-comparison-line";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent } from "@/components/ui/card";
@@ -3910,6 +3911,14 @@ function ExerciseLogContent({
                   </button>
                 )}
             </div>
+          )}
+          {item.kind === "exercise" && item.weightMode === "numeric" && (
+            <SetComparisonLine
+              exerciseId={item.exerciseId}
+              sets={item.sets.filter((s) => isSetComplete(item, s))}
+              unit={item.weightUnit}
+              date={date}
+            />
           )}
           {item.autoregulation && (
             <div className="mt-0.5 flex items-center gap-1.5 text-xs" data-testid="autoregulation">
