@@ -426,7 +426,7 @@ describe("the coach's package", () => {
     expect(week.body.athletes[0].athleteId).toBe(athlete.id);
     expect(week.body.athletes[0].week.days).toHaveLength(1);
     // THE DAILY VIEW IS A READING AND THE WEEKLY LINE IS THE ONLY CLAIM -- and it will not make
-    // one on the fast channel alone, which is Rule #4 on this surface.
+    // one on the fast channel alone, which is Rule #5 on this surface.
     expect(week.body.athletes[0].week.verdict.kind).toBe("cannot_judge");
     expect(week.body.athletes[0].week.channelsNotBuilt).toHaveLength(2);
     // The athlete's trials are NOT in the roster payload: a week of 25-trial arrays per athlete

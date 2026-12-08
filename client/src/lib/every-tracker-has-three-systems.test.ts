@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 
-/* RULE #4: ALL THREE CAMERA SYSTEMS RUN ON EVERY SINGLE LIFT.
+/* RULE #5: ALL THREE CAMERA SYSTEMS RUN ON EVERY SINGLE LIFT.
  *
  * Scott, 2026-10-05: "every camera we have in this app should follow our rule, and have 3d", and
  * before that: "we need to be detecting both object and body in every single lift ... Camera
@@ -76,7 +76,7 @@ describe("every AV tracker runs all three camera systems", () => {
   });
 
   it.each(trackers)("%s thins the expensive sensors on purpose rather than by omission", (file) => {
-    // Rule #2: a sensor is THINNED, never switched off -- and never left on the native default
+    // Rule #3: a sensor is THINNED, never switched off -- and never left on the native default
     // either, which for hand pose is every single frame. An explicit stride is the choice being
     // made rather than inherited.
     const src = readFileSync(join(DIR, file), "utf8");

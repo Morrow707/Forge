@@ -4865,7 +4865,7 @@ function ExerciseLogContent({
                 // BUILT BY BOTH SLED DIALOGS AND DROPPED HERE. av-horizontal-load and its web
                 // sibling each assemble a blob -- the sampling measure, and declareObjectSystem
                 // saying in words that this mode HAS no object witness, which is the whole point
-                // of Rule #4's "record explicitly that it has none, so overwatch's silence is a
+                // of Rule #5's "record explicitly that it has none, so overwatch's silence is a
                 // recorded fact and not an absence". This handler was the only one of the five
                 // capture handlers on this page that never mapped the key, so all of it was
                 // thrown away between the dialog and the server and both sled modes have

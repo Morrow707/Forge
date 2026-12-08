@@ -230,7 +230,7 @@ ratchet over this step. It reads the trackingModes out of the Swift
 allow-list and the class labels out of the shipped model's own protobuf,
 and fails when a mode has no class behind it -- which is the failure this
 step can produce silently, because Vision matching nothing looks exactly
-like a mode that never asked for an object (Rule #4). It also pins the
+like a mode that never asked for an object (Rule #5). It also pins the
 class ORDER and the 640x640 input, so a retrain that moves either has to
 say so.
 

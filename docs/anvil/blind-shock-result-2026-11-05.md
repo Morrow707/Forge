@@ -87,7 +87,7 @@ Not tested, and not falsified:
 
 **Run the channels in parallel. Do not regress one out of the other.**
 
-That is Rule #2 of the camera architecture, word for word: *every sensor is a peer, none leads,
+That is Rule #3 of the camera architecture, word for word: *every sensor is a peer, none leads,
 the arbiter owns none of them, and when one fails the other is there to pick it up.* Regressing
 sleep out of v makes sleep a **leader** that overrides the other witness — which is the shape
 this repo has already refused once, in a different system, for the same reason.

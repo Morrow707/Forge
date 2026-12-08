@@ -7,7 +7,7 @@
  *
  * Every camera speed is uncalibrated and carries CAMERA_ACCURACY_INLINE wherever it is shown, which
  * is why the weight suggestion below waits for THREE sessions agreeing: one fast or slow day is
- * inside the camera's own take-to-take scatter (CLAUDE.md, Rule #5). Pure, so `npm test` needs no
+ * inside the camera's own take-to-take scatter (CLAUDE.md, Rule #6). Pure, so `npm test` needs no
  * database. */
 
 /** The common bar-speed ranges coaches use, as a starting point that can be changed. Not a Forge

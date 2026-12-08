@@ -88,7 +88,7 @@ export const RULERS_THAT_MAY_TEACH_A_LIMB = ["plate", "gravity", "grip_width", "
  * RDL set that carried a reading: 11-20 set 3 -12.8% against -17.3%, 11-23 set 1 +1.4% against
  * +7.7%, 11-23 set 2 +2.2% against +13.3% (filmed from behind, where every ruler read high).
  * Re-blended with it voting at its own uncertainty: -18.6 -> -14.9%, +6.3 -> +2.6%, +13.3 -> +5.0%.
- * It votes as one peer among the rulers (Rule #2), never alone. */
+ * It votes as one peer among the rulers (Rule #3), never alone. */
 export const LIFTS_WHERE_THE_BODY_MODEL_VOTES: readonly string[] = ["Romanian Deadlift"];
 
 /** The model's stated uncertainty never goes under this. The stored bone may be steady to 2%,
@@ -313,7 +313,7 @@ export function bonesAcrossLifts(
  * for accuracy standards, but use what we know the bone lengths are, have a predisposed knowledge
  * of what they could/should be, but be open for change and correction"). Once two or more bones
  * have settled and can be seen on a take, the skeleton votes in that take's scale as one more
- * ruler at its own stated uncertainty (SKELETON_MIN_BONES_TO_VOTE). It never leads (Rule #2; LiDAR
+ * ruler at its own stated uncertainty (SKELETON_MIN_BONES_TO_VOTE). It never leads (Rule #3; LiDAR
  * still does), every take still measures its bones afresh and teaches them, and the take records
  * what its scale would have been without the skeleton (calibration.bodySkeleton.scaleWithout).
  * OPEN TO CORRECTION: a settled bone refuses readings outside its band, but three in a row on the

@@ -220,7 +220,7 @@ describe("the 2026-11-05 export replays through each lift's own record", () => {
     });
   });
 
-  it("the RDL's scale was +3.6% over its eight pulls; the shoulder floor step (0.3, round eighteen, RULE #6) reads it -0.4%", () => {
+  it("the RDL's scale was +3.6% over its eight pulls; the shoulder floor step (0.3, round eighteen, RULE #7) reads it -0.4%", () => {
     const row = ledgerRow("2026-11-05-romanian-deadlift");
     expect(row.reportedRomCm).toBe(63.4);
     expect(row.liveErrorPct).toBeCloseTo(-4.33, 1); // -4.33 at the 3D-pose 0.13 (round thirty-four); -3.68 at 0.14 (round thirty); -3.02 at 0.15 (round twenty-five set 4);-0.39 at 0.3; +0.23 at the 0.28 floor (round twenty-three); -2.36 with the 3D-pose 0.16 (round twenty-five); -2.69 at 0.155 (its set 3)
@@ -283,7 +283,7 @@ describe("the 2026-11-05 export replays through each lift's own record", () => {
       expect(Math.abs(r.windows.driveRomCm / sensorRomCm(s.reps[i].romIn) - 1), `rep ${i + 1} drive distance`).toBeLessThan(0.02);
     });
     // the scale step: 0.11 -> 0.12 on the squat's record (round ten), then 0.13 (round eighteen,
-    // RULE #6), one point each on this take, and it reaches no other lift
+    // RULE #7), one point each on this take, and it reaches no other lift
     expect(cameraTunablesFor("Back Squat", "squat").values.heightRulerUncertainty).toBe(0.18); // 0.17 until round thirty set 4, 0.16 until round thirty, 0.14 in round twenty-two, 0.13 in round twenty-four, 0.15 in round twenty-five set 2, 0.16 since its set 3
     expect(cameraTunablesFor("Front Squat", "squat").values.heightRulerUncertainty).toBe(HEIGHT_RULER_UNCERTAINTY);
     const voters = f.trackingDiagnostics.calibration.scaleBlend.voters;

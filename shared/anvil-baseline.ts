@@ -52,7 +52,7 @@ export const BASELINE_MIN_CHECKS = 10;
  * on the record so nobody reads the difference as a finding.
  *
  * This is a property of the ESTIMATOR, not of any movement or any task, so it is shared across
- * every channel. It is not a fitted number in Rule #5's sense -- no take and no athlete chose it.
+ * every channel. It is not a fitted number in Rule #6's sense -- no take and no athlete chose it.
  */
 export const MAD_FINITE_SAMPLE_CORRECTION: ReadonlyArray<readonly [n: number, correction: number]> = [
   [10, 1.0964],

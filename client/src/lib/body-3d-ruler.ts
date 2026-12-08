@@ -10,7 +10,7 @@
  * them. Height needs the whole body in frame and standing; shoulder breadth is a population
  * fraction of stature; the plate needs a detector to find it. All three pay for the camera angle
  * because a 2D span foreshortens. Vision's 3D body pose (VNDetectHumanBodyPose3DRequest, already
- * running on every take on a stride since build 560, Rule #2) reports each joint in METRES
+ * running on every take on a stride since build 560, Rule #3) reports each joint in METRES
  * relative to the hip, and a bone's length in that space is the same whichever way the athlete
  * is turned. That is the ruler: bone length in metres over the same bone's longest projection in
  * pixels.

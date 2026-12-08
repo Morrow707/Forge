@@ -76,7 +76,7 @@ const NOT_PLUMBED_YET: Record<string, string> = {
     "where the iOS dialog's is a function-local 3 and the registry's bar value is 3. Three " +
     "copies, two values, none reading the record. Wiring it is a NUMBER MOVING on the web path " +
     "(4 -> 3) and no web capture has been filmed beside the sensor, so it waits on evidence " +
-    "rather than on a device -- Rule #5.",
+    "rather than on a device -- Rule #6.",
   "kb-swing-tracker-dialog.tsx":
     "The web half of the kettlebell swing tracker, live in any browser. It holds NO " +
     "registry-eligible constant: no scale blend, no ruler uncertainty, and its only module " +

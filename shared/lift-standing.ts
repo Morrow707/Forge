@@ -7,13 +7,13 @@
  * nothing changed -- the 11-06 bench +2% and the 11-10 bench set 1 -9% at one record, the 11-10
  * press +47% and +10% minutes apart, the 11-10 row -3% and -35% the same evening. A step chosen on
  * one take mostly fits that take's wobble, so the next week's takes land somewhere else in the
- * cloud and read as "high again". Rule #5 in CLAUDE.md says this in general; this file makes it
+ * cloud and read as "high again". Rule #6 in CLAUDE.md says this in general; this file makes it
  * the arithmetic every round is judged by.
  *
  * THREE RULES, agreed with Scott the same night:
  *  1. A lift is judged by its AVERAGE and its SPREAD over every sensor-paired set on record, not
  *     by its newest set (`standingOf`).
- *  2. CANCELLED BY SCOTT 2026-11-16 (CLAUDE.md RULE #6): "every single time we film, numbers need
+ *  2. CANCELLED BY SCOTT 2026-11-16 (CLAUDE.md RULE #7): "every single time we film, numbers need
  *     to move even if it's .001 closer, that's my rule." stepVerdict below is kept as a REPORT of
  *     what a step does to a lift's other sets; it decides nothing. The original wording was:
  *     A lift's scale SETTINGS move only once it has `MIN_SETS_BEFORE_A_SETTING_MOVES` sets, and

@@ -17,7 +17,7 @@
  *
  * It needs no body proportion, no plate, nothing typed and nothing placed in the scene. A 5'1" and a
  * 6'6" athlete read on the same footing. It is a PEER in reconcileScaleEstimates like every other
- * ruler (Rule #2): it never leads, and a take with no scan, no floor in view or no feet in frame
+ * ruler (Rule #3): it never leads, and a take with no scan, no floor in view or no feet in frame
  * simply has no LiDAR vote and reads exactly as before (Rule #1).
  */
 import { visionJointsToNormalizedLandmarks } from "./vision-body-landmarks";

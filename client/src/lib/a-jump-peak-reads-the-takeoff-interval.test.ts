@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { measureCountermovement } from "./jump-tracking";
 
-/** ROUND EIGHTEEN, 2026-11-16 (RULE #6, the box jump's fix): the hip is fastest at the moment the
+/** ROUND EIGHTEEN, 2026-11-16 (RULE #7, the box jump's fix): the hip is fastest at the moment the
  *  feet leave, and the difference that ENDS at the takeoff sample is the interval before it. Rep
  *  6 of the 11-16 box set read 2.33 m/s where its own witness trace read 2.80 one sample later
  *  and the OVR 2.86. The peak now reads through one sample past takeoff. */

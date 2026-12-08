@@ -74,6 +74,12 @@ describe("the 12-08 dumbbell press, replayed", () => {
     expect(replay.metrics?.excursionsRepaired).toBe(1);
   });
 
+  it("every point the repair drew says so in the saved trace", () => {
+    const drawn = (replay.metrics?.barPathTrace ?? []).filter((p) => p.r === "x");
+    expect(drawn).toHaveLength(replay.metrics!.excursionFramesRepaired!);
+    expect(drawn.length).toBeGreaterThan(0);
+  });
+
   it("reads range, mean and peak within 5% of the sensor", () => {
     expect(pctOff(replay.metrics!.romCm ?? 0, OVR_ROM_CM)).toBeLessThan(WITHIN_PCT);
     expect(pctOff(replay.metrics!.meanVelocityMps ?? 0, OVR_MEAN_MPS)).toBeLessThan(WITHIN_PCT);

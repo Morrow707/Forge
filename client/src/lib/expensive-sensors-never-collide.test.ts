@@ -14,9 +14,9 @@ import { join } from "node:path";
  * a ~40ms body pose, on a SERIAL queue whose target interval is 33ms. The Back Squat's
  * maxInterFrameGap was 0.48s and it failed the gap gate and paid for a second full read.
  *
- * This is a Rule #2 speed-up, so what the test really pins is that nothing was REMOVED: both
+ * This is a Rule #3 speed-up, so what the test really pins is that nothing was REMOVED: both
  * strides are unchanged and both sensors still run, on as many frames as before. The guard
- * exists because the natural "fix" is to raise a stride or switch a sensor off, which Rule #2
+ * exists because the natural "fix" is to raise a stride or switch a sensor off, which Rule #3
  * forbids, and because a future stride pair could reintroduce the collision.
  */
 const swift = readFileSync(join(process.cwd(), "ios/App/App/AvBodyTrackingPlugin.swift"), "utf8");
@@ -80,7 +80,7 @@ describe("the two expensive Vision sensors never run on the same frame", () => {
     ["client/src/components/av-jump-tracker-dialog.tsx", "JUMP_SENSOR_STRIDES"],
   ])("%s: the shipped strides cannot collide under the offset", (file, constName) => {
     const { body3D, handPose } = stridesFrom(file, constName);
-    // Rule #2: a sensor is thinned, never switched off. A stride of 0 or a removed entry is the
+    // Rule #3: a sensor is thinned, never switched off. A stride of 0 or a removed entry is the
     // failure this half catches.
     expect(body3D).toBeGreaterThan(0);
     expect(handPose).toBeGreaterThan(0);

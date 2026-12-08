@@ -71,7 +71,7 @@ jobs:
     # setting it near the real duration converts ordinary variance into intermittent red.
     #
     # If this ever needs raising again, speed the job up instead (the suite is ~30s locally, so
-    # the time is in install and build) -- that is the Rule #2 instinct applied to CI.
+    # the time is in install and build) -- that is the Rule #3 instinct applied to CI.
     timeout-minutes: 25
     # POSTGRES IS THE RUNNER'S OWN, NOT A DOCKER HUB SERVICE CONTAINER.
     #

@@ -2,7 +2,7 @@
  * EVERY NATIVE TRACKER ASKS FOR THE LIDAR FLOOR SCAN AND RECORDS WHAT IT READ.
  *
  * LiDAR shipped on 2026-11-25 wired into two of the eight iPhone trackers (bar and jump). Scott,
- * 2026-11-29: "wire lidar into the other 6." Rule #4 is the reason this is a scan of the DIRECTORY
+ * 2026-11-29: "wire lidar into the other 6." Rule #5 is the reason this is a scan of the DIRECTORY
  * and never a list: a tracker that simply does not ask for a system looks identical, in every
  * export, to a phone that has no LiDAR. A ninth native tracker is covered the day it is written.
  *

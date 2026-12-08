@@ -8,7 +8,7 @@
  *
  * WHAT IS RENDERED HERE IS THE REAL PAGE. The same components the browser mounts, under the
  * same providers they need (a query client with nothing in it, a router pinned to the path),
- * with no mocks and nothing invented (RULE #3). What differs from the browser is only what a
+ * with no mocks and nothing invented (RULE #4). What differs from the browser is only what a
  * browser supplies: no session (`useSignupAvailability` answers `undefined` and SignupCta draws
  * its disabled open label), no storage, no effects (`usePageMeta` never runs; the head is the
  * prerenderer's job already). main.tsx then mounts the app over the same markup.

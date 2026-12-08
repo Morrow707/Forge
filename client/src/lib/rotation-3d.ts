@@ -16,10 +16,10 @@
  * the lens's own frame. Shoulder and hip lines in the camera's horizontal plane (cx, cz) give a
  * real rotation angle -- the thing the metric was always meant to be.
  *
- * RULE #2: THIS IS A PEER AND DOES NOT TAKE OVER. It is recorded beside the 2D reading, with
+ * RULE #3: THIS IS A PEER AND DOES NOT TAKE OVER. It is recorded beside the 2D reading, with
  * the 2D reading's degeneracy recorded too, and the next sensor-paired swing decides whether it
  * becomes the reported number. Appointing it here on the strength of one code reading would be
- * exactly the "a sensor takes over by rule" move Rule #2 refuses -- even though the sensor it
+ * exactly the "a sensor takes over by rule" move Rule #3 refuses -- even though the sensor it
  * would replace is provably constant. A metric nobody has checked against a real swing is a
  * candidate, not an answer.
  *

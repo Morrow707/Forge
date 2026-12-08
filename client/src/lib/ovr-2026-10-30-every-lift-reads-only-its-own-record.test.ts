@@ -147,7 +147,7 @@ describe("the 2026-10-30 export replays through each lift's own record", () => {
     // +12%, mean +48%, peak +66%. The bench's whole upward phases (0.33-0.60s) match the sensor's
     // 0.55s concentric; the drive window at 0.04 trims the slow start a bench has and the bench
     // alone reads high by it (+6% at onset 0 on set 1). That is the open bench window, recorded in
-    // the notes and NOT fitted on a day the labels flipped (Rule #5).
+    // the notes and NOT fitted on a day the labels flipped (Rule #6).
     const s1 = byId("2026-10-30 Bench Press set 1"), s3 = byId("2026-10-30 Bench Press set 3");
     const m1 = replay(s1), m3 = replay(s3);
     expect(m1.repBreakdown.length).toBe(8);
@@ -241,7 +241,7 @@ describe("the 2026-10-30 export replays through each lift's own record", () => {
     // is +23.8% of the scale the sensor requires, the bone -3.3%, the shoulder +46.2%. Round seven's
     // confidence floor (six plate frames at 0.44) de-weights that plate and the live replay reads
     // +20.79%. The row's third paired take and its third different answer (-10.8%, +52.8% under a
-    // defect, +23.2%): Rule #5 says the spread is the finding, so no further scale number moves.
+    // defect, +23.2%): Rule #6 says the spread is the finding, so no further scale number moves.
     expect(row.liveErrorPct).toBeCloseTo(20.79, 1);
     const required = row.shippedScaleX1000 * (row.sensorRomCm / row.reportedRomCm);
     const plate = row.candidates.find((c) => c.source === "plate")!.scaleX1000;

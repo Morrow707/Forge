@@ -7,7 +7,7 @@ import { join } from "node:path";
  * `AvCoreMlImplementDetector.targetLabel` hands Vision a class NAME, and Vision matches it
  * against the labels baked into `MedBallDetector.mlpackage`. A name the model does not carry
  * produces no error, no log and no detection -- the detector runs, matches nothing, and the
- * diagnostics read exactly as they do for a mode that passes no `trackingMode` at all. Rule #4
+ * diagnostics read exactly as they do for a mode that passes no `trackingMode` at all. Rule #5
  * calls that out by name: "indistinguishable from being off and is worse, because the
  * diagnostics read as though it was there."
  *

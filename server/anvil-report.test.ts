@@ -142,7 +142,7 @@ describe("the week is scored on the whole history and reported for the range", (
   it("never asserts anything on one witness, and names the channels it is missing", () => {
     // The fast channel is a real witness here -- thirty mornings and a week of compared days --
     // and the verdict is still cannot_judge, because two of three is the rule. That is the whole
-    // of Rule #4 applied to this surface and is the case that reds if somebody "simplifies" the
+    // of Rule #5 applied to this surface and is the case that reds if somebody "simplifies" the
     // verdict to read the fast channel alone.
     const week = assembleAnvilWeek(42, mornings(30), anvilRange("2026-11-06", 7));
     expect("z" in week.fast).toBe(true);

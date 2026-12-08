@@ -383,7 +383,7 @@ describe("what the Anvil reads off the app, through the real SQL", () => {
     expect(r.injury).toEqual({ value: ["left_knee"] });
     expect(isPresent(r.goniometer_angle)).toBe(true);
     expect(isPresent(r.cara_training_minutes) && Math.round(r.cara_training_minutes.value as number)).toBe(62);
-    // THE ONE WITNESS THE CAMERA HAD NO HAND IN PRODUCING, which is Rule #2's argument in the
+    // THE ONE WITNESS THE CAMERA HAD NO HAND IN PRODUCING, which is Rule #3's argument in the
     // Anvil's terms and the reason `imported_testing_data` was added to the signal list at all.
     expect(r.imported_velocity_mps).toEqual({ value: 0.81 });
     expect(r.imported_power_watts).toEqual({ value: 1020 });

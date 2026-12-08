@@ -8,7 +8,7 @@
  * which is a sensor Forge already has, pointed at a system the games cannot see.
  *
  * It is also the only candidate in that pass with a plausible claim to being a PEER rather than a
- * fifth opinion from the same witness -- Rule #2's argument, in the Anvil's own terms: a signal
+ * fifth opinion from the same witness -- Rule #3's argument, in the Anvil's own terms: a signal
  * judged by a measurement it had no hand in producing.
  *
  * **WHAT IS PROTOTYPED HERE IS THE MEASUREMENT, NOT THE TASK.** The arithmetic below is standard

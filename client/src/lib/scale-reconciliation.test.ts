@@ -51,7 +51,7 @@ describe("reconcileScaleEstimates", () => {
     // size does not care where the camera is standing"), and in every sensor-paired take where
     // the detector offered a plate that nothing corroborated (squat set 2 2026-10-01, the push
     // press and the Pendlay row 2026-10-02) the "plate" was the athlete's torso at a third of the
-    // true scale. Rule #2: a witness nobody agrees with does not lead.
+    // true scale. Rule #3: a witness nobody agrees with does not lead.
     const verdict = reconcileScaleEstimates([shoulder(0.004), height(0.008), plate(0.012)]);
     expect(verdict.agreedSources).toEqual(["shoulder_width", "height"]);
     expect(verdict.blended).toBe(true);

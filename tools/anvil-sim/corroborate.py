@@ -7,7 +7,7 @@ what that costs: z>=3.5 gets to ~1.5 flags but only by refusing to speak.
 There is a second lever the design already owns and does not spend. The design
 record's own prescription screen says it: "Three of three agree. Nothing is
 blended into one score. They are counted, because the weights between them are
-unknown." That is this repo's Rule #4 for the camera, pointed at the Anvil --
+unknown." That is this repo's Rule #5 for the camera, pointed at the Anvil --
 "a number corroborated by one system is not a trusted number, it is an
 assertion."
 

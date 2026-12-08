@@ -5,7 +5,7 @@
  *
  * Two passes, never more:
  *   1. An even pass through the clip, started the moment the saved copy exists, so it runs while
- *      Apple's own file read is still going (Rule #2: speed up, never cut).
+ *      Apple's own file read is still going (Rule #3: speed up, never cut).
  *   2. A search, once Apple's frames are in: overwatch has MediaPipe read every moment Apple lost
  *      the lifter or saw a key joint faintly, trying the frame either side when MediaPipe sees
  *      nobody at the moment itself.

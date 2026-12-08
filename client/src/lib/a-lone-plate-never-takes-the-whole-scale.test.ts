@@ -11,7 +11,7 @@ import { reconcileScaleEstimates } from "./pose-tracking";
  *     if (best.length === 1 && best[0].source === "plate" && voters.length >= 3)
  *
  * `voters` is counted AFTER the 3D-pose collapse folds body_3d and depth into a single witness
- * (Rule #2, so a correlated pair cannot out-vote a third). A take whose rulers are exactly
+ * (Rule #3, so a correlated pair cannot out-vote a third). A take whose rulers are exactly
  * {plate, body_3d, depth} therefore arrives with TWO voters, the guard sleeps, and the plate
  * takes the whole scale.
  *

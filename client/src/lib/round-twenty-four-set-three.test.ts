@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { replayCapture, type StoredCapture } from "./capture-replay";
 import { cameraTunablesFor } from "@shared/camera-tunables-by-lift";
 
-/* ROUND TWENTY-FOUR (2026-11-20, set 3 on build 809, in shorts): one fix per lift (RULE #6).
+/* ROUND TWENTY-FOUR (2026-11-20, set 3 on build 809, in shorts): one fix per lift (RULE #7).
  *  - Back Squat heightRulerUncertainty 0.14 -> 0.13 (range +4.0% -> about +3.2%). A window step
  *    under 0.01 was refused: it brings back the 11-09 lockout-stand bug.
  *  - Box Jump heightRulerUncertainty 0.1 -> 0.08 (mean +10.0% -> about +7.9%, OVR reps 2-6).

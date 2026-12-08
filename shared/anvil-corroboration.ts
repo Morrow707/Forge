@@ -1,7 +1,7 @@
 /**
  * ITEM 3: WHAT THE ANVIL IS WILLING TO CALL A FINDING.
  *
- * Rule #4 applied to the Anvil. One witness is an assertion; a finding needs two. The camera
+ * Rule #5 applied to the Anvil. One witness is an assertion; a finding needs two. The camera
  * section of CLAUDE.md states it for sensors -- "a number corroborated by one system is not a
  * trusted number, it is an assertion" -- and the argument transfers exactly, because the Anvil's
  * three channels have the same failure mode the body rulers do: they can agree by construction.

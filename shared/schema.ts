@@ -9634,6 +9634,9 @@ export const barPathPointSchema = z.object({
   // shows whether the hands read a pull's bottom short (2026-11-20 RDL set 2, four pulls 7-12cm
   // short with the plate locked on 677 frames). Older traces have none.
   ey: z.number().optional(),
+  // Drawn by a repair step, not read by a camera: "s" spike repair, "x" an excursion that came
+  // back (bar-tracking.ts, 2026-12-08).
+  r: z.enum(["s", "x"]).optional(),
   // Tracking confidence, so the replay harness can apply the same per-point filtering the
   // device did -- see PathTracePoint in client/src/lib/bar-tracking.ts.
   c: z.number().optional(),
@@ -10177,6 +10180,9 @@ const objectLockDiagnosticsSchema = z.object({
   breaksLowConfidence: z.number(),
   breaksTrackerError: z.number().optional(),
   breaksNoObservation: z.number().optional(),
+  // Locks started this take, and Vision's own words the first time a tracker threw (2026-12-08).
+  trackersStarted: z.number().optional(),
+  firstTrackerError: z.string().max(200).nullable().optional(),
   meanConfidenceAtBreak: z.number().optional().nullable(),
   breaksImplausibleJump: z.number(),
   breaksTrajectoryDisagreement: z.number(),
@@ -10786,12 +10792,14 @@ export const trackingDiagnosticsSchema = z.object({
       repsSampleStarved: z.number().optional(),
       excursionsRepaired: z.number().optional(),
       excursionFramesRepaired: z.number().optional(),
+      spikeFramesRepaired: z.number().optional(),
       combinedVelocityRejections: z.number().optional(),
       barPointFromBothHands: z.number().optional(),
       barPointFromLoneHandCarried: z.number().optional(),
       barPointFromBareLoneHand: z.number().optional(),
       barPointFromEquipment: z.number().optional(),
       barPointFromEquipmentRejected: z.number().optional(),
+      barPointFromEquipmentOverWeakHands: z.number().optional(),
       barPointFromShoulders: z.number().optional(),
       barWitness: z.enum(["shoulders", "hands"]).optional(),
       unilateralWorkingHand: z.enum(["left", "right"]).nullable().optional(),
@@ -11103,6 +11111,25 @@ export const trackingDiagnosticsSchema = z.object({
         .nullable(),
       // THE FOURTH CAMERA SYSTEM (2026-11-24): what LiDAR measured before the take, the ruler it
       // made, or why it made none, and how it sat against the other rulers. See lidar-floor-ruler.ts.
+      // One-arm lifts: which arm is nearer the phone and the scale at that hand (recorded only,
+      // client/src/lib/working-hand-depth.ts, 2026-12-08).
+      workingHandDepth: z
+        .object({
+          facing: z.enum(["image_left", "image_right", "unclear"]),
+          facingOfTorso: z.number().nullable(),
+          nearSide: z.enum(["left", "right"]).nullable(),
+          workingHand: z.enum(["left", "right"]),
+          workingIsNear: z.boolean().nullable(),
+          bodyDistanceM: z.number().nullable(),
+          halfShoulderM: z.number().nullable(),
+          ratio: z.number().nullable(),
+          scaleAtBody: z.number().nullable(),
+          scaleAtHand: z.number().nullable(),
+          framesUsed: z.number(),
+          applied: z.boolean(),
+        })
+        .nullable()
+        .optional(),
       lidarFloor: z
         .object({
           scan: z

@@ -3,7 +3,7 @@
  * coach@forge.app, athlete@forge.app and freeagent@forge.app were retired and deleted on
  * 2026-10-11 because their invented training numbers fed every cohort norm and leaderboard on the
  * platform. Scott, 2026-10-28: "now i need them back ... i need these 3 accounts for social media
- * screenshots" -- a Claude session with no app access signs in as them headless, so Rule #3's
+ * screenshots" -- a Claude session with no app access signs in as them headless, so Rule #4's
  * screenshots show the real app.
  *
  * THE SWITCH IS `DEMO_ACCOUNT_PASSWORDS` ON RENDER, AND ITS VALUE IS THE SECRET. Same shape as

@@ -6,7 +6,7 @@ import { trimOversizedLeadIn, EDGE_OVERSIZED_AMPLITUDE_RATIO } from "./bar-track
 
 /* ROUND NINETEEN (2026-11-17, build 772): a Single-Arm Dumbbell Row filmed one side at a time and a
  * Dumbbell Shoulder Press, 8 reps each, all three counted 7 -- and the row's scale was 21% / 12%
- * low because a one-arm lift was judged against a two-hand grip. Two bugs, fixed first (Rule #6).
+ * low because a one-arm lift was judged against a two-hand grip. Two bugs, fixed first (Rule #7).
  *
  * 1. THE FIRST REP WAS GLUED TO THE LEAD-IN. The row's first pull starts from a dead hang below
  *    every later bottom and the press's first press runs straight out of the clean, so the one

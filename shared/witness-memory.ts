@@ -2,7 +2,7 @@
  *
  * Scott, 2026-11-12: "concerning the ai I want it to learn and get smarter ... get better at
  * object detecting, get better at detecting body and movement". Overwatch itself is a pure
- * function of one frame and keeps nothing (Rule #2: it owns no sensor and must not become one).
+ * function of one frame and keeps nothing (Rule #3: it owns no sensor and must not become one).
  * What CAN be remembered, without making the referee a player, is the record: for each lift, how
  * far each scale ruler, each 3D bone and the object detector sat from the sensor on every paired
  * take. This file is that record's arithmetic. It is a MECHANISM, so it is shared across every
@@ -110,7 +110,7 @@ function standings(
 }
 
 /** The one ruler that is an object of known size. A body ruler agrees with the other body rulers
- *  by construction (Rule #4); this is the witness that can contradict them. */
+ *  by construction (Rule #5); this is the witness that can contradict them. */
 export const OBJECT_RULER = "plate";
 
 function objectStanding(takes: readonly WitnessTake[]): ObjectStanding | null {

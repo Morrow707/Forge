@@ -9,7 +9,7 @@
 // On 2026-10-08 an audit found handleHorizontalLoadCapture mapping captureDeviceInfo,
 // skeletonFrames and three numbers, and never trackingDiagnostics. Both sled dialogs build the
 // blob correctly -- the sampling measure, and declareObjectSystem saying in words that this mode
-// has NO object witness, which is the entire point of Rule #4's "record explicitly that it has
+// has NO object witness, which is the entire point of Rule #5's "record explicitly that it has
 // none, so overwatch's silence is a recorded fact and not an absence" -- and it was discarded one
 // function later. It was the only one of the five handlers on that page missing the key, so the
 // two sled modes have appeared in every export with no diagnostics at all, and the three scans

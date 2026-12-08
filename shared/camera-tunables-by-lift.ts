@@ -32,7 +32,7 @@
 // velocity), the occlusion windows and the arbiter's grip-width threshold stay shared on
 // purpose: those are statements about physics and about the camera, not about the lift, and
 // splitting them 270 ways would mean 270 uncalibrated guesses where today there is one
-// considered number. Rule #2 applies to constants as much as to sensors -- a number nobody can
+// considered number. Rule #3 applies to constants as much as to sensors -- a number nobody can
 // fit is not made better by having more copies of it.
 //
 // HOW A NUMBER GETS INTO HERE. It is fitted from a take filmed beside the OVR sensor, the
@@ -429,18 +429,18 @@ export const VELOCITY_OVERRIDES_REMOVED_2026_11_05: Record<string, string[]> = {
  *  an override with no evidence here is a number somebody guessed, and the test refuses it. */
 export const FITTED_OVERRIDE_EVIDENCE: Record<string, string> = {
   "Box Jump":
-    "2026-12-07, round thirty-four (RULE #6), build 920, live path, 0.5x, in pants on purpose, OVR reps 2-6 (28.46in = " +
+    "2026-12-07, round thirty-four (RULE #7), build 920, live path, 0.5x, in pants on purpose, OVR reps 2-6 (28.46in = " +
     "72.3cm, 1.436, 2.88). 5 of 5, height -4.3% (69.2cm), mean -2.5% (1.40), peak -12.5% (2.52). No number in this record " +
     "moved. The floor scan put the lens at 1.757m on 12% floor; held against the athlete's standing height (the shared " +
     "rule in lidar-floor-ruler.ts) LiDAR reads 5% nearer, no ruler agrees with it, overwatch lets it go and the height " +
     "and 3D rulers set the scale 6.6% higher (replayed through the blend): mean about +4%, peak about -7%. Reading the " +
     "feet where they stand to jump instead of at their lowest was replayed on the three 11-30 jump takes, read their " +
     "drive speeds 12-28% high, and was not shipped. " +
-    "2026-11-30, round thirty set 2 (RULE #6), build 886, live, OVR reps 2-6 (26.3in, 1.41, 2.808). " +
+    "2026-11-30, round thirty set 2 (RULE #7), build 886, live, OVR reps 2-6 (26.3in, 1.41, 2.808). " +
     "body3DCorrectedUncertainty 0.2 -> 0.19. 5 of 5, mean 0.0% (1.41), peak -1.0% (2.78), ankle height on the box " +
     "-1.0% (66.1 against 66.8cm). LiDAR 4.135e-3, blend 4.123e-3. At 0.19 the scale is x1.0007: peak -0.9%, mean " +
     "+0.1%, a wash; set 1 moves 0.07% the other way. The two sets today sit either side of the sensor. " +
-    "2026-11-30, round thirty (RULE #6), build 883, live path, 0.5x, the first take with LiDAR, OVR reps 2-6 " +
+    "2026-11-30, round thirty (RULE #7), build 883, live path, 0.5x, the first take with LiDAR, OVR reps 2-6 " +
     "(26.2in, 1.404, 2.804; rep 1 the set-up jump, which the phone also set aside). heightRulerUncertainty " +
     "0.055 -> 0.05. 5 of 5. Hip peak +0.2% (2.81), mean to the apex +5.4% (1.48), ankle height on the box " +
     "-1.8% (65.5 against 66.6cm; the box ruler sets it, no scale setting moves it), hip rise to the apex " +
@@ -449,13 +449,13 @@ export const FITTED_OVERRIDE_EVIDENCE: Record<string, string> = {
     "the scale is x0.9991: mean about +5.3%, peak about +0.1%. LiDAR alone would read mean +0.9%, peak " +
     "-4.1%. On the takes with no LiDAR this is the 11-23 half step taken back: set 3 about 0.4% closer, " +
     "set 4 about 0.4% further. " +
-    "2026-11-23, round twenty-five set 4 (RULE #6), build 834 (filmed at 0.06), OVR reps 2-6 (27.2in, " +
+    "2026-11-23, round twenty-five set 4 (RULE #7), build 834 (filmed at 0.06), OVR reps 2-6 (27.2in, " +
     "1.476, 2.84). heightRulerUncertainty 0.05 -> 0.055. Set 4 read rise-to-apex -1.6% (68.0 against " +
     "69.1cm), mean +0.9%, peak -0.6%, 5 of 5 (the setup jump set aside as short of the box). The box " +
     "ruler stepped out (32% under the body rulers). At 0.05 the blend's scale drops 0.84% and the " +
     "rise would read about -2.4%; at 0.055 about -2.0%. Set 3 (+4.7% at 0.07) pulls the other way: " +
-    "Rule #5 scatter, half a step back toward set 4. " +
-    "2026-11-23, round twenty-five set 3 (RULE #6), build 833, file path, OVR reps 2-6. " +
+    "Rule #6 scatter, half a step back toward set 4. " +
+    "2026-11-23, round twenty-five set 3 (RULE #7), build 833, file path, OVR reps 2-6. " +
     "heightRulerUncertainty 0.06 -> 0.05. Set 3 read rise-to-apex +4.7% (74.4 against 71.0cm), " +
     "mean -0.4% (1.50 against 1.506), peak +5.5% (3.05 against 2.89): scale high, at 0.07 as filmed. " +
     "Re-blended at 0.06 (build 834) x0.993, at 0.05 x0.993 again: rise about +3.3%. Every other " +
@@ -463,13 +463,13 @@ export const FITTED_OVERRIDE_EVIDENCE: Record<string, string> = {
     "35-40% low on all three sets today (the rectangle detector put the box top about 1.0m up on a " +
     "0.61m box, uncorroborated) and stepped out of the vote each time; recorded, and the box ruler " +
     "is named \"box\" now instead of \"plate\". " +
-    "2026-11-23, round twenty-five set 2 (RULE #6), build 833, OVR reps 2-6. heightRulerUncertainty " +
+    "2026-11-23, round twenty-five set 2 (RULE #7), build 833, OVR reps 2-6. heightRulerUncertainty " +
     "0.07 -> 0.06. Set 2 counted 5 of 5 (both jump fixes live) and read rise +7.5%, mean +14.5%, " +
     "peak +8.9%; even the height ruler alone (3.375e-3) sat above the 3.26e-3 the OVR requires. " +
     "Re-blended: set 2 scale x0.992 (rise about +6.6%), set 1 x0.991 (rise about -0.2%). A " +
     "shoulder-floor step to 0.3 gave the same total on the two sets and costs the 11-20 sets more. " +
     "The rise-to-apex window read short again (5.7%, set 1 5%): systematic, next. " +
-    "2026-11-23, round twenty-five (RULE #6), set 1 on build 827 against OVR \"Jump Squat\" reps " +
+    "2026-11-23, round twenty-five (RULE #7), set 1 on build 827 against OVR \"Jump Squat\" reps " +
     "2-6 (filmed from behind). heightRulerUncertainty 0.08 -> 0.07. On the four jumps the phone " +
     "kept (its second was a step-down spike, its fifth lost to a false flight: both fixed in " +
     "jump-tracking.ts this round), rise +1.6%, mean +7.1%, peak +3.1%; the height ruler " +
@@ -477,13 +477,13 @@ export const FITTED_OVERRIDE_EVIDENCE: Record<string, string> = {
     "+0.7%, mean +6.1%, peak +2.2%. The rest of the mean is the rise-to-apex window reading " +
     "about 5% short of the OVR's (0.46s against 0.49s), recorded for next. Costs the 11-20 sets " +
     "about 0.9 points each in the low direction (set 1 mean -5.1 -> about -6.0%). " +
-    "2026-11-20, round twenty-four (RULE #6), set 3 on build 809 against OVR \"Jump Squat\" reps " +
+    "2026-11-20, round twenty-four (RULE #7), set 3 on build 809 against OVR \"Jump Squat\" reps " +
     "2-6. heightRulerUncertainty 0.1 -> 0.08. Set 3 read mean +10.0% (1.47 vs 1.34), peak +2.0%, " +
     "rise +6.6%: scale high; its box ruler (2.39e-3) stepped out and the height ruler (3.65e-3) " +
     "was the lowest voter left. Re-blended at 0.08: set 3 peak +2.0 -> +0.1%, mean +10.0 -> " +
     "+7.9%; set 2 peak -7.3 -> -6.6%, mean -2.1 -> -1.4%; set 1 peak +1.0 -> -0.8%, mean -3.3 -> " +
     "-5.1% (the one set it costs). Summed error over the three sets 25.8 -> 21.9 points. " +
-    "2026-11-20, round twenty-three (RULE #6), set 2 on build 807 against the OVR's \"Jump Squat\" " +
+    "2026-11-20, round twenty-three (RULE #7), set 2 on build 807 against the OVR's \"Jump Squat\" " +
     "reps 2-6 (rep 1 the set-up jump, skipped). boxRulerUncertainty 0.05 -> 0.07. Set 2 read mean " +
     "-5.2%, peak -10.3%, height -3.3% because the box ruler (3.131e-3) was corroborated by the " +
     "detector this time (box top 0.648m vs 0.61m typed), joined the height ruler's cluster and, " +
@@ -492,40 +492,40 @@ export const FITTED_OVERRIDE_EVIDENCE: Record<string, string> = {
     "about -0.1%, peak -7.3%. Set 1 is unchanged (its box ruler stepped out of the cluster). 0.08 is " +
     "the next step. No box-jump ledger row exists yet; the next filmed box jump is its test.",
   "Back Squat":
-    "2026-12-07, round thirty-four (RULE #6), build 920, file path, 0.5x, in pants on purpose, OVR 30.12in / 0.79 / 1.19. " +
+    "2026-12-07, round thirty-four (RULE #7), build 920, file path, 0.5x, in pants on purpose, OVR 30.12in / 0.79 / 1.19. " +
     "5 of 5, range -6.1% (71.8 against 76.5cm), mean -7.6%, peak +0.8%. No number in this record moved. LiDAR led and read " +
     "8.7% under the scale the sensor requires, the same as on 11-30 set 4 (8.7%), so this lift's step is LiDAR's first " +
     "learned version for the squat (shared/lidar-versions-on-record.json, lidar-back-squat-v1, bias -0.0879). The three " +
     "squat rows with a LiDAR reading replay -13.73 / -6.55 / -4.48% -> -4.82 / +0.20 / +2.30%. " +
-    "2026-11-30, round thirty set 4 (RULE #6), build 891, file path, two other people in view, OVR 30.4in / " +
+    "2026-11-30, round thirty set 4 (RULE #7), build 891, file path, two other people in view, OVR 30.4in / " +
     "0.78 / 1.142. heightRulerUncertainty 0.17 -> 0.18. 5 of 5, range -7.2% (71.7 against 77.3cm), mean -5.1%, " +
     "peak -4.6%. LiDAR led at 4.406e-3 (feet 2.27m where they dwell, hands by geometry x0.933), 8.8% under the " +
     "4.829e-3 the sensor requires; the 3D pose read +1.1%, height -16%. At 0.18 the range reads -7.11% (LiDAR " +
     "carries the blend, so no body-ruler step moves it far). Open: geometry puts the bar 5-7% nearer than the " +
     "feet and the sensor wants it level with them on both LiDAR squats (required ratio 0.97 and 1.02). " +
-    "2026-11-30, round thirty set 2 (RULE #6), build 886, file path, 0.5x, the first squat with LiDAR, OVR 29.3in / " +
+    "2026-11-30, round thirty set 2 (RULE #7), build 886, file path, 0.5x, the first squat with LiDAR, OVR 29.3in / " +
     "0.734 / 1.066. heightRulerUncertainty 0.16 -> 0.17. As filmed 5 of 5, range -13.7% (64.2 against 74.4cm), mean " +
     "-10.1%, peak -9.0%: LiDAR led at 4.639e-3, 17% under the 5.594e-3 the sensor requires, because it read the " +
     "feet on the walk to the rack (1.95m; fixed, a shared rule: 2.79m where the feet dwell) and carried it to the " +
     "hands by the 3D pose (x1.145; now by geometry over the feet, x0.949). Replayed with both fixes the range reads " +
     "-2.05%, mean about +2.0%, peak about +3.3%. At 0.17 the range reads -1.92%. Earlier squat rows: see the ledger. " +
-    "2026-11-23, round twenty-five set 4 (RULE #6), build 834 (filmed at height 0.15). " +
+    "2026-11-23, round twenty-five set 4 (RULE #7), build 834 (filmed at height 0.15). " +
     "depthRulerUncertainty 0.2 -> 0.22 (its first entry). Set 4 read range +3.4% (78.8 against " +
     "30.0in, 76.2cm), mean 0.0% (0.85), peak +0.8%. On today's record (height 0.16) it replays " +
     "+4.13%; at depth 0.22, +3.85%, and set 3 also moves closer (-3.88 -> -3.83%). Squat average " +
     "over 17 sets 2.86% -> 2.73%. The height ruler step back (0.155) was the other candidate and " +
     "would have undone part of set 3's. " +
-    "2026-11-23, round twenty-five set 3 (RULE #6), build 833 (filmed at 0.14). heightRulerUncertainty " +
+    "2026-11-23, round twenty-five set 3 (RULE #7), build 833 (filmed at 0.14). heightRulerUncertainty " +
     "0.15 -> 0.16. Set 3 read range -4.7% (73.1 against 30.2in, 76.7cm), mean 0.0% (0.83), peak -3.3%. " +
     "As filmed, all three of today's sets read low; 0.15 -> 0.16 moves set 3 -4.3 -> -3.9%, set 2 " +
     "-4.2 -> -3.5%, set 1 -3.7 -> -2.9%. The ledger now carries each squat take's grip-loosened shoulder ruler " +
     "(shoulderGripFloorFraction); with it the 15 sealed squat sets average 2.55% at 0.15 and 2.70% " +
     "at 0.16 (lean +0.3 -> +1.1%): the older side-on takes read high, today's from-behind takes low. " +
-    "2026-11-23, round twenty-five set 2 (RULE #6), build 833. heightRulerUncertainty 0.14 -> " +
+    "2026-11-23, round twenty-five set 2 (RULE #7), build 833. heightRulerUncertainty 0.14 -> " +
     "0.15. Set 2 read range -4.9% (71.5 vs 29.6in, every rep about 4.5% short), mean +1.3% (the " +
     "stand fix live), peak -2.7%; the height ruler (3.572e-3) again the lowest voter at 61.8%. As " +
     "filmed: set 2 -4.9 -> -4.2%, set 1 -5.4 -> -3.7%, average over 15 squat takes 3.70 -> 3.53%. " +
-    "2026-11-23, round twenty-five (RULE #6), set 1 on build 827 (filmed from behind). " +
+    "2026-11-23, round twenty-five (RULE #7), set 1 on build 827 (filmed from behind). " +
     "heightRulerUncertainty 0.13 -> 0.14. Range -5.4% (75.2 vs 31.3in), peak -5.4%: scale low, " +
     "the height ruler (3.038e-3) carrying 64.8% as the lowest voter. As filmed (the shoulder " +
     "ruler at its grip-loosened 0.375): today -5.4 -> -4.6%, average over the 14 squat takes " +
@@ -533,7 +533,7 @@ export const FITTED_OVERRIDE_EVIDENCE: Record<string, string> = {
     "the known limit on a wide-grip squat. The mean's -13% was a bug, fixed this round: rep 5 " +
     "stood a second at lockout and the stand rule only cut stands under a second " +
     "(restArrivalAfterPeak, cutStandThePhaseEndsIn) -- 0.65 -> 0.74 against 0.75. " +
-    "2026-11-20, round twenty-four (RULE #6), set 3 on build 809, in shorts. heightRulerUncertainty " +
+    "2026-11-20, round twenty-four (RULE #7), set 3 on build 809, in shorts. heightRulerUncertainty " +
     "0.14 -> 0.13 (back to round eighteen's value). Set 3 read range +4.0% (81.6 vs 30.9in), mean " +
     "+8.8%, peak +8.1%: scale high, and the height ruler (3.571e-3) was the lowest voter. Re-blended " +
     "with the uncertainties the phone stated: set 3 range +3.96 -> +3.20% (mean and peak 0.7 point " +
@@ -541,12 +541,12 @@ export const FITTED_OVERRIDE_EVIDENCE: Record<string, string> = {
     "-1.55 -> -2.14%. The window was tried first and REFUSED: any driveOnsetFraction under 0.01 " +
     "brings the 11-09 squat's lockout stand back into rep 5 (0.27 against a flat sensor, set " +
     "spread 0.29 -> 0.52), re-opening round twelve's fake-fatigue bug. " +
-    "2026-11-20, round twenty-three (RULE #6), set 2 on build 807. driveOnsetFraction 0.02 -> 0.01. " +
+    "2026-11-20, round twenty-three (RULE #7), set 2 on build 807. driveOnsetFraction 0.02 -> 0.01. " +
     "Set 2 read range -0.2% (77.8 vs 30.7in), mean +5.8%, peak +5.1%; set 1 mean +3.3%. The range " +
     "is right, so the mean's error is the window. Replayed: set 2 mean +4.7% -> +2.3%, set 1 " +
     "+3.3% -> +2.2%, peak and range unmoved, every rep count unchanged. 0 is the next step " +
     "(+1.2% / +1.1%). The peak (+5.1% on set 2, -0.7% on set 1) is left for the next take. " +
-    "2026-11-20, round twenty-two (RULE #6). heightRulerUncertainty 0.13 -> 0.14. 135x5 on build " +
+    "2026-11-20, round twenty-two (RULE #7). heightRulerUncertainty 0.13 -> 0.14. 135x5 on build " +
     "797 in sweatpants read range -2.1% (77.8cm vs the OVR's 31.3in), mean +3.3%, peak -1.4%; the " +
     "height ruler (3.489e-3) again sat lowest. The blend run with the uncertainties the phone stated " +
     "(the shoulder ruler grip-loosened to 0.469) reads range -2.14 -> -1.55%, peak -1.40 -> -0.80%, " +
@@ -555,7 +555,7 @@ export const FITTED_OVERRIDE_EVIDENCE: Record<string, string> = {
     "(average 2.33% -> 3.07%), but it knows the shoulder ruler only at its 0.2 floor, not the " +
     "grip-loosened value the phone used, and as filmed those squats read LOW (11-16 set 2 -3.1%). " +
     "Reported, not a veto. " +
-    "2026-11-16, round eighteen, Scott's rule (one fix per lift per take toward the OVR, RULE #6). " +
+    "2026-11-16, round eighteen, Scott's rule (one fix per lift per take toward the OVR, RULE #7). " +
     "heightRulerUncertainty 0.12 -> 0.13. Set 2 on build 769 (135x5, file path, 5 of 5) read range " +
     "-3.1%, mean +1.2%, peak -4.1% against the OVR (29.6in / 0.81 / 1.21); its height ruler (3.536e-3) " +
     "sat under the scale the OVR's range requires (3.845e-3). At 0.13: range -2.5%, peak -3.6%, mean " +
@@ -585,7 +585,7 @@ export const FITTED_OVERRIDE_EVIDENCE: Record<string, string> = {
     "build 712, file path) read its range -2.7% as filmed and set 1 -1.9%; across the eight squat " +
     "rows the ledger holds (10-04, 10-05, 10-19 x2, 10-29 x2, 11-05 x2) the as-filmed and live " +
     "errors read -4.8 / -1.7 / -2.0 / +2.1 / +1.2 / +1.6 / -1.9 / -2.7, five of eight low, mean -1.0%, " +
-    "scatter 2.4% -- so this is the one-point step and not a fit (Rule #5), and the four TRACED " +
+    "scatter 2.4% -- so this is the one-point step and not a fit (Rule #6), and the four TRACED " +
     "squats all read low. Two other squat moves were measured this round and rejected: reading the " +
     "rep's range off the smoothed series (lands the four squats inside 1% and reads 2-12 points high " +
     "on the fifteen other paired takes, see the romCm comment in bar-tracking.ts) and the raw extreme " +
@@ -624,41 +624,41 @@ export const FITTED_OVERRIDE_EVIDENCE: Record<string, string> = {
     "high ones, about +0.8% on the blend, replayed on all six squat ledger rows and no other lift's. " +
     "Not a refit of HEIGHT_RULER_UNCERTAINTY, which is shared and was fitted on a squat AND an RDL.",
   "Romanian Deadlift":
-    "2026-12-07, round thirty-four (RULE #6), build 920, live path, 0.5x, in pants on purpose, OVR 22.89in / 0.78 / 1.31. " +
+    "2026-12-07, round thirty-four (RULE #7), build 920, live path, 0.5x, in pants on purpose, OVR 22.89in / 0.78 / 1.31. " +
     "8 of 8, range +24.7% (72.5 against 58.13cm), mean +20%, peak +29%. A bug first: LiDAR led 22% over the scale the " +
     "sensor requires, because its floor scan put the lens at 1.786m on 7% floor; a thin scan is now held against the " +
     "athlete's standing height (lidar-floor-ruler.ts), which replays this take at about +9.6%. Then this lift's step: " +
     "body3DCorrectedUncertainty 0.14 -> 0.13 (the 3D bone read -2.7% on this take). Ledger replay of the take as filmed " +
     "+24.72% -> +24.20%, the 11-30 take +2.19% -> +1.88%; the 18 RDL rows average 7.86% -> 7.89%. " +
-    "2026-11-30, round thirty set 2 (RULE #6), build 886, file path, 0.5x, the first RDL with LiDAR, OVR 23.4in / " +
+    "2026-11-30, round thirty set 2 (RULE #7), build 886, file path, 0.5x, the first RDL with LiDAR, OVR 23.4in / " +
     "0.876 / 1.49. body3DCorrectedUncertainty 0.15 -> 0.14. 8 of 8, range +2.5% (60.8 against 59.3cm), mean +9.6%, " +
     "peak +7.4%. LiDAR led at 4.909e-3 (+0.8% against the sensor) with the remembered bones, 3D pose and shoulder " +
     "joining. At 0.14 the range reads +2.27% and both speeds move the same way. Carrying LiDAR to the hands by " +
-    "geometry instead of the 3D pose reads -14% on this take, so a hinge keeps the pose ratio (one take, Rule #5). " +
-    "2026-11-23, round twenty-five set 4 (RULE #6), build 834, the first RDL where the remembered " +
+    "geometry instead of the 3D pose reads -14% on this take, so a hinge keeps the pose ratio (one take, Rule #6). " +
+    "2026-11-23, round twenty-five set 4 (RULE #7), build 834, the first RDL where the remembered " +
     "bones voted (2 limbs, 0.08, +10.2%). body3DCorrectedUncertainty 0.155 -> 0.15. OVR 25.2in " +
     "(64.01cm), 0.95, 1.61; Forge 69.4cm (+8.4%), 1.01 (+6.3%), 1.62 (+0.6%). Replays +8.30% -> " +
     "+8.16% (set 3 +11.79% -> +11.67%); RDL average over 16 sets 7.01% -> 7.06%, reported. " +
-    "2026-11-23, round twenty-five (RULE #6), set 3 on build 833, filmed from behind. " +
+    "2026-11-23, round twenty-five (RULE #7), set 3 on build 833, filmed from behind. " +
     "body3DCorrectedUncertainty 0.16 -> 0.155. OVR 24.5in (62.23cm), mean 0.89, peak 1.56; Forge " +
     "read 67.2cm (+8.0%), mean 1.05, peak 1.64. Every ruler read high (3D torso +2.2%, shoulder " +
     "+20%) and the remembered bones +13%, so on today's pipeline (body memory voting) the take " +
     "replays +11.91%; at 0.155 it replays +11.79%, the smallest step that moves it toward the OVR. " +
     "Ledger replay on the other 14 RDL sets: average 6.86% -> 6.92% (the sets that read low move " +
-    "further low by about 0.3 points). Reported, not a veto (RULE #6). " +
-    "2026-11-23, round twenty-five (RULE #6), set 1 on build 827, filmed from behind. " +
+    "further low by about 0.3 points). Reported, not a veto (RULE #7). " +
+    "2026-11-23, round twenty-five (RULE #7), set 1 on build 827, filmed from behind. " +
     "body3DCorrectedUncertainty 0.2 -> 0.16 (its first entry). Range +7.7% (65.1 vs 23.8in), " +
     "mean +14%, peak +10%. The 3D torso read 3.987e-3 against the 3.988e-3 the OVR requires; " +
     "the shoulder ruler (4.701e-3, +18%) held 33.8% and pulled the blend high. As filmed: today " +
     "+7.7 -> +5.7%, average over the RDL takes 9.36 -> 8.40%; the 11-20 set 2 (which read low) " +
     "pays -6.2 -> -7.8%. The rest of the mean is the window (phases about 6-8% shorter than the " +
     "OVR's), recorded for next. " +
-    "2026-11-20, round twenty-three (RULE #6), set 2 on build 807. biacromialToleranceFraction " +
+    "2026-11-20, round twenty-three (RULE #7), set 2 on build 807. biacromialToleranceFraction " +
     "0.3 -> 0.28. Set 2 read range -6.2% (57.2cm vs 24.0in), mean 0.0%, peak -2.0%. Re-blended: " +
     "range -5.8%, peak -1.6%, mean +0.4% (total off 8.2 -> 7.8 points). Set 1 moves +0.6% on all " +
     "three (range -0.3 -> +0.3%). Most of set 2's short range is reps 1, 3, 6 and 8 reading 7-12cm " +
     "under the sensor while the other four sit inside 2%: tracking on those pulls, not scale. " +
-    "2026-11-20, round twenty-two (RULE #6). maxPeakToMeanRatio 1.75 -> 1.66, the OVR's own " +
+    "2026-11-20, round twenty-two (RULE #7). maxPeakToMeanRatio 1.75 -> 1.66, the OVR's own " +
     "peak/mean on this set (1.60 to 1.74 per rep, 1.66 average). 135x8 on build 797: range -0.3% " +
     "(59.5cm vs 23.5in), mean +1.1%, peak 1.60 vs 1.49 (+7.4%), every rep's peak at or near the cap. " +
     "Replayed through the real pipeline: 1.75 reproduces the phone exactly (1.60); 1.66 reads 1.51 " +
@@ -666,7 +666,7 @@ export const FITTED_OVERRIDE_EVIDENCE: Record<string, string> = {
     "(+6.6% -> +2.4%); set 2 (1.19) is unchanged. Older replays: 11-05 set 1 +18.6% -> +13.0%, " +
     "11-05 set 2 +13.9% -> +10.1%, 10-19 set 2 +18% -> +13%; the 10-29 set 1, already low, goes " +
     "-5.2% -> -8.4% (1.46 -> 1.41 against 1.54). " +
-    "2026-11-16, round eighteen, Scott's rule (one fix per lift per take toward the OVR, RULE #6). " +
+    "2026-11-16, round eighteen, Scott's rule (one fix per lift per take toward the OVR, RULE #7). " +
     "biacromialToleranceFraction 0.2 -> 0.3. Set 2 on build 769 (135x7; logged 8, the extra rep is " +
     "the pickup off the floor) read range of motion +22.7% on every rep (1.24-1.31x the OVR's 24.3in) " +
     "with both voters high: shoulder 4.896e-3 and the collapsed 3D pair 4.144e-3 against ~3.53e-3 " +
@@ -725,7 +725,7 @@ export const FITTED_OVERRIDE_EVIDENCE: Record<string, string> = {
     "correction. Replayed through reconcileScaleEstimates on all four; no squat, RDL or bench row " +
     "moves, since each reads its own record.",
   "Dumbbell Shoulder Press":
-    "2026-12-08, round thirty-five (RULE #6), build 927, 0.5x, 30lb, OVR reps 3-10 (the first 2 set-ups): 54.36cm, 0.866, 1.384. " +
+    "2026-12-08, round thirty-five (RULE #7), build 927, 0.5x, 30lb, OVR reps 3-10 (the first 2 set-ups): 54.36cm, 0.866, 1.384. " +
     "The phone reported ONE rep of 450cm at 2.59 m/s: the hands read 3-4m away for 15 frames after the last press and came " +
     "back, and that excursion swallowed the eight presses -- a bug, fixed the same round as a shared rule " +
     "(repairExcursionsThatComeBack). Replayed with the rule: 8 of 8, 55.0cm (+1.2%), mean 0.89 (+2.8%), peak 1.36 (-1.7%). " +
@@ -733,10 +733,10 @@ export const FITTED_OVERRIDE_EVIDENCE: Record<string, string> = {
     "press traces every set peak rises 1.4-2.3% (12-04 1.45 -> 1.47 against 1.40 on a take whose range read +6%; 12-01 set 1 " +
     "1.27 -> 1.29 against 1.46; 12-01 set 2 1.39 -> 1.41 against 1.35). Means, ranges and rep counts unchanged. No ruler " +
     "candidates survive from this take (the diagnostics bug of the same day), so no ledger row and no scale step. " +
-    "2026-12-04, round thirty-three (RULE #6), 0.5x, the camera code of build 901, OVR reps 3-10 (the first 2 set-ups): 56.32cm, " +
+    "2026-12-04, round thirty-three (RULE #7), 0.5x, the camera code of build 901, OVR reps 3-10 (the first 2 set-ups): 56.32cm, " +
     "0.871, 1.40. Forge 59.7cm (+6.0%), mean 0.95, peak 1.44, 8 of 8. body3DCorrectedUncertainty 0.05 -> 0.045: this take " +
     "+6.00% -> +5.88%, the 13 press sets average 8.36% -> 8.22%; 12-01 set 1 moves the other way, -9.06% -> -9.29%. " +
-    "2026-12-01, round thirty-two (RULE #6), build 899 (set 2) and 896 (set 1), 0.5x, OVR set 1 the eight after the set-up rows " +
+    "2026-12-01, round thirty-two (RULE #7), build 899 (set 2) and 896 (set 1), 0.5x, OVR set 1 the eight after the set-up rows " +
     "(57.40cm, 0.91, 1.46), set 2 reps 4-11 (55.18cm, 0.89, 1.35). maxPeakToMeanRatio 1.5 -> 1.52. Set 2 read +0.9% range, " +
     "+2.9% mean, +2.1% peak as filmed; set 1 -9.1%, -8.7%, -13.4%. The two sets ask for opposite scales, so no ruler step helps " +
     "both; set 1's own sensor peak/mean is 1.60 against the cap. Replayed, scale divided out: set 1 peak -5.5% -> -4.0%, set 2 " +
@@ -823,7 +823,7 @@ export const FITTED_OVERRIDE_EVIDENCE: Record<string, string> = {
   // ROUND FOURTEEN, 2026-11-10, build 728 beside the OVR. Costed by
   // client/src/lib/ovr-2026-11-10-every-lift-reads-only-its-own-record.test.ts.
   "Bench Press":
-    "2026-12-08, round thirty-five (RULE #6), build 927, 0.5x, 135x8, OVR 36.83cm, 0.709, 1.01. Forge 36.1cm (-2.0%), mean 0.97 " +
+    "2026-12-08, round thirty-five (RULE #7), build 927, 0.5x, 135x8, OVR 36.83cm, 0.709, 1.01. Forge 36.1cm (-2.0%), mean 0.97 " +
     "(+37%), peak 1.58 (+56%), 8 of 8. The scale landed and the speed did not: 43% of the moving trace is straight-line fill " +
     "(16-28% on the four benches before it) and the presses read 0.23-0.5s long against the sensor's 0.52s. Which system filled " +
     "it is not known: build 927 sent one record out of shape and the server replaced this take's whole diagnostics (fixed the " +
@@ -832,10 +832,10 @@ export const FITTED_OVERRIDE_EVIDENCE: Record<string, string> = {
     "moves toward the sensor or holds on nine (0.38 -> 0.40, 0.42 -> 0.45, 0.40 -> 0.44, 0.41 -> 0.42, 0.38 -> 0.47) and past it " +
     "on one, 12-01 set 2 (0.40 -> 0.56), the take the still-torso bug cut to 22cm. 0 was swept and reads two takes 0.57-0.59s. " +
     "No rep count moves at any value. The peak (+42% at any window) is the same filled trace and no setting was moved for it. " +
-    "2026-12-04, round thirty-three (RULE #6), 0.5x, the camera code of build 901, 135x8, OVR 37.59cm, 0.73, 1.01. Forge 37.8cm " +
+    "2026-12-04, round thirty-three (RULE #7), 0.5x, the camera code of build 901, 135x8, OVR 37.59cm, 0.73, 1.01. Forge 37.8cm " +
     "(+0.56%), 5 of 8 reps from the lifter-split bug fixed the same round. body3DCorrectedUncertainty 0.3 -> 0.29: this take " +
     "+0.56% -> +0.47%, the 10 bench sets average 7.13% -> 7.09%. " +
-    "2026-12-01, round thirty-two (RULE #6), build 899. depthRulerUncertainty 0.103 -> 0.1. Set 2 (OVR 36.45cm, 0.78, 1.10) read " +
+    "2026-12-01, round thirty-two (RULE #7), build 899. depthRulerUncertainty 0.103 -> 0.1. Set 2 (OVR 36.45cm, 0.78, 1.10) read " +
     "22.2cm, 7 of 8: the still-torso guard dropped 89 frames in runs up to 1.6s, whole presses among them -- a bug, fixed the " +
     "same round (only a run of 5 frames or fewer is a jumped read now); its numbers cannot choose a setting. On set 1 the step " +
     "reads -7.09% -> -6.81%; across the 9 bench rows the mean |error| 7.77% -> 7.87% (4 closer, 4 further). " +
@@ -867,7 +867,7 @@ export const FITTED_OVERRIDE_EVIDENCE: Record<string, string> = {
     "body3DCorrectedUncertainty 0.25 -> 0.35, on this lift only. Today's take read -23.5% (all three " +
     "rulers low and no plate candidate at all) -> -15.26. Ledger: 10-30 +0.13 -> -4.06, 10-30 set 3 " +
     "+3.56 -> +3.80, 11-06 -2.77 -> -8.92, 11-10 set 1 -4.84 -> +2.19, set 2 -13.12 -> -9.97; average " +
-    "over the six sets 7.98 -> 7.37 (three move away, three closer -- Rule #6's one fix on this take). " +
+    "over the six sets 7.98 -> 7.37 (three move away, three closer -- Rule #7's one fix on this take). " +
     "No rep count moves. EARLIER: " +
     "2026-11-10, round sixteen: depthRulerUncertainty 0.18 -> 0.15 on this lift only, round fifteen's " +
     "named next step. Ledger: 10-30 +1.58 -> +0.13, 10-30 set 3 +3.77 -> +3.56, 11-06 +0.32 -> -2.77 " +
@@ -904,11 +904,11 @@ export const FITTED_OVERRIDE_EVIDENCE: Record<string, string> = {
     "were lost with the diagnostics (build 927's out-of-shape record, fixed the same round). With the scale divided out both " +
     "sides' means read +3.5% and +4.0% at window 0, one frame of a 0.5s pull; smoothing was swept 165-260 and the left peak " +
     "moves without order (1.32, 1.00, 1.10, 1.02, 0.98), so no step was taken on it. " +
-    "2026-12-04, round thirty-three (RULE #6), 0.5x, the camera code of build 901, 70lb, OVR rep 1 and rep 10 set-ups: right " +
+    "2026-12-04, round thirty-three (RULE #7), 0.5x, the camera code of build 901, 70lb, OVR rep 1 and rep 10 set-ups: right " +
     "reps 2-9 42.89cm, left 11-18 43.62cm. Forge right 29.0cm (-32.4%), left 21.6cm (-50.5%): LiDAR led with the hands at 0.64 " +
     "and 0.53 of the feet's distance. depthRulerUncertainty 0.6 -> 0.65: right -32.39% -> -32.17%, left -50.48% -> -50.19%, the " +
     "23 row sets average 14.09% -> 14.01%. " +
-    "2026-12-01, round thirty-two (RULE #6), build 899, 0.5x, OVR 18 reps with rep 1 and rep 10 the set-ups: right reps 2-9 " +
+    "2026-12-01, round thirty-two (RULE #7), build 899, 0.5x, OVR 18 reps with rep 1 and rep 10 the set-ups: right reps 2-9 " +
     "(43.05cm, 0.88, 1.41), left reps 11-18 (41.5cm, 0.89, 1.41). depthRulerUncertainty 0.55 -> 0.6. The right side read -8.5% " +
     "range (LiDAR now at the working wrist, still 0.76 of the feet's distance); at 0.6 it reads -8.0%, all three 12-01 right sides " +
     "closer, the 21 row rows' mean |error| 11.56% -> 11.49% (14 closer, 7 further). The left side followed the braced hand (the " +
@@ -947,7 +947,7 @@ export const FITTED_OVERRIDE_EVIDENCE: Record<string, string> = {
     "2026-11-17, round twenty, set 2 on build 781 (OVR reps 2-8 right 45.90cm, reps 11-17 left 41.95cm): " +
     "biacromialToleranceFraction 0.22 -> 0.23. Left +15.38 -> +13.77, right -1.31 -> -2.95; across all eight " +
     "row sets average 12.76 -> 12.60, wobble 17.89 -> 17.23. The two sides of one take need scales about 1.9x " +
-    "apart (right 4.02e-3, left 2.13e-3), which no shared constant can serve (Rule #5); 0.25 and 0.3 cost more " +
+    "apart (right 4.02e-3, left 2.13e-3), which no shared constant can serve (Rule #6); 0.25 and 0.3 cost more " +
     "than they gave. Both sides counted 8 of 8. " +
     "PRIOR: 2026-11-17, round nineteen, build 772 (70lb x8 a side, right arm first: the OVR's reps 1-8 right, " +
     "10-17 left, rep 9 set-up): biacromialToleranceFraction 0.2 -> 0.22 on this lift only. The bigger " +
@@ -982,14 +982,14 @@ export const FITTED_OVERRIDE_EVIDENCE: Record<string, string> = {
     "about the same instrument on a hinged row (0.6). Left -9.0% -> -4.4%, right +9.2% -> +10.5%, mean " +
     "absolute 9.1 -> 7.5, and the spread between the two sides 18.2 -> 14.9 points; 0.6 is the next step " +
     "(-2.7 / +11.0). The two sides need scales 1.45x apart because the phone sat at a different distance " +
-    "from each arm, which no constant can close (Rule #5). TIMING: with the scale divided out the mean " +
+    "from each arm, which no constant can close (Rule #6). TIMING: with the scale divided out the mean " +
     "reads +33.6% (left) and +6.6% (right) at 0.04 and +27.9% / +1.4% at 0.02; both sides move toward the " +
     "sensor, no rep count moves (9 of 10 on each side, logged as 8).",
 };
 
 /** Where each of an identity's numbers came from. The report prints this, so a reader can tell
  *  a number fitted on this lift from one that is still the shared starting value -- the
- *  distinction Rule #4 makes about corroboration, applied to constants. */
+ *  distinction Rule #5 makes about corroboration, applied to constants. */
 export type TunableSource = "shared" | "tracker" | "rom_bucket" | "fitted";
 
 export type ResolvedCameraTunables = {

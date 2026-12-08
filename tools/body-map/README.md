@@ -195,7 +195,7 @@ so each front tile leaves its answer in `head_colour_cache` for the back of the 
 **THE SKULL AND THE FACIAL MUSCLES ARE NOT IN THE RENDER AND CANNOT BE PUT THERE FROM HERE.** The
 head in `source3d` is a single smooth mannequin mesh: eyes, nose, lips, ears, and nothing else --
 no cranium, no mandible, no temporalis, no masseter, not one facial muscle. Painting those on
-would be inventing anatomy on a page a coach reads, which is Rule #3's class. **What closes it is
+would be inventing anatomy on a page a coach reads, which is Rule #4's class. **What closes it is
 a new render**: the same four views, same camera, same pose, with the head's muscle layer turned
 on, dropped into `source3d/` with its label map. Everything else in this pipeline then works on it
 unchanged.

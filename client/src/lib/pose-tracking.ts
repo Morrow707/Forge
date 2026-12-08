@@ -862,7 +862,7 @@ export type ScaleBlendTrace = {
    *  `disagreement` IS THE NUMBER THIS BLOCK EXISTS FOR, added 2026-10-19 after the Romanian
    *  Deadlift read +12.0% of the OVR and the collapse turned out to BE the whole error: body_3d
    *  was -1.1% and depth +27.1%, and their geometric mean is +12.1%. The collapse is right that
-   *  the pair is one sensor (Rule #2) and says nothing about the pair AGREEING, so a near-perfect
+   *  the pair is one sensor (Rule #3) and says nothing about the pair AGREEING, so a near-perfect
    *  reading and a badly-wrong one average into a confident wrong answer with no trace of it.
    *  Order-independent (high over low, so never negative) and `higher` names the source that read
    *  high -- on all four takes of 2026-10-19 that was `depth`, which is the pattern to watch.
@@ -999,7 +999,7 @@ function agreementTolerance(
  * cluster held all three, inverse-variance weighting handed a ruler stated at 0.058 86% of the
  * blend, and the set read 41.1cm against the sensor's 62.5 (-34.2%). A plate is the one ruler
  * here that claims a known size to a few per cent; a plate that cannot vouch for the anchor
- * from its own end is not corroborating it, it is a box of the wrong size (Rule #4: a rejected
+ * from its own end is not corroborating it, it is a box of the wrong size (Rule #5: a rejected
  * object read is a bug report, and plateBoxToExpectedRatio is the report). With it refused,
  * that take's two body rulers blend to 0.00416, -1.9% of the sensor. A RULE about plates, so it
  * is shared; replayed on the accuracy ledger and the capture corpus, where no take without a
@@ -1016,7 +1016,7 @@ export function isKnownSizeObjectRuler(source: ScaleEstimate["source"]): boolean
 /** A ruler that is ONE instrument with nothing inside the scene to check it: a known-size object
  *  or the LiDAR floor reading. Overwatch's guard on these is the same: one that agrees with no
  *  other ruler, while two or more independent readings stand against it, steps out of the vote
- *  (Rule #2 -- a tight-stated witness may boost the cluster it joins, never decide alone). */
+ *  (Rule #3 -- a tight-stated witness may boost the cluster it joins, never decide alone). */
 export function isSingleWitnessRuler(source: ScaleEstimate["source"]): boolean {
   return isKnownSizeObjectRuler(source) || source === "lidar";
 }
@@ -1132,7 +1132,7 @@ export function rejectImplausibleScales(
   // all three scales at once"); a majority is the same argument with one dissenter. A lone
   // outlier -- the 10-01 squat's plate at 1 of 5, the 09-29 bench's 3D ruler at 1 of 2 -- is still
   // rejected exactly as before, because there the rulers outvote the candidate, not the yardstick.
-  // A RULE about a mechanism, shared by every lift (Rule #2: it appoints nobody and removes
+  // A RULE about a mechanism, shared by every lift (Rule #3: it appoints nobody and removes
   // nothing; Rule #1: it only ever ADMITS a candidate). It never fires on fewer than three
   // candidates with a lone dissenter, because 1 of 2 is not a majority.
   const abstained: ScaleYardstickAbstention[] = [];
@@ -1286,7 +1286,7 @@ export function reconcileScaleEstimates(
   };
   const rank = (e: ScaleEstimate) => TRUST[e.source] + (e.demoted ? 100 : 0);
 
-  // TWO READINGS FROM ONE SENSOR ARE ONE VOTE. Rule #2.
+  // TWO READINGS FROM ONE SENSOR ARE ONE VOTE. Rule #3.
   //
   // The in-plane 3D ruler (body_3d) and the depth ruler (depth) are both read off Vision's 3D
   // body pose: one is a bone's length in that skeleton, the other the wrists' distance from the
@@ -1366,7 +1366,7 @@ export function reconcileScaleEstimates(
   // LiDAR reading (no LiDAR on the phone, no scan, no feet seen) the blend below is exactly what
   // it was. Nothing is refused either way (Rule #1): `scaleWithoutLidar` records what the other
   // rulers read by themselves on the same take, so both can be held against the sensor.
-  // This is Scott's own exception to "none leads" in Rule #2, for the one sensor that measures.
+  // This is Scott's own exception to "none leads" in Rule #3, for the one sensor that measures.
   //
   // OVERWATCH CAN LET LIDAR GO (Scott, same day: "the ai overwatch should be able to lock and
   // unlock a camera when its not sure of its accuracy"). LiDAR is unlocked on a take only on a
@@ -1427,7 +1427,7 @@ export function reconcileScaleEstimates(
   // in the room the average is the better answer, exactly as it was for height and shoulders.
   const BODY_RULERS: ScaleEstimate["source"][] = ["height", "shoulder_width", "body_3d", "depth"];
 
-  // A PLATE NOBODY AGREES WITH IS NOT A PLATE. Rule #2: no witness leads by rule.
+  // A PLATE NOBODY AGREES WITH IS NOT A PLATE. Rule #3: no witness leads by rule.
   //
   // The plate ranks first because a disc of known size is the best ruler there is WHEN IT IS
   // A DISC. In every sensor-paired take where the detector offered one (squat set 2 on

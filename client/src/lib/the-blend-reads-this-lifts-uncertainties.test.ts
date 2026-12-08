@@ -16,7 +16,7 @@
 // empty, which is exactly why this is the moment to wire it: the day one of these is fitted on a
 // lift, it moves that lift and no other.
 //
-// Rule #2 is untouched. reconcileScaleEstimates stays ONE blend across every movement -- the
+// Rule #3 is untouched. reconcileScaleEstimates stays ONE blend across every movement -- the
 // mechanism is shared, and only the variances it is handed are the lift's own. That is the split
 // CLAUDE.md settles in one sentence: a NUMBER somebody could fit from one take is per-lift, a
 // RULE stays shared.

@@ -6,7 +6,7 @@
  * each lift: LiDAR's habitual error there (the single-arm row reads 32-50% low on every take,
  * because the hand's distance is carried from the feet's) and how much weight it deserves. Every
  * sensor-paired take in shared/accuracy-ledger.ts carries LiDAR's own scale beside the scale the
- * OVR requires, so the teacher is the gold standard (RULE #6), never LiDAR's own confidence.
+ * OVR requires, so the teacher is the gold standard (RULE #7), never LiDAR's own confidence.
  *
  * A lift's version holds two numbers: `biasFraction` (LiDAR's scale divided by 1 + this) and
  * `uncertaintyFloor` (LiDAR states at least this). It is adopted only when, replayed through the

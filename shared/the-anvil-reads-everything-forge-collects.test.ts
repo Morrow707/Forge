@@ -233,7 +233,7 @@ describe("the Anvil's declared inputs cover what Forge collects", () => {
 
 describe("a signal states provenance and never a number", () => {
   it("not one field of any signal is numeric -- no threshold, no weight, no uncertainty", () => {
-    // Rule #5: measure the scatter before fitting the bias. Not one signal in this file has been
+    // Rule #6: measure the scatter before fitting the bias. Not one signal in this file has been
     // measured against an Anvil flag on a real athlete, and the blind-shock run of 2026-11-05
     // FALSIFIED the design that would have weighted them. A number here would be a fit with no
     // evidence, and it would be invisible among forty-odd prose fields.
@@ -261,7 +261,7 @@ describe("a signal states provenance and never a number", () => {
     const hit = forbidden.exec(src);
     expect(
       hit?.[0] ?? null,
-      "anvil-inputs.ts declares a fitted-number property. Rule #5: not one signal here has been " +
+      "anvil-inputs.ts declares a fitted-number property. Rule #6: not one signal here has been " +
         "measured against an Anvil flag, so a number in this file is a fit with no evidence behind " +
         "it -- and it would be invisible among forty-odd prose fields. The channels decide.",
     ).toBeNull();

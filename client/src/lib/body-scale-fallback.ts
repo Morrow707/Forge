@@ -12,7 +12,7 @@
  * This is the shared piece: the 3D skeleton (body-3d-ruler.ts) and the shoulder breadth, as
  * scale candidates any dialog can add to its own before reconciling. Neither needs the whole
  * body in frame, neither needs a detector, and both are peers under the same
- * reconcileScaleEstimates as every other ruler (Rule #2). The height ruler stays; these are
+ * reconcileScaleEstimates as every other ruler (Rule #3). The height ruler stays; these are
  * what pick up when it cannot.
  */
 import type { Landmark } from "@mediapipe/tasks-vision";
@@ -136,7 +136,7 @@ export function bodyScaleFallbacks(
   // reason: on three takes across two days the shoulder ruler was simply ABSENT from
   // scaleCandidates, body_3d stood alone at 100% of the weight, and all three read 34-43% LOW
   // (bench -43%, bench -39%, row -34%) while every corroborated take landed inside 8%. That is
-  // Rule #4 measured on real sets -- "a number corroborated by one system is not a trusted
+  // Rule #5 measured on real sets -- "a number corroborated by one system is not a trusted
   // number, it is an assertion" -- and the export could not say WHY the second witness was
   // missing, because a refused ruler contributed nothing at all rather than a reason.
   //

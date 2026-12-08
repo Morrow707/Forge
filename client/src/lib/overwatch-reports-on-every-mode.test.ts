@@ -8,7 +8,7 @@ import { join } from "path";
 // mode -- that part was always right. What was missing is any record: `summary` went to one
 // debug log line, and the only overwatch numbers in an export rode inside `objectLock`, which is
 // gated on `coreMlDetectionEnabled`. So jump, sprint, mechanics and horizontal_load ran it and
-// discarded the verdict every take -- Rule #4's "indistinguishable from being off and worse,
+// discarded the verdict every take -- Rule #5's "indistinguishable from being off and worse,
 // because the diagnostics read as though it was there" -- and `framesFrozen`, a tracker stuck on
 // a frame, had never reached an export on ANY mode.
 //

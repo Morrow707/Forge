@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
-// CLAUDE.md RULE #2: a camera sensor is thinned, never switched off, and analysis time is cut
+// CLAUDE.md RULE #3: a camera sensor is thinned, never switched off, and analysis time is cut
 // by speeding up, never by cutting. Both sensors were switched off on 2026-09-28 and reversed
 // the same day; this keeps the reversal.
 const read = (p: string) => readFileSync(join(process.cwd(), p), "utf8");

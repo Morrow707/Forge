@@ -10,7 +10,7 @@
  * WHY A MEASURED VALUE IS NOT SIMPLY ADOPTED. Measured 2026-11-12 on all 35 ledger rows: the
  * learned values are no better than the records as they stand on any lift when judged on sets
  * they were not learned from, and on the Back Squat they are twice as bad (2.2% -> 4.6%). A
- * value that describes the takes it was computed from mostly describes their wobble (Rule #5,
+ * value that describes the takes it was computed from mostly describes their wobble (Rule #6,
  * and the 2026-11-11 all-sets rule in shared/lift-standing.ts). So the gate is LEAVE-ONE-OUT:
  * each set is scored at the values learned from the lift's OTHER sets, and the learned values
  * ship only if that held-out average beats today's AND the all-sets rule also allows the step.

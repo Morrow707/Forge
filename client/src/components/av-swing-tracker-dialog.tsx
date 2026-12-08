@@ -58,7 +58,7 @@ export type SwingSetMetrics = {
 
 /* THE SENSOR STRIDES THIS TRACKER NEVER SET, AND THE OBJECT CLASS ITS LIVE PATH NEVER ASKED FOR.
  *
- * Audit 2026-10-05 against Rule #4 (all three camera systems, every lift). Two gaps, both of
+ * Audit 2026-10-05 against Rule #5 (all three camera systems, every lift). Two gaps, both of
  * them silent:
  *
  *   - startRecording() was called with no trackingMode, so AvCoreMlImplementDetector.targetLabel
@@ -71,7 +71,7 @@ export type SwingSetMetrics = {
  *     rather than on purpose, on a tracker whose output reads neither sensor densely.
  *
  * 120 and 12 are the bar tracker's numbers (BAR_SENSOR_STRIDES), in raw frames: the 3D pose
- * about once a second at 120fps, hand pose ten times a second for the grip. Rule #2 -- these
+ * about once a second at 120fps, hand pose ten times a second for the grip. Rule #3 -- these
  * THIN the sensors, they do not switch anything off, and body3DPhaseOffset keeps the two off the
  * same frame. */
 const SWING_SENSOR_STRIDES = { body3DStride: 120, handPoseStride: 12 } as const;
@@ -342,7 +342,7 @@ export function AvSwingTrackerDialog({
     } & LidarFloorCapture,
     uploadPromise: Promise<{ status: "uploaded"; url: string } | { status: "queued" }> | null,
   ) {
-    // THE SHARED RULERS THIS DIALOG NEVER HAD. Audit 2026-10-05 against Rule #4: every other AV
+    // THE SHARED RULERS THIS DIALOG NEVER HAD. Audit 2026-10-05 against Rule #5: every other AV
     // tracker reconciles several scale candidates and this one had exactly ONE -- the athlete's
     // standing height -- with no reconcile, no 3D ruler and no shoulder ruler. A golf or baseball
     // swing is filmed from the side with the feet often out of frame, which is precisely the
@@ -403,7 +403,7 @@ export function AvSwingTrackerDialog({
     // has warned since it was written that the metric needs genuine z, and on the native path
     // every 2D landmark carries z: 0, so rotation-tracking.ts's atan2(0, dx) is exactly 0 or 180
     // on every frame: the headline number has not been measuring rotation on iPhone at all.
-    // RECORDED AS A PEER, not substituted (Rule #2): the next sensor-paired swing decides.
+    // RECORDED AS A PEER, not substituted (Rule #3): the next sensor-paired swing decides.
     const rotation3D = separationFrom3D(nativeRawFrames);
 
     // Phase B: real depth when a frame has it -- see av-bar-tracker-dialog.tsx's own identical

@@ -9,7 +9,7 @@
 //
 //  - OVERWATCH IS STILL ONE REFEREE. Nothing here splits it into 270 arbiters, and it is
 //    explicitly allowed to generalise across movements -- "it can learn to understand the
-//    difference" is permission for the JUDGEMENT to be shared, which Rule #2 requires anyway
+//    difference" is permission for the JUDGEMENT to be shared, which Rule #3 requires anyway
 //    (one arbiter, owning no sensor).
 //  - ITS NUMBERS ARE THE LIFT'S. What may never leak is a fitted threshold, so the three gates
 //    travel with the capture and are reset per take on the native side.
@@ -98,7 +98,7 @@ describe("the native arbiter reads this lift's numbers", () => {
   });
 
   it("leaves overwatch itself one referee, owning no sensor", () => {
-    // Rule #2. The plumbing carries NUMBERS; it must not create a second arbiter, and it must not
+    // Rule #3. The plumbing carries NUMBERS; it must not create a second arbiter, and it must not
     // give the arbiter a sensor of its own.
     expect((swift.match(/private enum AvTrackerArbiter\b/g) ?? []).length).toBe(1);
     expect(swift).not.toMatch(/enum AvTrackerArbiterFor/);

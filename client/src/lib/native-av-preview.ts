@@ -301,6 +301,9 @@ export type AvObjectLockTelemetry = {
    *  or returned this mean confidence (2026-12-07). All three are counted in breaksLowConfidence. */
   breaksTrackerError?: number;
   breaksNoObservation?: number;
+  /** Locks started this take, and what Vision said the first time a tracker threw. */
+  trackersStarted?: number;
+  firstTrackerError?: string | null;
   meanConfidenceAtBreak?: number | null;
   breaksImplausibleJump: number;
   breaksTrajectoryDisagreement: number;
@@ -374,7 +377,7 @@ interface AvBodyTrackingPlugin {
         maxYardstickDeviationRatio: number;
     };
     // How often, in raw frames, the 3D body pose and hand pose run on this take (both feeders).
-    // Strides, never switches -- CLAUDE.md Rule #2. Default 9 and 1.
+    // Strides, never switches -- CLAUDE.md Rule #3. Default 9 and 1.
     body3DStride?: number;
     handPoseStride?: number;
     unilateralLift?: boolean;

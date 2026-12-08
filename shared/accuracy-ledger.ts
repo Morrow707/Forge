@@ -194,7 +194,7 @@ export function candidatesAsFilmedWithBodyModel(row: LedgerRow): readonly { sour
  * 0.00433825, body_3d 0.00412932; RDL set 2: shoulder_width 0.00402663, body_3d 0.00403251,
  * plate 0.00205555, required 0.00359453). **They are not enough for a row, and the replay would
  * have caught it rather than me.** That `body_3d` is the POST-COLLAPSE witness -- the geometric
- * mean of the raw body_3d and depth candidates, which vote once (Rule #2, build 578) -- so the
+ * mean of the raw body_3d and depth candidates, which vote once (Rule #3, build 578) -- so the
  * raw `depth` is missing, and with it any chance of reproducing the scale the phone shipped. A
  * row that cannot be replayed is the fiction this file exists to refuse, so prose is not a
  * source for one.
@@ -285,7 +285,7 @@ export const ACCURACY_LEDGER: readonly LedgerRow[] = [
       "ruler reads 24% HIGH and the fix had to leave this take alone. Read +6.0% as filmed and " +
       "-3.6% today, the whole move being the shoulder floor 0.1 -> 0.2. It changed sign, so " +
       "'the squat is high' and 'the squat is low' are both true of this one take depending on " +
-      "which build is asked, which is exactly what Rule #5 is about.",
+      "which build is asked, which is exactly what Rule #6 is about.",
   },
   {
     id: "2026-10-05-romanian-deadlift",
@@ -946,7 +946,7 @@ export const ACCURACY_LEDGER: readonly LedgerRow[] = [
       "bone -9%, the depth ruler at 0.6 carrying 0%, the collapse and the blend splitting the two " +
       "50/50. Per rep the phase distances scatter +1 / +13 / +12 / 0 / +8 / -6 / +15% against the " +
       "sensor's reps, where the sensor's own rep-to-rep spread is 5%: the trace's noise on a hinge is " +
-      "larger than its bias (Rule #5), so no scale number moved; a shoulder-floor step was replayed " +
+      "larger than its bias (Rule #6), so no scale number moved; a shoulder-floor step was replayed " +
       "on all six RDL rows and was a wash (see FITTED_OVERRIDE_EVIDENCE). Velocities: the phase " +
       "durations match the sensor's concentric within 12% on reps 3, 4, 6, 7 and 8 and read 1.35-1.38x " +
       "short on reps 1, 2 and 5 (rep 1 the hole; reps 2 and 5 a 0.50s and a 0.49s phase against the " +
@@ -1223,7 +1223,7 @@ export const ACCURACY_LEDGER: readonly LedgerRow[] = [
       "70lb, the RIGHT arm on its own row (Set 1 · Right), ten reps (logged 8); the OVR's reps 11-20. Live path, " +
       "9 of 10, the working hand the right wrist as declared. Range of motion +9.2% as filmed: shoulder +42.8%, " +
       "3D (forearm) -19.8%, depth -28.7%. The two sides need scales 1.45x apart (the phone at a different " +
-      "distance from each arm), so no one constant closes both (Rule #5). Velocities: mean 1.04 against 0.894, " +
+      "distance from each arm), so no one constant closes both (Rule #6). Velocities: mean 1.04 against 0.894, " +
       "peak 1.87 against 1.446.",
   },
   {
@@ -1247,7 +1247,7 @@ export const ACCURACY_LEDGER: readonly LedgerRow[] = [
     notes:
       "135x8 beside the OVR, the first bench on round fourteen's record (build 730), 8 of 8. Range of motion " +
       "-14.8% as filmed against set 1's -8.6% on the same record: one camera, minutes apart, six points of " +
-      "scatter (Rule #5). Every ruler low: the 3D pair, the shoulder (spread 0.209) and the depth ruler the " +
+      "scatter (Rule #6). Every ruler low: the 3D pair, the shoulder (spread 0.209) and the depth ruler the " +
       "highest of the three. Velocities: mean 0.74 against 0.78, peak 1.23 against 1.11; with the scale " +
       "divided out the mean reads +11% (set 1 +33%).",
   },
@@ -1439,7 +1439,7 @@ liveErrorPct: 0.06,
       "5 of 5 reps. Range 72.9cm against the sensor's 29.6in (75.2cm): -3.1%; mean 0.82 against " +
       "0.81 (+1.2%); peak 1.16 against 1.21 (-4.1%). Per rep the range reads -1.6 to -5.6%. The " +
       "height ruler sat under the scale the sensor requires again (3.536e-3 against 3.845e-3). " +
-      "Round eighteen moved the squat's heightRulerUncertainty 0.12 -> 0.13 on this take (RULE #6).",
+      "Round eighteen moved the squat's heightRulerUncertainty 0.12 -> 0.13 on this take (RULE #7).",
   },
   {
     id: "2026-11-16-romanian-deadlift-set-2",
@@ -1465,7 +1465,7 @@ liveErrorPct: 0.06,
       "sensor's 24.3in (61.7cm): +22.7%, every pull 1.24-1.31x the sensor's, so this is scale: the " +
       "shoulder span and the collapsed 3D pair both read high (4.896e-3 and 4.144e-3 against " +
       "~3.53e-3 required). Filmed head-on with axisForeshortening 1.528 (set 1: 1.003). Round " +
-      "eighteen moved the RDL's biacromialToleranceFraction 0.2 -> 0.3 on this take (RULE #6).",
+      "eighteen moved the RDL's biacromialToleranceFraction 0.2 -> 0.3 on this take (RULE #7).",
   },
   {
     id: "2026-11-20-back-squat",
@@ -1492,7 +1492,7 @@ liveErrorPct: 0.06,
       "see the legs unless bent, nor the ankles). Range 77.8cm against the sensor's 31.3in (79.5cm): " +
       "-2.1%, every rep 1-3% low; mean 0.95 against 0.92 (+3.3%); peak 1.41 against 1.43 (-1.4%). " +
       "The height ruler again sat lowest (3.489e-3 against ~3.80e-3 required) and carried the most " +
-      "weight. Round twenty-two moved the squat's heightRulerUncertainty on this take (RULE #6).",
+      "weight. Round twenty-two moved the squat's heightRulerUncertainty on this take (RULE #7).",
   },
   {
     id: "2026-11-20-romanian-deadlift",
@@ -1543,7 +1543,7 @@ liveErrorPct: 0.06,
       "Set 2, 135x5 beside the OVR on build 807 (round twenty-two's 0.14 in), 5 of 5. Range 77.8cm " +
       "against the sensor's 30.7in (77.98cm): -0.2%. Mean 0.91 against 0.86 (+5.8%), peak 1.43 " +
       "against 1.36 (+5.1%): the range is right, so the mean is the window. Round twenty-three " +
-      "moved the squat's driveOnsetFraction 0.02 -> 0.01 on this take (RULE #6).",
+      "moved the squat's driveOnsetFraction 0.02 -> 0.01 on this take (RULE #7).",
   },
   {
     id: "2026-11-20-romanian-deadlift-set-2",
@@ -1570,7 +1570,7 @@ liveErrorPct: 0.06,
       "peak 1.49 against 1.52 (-2.0%). Reps 2, 4, 5 and 7 sit inside 2% of the sensor; reps 1, 3, 6 " +
       "and 8 read 7-12cm short (rep 6 48.8 against 60.5, its mean 0.69 against 0.85), so most of " +
       "the shortfall is tracking on those pulls. Legs well seen (knees 775 of 819 frames). Round " +
-      "twenty-three moved the RDL's shoulder floor 0.3 -> 0.28 on this take (RULE #6).",
+      "twenty-three moved the RDL's shoulder floor 0.3 -> 0.28 on this take (RULE #7).",
   },  {
     id: "2026-11-20-back-squat-set-3",
     date: "2026-11-20",
@@ -1595,7 +1595,7 @@ liveErrorPct: 0.06,
       "Set 3, 135x5 beside the OVR on build 809, in shorts, 5 of 5. Range 81.6cm against the " +
       "sensor's 30.9in (78.49cm): +4.0%; mean 0.87 against 0.80 (+8.8%); peak 1.33 against 1.23 " +
       "(+8.1%). Legs seen on 1122 of 1133 frames. Round twenty-four moved the squat's " +
-      "heightRulerUncertainty 0.14 -> 0.13 on this take (RULE #6).",
+      "heightRulerUncertainty 0.14 -> 0.13 on this take (RULE #7).",
   },
 
 
@@ -2732,10 +2732,10 @@ liveErrorPct: 0.06,
   },
 ];
 
-/* ROUND THIRTY SET 4, 2026-11-30: the Back Squat's heightRulerUncertainty 0.17 -> 0.18 (RULE #6). Today's
+/* ROUND THIRTY SET 4, 2026-11-30: the Back Squat's heightRulerUncertainty 0.17 -> 0.18 (RULE #7). Today's
  * take -7.21 -> -7.11; the 17 squat rows average 2.96% -> 3.31%. No other lift moves. */
 
-/* THE ROUND-THIRTY MOVE, 2026-11-30 (set 2 on build 886, the first bar lifts with LiDAR; RULE #6):
+/* THE ROUND-THIRTY MOVE, 2026-11-30 (set 2 on build 886, the first bar lifts with LiDAR; RULE #7):
  * the Back Squat's heightRulerUncertainty 0.16 -> 0.17 and the Romanian Deadlift's
  * body3DCorrectedUncertainty 0.15 -> 0.14. Each moves its own take closer (squat -2.05 -> -1.92
  * after the two LiDAR fixes; RDL +2.54 -> +2.27) and costs the earlier takes a little: the 17
@@ -2861,7 +2861,7 @@ export function ledgerRow(id: string): LedgerRow {
   return row;
 }
 
-/* ROUND THIRTY-FOUR, 2026-12-07 (RULE #6). Two things moved rows here.
+/* ROUND THIRTY-FOUR, 2026-12-07 (RULE #7). Two things moved rows here.
  * The Romanian Deadlift's body3DCorrectedUncertainty 0.14 -> 0.13: today's take +24.72 -> +24.20 as
  * filmed (the thin floor scan that caused most of it is fixed in lidar-floor-ruler.ts and cannot be
  * replayed from a sealed row), the 11-30 take +2.19 -> +1.88, the 18 RDL rows average 7.86% -> 7.89%.

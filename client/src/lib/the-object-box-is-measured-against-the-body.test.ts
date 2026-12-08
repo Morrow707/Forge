@@ -5,7 +5,7 @@ import { trackingDiagnosticsSchema } from "@shared/schema";
 
 /* "IT SHOULD STILL BE RELYING ON THE BARBELL, WHICH CAN GET AN ACCURATE FRAME ALMOST EVERYTIME."
  *
- * Scott, 2026-10-09, and he is right: Rule #4 says the object is the only ruler in the scene
+ * Scott, 2026-10-09, and he is right: Rule #5 says the object is the only ruler in the scene
  * whose real size is KNOWN, and body rulers agree with each other by construction. The barbell
  * IS in frame on nearly every take -- the implement was found on 438, 135 and 431 frames of that
  * day's three lifts. What fails is not finding it, it is SIZING it.

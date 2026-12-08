@@ -20,7 +20,7 @@
  *
  * So the question this measures is open rather than answered: on a side-on bench the bar's
  * travel SHOULD be fully in the image plane, and if it is, this reads about 1 and the 39% is
- * somewhere else entirely. The 3D pose is already running on every take (Rule #2), and
+ * somewhere else entirely. The 3D pose is already running on every take (Rule #3), and
  * `body3DJoints` carry camera-space metres, so the wrist's displacement between the extremes of
  * the take has a full 3D magnitude AND an in-image component; the ratio of the two settles it
  * either way. That is the point of recording it: it is the one number that distinguishes "the

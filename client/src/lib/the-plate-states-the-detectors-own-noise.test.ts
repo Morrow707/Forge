@@ -137,7 +137,7 @@ describe("the plate ruler's stated uncertainty", () => {
     expect(sigmaDecl, "the sigma is derived, never retyped").not.toMatch(/=\s*0?\.\d+\s*$/);
   });
 
-  it("still lets a right-sized plate decide the scale, which is Rule #4", () => {
+  it("still lets a right-sized plate decide the scale, which is Rule #5", () => {
     // The object is the only ruler in the scene whose real size is KNOWN. Stating its noise
     // honestly must not demote it to one vote among equals -- 5.6% against the body rulers' 20%
     // is still the best ruler in the room, and it must still carry the take.

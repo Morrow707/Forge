@@ -8,7 +8,7 @@
  * motion, camera over sensor as a per-cent error.
  *
  * IT RECORDS AND CHANGES NOTHING. No camera number, constant or `FITTED_OVERRIDES` entry reads
- * this (Rule #1, Rule #6's machinery only). A pairing is evidence for a person to read.
+ * this (Rule #1, Rule #7's machinery only). A pairing is evidence for a person to read.
  *
  * Pure: the server's admin export calls it with rows it read, a test calls it with literals. */
 

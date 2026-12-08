@@ -151,3 +151,58 @@ export class EquipmentOffsetLearner {
     };
   }
 }
+
+
+/**
+ * WHO PLACES THE BAR ON THIS FRAME: THE HANDS OR THE EQUIPMENT (2026-12-08).
+ *
+ * On a bench filmed from the side the plate hides the hands. The bench admits a wrist seen at
+ * 0.1-0.2 visibility (its own floor) because the alternative was a hole at the chest, and on the
+ * 12-08 take those weak wrists jittered about 15cm, the spike repair drew straight lines through
+ * them (43% of the moving trace) and the presses read 0.23-0.5s against the sensor's 0.52s. Two
+ * things were wrong in how the equipment was used:
+ *
+ *   1. Weak wrists TAUGHT the offset between the plate and the hands, so the offset's spread sat
+ *      at 0.36 grips against the 0.25 limit and the plate never earned the vote, even on a take
+ *      where it was locked for 391 frames and agreed on 309 (12-04).
+ *   2. The plate stood in only on a frame with NO hand point, so a weak wrist always beat it.
+ *
+ * Now a frame whose every contributing wrist is under the shared visibility floor teaches
+ * nothing, and an earned plate stands in for it. Strongly seen hands are untouched and still win
+ * on their own frames. Neither leads by rule: the plate has to earn the vote from frames where
+ * both were seen well, and its point still goes through the caller's speed gate.
+ */
+export type BarPointChoice = {
+  point: EquipmentPoint | { x: number; y: number; confidence: number } | null;
+  from: "hands" | "equipment" | "equipment_over_weak_hands" | "none";
+  /** What the earned equipment says beside a hands frame, for the record. */
+  impliedByEquipment: { x: number; y: number } | null;
+  /** The equipment had a point for a hands-less or weak frame and the speed gate refused it. */
+  equipmentRefused: boolean;
+};
+
+export function chooseBarPoint(input: {
+  hands: { x: number; y: number; confidence: number } | null;
+  handsWeak: boolean;
+  equipment: EquipmentPoint | null;
+  label: "barbell" | "plate" | null;
+  learner: EquipmentOffsetLearner;
+  gripWidthUnits: number | null;
+  plausible: (point: { x: number; y: number }) => boolean;
+}): BarPointChoice {
+  const { hands, handsWeak, equipment, label, learner, gripWidthUnits, plausible } = input;
+  if (!equipment || !label) {
+    return { point: hands, from: hands ? "hands" : "none", impliedByEquipment: null, equipmentRefused: false };
+  }
+  if (hands && !handsWeak) {
+    const impliedByEquipment = learner.implied(equipment, gripWidthUnits);
+    learner.observe(equipment, hands, label);
+    return { point: hands, from: "hands", impliedByEquipment, equipmentRefused: false };
+  }
+  const substitute = learner.substitute(equipment, gripWidthUnits);
+  if (substitute && plausible(substitute)) {
+    return { point: substitute, from: hands ? "equipment_over_weak_hands" : "equipment", impliedByEquipment: null, equipmentRefused: false };
+  }
+  // The equipment has not earned the vote, or its point jumped: a weak hand is still a hand.
+  return { point: hands, from: hands ? "hands" : "none", impliedByEquipment: null, equipmentRefused: substitute != null };
+}

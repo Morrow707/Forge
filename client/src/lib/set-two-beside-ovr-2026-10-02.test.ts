@@ -24,7 +24,7 @@ describe("the Pendlay row's pickup is not a rep", () => {
   // is still dropped (an edge phase 1.5x the median amplitude), all ten rows are found, and the
   // mean reads ROW_10_02_PULL_MEAN at the shared window -- high, a trace fault the row shares with
   // every 10-30 row (the bottom of a Pendlay rep is a hand at the plates, so the pull's phase
-  // opens late and short) and NOT a number to fit on this take (Rule #5). Pinned at what it reads
+  // opens late and short) and NOT a number to fit on this take (Rule #6). Pinned at what it reads
   // so the next change is seen.
   it("counts ten rows with the pickup dropped; the pull's mean is pinned at what it reads", () => {
     const result = replayCapture((row as StoredCapture[])[0]);

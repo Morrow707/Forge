@@ -93,7 +93,7 @@ describe("the witness memory", () => {
     });
   });
 
-  it("says the Back Squat has never had an object of known size in its scale (Rule #4's open item)", () => {
+  it("says the Back Squat has never had an object of known size in its scale (Rule #5's open item)", () => {
     // A record, not a wish: the day a plate votes on a squat this reds and the board is updated.
     expect(onRecord["Back Squat"].object?.takesVoted).toBe(0);
   });

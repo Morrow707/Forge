@@ -165,7 +165,7 @@ describe("the 2026-10-29 export replays through each lift's own record", () => {
     // window (round ten; +32% / +26% at 0.02, +46% / +30% at the shared 0.04), +1% / +33% on the
     // peak against the sensor -- with its range of motion +35% (10-29, filmed oblique) and +15%
     // (10-19, the 3D-pose collapse) over the sensor's. Those are the scale faults the notes carry;
-    // the drive is read right and reads what the scale gives it. Pinned at what it reads (Rule #5:
+    // the drive is read right and reads what the scale gives it. Pinned at what it reads (Rule #6:
     // two takes, two different scale faults, no velocity fit). The cap at 2.0 binds on the 10-19
     // drives (four at 0.02; at the whole window the count is asserted below) and none of the 10-29 ones.
     const s1 = replay(byId("2026-10-29 Romanian Deadlift set 1"));

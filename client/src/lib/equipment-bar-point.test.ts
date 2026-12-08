@@ -87,15 +87,16 @@ describe("the dialog only lets the equipment fill a hole", () => {
   const dialog = readFileSync(join(process.cwd(), "client/src/components/av-bar-tracker-dialog.tsx"), "utf8");
   const block = dialog.slice(dialog.indexOf("let combinedFromEquipment = false"), dialog.indexOf("if (combinedFromEquipment) barPointFromEquipment++"));
 
-  it("teaches on a frame the hands answered and substitutes only when they did not", () => {
-    // Round twenty-three reads what the box implies first (recorded, never used), then teaches.
-    expect(block).toMatch(/if \(combined\) \{[^{}]*?equipmentOffsets\.implied\([^{}]*?equipmentOffsets\.observe\(/);
-    expect(block).not.toMatch(/if \(combined\) \{[^{}]*?equipmentOffsets\.substitute\(/);
-    expect(block).toMatch(/\} else \{\s*const substitute = equipmentOffsets\.substitute\(/);
+  it("asks one rule who places the point: hands seen well teach and win, a weak or missing hand is the plate's to fill", () => {
+    // The teach/substitute choice lived inline here until 2026-12-08. It is chooseBarPoint now
+    // (driven directly in the-plate-places-the-bar-when-the-wrists-are-weak.test.ts), because a
+    // wrist seen under the shared visibility floor was teaching the offset and beating the plate.
+    expect(block).toMatch(/const choice = chooseBarPoint\(\{/);
+    expect(block).not.toMatch(/equipmentOffsets\.(observe|substitute|implied)\(/);
   });
 
   it("runs the substituted point through the same speed gate as a hand-built one", () => {
-    expect(block).toMatch(/substitute && isPlausibleVelocity\(prevCombined/);
+    expect(block).toMatch(/plausible: \(point\) => isPlausibleVelocity\(prevCombined/);
   });
 
   it("runs AFTER the hands' own plausibility gate, so a rejected wrist is a hole it may fill", () => {

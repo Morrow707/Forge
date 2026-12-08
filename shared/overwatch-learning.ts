@@ -7,7 +7,7 @@
  * WHAT STAYS THE SAME. During a take overwatch judges each frame from that take alone, with
  * settings that do not move. That is what keeps three things true: a take replays to the same
  * answer next month (the ledger's whole value), a run of bad takes cannot teach it to trust a bad
- * reading, and it stays the one referee that owns no sensor (Rule #2).
+ * reading, and it stays the one referee that owns no sensor (Rule #3).
  *
  * WHAT IS NEW. Its SETTINGS are learned. The three thresholds it compares against -- how far the
  * object may sit from the hands, how big a plate may be, how fast the body's span may change, all
@@ -199,7 +199,7 @@ export type LearnableTake = {
 };
 
 /** Fewer recorded takes than this and a lift only records. Three is the least that can be held
- *  out at all; it is a floor for leave-one-out to mean anything, not a waiting period (Rule #6
+ *  out at all; it is a floor for leave-one-out to mean anything, not a waiting period (Rule #7
  *  is about the registry's per-take fix, which this does not replace). */
 export const MIN_TAKES_TO_DECIDE = 3;
 

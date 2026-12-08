@@ -4,8 +4,8 @@ You are picking up camera calibration on Forge (Morrow707/Forge). Work on branch
 `claude/database-code-audit-de6o0f`. Never push to another branch. No PR unless asked.
 
 ## Read these first, in this order
-1. `CLAUDE.md` — the operating rules. Rule #1 (the camera never rejects), Rule #2 (every
-   sensor is a peer), Rule #4 (all three camera systems on every lift), Rule #5 (measure the
+1. `CLAUDE.md` — the operating rules. Rule #1 (the camera never rejects), Rule #3 (every
+   sensor is a peer), Rule #5 (all three camera systems on every lift), Rule #6 (measure the
    take-to-take scatter before fitting a bias), and "what 'its own numbers' means" (a NUMBER
    somebody could fit from one take is per-lift; a RULE is shared).
 2. `docs/camera-tracking-notes.md` — opens with a STATUS BOARD: what works and must not be
@@ -80,7 +80,7 @@ and is never read.** Read `reportedOverOurReps`, never the screen's bottom row.
 ## Next two pieces of work
 1. **The descent fix** — a step off the box is not a rep. A RULE, so shared.
 2. **Hip vs shoulder on every stored squat** before proposing any bar-point change. One take is
-   one take (Rule #5).
+   one take (Rule #6).
 Both costed on the whole corpus before either ships, then a dated note, the status board, and
 `verify_build` then `beta`.
 

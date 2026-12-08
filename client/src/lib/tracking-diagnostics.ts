@@ -93,6 +93,7 @@ export type TraceDiagnostics = {
    *  were read -- see bar-tracking.ts repairExcursionsThatComeBack. */
   excursionsRepaired?: number;
   excursionFramesRepaired?: number;
+  spikeFramesRepaired?: number;
   /** The gate on the COMBINED bar point, separate from the per-side one above. */
   combinedVelocityRejections?: number;
   /** Which branch of barPointFromSides built each point -- see its call site. */
@@ -103,6 +104,9 @@ export type TraceDiagnostics = {
    *  and the ones it offered that the speed gate refused -- see equipment-bar-point.ts. */
   barPointFromEquipment?: number;
   barPointFromEquipmentRejected?: number;
+  /** Frames where an earned plate or bar placed the point in place of wrists seen under the
+   *  shared visibility floor -- equipment-bar-point.ts chooseBarPoint. */
+  barPointFromEquipmentOverWeakHands?: number;
   /** Bar-on-back lifts take their position from the shoulder midpoint -- see bar-on-back.ts. */
   barPointFromShoulders?: number;
   barWitness?: "shoulders" | "hands";
@@ -153,6 +157,9 @@ export type ObjectLockDiagnostics = {
    *  or returned this mean confidence (2026-12-07). All three are counted in breaksLowConfidence. */
   breaksTrackerError?: number;
   breaksNoObservation?: number;
+  /** Locks started this take, and what Vision said the first time a tracker threw. */
+  trackersStarted?: number;
+  firstTrackerError?: string | null;
   meanConfidenceAtBreak?: number | null;
   breaksImplausibleJump: number;
   breaksTrajectoryDisagreement: number;
@@ -192,7 +199,7 @@ export type TrackingDiagnostics = {
    *  have a cadence. Measured; gates nothing (Rule #1). */
   sampling?: TraceSampling | null;
   /** WHAT THE OBJECT SYSTEM WAS, declared by the tracker rather than inferred from an absent
-   *  key -- see shared/capture-object-system.ts. Rule #4 asks every mode to name the object it
+   *  key -- see shared/capture-object-system.ts. Rule #5 asks every mode to name the object it
    *  expects or record explicitly that it has none; four modes have answered by silence since
    *  they were written, and silence and a broken detector look identical in an export.
    *  Declared; gates nothing (Rule #1). */
@@ -713,6 +720,8 @@ export type TrackingDiagnostics = {
      *  (or why none), and each other ruler's scale over it -- the cross-check overwatch reads. */
     /** Where the body went on frames it was lost, and how -- see body-loss.ts. */
     bodyLoss?: import("./body-loss").BodyLoss | null;
+    /** One-arm lifts: which arm is nearer the phone, and the scale at that hand. Recorded only. */
+    workingHandDepth?: import("./working-hand-depth").WorkingHandDepth | null;
     lidarFloor?: {
       scan: { cameraHeightM: number; floorShare: number; spreadM: number; frames: number } | null;
       unavailableBecause: string | null;
@@ -1072,7 +1081,7 @@ export function buildTrackingDiagnostics(args: {
    *  have a cadence. Measured; gates nothing (Rule #1). */
   sampling?: TraceSampling | null;
   /** WHAT THE OBJECT SYSTEM WAS, declared by the tracker rather than inferred from an absent
-   *  key -- see shared/capture-object-system.ts. Rule #4 asks every mode to name the object it
+   *  key -- see shared/capture-object-system.ts. Rule #5 asks every mode to name the object it
    *  expects or record explicitly that it has none; four modes have answered by silence since
    *  they were written, and silence and a broken detector look identical in an export.
    *  Declared; gates nothing (Rule #1). */

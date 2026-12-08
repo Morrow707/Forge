@@ -7,7 +7,7 @@
  *
  * Apple's body tracker reads every frame during the take. MediaPipe reads the saved clip after
  * it. This module is the overwatch rule that puts the two together, joint by joint. Neither
- * leads (Rule #2): a joint is taken from whichever skeleton the evidence supports.
+ * leads (Rule #3): a joint is taken from whichever skeleton the evidence supports.
  *
  *   1. AGREEMENT FIRST. On frames where both are confident, the two skeletons are compared. If
  *      they do not line up (another person, a rotated or mirrored clip), MediaPipe is not used on

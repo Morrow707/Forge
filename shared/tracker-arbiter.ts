@@ -551,7 +551,7 @@ export function arbitrate(opts: {
  * frames -- which is the independence property every check in this file is built on. It owns no
  * sensor and it reads no classifier.
  *
- * IT DEPRIORITISES, IT DOES NOT REJECT (Rule #1 and Rule #2). A candidate judged static is
+ * IT DEPRIORITISES, IT DOES NOT REJECT (Rule #1 and Rule #3). A candidate judged static is
  * ranked BELOW every moving candidate, not discarded: on a take where the only thing the detector
  * ever finds is the rack, the rack is still the only object witness there is, and a wrong object
  * with a flag beats no object at all. It is also never allowed to convict on a frame where the
@@ -679,7 +679,7 @@ export function sourceAgreementVerdict(opts: {
  * be one, but a drifting scale produces the same picture and the two were not separable from the
  * evidence. A per-rep scale would have said which.
  *
- * REPORTED, NEVER APPLIED (Rule #1 and Rule #2). This computes nothing new and corrects nothing:
+ * REPORTED, NEVER APPLIED (Rule #1 and Rule #3). This computes nothing new and corrects nothing:
  * it takes the per-rep scales the caller already has and says how far apart they sit. A spread is
  * a CONFIDENCE number the pipeline has never had -- the difference between "five reps that agree"
  * and "five reps measured with five different rulers" -- and it belongs in trackingDiagnostics

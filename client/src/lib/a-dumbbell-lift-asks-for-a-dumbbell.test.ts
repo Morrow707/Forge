@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
-/* A TRACKER NAMES THE OBJECT IT EXPECTS (CLAUDE.md Rule #4), AND A DUMBBELL ROW EXPECTS A DUMBBELL.
+/* A TRACKER NAMES THE OBJECT IT EXPECTS (CLAUDE.md Rule #5), AND A DUMBBELL ROW EXPECTS A DUMBBELL.
  *
  * Until 2026-11-06 the bar dialog resolved its CoreML class posture-first: any lift whose height
  * ruler is unreliable (lying, seated, supported, bent_over) asked for a PLATE, whatever it was

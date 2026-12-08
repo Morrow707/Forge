@@ -7,7 +7,7 @@ import { summarizeJumpSet, type JumpSegmentationEvent } from "./jump-tracking";
 import { cameraTunablesFor } from "@shared/camera-tunables-by-lift";
 
 /* ROUND TWENTY-FIVE (2026-11-23, set 1 of each on build 827, filmed from behind). Bugs first,
- * then one step per lift (RULE #6):
+ * then one step per lift (RULE #7):
  *  - Back Squat: rep 5 stood a whole second at lockout and the stand rule only cut stands under a
  *    second, so its mean read 0.43 against the OVR's 0.73 (restArrivalAfterPeak's
  *    cutStandThePhaseEndsIn). Step: heightRulerUncertainty 0.13 -> 0.14.

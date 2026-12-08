@@ -1125,7 +1125,7 @@ export function summarizeJumpSet(
   // THE GRAVITY RULER'S PRECONDITION IS A FLAT JUMP, AND A BOX SET DOES NOT HAVE ONE.
   //
   // This is not "the box ruler wins" -- that would be a leader appointed by an if-statement,
-  // which Rule #2 refuses. It is that applyGravityCorrection measures flight time and infers a
+  // which Rule #3 refuses. It is that applyGravityCorrection measures flight time and infers a
   // height from 9.81, which describes a jump that lands where it took off. On a box rep the
   // athlete lands 61cm higher than they left, so the flight is cut short by the box and the
   // ruler is reading a quantity that is not the one it models. A measurement taken outside its
@@ -1150,7 +1150,7 @@ export function summarizeJumpSet(
   // athlete typed. Set 3 read 73-77cm of rise onto a 61cm box, so the take's scale was about a
   // quarter high and the 32in height with it. The gravity ruler needs a flat jump and a box
   // set has none; this needs a box and nothing else. Applied only when gravity did not.
-  // BOTH RULERS ALWAYS RUN. RULE #2: no ruler is appointed by an if-statement.
+  // BOTH RULERS ALWAYS RUN. RULE #3: no ruler is appointed by an if-statement.
   //
   // This was `applied ? null : applyBoxRiseCorrection(...)` -- so a gravity correction switched
   // the box ruler off entirely, and the box is the BETTER ruler of the two: it is a physical

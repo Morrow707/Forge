@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { replayCapture, type StoredCapture } from "./capture-replay";
 import { cameraTunablesFor } from "@shared/camera-tunables-by-lift";
 
-/* ROUND TWENTY-THREE (2026-11-20, set 2 on build 807): one fix per lift toward the OVR (RULE #6),
+/* ROUND TWENTY-THREE (2026-11-20, set 2 on build 807): one fix per lift toward the OVR (RULE #7),
  * each in that lift's own record:
  *  - Back Squat driveOnsetFraction 0.02 -> 0.01: range was right (-0.2%), the mean +5.8% high.
  *  - Romanian Deadlift biacromialToleranceFraction 0.3 -> 0.28: range -6.2% -> about -5.8%.

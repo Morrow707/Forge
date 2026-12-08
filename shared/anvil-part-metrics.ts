@@ -87,7 +87,7 @@ export function reportedTapCount(trials: readonly number[]): number | null {
  * assumes rather than one anybody has observed, best-of-three lands at 5.0% and +/-6% is about
  * 1.2 of those standard deviations -- which is where this number comes from and is the whole of its
  * provenance. **Nobody has measured a real athlete's day-to-day tapping spread**, so a fixed 6%
- * would be a constant fitted to a simulation's own assumption. Rule #5.
+ * would be a constant fitted to a simulation's own assumption. Rule #6.
  *
  * So the band is 1.2x the athlete's OWN measured between-day CV once there is one, and
  * `TAPPING_DEAD_BAND_PLACEHOLDER` until then, marked as a placeholder so it cannot be mistaken for
@@ -120,7 +120,7 @@ export function tappingMoved(
  *
  * Decision-list item 7 says part 4 carries the LOWEST weight. These are an ORDER, not a
  * calibration: not one of them has been fitted against an outcome, because no athlete has taken
- * this check. Rule #5 -- the ordering is what the evidence supports and a decimal would be an
+ * this check. Rule #6 -- the ordering is what the evidence supports and a decimal would be an
  * invention. The ordering itself is read straight off the 2026-11-06 pass: part 1 is
  * practice-resistant and carries the measured headline; part 3 has a flat practice curve but a
  * coarse integer output that ceilings; part 4 is contaminated by touchscreen practice and its

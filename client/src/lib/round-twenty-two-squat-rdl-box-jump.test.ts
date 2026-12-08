@@ -6,7 +6,7 @@ import { cameraTunablesFor } from "@shared/camera-tunables-by-lift";
 
 /* ROUND TWENTY-TWO (2026-11-20, build 797, in sweatpants): Back Squat 135x5, Romanian Deadlift
  * 135x8 and a Box Jump (the OVR's "Jump Squat", its rep 1 the set-up jump and skipped). One fix per
- * lift toward the OVR (RULE #6), each in that lift's own record:
+ * lift toward the OVR (RULE #7), each in that lift's own record:
  *  - RDL maxPeakToMeanRatio 1.75 -> 1.66: every rep's peak sat at the cap; the OVR's own
  *    peak/mean on this set averages 1.66. Peak 1.60 -> 1.51 against the OVR's 1.49.
  *  - Back Squat heightRulerUncertainty 0.13 -> 0.14: range -2.14% -> -1.55% as the phone stated it.

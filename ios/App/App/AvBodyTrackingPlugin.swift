@@ -2138,7 +2138,7 @@ public class AvBodyTrackingPlugin: CAPPlugin, CAPBridgedPlugin, AVCaptureFileOut
             return
         }
         run.lastProcessedPresentationSeconds = presentationSeconds
-        // SPEED UP, NEVER CUT (CLAUDE.md Rule #2). The file path decodes at 1280 on its longest
+        // SPEED UP, NEVER CUT (CLAUDE.md Rule #3). The file path decodes at 1280 on its longest
         // side; the live path was handing Vision the full 1920x1080 and keeping 33-46% of its
         // frames. Same budget on both feeders now: the frame is scaled once, on the GPU, before
         // any sensor sees it. Only frames this run will actually process are scaled.
@@ -2281,7 +2281,7 @@ public class AvBodyTrackingPlugin: CAPPlugin, CAPBridgedPlugin, AVCaptureFileOut
             result["objectLock"] = coreMlImplementDetector.telemetry.dictionary
         }
         // Asked for an object and the model did not load: say so, or the take reads like a mode
-        // that never asked (Rule #4).
+        // that never asked (Rule #5).
         if ctx.coreMlTargetLabel != nil, !ctx.coreMlDetectionEnabled {
             result["objectDetectorUnavailable"] = true
         }
@@ -2291,7 +2291,7 @@ public class AvBodyTrackingPlugin: CAPPlugin, CAPBridgedPlugin, AVCaptureFileOut
         if state.boxTopCandidates.count >= minBoxTopSamples {
             result["boxTopNormalizedY"] = Self.median(state.boxTopCandidates)
         }
-        // A box seen on too few frames to be used is still a reading (Rule #4): say how many
+        // A box seen on too few frames to be used is still a reading (Rule #5): say how many
         // frames saw it and what they read, so a refused box can be checked.
         if ctx.detectBox {
             result["boxTopCandidateFrames"] = state.boxTopCandidates.count
@@ -2791,7 +2791,7 @@ public class AvBodyTrackingPlugin: CAPPlugin, CAPBridgedPlugin, AVCaptureFileOut
         let minBoxTopSamples = 5
         let boxTopNormalizedY: Double? = state.boxTopCandidates.count >= minBoxTopSamples
             ? Self.median(state.boxTopCandidates) : nil
-        // A box seen on too few frames to be used is still a reading (Rule #4).
+        // A box seen on too few frames to be used is still a reading (Rule #5).
         let boxTopCandidateFrames: Int? = ctx.detectBox ? state.boxTopCandidates.count : nil
         let boxTopIfAdmitted: Double? =
             !state.boxTopCandidates.isEmpty && state.boxTopCandidates.count < minBoxTopSamples
@@ -2815,7 +2815,7 @@ public class AvBodyTrackingPlugin: CAPPlugin, CAPBridgedPlugin, AVCaptureFileOut
         // local snapshot avoids the whole question.
         let objectLockTelemetry: [String: Any]? =
             ctx.coreMlDetectionEnabled ? coreMlImplementDetector.telemetry.dictionary : nil
-        // Asked for an object and the model did not load (Rule #4): recorded, never silent.
+        // Asked for an object and the model did not load (Rule #5): recorded, never silent.
         let objectDetectorUnavailable = ctx.coreMlTargetLabel != nil && !ctx.coreMlDetectionEnabled
         let objectLockSecondaryTelemetry: [String: Any]? =
             ctx.coreMlSecondaryEnabled ? coreMlSecondaryDetector.telemetry.dictionary : nil
@@ -2978,7 +2978,7 @@ public class AvBodyTrackingPlugin: CAPPlugin, CAPBridgedPlugin, AVCaptureFileOut
         // 2026-10-02 row that went live had 6 3D frames against 27 on the file read of the set
         // before it, under MIN_BODY_3D_FRAMES for every bone, and the take's scale came from the
         // shoulder ruler alone. Scaling the index back up puts the strides in the same units on
-        // both paths (RULE #2: thinned the same, never thinner on one feeder).
+        // both paths (RULE #3: thinned the same, never thinner on one feeder).
         let strideIndex = bypassStrideGuard ? thisFrameIndex * ctx.sampleEveryNthFrame : thisFrameIndex
         guard let pixelBuffer = pixelBufferOverride ?? CMSampleBufferGetImageBuffer(sampleBuffer) else { return }
         // Every frame of this loop runs Vision pose estimation, optionally Vision hand
@@ -4039,7 +4039,7 @@ private final class AvFrameContext {
     // Grip-point corroboration signal -- see av-bar-tracker-dialog.tsx's own fuseSide comment on
     // why this only ever nudges an existing confidence value, never replaces the wrist seed.
     // maximumHandCount=2 matches hand-tracking.ts's own numHands:2 on the MediaPipe side.
-    // RULE #2 (CLAUDE.md): A SENSOR IS THINNED, NEVER SWITCHED OFF. These used to be Bools
+    // RULE #3 (CLAUDE.md): A SENSOR IS THINNED, NEVER SWITCHED OFF. These used to be Bools
     // (2026-09-28, builds 554-558) and both were set false for the bar and jump trackers to save
     // seconds. They are strides now, in raw frames: 1 is every processed frame, 120 is once a
     // second at 120fps. A stride keeps the capability and its reading in the diagnostics; a
@@ -4090,7 +4090,7 @@ private final class AvFrameContext {
     // failed the gap gate and paid for a second full read of the clip.
     //
     // Offsetting the phase removes the collision and NOTHING ELSE: both sensors run at exactly
-    // the rate they ran at before, on exactly as many frames, which is what Rule #2 requires
+    // the rate they ran at before, on exactly as many frames, which is what Rule #3 requires
     // (thin, never switch off; speed up, never cut). See body3DPhaseOffset below for WHICH
     // offset, and for the build-618 bug that came of choosing one the frame index never reaches.
     /// AN OFFSET THAT THE FRAME INDEX NEVER REACHES IS A SWITCHED-OFF SENSOR.
@@ -4105,7 +4105,7 @@ private final class AvFrameContext {
     /// ankle ruler the same build was shipped to test (`ankle3D: "no_3d_frames"`). The RDL's
     /// scale blend fell from five candidates to two.
     ///
-    /// That is a sensor switched off by accident, which is the thing Rule #2 exists to prevent,
+    /// That is a sensor switched off by accident, which is the thing Rule #3 exists to prevent,
     /// and it was introduced by the change that was meant to stop the 3D pose COLLIDING with
     /// the hand pose. Both goals are real; the offset has to satisfy both.
     ///
@@ -4750,7 +4750,7 @@ private final class AvOverwatch {
     /// what it found: `summary` went to one debug log line, and the only overwatch numbers in the
     /// export rode inside `objectLock`, which is gated on `coreMlDetectionEnabled`. So on the four
     /// modes with no implement (jump, sprint, mechanics, horizontal_load) overwatch ran and had
-    /// its reading discarded on every take -- Rule #4's own words for the worst case, "runs and
+    /// its reading discarded on every take -- Rule #5's own words for the worst case, "runs and
     /// has its reading discarded, which is indistinguishable from being off and is worse, because
     /// the diagnostics read as though it was there". And `framesFrozen` -- a tracker sticking on a
     /// frame, the single failure overwatch exists to break -- had never reached an export on ANY
@@ -4763,7 +4763,7 @@ private final class AvOverwatch {
     ///
     /// Nothing can be learned from a number nobody writes down, so this is the prerequisite for
     /// that and not the thing itself. It RECORDS and GATES NOTHING (Rule #1), it appoints no
-    /// sensor and removes none (Rule #2) -- judge() is unchanged; this only reports what it
+    /// sensor and removes none (Rule #3) -- judge() is unchanged; this only reports what it
     /// already decided.
     var telemetry: [String: Any] {
         [
@@ -4921,6 +4921,9 @@ private struct AvObjectLockTelemetry {
     /// it and keep the confidence it returned, so the next export says which.
     var breaksTrackerError = 0
     var breaksNoObservation = 0
+    /// Locks started this take, and what Vision said the first time a tracker threw.
+    var trackersStarted = 0
+    var firstTrackerError: String? = nil
     var confidenceAtBreakSum = 0.0
     var confidenceAtBreakCount = 0
     var breaksImplausibleJump = 0
@@ -4987,6 +4990,8 @@ private struct AvObjectLockTelemetry {
             "breaksLowConfidence": breaksLowConfidence,
             "breaksTrackerError": breaksTrackerError,
             "breaksNoObservation": breaksNoObservation,
+            "trackersStarted": trackersStarted,
+            "firstTrackerError": firstTrackerError.map { $0 as Any } ?? (NSNull() as Any),
             "meanConfidenceAtBreak": confidenceAtBreakCount > 0 ? (confidenceAtBreakSum / Double(confidenceAtBreakCount) as Any) : (NSNull() as Any),
             "breaksImplausibleJump": breaksImplausibleJump,
             "breaksTrajectoryDisagreement": breaksTrajectoryDisagreement,
@@ -5185,7 +5190,15 @@ private final class AvCoreMlImplementDetector {
     var isAvailable: Bool { visionModel != nil }
 
     private var trackingRequest: VNTrackObjectRequest?
-    private let sequenceHandler = VNSequenceRequestHandler()
+    // A NEW HANDLER FOR EVERY LOCK (2026-12-08). Vision keeps a tracker alive for as long as the
+    // sequence handler that ran it, and allows only a small number at once (16 per tracking
+    // level). This was one handler for the life of the app and no tracker was ever released, so
+    // after the first handful of locks every new VNTrackObjectRequest threw on its first frame.
+    // The catch counted that as a low-confidence break, which is why takes read "164 fresh
+    // detections, 164 low-confidence breaks, lock held 0 frames" on every lift at every lens
+    // except the first take after the app was opened. Replacing the handler releases the old
+    // lock's tracker.
+    private var sequenceHandler = VNSequenceRequestHandler()
 
     /// What this detector's lock did over the take -- see AvObjectLockTelemetry. Read once at the
     /// end of analysis and shipped with the result; nothing in the tracking maths reads it.
@@ -5428,6 +5441,7 @@ private final class AvCoreMlImplementDetector {
 
     func reset() {
         trackingRequest = nil
+        sequenceHandler = VNSequenceRequestHandler()
         trackingLabel = nil
         framesSinceReclassify = 0
         recentBoxes = []
@@ -5866,6 +5880,9 @@ private final class AvCoreMlImplementDetector {
                 recentBoxes = []
                 telemetry.breaksLowConfidence += 1
                 telemetry.breaksTrackerError += 1
+                if telemetry.firstTrackerError == nil {
+                    telemetry.firstTrackerError = String(error.localizedDescription.prefix(160))
+                }
                 return nil
             }
         }
@@ -6035,6 +6052,8 @@ private final class AvCoreMlImplementDetector {
     }
 
     private func seedTracking(on box: CGRect) {
+        sequenceHandler = VNSequenceRequestHandler()
+        telemetry.trackersStarted += 1
         let seedObservation = VNDetectedObjectObservation(boundingBox: box)
         let newRequest = VNTrackObjectRequest(detectedObjectObservation: seedObservation)
         newRequest.trackingLevel = .accurate
@@ -6562,7 +6581,7 @@ private final class AvImplementTracker {
 // NEVER A BLOCK (Rule #1): no LiDAR, no depth frames, no floor in view, or the scan running past
 // its timeout all end the same way -- the completion fires with nil and a reason, the main
 // session starts again, and the take records exactly as it would have without this class.
-// NEVER A LEADER (Rule #2): the height it reports is one input to one ruler that votes as a peer.
+// NEVER A LEADER (Rule #3): the height it reports is one input to one ruler that votes as a peer.
 //
 // Native-sensor frame for the BACK camera, which delivers buffers in its native landscape-right
 // orientation: image x right = device -y, image y down = device -x, lens forward = device -z.
@@ -6585,7 +6604,7 @@ private final class AvLidarFloorScan: NSObject, AVCaptureDepthDataOutputDelegate
     /// (lidar-scene-ruler.ts). Row-major, top row first; 0 where no frame had a valid depth.
     /// `tanHalfAcross` / `tanHalfDown` are the tangents of half the depth camera's field of view
     /// along the upright picture's width and height, so a pixel of ANY lens can be matched to a
-    /// cell by its angle. It measures and decides nothing (Rule #1, Rule #2).
+    /// cell by its angle. It measures and decides nothing (Rule #1, Rule #3).
     struct Scene {
         let cols: Int
         let rows: Int

@@ -20,7 +20,7 @@
  *    Anvil flag -- the blind-shock work of 2026-11-05 established that the Anvil's own slow
  *    channel is the only channel with a measured detection rate, and it established it by
  *    FALSIFYING the predict-then-check design that would have weighted these signals. So there is
- *    no threshold, no weight and no uncertainty in this file. Rule #5: measure the scatter before
+ *    no threshold, no weight and no uncertainty in this file. Rule #6: measure the scatter before
  *    fitting the bias. A signal arrives as an input; the three channels decide.
  *
  * 2. AN ABSENCE IS A RECORDED FACT. `readAnvilSignal` returns a value or a REASON, never
@@ -143,7 +143,7 @@ export const ANVIL_SIGNAL_TABLES: Record<string, string> = {
     "Velocity and power measured by SOMETHING THAT IS NOT THE CAMERA. Added 2026-11-06 and it is " +
     "the one table whose omission was a defect rather than a decision: the slow channel is built on " +
     "velocity, every other velocity in Forge comes out of the camera pipeline, and this is the only " +
-    "place an outside instrument's reading is stored. Rule #2's argument in the Anvil's own terms -- " +
+    "place an outside instrument's reading is stored. Rule #3's argument in the Anvil's own terms -- " +
     "a witness the camera had no hand in producing.",
   coach_athletes:
     "Whether the seat is PARKED. An off-season hold stops the training that every slow-channel " +
@@ -1154,7 +1154,7 @@ export const NOT_AN_ANVIL_SIGNAL: Record<string, string> = {
   "workout_set_entries.romCm":
     "Range of motion in centimetres. The single most scale-sensitive number this pipeline produces -- the measured take-to-take spread on one lift at one load reaches 1.68x -- so a change in it says more about the ruler than about the athlete.",
   "workout_set_entries.meanEai":
-    "An eccentric-acceleration index with no published fatigue literature behind it and no sensor pairing in this repo. Rule #5: there is nothing yet to measure its scatter against.",
+    "An eccentric-acceleration index with no published fatigue literature behind it and no sensor pairing in this repo. Rule #6: there is nothing yet to measure its scatter against.",
   "workout_set_entries.formCheckVideoUrl": NON_SIGNAL_REASON.FILE_PATH,
   "workout_set_entries.formCheckFlag": "Whether a form check was requested, which is a coaching workflow state.",
   "workout_set_entries.videoAttachReason":
@@ -1193,7 +1193,7 @@ export const NOT_AN_ANVIL_SIGNAL: Record<string, string> = {
   "workout_set_entries.horizontalLoadAvgSpeedYardsPerSec":
     "Distance over time from the two columns above, so reading it as well would count one push twice. Same unproven mode either way.",
   "workout_set_entries.legDriveAsymmetry":
-    "Left-right drive asymmetry per rep, and the most tempting entry on this list. Held back for one measured reason: an asymmetry is a DIFFERENCE of two noisy limb estimates, so its variance is the sum of theirs, and this pipeline's take-to-take spread on a single-sided quantity has never been measured. Rule #5 points directly at it as the next thing to pair.",
+    "Left-right drive asymmetry per rep, and the most tempting entry on this list. Held back for one measured reason: an asymmetry is a DIFFERENCE of two noisy limb estimates, so its variance is the sum of theirs, and this pipeline's take-to-take spread on a single-sided quantity has never been measured. Rule #6 points directly at it as the next thing to pair.",
   "workout_set_entries.armDriveAsymmetry": "The same argument at the upper body.",
   "workout_set_entries.weightLbs": NON_SIGNAL_REASON.FOLDED_INTO_LOAD,
   "workout_set_entries.repsCount": NON_SIGNAL_REASON.FOLDED_INTO_LOAD,
@@ -1258,9 +1258,9 @@ export const NOT_AN_ANVIL_SIGNAL: Record<string, string> = {
   "food_log_entries.sodiumMg": "A hydration mechanism exists and the self-report is far too coarse for it -- and as of 2026-11-06 the hydration field is not read either, for the reason on the wellness_checkins.hydration row above. Neither end of this mechanism is reachable from a self-report.",
   "food_log_entries.calciumMg": "A bone-health exclusion rather than a fatigue one.",
   "food_log_entries.potassiumMg": "No mechanism at the precision a food log provides.",
-  "food_log_entries.magnesiumMg": "A plausible mechanism and a popular supplement claim, with no evidence this repo can cite and none it can measure. Rule #5.",
+  "food_log_entries.magnesiumMg": "A plausible mechanism and a popular supplement claim, with no evidence this repo can cite and none it can measure. Rule #6.",
   "food_log_entries.zincMg":
-    "A supplement claim with a plausible mechanism, no evidence this repo can cite and nothing it can measure. Rule #5 applies to a nutrient exactly as it applies to a camera constant.",
+    "A supplement claim with a plausible mechanism, no evidence this repo can cite and nothing it can measure. Rule #6 applies to a nutrient exactly as it applies to a camera constant.",
   "food_log_entries.source": "Where the entry came from (barcode, search, AI). Provenance, and a reason to trust an entry less rather than a value.",
   "food_log_entries.meal": "Which meal. Timing matters in the literature and a per-meal fatigue claim is far beyond anything this has evidence for.",
   "food_log_entries.barcode":

@@ -28,7 +28,7 @@
  *     the 2026-10-04 take needed and had no way to produce;
  *   - stand in as the box height when nothing was typed.
  *
- * RULE #2 AND RULE #4: THIS IS A PEER. It owns no decision. It reports, it offers a candidate
+ * RULE #3 AND RULE #5: THIS IS A PEER. It owns no decision. It reports, it offers a candidate
  * with an honest uncertainty, and overwatch and reconcileScaleEstimates do what they do with it.
  * It never overrides the 2D trace, never vetoes a take, and never withholds a number -- a take
  * it cannot read returns a reason, not a refusal (Rule #1).

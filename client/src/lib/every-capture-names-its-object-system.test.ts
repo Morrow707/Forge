@@ -7,7 +7,7 @@ import {
   type TrackerKey,
 } from "@shared/capture-object-system";
 
-// RULE #4's QUIETER HALF. "Every capture mode names the object it expects, and if the scene
+// RULE #5's QUIETER HALF. "Every capture mode names the object it expects, and if the scene
 // genuinely has no implement (jump, sprint, mechanics, horizontal_load) it names what it DOES
 // have -- a box, a ground plane -- or records explicitly that it has none, so overwatch's
 // silence is a recorded fact and not an absence."

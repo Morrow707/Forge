@@ -73,7 +73,7 @@ import { translate, useT } from "@/i18n";
  *  still count as the same box. An admitted guess; both reads are in the diagnostics. */
 const BOX_TOP_AGREEMENT_FRACTION = 0.25;
 
-// THINNED, NEVER OFF (CLAUDE.md Rule #2). A jump reads no hand, so hand pose runs once every
+// THINNED, NEVER OFF (CLAUDE.md Rule #3). A jump reads no hand, so hand pose runs once every
 // 24 raw frames; the 3D pose once a second, the same as the bar tracker, so its scale reading
 // exists on every take.
 const JUMP_SENSOR_STRIDES = { body3DStride: 120, handPoseStride: 24 } as const;
@@ -951,7 +951,7 @@ export function AvJumpTrackerDialog({
       // ankle-3d-ruler.ts: a once-a-second sensor cannot catch a 400ms flight, but the step
       // between standing on the floor and standing on the box is a static measurement in
       // metres that needs no pixel scale at all, and its ratio to the 2D rise IS the scale
-      // error. A PEER (Rule #2/#4): recorded and offered, never in charge of anything.
+      // error. A PEER (Rule #3/#4): recorded and offered, never in charge of anything.
       ankle3D: {
         ...ankle3DReading,
         scaleErrorRatio: ankle3DScaleErrorRatio(ankle3DReading, twoDRiseCm),

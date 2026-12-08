@@ -3,7 +3,7 @@
 // 2026-10-06, the second session on build 629. Three takes across two days had the shoulder ruler
 // simply ABSENT from `scaleCandidates` -- body_3d standing alone at 100% of the blend -- and all
 // three read 34-43% LOW against the OVR sensor (bench -43%, bench -39%, Pendlay row -34%), while
-// every take with two or more witnesses landed inside 8%. That is Rule #4 measured on real sets:
+// every take with two or more witnesses landed inside 8%. That is Rule #5 measured on real sets:
 // "a number corroborated by one system is not a trusted number, it is an assertion."
 //
 // And the export could not say why the second witness was missing. `ShoulderScaleReading` has

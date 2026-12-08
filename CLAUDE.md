@@ -66,6 +66,28 @@ flag and a caveat instead, and let the number through.
   ("Filmed from an angle"), never as a fault. `exercise-camera-profile.ts` may still DESCRIBE a
   view before recording; nothing after a take may prescribe one.
 
+# **RULE #2: FIX EVERY FINDING. AN UNFIXED FINDING IS A USELESS FILMING.**
+
+Scott, 2026-12-08, after a round was handed back with "still open" items: "Why do you have things
+open? ... Your laziness is unacceptable and everything needs to be looked at. You leaving things
+open makes for a take that isn't complete. Why should/would I film on this next build when things
+are incomplete? ... any finding gets a fix unless it truly doesn't have one which is
+understandable ... rule two is fix all findings. An unfixed find is a useless filming."
+
+- **Every finding from a round is fixed in that round, before the build is handed over.** A bug, a
+  number that is off, a system that did not do its job, a record that was missing: each one is
+  looked into until its cause is known and fixed.
+- **"Open" is allowed only when there truly is no fix**, and then the entry must say three things:
+  what was tried, the measurement that shows it did not work or could not be done, and exactly
+  what the next take has to record so the fix can be made. "Not looked into" is never a reason.
+  "Needs more takes" is never a reason by itself (Rule #7).
+- **A missing record is not a reason to stop.** If the evidence for one take is gone, read the
+  earlier takes of that lift, the saved traces and the code. The fix can come from those.
+- **Do not hand over a build with a known unfixed finding and no such entry.** Say what is fixed,
+  and for anything that is not, why it has no fix yet.
+- This does not weaken Rule #1 (nothing rejects) or Rule #6 (measure the scatter before fitting):
+  a fix is a cause found and corrected, never a number forced to match one take.
+
 - BATCH TestFlight uploads; do not upload per change. After pushing a change to
   `main` that actually affects the iOS app, run `verify_build`
   (`.github/workflows/ios-testflight.yml`, `workflow_dispatch`), NOT `beta`.
@@ -117,7 +139,7 @@ flag and a caveat instead, and let the number through.
   reading files for research, not just before committing -- so stale state gets
   caught before it feeds conclusions, not just before it feeds a push.
 
-## RULE #6: EVERY TAKE MOVES EVERY FILMED LIFT CLOSER TO THE OVR. NO WAITING FOR MORE SETS.
+## RULE #7: EVERY TAKE MOVES EVERY FILMED LIFT CLOSER TO THE OVR. NO WAITING FOR MORE SETS.
 
 Scott, 2026-11-16, cancelling the "5+ sets before a setting moves" rule a Claude session wrote on
 2026-11-11 and attributed to him: "I want one fix per lift per take, every single time I film we're
@@ -742,7 +764,7 @@ same SHA shows a success on `main` and a failure elsewhere, nothing is broken.
   sections are written from; when a fix needs a number the export does not carry, add the field
   to the export in the same change, or the next comparison cannot be made.
 
-## RULE #4: ALL THREE CAMERA SYSTEMS RUN ON EVERY SINGLE LIFT. NO EXCEPTIONS.
+## RULE #5: ALL THREE CAMERA SYSTEMS RUN ON EVERY SINGLE LIFT. NO EXCEPTIONS.
 
 Scott, 2026-10-05, after the fourth calibration session in a row where the object witness was
 thrown away and the scale fell back to body rulers alone:
@@ -759,7 +781,7 @@ And immediately after, correcting the count:
 > hand in hand for the most trusted numbers, or something like that, but for every single lift."
 
 **BODY TRACKER, OBJECT TRACKER, OVERWATCH. ALL THREE, EVERY LIFT, EVERY TAKE.** He has said this
-at least a hundred times and it keeps being lost, so it gets its own number. Rule #2 says no
+at least a hundred times and it keeps being lost, so it gets its own number. Rule #3 says no
 sensor is ever switched OFF and the architecture section says what the three parts are; this
 says the quieter thing that keeps happening instead -- a system that is nominally part of the
 design is simply not asked for on a given tracker, or runs and has its reading discarded on
@@ -818,7 +840,7 @@ Read off `trackingDiagnostics.objectDetection` and `.objectLock`:
 - **AND IT STILL NEVER REJECTS THE TAKE** (Rule #1). All three failing is a take with a number,
   a caveat and a `trackingDiagnostics` blob -- never a withheld number. Mandatory means
   mandatory to RUN and to RECORD, never mandatory to succeed.
-- **Neither detector leads** (Rule #2). This rule adds no hierarchy. It says all three must be
+- **Neither detector leads** (Rule #3). This rule adds no hierarchy. It says all three must be
   PRESENT so overwatch has something to arbitrate. One witness is not unison.
 
 ## THE FOUR ROLE "PROFILES" ARE NOT FOUR, AND THE SPLIT HE WANTED IS ALREADY THERE 446 TIMES
@@ -2238,7 +2260,7 @@ assumed: the claim module's own docblock names `useState` while explaining the b
 "holds the guard outside any component" case goes green with the strip removed.
 Client-side: `verify_build`, and it batches -- no camera number moves.
 
-## RULE #3: A VIDEO SHOWS THE REAL APP. NOTHING IN IT IS INVENTED.
+## RULE #4: A VIDEO SHOWS THE REAL APP. NOTHING IN IT IS INVENTED.
 
 Added 2026-10-02, after a build-a-program reel shipped with a program builder nobody has ever
 seen. Scott, looking at it beside the real screen: "That's not what it looks like" / "Those are
@@ -2276,7 +2298,7 @@ it is worse than an obviously rough mock because it looks authoritative.
 - **This applies to anything that leaves the building**: reels, screenshots, teasers, App Store
   captures, a deck. If it shows Forge, it shows Forge as built.
 
-## RULE #2: EVERY CAMERA SENSOR IS A PEER. NONE LEADS. OVERWATCH IS THE ONLY ARBITER. NONE IS EVER SWITCHED OFF.
+## RULE #3: EVERY CAMERA SENSOR IS A PEER. NONE LEADS. OVERWATCH IS THE ONLY ARBITER. NONE IS EVER SWITCHED OFF.
 
 Scott, 2026-09-28, after the 3D body pose was turned off to save five seconds of analysis:
 
@@ -2498,7 +2520,7 @@ real value; read it that way and take the current number from the run list.
   than inferred), every Free Agent gets the Exercise Bank in their Library (the Skill Bank
   stays behind the skills entitlement), and the superset Link chip no longer touches the card
   above it -- that was structural, one wrapper per exercise holding card, chip and Rest chips
-  with only the wrappers spaced. Also RULE #3 in this file. Build **597** was the previous
+  with only the wrappers spaced. Also RULE #4 in this file. Build **597** was the previous
   build, cut the same day from `eb11c72b` (Coaches Corner sold in the app), and it carried the
   queue that had been waiting: the under-13 card verification's client half (the guardian
   dashboard card, the athlete holding screen's second message, `guardianVerificationRequired`)
@@ -2514,7 +2536,7 @@ real value; read it that way and take the current number from the run list.
   (bench, Pendlay row, push press; docs/camera-tracking-notes.md "Three lifts beside OVR,
   2026-10-02"): `bent_over` posture (no height ruler, no stature check on a hinged row; the row's
   scale goes from 0.64 to 1.11 of the sensor), a lone uncorroborated plate steps out of the scale
-  vote (Rule #2; the "plate" was the torso in all three paired sets it appeared in),
+  vote (Rule #3; the "plate" was the torso in all three paired sets it appeared in),
   `MAX_PLATE_ASPECT_RATIO` 1.7, `inferMovementType` for a program row with no type, and the
   live path sampling by time with a largest-gap gate so a 120fps take stops re-reading its own
   clip (untested on a phone; `analysisPath` in the next capture's diagnostics is the answer).
@@ -2630,7 +2652,7 @@ real value; read it that way and take the current number from the run list.
   the 4:3 frame ranked above 120fps (shape before rate, `applyHighestFrameRate`), the athlete's
   rep count choosing among the segmenter's candidate gates (`expectedReps`), the isolated-run
   rack-move rule, and the scale-suspect banner gone from the athlete's screen (Rule #1).
-- Build **560** was the previous build, cut 2026-09-29 from the Rule #2 reversal and the
+- Build **560** was the previous build, cut 2026-09-29 from the Rule #3 reversal and the
   file-backed save queue: the 3D pose and hand pose back on for every tracker as STRIDES
   (`AvFrameContext(body3DStride:handPoseStride:)`, never off), live frames scaled to 1280 before
   Vision (`AvLiveFrameScaler`), the detector re-searching every third frame while unlocked, and
@@ -2763,7 +2785,7 @@ real value; read it that way and take the current number from the run list.
   Also in 619: **the gravity ruler stands down on a box set** (it models a jump that lands where
   it took off; the 618 box jump's box ruler had five clean reps and put the scale at 0.636 of
   truth -- net rises of 38.1/37.2/39.6/39.3/38.8cm onto a 61cm box -- and was overruled), the
-  **Rule #4 audit** of all eight trackers (the kettlebell and swing live paths ran no object
+  **Rule #5 audit** of all eight trackers (the kettlebell and swing live paths ran no object
   detection at all; six trackers ran hand pose on EVERY frame by omission; the swing tracker had
   one scale ruler), **`rotation3D`** (the native 2D landmarks carry `z: 0`, so hip-shoulder
   separation has been exactly 0 or 180 degrees on every iPhone frame -- recorded as a peer, not
@@ -3139,7 +3161,7 @@ real value; read it that way and take the current number from the run list.
     module-level `MAX_PLAUSIBLE_VELOCITY_MPS = 4`. Neither dialog reads the record and they
     disagree, so the same gate is **3 on a phone and 4 in a browser**, and neither value has a
     comment justifying it. **RECORDED, NOT CHANGED:** wiring the web one moves a number on a path
-    no capture has ever been filmed on beside the sensor, which is Rule #5 exactly. A new case in
+    no capture has ever been filmed on beside the sensor, which is Rule #6 exactly. A new case in
     the ratchet forbids any exemption from blaming Android and reads that premise off
     `native-av-preview.ts` rather than asserting it.
 
@@ -3148,7 +3170,7 @@ real value; read it that way and take the current number from the run list.
   sprint and horizontal load (both halves each) have nothing in the record to read -- a timed
   sprint runs no scale blend and its gate is in yards per second, a sled push scales off a known
   distance, so each needs its own number put in the registry in its own units, which for
-  horizontal load is the same one job as the open half of Rule #4 for that mode.
+  horizontal load is the same one job as the open half of Rule #5 for that mode.
   **And `FITTED_OVERRIDES` is still empty: five trackers CAN be calibrated apart, none HAS been.**
   Two claims, and this advances only the first. See docs/camera-tracking-notes.md, "Fourteen
   trackers were handed their own numbers and never asked for them". Calibration work: uploaded on
@@ -3192,7 +3214,7 @@ halves before splitting anything else:
   record per identity and the tests scribble on one to prove the other 269 are untouched.
 - **JUDGEMENT IS ALLOWED TO BE SHARED, AND SHOULD BE.** Overwatch stays ONE referee across every
   movement -- it can and should learn to tell a thrown ball from a swung club. Splitting the
-  arbiter itself into 270 arbiters is NOT what this asked for and would break Rule #2 (one
+  arbiter itself into 270 arbiters is NOT what this asked for and would break Rule #3 (one
   arbiter, owning no sensor, judging both trackers). The same goes for the body tracker, the
   object tracker, the segmenter and the scale blend: one implementation, many movements.
 - **So the test of any future split is: "is this a NUMBER somebody could fit from one take?"** If
@@ -3241,7 +3263,7 @@ halves before splitting anything else:
   to body_3d alone and reads **-43.9%** -- a refusal before its replacement, which Rule #1 forbids
   and this repo has shipped once already. And the bench's object system DID find its plate (18
   frames, 0.88-1.00 confidence, aspect 0.80, a disc) and both gates that threw it away measure it
-  against the GRIP, the one yardstick a supine side-on athlete cannot provide -- Rule #4's "a
+  against the GRIP, the one yardstick a supine side-on athlete cannot provide -- Rule #5's "a
   rejected object read is a bug report" exactly -- but that box was 457px, and a 45cm plate at
   457px reads the set at 5.9cm, so the gate was right on this take with a suspect yardstick.
   So three measurements ship instead of a guess, all `appliedCorrection: false`:
@@ -3390,7 +3412,7 @@ halves before splitting anything else:
   model is undertrained (barbell 3 labelled boxes, 225 of 266 images unlabelled). **Labelling that
   data is now the highest-value camera work in the repo.**
   **NOTHING WAS REFITTED AND THE EVIDENCE FORBIDS IT.** On the bench the two body rulers AGREE
-  (`shoulder_width` 0.003502, `body_3d` 0.003525, 0.7% apart) and are BOTH 27% low -- Rule #4's
+  (`shoulder_width` 0.003502, `body_3d` 0.003525, 0.7% apart) and are BOTH 27% low -- Rule #5's
   failure exactly, body rulers corroborating nothing. The row is the opposite: shoulder 0.005892
   against body_3d 0.003367, truth between them at ~0.004629. Two takes, two contradictory
   corrections; fitting either moves the other the wrong way.
@@ -3415,7 +3437,7 @@ halves before splitting anything else:
   times: "How do we make it so the ai overwatch learns? It should, we tried to build it before."
   **Overwatch itself learns nothing and must not.** `arbitrate()` is a PURE FUNCTION -- this
   frame's object centre, the body yardstick, recent spans from THIS take, returning one of four
-  verdicts and keeping nothing. Rule #2 makes it the one arbiter owning no sensor; a model inside
+  verdicts and keeping nothing. Rule #3 makes it the one arbiter owning no sensor; a model inside
   it would make it a leader. The only thing in the pipeline that learns across takes is
   `users.bodyModel`.
   **The loop he remembered IS real and complete**: `/admin/movement-knowledge` proposes a
@@ -3450,7 +3472,7 @@ halves before splitting anything else:
   debug log line, and the only overwatch numbers in an export rode inside `objectLock`, gated on
   `coreMlDetectionEnabled` (= `coreMlTargetLabel != nil` = `trackingMode`, which jump, sprint,
   mechanics and horizontal-load still do not pass). So on those four it ran and was DISCARDED
-  every take -- Rule #4's "indistinguishable from being off and worse". And on EVERY mode,
+  every take -- Rule #5's "indistinguishable from being off and worse". And on EVERY mode,
   including the ones with an object, **`framesFrozen` -- a tracker stuck on a frame, the single
   failure overwatch exists to break -- has never reached an export in this repo's history.**
   **`AvOverwatch.telemetry` ships on BOTH paths, gated on nothing**: `framesJudged` (the
@@ -3468,11 +3490,11 @@ halves before splitting anything else:
   becomes measurable for the first time, and a measurable claim is the only kind the learning loop
   can be handed.
   **STILL NOT DONE, named so it is not mistaken for finished:** the four implement-less trackers
-  pass no `trackingMode`, so their object detector is inert and Rule #4's "name what it DOES have
+  pass no `trackingMode`, so their object detector is inert and Rule #5's "name what it DOES have
   -- a box, a ground plane -- or record explicitly that it has none" is unmet.
   Native change: calibration work, uploaded on commit.
 - **EVERY CAPTURE MODE NOW NAMES ITS OBJECT SYSTEM, AND TWO MORE SILENT MODES TURNED UP**
-  (2026-10-07). This closes the item the overwatch-telemetry commit named as NOT done: Rule #4's
+  (2026-10-07). This closes the item the overwatch-telemetry commit named as NOT done: Rule #5's
   "name what it DOES have -- a box, a ground plane -- or record explicitly that it has none, so
   overwatch's silence is a recorded fact and not an absence."
   **FOUR TRACKERS HAD ANSWERED BY SILENCE SINCE THEY WERE WRITTEN.** av-jump, av-sprint,
@@ -3563,7 +3585,7 @@ halves before splitting anything else:
   the numbering in this file has drifted twice. Read the run list, not the last number written
   down: run 623 `d33f942d`, 624 `d619c07d`, **625 `0daa3e6e` (landed)**, **626 `5cdd12aa` (the
   posture sweep + the filmable-54 audit, uploaded 18:55 and processing at Apple)**, 627 the
-  branch `verify_build` for the arbiter plumbing. **THE BUILD TO FILM ON IS 928** (2026-12-08 19:3x UTC, `28d48bb1`: the stored-bones record built from bones only, a trace excursion that comes back repaired before the reps are read, bench window 0.01, press peak cap 1.55; a single beta run with no separate pre-flight; the server half, one wrong diagnostics field costing only that field, went live on Render 19:23 UTC; not run on a phone). Before it, 927 (2026-12-07 20:05 UTC, `e07b6393`: the thin-floor LiDAR check, the squat's learned LiDAR version, the RDL step, the athlete's one skeleton, the lock-break counters and MediaPipe timing; 924 was the pre-flight on the round's first commit; 925 and 926 never ran, GitHub Actions was down; not run on a phone). Before it, 920 (2026-12-06, `60aca8ce`: the cameras taught by their sure frames -- learned LiDAR versions for the single-arm row and dumbbell press, MediaPipe and detector teaching frames recorded; 919 was its `verify_build`; not run on a phone). Before it, 917 (2026-12-06, `bb531e23`: MediaPipe as a second skeleton beside Apple's on all eight trackers, `recording.secondSkeleton` in the export; 916 was its `verify_build`; not run on a phone). Before it, 908 (2026-12-04, `c34654c2`: round thirty-three, the lifter not split by a second person, bench 3D 0.29, press 3D 0.045, row depth 0.65; 907 was the Hardy build before it, same camera as 901; not run on a phone). Before it, 899 (2026-12-01, `1135f5bd`, built on the Intel Mac pool: round thirty-one, LiDAR read at the working wrist on a one-arm lift, the row's window 0 and smoothing 240, the bench depth 0.103; 898, the same commit on the Apple-silicon pool, sat queued and was cancelled; not run on a phone). Before it, 896 (2026-11-30, `3e48237`: with several people in view the lifter is chosen again after the take from everyone the phone saw, squat height ruler 0.18; 893 failed at a GitHub package download, 895 was the cancelled duplicate; not run on a phone). Before it, 891 (2026-11-30, `4927b03`: with several people in view every camera system follows the person holding the object, each choice is recorded for overwatch to learn from, and time off screen no longer trips the stall watchdog; 889 was the first half of it on `667e21f`, 890 and 892 were cancelled duplicates on the slower Mac pool; not run on a phone). Before it, 888 (2026-11-30, `2320b57`: LiDAR reads a floor lift's feet where they dwell and a standing lift's hands by geometry, plus round thirty's three steps; built on the Intel Mac pool, 887 cancelled in the queue; neither LiDAR fix has run on a phone). Before it, 886 (2026-11-30, `5623b6c`: 883's camera with the bar-lift crash after Stop fixed and the crash guard; built on the Intel Mac pool after 884's pre-flight was dropped unassigned and 885 was cancelled in the queue. **883 saves no bar-lift take; do not film on it.**). Before it, 883 (2026-11-30, `dd0b783`: the camera of 878 unchanged, plus the rest timer's own notification and the video review, compare and photo import fixes; 882 was its `verify_build`, 881 the rest-timer upload before it). Before it, 878 (2026-11-30, `03a2060`: LiDAR as the main ruler with overwatch able to unlock it, the head anchor on all eight trackers, a phone on the floor, LiDAR's depth at the body for a bench with no feet in view, LiDAR-measured bones read across lifts, a stalled file read keeping its frames, the 60Hz takeoff and stance-shift jump fixes; 877 was its `verify_build`; 866, 868, 870, 872, 874 and 876 were the uploads before it the same day. No LiDAR build has been filmed on yet; read the run list for anything newer). Before it, 864 (2026-11-29, `906850c`: jump gates that stand down when they convict a majority, every declined jump candidate recorded, the box detector's and the object model's silent cases recorded; 863 was its `verify_build`). Before it, **862** (`0ea4e65`: LiDAR read where the hands are, no save refused for its data, the offline queue for sprint and mechanics, the waiting-to-send list; 861 its `verify_build`; 860 and 856 the uploads between). Before it, **854** (2026-11-29, `9dfdf19`: LiDAR in all eight trackers, LiDAR trust that follows the tripod's geometry, a last-resort scale so no take saves empty for lack of a ruler, and a reason on every failed-analysis row; 853 was its `verify_build`, 850 the LiDAR-wiring upload before it). Before it, **847** (2026-11-25 02:50 UTC, `63ec4b02`: LiDAR as a fourth ruler on the bar and jump trackers, LiDAR as a bone teacher, the body-loss counts for the 0.5x bench; 846 was its `verify_build` on the same commit, and 848 is a `verify_build` on `5f61237f` with no camera change). Read off the run list and the run logs on 2026-11-29; read them again before trusting this number. Before 847 this line named 726 for seventeen days and nineteen camera builds, which is the drift this paragraph is about. **726 was the build to film on** (2026-11-09 20:41 UTC,
+  branch `verify_build` for the arbiter plumbing. **THE BUILD TO FILM ON IS THE BETA RUN ON THE COMMIT "Release the object tracker on every lock" (2026-12-08; read its number off the run list): a new Vision handler per object lock, an earned plate placing the bar over weakly seen wrists, repaired trace points marked, the working-hand distance recorded on one-arm lifts; not run on a phone.** Before it, 928 (2026-12-08 19:3x UTC, `28d48bb1`: the stored-bones record built from bones only, a trace excursion that comes back repaired before the reps are read, bench window 0.01, press peak cap 1.55; a single beta run with no separate pre-flight; the server half, one wrong diagnostics field costing only that field, went live on Render 19:23 UTC; not run on a phone). Before it, 927 (2026-12-07 20:05 UTC, `e07b6393`: the thin-floor LiDAR check, the squat's learned LiDAR version, the RDL step, the athlete's one skeleton, the lock-break counters and MediaPipe timing; 924 was the pre-flight on the round's first commit; 925 and 926 never ran, GitHub Actions was down; not run on a phone). Before it, 920 (2026-12-06, `60aca8ce`: the cameras taught by their sure frames -- learned LiDAR versions for the single-arm row and dumbbell press, MediaPipe and detector teaching frames recorded; 919 was its `verify_build`; not run on a phone). Before it, 917 (2026-12-06, `bb531e23`: MediaPipe as a second skeleton beside Apple's on all eight trackers, `recording.secondSkeleton` in the export; 916 was its `verify_build`; not run on a phone). Before it, 908 (2026-12-04, `c34654c2`: round thirty-three, the lifter not split by a second person, bench 3D 0.29, press 3D 0.045, row depth 0.65; 907 was the Hardy build before it, same camera as 901; not run on a phone). Before it, 899 (2026-12-01, `1135f5bd`, built on the Intel Mac pool: round thirty-one, LiDAR read at the working wrist on a one-arm lift, the row's window 0 and smoothing 240, the bench depth 0.103; 898, the same commit on the Apple-silicon pool, sat queued and was cancelled; not run on a phone). Before it, 896 (2026-11-30, `3e48237`: with several people in view the lifter is chosen again after the take from everyone the phone saw, squat height ruler 0.18; 893 failed at a GitHub package download, 895 was the cancelled duplicate; not run on a phone). Before it, 891 (2026-11-30, `4927b03`: with several people in view every camera system follows the person holding the object, each choice is recorded for overwatch to learn from, and time off screen no longer trips the stall watchdog; 889 was the first half of it on `667e21f`, 890 and 892 were cancelled duplicates on the slower Mac pool; not run on a phone). Before it, 888 (2026-11-30, `2320b57`: LiDAR reads a floor lift's feet where they dwell and a standing lift's hands by geometry, plus round thirty's three steps; built on the Intel Mac pool, 887 cancelled in the queue; neither LiDAR fix has run on a phone). Before it, 886 (2026-11-30, `5623b6c`: 883's camera with the bar-lift crash after Stop fixed and the crash guard; built on the Intel Mac pool after 884's pre-flight was dropped unassigned and 885 was cancelled in the queue. **883 saves no bar-lift take; do not film on it.**). Before it, 883 (2026-11-30, `dd0b783`: the camera of 878 unchanged, plus the rest timer's own notification and the video review, compare and photo import fixes; 882 was its `verify_build`, 881 the rest-timer upload before it). Before it, 878 (2026-11-30, `03a2060`: LiDAR as the main ruler with overwatch able to unlock it, the head anchor on all eight trackers, a phone on the floor, LiDAR's depth at the body for a bench with no feet in view, LiDAR-measured bones read across lifts, a stalled file read keeping its frames, the 60Hz takeoff and stance-shift jump fixes; 877 was its `verify_build`; 866, 868, 870, 872, 874 and 876 were the uploads before it the same day. No LiDAR build has been filmed on yet; read the run list for anything newer). Before it, 864 (2026-11-29, `906850c`: jump gates that stand down when they convict a majority, every declined jump candidate recorded, the box detector's and the object model's silent cases recorded; 863 was its `verify_build`). Before it, **862** (`0ea4e65`: LiDAR read where the hands are, no save refused for its data, the offline queue for sprint and mechanics, the waiting-to-send list; 861 its `verify_build`; 860 and 856 the uploads between). Before it, **854** (2026-11-29, `9dfdf19`: LiDAR in all eight trackers, LiDAR trust that follows the tripod's geometry, a last-resort scale so no take saves empty for lack of a ruler, and a reason on every failed-analysis row; 853 was its `verify_build`, 850 the LiDAR-wiring upload before it). Before it, **847** (2026-11-25 02:50 UTC, `63ec4b02`: LiDAR as a fourth ruler on the bar and jump trackers, LiDAR as a bone teacher, the body-loss counts for the 0.5x bench; 846 was its `verify_build` on the same commit, and 848 is a `verify_build` on `5f61237f` with no camera change). Read off the run list and the run logs on 2026-11-29; read them again before trusting this number. Before 847 this line named 726 for seventeen days and nineteen camera builds, which is the drift this paragraph is about. **726 was the build to film on** (2026-11-09 20:41 UTC,
   `baf487d`: round twelve's squat window, the unconditional capture salvage so a failed analysis
   still saves a row, and the traced-gap live gate; 725 was its `verify_build` on the same commit,
   the pair pattern this paragraph is about). **724 IS SUPERSEDED** -- the same round-twelve camera
@@ -3803,7 +3825,7 @@ halves before splitting anything else:
   for them wants the export rather than a back-guess.
   **The collapse IS the whole error, measured.** `body_3d` is **-1.1%** of the scale the sensor
   requires and `depth` **+27.1%**; they are one sensor and vote once at their geometric mean
-  (Rule #2, build 578), which is **+12.1%** against a blend of +12.0%. Set 1 repeats it exactly
+  (Rule #3, build 578), which is **+12.1%** against a blend of +12.0%. Set 1 repeats it exactly
   (-0.8%, +35.3% -> +15.8%, blend +16.4%). **The Back Squat is the control and reads -1.5%** only
   because a standing lift keeps its height ruler and its `shoulder_width` reads 6.6% LOW, dragging
   the blend off the same +13.5% collapse; the hinge has no witness on the other side, so it is left
@@ -3824,7 +3846,7 @@ halves before splitting anything else:
   **AND `depth` READS HIGH ON ALL FOUR TAKES** (+27.1 / +35.3 / +22.1 / +13.9%), with a mechanism:
   `DEPTH_RULER_BIAS` (0.9) was fitted 2026-09-29 when no height was on file and the correction was
   1, and `inPlaneSamples` multiplies the wrist depth by the correction exactly as it does a bone.
-  **A hypothesis with four same-day points, NOT a fit** (Rule #5) -- 1.0583 does not account for
+  **A hypothesis with four same-day points, NOT a fit** (Rule #6) -- 1.0583 does not account for
   +27% alone.
   **ALSO FOUND, label not code: the box jump's gravity ruler stood down on a jump squat.** `usesBox`
   reads `boxHeightIn` on the exercise row, so a jump squat logged against Box Jump is modelled as a
@@ -4118,7 +4140,7 @@ halves before splitting anything else:
 - **2026-11-11: A LIFT IS JUDGED ACROSS EVERY SET ON RECORD, NOT ITS NEWEST ONE.** Scott: "every
   week we start high, get it dialed in, then the next week they are high again." No leak (the ledger
   replay proves every sealed take holds); each round chose its step on one or two takes, and one lift
-  reads 10-20% apart between takes with nothing changed. **The 5+ sets gate below was a Claude session's rule, not Scott's, and he cancelled it 2026-11-16 (RULE #6).** Rules in `shared/lift-standing.ts`: judged
+  reads 10-20% apart between takes with nothing changed. **The 5+ sets gate below was a Claude session's rule, not Scott's, and he cancelled it 2026-11-16 (RULE #7).** Rules in `shared/lift-standing.ts`: judged
   by average and spread over all sets; a scale setting moves only at 5+ sets and only if it lowers
   the average across all of them (`scripts/sweep-lift-setting.ts`, which shares the ledger's replay,
   `client/src/lib/ledger-replay.ts`); dialed in = 5+ sets all inside +-3%; bugs fixed on sight.
@@ -4139,6 +4161,13 @@ halves before splitting anything else:
   (the trace is 43% straight-line fill; cause not known without the record); row right +18.9%, left -12.3%. Steps:
   bench window 0.03 -> 0.01, press peak cap 1.52 -> 1.55, row none (no candidates to cost a scale step). No ledger
   rows this round. Fixture `ovr-2026-12-08-export.json`. See the STATUS BOARD.
+  **Same day, after Rule #2 was written:** (a) the object lock holds 0 frames on almost every take because the
+  native detector kept one Vision sequence handler for the app's life and never released a tracker (limit 16); a new
+  handler per lock now, with `firstTrackerError` / `trackersStarted` in the export. (b) Bench: wrists seen at 0.1-0.2
+  no longer teach the plate's offset, and an earned plate places the bar on those frames (`chooseBarPoint`).
+  (c) Every repaired trace point carries `r`; the downloaded `bodyWitnessTrace` carries each wrist's visibility and
+  the nose/shoulder/hip x for every stored take. (d) Row: `calibration.workingHandDepth` records which arm is nearer
+  the phone and the scale at that hand, not applied until the re-downloaded export shows the direction is right.
 - **2026-12-07: THE ATHLETE HAS ONE SKELETON, TAUGHT BY EVERY LIFT, AND THE CAMERA USES IT.** Scott: "Is there a way for the
   other lifts to teach other lifts? ... my limb measurements shouldn't move from lift to lift, only get better" and "have the
   camera use those readings ... be open for change and correction". `users.bodyModel.skeleton` (new, started empty):
@@ -4215,7 +4244,7 @@ halves before splitting anything else:
   image) and carried the distance to the bar by the 3D pose (x1.145). Fixed: a floor lift reads the
   feet where they dwell (`feetWhereTheyDwell`), and a STANDING lift carries the distance by geometry
   (`handsOverFeetRatio`); replayed, the squat reads -2.05%. A hinge keeps the pose ratio (geometry
-  reads the RDL -14%; one take, Rule #5). Steps: squat height 0.17, RDL 3D pose 0.14, box jump 3D
+  reads the RDL -14%; one take, Rule #6). Steps: squat height 0.17, RDL 3D pose 0.14, box jump 3D
   pose 0.19; the first two cost the older takes about 0.1-0.2% on average. The scene depth is taken
   before the athlete is in place and reads the background.
 - **ROUND THIRTY, 2026-11-30: BUILD 883 CRASHED EVERY BAR-LIFT TAKE AFTER STOP; THE BOX JUMP WAS THE FIRST LIDAR TAKE.**
@@ -4334,7 +4363,7 @@ halves before splitting anything else:
   press `body3DCorrectedUncertainty` 0.08 -> 0.06 (all six press sets closer, average 10.87 ->
   9.82, set 2 +9.55 -> +9.10); row `biacromialToleranceFraction` 0.22 -> 0.23 (left +15.38 ->
   +13.77, right -1.31 -> -2.95, eight-set average 12.76 -> 12.60; the two sides need scales ~1.9x
-  apart, Rule #5). All three counted 8 of 8. Bench: no capture, nothing to fit. OVR truths: row
+  apart, Rule #6). All three counted 8 of 8. Bench: no capture, nothing to fit. OVR truths: row
   reps 2-8 / 11-17 (45.90 / 41.95cm), press reps 4-11 (54.04cm, mean 1.0075, peak 1.514).
 - **ROUND NINETEEN, 2026-11-17: BENCH, DUMBBELL SHOULDER PRESS, SINGLE-ARM ROW BOTH SIDES ON BUILD
   772. WHAT WAS DONE TO EACH LIFT, SO THE NEXT ROUND DOES NOT REDO IT.** OVR rules from Scott: the
@@ -4382,7 +4411,7 @@ halves before splitting anything else:
      replays every paired box jump with the landing gate on AND off; `count-trim-never-empties-a-set`
      replays every bar fixture. Each round adds its export to `client/src/lib/__fixtures__/`
      (with `setId` and `trackingLevel`) so its count can never regress unseen.
-  3. **CANCELLED by Scott 2026-11-16: see RULE #6.** One fix per lift per take toward the OVR; no
+  3. **CANCELLED by Scott 2026-11-16: see RULE #7.** One fix per lift per take toward the OVR; no
      5+ sets gate.
   4. **The body memory is the tool for steadiness, and it is scored before it votes.** Every bar
      take writes `calibration.bodyModel` (what the remembered bones read) beside the blend. To
@@ -4422,7 +4451,7 @@ halves before splitting anything else:
 - **ROUND FIFTEEN, 2026-11-10 EVENING: SET 2 OF ALL THREE ON BUILD 730, ROUND FOURTEEN HELD, ONE
   MORE STEP EACH, AND THE EXPORT NOW CARRIES `side`.** Press set 2 read **+10.1%** as filmed (set 1
   +46.5% on 728) -- round fourteen's record working on a take it was not fitted on. Bench set 2 read
-  -14.8% beside set 1's -8.6% (Rule #5 scatter). Bench `depthRulerUncertainty` 0.18 (every bench
+  -14.8% beside set 1's -8.6% (Rule #6 scatter). Bench `depthRulerUncertainty` 0.18 (every bench
   ledger row closer); press `body3DCorrectedUncertainty` 0.15 + `driveOnsetFraction` 0.01 (11-06
   +31.2 -> +25.2, s1 +31.3 -> +27.4, s2 +10.1 -> +6.5); row `driveOnsetFraction` 0.01 (set 1 only has
   a sensor screen). **The row's left/right gap is perspective, not a constant**: set 1's right arm
@@ -4437,7 +4466,7 @@ halves before splitting anything else:
   press `heightRulerUncertainty` 0.4 + `depthRulerUncertainty` 0.6 + `driveOnsetFraction` 0.02; the
   single-arm row's first record, `depthRulerUncertainty` 0.4 + `driveOnsetFraction` 0.02. Range of
   motion: bench -10.2 -> -8.6, press +46.5 -> +31.3 (11-06 +41.8 -> +31.2, the two now identical), row
-  left -9.0 -> -4.4, row right +9.2 -> +10.5 (the two sides need scales 1.45x apart, Rule #5). The
+  left -9.0 -> -4.4, row right +9.2 -> +10.5 (the two sides need scales 1.45x apart, Rule #6). The
   window moves every take's mean toward the sensor with the scale divided out; no rep count moves.
   **Read the OVR for a one-side-at-a-time row as one set of twenty: reps 1-10 the left arm, 11-20 the
   right** (Scott). **The press's height ruler is not a stature on that lift**: hip-to-ankle over
@@ -4481,7 +4510,7 @@ halves before splitting anything else:
   **SINGLE-ARM ROW: TEN REPS AT HALF THE TRAVEL, TWO RULES.** (1) The dialog resolved its CoreML
   class posture-first, so a `bent_over` lift asked for a PLATE whatever it held -- 14 frames at
   0.37, no lock on 963 -- while the detector has a dumbbell class; the equipment's own class comes
-  first now, "plate" is the fallback for an implement with none (Rule #4). (2) `barPointFromSides`
+  first now, "plate" is the fallback for an implement with none (Rule #5). (2) `barPointFromSides`
   built the MIDPOINT of a braced hand and the working hand (537 carries, 84 midpoints), which halves
   the travel exactly: 21.9cm against the sensor's 41.3 (first arm) / 47.1 (second). On a lift whose
   `laterality` is `unilateral` the point is the WORKING hand (`workingHandForUnilateral`: the wrist
@@ -4678,7 +4707,7 @@ halves before splitting anything else:
   though it were this take's. **That is the shoulder ruler's bug of 2026-10-09 one instrument over**,
   and the cure this repo already uses is `max(floor, this take's own scatter)`, floored so it can
   only LOOSEN; the per-frame box edges are already collected at the measurement site, so the scatter
-  is a diagnostic rather than a new sensor. **NOT FITTED YET, deliberately** -- Rule #5, two takes is
+  is a diagnostic rather than a new sensor. **NOT FITTED YET, deliberately** -- Rule #6, two takes is
   two points, and the bench's plate is the one that EARNED its weight and must not lose it.
   **ALSO: THE DIRECTION FLIPPED AT THE 657 RETRAIN.** The old model boxed 2-7x too LARGE and every
   plate was correctly refused; these are 7.3% and 19.2% too SMALL, which reads as a scale too HIGH.
@@ -4734,7 +4763,7 @@ halves before splitting anything else:
   with a sensor mean (rep counts unchanged at every fraction) it is bias -6.1% / median 11.3%
   against 0.03's +3.1% / 14.3%, and on the five clean responsive takes it is median 1.5% / bias
   -2.4% against 3.0% / +3.2% -- tempting -- while the trace-poor bench goes -32.1% -> -42.9%. It
-  closes the mean and widens the spread, which Rule #5 says is not the change.
+  closes the mean and widens the spread, which Rule #6 says is not the change.
   **THE PEAK IS OPEN AND 200ms IS ALREADY ITS BEST VALUE**, so the lever is not the one held back:
   swept on seven bench takes with a sensor peak, 165 is bias +3.0% / median 10.9%, **200 is +0.2% /
   9.3%**, 240 is -2.7% / 10.3%, 280 is -9.1% / 10.8%. Only the two 10-30 takes read high (+14.4%,
@@ -4984,7 +5013,7 @@ social media screenshots, they have no way of taking these screenshots as they d
 to the actual app." `coach@forge.app`, `athlete@forge.app` and `freeagent@forge.app` exist again
 on production, created fresh by the seed (the 2026-10-11 purge took every row they ever had, so
 nothing of the old data survives), so a Claude session can sign in as them headless and take a
-screenshot of the real app (Rule #3).
+screenshot of the real app (Rule #4).
 
 **THE PASSWORDS ARE NOT IN THIS FILE AND NEVER WILL BE. THE REPOSITORY IS PUBLIC.** They live in
 ONE Render environment variable, `DEMO_ACCOUNT_PASSWORDS`, a JSON object keyed by address
@@ -5253,7 +5282,7 @@ then "Build it all in order and what you suggested". Coaches already create clas
 - **The hitting class's chapter pages carry no video** (Scott, 2026-10-04: "remove the links
   in the search, since the videos are empty"). The YouTube search links are gone; the slot is
   `videoUrl` on the page and a real clip goes in when he sends one. An unverified id is an
-  invented screen (Rule #3), so none is guessed.
+  invented screen (Rule #4), so none is guessed.
 - **THE 2026-10-08 PROOFREAD, AND HOW A TRACK CORRECTION REACHES PRODUCTION.** Scott: "read
   over the athlete and coaches classes, just check for spelling, grammar, and make sure the
   information actually matches." All nine athlete classes (the eight plus American Hitting) and
@@ -8228,7 +8257,7 @@ moves** -- the consequence it named was real and its cause was backwards.
 The 10-04 pair asserted "within 2.5% of the sensor" and passed 5/5 for seventeen days on a blend
 that was never on a phone. **It could not have failed**: the one input a refit could reach was
 typed by hand. And the 10-05 squat **changed sign** across `e70cc096`, so "the squat reads high"
-and "the squat reads low" are both true of one take depending which build is asked -- Rule #5
+and "the squat reads low" are both true of one take depending which build is asked -- Rule #6
 exactly, from a constant rather than from scatter.
 
 **A THIRD FINDING, AND IT IS IN THE LIVE PIPELINE RATHER THAN A TEST: THE HEIGHT RULER IS NOW
@@ -8292,7 +8321,7 @@ stays empty. A ledger is a MECHANISM, so it is shared across every movement -- t
 "what 'its own numbers' means" section sets. Tests plus a shared module nothing in the client
 bundle references: no build.
 
-## RULE #5: MEASURE THE SCATTER BEFORE FITTING THE BIAS
+## RULE #6: MEASURE THE SCATTER BEFORE FITTING THE BIAS
 
 Added 2026-10-09. Scott, after three sessions of comparisons against the OVR: **"I just feel like
 we're starting over everytime."** He was right, and it gets its own number because every
@@ -8440,7 +8469,7 @@ Before loosening any ruler again, ask what reads its uncertainty besides the wei
 
 Scott, same day: "what happens when the camera can't find my shoulders, it should still be
 relying on the barbell which can get an accurate frame almost everytime." Correct, and it is
-Rule #4 word for word -- the object is the only ruler whose real size is KNOWN. **The barbell is
+Rule #5 word for word -- the object is the only ruler whose real size is KNOWN. **The barbell is
 found**: the implement appeared on 438 / 135 / 431 frames of the three takes. **Sizing it is what
 fails.** Boxed 145x263, 164x314, 418x759 px where a 45cm plate at each take's own scale would be
 126 / 111 / 113 px: **2.09x, 2.81x, 6.73x too big**, all aspect ~0.55, all refused on
@@ -8509,7 +8538,7 @@ README's old "drag into Xcode" step is corrected.
 **`shared/the-shipped-detector-knows-every-class-we-ask-for.test.ts` is the ratchet, and the
 failure it exists for is silent.** `targetLabel` hands Vision a class NAME; a name the model does
 not carry produces no error, no log and no detection, so the diagnostics read EXACTLY as they do
-for a mode that passes no `trackingMode` -- Rule #4's "indistinguishable from being off and
+for a mode that passes no `trackingMode` -- Rule #5's "indistinguishable from being off and
 worse". A retrain is where a class gets renamed, dropped or reordered, because the dataset yaml
 decides the list and nothing downstream complains. It scans both directions and holds no list of
 its own: modes out of the Swift allow-list, classes out of the shipped model's own protobuf label
@@ -8674,7 +8703,7 @@ that goes red with the fix reverted:
   MediaPipe pass logs its time and frame count (`SCREEN` in the debug console): Scott's first take on a phone answers
   whether MediaPipe can run beside all eight trackers. Agreed order after that: MediaPipe as a second skeleton on every
   tracker's clip (recorded only), overwatch reading both, LiDAR depth at MediaPipe's feet and hands (needs saved depth
-  images), MediaPipe hands against the object tracker. MediaPipe never replaces Apple's tracker (Rule #2). Nothing
+  images), MediaPipe hands against the object tracker. MediaPipe never replaces Apple's tracker (Rule #3). Nothing
   here has run on a phone.
 - **2026-12-06: THE CAMERAS ARE TAUGHT BY THE FRAMES THEY WERE SURE OF.** Scott: "Can we have media pipe and lidar
   learn? Ai overwatch is there can we have ai overwatch teach it? When any camera system is like 90% confident maybe we
@@ -9073,7 +9102,7 @@ of the app converts page by page against a ratchet.
 Scott: "a 1000 takes later and we can make the over watch a master videographer why aren't we?"
 then "yes build it, and set up roboflow too".
 - **During a take nothing changed**: overwatch judges each frame from that take alone with fixed
-  settings, so a take still replays the same and it still owns no sensor (Rule #2).
+  settings, so a take still replays the same and it still owns no sensor (Rule #3).
 - **Its three settings are now learned between takes, per lift** (`shared/overwatch-learning.ts`).
   The phone records, per box, what each object check measured (`AvOverwatchFrameLog` in the Swift
   plugin, shipped as `objectLock.frames` / `objectLockSecondary.frames`, declared in the schema).

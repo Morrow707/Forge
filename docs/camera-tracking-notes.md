@@ -45,11 +45,44 @@ See the RULE #1 section at the top of CLAUDE.md for the full statement.
 - **Steps:** Bench `driveOnsetFraction` 0.03 -> 0.01 (evidence in `FITTED_OVERRIDE_EVIDENCE`: nine of ten bench
   traces since 11-06 move toward the sensor's 0.47-0.52s press or hold; 12-01 set 2 moves past it). Press
   `maxPeakToMeanRatio` 1.52 -> 1.55. Row: none. No ledger rows (no candidates).
-- **Open, bench:** 43% of the moving trace is straight-line fill (16-28% on the four benches before) and the hands sit
-  at the chest then jump to lockout in 0.1-0.2s. The scale is right (-2.0%); the timing is the trace. Whether the fill
-  is MediaPipe, the occlusion fill or the still-torso guard cannot be read without the record. Read
-  `recording.secondSkeleton.effect` and `trace` on the next bench before touching anything.
-- **Open, row:** right +18.9%, left -12.3%, 31 points apart, the fifth round the two arms disagree. No candidates.
+- **Bench speed, cause found and fixed (same day, after Scott's Rule #2):** from the side the plate hides the hands.
+  22-41% of usable bench frames on the three benches before this one were wrists seen at 0.1-0.2 visibility (the
+  bench's own floor admits them). They jitter about 15cm, the spike repair draws straight lines through them, and the
+  press reads 0.2-0.5s against the sensor's 0.52s. The plate should have carried those frames and never did, for two
+  reasons, both fixed:
+  1. **The object lock never held.** Every recent take reads "N fresh detections, N low-confidence breaks, held 0"
+     (164/164 on the 12-07 RDL, 220/220 squat, 231/231 bench 12-01). `AvCoreMlImplementDetector` kept ONE
+     `VNSequenceRequestHandler` for the life of the app and never released a tracker; Vision allows 16 at once, so
+     after the first locks of a session every new `VNTrackObjectRequest` threw on its first frame and the catch counted
+     it as low confidence. A new handler is made for every lock and at reset. Not provable without a phone:
+     `objectLock.breaksTrackerError`, `firstTrackerError` (Vision's own words), `trackersStarted` and
+     `meanConfidenceAtBreak` settle it on the next take.
+  2. **Weak wrists taught the plate and beat it.** The offset between plate and hands was learned from every hands
+     frame, weak ones included, so its spread sat at 0.36 grips against the 0.25 limit (12-04, plate locked 391
+     frames, 309 agreeing) and the plate never earned the vote; and it stood in only where there was no hand point.
+     `chooseBarPoint` (`equipment-bar-point.ts`): a frame whose every wrist is under the SHARED 0.2 floor teaches
+     nothing, and an earned plate places the bar on it (`trace.barPointFromEquipmentOverWeakHands`, source `e`).
+  Unproven until a bench is filmed: needs the lock to hold. If `framesLockHeld` is still 0 with
+  `breaksTrackerError` 0, the break is Vision's confidence and `meanConfidenceAtBreak` says by how much.
+- **Export, so a filled trace names its cause:** every saved trace point drawn by a repair carries `r` ("s" spike
+  repair, "x" excursion), with `trace.spikeFramesRepaired`. The per-frame body record in the download
+  (`bodyWitnessTrace`, built on the server from stored frames, so it covers takes already filmed) now carries each
+  wrist's height and visibility, each shoulder's visibility, and the x of the nose, shoulders and hips.
+- **Row, left against right, cause found, recorded, not yet applied:** scored every ruler against the sensor on all
+  23 row takes. `body_3d` reads 27-29% low on both arms (sd 8-11), depth 45-59% low, LiDAR 32-51% low, shoulder
+  50-60% high (sd 25-36). There is no left/right bias in any ruler (L minus R averages 0), but the gap inside a
+  session is either 3-9 points or 15-25. That is the working hand's distance: the rulers measure the body, and the
+  hand hangs half a shoulder breadth (0.22m at 75in) nearer the phone or farther; at 2m that is 11% each way, 22
+  between arms. `working-hand-depth.ts` reads which arm is near from the picture (facing image-left shows the left
+  side) and records `calibration.workingHandDepth` (facing, near side, ratio, scale at the hand, `applied: false`).
+  **Why not applied today:** no fixture holds landmark x, so the direction could not be checked against a single
+  sensor take, and a wrong sign doubles the error. **What settles it:** download the capture export again (no
+  filming): the server now adds nose and hip x to every stored take, 12-08, 12-04 and 12-01 rows included, each with
+  an OVR number. If facing predicts the sign on those, the ratio is applied in the next build.
+- **Row, every ruler low by about 28%:** measured, cause not found. Tried: per-side split (no bias), LiDAR at the
+  working wrist (round 31, still 32-51% low). `body_3d` times a learned 1.39 alone would read the 23 takes about 10%
+  mean error against today's 11.6%, too small a gain to ship as a number. Next: the same re-download gives the
+  bones' own spans on a bent-over athlete.
 - **Known not to work:** bench window 0 (two takes read 0.57-0.59s); row smoothing as a peak lever (no order across
   165-260ms on the left).
 
@@ -175,7 +208,7 @@ rep 10), right arm first, right 2-9, left 11-18.
   with the lifter is the lifter now and fills the frames the lifter lacks; a real second person shares nearly all of theirs
   (the tests' bystander 97%, the seated person 87%). Test: `the-lifter-among-several-people.test.ts` (red on the old fold).
   The stored trace lost those frames; the next bench with somebody in view is the test.
-- **Steps (RULE #6):** bench `body3DCorrectedUncertainty` 0.3 -> 0.29 (+0.56 -> +0.47%, bench average 7.13 -> 7.09% over 10
+- **Steps (RULE #7):** bench `body3DCorrectedUncertainty` 0.3 -> 0.29 (+0.56 -> +0.47%, bench average 7.13 -> 7.09% over 10
   sets); press `body3DCorrectedUncertainty` 0.05 -> 0.045 (+6.00 -> +5.88%, average 8.36 -> 8.22% over 13; 12-01 set 1
   -9.06 -> -9.29%); row `depthRulerUncertainty` 0.6 -> 0.65 (right -32.39 -> -32.17%, left -50.48 -> -50.19%, average
   14.09 -> 14.01% over 23). 46 earlier rows re-pinned.
@@ -215,7 +248,7 @@ the second set-up rep, so the truth is the eight after it.
   up to 1.6s, whole presses among them (`torsoJumpRejections` 89, cadence 0.65). A jumped landmark lasts a frame or
   two, so only runs of `TORSO_JUMP_MAX_RUN_FRAMES` (5) or fewer are dropped now (`torsoJumpTimesToDrop`). The
   stored trace already lost those frames; the next bench is the test. 99 more frames were untracked at the chest.
-- **Steps (RULE #6):** row `depthRulerUncertainty` 0.55 -> 0.6 (right set 2 -8.48 -> -8.00%, row ledger mean
+- **Steps (RULE #7):** row `depthRulerUncertainty` 0.55 -> 0.6 (right set 2 -8.48 -> -8.00%, row ledger mean
   11.56 -> 11.49, 14 closer); press `maxPeakToMeanRatio` 1.5 -> 1.52 (scale divided out: set 1 peak -5.5 -> -4.0%,
   set 2 +1.2 -> +1.9%, 11-17 set 1 -2.6 -> -0.9%; the two sets ask for opposite scales, so no ruler step helps both);
   bench `depthRulerUncertainty` 0.103 -> 0.1 (set 1 -7.09 -> -6.81%, bench mean 7.77 -> 7.87).
@@ -232,7 +265,7 @@ the second set-up rep, so the truth is the eight after it.
   balanced by the shoulder ruler (+47%); the depth step above is the move on that.
 - **CLOSED, measured and left: the right row's peak.** Set 2 right reads -25% with scale divided out; at smoothing
   165 this take reads -1% and the six other paired rows read +3 to +42%. Sampling rate (24Hz live vs 30Hz file) does
-  not separate them (the 11-17 rows were live at 24Hz and want 240). It is this take's scatter (Rule #5), not a
+  not separate them (the 11-17 rows were live at 24Hz and want 240). It is this take's scatter (Rule #6), not a
   setting, and the next row take is where it is read again. Ledger rows: row right set 2, press sets 1 and 2.
   Fixture: `ovr-2026-12-01-set-2-export.json`.
 
@@ -316,7 +349,7 @@ saved, with its video (Rule #1 held).
   the nearest other person's, who decided], in shoulder widths. `shared/athlete-choice-evidence.ts`
   reads them and proposes the holding distance (1.0 today, a stated guess) only from 3+ takes and
   200+ measured frames that separate; `scripts/overwatch-learn.ts` prints it. Today: 0 takes carry
-  the record. Overwatch still learns nothing DURING a take (Rule #2).
+  the record. Overwatch still learns nothing DURING a take (Rule #3).
 - **Known limits, stated:** two people each at an object (a spotter with hands at the bar, a second
   lifter in the next rack) fall back to continuity; a jump has no object, so two people on a jump
   are told apart by continuity and the middle of the picture only. The 3D pose request returns one
@@ -351,9 +384,9 @@ OVR: squat 29.3in / 0.734 / 1.066; RDL 23.4in / 0.876 / 1.49; box jump reps 2-6 
   (mean about +2.0%, peak about +3.3%). **A hinge keeps the pose ratio**: on the RDL geometry reads
   0.926 and the take -14%, where the pose ratio (1.106) reads +2.5%. One take each way; the RDL's
   per-rep ranges scatter 50.6-70.1cm against the sensor's 57-63, so its required scale is soft
-  (Rule #5). `lidarFloor.handsDistanceFrom` and `poseDepthRatioToFeet` record which was used and
+  (Rule #6). `lidarFloor.handsDistanceFrom` and `poseDepthRatioToFeet` record which was used and
   what the other read. Read both on the next RDL.
-- **Steps (RULE #6), with their cost on the ledger:** squat `heightRulerUncertainty` 0.16 -> 0.17
+- **Steps (RULE #7), with their cost on the ledger:** squat `heightRulerUncertainty` 0.16 -> 0.17
   (today -2.05 -> -1.92; the 17 earlier squats average 2.73% -> 2.96%); RDL
   `body3DCorrectedUncertainty` 0.15 -> 0.14 (today +2.54 -> +2.27; the 16 earlier RDLs 7.06% ->
   7.16%); Box Jump `body3DCorrectedUncertainty` 0.2 -> 0.19 (peak -1.0 -> -0.9, mean 0.0 -> +0.1, a
@@ -393,8 +426,8 @@ OVR: squat 29.3in / 0.734 / 1.066; RDL 23.4in / 0.876 / 1.49; box jump reps 2-6 
   `lidarLed: true`; height (x1.036), 3D pose (x1.331) and shoulder (x1.383) all joined it, nothing
   stepped out. Shipped scale 4.406e-3; LiDAR alone 4.216e-3; without LiDAR 4.545e-3. Against the
   OVR the peak wants the blend and the mean wants LiDAR alone (peak -4.1%, mean +0.9%): one take,
-  no trust number moved (Rule #5).
-- **One step (RULE #6): Box Jump `heightRulerUncertainty` 0.055 -> 0.05.** Scale x0.9991 on this
+  no trust number moved (Rule #6).
+- **One step (RULE #7): Box Jump `heightRulerUncertainty` 0.055 -> 0.05.** Scale x0.9991 on this
   take (mean about +5.3%, peak about +0.1%). On the no-LiDAR takes it is the 11-23 half step taken
   back (set 3 about 0.4% closer, set 4 about 0.4% further).
 - **Recorded, not fixed:** the rectangle detector put the box top at 1.78m on a 0.61m box again
@@ -648,7 +681,7 @@ first 4 set-up, so reps 5-12 (53.47cm, 1.03, 1.57); rows 16 reps, no set-up rep,
 - **The press is all scale.** Its concentric lasts 0.52s on the phone and 53.47/1.03 = 0.52s on the
   sensor, so the window is right; every ruler read above the 2.641e-3 the sensor needs (bones 3.18,
   shoulder 4.37, height 4.49, depth 5.60, body memory 3.27). Step: 3D 0.055 -> 0.05. The press now
-  reads +2% to +22% on the same build and lens across sets 2-4 (Rule #5 scatter).
+  reads +2% to +22% on the same build and lens across sets 2-4 (Rule #6 scatter).
 - **The bench loses the BODY, not the wrist, at the chest at 0.5x.** File path, 644 of 902 frames
   tracked, 15 dropouts, 7.3s in dropouts, a 0.7-1.3s hole at the bottom of every press; only 13
   frames lacked a wrist, so the wrist floor (0.1) does not reach it. Three bench takes at 0.5x, three
@@ -721,7 +754,7 @@ left), dumbbell shoulder press 30lb x8 (the OVR's 10 reps: skip the first 2, set
 |---|---|---|---|---|
 | Row right range / mean / peak | 46.2 / 1.07 / 1.86 | reps 2-8: 45.65 / 0.95 / 1.56 | +1.2% / +13% / +19% | shoulder floor 0.24 -> 0.25 (right +1.20 -> -0.30%) |
 | Row left range / mean / peak | 45.2 / 1.29 / 2.18 (7 of 8) | reps 10-16: 41.08 / 0.89 / 1.40 | +10.0% / +44% / +56% | same step (left +10.03 -> +7.98%); row average 11.34 -> 11.11% |
-| Press range / mean / peak | 18.2 / 0.27 / 0.40 | reps 3-10: 52.93 / 0.97 / 1.41 | -66% / -72% / -72% | 3D pose 0.06 -> 0.065 (18.20 -> 18.28cm); press average 8.53 -> 8.71% (reported per Rule #6) |
+| Press range / mean / peak | 18.2 / 0.27 / 0.40 | reps 3-10: 52.93 / 0.97 / 1.41 | -66% / -72% / -72% | 3D pose 0.06 -> 0.065 (18.20 -> 18.28cm); press average 8.53 -> 8.71% (reported per Rule #7) |
 | Bench range / mean / peak | 35.4 / 0.55 / 1.29 (7 of 8) | 36.07 / 0.74 / 1.07 | -1.9% / -26% / +21% | depth ruler 0.10 -> 0.105 (-1.86 -> -0.73%); bench average 6.58 -> 6.31% |
 
 - **Bugs fixed:** (1) on a one-arm lift the torso-stillness anchor no longer includes the working
@@ -773,7 +806,7 @@ set aside as short of the box).
   traces, so the path alone is not the cause. Not reproduced; the next export with a traceless take
   should be read beside the debug console's SAVE lines for that set.
 - **Squat scatter across today's four sets:** -0.2, -3.5, -4.7, +3.4% as filmed (height ruler at
-  0.14-0.15). Rule #5: the steps chase a spread about as wide as the bias.
+  0.14-0.15). Rule #6: the steps chase a spread about as wide as the bias.
 
 **ROUND TWENTY-FIVE SET 3, 2026-11-23 (filmed on build 833, from behind; fixed and NOT shipped,
 on Scott's word "fix those now but don't ship").** OVR reps 2-6 on the box jump.
@@ -1082,7 +1115,7 @@ absent and the box jump refuses landings as floating, all three fixed in 769. Co
 | RDL range (7 pulls) | 75.7cm | 24.3in (61.7) | +22.7% | +18.8% (shoulder floor 0.2 -> 0.3) |
 | Box jump mean / peak / rise (5 jumps) | 1.51 / 2.73 / 69.5cm | 1.46 / 2.87 / 68.8 | +3.4% / -4.6% / +1.0% | peak about -1.3%, estimated (peak through takeoff) |
 
-- **RULE #6 (CLAUDE.md): one fix per lift per take, every take, toward the OVR, even .001.** The
+- **RULE #7 (CLAUDE.md): one fix per lift per take, every take, toward the OVR, even .001.** The
   5+ sets gate of 2026-11-11 was a session's rule, not Scott's, and is cancelled; the ledger replay
   of earlier takes is reported in each override's evidence, never a veto.
 - **RDL 7 vs 8: Scott did 7 and logged 8.** Forge's rep 1 is the pickup off the floor (1.5s at
@@ -1264,7 +1297,7 @@ BEFORE TOUCHING THE SQUAT'S BAR POINT OR THE JUMP'S STEP-DOWN.** Set 2 of all th
 missing from the export (the bug build 726 fixes). The squat's set 3 reads +17.8% on range with
 the clock right; the hip read the sensor to -1.8% and the shoulder +15%. **The same check on set 1
 says the opposite way round** (shoulder/hip 1.05 on every real rep, and set 1 reads LOW), so a
-hip bar point helps set 3 and hurts set 1 -- not fitted, Rule #5. The box jump's nine "reps" on a
+hip bar point helps set 3 and hurts set 1 -- not fitted, Rule #6. The box jump's nine "reps" on a
 five-rep set (five ups, four step-downs) are the next RULE, and **the set-3 export is not in the
 repo** -- it has to be re-downloaded before that rule can be costed.
 
@@ -1295,7 +1328,7 @@ rules now so no session asks again.
   ignored reps, never deleted.
 - **2026-11-17 BUG REPORT, NOT A CALIBRATION: both row sides counted 7 when 8 were done.** Scott:
   "rows both sides counted 7 reps when I did 8". A wrong rep count is fixed before any settings
-  step (Rule #6, bugs first), and every number on the take is suspect until the count is right.
+  step (Rule #7, bugs first), and every number on the take is suspect until the count is right.
   Read the export's segmenter fields for both sides (pickup merged into rep 1, the set-down merged
   into the last pull, a rep deleted as a rack move, `wristGaps` on the working wrist) -- round
   sixteen found all four on the left row.
@@ -1355,13 +1388,13 @@ hundredth, and the board's "what is known not to work" list read before any leve
 **This is the loop until every lift reads 0%: film, ledger, small nudges per lift, verify_build,
 beta, film again.** A big correction that lands once is not what he asked for; a run of small
 ones that each hold on the next take is. Target is 0% AND steady, so repeatability across the
-takes counts as much as the mean (Rule #5): a change that closes the mean and widens the
+takes counts as much as the mean (Rule #6): a change that closes the mean and widens the
 take-to-take spread is not the change. Build to film on: **705** (round five; 704 was its
 `verify_build` on the same commit; 703 carried round four, 701 round three, 699 round two).
 **ROUND SIX (2026-10-31) SHIPPED NO CONSTANT**: it added the three set-3 ledger rows, corrected a
 DIAGNOSTIC that had been reporting the shared smoothing instead of the bench's own, and named the
 plate's unearned precision as the next lever -- which wants one more filmed set before anything
-moves, per Rule #5.
+moves, per Rule #6.
 **ROUND SEVEN (2026-10-31) IS THE ONE THAT HONOURED THE STANDING ORDER: ONE SMALL STEP ON EACH
 OF THE THREE.** Scott, auditing round six: "so i told fable to make a change, no matter how small
 even if its a .001% change on every single lift, did you apply a fix to bench, shoulder press, and
@@ -1375,7 +1408,7 @@ round five's 0.08 was chosen by. Round seven:
   VOID: the cap bounds a rep's peak by its own MEAN, and the set-mean fix changed what a mean is.
   On all ten stored bench takes the reps, the range of motion and the set mean are identical at
   1.6 and at 2.0 -- only the peak moves. **1.5 and 1.4 are the next steps** (lower bias, wider
-  spread, which is Rule #5's refusal).
+  spread, which is Rule #6's refusal).
 - **Barbell Shoulder Press**: its own `driveOnsetFraction` 0.08 -> **0.12**. Bias -4.4% -> -1.6%,
   median |err| 5.20 -> 1.85, spread 5.2 -> 2.7 across its three 10-30 sets and the 10-02 fixture;
   0.12 weakly DOMINATES both 0.08 and 0.10 (no take of the four is worse at it than at either).
@@ -1490,7 +1523,7 @@ the hand it measured agrees. The next single-arm row take is the first with a kn
 | Back Squat 135 | 10-19 x2, 10-29 x2 | -5.3%, -1.5%, -1.9%, **-1.3%** (mean 0.81/0.84/0.72/0.89 vs 0.86/0.84/0.80/0.84) | **lands, same signature four takes running; its own height uncertainty (0.11) ships in round two, worth about +1%** **Round eight (11-05): on the DRIVES the four paired squats read +5.0 / +1.2 / +4.0 / +3.2% at the shared window and +1.2 / 0.0 / +2.0 / +2.2% at the squat's own `driveOnsetFraction` 0.02 (the first velocity number ever fitted on a drive); 0.0 is the next step. Peaks -4 to -11% at the shared smoothing, recorded. The squat reads the sensor rep for rep.** **Round nine (11-05, 135x5 on 710, file path): ROM -1.9%, mean +4.8% -> +2.4% at its own 0 window, peak -5.5% -> -3.9% at its own 130ms. Next: 0 is the last window step; the set-range endpoint rule (raw 73.0 vs smoothed 74.4).** **Round ten (11-05, set 2 on 712, file path): ROM -2.7%, mean +2.4%, peak +1.6%, rep for rep. Its own `heightRulerUncertainty` 0.11 -> 0.12 (the six takes on the current pipeline all read low as filmed: -4.3 / -0.5 / -0.9 / -0.3 / -1.9 / -2.7 at 0.11). Measured and REJECTED: the rep's range off the smoothed series (lands the four squats inside 1%, reads 2-12 points high on fifteen other paired takes) and the raw extreme near each endpoint (moves nothing). The mean's +2.4% is one 33ms sample of phase edge on both sets. Next: nothing to step; the sample-edge is a mechanism, not a constant.** |
 | Romanian Deadlift 135 | 10-19 x2, 10-29 x2 | +16.4%, +12.0%, +30.5% oblique; **-34.2% square-on on 697** -- a plate boxed 1.63x too big took 86% of the scale. Without it the square-on take reads **-1.9%** | **square-on, the body rulers are within 2%; the plate rule is fixed in round two; the velocities are the next fault (window 25% long)** **Round eight: on the drives the RDL reads +46% / +30% on the mean and +21% / +37% on the peak -- the 10-29 take is oblique at +35% ROM, the 10-19 take carries the +15% collapse; both are scale faults the drive now reads honestly. The cap 2.5 is gone (it released the lowering's peaks). 10-29 set 1 counts 8 of 8 on the drives (7 on the lowerings).** **Round nine (11-05, 135x8 on 710, live): ROM +4.2% over the whole reps (rep 1 a starved fragment, now out of the set), mean +35.5% -> +29.0% at its own 0.02, peak +35% NOT fitted (a trace fault: per-rep distance scatter +-15%, phases 1.35x short on 3 of 8 behind a bottom dwell). Next: window 0 (+17%), the bodyWitnessTrace on the next export.** **Round ten (11-05, set 2 on 712, live): the phone printed 7 of 8 -- the eighth pull merged with a 2.2s stand at lockout and deleted as a re-rack. THE REST-AT-TOP RULE (`restArrivalAfterPeak`, shared): a rep is measured to the rest it came to when the phase goes on past it. 8 of 8 on set 2, and it exposed set 1: its "starved rep 1" was the SET-UP and its eighth had gone the same way (8 of 8 now, the set-up trimmed by the athlete's count as the starved edge); the 10-19 take too (7 -> 8, left KNOWN_UNDERCOUNTS). Window 0.02 -> 0: set 2 ROM +3.6%, mean +15.8%, peak +19.0%; set 1 ROM +3.6%, mean +16.1%, peak +29.8%. Next: the peaks (+19 to +30% on every pull, not a window); the eighth's 2cm of creep the rest cut leaves off.** |
 | Box Jump, 24in box | 10-19 x2, 10-29 x2 | box ruler 1.20-1.22 on both 10-29 sets (ankle rise 72-75cm onto 61); hip peak **+2% / -13%** at the floor scale (was -15% / -29% divided by the landing ratio); hip mean +15% / +7% at the floor scale | **round three: the box ratio corrects the LANDING numbers only; the hip's drive keeps the floor scale the squat proved from the same spot. Next: set 1's -13% is a trace with 21 dropouts, and the mean's window** **Round nine (11-05, x5 on 710): hip peak +2.1% smoothed / +0.3% raw, net rise 69.7 vs 69.3; drive mean +28% is the sensor's wider window. The set carries the hip peak and mean from 712. Next: the mean's window, read off the bodyWitnessTrace.** **Round ten (11-05, set 2 on 712): hip peak +2.6% smoothed / +5.5% raw; THE SENSOR'S WINDOW IS SETTLED off the bodyWitnessTrace -- dip bottom to the hip's APEX, 0.45-0.55s per rep against the sensor's 0.48-0.50 -- and `riseToApexMeanVelocityMps` (drive share at the floor scale, flight share over the box ratio) is the set's mean from the next build: +3.1% on the replay where the drive-to-takeoff mean read +24%. Next: read it off the phone's own hip series on the next take; the peak's +2 to +3% on two sets.** |
-| Bench Press 135 | 10-30 x2 (set 1 on 703, set 3 on 705; plus the 09-29/09-30/10-02 corpus); **set 2's OVR screen arrived TWICE (0.69 / 0.97 / 14.9in) with NO Forge capture in either export** | **+3.2%** (36.7 vs 35.6) -- the first bench whose scale lands, and the first real take where the retrained detector's PLATE was the ruler (box 0.919 of expected, 86% of the blend); mean +10.3%, peak +18.6%. **Set 3 on 705: +5.5%** (39.4 vs 37.3), mean +12.1%, peak +25.3% -- the plate again, 86% of the blend, boxed 7.3% too SMALL, and both body rulers were BELOW the sensor | **round four: the bench's own window (driveOnsetFraction 0.03) and smoothing (200), costed on the four clean paired benches: mean bias +10.7% -> +6.3%, peak bias +7.2% -> +3.0%. 0.02 is the zero-bias window on those four and the NEXT step; held back because the one trace-poor bench (set 5, 09-29) pays 15 points there. **Round six: the MEAN was a BUG, not a fit -- the SET mean summed the whole phase's distance over the drive window's time (`romM`'s own comment names the pairing; the rep was fixed 10-06 and the set-level aggregation was not). Set 3 +10.4% -> +2.9%; seven of the twelve traced takes improve and the five that read LOW get 1-3 points worse, which is what removing a one-sided inflation does. It made the bench's own `driveOnsetFraction` 0.03 INERT on both 10-30 takes (+5.9% / +3.0% at 0.03 AND at 0.04) -- kept because it still earns its keep on the 09-29/09-30 corpus; 0.02 re-swept and still refused (the trace-poor bench -32.1% -> -42.9%). The SCALE was a STATISTIC: `COREML_BOX_LONG_EDGE_UNCERTAINTY` was the detector's raw relative MAD read as a sigma by an inverse-variance blend, overstating the plate's weight 2.2x -- set 3 **+5.5% -> +3.6%**, set 1 +3.2% -> +2.2%, three ledger rows better and none worse. The plate itself was fine (205 frames, aspect 0.93, box 1.26 sigma small). The PEAK is open and 200ms is already the sweep's minimum across seven bench takes (+0.2% bias), so it is NOT the smoothing: only the two 10-30 takes read high (+14.4%, +19.8%) and those are the two where the plate decides the scale** **Round eight: on the DRIVES every clean bench reads 20-48% HIGH on the mean at the shared window (+32% / +47% on the 10-30 takes, +4 to +37% on the corpus) and the peaks +13 to +66%, while the whole upward phases (0.33-0.60s) match the sensor's 0.50-0.55s concentric -- the drive window at 0.04 trims a bench's slow start; at onset 0 set 1 reads +5.9%. Scatter dominates (Rule #5), so NO bench window is fitted this round; 0.03 / 200 / 1.6 are gone. The slow LAST press (2.6x the median duration) meets the edge rule fitted on descents and is dropped on 10-06, 10-02 and set 3 -- the bench's open RULE.** **Round eleven (11-06, 135x8 on 714, live): ROM -12.6% -- the STATURE yardstick read the supine span as a stature and convicted the shoulder ruler; with it standing down on a lying posture the take reads +2.5%. The plate: 724 samples at 0.90, locked 866 of 994, aspect 1.96, boxed 7% SMALL, admitting it costs 3.7 points (+6.2%), not shipped. Mean -8.6% / peak +6.9% at the shared record, the scale's error. Next: the next bench on the yardstick rule; the window after that.** |
+| Bench Press 135 | 10-30 x2 (set 1 on 703, set 3 on 705; plus the 09-29/09-30/10-02 corpus); **set 2's OVR screen arrived TWICE (0.69 / 0.97 / 14.9in) with NO Forge capture in either export** | **+3.2%** (36.7 vs 35.6) -- the first bench whose scale lands, and the first real take where the retrained detector's PLATE was the ruler (box 0.919 of expected, 86% of the blend); mean +10.3%, peak +18.6%. **Set 3 on 705: +5.5%** (39.4 vs 37.3), mean +12.1%, peak +25.3% -- the plate again, 86% of the blend, boxed 7.3% too SMALL, and both body rulers were BELOW the sensor | **round four: the bench's own window (driveOnsetFraction 0.03) and smoothing (200), costed on the four clean paired benches: mean bias +10.7% -> +6.3%, peak bias +7.2% -> +3.0%. 0.02 is the zero-bias window on those four and the NEXT step; held back because the one trace-poor bench (set 5, 09-29) pays 15 points there. **Round six: the MEAN was a BUG, not a fit -- the SET mean summed the whole phase's distance over the drive window's time (`romM`'s own comment names the pairing; the rep was fixed 10-06 and the set-level aggregation was not). Set 3 +10.4% -> +2.9%; seven of the twelve traced takes improve and the five that read LOW get 1-3 points worse, which is what removing a one-sided inflation does. It made the bench's own `driveOnsetFraction` 0.03 INERT on both 10-30 takes (+5.9% / +3.0% at 0.03 AND at 0.04) -- kept because it still earns its keep on the 09-29/09-30 corpus; 0.02 re-swept and still refused (the trace-poor bench -32.1% -> -42.9%). The SCALE was a STATISTIC: `COREML_BOX_LONG_EDGE_UNCERTAINTY` was the detector's raw relative MAD read as a sigma by an inverse-variance blend, overstating the plate's weight 2.2x -- set 3 **+5.5% -> +3.6%**, set 1 +3.2% -> +2.2%, three ledger rows better and none worse. The plate itself was fine (205 frames, aspect 0.93, box 1.26 sigma small). The PEAK is open and 200ms is already the sweep's minimum across seven bench takes (+0.2% bias), so it is NOT the smoothing: only the two 10-30 takes read high (+14.4%, +19.8%) and those are the two where the plate decides the scale** **Round eight: on the DRIVES every clean bench reads 20-48% HIGH on the mean at the shared window (+32% / +47% on the 10-30 takes, +4 to +37% on the corpus) and the peaks +13 to +66%, while the whole upward phases (0.33-0.60s) match the sensor's 0.50-0.55s concentric -- the drive window at 0.04 trims a bench's slow start; at onset 0 set 1 reads +5.9%. Scatter dominates (Rule #6), so NO bench window is fitted this round; 0.03 / 200 / 1.6 are gone. The slow LAST press (2.6x the median duration) meets the edge rule fitted on descents and is dropped on 10-06, 10-02 and set 3 -- the bench's open RULE.** **Round eleven (11-06, 135x8 on 714, live): ROM -12.6% -- the STATURE yardstick read the supine span as a stature and convicted the shoulder ruler; with it standing down on a lying posture the take reads +2.5%. The plate: 724 samples at 0.90, locked 866 of 994, aspect 1.96, boxed 7% SMALL, admitting it costs 3.7 points (+6.2%), not shipped. Mean -8.6% / peak +6.9% at the shared record, the scale's error. Next: the next bench on the yardstick rule; the window after that.** |
 | Pendlay Row 135 | 10-30 x2 (plus 10-09 x3 candidates) | set 1 **-10.8%** (46.9 vs 52.6): the depth ruler read -64% and the collapse carried half of it; set 2 on 703 **+52.8%** (78.4 vs 51.3): the grip yardstick threw out 2 of 3 rulers off a grip read NARROWER than the shoulders (0.755) and the shoulder span shipped alone; mean +24%/+90%, peak +6%/+69%; set 3 on 705 **+23.2%** (70.1 vs 56.9) with NOTHING rejected and no yardstick abstention -- a plate boxed 19.2% too small took 86% of the scale off 20 frames at 0.44 confidence with zero lock held | **round four: the row's own depthRulerUncertainty 0.6: set 1 -10.8% -> +0.6%. Round five: a yardstick that would convict a strict majority of the rulers stands down (`rejectImplausibleScales`), set 2 +52.8% -> **+2.85%** at the row's record; a RULE, nothing else in the corpus moves (the only other rejection is the 10-01 squat's plate at 1 of 5). **Round six: set 3 is the plate and NOT the yardstick rule (that rule was never engaged) -- the collapsed 3D pair was the closest witness at -7.3% and held 7% of the weight. The plate's unearned precision is the open lever.** Next: that, then the window -- the phase is short because the bottom of a Pendlay rep is a hand at the plates (set 2: 280 of 579 points a lone hand carried)** **Round eight: on the drives the row reads -16% / +39% / +10% on the mean -- a lone-hand trace either way round, pinned at what it reads and not fitted. 10-02 counts all ten rows on the drives (nine on the lowerings).** |
 | Barbell Shoulder Press 65 / 85 | 10-30 x3 (65x8 on 701, 85x8 on 703, 85x8 on 705). **ONE LIFT, not two** -- Scott, 2026-10-31: "The push press is the shoulder press, they don't have another name." The OVR's "Push Press" label is its own vocabulary | set 1 ROM **+1.3%** (63.0 vs 62.3 over the eight real reps; the OVR counted the lowering as a ninth), mean **-13.5%**, peak -7.2%; set 2 ROM -8.1% (28 dropouts, 206 wrist frames under the floor; the plate boxed 1.48x and kept out), mean -2.7%, peak +0.8%; set 3 on 705 ROM **+3.1%** (61.8 vs 59.9), mean **-2.4%**, peak +12.7% | **round five: the press's own driveOnsetFraction 0.08 (shared 0.04 opens the window on a strict press's dead-stop start): set 1 mean -13.5% -> -3.8%, set 2 -2.7% -> 0.0%, 10-02 push-press fixture -3.8% -> +2.9%; 0.10 is the NEXT step if the next press still reads low. Smoothing stays shared (200 costs the press peaks 6-8 points). **Round six: 0.08 HOLDS on a take it was not fitted on (mean -2.4%), so do NOT spend the 0.10 step -- round five's trigger was "if the next press still reads low" and -2.4% is not low. And set 3's axisForeshortening is 1.188 (1.56m of 2.89m along the lens, against the row's 1.007), so it is not a take to fit to.** 7 of 8 on ALL THREE sets: the 8th is folded into the downward re-rack -- a segmenter RULE, still open** **Round eight: on the DRIVES the press reads +3.5% / -2.7% / +2.4% on the mean at the SHARED 0.04 -- so 0.08 and 0.12 (fitted to lift a lowering that read low) are gone and the press reads the shared copy. Peaks +18 / +9 / +26% with 5 / 1 / 4 of 7 reps capped at 2.0x, recorded. And the missing rep is the FIRST press, merged with the clean into one 2.6m upward phase, not the eighth folded into the re-rack.** |
 | Dumbbell Shoulder Press 35 | 11-06 x1 (set 1 on 714; the OVR's "Push Press" x10, reps 1-2 the set-up) | **+47.0%** (85.6 vs 58.2): EVERY ruler high -- shoulder +84% (landmarks collapsed to 55% with the arms overhead; grip/shoulder 1.735 under the barbell rule's 1.85 ceiling), height +44% (ankle wandering 420px, wrists at the top edge), the collapsed 3D pair +21% (the bone median landed on the upper arm; torso and shin read the sensor within 2%); mean 1.52 vs 0.834, peak 2.78 vs 1.36, 7 of 8 | **round eleven: its own `biacromialToleranceFraction` 0.4 (+47.0% -> +41.8%; loosening the height ruler instead reads +49.5%). Next: 0.6 if it reads the same way; the 3D bone pick (shared) and the ankle wander are the mechanisms. The dumbbell class locked 30 of 741 frames at 0.60 -- weak, correct, recorded.** |
@@ -1620,7 +1653,7 @@ any rule about which 3D bone to trust may ship. Both read HOLD today. See "The c
   `the-drive-window-was-fitted-on-thirteen-sets.test.ts`, NOT refitted the same day the labels
   flipped. Re-derive from the corrected replay, never from a note dated before 11-05.
 - Re-fitting the bench's window or cap on the drives today (11-05): the clean benches scatter from
-  -5% to +47% at onset 0 and +4% to +47% at 0.04. Rule #5.
+  -5% to +47% at onset 0 and +4% to +47% at 0.04. Rule #6.
 - Making the agreement test symmetric for EVERY ruler (10-29 round two): the 10-05 Back Squat goes
   from -3.58% to +24.43%, because its height ruler sat at 0.7 of the body rulers, was the one near
   the sensor, and was admitted from THEIR end. The asymmetry is load-bearing for body rulers and a
@@ -1670,7 +1703,7 @@ any rule about which 3D bone to trust may ship. Both read HOLD today. See "The c
   bench's own takes and 0.08 overshoots the press 5-6% low. The values were not wrong to try; the
   evidence for them was measured through a bug.
 - Fitting `DEPTH_RULER_BIAS`: depth has read HIGH on every take since the height went on file
-  (+14, +22, +27, +35, +38, +44%), scatter as wide as the bias. Rule #5.
+  (+14, +22, +27, +35, +38, +44%), scatter as wide as the bias. Rule #6.
 - Refusing the shoulder ruler: the only good voter on a bench (10-09).
 - Admitting the plate on a HINGE: the retrained detector boxed the plate 1.75x (10-19) and **2.19x
   (10-29)** too big on the two RDL takes read since the retrain, against 1.01-1.03x on held-out
@@ -1722,7 +1755,7 @@ any rule about which 3D bone to trust may ship. Both read HOLD today. See "The c
   ~1.64 against 1.48 (+10%); set 1's +24%/+6% at its own corrected scale. The harness onset sweep
   on set 2 at the corrected scale: 0.04 -> +17%, 0.02 -> +5%, **0.01 -> +1%**, 0 -> -11%. One take
   points at a row window near 0.01; set 1 has not been swept; NOT fitted on one take with a
-  half-carried trace (Rule #5).
+  half-carried trace (Rule #6).
 - The press's set 2 range of motion, -8.1% with the scale within 2% of set 1's: 28 dropouts and
   206 wrist frames under the floor on an 85lb press filmed head-on. A trace, not a scale.
 - Bench set 2 has a sensor screen and no Forge capture in the export. Either the camera did not
@@ -1802,7 +1835,7 @@ take, and HELD on the development branch while he films.
 
 - **The object of known size has voted in the scale on 7 of 35 takes** (bench 2 of 5, RDL 3 of 8,
   Pendlay row 1 of 3, barbell press 1 of 3, and never on the Back Squat's 8). On the takes with detector telemetry the
-  squat's plate was seen on 0 of 2 and the bench's on 2 of 3. Rule #4's open item, as a count.
+  squat's plate was seen on 0 of 2 and the bench's on 2 of 3. Rule #5's open item, as a count.
 - **`depth` is the furthest ruler from the sensor more often than any other**: 5 of 8 squats
   (+21.6 / 27.3), 3 of 8 RDLs, 3 of 4 dumbbell presses (+44.9 / 45.0), 2 of 3 Pendlay rows (-53.5).
   It leans HIGH on the standing lifts and LOW on the rows.
@@ -1815,7 +1848,7 @@ take, and HELD on the development branch while he films.
 **Why nothing is adopted, in numbers.** Learned trust, held out: squat 2.17% -> 4.58%, bench
 4.88 -> 6.32, RDL 7.16 -> 7.19; the other four lifts have 3 or 4 sets and learning starts at 5.
 Bone rules: 8.7% to 10.2% against today's 9.2%, each worse on at least one lift. The take-to-take
-wobble (Rule #5) is larger than anything a weight can remove, which is what the 11-11 all-sets
+wobble (Rule #6) is larger than anything a weight can remove, which is what the 11-11 all-sets
 rule already said; this measures it on the two levers people reach for next.
 
 **What it is for, then.** The verdicts are pinned in
@@ -1877,7 +1910,7 @@ not a ledger row. Next on the bench: what hides the wrist at the chest from this
   still); set 1 only landed because the shoulder ruler voted. On set 3 the shoulder was refused on
   the left (spread 0.444) and voted on the right at a spread of 0.62 reading 2x high. Swept and
   rejected: body3D 0.3 (set 1 right +22%, set 3 left -42%), depthRulerBias 0.6 (moves nothing; the
-  collapse is weighted, not biased, on these takes). Rule #4: the dumbbell was found (19 and 45
+  collapse is weighted, not biased, on these takes). Rule #5: the dumbbell was found (19 and 45
   candidates) and never held a lock (best confidence 0.60-0.63), and has no standard size anyway.
 - The press finds 7 of 8 on set 3 (the set-up merged with the first press, as on 11-06).
 - The row's timing was left at 0.01: 0 reads the left closer and the right further.
@@ -1987,7 +2020,7 @@ if there's multiple, fix them. We are trying to get to 0% deviation from the OVR
   row), `driveOnsetFraction` 0.04 -> 0.02. Left -9.0 -> -4.4, right +9.2 -> +10.5, mean absolute
   9.1 -> 7.5, the side-to-side spread 18.2 -> 14.9 points. **0.6 is the next step** (-2.7 / +11.0).
   The two sides need scales 1.45x apart (2.14e-3 against 3.11e-3) because the phone sat at a different
-  distance from each arm; that is the take's geometry and no constant closes it (Rule #5).
+  distance from each arm; that is the take's geometry and no constant closes it (Rule #6).
 
 **Swept and NOT shipped:** the press's height uncertainty alone (0.4 gives +35 / +41); the press's
 shoulder tolerance 0.8 (moves the two takes apart, +23.7 / +29.1); velocity smoothing on any of the
@@ -2097,7 +2130,7 @@ squats their 4% accuracy. So the constants did not move. The two big misses had 
   1.7 (`shared/tracker-arbiter.ts`; a disc 54 degrees off-axis reads 1.7), and a plate that
   corroborates with NOTHING while two or more other rulers are present steps out of the vote
   (`reconcileScaleEstimates`). Before this a lone plate won by rank, which is a leader wearing a
-  rule's clothes (Rule #2). A plate anything agrees with keeps its rank; one against one is still
+  rule's clothes (Rule #3). A plate anything agrees with keeps its rank; one against one is still
   rank's to break.
 - **The bench reached the tracker with `movementType` null.** The program row was a copy that
   never carried the library's "Push", so the expected pattern, the torso-at-rest rule and the
@@ -3615,7 +3648,7 @@ emits `body3DHeightM` and `body3DHeightSource` on each 3D frame for this. No hei
 the reference skeleton is still offered, at 12% stated uncertainty (Rule #1). A correction
 outside 1.35x either way is refused as a correction, not as a ruler. Trust order in
 `reconcileScaleEstimates`: plate, measured grip, **body_3d**, learned bone, height, shoulders.
-It is one candidate among the others and decides nothing alone (Rule #2). Recorded in
+It is one candidate among the others and decides nothing alone (Rule #3). Recorded in
 `scaleCandidates` as `body_3d:<bone>:<measured|reference_corrected|reference_uncorrected>`
 with the bone length in metres and the 3D frame count.
 
@@ -4207,7 +4240,7 @@ count of nine matched the sensor's nine.
   outvoted the third; the third was right (set 10 minutes earlier, and the grip in pixels
   between the two takes, both say 0.0039). The in-plane and depth rulers are both read off
   Vision's 3D body pose. When it scales the skeleton wrong they go wrong together, and they
-  were counted as two independent witnesses. Rule #2: two readings from one sensor are one
+  were counted as two independent witnesses. Rule #3: two readings from one sensor are one
   vote. `reconcileScaleEstimates` now collapses the pair into one witness before clustering
   (both sources still reported).
 - **The blend is weighted by evidence.** Across seven sensor-paired benches the shoulder
@@ -4331,7 +4364,7 @@ fixture `bench-set8-2026-09-29.json`, pinned by `bench-set8-axis-witness.test.ts
   trace segmented along the image vertical gives ten reps of 34cm at 0.87 m/s. The trace's own
   covariance axis was no better (five reps at 2.15): a take whose grip pairs are wrong is a
   take whose jitter is large, and the covariance follows the jitter.
-- **The fix is the Rule #2 shape**, `reconcileMovementAxis`: the grip axis is a witness held
+- **The fix is the Rule #3 shape**, `reconcileMovementAxis`: the grip axis is a witness held
   against the image vertical, and further than `MAX_GRIP_AXIS_FROM_VERTICAL_DEG` (45) from it
   the vertical governs (`axisSource: "vertical_over_grip"`, `gripAxisFromVerticalDeg` recorded
   whichever won). A barbell lift filmed by an upright phone moves within a few tens of degrees
@@ -4667,7 +4700,7 @@ non-change in `four-lifts-beside-ovr-2026-10-05.test.ts`.
 ### Also read, not acted on
 
 - **`depth` carries `weightPct: 0` on both set-1 barbell lifts.** It is collapsed into `body_3d`
-  before the vote (two readings from one sensor are one vote, Rule #2, build 578), so a zero
+  before the vote (two readings from one sensor are one vote, Rule #3, build 578), so a zero
   there is the collapse working, not the ruler being ignored. Worth saying because it reads like
   a silenced sensor in the export and is not one.
 - **The plate scale is still unusable where it votes.** Pendlay Row set 1: `plate` 1.307 against
@@ -4801,7 +4834,7 @@ export (`/api/admin/tracking-report/captures/recent`), and nothing here is a com
 it arrives.
 
 **What build 618 actually carries**, because it decides what this pairing can and cannot test.
-618 was cut from `aba3cdf0`, which is BEFORE the Rule #4 tracker audit (`40a49804`) and before
+618 was cut from `aba3cdf0`, which is BEFORE the Rule #5 tracker audit (`40a49804`) and before
 the accuracy batch (`cff85511`). So 618 has:
 
 - the height ruler refit, `HEIGHT_RULER_UNCERTAINTY` 0.05 -> 0.1 (the one thing this pairing is
@@ -5010,7 +5043,7 @@ to see.
 The plausibility gates (a frame implying an impossible velocity), the occlusion windows and the
 arbiter's grip-width threshold. Those are statements about physics and about the camera, not
 about the lift, and splitting them 270 ways would mean 270 uncalibrated guesses where today there
-is one considered number. Rule #2 applies to constants as much as to sensors: a number nobody can
+is one considered number. Rule #3 applies to constants as much as to sensors: a number nobody can
 fit is not improved by having more copies of it.
 
 ### Nothing moved, and it is proved three ways
@@ -5064,7 +5097,7 @@ default until the record is plumbed through the plugin. `tracker-arbiter.test.ts
 against the DEFAULT, so the two cannot drift on the value they do share. **A fitted per-lift
 arbiter number would be inert on the phone until that plumbing lands, so do not fit one before
 then: it would read as applied and not be.** That plumbing is the next piece of this work and is
-an `ios/` change, which under Rule #2 means naming the sensor it touches -- it touches none, it
+an `ios/` change, which under Rule #3 means naming the sensor it touches -- it touches none, it
 only changes which number overwatch compares against, and it removes nothing.
 
 Still green and still bit-identical: 326 files, 3,602 tests, the four OVR fixtures and the
@@ -5202,7 +5235,7 @@ device scale from a stored trace -- `STORED_TRACE_ALONG_AXIS`):
 Median absolute error 16.4% -> 2.8%. **Bench set 2's -43% is the same shoulder-ruler story read
 the other way**: its shoulder span measured 120.2px against 95.7 and 96.1 on the sets either side,
 the agreement cut dropped it as the outlier, and body_3d was left holding 100% of the weight
-alone -- a lone uncorroborated ruler, which is Rule #4's complaint exactly. With shoulder_width's
+alone -- a lone uncorroborated ruler, which is Rule #5's complaint exactly. With shoulder_width's
 weight halved the cut has less to overturn.
 
 **The rep count is NOT separately fixed and is not separately broken**: the three sets that read 9
@@ -5250,7 +5283,7 @@ produced:
 landed inside 22%, and the one with three landed inside 8%. `scaleCorroborated` was already false
 on all three, and nothing acted on it or made it findable.
 
-This is RULE #4 measured on real sets rather than argued: *a number corroborated by one system is
+This is RULE #5 measured on real sets rather than argued: *a number corroborated by one system is
 not a trusted number, it is an assertion.* It has been in CLAUDE.md since 2026-10-05 as a
 statement about the OBJECT tracker; these three takes say it holds just as hard among the body
 rulers, and names the price: about 38%.
@@ -5451,7 +5484,7 @@ Two things are ruled out and the ruling-out is the useful part:
 
 It is also the geometry where part of the bar's travel points down the lens, and everything this
 pipeline reports about distance is an in-image projection. `client/src/lib/axis-foreshortening.ts`
-is the measurement: the 3D pose is already running on every take (Rule #2), `body3DJoints` carry
+is the measurement: the 3D pose is already running on every take (Rule #3), `body3DJoints` carry
 camera-space metres, so the wrist's displacement between the extremes of the take has both a full
 3D magnitude and an in-image component, and the ratio is the foreshortening.
 **IT CORRECTS NOTHING** -- same discipline as `measuredPosture` (build 623), because one paired
@@ -5544,7 +5577,7 @@ rejected, each for a measured reason:
 - **Admitting the refused plate.** The bench's object system DID find its implement -- 18 frames at
   0.88-1.00 confidence, aspect ratio 0.80, which is a disc -- and both gates that threw it away
   (`size_vs_grip`, `too_large_for_a_plate`) measure it against the GRIP, the one yardstick a supine
-  side-on athlete cannot provide. That is Rule #4's "a rejected object read is a bug report"
+  side-on athlete cannot provide. That is Rule #5's "a rejected object read is a bug report"
   exactly. But the box was 457px, and a 45cm plate at 457px implies 0.98e-3 m/unit, which reads the
   set at 5.9cm. The gate was right on this take even though its yardstick is suspect -- the row's
   shoulder ruler, one section up, is the same shape.
@@ -5956,13 +5989,13 @@ refused plate would have produced:
 
 Admitting the plate would have made every one of them dramatically worse. **The gate is not too
 tight; the detector's box is wrong**, and `size_vs_grip`, `aspect_ratio` and `too_large_for_a_plate`
-all fired correctly. Rule #4 says a rejected object read is a bug report — this says which
+all fired correctly. Rule #5 says a rejected object read is a bug report — this says which
 component the bug is in, and CLAUDE.md already names the cause: the CoreML model is undertrained
 (barbell 3 labelled boxes, 225 of 266 raw images unlabelled).
 
 **So NOTHING was refitted this round, and the evidence forbids it.** On the bench the two body
 rulers AGREE with each other (`shoulder_width` 0.003502, `body_3d` 0.003525, 0.7% apart) and are
-BOTH 27% low — exactly the failure Rule #4 describes, body rulers agreeing by construction and
+BOTH 27% low — exactly the failure Rule #5 describes, body rulers agreeing by construction and
 corroborating nothing. No blend of what the bench measured reaches 0.004477; the highest candidate
 it produced was `depth` at 0.003837. The row is the opposite shape: `shoulder_width` 0.005892
 against `body_3d` 0.003367, 1.75x apart, with the truth at ~0.004629 — between them, much nearer
@@ -6012,7 +6045,7 @@ you go or have it learn from the videos it can see"* / *"Ai overwatch needs to l
 frame's object centre, the body yardstick, and a window of recent spans from THIS take; it
 returns `agree | object_suspect | body_suspect | cannot_judge` and keeps nothing. Every take
 starts from zero. It does not learn what a bar looks like, where an athlete should stand, or what
-a camera should expect — and it must not: Rule #2 makes it the one arbiter that owns no sensor,
+a camera should expect — and it must not: Rule #3 makes it the one arbiter that owns no sensor,
 and a model inside it would make it a leader. **The only thing in the whole pipeline that learns
 across takes is `users.bodyModel`**, a per-athlete grip span.
 
@@ -6090,7 +6123,7 @@ number** — so it is shared, and every movement gets the benefit at once.
 tracker, exactly as the architecture requires. The first reading of the audit — that overwatch
 never runs on the implement-less modes — was wrong and is corrected here.
 
-What is true is worse, in Rule #4's own words. Its findings went to **one debug log line**
+What is true is worse, in Rule #5's own words. Its findings went to **one debug log line**
 (`overwatch=\(overwatch.summary)`), and the only overwatch numbers that reached an export rode
 inside `objectLock`, which is gated on `coreMlDetectionEnabled` — which is `coreMlTargetLabel
 != nil`, which comes from `trackingMode`, which **jump, sprint, mechanics and horizontal-load
@@ -6121,7 +6154,7 @@ calibration session has ever been able to read it.
 The two freeze causes are counted apart because they mean different things and only one of them
 is a tracker problem. It **records and gates nothing** (Rule #1): `judge()` is untouched and still
 makes every decision; this reports what it already decided. It appoints no sensor and removes none
-(Rule #2).
+(Rule #3).
 
 `overwatch-reports-on-every-mode.test.ts` pins both emissions, that neither is wrapped in the
 detector's flag (which is exactly how the four modes went silent), the two separated causes, the
@@ -6137,7 +6170,7 @@ movement" becomes a measurable claim for the first time — and a measurable cla
 acting on a learned pattern) is the next step and wants the evidence first.
 
 **Still not done:** the four implement-less trackers pass no `trackingMode` at all, so their
-object detector is inert and Rule #4's "name what it DOES have — a box, a ground plane — or
+object detector is inert and Rule #5's "name what it DOES have — a box, a ground plane — or
 record explicitly that it has none" is unmet. That is a separate change and is named here so it
 is not mistaken for finished.
 
@@ -6351,7 +6384,7 @@ On the row it is the opposite: body_3d −9.2%, shoulder +62.0%.
 ### THE OBJECT BOX IS 2–7× TOO BIG, AND NOW SAYS SO WITHOUT A SENSOR
 
 Scott: "what happens when the camera can't find my shoulders, it should still be relying on the
-barbell which can get an accurate frame almost everytime." Right, and that is Rule #4. The
+barbell which can get an accurate frame almost everytime." Right, and that is Rule #5. The
 implement IS found — 438, 135 and 431 frames on the three takes. What fails is sizing it:
 
 | take | boxed | a 45cm plate at this take's scale | ratio |
@@ -6385,7 +6418,7 @@ beside the OVR; this cannot. It is the number that says whether the retrain work
 ## Set 2 beside OVR, 2026-10-09 — a lone plate took the whole scale, and the fix lands all three inside 1.5%
 
 Scott filmed a second set of each lift an hour after the first and exported again. **This is the
-pairing that settles Rule #5**, because the sensor reports its own repeatability beside Forge's.
+pairing that settles Rule #6**, because the sensor reports its own repeatability beside Forge's.
 
 | lift | OVR set1 → set2 | FORGE set1 → set2 |
 |---|---|---|
@@ -6416,7 +6449,7 @@ tested `voters.length >= 3` — and `voters` is counted AFTER the 3D-pose collap
 and `depth` into one witness. A take whose rulers are {plate, body_3d, depth} — the commonest
 shape there is — therefore arrives with TWO voters and the guard sleeps.
 
-The collapse is right about *agreement* (Rule #2: a correlated pair must not out-vote a third).
+The collapse is right about *agreement* (Rule #3: a correlated pair must not out-vote a third).
 Reusing its output as a *corroboration count* is a different question: two readings that agree
 with each other to 3% and both disagree with the plate by 2.5× are not "one against one, a tie
 rank may break". The count is now taken on independent non-plate READINGS, before the collapse.
@@ -6553,7 +6586,7 @@ already inside 5%, because every ruler uncertainty is SHARED (see CLAUDE.md, "on
 per-lift values").
 
 What the row needs is the one ruler in the scene whose real size is KNOWN, and that is the object
-(Rule #4: "a number corroborated by one system is not a trusted number, it is an assertion").
+(Rule #5: "a number corroborated by one system is not a trusted number, it is an assertion").
 That ruler has never worked. It is recorded here three sessions running:
 `plateScaleIfAdmitted` 3.9× / 4.7× / 1.9× too small on 2026-10-07, every gate refusing it
 correctly, and the barbell class producing `candidatesSeenOfClass: 0` on every barbell take ever
@@ -6759,7 +6792,7 @@ registry the way `maxShoulderSpanSpread` was moved there on 2026-10-08. Not move
 move on the morning of a filming session is how a number drifts -- but it is the next
 candidate, and until then a bench-fitted body_3d uncertainty would move the squat.
 
-**Why "5% one day, 40% a few days later" is not the registry failing.** Rule #5 (2026-10-09):
+**Why "5% one day, 40% a few days later" is not the registry failing.** Rule #6 (2026-10-09):
 the same lift on the same build disagrees with itself by 6-24% between two sets minutes apart
 (bench ROM 25.7 vs 32.5cm on build 637). A single take lands anywhere in that cloud, so one
 session reads as a win and the next as a regression with no code change between them. The
@@ -6893,7 +6926,7 @@ awaiting Scott's word, not part of this one.
 3. Tried to read today's numbers straight off the production database from the sandbox -- not
    possible (the environment's network policy refuses the Postgres host; HTTPS only). The
    numbers wait on the re-downloaded export.
-4. Nothing fitted. Rule #5: with no Forge number in hand there is no scatter to measure and no
+4. Nothing fitted. Rule #6: with no Forge number in hand there is no scatter to measure and no
    bias to fit.
 
 ### OVR ground truth, 2026-10-19 (Scott, 36, all 135 lb except the jump squat at 1 lb)
@@ -7000,7 +7033,7 @@ What the blend shows on RDL set 2:
 - `plate` 0.00205555 is present and 42.8% BELOW what is required; `plateSteppedOut: false`
 - `blended: false` -- one candidate won, not a blend
 
-This is Rule #4's failure stated exactly: two body rulers built from the same landmarks agree
+This is Rule #5's failure stated exactly: two body rulers built from the same landmarks agree
 with each other, corroborate nothing, and are wrong together. The 2026-10-07 bench was the same
 shape in the other direction (two body rulers 0.7% apart and both 27% low).
 
@@ -7008,7 +7041,7 @@ shape in the other direction (two body rulers 0.7% apart and both 27% low).
 `BODY_3D_CORRECTED_UNCERTAINTY` or the height correction inside `body-3d-ruler.ts`, both SHARED
 across all 269 records (`FITTED_OVERRIDES` is still empty), so moving either moves the back squat
 that is currently at -1.5% and the box jump with it. The RDL's bias (+12%) now exceeds its
-set-to-set spread (-1.4%) for the first time, which by RULE #5 makes a fit admissible in
+set-to-set spread (-1.4%) for the first time, which by RULE #6 makes a fit admissible in
 principle -- but on ONE hinge, on the first session this input has ever existed, with the
 standing lift moving the opposite way on the same change. And a constant fitted at the end of a
 long session is how a bad one gets in. **What settles it is one more hinge filmed with the height
@@ -7016,7 +7049,7 @@ on file**, read against the sensor, beside a standing lift as the control.
 
 ### THE SCATTER IS NOW SMALLER THAN THE BIAS ON THE BARBELL LIFTS, WHICH IS NEW
 
-RULE #5 exists because a 10-25% bias was being fitted out of a 6-24% spread. Today, same
+RULE #6 exists because a 10-25% bias was being fitted out of a 6-24% spread. Today, same
 athlete, same load, minutes apart:
 
 | lift | Forge set1 -> set2 | the SENSOR's own |
@@ -7041,7 +7074,7 @@ what an old comparison meant.
 **It has four rows, from 2026-10-04 and 2026-10-05, and none of these three.** They were tried
 and refused, which is worth recording because the refusal is the mechanism working. The candidate
 scales written down above are real but the `body_3d` figure in them is the POST-COLLAPSE witness
--- the geometric mean of the raw body_3d and depth candidates, which vote once (Rule #2, build
+-- the geometric mean of the raw body_3d and depth candidates, which vote once (Rule #3, build
 578) -- so the raw `depth` is absent, and a row without it cannot reproduce its own shipped
 scale. A row that cannot be replayed is exactly the fiction the ledger exists to refuse, so prose
 is not a source for one; the faithful-record assertion would have caught it rather than a reader.
@@ -7140,7 +7173,7 @@ really did, not a model of it:
 | Back Squat set 1 | 0.003649 | — | 0.003958 (+8.5%) | 0.004158 (+13.9%) | **0.003242 (-11.2%)** | 0.004057 (+11.2%) | 0.003453 | **-5.4%** |
 
 **On the RDL the in-plane 3D ruler is within 1.1% of the sensor on BOTH sets, and the blend throws
-that away.** `body_3d` and `depth` are one sensor and vote once (Rule #2, build 578), collapsed as
+that away.** `body_3d` and `depth` are one sensor and vote once (Rule #3, build 578), collapsed as
 their geometric mean -- and the mean of -1.1% and +27.1% is +12.1%, which is the set's entire
 error to within a tenth of a percent. Set 1 says the same thing: -0.8% and +35.3% collapse to
 +15.8% against a blend of +16.4%.
@@ -7162,7 +7195,7 @@ giving `correction = 1.905 / 1.80 = 1.0583`, and `inPlaneSamples` multiplies the
 `DEPTH_RULER_BIAS` (0.9) was fitted on 2026-09-29 sets 5, 6 and 7, when no height was on file and
 the correction was 1, so its zero absorbed the uncorrected state. **That is a hypothesis with a
 mechanism and four same-day points, NOT a fit**: 1.0583 does not account for +27% on its own, the
-four takes are one athlete on one day, and Rule #5 forbids fitting a bias out of a signal whose
+four takes are one athlete on one day, and Rule #6 forbids fitting a bias out of a signal whose
 scatter has not been measured on this configuration. Named here so the next session does not
 rediscover it.
 
@@ -7367,7 +7400,7 @@ caught five of them.
   slot at uncertainty 0.05** (`av-jump-tracker-dialog.tsx:346`) and is renamed "box" only in the
   diagnostics. With it voting it takes 72.7% and the set reads ~-29%, not the -12.9% recorded -- so
   something dropped it (`rejectImplausibleScales`) and **the export does not say which**. Every box
-  jump figure in this section is from the no-box reconstruction. Rule #4: the box IS that take's
+  jump figure in this section is from the no-box reconstruction. Rule #5: the box IS that take's
   object witness, and its rejection is unrecorded.
 - `VELOCITY_SMOOTHING_MS` has never been swept on a squat or a hinge.
 - `MAX_PEAK_TO_MEAN_RATIO`'s cap has never been scored against the sensor on either.
@@ -7512,7 +7545,7 @@ Ten dialogs remain unwired and the list says why for each. They fall in three gr
   timed sprint runs no scale blend and its gate is in yards per second;  a sled push takes its
   scale from a known distance. Wiring either means putting that mode's own number in the registry
   first, in its own units -- and for horizontal load it is the same one job as the open half of
-  Rule #4 for that mode, which names no object system either.
+  Rule #5 for that mode, which names no object system either.
 
 **And `FITTED_OVERRIDES` is still empty**, so all 270 records still hold identical values. Five of
 fifteen trackers CAN now be calibrated apart. None has been. Those are two different claims and
@@ -7615,7 +7648,7 @@ takes, one shape: the height ruler is low, the two body rulers are high, and the
 because they cancel.** That is not two correct rulers. Refitting the height ruler alone (which the
 10-20 audit calls the heaviest lever on this lift) unmasks the +13%; refitting
 `BIACROMIAL_HEIGHT_FRACTION` toward the 3D skeleton's 0.1934 (the 10-05 proposal) would push the
-shoulder ruler further from a sensor it already overshoots. Three takes is not a fit (Rule #5), and
+shoulder ruler further from a sensor it already overshoots. Three takes is not a fit (Rule #6), and
 the pattern is written on the board so the fourth and fifth squat are read against it.
 
 The mean reads -10% with ROM -1.9%, so the concentric window is ~9% long on this take
@@ -7843,7 +7876,7 @@ filming rhythm backgrounds it on every set.
 
 Always reading the file costs **18-22 seconds per take** (the plugin's own note at
 `AvBodyTrackingPlugin.swift` ~line 3330, measured on a real phone). That wait lands on every
-athlete, not on the one person calibrating, and Rule #2 already forbids paying for correctness
+athlete, not on the one person calibrating, and Rule #3 already forbids paying for correctness
 with the athlete's time ("Analysis time is cut by SPEEDING UP, never by CUTTING").
 
 So: **the live pass keeps drawing the athlete's numbers immediately, and the file pass runs behind
@@ -7934,7 +7967,7 @@ analysis pixels, median-of-7 smoothing, bottom against the top within 2.5s after
 (The first hip excursion in the trace, at 1.0s, moves the hip 332px and the shoulder 40px -- the set-up, not a squat -- and is left out.)
 Set 1 reads range of motion **-8.3%** off the shoulder, so the hip would read it about **-12.7%**.
 **A hip bar point is +17 points on set 3 and -4.4 on set 1.** Two takes, opposite answers: this is
-Rule #5's case exactly, and the shoulder/hip ratio itself moves with depth (1.05 on 31.5in reps,
+Rule #6's case exactly, and the shoulder/hip ratio itself moves with depth (1.05 on 31.5in reps,
 1.17 on 22.5in reps), which is a geometry to model, not a constant to fit. **Not changed.**
 What would settle it: the witness trace on the 10-29 and 11-05 squats (the server derives it at
 download from the stored skeleton file, so a fresh export of those days carries it) -- five more
@@ -8169,7 +8202,7 @@ filmed arm and eight on the other ("skip reps 1 and 2 as they were also setup re
 | Dumbbell Shoulder Press | 582 usable, 491 both-hand | class **dumbbell** (right), 100 CoreML frames at 0.60, lock held **30 of 741**, 70 breaks on low confidence | judged 741, frozen 0, 69 body-suspect |
 | Single-Arm Dumbbell Row | 632 usable, **537 lone-hand carries, 84 midpoints, 11 bare** | class **plate (WRONG)**: `bent_over` forced it before the equipment map; 14 frames at 0.37, lock held **0 of 963** | judged 963, frozen 0 |
 
-So: all three ran on all three takes (Rule #4 met in the sense of RUN and RECORD), the object
+So: all three ran on all three takes (Rule #5 met in the sense of RUN and RECORD), the object
 system asked for the right class on two and the wrong one on the row, and the detector's dumbbell
 class is weak on a press (a 0.60 mean confidence and a lock on 4% of frames) where its plate class
 is strong on a bench. Overwatch's `framesFrozenByLandmarks` is 0 on all three.
@@ -8213,7 +8246,7 @@ and the default apart.
 **Velocities at the shared record:** mean -8.6%, peak +6.9%, rep for rep 0.60 / 0.66 / 0.68 /
 0.65 / 0.66 / 0.65 / 0.60 / 0.60 against 0.71 / 0.73 / 0.74 / 0.73 / 0.72 / 0.72 / 0.66 / 0.64.
 The mean's error is the scale's -12.6% and a window reading long; the corrected scale alone would
-take it to about +4%. NOT fitted (Rule #5, and the bench's window is the open rule from round
+take it to about +4%. NOT fitted (Rule #6, and the bench's window is the open rule from round
 eight). Ledger row `2026-11-06-bench-press-set-1`, `liveErrorPct` +2.53%.
 
 ### Dumbbell Shoulder Press 35lb x8: +47% on range of motion, EVERY ruler high
@@ -8280,7 +8313,7 @@ fault, and that is the whole finding:
    `bent_over` lift asked for a plate whatever it was performed with. For a barbell the map says
    plate anyway, so the order never showed until the first dumbbell lift was filmed. 14 frames at
    0.37, no lock on 963 frames: the detector has a dumbbell class (430 labelled boxes, box ratio
-   1.00 held out) and spent the take looking for an object that was not there. Rule #4's "a
+   1.00 held out) and spent the take looking for an object that was not there. Rule #5's "a
    tracker names the object it expects". **The equipment's own class comes first now; "plate" is
    the fallback for an implement with no class of its own**
    (`a-dumbbell-lift-asks-for-a-dumbbell.test.ts`). Every barbell lift resolves exactly as before.
@@ -8396,7 +8429,7 @@ about +1% on each. On the ledger's sealed rows the live replay reads it as a was
 four worse: -4.81 -> -3.69, -1.74 -> +0.01, -2.04 -> -1.03, +2.07 -> +3.03, +1.20 -> +2.45, +1.60
 -> +2.49, +1.07 -> +2.09), and the sealed-row limit is why -- a row carries the shoulder floor,
 not the grip-loosened 0.38-0.40 the phone stated on the 10-29 and 11-05 takes, so their live
-numbers sit a point or two high of the as-filmed truth. Rule #5 was applied: the step is a step
+numbers sit a point or two high of the as-filmed truth. Rule #6 was applied: the step is a step
 and not a fit.
 
 **Measured and rejected, both in the romCm comment in bar-tracking.ts.** The drive-window
@@ -8492,7 +8525,7 @@ drive holds a 0.239s hole (t 4436 -> 4675, three low-confidence lone-hand points
 the bar 30cm further on when the trace resumed, 61% of the phase's distance inside one gap, and
 both neighbouring gaps 0 so nothing in the export said so -- averaged in with seven reps reading
 +3.6%. Reps 2-8 against the sensor's: +1 / +13 / +12 / 0 / +8 / -6 / +15%, where the sensor's own
-rep-to-rep spread is 5%. The scale is noisier than it is biased (Rule #5).
+rep-to-rep spread is 5%. The scale is noisier than it is biased (Rule #6).
 
 **The sample-starvation rule** (shared, `SAMPLE_STARVED_GAP_MULTIPLE` 3 and
 `SAMPLE_STARVED_MIN_DISTANCE_SHARE` 0.5 in bar-tracking.ts): a rep whose phase holds a gap past 3x
@@ -8649,7 +8682,7 @@ SHARED window with no number of its own; its peaks are high and 4-5 of 7 reps ar
 on two sets -- the cap and the smoothing were both fitted on descents and are the press's next
 read, not today's fit. **Bench:** the drives read high everywhere because the drive window trims
 a bench's slow start (whole upward phases 0.33-0.60s match the sensor's 0.50-0.55s; the trimmed
-window does not), and the scatter at any one fraction spans 40 points. Not fitted (Rule #5).
+window does not), and the scatter at any one fraction spans 40 points. Not fitted (Rule #6).
 **RDL and row:** scale and trace faults the drive now reads honestly.
 
 ### Rep counts moved both ways, and the ones that fell are one rule
@@ -8853,7 +8886,7 @@ velocity's numerator and its denominator each come from.**
 takes with a sensor mean, rep counts unchanged at every fraction: 0.02 bias -6.1% / median 11.3%,
 0.03 +3.1% / 14.3%, 0.04 +6.5% / 11.7%. On the five clean takes that respond at all, 0.02 is median
 1.5% / bias -2.4% against 0.03's 3.0% / +3.2% -- tempting -- and the trace-poor bench goes -32.1%
--> -42.9% there. It closes the mean and widens the spread, which Rule #5 says is not the change.
+-> -42.9% there. It closes the mean and widens the spread, which Rule #6 says is not the change.
 
 **THE PEAK IS OPEN AND THE SMOOTHING IS ALREADY ITS BEST VALUE.** Swept on seven bench takes with a
 sensor peak: 165ms bias +3.0% / median 10.9%, **200ms +0.2% / 9.3%**, 240ms -2.7% / 10.3%, 280ms
@@ -9006,7 +9039,7 @@ CLAUDE.md's rule is to say that rather than imply coverage.
 
 ### NEXT, IN ORDER, AND NOT YET DONE
 
-1. **The plate's own scatter, as a diagnostic first.** Rule #5: measure the scatter before fitting
+1. **The plate's own scatter, as a diagnostic first.** Rule #6: measure the scatter before fitting
    anything. Two takes is two points and the fix wants the spread the samples already carry, not a
    constant fitted to a lock fraction. Ship `plateScatterFraction` (and the lock fraction and mean
    confidence beside it) and read it on the next filmed set.
@@ -9064,7 +9097,7 @@ on the day), the blend reads **0.004226, +2.85%** of the sensor's requirement. A
 0.2 it would read -10.6%, which is round four's number doing its job on a take it never saw.
 - A lone outlier is still rejected exactly as before (1 of 2 on the 09-29 bench, 1 of 5 on the
   10-01 squat); an exact half (2 of 4) is still rejected. Only the row's set 2 moves in the whole
-  corpus. Rule #1: the rule only ever ADMITS a candidate. Rule #2: it appoints nobody.
+  corpus. Rule #1: the rule only ever ADMITS a candidate. Rule #3: it appoints nobody.
 - Recorded, not silent: `calibration.scaleYardstickAbstained` (declared in the schema, printed as
   "Yardstick stood down" on the report) lists what the yardstick would have thrown out, so an
   admitted candidate and one nobody questioned are not the same blank.
@@ -9345,7 +9378,7 @@ Why the lone-plate rule slept: the agreement test is asked from the anchor's end
 body_3d the plate is 0.653 of it, |0.653 - 1| = 0.347 <= 0.4, admitted; anchored on the plate the
 body rulers are 1.53-1.72x away, refused. The cluster anchored on body_3d held all three, so the
 plate was never alone. `scalesAgree` now asks a PLATE from both ends: a ruler claiming a known
-size to 6% that cannot vouch for its anchor is a box of the wrong size (Rule #4), not a witness.
+size to 6% that cannot vouch for its anchor is a box of the wrong size (Rule #5), not a witness.
 With the plate refused the two body rulers blend to 0.00416, **-1.9%** of the sensor. So the
 square-on hinge's body rulers are within 2% -- where the oblique morning take had every ruler
 16-44% high -- and the record shipped at 697 did what it was built to do once the plate was out
@@ -9376,7 +9409,7 @@ The raw hip peak shipped on 697 answered its question: raw and smoothed are with
 every rep (2.00/2.19/2.21/2.14/2.48 against 2.03/2.24/2.30/2.20/2.40), so smoothing lag is not
 where the -15% comes from. What the two sets disagree about is whether the ankle's box ruler
 should divide the hip's velocities at all -- set 2 says no (the uncorrected peak is +2%), set 1
-says partly. Two takes that disagree by 17% on the same number are Rule #5's case exactly, so
+says partly. Two takes that disagree by 17% on the same number are Rule #6's case exactly, so
 **no jump number moved**; `uncorrectedConcentricMeanVelocityMps` and
 `uncorrectedConcentricPeakVelocityMps` ride beside the corrected ones in every box-set export
 now, and the next two box sets decide. The ankle's rise onto the box is consistent at 1.20-1.22x

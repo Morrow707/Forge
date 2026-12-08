@@ -86,7 +86,10 @@ export function workingHandForUnilateral(
   if (r == null) return "left";
   return l >= r ? "left" : "right";
 }
-export type TrackedPoint = { t: number; x: number; y: number; z: number; confidence?: number; source?: BarPointSource; equipmentY?: number };
+/** `repaired`: this point was drawn by a repair step, not read by a camera -- "s" the
+ *  acceleration-spike repair, "x" an excursion that came back (2026-12-08). The 12-08 bench trace
+ *  was 43% straight lines and nothing in the export said which step drew them. */
+export type TrackedPoint = { t: number; x: number; y: number; z: number; confidence?: number; source?: BarPointSource; equipmentY?: number; repaired?: "s" | "x" };
 
 // One entry per rep that had enough clean per-side pose data to trust a
 // left/right comparison -- see pose-tracking.ts's computeLegDriveAsymmetry.
@@ -238,7 +241,7 @@ export type RepBreakdown = {
  *  nothing in the export could say which points were carried -- this is that number. */
 /** `ey`: where the earned equipment put the bar on a frame the hands also answered (round
  *  twenty-three, 2026-11-20). Recorded, never used; see barPathPointSchema. */
-export type PathTracePoint = { t: number; x: number; y: number; c?: number; s?: BarPointSource; ey?: number };
+export type PathTracePoint = { t: number; x: number; y: number; c?: number; s?: BarPointSource; ey?: number; r?: "s" | "x" };
 
 export type RepMetrics = {
   // Nullable because a lift can have a rep whose peak velocity is genuinely not measurable
@@ -258,6 +261,8 @@ export type RepMetrics = {
    *  -- see repairExcursionsThatComeBack. */
   excursionsRepaired?: number;
   excursionFramesRepaired?: number;
+  /** Points the acceleration-spike repair redrew as a straight line between clean neighbours. */
+  spikeFramesRepaired?: number;
   // True when this lift's bar deliberately does not travel a straight vertical line, so the two
   // numbers derived from that assumption -- barPathDeviationCm and peakVelocityMps -- are
   // withheld at the set level and the per-rep equivalents must not be charted either. The
@@ -418,6 +423,7 @@ export function buildPathTrace(
       c: Math.round((p.confidence ?? 1) * 100) / 100,
       ...(p.source ? { s: p.source } : {}),
       ...(p.equipmentY != null ? { ey: Math.round((p.equipmentY - origin.y) * 1000) / 10 } : {}),
+      ...(p.repaired ? { r: p.repaired } : {}),
     }));
 }
 
@@ -806,6 +812,7 @@ export function rejectImplausibleAccelerationSpikes(
         x: before.x + (after.x - before.x) * frac,
         y: before.y + (after.y - before.y) * frac,
         z: before.z + (after.z - before.z) * frac,
+        repaired: points[k].repaired ?? "s",
       };
     }
     i = runEnd;
@@ -888,6 +895,7 @@ export function repairExcursionsThatComeBack(
         x: before.x + (after.x - before.x) * frac,
         y: before.y + (after.y - before.y) * frac,
         z: before.z + (after.z - before.z) * frac,
+        repaired: "x",
       };
     }
     excursions++;
@@ -3123,6 +3131,7 @@ export function summarizeTrackedSet(
     repPeaksCappedToMeanRatio: everyRealConcentric.filter((c) => c.peakCapped).length,
     excursionsRepaired: excursionRepair.excursions,
     excursionFramesRepaired: excursionRepair.framesRepaired,
+    spikeFramesRepaired: repairedPoints.filter((p) => p.repaired === "s").length,
     // THE SET'S MEAN IS THE SET'S DISTANCE OVER THE SET'S TIME, not the average of the reps'
     // ratios. A rep whose hands dropped out mid-drive gets a short window and a mean of 1.2 on
     // a set lifted at 0.8; averaging ratios lets that one rep move the set 10%, while summing
@@ -4634,7 +4643,7 @@ export function movementAxisFromGrip(
  *
  *  So the axis is GRAVITY, and the phone measures gravity (CMMotionManager, recorded per take as
  *  cameraRollDeg / cameraPitchDeg). That is a sensor the pose tracker has no hand in, which is
- *  what makes it a witness rather than a leader under Rule #2: the grip's own axis is still
+ *  what makes it a witness rather than a leader under Rule #3: the grip's own axis is still
  *  measured and recorded beside it (gripAxisFromVerticalDeg) so the two can be held against each
  *  other on the report, and the grip governs only where gravity cannot be read.
  *

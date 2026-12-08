@@ -54,7 +54,8 @@ import {
   type AvObjectLockTelemetry,
 } from "@/lib/native-av-preview";
 import { referenceObjectVerdict, MIN_YARDSTICK_PX } from "@shared/tracker-arbiter";
-import { EquipmentOffsetLearner, equipmentBoxForBarPath } from "@/lib/equipment-bar-point";
+import { workingHandDepth, type WorkingHandDepth } from "@/lib/working-hand-depth";
+import { EquipmentOffsetLearner, chooseBarPoint, equipmentBoxForBarPath } from "@/lib/equipment-bar-point";
 import { barRidesOnShoulders } from "@/lib/bar-on-back";
 import {
   POSE_LANDMARKS,
@@ -80,6 +81,7 @@ import {
   LOWER_BODY_MOVEMENT_TYPES,
   wristConfidence,
   lowVisibilityWristConfidence,
+  LOW_VISIBILITY_WRIST_FLOOR,
   calibrateFromFrames,
   calibrationMethodBreakdown,
   scaleWorldLandmarks,
@@ -248,7 +250,7 @@ import { useT } from "@/i18n";
 // diameter, which is exactly why it works from the side, the front, the foot of a bench or 45
 // degrees off it. Scale from the equipment does not care where the camera is standing. Scale
 // from a body does, and that is the entire source of the angle problem.
-// THINNED, NEVER OFF (CLAUDE.md Rule #2). Both sensors were switched off for this tracker on
+// THINNED, NEVER OFF (CLAUDE.md Rule #3). Both sensors were switched off for this tracker on
 // 2026-09-28 to save 17 of 39 seconds of analysis, then the 3D pose was proposed as a scale
 // ruler the same evening. Strides in raw frames at 120fps: the 3D pose once a second (about
 // thirty reads per take, plenty for a scale estimate), hand pose every third processed frame
@@ -813,7 +815,7 @@ export function AvBarTrackerDialog({
   // sensor. The Single-Arm Dumbbell Row is bent_over, so it asked for a plate: 14 frames at 0.37
   // confidence, a lock held on 0 of 963 frames, and the object system -- which the retrained
   // detector has a dumbbell class FOR (430 labelled boxes, median box ratio 1.00 held out) --
-  // spent the take looking for an object that was not in the scene. Rule #4: a tracker names the
+  // spent the take looking for an object that was not in the scene. Rule #5: a tracker names the
   // object it expects, and a dumbbell row expects a dumbbell. A barbell bench, a barbell row and
   // every unmapped implement resolve exactly as before.
   const coreMlTrackingMode: string | undefined =
@@ -826,7 +828,7 @@ export function AvBarTrackerDialog({
   // the difference, what mattered was calibrating numbers not leaking to other numbers." Before
   // this, these three were per-lift in TypeScript and one shared value on the phone -- which is
   // where overwatch actually runs -- so a fitted number would have read as applied and not been.
-  // Overwatch itself is untouched and stays ONE referee across every movement (Rule #2); only
+  // Overwatch itself is untouched and stays ONE referee across every movement (Rule #3); only
   // the thresholds it compares against are the lift's own. Absent, the native side uses the same
   // defaults it always has (AvTrackerArbiter.reset).
   //
@@ -1227,7 +1229,7 @@ export function AvBarTrackerDialog({
      *
      * Reading them here costs nothing today (every record still carries the shared value, and
      * FITTED_OVERRIDES is empty), and it is the whole point of the registry: the day one of
-     * these IS fitted on a lift, it moves that lift and no other. Rule #2 is untouched --
+     * these IS fitted on a lift, it moves that lift and no other. Rule #3 is untouched --
      * reconcileScaleEstimates stays one blend across every movement, and only the variances it
      * is handed are the lift's own. */
     const scaleTunables = cameraTunablesFor(exerciseName, romBucketForExercise(exerciseName)).values;
@@ -1342,7 +1344,7 @@ export function AvBarTrackerDialog({
     // WHAT THE OBJECT GATE THREW AWAY, AND WHETHER THE RULER THAT THREW IT AWAY WAS INTACT.
     //
     // Both plate gates above -- `size_vs_grip` and the shape verdict's `too_large_for_a_plate` --
-    // are measured against the BODY, which is the design (Rule #2: the object is judged by a
+    // are measured against the BODY, which is the design (Rule #3: the object is judged by a
     // signal the object tracker has no hand in). On the bench press of build 632 that gate threw
     // away a plate detected on 18 frames at 0.88-1.00 confidence with an aspect ratio of 0.80,
     // which is a disc, and the scale then fell to body rulers alone on the one posture where
@@ -1573,7 +1575,7 @@ export function AvBarTrackerDialog({
       // A bar lift's feet stay on the floor: read them during the lift, not on the walk to the bar.
       feetStayOnTheFloor: true,
       // Standing, the bar is over the feet: its distance comes from geometry. A hinge keeps the
-      // 3D pose ratio (the 11-30 RDL read +2.5% with it and -14% by geometry; one take, Rule #5).
+      // 3D pose ratio (the 11-30 RDL read +2.5% with it and -14% by geometry; one take, Rule #6).
       handsOverFeet: postureAllowsHeightCalibration(posture),
       // A standing lift stands tall, and a deadlift stands tall at its lockout: a floor scan that
       // saw little floor is checked against the athlete's own standing height there.
@@ -1762,6 +1764,7 @@ export function AvBarTrackerDialog({
       scaleBlend?: NonNullable<TrackingDiagnostics["calibration"]>["scaleBlend"];
       scaleWitnesses?: NonNullable<TrackingDiagnostics["calibration"]>["scaleWitnesses"];
       lidarFloor?: NonNullable<TrackingDiagnostics["calibration"]>["lidarFloor"];
+      workingHandDepth?: WorkingHandDepth | null;
       bodyLoss?: NonNullable<TrackingDiagnostics["calibration"]>["bodyLoss"];
       scalesRejectedAsImplausible?: { source: string; impliedHeightIn: number; impliedGripIn?: number }[];
       // A yardstick that would have convicted most of the rulers stood down instead (the 10-30
@@ -1907,6 +1910,7 @@ export function AvBarTrackerDialog({
     // enough, filled the gap.
     let barPointFromEquipment = 0;
     let barPointFromEquipmentRejected = 0;
+    let barPointFromEquipmentOverWeakHands = 0;
     const equipmentOffsets = new EquipmentOffsetLearner();
     // See bar-on-back.ts. On these lifts the shoulder midpoint IS the bar; the hands are
     // behind the head and, filmed from the front, never see it.
@@ -1950,6 +1954,7 @@ export function AvBarTrackerDialog({
     // real (graduated) wrist confidence -- see this file's header comment
     // for why this reuses the MediaPipe-original formula, not
     // ArBarTrackerDialog's ARKit workaround.
+    const weakWristThisFrame: Record<"left" | "right", boolean> = { left: false, right: false };
     function fuseSide(
       worldLm: Landmark[],
       side: "left" | "right",
@@ -1973,6 +1978,8 @@ export function AvBarTrackerDialog({
           lowVisibilityWrist = true;
         }
       }
+      // Under the SHARED floor: admitted only by this lift's own lower floor. See chooseBarPoint.
+      weakWristThisFrame[side] = lowVisibilityWrist && rawWristConf < LOW_VISIBILITY_WRIST_FLOOR;
       // Corroboration nudge, not a seed replacement -- AvImplementTracker's own motion-diff
       // search already ran natively, seeded off the raw wrist joint, before this function ever
       // sees the frame, so (unlike bar-tracker-dialog.tsx's MediaPipe/Android equivalent) there's
@@ -2259,20 +2266,29 @@ export function AvBarTrackerDialog({
       if (equipmentBox && equipmentPoint) {
         const gripSpan = medianHalfSpan(halfSpanHistory);
         const gripWidthUnits = gripSpan ? Math.hypot(gripSpan.x, gripSpan.y) * 2 : null;
-        if (combined) {
-          // What the earned equipment says about this frame, beside what the hands said. Read
-          // BEFORE this frame teaches the offset, so a disagreement is not averaged into itself.
-          const implied = equipmentOffsets.implied(equipmentPoint, gripWidthUnits);
-          if (implied) equipmentImpliedY = implied.y;
-          equipmentOffsets.observe(equipmentPoint, combined, equipmentBox.label);
-        } else {
-          const substitute = equipmentOffsets.substitute(equipmentPoint, gripWidthUnits);
-          if (substitute && isPlausibleVelocity(prevCombined, { x: substitute.x, y: substitute.y, t })) {
-            combined = substitute;
-            combinedFromEquipment = true;
-          } else if (substitute) {
-            barPointFromEquipmentRejected++;
-          }
+        // Every wrist that built this frame's point was under the shared visibility floor.
+        const handsWeak =
+          combined != null &&
+          !unilateralWorkingHand &&
+          !barOnBack &&
+          (fusedLeft != null || fusedRight != null) &&
+          (fusedLeft == null || weakWristThisFrame.left) &&
+          (fusedRight == null || weakWristThisFrame.right);
+        const choice = chooseBarPoint({
+          hands: combined,
+          handsWeak,
+          equipment: equipmentPoint,
+          label: equipmentBox.label,
+          learner: equipmentOffsets,
+          gripWidthUnits,
+          plausible: (point) => isPlausibleVelocity(prevCombined, { x: point.x, y: point.y, t }),
+        });
+        if (choice.impliedByEquipment) equipmentImpliedY = choice.impliedByEquipment.y;
+        if (choice.equipmentRefused) barPointFromEquipmentRejected++;
+        if (choice.from === "equipment" || choice.from === "equipment_over_weak_hands") {
+          combined = choice.point;
+          combinedFromEquipment = true;
+          if (choice.from === "equipment_over_weak_hands") barPointFromEquipmentOverWeakHands++;
         }
       }
       if (combined) {
@@ -2396,6 +2412,7 @@ export function AvBarTrackerDialog({
         repsSampleStarved?: number;
         excursionsRepaired?: number;
         excursionFramesRepaired?: number;
+        spikeFramesRepaired?: number;
       },
     ) => {
       let largestGapSeconds: number | null = null;
@@ -2411,6 +2428,7 @@ export function AvBarTrackerDialog({
         repsSampleStarved: peakBounds?.repsSampleStarved,
         excursionsRepaired: peakBounds?.excursionsRepaired,
         excursionFramesRepaired: peakBounds?.excursionFramesRepaired,
+        spikeFramesRepaired: peakBounds?.spikeFramesRepaired,
         framesUsable,
         framesNoWristOrImplement,
         wristsBelowVisibilityFloor,
@@ -2427,6 +2445,7 @@ export function AvBarTrackerDialog({
         barPointFromBareLoneHand,
         barPointFromEquipment,
         barPointFromEquipmentRejected,
+        barPointFromEquipmentOverWeakHands,
         barPointFromShoulders,
         barWitness: (barOnBack ? "shoulders" : "hands") as "shoulders" | "hands",
         ...(laterality === "unilateral"
@@ -2557,6 +2576,15 @@ export function AvBarTrackerDialog({
       // The LiDAR reading beside every other ruler, as ratios, so overwatch's cross-check (does
       // the body agree with the floor? does the plate?) is in the export on every take.
       calibrationDiagnostics.bodyLoss = measureBodyLoss(rawFrames);
+      // One-arm lifts: which arm is nearer the phone and what the scale would be at that hand.
+      // Recorded only -- see working-hand-depth.ts.
+      calibrationDiagnostics.workingHandDepth = workingHandDepth({
+        frames: liftFrames,
+        workingHand: unilateralWorkingHand,
+        heightIn,
+        bodyDistanceM: lidarRuler.reading?.distanceM ?? null,
+        scaleAtBody: scaleFactor,
+      });
       calibrationDiagnostics.lidarFloor = {
         scan: recordingStats.lidarFloor ?? null,
         unavailableBecause: recordingStats.lidarFloorUnavailableBecause ?? null,

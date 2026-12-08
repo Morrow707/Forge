@@ -25,8 +25,8 @@ describe("the body witness trace derived from stored skeleton frames", () => {
     ])!;
     expect(out.units).toBe("analysis_frame_px_y_down");
     expect(out.framesRead).toBe(2);
-    expect(out.points[0]).toEqual({ t: 1000, sh: -505, hp: -410, wr: -300, an: -11, c: 0.4 });
-    expect(out.points[1]).toEqual({ t: 1033, sh: -505, hp: null, wr: null, an: null, c: 0.9 });
+    expect(out.points[0]).toMatchObject({ t: 1000, sh: -505, hp: -410, wr: -300, an: -11, c: 0.4 });
+    expect(out.points[1]).toMatchObject({ t: 1033, sh: -505, hp: null, wr: null, an: null, c: 0.9 });
   });
 
   it("skips frames with no clock, keeps a frame with no joints as a point of nulls, and is null on nothing", () => {
@@ -34,7 +34,18 @@ describe("the body witness trace derived from stored skeleton frames", () => {
     expect(deriveBodyWitnessTrace([])).toBeNull();
     expect(deriveBodyWitnessTrace([{ landmarks: [] }, "junk"])).toBeNull();
     const out = deriveBodyWitnessTrace([frame(5, {})])!;
-    expect(out.points).toEqual([{ t: 5, sh: null, hp: null, wr: null, an: null, c: null }]);
+    expect(out.points).toHaveLength(1);
+    expect(out.points[0]).toMatchObject({ t: 5, sh: null, hp: null, wr: null, an: null, c: null, lw: null, rwv: null, nx: null });
+  });
+
+  it("carries each wrist and shoulder on its own, and where the nose, shoulders and hips sit across the frame", () => {
+    // 2026-12-08: a bench whose wrists were barely seen, and a one-arm row whose two arms read
+    // 31 points apart. The midpoints could not say which wrist was weak or which arm was nearer.
+    const f = frame(1000, { ls: -500, rs: -510, lw: -300, lh: -400, rh: -420 });
+    f.worldLandmarks[0] = { x: 240, y: -600, z: 0, visibility: 0.9 };
+    f.worldLandmarks[16] = { x: 130, y: -280, z: 0, visibility: 0.15 };
+    const point = deriveBodyWitnessTrace([f])!.points[0];
+    expect(point).toMatchObject({ lw: -300, rw: -280, lwv: 0.9, rwv: 0.15, lsv: 0.9, rsv: 0.9, nx: 240, sx: 100, hx: 100 });
   });
 
   it("thins a long trace evenly to the cap and keeps the clock monotonic", () => {
