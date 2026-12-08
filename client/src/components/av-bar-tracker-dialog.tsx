@@ -1,5 +1,5 @@
 import { runMetricsStep, useCountedCapture } from "@/lib/metrics-step-salvage";
-import { applyLearnedLidar } from "@shared/lidar-learning";
+import { applyLearnedLidar, lidarReadAtOf } from "@shared/lidar-learning";
 import { useEffect, useMemo, useState } from "react";
 import { declareObjectSystem } from "@shared/capture-object-system";
 import { logDebug } from "@/lib/debug-console";
@@ -56,6 +56,7 @@ import {
 import { referenceObjectVerdict, MIN_YARDSTICK_PX } from "@shared/tracker-arbiter";
 import { workingHandDepth, type WorkingHandDepth } from "@/lib/working-hand-depth";
 import { EquipmentOffsetLearner, chooseBarPoint, equipmentBoxForBarPath } from "@/lib/equipment-bar-point";
+import { ImplementOffsetLearner, oneArmYardstickMetres, workingHandPoint } from "@/lib/working-hand-point";
 import { barRidesOnShoulders } from "@/lib/bar-on-back";
 import {
   POSE_LANDMARKS,
@@ -1569,7 +1570,11 @@ export function AvBarTrackerDialog({
       frames: rawFrames,
       heightIn,
       // The bar is where the hands are, which at an angle is not where the feet are.
-      measureAt: "wrists",
+      // A ONE-ARM LIFT DONE BENT OVER IS READ AT THE FEET (round thirty-six, 2026-12-08). Carrying
+      // the distance to the working wrist by the 3D pose put the hand at 0.53-0.80 of the feet's
+      // distance on five row takes and read them 6-47% low against the OVR; the same five read at
+      // the feet sit +1% to +17% (mean +8%), and the two 12-08 takes with no carry -5% and +27%.
+      measureAt: unilateralWorkingHand && !postureAllowsHeightCalibration(posture) ? "feet" : "wrists",
       // With no feet in the picture the head gives the distance, on a lift that stands upright.
       standsUpright: postureAllowsHeightCalibration(posture),
       // A bar lift's feet stay on the floor: read them during the lift, not on the walk to the bar.
@@ -1587,7 +1592,7 @@ export function AvBarTrackerDialog({
     // LIDAR'S LEARNED READING FOR THIS LIFT (shared/lidar-learning.ts): its habitual error against
     // the OVR taken out, adopted only once it brought this lift's earlier takes closer. No version
     // on record: the reading exactly as measured.
-    const lidarLearned = lidarRuler.reading ? applyLearnedLidar(lidarRuler.reading, exerciseName) : null;
+    const lidarLearned = lidarRuler.reading ? applyLearnedLidar(lidarRuler.reading, exerciseName, undefined, lidarReadAtOf(lidarRuler.reading)) : null;
     const lidarEstimate = lidarLearned
       ? { source: "lidar" as const, scale: lidarLearned.scale, uncertaintyFraction: lidarLearned.uncertaintyFraction }
       : null;
@@ -1917,6 +1922,12 @@ export function AvBarTrackerDialog({
     const barOnBack = barRidesOnShoulders(exerciseName, equipment);
     let barPointFromShoulders = 0;
     let barPointFromWorkingHand = 0;
+    // One-arm lifts: frames the motion tracker filled through its learned offset, the offset
+    // learners per side, and the yardstick their steadiness is judged by (the athlete's shoulder
+    // breadth from their height, in the points' own metres). See working-hand-point.ts.
+    let barPointFromImplementOffset = 0;
+    const implementOffsets = { left: new ImplementOffsetLearner(), right: new ImplementOffsetLearner() };
+    const oneArmYardstickUnits = oneArmYardstickMetres(heightIn);
     let prevCombined: { x: number; y: number; t: number }[] = [];
     let verticalSign: 1 | -1 = 1;
     // Half the measured distance from the left grip to the right, carried forward so a frame with
@@ -1994,14 +2005,32 @@ export function AvBarTrackerDialog({
       const wristConf = gripConfirmed ? Math.min(1, rawWristConf * 1.25) : rawWristConf;
       const barConf = implement ? implement.confidence : 0;
       const total = wristConf + barConf;
-      let fused: { x: number; y: number; confidence: number } | null =
+      // ON A ONE-ARM LIFT THE WRIST PLACES THE POINT and the motion tracker only fills a frame the
+      // wrist missed, through its learned offset -- see working-hand-point.ts for the row takes
+      // whose travel the average below cost a quarter of.
+      const oneArm = unilateralWorkingHand
+        ? workingHandPoint({
+            wrist: wristWorld,
+            wristConfidence: wristConf,
+            implement,
+            learner: implementOffsets[side],
+            yardstickUnits: oneArmYardstickUnits,
+          })
+        : null;
+      if (oneArm?.from === "implement_offset" && side === unilateralWorkingHand) barPointFromImplementOffset++;
+      const blended =
         total > 0
+          ? {
+              x: (wristConf * wristWorld.x + barConf * (implement ? implement.x : 0)) / total,
+              y: (wristConf * wristWorld.y + barConf * (implement ? implement.y : 0)) / total,
+              confidence: total / 2,
+            }
+          : null;
+      const placed = oneArm ? oneArm.point : blended;
+      let fused: { x: number; y: number; confidence: number } | null =
+        placed
           ? applyCoreMlCorroboration(
-              {
-                x: (wristConf * wristWorld.x + barConf * (implement ? implement.x : 0)) / total,
-                y: (wristConf * wristWorld.y + barConf * (implement ? implement.y : 0)) / total,
-                confidence: total / 2,
-              },
+              placed,
               // A plate box is a SCALE reference, not a second opinion on where the grip is.
               // Corroboration rewards a detection close to the fused point and penalises a
               // confident one further than half a metre away -- and on a bench press the inner
@@ -2311,6 +2340,9 @@ export function AvBarTrackerDialog({
           confidence: combined.confidence,
           source: pointSource,
           ...(equipmentImpliedY != null ? { equipmentY: verticalSign * equipmentImpliedY } : {}),
+          // The equipment's own centre on this frame, earned or not, so its path can be read
+          // against the hands' offline (the 12-08 bench could not say which of the two was wrong).
+          ...(equipmentPoint ? { equipmentRawY: verticalSign * equipmentPoint.y } : {}),
         };
         const prevPoint = trace[trace.length - 1];
         if (prevPoint) {
@@ -2450,6 +2482,16 @@ export function AvBarTrackerDialog({
         barWitness: (barOnBack ? "shoulders" : "hands") as "shoulders" | "hands",
         ...(laterality === "unilateral"
           ? { unilateralWorkingHand, barPointFromWorkingHand, declaredSide, workingHandDisagreesWithDeclaredSide }
+          : {}),
+        ...(laterality === "unilateral" && unilateralWorkingHand
+          ? {
+              barPointFromImplementOffset,
+              implementOffsetFrames: implementOffsets[unilateralWorkingHand].frames,
+              implementOffsetSpread: (() => {
+                const spread = implementOffsets[unilateralWorkingHand].spread(oneArmYardstickUnits);
+                return spread == null ? null : Math.round(spread * 1000) / 1000;
+              })(),
+            }
           : {}),
         equipmentVoteLabel: equipmentOffsets.label,
         equipmentAgreementFrames: equipmentOffsets.agreementFrames,

@@ -20,10 +20,26 @@
 
 import versionsOnRecord from "./lidar-versions-on-record.json";
 
+/** How a take's LiDAR reading got from the floor to the hands. A version is a correction for ONE
+ *  of these and is never applied to another. */
+export type LidarReadAt = "feet" | "over_the_feet" | "pose_depth";
+
+/** The kind of a reading, from the fields lidar-floor-ruler.ts puts on it. */
+export function lidarReadAtOf(reading: { handsDistanceFrom?: "over_the_feet" | "pose_depth" | null }): LidarReadAt {
+  return reading.handsDistanceFrom ?? "feet";
+}
+
 export type LidarVersion = {
   id: string;
   exercise: string;
   date: string;
+  /* THE KIND OF READING THIS WAS LEARNED FROM (round thirty-six, 2026-12-08). The single-arm row's
+   * first version was learned on readings carried to the hand by the 3D pose, which read 32-50%
+   * low, so it multiplies LiDAR by 1.72. On 12-08 the pose gave no carry on either row take, the
+   * reading stayed at the feet, the version was applied anyway, and both takes shipped a scale
+   * about 1.8x too big (the right arm read 94cm a rep against the OVR's 49). A version with a
+   * kind applies only to a reading of that kind. Absent on nothing on record. */
+  readAt?: LidarReadAt;
   biasFraction: number;
   uncertaintyFloor: number;
   evidence: { takes: number; meanAbsErrorPctBefore: number; heldOutMeanAbsErrorPct: number; allInMeanAbsErrorPct: number };
@@ -34,9 +50,12 @@ export const LIDAR_VERSIONS: readonly LidarVersion[] = (versionsOnRecord as { ve
 export function learnedLidarFor(
   exercise: string | null | undefined,
   versions: readonly LidarVersion[] = LIDAR_VERSIONS,
+  readAt?: LidarReadAt | null,
 ): LidarVersion | null {
   if (!exercise) return null;
-  const mine = versions.filter((v) => v.exercise === exercise);
+  // With no kind given (a ledger row sealed before kinds were recorded) the lift's newest version
+  // answers, as it always did. With one, only a version learned from that kind of reading.
+  const mine = versions.filter((v) => v.exercise === exercise && (readAt == null || v.readAt == null || v.readAt === readAt));
   return mine[mine.length - 1] ?? null;
 }
 
@@ -45,8 +64,9 @@ export function applyLearnedLidar(
   reading: { scale: number; uncertaintyFraction: number },
   exercise: string | null | undefined,
   versions: readonly LidarVersion[] = LIDAR_VERSIONS,
+  readAt?: LidarReadAt | null,
 ): { scale: number; uncertaintyFraction: number; learnedVersion: string | null; scaleBeforeLearning: number | null } {
-  const v = learnedLidarFor(exercise, versions);
+  const v = learnedLidarFor(exercise, versions, readAt);
   if (!v) return { ...reading, learnedVersion: null, scaleBeforeLearning: null };
   return {
     scale: reading.scale / (1 + v.biasFraction),

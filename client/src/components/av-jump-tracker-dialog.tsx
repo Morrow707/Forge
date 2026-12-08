@@ -1,5 +1,5 @@
 import { runMetricsStep, useCountedCapture } from "@/lib/metrics-step-salvage";
-import { applyLearnedLidar } from "@shared/lidar-learning";
+import { applyLearnedLidar, lidarReadAtOf } from "@shared/lidar-learning";
 import { useEffect, useState } from "react";
 import { readBodyModel, type StoredBodyModel, type AthleteBodyModel } from "@shared/athlete-body-model";
 import { measureLimbSpansInUnits, measureLimbsInMetres } from "@/lib/measure-limbs";
@@ -441,7 +441,7 @@ export function AvJumpTrackerDialog({
     // LIDAR'S LEARNED READING FOR THIS LIFT (shared/lidar-learning.ts): its habitual error against
     // the OVR taken out, adopted only once it brought this lift's earlier takes closer. No version
     // on record: the reading exactly as measured.
-    const lidarLearned = lidarRuler.reading ? applyLearnedLidar(lidarRuler.reading, exerciseName) : null;
+    const lidarLearned = lidarRuler.reading ? applyLearnedLidar(lidarRuler.reading, exerciseName, undefined, lidarReadAtOf(lidarRuler.reading)) : null;
     const lidarEstimate = lidarLearned
       ? { source: "lidar" as const, scale: lidarLearned.scale, uncertaintyFraction: lidarLearned.uncertaintyFraction }
       : null;

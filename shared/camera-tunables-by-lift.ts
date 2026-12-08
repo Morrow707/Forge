@@ -391,11 +391,11 @@ export const FITTED_OVERRIDES: Record<string, Partial<CameraTunables>> = {
     biacromialToleranceFraction: 0.4,
     heightRulerUncertainty: 0.4,
     depthRulerUncertainty: 0.6,
-    body3DCorrectedUncertainty: 0.045,
+    body3DCorrectedUncertainty: 0.06,
     driveOnsetFraction: 0,
     maxPeakToMeanRatio: 1.55,
   },
-  "Bench Press": { body3DCorrectedUncertainty: 0.29, depthRulerUncertainty: 0.1, driveOnsetFraction: 0.01, lowVisibilityWristFloor: 0.1 },
+  "Bench Press": { body3DCorrectedUncertainty: 0.29, depthRulerUncertainty: 0.11, driveOnsetFraction: 0.01, lowVisibilityWristFloor: 0.1 },
   "Single-Arm Dumbbell Row": { depthRulerUncertainty: 0.65, driveOnsetFraction: 0, biacromialToleranceFraction: 0.25, body3DCorrectedUncertainty: 0.198, velocitySmoothingMs: 240 },
 };
 
@@ -725,6 +725,13 @@ export const FITTED_OVERRIDE_EVIDENCE: Record<string, string> = {
     "correction. Replayed through reconcileScaleEstimates on all four; no squat, RDL or bench row " +
     "moves, since each reads its own record.",
   "Dumbbell Shoulder Press":
+    "2026-12-08, round thirty-six (RULE #7), set 2, build 929, 0.5x, 30lb, OVR 13 reps with the first 3 and the last not the " +
+    "set (Scott): reps 4-12, 53.37cm, 0.962, 1.428. Nine working reps were done and 8 logged, so Forge kept 8: 59.1cm (+10.7%), " +
+    "1.10 (+14%), 1.70 (+19%). LiDAR with its learned version read +0.5% on the scale the sensor requires; the 3D bone read " +
+    "+12.8% and, stated at 0.045, carried 80% of the blend. body3DCorrectedUncertainty 0.045 -> 0.06: this take +10.74% -> " +
+    "+9.63%; the four takes LiDAR led average 6.17% -> 5.68% (12-01 set 1 -7.61 -> -6.15, set 2 +0.44 -> +0.74, 12-04 +5.87 -> " +
+    "+6.19); the ten takes from before LiDAR each read 0.3-1.2 points higher, so all fourteen average 8.26% -> 8.52%. Every " +
+    "take from here has LiDAR. 0.08 is the next step (this take +8.25%). " +
     "2026-12-08, round thirty-five (RULE #7), build 927, 0.5x, 30lb, OVR reps 3-10 (the first 2 set-ups): 54.36cm, 0.866, 1.384. " +
     "The phone reported ONE rep of 450cm at 2.59 m/s: the hands read 3-4m away for 15 frames after the last press and came " +
     "back, and that excursion swallowed the eight presses -- a bug, fixed the same round as a shared rule " +
@@ -823,6 +830,14 @@ export const FITTED_OVERRIDE_EVIDENCE: Record<string, string> = {
   // ROUND FOURTEEN, 2026-11-10, build 728 beside the OVR. Costed by
   // client/src/lib/ovr-2026-11-10-every-lift-reads-only-its-own-record.test.ts.
   "Bench Press":
+    "2026-12-08, round thirty-six (RULE #7), set 2, build 929, 0.5x, 135x8, OVR 36.58cm, 0.73, 1.06. Forge 32.7cm (-10.6%), " +
+    "0.90 (+23%), 1.27 (+20%), 8 of 8. The object lock held 733 of 1002 frames (0 before build 929) and the plate was boxed at " +
+    "0.98 of its size. The trace is the fault again: 202 wrist frames under the visibility floor, 98 points redrawn by the " +
+    "spike repair, four presses 0.23-0.30s long against the sensor's 0.5s. The plate did not place the bar: its offset from " +
+    "the hands wandered 0.898 grips (about 145 pixels, more than the press), so either wrists above the floor are wrong too " +
+    "or the lock sat on more than one object, and the export held no plate position to say which. From this round every " +
+    "trace point carries the plate's own centre (`py`). depthRulerUncertainty 0.1 -> 0.11: this take -10.61% -> -10.56%, the " +
+    "eleven bench sets average 7.41% -> 7.22% (12-01 -6.84 -> -7.75, 12-04 +0.47 -> +0.74). " +
     "2026-12-08, round thirty-five (RULE #7), build 927, 0.5x, 135x8, OVR 36.83cm, 0.709, 1.01. Forge 36.1cm (-2.0%), mean 0.97 " +
     "(+37%), peak 1.58 (+56%), 8 of 8. The scale landed and the speed did not: 43% of the moving trace is straight-line fill " +
     "(16-28% on the four benches before it) and the presses read 0.23-0.5s long against the sensor's 0.52s. Which system filled " +
@@ -897,6 +912,19 @@ export const FITTED_OVERRIDE_EVIDENCE: Record<string, string> = {
     "0.04, and +33.1% and +4.6% at 0.03; both takes move toward the sensor, no rep count moves, and " +
     "the peak does not move. 0.02 is the next step.",
   "Single-Arm Dumbbell Row":
+    "2026-12-08, round thirty-six, sets 3 (left) and 4 (right), build 929, 0.5x, 70lb. OVR 18 reps, the two near 0.4 m/s the " +
+    "set-ups (Scott): right reps 2-9 (48.99cm, 0.97, 1.535), left reps 11-18 (46.83cm, 0.915, 1.471). Forge right 94.4cm " +
+    "(+93%), 7 of 8; left 51.9cm (+10.8%), 8 of 8. NO RULER NUMBER MOVED; THREE CAUSES WERE FIXED AS RULES. (1) LiDAR's learned " +
+    "row version (x1.72, learned from readings carried to the hand by the 3D pose) was applied to a reading that stayed at the " +
+    "feet, so both scales shipped 1.6-1.9x too big: a version now applies only to the kind of reading it was learned from " +
+    "(shared/lidar-learning.ts). (2) The hand point was an average of the wrist and the motion tracker's point 85-130 pixels " +
+    "away, and the trace moved 0.76-0.85 of the wrist's own travel on every row take with that point (1.04 on the one without): " +
+    "on a one-arm lift the wrist places the point (client/src/lib/working-hand-point.ts). That quarter of missing travel is why " +
+    "every ruler read about 25% low on this lift. (3) Carrying LiDAR to the hand by the 3D pose read five takes 6-47% low; read " +
+    "at the feet the same five sit +1% to +17% against the wrist's travel, so a bent-over one-arm lift reads LiDAR at the feet. " +
+    "And pull 1 on the right, glued to a 1.5s hold after the pickup, was deleted as overlong (trimOversizedLeadIn now reads " +
+    "time too): 8 of 8 on replay. THE 23 ROW SETS BEFORE THIS WERE MEASURED ON THE AVERAGED POINT: do not fit a row ruler " +
+    "against them. The next row take is the first on all three rules. " +
     "2026-12-08, round thirty-five, build 927, 0.5x, 70lb, filmed from the side, each arm its own row. OVR (logged as Pendlay " +
     "Row): rep 1 a set-up, right reps 2-9 (39.94cm, 0.8125, 1.2775); nine reps not filmed; then a set-up, left the eight from " +
     "0.84 (37.97cm, 0.80, 1.249). Forge right 47.5cm (+18.9%), 1.00, 1.50; left 33.3cm (-12.3%), 0.73, 1.02; 8 of 8 both. NO " +

@@ -28,7 +28,12 @@ import type { PoseFrame as NativePoseFrame, PoseJoint } from "./native-av-previe
 import { measureEffect, type FillEvent, type SecondSkeletonEffect } from "./second-skeleton-effect";
 
 /** A MediaPipe read of the clip at time `t` (seconds from the start of the recording). */
-export type SecondSkeletonSample = { t: number; landmarks: NormalizedLandmark[] };
+export type SecondSkeletonSample = {
+  t: number;
+  landmarks: NormalizedLandmark[];
+  /** The other people MediaPipe found in the same picture, when it was asked for several. */
+  others?: NormalizedLandmark[][];
+};
 
 /** How MediaPipe's picture maps onto Apple's: the clip may be decoded rotated or mirrored. */
 export type SkeletonTransform = "same" | "mirrored" | "upside_down" | "turned_left" | "turned_right";
@@ -58,6 +63,9 @@ export type SecondSkeletonReport = {
   disputesKept: number;
   /** MediaPipe found a body that was not the lifter (or not anchored to the lifter): not used. */
   otherPersonSkipped: number;
+  /** Samples where MediaPipe's first person was not the lifter and another person in the same
+   *  picture was: that one was read (round thirty-six, 2026-12-08). */
+  lifterChosenAmongSeveral: number;
   /** Apple saw too little of the body to compare against, so MediaPipe's read stands alone. */
   usedAlone: boolean;
   /** WHAT THIS TAKE TEACHES (Scott, 2026-12-06: "When any camera system is like 90% confident
@@ -346,12 +354,13 @@ function lifterAround(frames: NativePoseFrame[], t: number) {
   };
 }
 
-function isSamePerson(mp: Read, lifter: NonNullable<ReturnType<typeof lifterAround>>): boolean {
+/** How far this read's shoulders and hips sit from the lifter's, in the lifter's torso lengths;
+ *  null when the read has no shoulders or hips to compare. */
+function personOffsetTorso(mp: Read, lifter: NonNullable<ReturnType<typeof lifterAround>>): number | null {
   const s = midpoint(mp, "leftShoulder", "rightShoulder");
   const h = midpoint(mp, "leftHip", "rightHip");
-  if (!s || !h) return false;
-  const off = Math.max(pixelDistance(s, lifter.shoulders, lifter.frame), pixelDistance(h, lifter.hips, lifter.frame));
-  return off / lifter.torso <= SAME_PERSON_MAX_TORSO;
+  if (!s || !h) return null;
+  return Math.max(pixelDistance(s, lifter.shoulders, lifter.frame), pixelDistance(h, lifter.hips, lifter.frame)) / lifter.torso;
 }
 
 /** Where a joint should be at frame i, from Apple's confident neighbours either side. */
@@ -387,6 +396,7 @@ export function combineSkeletons(
     jointsReplacedAsJumped: 0,
     disputesKept: 0,
     otherPersonSkipped: 0,
+    lifterChosenAmongSeveral: 0,
     usedAlone: false,
     teaching: { confidenceAtLeast: TEACHING_CONFIDENCE, frames: 0, joints: {}, errorMedianTorso: null, errorP90Torso: null },
     learnedVersion: learned?.version ?? null,
@@ -407,15 +417,27 @@ export function combineSkeletons(
   const events: FillEvent[] = [];
 
   onAppleClock.forEach((sample) => {
-    const raw = readOfSample(sample, transform);
     const i = nearestFrameIndex(appleFrames, sample.t);
     const matched = i >= 0 && Math.abs(appleFrames[i].timestamp - sample.t) <= tolerance;
     const lifter = lifterAround(appleFrames, sample.t);
-    const mp = lifter ? withOffsets(raw, learned?.jointOffsets, lifter.torso, lifter.frame) : raw;
-    if (!lifter || !isSamePerson(mp, lifter)) {
+    // EVERY PERSON MEDIAPIPE SAW IN THIS PICTURE IS HELD AGAINST WHERE APPLE HAS THE LIFTER, and
+    // the nearest one within the same-person distance is read. With one person returned this is
+    // the old test; with several, somebody else standing in front no longer costs the sample.
+    const people = [sample.landmarks, ...(sample.others ?? [])].map((landmarks, k) => {
+      const read = readOfSample({ t: sample.t, landmarks }, transform);
+      const placed = lifter ? withOffsets(read, learned?.jointOffsets, lifter.torso, lifter.frame) : read;
+      return { raw: read, mp: placed, off: lifter ? personOffsetTorso(placed, lifter) : null, first: k === 0 };
+    });
+    const chosen = people
+      .filter((p): p is typeof p & { off: number } => p.off != null && p.off <= SAME_PERSON_MAX_TORSO)
+      .sort((a, b) => a.off - b.off)[0];
+    if (!lifter || !chosen) {
       report.otherPersonSkipped += 1;
       return;
     }
+    if (!chosen.first) report.lifterChosenAmongSeveral += 1;
+    const raw = chosen.raw;
+    const mp = chosen.mp;
     if (!matched) {
       // Apple lost the body here; MediaPipe saw the lifter.
       inserted.push({

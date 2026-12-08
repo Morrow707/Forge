@@ -4148,6 +4148,20 @@ halves before splitting anything else:
   choice). And a one-arm lift's live take is re-read from the file when its working wrist was unseen
   past 1.0s (`wristGaps`, `maxLiveWorkingWristGapSeconds`); the hook also stopped dropping
   `arbiterTunables` at Record (inert: every lift holds the defaults). Native: `verify_build`, beta.
+- **ROUND THIRTY-SIX, 2026-12-08: SET 2 OF BENCH AND PRESS, SETS 3-4 OF THE ROW, THE FIRST TAKES ON BUILD 929.**
+  OVR rules (Scott): row 18 reps, the two near 0.4 m/s are set-ups, right arm reps 2-9 then left 11-18; press 13 reps,
+  skip the first 3 and the last. As filmed: bench -10.6% range, +23% mean; press +10.7%; row right +93% and 7 of 8;
+  row left +10.8%. **The object lock works on the phone** (held 378/379, 363/408, 611/830, 733/1002 frames; 0 before).
+  Row, four causes fixed as rules: (1) a learned LiDAR version applies only to the kind of reading it was learned from
+  (`readAt` in `shared/lidar-learning.ts`; the row's x1.72 was applied to a reading at the feet); (2) on a one-arm lift
+  the wrist places the point and the motion tracker only fills (`client/src/lib/working-hand-point.ts`; the average of
+  the two cost a quarter of the travel on every row take, which is why its rulers read 25% low for a month); (3) a
+  bent-over one-arm lift reads LiDAR at the feet; (4) `trimOversizedLeadIn` reads time too (pull 1 glued to a hold).
+  **The 23 row sets before this were measured on the averaged point: do not fit a row ruler against them.**
+  Press: 3D ruler 0.045 -> 0.06. Bench: depth ruler 0.1 -> 0.11; its trace is not fixed (the plate's offset from the
+  hands wandered 0.898 grips, cause not known, so every trace point now carries the plate's centre, `py`). MediaPipe
+  followed another person on 399 of 501 bench samples; it reads up to three people now and takes the lifter. Fixture
+  `ovr-2026-12-08-set-2-export.json`, test `round-thirty-six.test.ts`. See the STATUS BOARD.
 - **ROUND THIRTY-FIVE, 2026-12-08: BENCH, DUMBBELL PRESS, SINGLE-ARM ROW ON BUILD 927. TWO BUGS OF MINE FIRST.**
   (1) Build 927's new `bodyModelStored` record wrote a stored lift's `history` key as a bone; the server replaced the
   whole diagnostics of all four takes with "diagnostics_unreadable", so no ruler, LiDAR, skeleton or MediaPipe record

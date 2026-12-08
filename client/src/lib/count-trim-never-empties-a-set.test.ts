@@ -80,7 +80,6 @@ describe("the count-trim removes surplus and never a set", () => {
     // The 10-02 bench (bench-set2-2026-10-02.json) left the list on 2026-11-10 (round sixteen):
     // a phase that holds a hole in the trace no longer ends the set's run, so the rep beside the
     // hole is not deleted as a rack move, and it counts 10 of 10.
-    "push-press-set2-2026-10-02.json": 9,
     // A multi-capture export is keyed per capture (file:setId), because one file holds takes
     // that count differently. The 2026-10-29 export's 10-19 RDL set 2 was here at 7 of 8 -- "the
     // eighth is the last drive merged with the stand-and-hold before the bar goes down" -- until
@@ -92,10 +91,12 @@ describe("the count-trim removes surplus and never a set", () => {
     // re-rack as rounds four and five read it off the lowerings. A segmenter rule about a pause
     // inside a monotonic phase, shared; see docs/camera-tracking-notes.md "Round six".
     "ovr-2026-10-30-export.json:2026-10-30 Barbell Shoulder Press set 1": 7,
-    "ovr-2026-10-30-export.json:2026-10-30 Barbell Shoulder Press set 2": 7,
+    // Round thirty-six (2026-12-08): the lead-in trim reads TIME as well as distance (a first rep
+    // glued to a hold after the pickup or the clean), and three takes left this list at their
+    // logged count: the 10-02 push press set 2 (9 -> 10), the 10-30 press set 2 and the 10-30
+    // Pendlay row set 2 (7 -> 8 each).
     // the row's set 2, the lone-hand take (280 of 579 points carried): the phone's eight were
     // lowerings; the pulls count seven, one lost to the same trace fault
-    "ovr-2026-10-30-export.json:2026-10-30 Pendlay Row set 2": 7,
     // set 3 of the press counts 8 since round nineteen's trimOversizedLeadIn (2026-11-17) keeps
     // the first press out of the clean when the count says one is missing; sets 1 and 2 still
     // lose theirs (their clean and first press do not split the same way) and stay listed.

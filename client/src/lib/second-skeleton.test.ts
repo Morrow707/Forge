@@ -89,7 +89,8 @@ const JUMP_FRAME = 25;
 const time = (i: number) => i / FPS;
 // The lifter rises and sinks a little through the take, so the two clocks can be lined up.
 const SWAY = 0.03;
-const FULL_TURN = 2 * Math.PI;
+const TWO = 2;
+const FULL_TURN = TWO * Math.PI;
 const SAME_MOMENT = 1e-6;
 const SWAY_PERIOD_SECONDS = 1;
 const sway = (t: number) => SWAY * Math.sin((FULL_TURN * t) / SWAY_PERIOD_SECONDS);
@@ -155,14 +156,14 @@ describe("the second skeleton beside Apple's", () => {
     const lost = effect.spans.filter((span) => span.what === "frame");
     expect(lost).toHaveLength(1);
     expect(lost[0].n).toBe(report.framesFilled);
-    expect(lost[0].from).toBeCloseTo(time(MISSING_FROM), 2);
-    expect(lost[0].to).toBeCloseTo(time(MISSING_TO), 2);
+    expect(lost[0].from).toBeCloseTo(time(MISSING_FROM), TWO);
+    expect(lost[0].to).toBeCloseTo(time(MISSING_TO), TWO);
     expect(effect.spans.some((span) => span.what === "joint" && span.joint === "leftWrist")).toBe(true);
     expect(effect.spans.some((span) => span.what === "jumped" && span.joint === "leftWrist")).toBe(true);
     // The hole Apple had is shorter once MediaPipe joined.
     const hip = effect.longestUnseenSeconds.leftHip;
     expect(hip.before!).toBeGreaterThan(hip.after!);
-    expect(hip.before!).toBeCloseTo(time(MISSING_TO + 1) - time(MISSING_FROM - 1), 2);
+    expect(hip.before!).toBeCloseTo(time(MISSING_TO + 1) - time(MISSING_FROM - 1), TWO);
     expect(effect.spansDropped).toBe(0);
   });
 
@@ -188,6 +189,36 @@ describe("the second skeleton beside Apple's", () => {
     expect(report.otherPersonSkipped).toBe(MISSING_TO - MISSING_FROM + 1);
   });
 
+  // Round thirty-six, 2026-12-08: a bench with three people in the picture. MediaPipe's one person
+  // was somebody else on 399 of 501 samples, none was used, and it filled nothing.
+  it("reads the lifter when somebody else is MediaPipe's first person and the lifter is among the others", () => {
+    const apple = appleTake();
+    const samples = indexes.map((i) => {
+      const lifter = mediapipeSample(i);
+      const somebodyElse = mediapipeSample(i, { shiftX: SHIFT_OTHER_PERSON });
+      return isMissing(i) ? { t: lifter.t, landmarks: somebodyElse.landmarks, others: [lifter.landmarks] } : lifter;
+    });
+    const { frames, report } = combineSkeletons(apple, samples);
+    const missing = MISSING_TO - MISSING_FROM + 1;
+    expect(report.otherPersonSkipped).toBe(0);
+    expect(report.lifterChosenAmongSeveral).toBe(missing);
+    expect(report.framesFilled).toBe(missing);
+    expect(frames).toHaveLength(FRAMES);
+  });
+
+  it("still skips the sample when nobody MediaPipe saw is the lifter", () => {
+    const apple = appleTake();
+    const samples = indexes.map((i) => {
+      const somebodyElse = mediapipeSample(i, { shiftX: SHIFT_OTHER_PERSON });
+      const anotherPerson = mediapipeSample(i, { shiftX: -SHIFT_OTHER_PERSON });
+      return isMissing(i) ? { t: somebodyElse.t, landmarks: somebodyElse.landmarks, others: [anotherPerson.landmarks] } : mediapipeSample(i);
+    });
+    const { report } = combineSkeletons(apple, samples);
+    expect(report.framesFilled).toBe(0);
+    expect(report.lifterChosenAmongSeveral).toBe(0);
+    expect(report.otherPersonSkipped).toBe(MISSING_TO - MISSING_FROM + 1);
+  });
+
   it("leaves Apple's frames exactly as they were when the skeletons do not agree, and says why", () => {
     const apple = appleTake();
     const { frames, report } = combineSkeletons(apple, indexes.map((i) => mediapipeSample(i, { shiftX: SHIFT_OTHER_PERSON })));
@@ -207,7 +238,8 @@ describe("the second skeleton beside Apple's", () => {
 const CLIP_SECONDS = FRAMES / FPS;
 const MAX_SEARCHES = 100;
 const FEW_SEARCHES = 3;
-const CLOCK_OFFSET = 3 / FPS;
+const CLOCK_OFFSET_FRAMES = 3;
+const CLOCK_OFFSET = CLOCK_OFFSET_FRAMES / FPS;
 const HALF_RATE = 2;
 
 describe("where overwatch has MediaPipe look again", () => {
@@ -233,7 +265,7 @@ describe("the second skeleton when the clocks or Apple disagree", () => {
     const samples = indexes.map((i) => ({ ...mediapipeSample(i), t: time(i) - CLOCK_OFFSET }));
     const agreement = compareSkeletons(appleTake(), samples);
     expect(agreement.usable).toBe(true);
-    expect(agreement.timeOffsetSeconds).toBeCloseTo(CLOCK_OFFSET, 2);
+    expect(agreement.timeOffsetSeconds).toBeCloseTo(CLOCK_OFFSET, TWO);
   });
 
   it("uses MediaPipe's read alone when Apple saw almost no body (nothing refused)", () => {

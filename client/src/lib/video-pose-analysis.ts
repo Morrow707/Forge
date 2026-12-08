@@ -11,7 +11,7 @@
 // cancellation tied to its calling dialog's lifecycle, so an abandoned
 // analysis can keep running (and feeding whatever instance it holds) well
 // after the dialog that started it has closed.
-import { getOfflinePoseLandmarker, isPlausibleHumanFrame, type PoseFrame } from "./pose-tracking";
+import { getOfflinePoseLandmarker, getSeveralPosesLandmarker, isPlausibleHumanFrame, type PoseFrame } from "./pose-tracking";
 import { resolveApiUrl } from "./queryClient";
 import { resolveVideoDuration } from "./video-recording";
 
@@ -164,8 +164,10 @@ function seekTo(video: HTMLVideoElement, t: number): Promise<boolean> {
   });
 }
 
-export async function openPoseVideoSession(videoUrl: string): Promise<PoseVideoSession> {
-  const landmarker = await getOfflinePoseLandmarker();
+export async function openPoseVideoSession(videoUrl: string, options: { severalPeople?: boolean } = {}): Promise<PoseVideoSession> {
+  // With `severalPeople` every person in the picture comes back (the first as the frame itself,
+  // the rest in `others`), so the caller can pick the lifter. See getSeveralPosesLandmarker.
+  const landmarker = options.severalPeople ? await getSeveralPosesLandmarker() : await getOfflinePoseLandmarker();
   const video = document.createElement("video");
   // Same three settings, same reasons, as analyzeVideoPose above.
   video.crossOrigin = "anonymous";
@@ -190,9 +192,17 @@ export async function openPoseVideoSession(videoUrl: string): Promise<PoseVideoS
       const timestampMs = Math.max(Math.round(performance.now()), lastOfflineTimestampMs + 1);
       const detection = landmarker.detectForVideo(video, timestampMs);
       lastOfflineTimestampMs = timestampMs;
-      const landmarks = detection.landmarks[0];
-      const worldLandmarks = detection.worldLandmarks[0];
-      return landmarks && worldLandmarks && isPlausibleHumanFrame(landmarks) ? { t: at, landmarks, worldLandmarks } : null;
+      const people = detection.landmarks
+        .map((landmarks, k) => ({ landmarks, worldLandmarks: detection.worldLandmarks[k] }))
+        .filter((p) => p.landmarks && p.worldLandmarks && isPlausibleHumanFrame(p.landmarks));
+      if (people.length === 0) return null;
+      const [first, ...rest] = people;
+      return {
+        t: at,
+        landmarks: first.landmarks,
+        worldLandmarks: first.worldLandmarks,
+        ...(rest.length > 0 ? { others: rest.map((p) => p.landmarks) } : {}),
+      };
     };
     return { duration: Number.isFinite(duration) ? duration : 0, readAt, close };
   } catch (err) {

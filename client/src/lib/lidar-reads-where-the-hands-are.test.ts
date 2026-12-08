@@ -131,9 +131,12 @@ describe("the LiDAR ruler reads where the hands are", () => {
 
   it("the trackers that measure what the hands hold ask for it; the jump does not", () => {
     const read = (f: string) => readFileSync(join(__dirname, "..", "components", f), "utf8");
-    for (const f of ["av-bar", "av-kb-swing", "av-medball", "av-swing"]) {
+    for (const f of ["av-kb-swing", "av-medball", "av-swing"]) {
       expect(read(`${f}-tracker-dialog.tsx`)).toMatch(/measureAt: "wrists"/);
     }
+    // The bar tracker asks for the wrists on every lift but a bent-over one-arm lift, which is
+    // read at the feet since round thirty-six (2026-12-08; round-thirty-six.test.ts has why).
+    expect(read("av-bar-tracker-dialog.tsx")).toContain('? "feet" : "wrists"');
     expect(read("av-jump-tracker-dialog.tsx")).not.toMatch(/measureAt: "wrists"/);
   });
 

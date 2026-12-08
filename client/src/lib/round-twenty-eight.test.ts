@@ -17,13 +17,13 @@ const ONE_DECIMAL = 1;
 /** Round twenty-eight took the row's shoulder floor to 0.24 and the press's 3D to 0.055; round
  *  twenty-nine took them to 0.25 and 0.05, and the evidence keeps both. */
 const ROW_SHOULDER_STEP = 0.25;
-const PRESS_3D_STEP = 0.045; // 0.045 after round thirty-three
+const PRESS_3D_STEP = 0.06; // 0.06 after round thirty-six (press 3D 0.06); 0.045 before; 0.045 after round thirty-three
 /** Through the live pipeline after round twenty-nine's steps. Round twenty-nine's floor moved the
  *  right side back to where it was filmed (-1.53%), recorded in its evidence; the left and the press
  *  still read closer than as filmed. */
 const ROW_RIGHT_LIVE = -1.59; // -1.71 before round thirty-three's depth 0.65; -1.87 before round thirty-two's depth 0.6; -1.53 before round thirty-one's 3D 0.198
 const ROW_LEFT_LIVE = -18.07; // -18.61 before round thirty-three; -19.26 before round thirty-two; -19.07 before round thirty-one
-const PRESS_LIVE = 11.05; // 11.28 before round thirty-three's 3D 0.045
+const PRESS_LIVE = 11.79; // 11.79 after round thirty-six (press 3D 0.06); 11.05 before; 11.28 before round thirty-three's 3D 0.045
 /** As filmed on build 838. */
 const ROW_RIGHT_AS_FILMED = -1.53;
 const ROW_LEFT_AS_FILMED = -19.07;
@@ -33,7 +33,11 @@ const ROW_LEFT = "2026-11-24-single-arm-dumbbell-row-left-set-3";
 const PRESS = "2026-11-24-dumbbell-shoulder-press-set-3";
 const LIVE_AFTER: Record<string, number> = { [ROW_RIGHT]: ROW_RIGHT_LIVE, [ROW_LEFT]: ROW_LEFT_LIVE, [PRESS]: PRESS_LIVE };
 /** The takes that still read closer to the OVR than as filmed. */
-const STILL_CLOSER = [PRESS];
+/** Takes that still read closer than as filmed. The press left this list in round thirty-six
+ *  (2026-12-08): its 3D ruler was loosened to 0.06 so LiDAR, which every take from then on carries,
+ *  weighs more, and this take from before LiDAR reads 11.79% again, where it was filmed. The cost is
+ *  written in FITTED_OVERRIDE_EVIDENCE["Dumbbell Shoulder Press"]. */
+const STILL_CLOSER: string[] = [];
 const AS_FILMED: Record<string, number> = { [ROW_RIGHT]: ROW_RIGHT_AS_FILMED, [ROW_LEFT]: ROW_LEFT_AS_FILMED, [PRESS]: PRESS_AS_FILMED };
 const ROUND_28_EVIDENCE_HEAD = "2026-11-24, round twenty-eight";
 

@@ -60,8 +60,11 @@ const CORRECTED: Record<string, { reps: number; romCm: number; mean: number; pea
   // driveOnsetFraction 0.03, fitted on the DRIVES); its peaks and ranges did not move.
   // Set 1's mean moved 0.86 -> 0.83 on 2026-12-08 (round thirty-five, the bench's window 0.01).
   "2026-10-30 Bench Press set 1": { reps: 8, romCm: 37.1, mean: 0.83, peak: 1.32, sensor: S(OVR_BENCH_2026_10_30) },
-  "2026-10-30 Pendlay Row set 2": { reps: 7, romCm: 78.4, mean: 1.18, peak: 1.91, sensor: S(OVR_PENDLAY_ROW_SET2_2026_10_30) },
-  "2026-10-30 Barbell Shoulder Press set 2": { reps: 7, romCm: 56.2, mean: 0.71, peak: 1.29, sensor: S(OVR_BARBELL_SHOULDER_PRESS_SET2_2026_10_30) },
+  // Round thirty-six (2026-12-08): the lead-in trim reads time as well as distance, so the row's
+  // set 2 and the press's set 2 each count the eighth rep the athlete logged (78.4, 1.18, 1.91 at
+  // seven on the row; the press's first rep is cut out of its lead-in and left out of the numbers).
+  "2026-10-30 Pendlay Row set 2": { reps: 8, romCm: 79.1, mean: 1.26, peak: 1.94, sensor: S(OVR_PENDLAY_ROW_SET2_2026_10_30) },
+  "2026-10-30 Barbell Shoulder Press set 2": { reps: 8, romCm: 56.2, mean: 0.71, peak: 1.29, sensor: S(OVR_BARBELL_SHOULDER_PRESS_SET2_2026_10_30) },
   "2026-10-30 Pendlay Row set 3": { reps: 8, romCm: 67.6, mean: 0.90, peak: 1.62, sensor: S(OVR_PENDLAY_ROW_SET3_2026_10_30) },
   "2026-10-30 Barbell Shoulder Press set 3": { reps: 8, romCm: 62.2, mean: 0.84, peak: 1.59, sensor: S(OVR_BARBELL_SHOULDER_PRESS_SET3_2026_10_30) },
   // Set 3: 0.95 -> 0.93 the same day.
@@ -96,8 +99,8 @@ describe("the 2026-10-30 export replays through each lift's own record", () => {
     expect(VELOCITY_OVERRIDES_REMOVED_2026_11_05["Barbell Shoulder Press"]).toEqual(["driveOnsetFraction"]);
     // Round fourteen (2026-11-10) gave the bench a window again, fitted on the corrected labels and
     // dated after the fix; the smoothing and the cap stay gone.
-    expect(FITTED_OVERRIDES["Bench Press"]).toEqual({ body3DCorrectedUncertainty: 0.29, depthRulerUncertainty: 0.1, driveOnsetFraction: 0.01, lowVisibilityWristFloor: 0.1 }); // 0.03 until round thirty-five (2026-12-08)
-    expect(FITTED_OVERRIDE_EVIDENCE["Bench Press"]).toMatch(/^2026-12-08, round thirty-five[\s\S]*2026-12-04, round thirty-three[\s\S]*2026-12-01, round thirty-two[\s\S]*2026-12-01, round thirty-one[\s\S]*2026-11-24, round twenty-seven[\s\S]*2026-11-24, round twenty-six[\s\S]*2026-11-17, round twenty-one[\s\S]*2026-11-17, round nineteen[\s\S]*2026-11-10, round sixteen[\s\S]*2026-11-10, round fifteen[\s\S]*2026-11-10, round fourteen/);
+    expect(FITTED_OVERRIDES["Bench Press"]).toEqual({ body3DCorrectedUncertainty: 0.29, depthRulerUncertainty: 0.11, driveOnsetFraction: 0.01, lowVisibilityWristFloor: 0.1 }); // window 0.03 until round thirty-five; depth 0.1 until round thirty-six (2026-12-08)
+    expect(FITTED_OVERRIDE_EVIDENCE["Bench Press"]).toMatch(/^2026-12-08, round thirty-six[\s\S]*2026-12-08, round thirty-five[\s\S]*2026-12-04, round thirty-three[\s\S]*2026-12-01, round thirty-two[\s\S]*2026-12-01, round thirty-one[\s\S]*2026-11-24, round twenty-seven[\s\S]*2026-11-24, round twenty-six[\s\S]*2026-11-17, round twenty-one[\s\S]*2026-11-17, round nineteen[\s\S]*2026-11-10, round sixteen[\s\S]*2026-11-10, round fifteen[\s\S]*2026-11-10, round fourteen/);
     expect(FITTED_OVERRIDES["Barbell Shoulder Press"]).toBeUndefined();
     expect(Object.keys(FITTED_OVERRIDES["Pendlay Row"])).toEqual(["depthRulerUncertainty"]);
     for (const [name, bucket] of [["Pendlay Row", "horizontal_press_or_row"], ["Barbell Shoulder Press", "overhead_press"]]) {
@@ -127,8 +130,9 @@ describe("the 2026-10-30 export replays through each lift's own record", () => {
       return { mean: m.meanVelocityMps! / CORRECTED[id].sensor.mean - 1, peak: m.peakVelocityMps! / CORRECTED[id].sensor.peak - 1, capped: m.repBreakdown.filter((r: any) => r.windows?.peakCapped).length, reps: m.repBreakdown.length };
     });
     for (const e of errs) expect(Math.abs(e.mean)).toBeLessThan(0.05);
-    // set 3 counts its first press since round nineteen (trimOversizedLeadIn, 2026-11-17)
-    expect(errs.map((e) => e.reps)).toEqual([7, 7, 8]);
+    // set 3 counts its first press since round nineteen (trimOversizedLeadIn, 2026-11-17), set 2
+    // since round thirty-six (the trim reads time too, 2026-12-08)
+    expect(errs.map((e) => e.reps)).toEqual([7, 8, 8]);
     expect(errs[0].capped).toBe(5);
     expect(errs[2].capped).toBe(5);
     for (const e of errs) { expect(e.peak).toBeGreaterThan(0.08); expect(e.peak).toBeLessThan(0.3); }
@@ -287,7 +291,8 @@ describe("the 2026-10-30 export replays through each lift's own record", () => {
     // +3.77% after round fifteen's bench depth uncertainty 0.18 and +3.56% after round sixteen's 0.15 (same day);
     // +3.80% after round nineteen's depth 0.10 and 3D pose 0.35 (2026-11-17); +3.60% after round
     // twenty-seven's 3D pose 0.3 (2026-11-24); +3.51% after round thirty-three's 3D pose 0.29 (2026-12-04)
-    expect(row.liveErrorPct).toBeCloseTo(3.51, 1);
+    // +3.57% after round thirty-six's bench depth 0.11 (2026-12-08)
+    expect(row.liveErrorPct).toBeCloseTo(3.57, 1);
     expect(f.shipped.reps).toBe(8);
     const m = replay(f);
     expect(m.repBreakdown.length).toBe(7);

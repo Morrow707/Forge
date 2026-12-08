@@ -51,10 +51,13 @@ describe("the Pendlay row's pickup is not a rep", () => {
   });
 });
 
-describe("the push press, filmed from the front at an angle, is unchanged", () => {
-  it("still finds nine presses", () => {
+describe("the push press, filmed from the front at an angle", () => {
+  // Nine of the ten logged until 2026-12-08: the first press ran straight out of the clean and a
+  // hold, one upward phase several presses long, and the overlong test deleted it. The lead-in
+  // trim reads time as well as distance since round thirty-six and keeps that phase's last press.
+  it("finds the ten presses the athlete logged", () => {
     const result = replayCapture((press as StoredCapture[])[0]);
-    expect(result.repCount).toBe(9);
+    expect(result.repCount).toBe(10);
   });
 });
 

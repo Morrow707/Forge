@@ -81,7 +81,9 @@ function sensorConcentricSeconds(ovr: any): number {
 }
 
 function meanDriveSeconds(metrics: any): number {
-  const reps = metrics.repBreakdown;
+  // A first rep cut out of its lead-in (trimOversizedLeadIn) is counted and left out of the set's
+  // own numbers, so it is left out of this mean too (the 10-02 push press gained one 2026-12-08).
+  const reps = metrics.repBreakdown.filter((r: any) => !r.windows?.leadInTrimmed);
   return reps.reduce((s: number, r: any) => s + (r.windows?.driveSeconds ?? 0), 0) / reps.length;
 }
 

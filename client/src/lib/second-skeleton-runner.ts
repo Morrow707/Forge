@@ -94,6 +94,7 @@ const emptyReport = (unavailableBecause: string | null, durationMs: number): Sec
   jointsReplacedAsJumped: 0,
   disputesKept: 0,
   otherPersonSkipped: 0,
+  lifterChosenAmongSeveral: 0,
   usedAlone: false,
   teaching: { confidenceAtLeast: TEACHING_CONFIDENCE, frames: 0, joints: {}, errorMedianTorso: null, errorP90Torso: null },
   learnedVersion: null,
@@ -196,7 +197,8 @@ export function startSecondSkeleton(
             mediapipeFrames: [],
           };
         }
-        const asSamples = (list: PoseFrame[]): SecondSkeletonSample[] => list.map((f) => ({ t: f.t, landmarks: f.landmarks }));
+        const asSamples = (list: PoseFrame[]): SecondSkeletonSample[] =>
+          list.map((f) => ({ t: f.t, landmarks: f.landmarks, ...(f.others ? { others: f.others } : {}) }));
         const searchTimes = timesToSearch(appleFrames, asSamples(frames), session.duration, MAX_SEARCHES);
         let searched = 0;
         let foundBySearch = 0;

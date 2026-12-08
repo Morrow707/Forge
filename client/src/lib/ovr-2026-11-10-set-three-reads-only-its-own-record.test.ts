@@ -44,8 +44,8 @@ const ROW_RIGHT = "2026-11-10 Single-Arm Dumbbell Row set 6";
 
 /** Round sixteen's numbers were 0.15 and 0.12; round nineteen (2026-11-17) took them to 0.10 and
  *  0.08 -- the record holds the newest, and the ledger rows below what it reads. */
-const BENCH_DEPTH = 0.1; // 0.1 since round thirty-two; 0.103 since round thirty-one; 0.105 since round twenty-six
-const PRESS_3D = 0.045; // 0.045 after round thirty-three; 0.12 round sixteen, 0.08 nineteen, 0.06 twenty, 0.065 twenty-six, 0.06 twenty-seven, 0.055 twenty-eight, 0.05 twenty-nine
+const BENCH_DEPTH = 0.11; // 0.11 after round thirty-six (bench depth 0.11); 0.1 before; 0.1 since round thirty-two; 0.103 since round thirty-one; 0.105 since round twenty-six
+const PRESS_3D = 0.06; // 0.06 after round thirty-six (press 3D 0.06); 0.045 before; 0.045 after round thirty-three; 0.12 round sixteen, 0.08 nineteen, 0.06 twenty, 0.065 twenty-six, 0.06 twenty-seven, 0.055 twenty-eight, 0.05 twenty-nine
 const PRESS_DRIVE = 0;
 const ROW_DEPTH = 0.65; // 0.65 after round thirty-three; 0.6 round sixteen, 0.55 round twenty-seven, 0.6 round thirty-two
 const PRESS_DRIVE_BEFORE = 0.01;
@@ -55,7 +55,7 @@ const LEFT_ROW_REPS_ON_PHONE = 4;
 const LEFT_ROW_REPS_NOW = 6;
 const REPS_PER_SIDE = 8;
 /** 10.25 at round sixteen's record; 7.25 at round nineteen's press 3D 0.08. */
-const PRESS_SET3_LIVE = 5.36; // 5.36 after round thirty-three; 5.57 after round twenty-nine; 5.81 after round twenty-eight; 6.06 after round twenty-seven; 6.34 after round twenty-six; 7.25 after round nineteen
+const PRESS_SET3_LIVE = 6.06; // 6.06 after round thirty-six (press 3D 0.06); 5.36 before
 const ROW_LEFT_LIVE = -34.98; // -34.98 after round thirty-three; -35.35 after round thirty-two; -35.81 after round thirty-one; -35.4 before round twenty-seven; unmoved by twenty-eight
 const ROW_RIGHT_LIVE = -28.21; // -28.21 after round thirty-three; -28.51 after round thirty-two; -28.87 after round thirty-one; -28.31 before round twenty-seven
 /** A bench rep on this take is cut off at the chest: the shortest the phone wrote, against the

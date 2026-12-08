@@ -9634,6 +9634,9 @@ export const barPathPointSchema = z.object({
   // shows whether the hands read a pull's bottom short (2026-11-20 RDL set 2, four pulls 7-12cm
   // short with the plate locked on 677 frames). Older traces have none.
   ey: z.number().optional(),
+  // The equipment's own centre along the lift on this frame, earned or not, same units and
+  // origin as y (2026-12-08): the bench could not say whether its plate or its wrists were wrong.
+  py: z.number().optional(),
   // Drawn by a repair step, not read by a camera: "s" spike repair, "x" an excursion that came
   // back (bar-tracking.ts, 2026-12-08).
   r: z.enum(["s", "x"]).optional(),
@@ -10492,6 +10495,8 @@ export const trackingDiagnosticsSchema = z.object({
           jointsReplacedAsJumped: z.number().optional(),
           disputesKept: z.number().optional(),
           otherPersonSkipped: z.number().optional(),
+          // MediaPipe's first person was not the lifter and another in the same picture was (2026-12-08).
+          lifterChosenAmongSeveral: z.number().optional(),
           usedAlone: z.boolean().optional(),
           teaching: z
             .object({
@@ -10804,6 +10809,12 @@ export const trackingDiagnosticsSchema = z.object({
       barWitness: z.enum(["shoulders", "hands"]).optional(),
       unilateralWorkingHand: z.enum(["left", "right"]).nullable().optional(),
       barPointFromWorkingHand: z.number().optional(),
+      // One-arm lifts (2026-12-08): frames the motion tracker filled through its learned offset
+      // from the wrist, how many frames taught that offset, and how far it wandered as a share
+      // of the athlete's shoulder breadth. See client/src/lib/working-hand-point.ts.
+      barPointFromImplementOffset: z.number().optional(),
+      implementOffsetFrames: z.number().optional(),
+      implementOffsetSpread: z.number().nullable().optional(),
       declaredSide: z.enum(["left", "right"]).nullable().optional(),
       workingHandDisagreesWithDeclaredSide: z.boolean().optional(),
       equipmentVoteLabel: z.enum(["barbell", "plate"]).nullable().optional(),

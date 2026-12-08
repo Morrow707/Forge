@@ -14,7 +14,7 @@
  * LiDAR on the phone gives a null estimate and a record that says why, and the take reads from
  * the other rulers as it did before (Rule #1).
  */
-import { applyLearnedLidar } from "@shared/lidar-learning";
+import { applyLearnedLidar, lidarReadAtOf } from "@shared/lidar-learning";
 import { fovDegFromActiveFormat } from "./body-3d-ruler";
 import { lidarFloorScale, type LidarFloorScan } from "./lidar-floor-ruler";
 import type { AvLidarScene, PoseFrame as NativePoseFrame } from "./native-av-preview";
@@ -67,7 +67,7 @@ export function lidarFloorWitness(input: {
     scene: input.recording?.lidarScene ?? null,
   });
   const reading = ruler.reading;
-  const learned = reading ? applyLearnedLidar(reading, input.exercise) : null;
+  const learned = reading ? applyLearnedLidar(reading, input.exercise, undefined, lidarReadAtOf(reading)) : null;
   const estimate = learned
     ? { source: "lidar" as const, scale: learned.scale, uncertaintyFraction: learned.uncertaintyFraction }
     : null;

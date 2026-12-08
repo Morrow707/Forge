@@ -14,7 +14,75 @@ check that withholds a number the pipeline already computed is wrong as written:
 
 See the RULE #1 section at the top of CLAUDE.md for the full statement.
 
-## STATUS BOARD -- READ THIS FIRST ON ANY CALIBRATION DAY (updated 2026-12-08, round thirty-five: bench, dumbbell press and single-arm row on build 927)
+## STATUS BOARD -- READ THIS FIRST ON ANY CALIBRATION DAY (updated 2026-12-08, round thirty-six: set 2 of bench and press, sets 3-4 of the row, on build 929)
+
+**ROUND THIRTY-SIX, 2026-12-08, BUILD 929 (the first takes on it). FIVE CAUSES FOUND, FIVE RULES, ONE THING STILL NOT KNOWN.**
+- **OVR rules (Scott):** row is 18 reps on the OVR, the two near 0.4 m/s are set-ups: right arm reps 2-9, left arm
+  reps 11-18 (right first, then left). Press is 13 reps on the OVR: skip the first 3 and the last, the nine between are
+  the set (he did 9 and logged 8, so Forge kept 8).
+
+| Take | OVR (range, mean, peak) | Forge as filmed | What was wrong |
+|---|---|---|---|
+| Bench 135x8, set 2 | 36.58cm, 0.73, 1.06 | 32.7 (-10.6%), 0.90 (+23%), 1.27 (+20%), 8 of 8 | the wrists at the chest again; the plate did not place the bar |
+| Dumbbell press 30lb, set 2 | 53.37cm, 0.962, 1.428 (reps 4-12) | 59.1 (+10.7%), 1.10 (+14%), 1.70 (+19%), 8 of 8 logged | the 3D bone (+12.8%) outweighed LiDAR (+0.5%) |
+| Row right 70lb, set 4 | 48.99cm, 0.97, 1.535 | 94.4 (+93%), 2.06, 2.73, **7 of 8** | scale 1.9x too big; pull 1 deleted |
+| Row left 70lb, set 3 | 46.83cm, 0.915, 1.471 | 51.9 (+10.8%), 1.21, 1.93, 8 of 8 | scale 1.6x too big AND a quarter of the travel lost; they cancelled |
+
+- **WORKS, PROVEN ON THE PHONE: the object lock.** 929's new Vision handler per lock: the lock held 378 of 379 frames
+  (row right), 363 of 408 (row left), 611 of 830 (press), 733 of 1002 (bench), with `breaksTrackerError: 0` and
+  `firstTrackerError: null` on all four. It held 0 frames on almost every take before. The bench plate was boxed at
+  0.98 of its size (`plateBoxToExpectedRatio`).
+- **Row cause 1, FIXED: LiDAR's learned row version was applied to the wrong kind of reading.** The version (x1.72)
+  was learned from readings carried to the hand by the 3D pose, which read 32-50% low. On both takes the pose gave no
+  carry (four people in view on the right; `depthRatioToFeet: null` on both), the reading stayed at the feet, the
+  version was applied anyway, and the scale shipped 1.6-1.9x too big. A version now carries `readAt` (`feet`,
+  `over_the_feet`, `pose_depth`) and applies only to a reading of that kind (`shared/lidar-learning.ts`,
+  `lidarReadAtOf`). The learner groups by kind; the row is back to "recording" with 2 takes read at the feet.
+- **Row cause 2, FIXED: the hand point was an average of two different places.** `fuseSide` averaged the wrist with
+  the motion tracker's point (AvImplementTracker), which sat a median 85-130 pixels away, weighted by confidences that
+  change every frame. On every row take with that point the stored trace moved **0.76-0.85 of the working wrist's own
+  travel**; on the one take without it (today's right, 1 motion frame of 289) it moved 1.04. That missing quarter is
+  why every ruler read about 25% low on the row since November with no cause found: the rulers were judged against a
+  travel that was a quarter short. On a one-arm lift the wrist now places the point and the motion point only fills a
+  frame the wrist missed, through its learned offset (`client/src/lib/working-hand-point.ts`;
+  `trace.barPointFromImplementOffset`, `implementOffsetFrames`, `implementOffsetSpread`). Two-handed lifts are untouched:
+  a squat's trace moves 0.97-1.02 of its wrists; the press 0.86-0.93 and the bench 0.69-0.90 are recorded, not changed
+  (the press's averaged trace reads the sensor better than its raw wrists; the bench's wrists are the bad witness).
+- **Row cause 3, FIXED: LiDAR carried to the hand by the 3D pose.** Five row takes (12-01 x3, 12-04 x2) read 6-47%
+  low that way against the wrist's own travel; read at the feet the same five sit +1%, +6%, +9%, +9%, +17%, and today's
+  two -5% and +27%. A bent-over one-arm lift is read at the feet (`measureAt` in the bar dialog). The working-hand
+  distance record from 929 (`calibration.workingHandDepth`) had the direction right on both takes (both arms near the
+  phone) and is still not applied: its 0.85-0.87 ratio would move those seven to a mean of -6% from +9%, no better.
+- **Row cause 4, FIXED: pull 1 on the right.** Pickup, a 1.5s hold a hand's width above the hang, then pull 1: one
+  upward phase 1.45x the median (under the 1.6 the lead-in trim looks for) lasting 2.1s against 0.45s, deleted as
+  overlong. `trimOversizedLeadIn` now reads time as well as distance; the take replays 8 of 8. The same rule recovered a
+  logged rep on three older takes: the 10-02 push press set 2 (9 -> 10), the 10-30 press set 2 and Pendlay row set 2
+  (7 -> 8). They left `KNOWN_UNDERCOUNTS`.
+- **THE 23 ROW ROWS BEFORE TODAY WERE MEASURED ON THE AVERAGED POINT.** Their `sensorScaleX1000` is what a short trace
+  needed, about a quarter more than a wrist-placed trace needs. Do not fit a row ruler against them, and do not read the
+  row's standing (13.3% over 25 sets) as the pipeline's. The next row take is the first on all four rules; expect its
+  travel in pixels to be about a quarter larger than these.
+- **Press, FIXED BY A STEP:** `body3DCorrectedUncertainty` 0.045 -> 0.06 (today +10.74% -> +9.63%; the four takes LiDAR
+  led average 6.17% -> 5.68%; the ten from before LiDAR each cost 0.3-1.2 points; all fourteen 8.26% -> 8.52%). 0.08 is
+  the next step. The first take a learned LiDAR version was applied on, and it was right to within 0.5%.
+- **MediaPipe, FIXED: it followed somebody else.** On the bench (three people in view) its single-person read was
+  another person on 399 of 501 samples; all were skipped and nothing was filled (left wrist's longest unseen stretch
+  3.03s before and after). The second skeleton now reads up to three people (`getSeveralPosesLandmarker`) and takes the
+  one standing where Apple has the lifter (`recording.secondSkeleton.lifterChosenAmongSeveral`). Not run on a phone.
+  Its read took 280s on that take because Apple's own file read took 275s (`timing.appleReadyAfterMs`).
+- **Bench: ONE STEP, AND THE TRACE IS NOT FIXED.** `depthRulerUncertainty` 0.1 -> 0.11 (today -10.61% -> -10.56%, the
+  eleven bench sets 7.41% -> 7.22%). The fault is the trace: 202 wrist frames under the visibility floor, 98 points
+  redrawn by the spike repair, four of eight presses read 0.23-0.30s long against the sensor's 0.5s (the other four
+  read 0.47-0.53s and their means are within 8% of the OVR's). **What was tried:** 929's rule that an earned plate
+  places the bar over weak wrists. **What the take measured:** the plate never earned it. Its offset from the hands
+  wandered 0.898 grips (about 145 pixels, more than the 82-pixel press) over 408 frames where both were seen, with the
+  lock held on 733 frames at 0.82 confidence and the box the right size. So either wrists ABOVE the visibility floor
+  are wrong as well (the body trace shows a wrist at 0.44 visibility 119 pixels above its pair at 18.4s), or the lock sat on more
+  than one object (22 new detections, 19 breaks at the wrist gate). **The export could not say which: it held no plate
+  position.** Every trace point now carries the plate's own centre along the lift (`py`), earned or not. **The next
+  bench take decides it:** if `py` is smooth through the presses, the plate replaces the wrists there by its own
+  movement; if it jumps, the lock is the fault.
+
 
 **ROUND THIRTY-FIVE, 2026-12-08: BUILD 927. THE DIAGNOSTICS OF ALL FOUR TAKES WERE LOST TO A BUG IN 927.**
 - **Bug 1, the record:** `calibration.bodyModelStored` (new in 927) walked every key of the stored lift and wrote

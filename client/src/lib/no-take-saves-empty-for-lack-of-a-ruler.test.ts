@@ -77,7 +77,8 @@ describe("LiDAR's trust follows the take's geometry", () => {
   it("the bar and jump trackers state the take's own value, not the constant", () => {
     for (const f of ["av-bar-tracker-dialog.tsx", "av-jump-tracker-dialog.tsx"]) {
       // The take's own reading, with only the lift's learned version applied (shared/lidar-learning.ts).
-      expect(read(f)).toContain("applyLearnedLidar(lidarRuler.reading, exerciseName)");
+      // ...and only a version learned from this take's own kind of reading (2026-12-08).
+      expect(read(f)).toContain("applyLearnedLidar(lidarRuler.reading, exerciseName, undefined, lidarReadAtOf(lidarRuler.reading))");
       expect(read(f)).toContain("uncertaintyFraction: lidarLearned.uncertaintyFraction");
       expect(read(f)).not.toContain("LIDAR_FLOOR_RULER_UNCERTAINTY");
     }

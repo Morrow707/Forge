@@ -4,6 +4,7 @@
       "id": "lidar-dumbbell-shoulder-press-v1",
       "exercise": "Dumbbell Shoulder Press",
       "date": "2026-12-06",
+      "readAt": "over_the_feet",
       "biasFraction": -0.2514,
       "uncertaintyFloor": 0.06,
       "evidence": {
@@ -17,6 +18,7 @@
       "id": "lidar-single-arm-dumbbell-row-v1",
       "exercise": "Single-Arm Dumbbell Row",
       "date": "2026-12-06",
+      "readAt": "pose_depth",
       "biasFraction": -0.4173,
       "uncertaintyFloor": 0.2562,
       "evidence": {
@@ -30,6 +32,7 @@
       "id": "lidar-back-squat-v1",
       "exercise": "Back Squat",
       "date": "2026-12-07",
+      "readAt": "over_the_feet",
       "biasFraction": -0.0879,
       "uncertaintyFloor": 0.06,
       "evidence": {

@@ -89,7 +89,7 @@ export function workingHandForUnilateral(
 /** `repaired`: this point was drawn by a repair step, not read by a camera -- "s" the
  *  acceleration-spike repair, "x" an excursion that came back (2026-12-08). The 12-08 bench trace
  *  was 43% straight lines and nothing in the export said which step drew them. */
-export type TrackedPoint = { t: number; x: number; y: number; z: number; confidence?: number; source?: BarPointSource; equipmentY?: number; repaired?: "s" | "x" };
+export type TrackedPoint = { t: number; x: number; y: number; z: number; confidence?: number; source?: BarPointSource; equipmentY?: number; equipmentRawY?: number; repaired?: "s" | "x" };
 
 // One entry per rep that had enough clean per-side pose data to trust a
 // left/right comparison -- see pose-tracking.ts's computeLegDriveAsymmetry.
@@ -241,7 +241,7 @@ export type RepBreakdown = {
  *  nothing in the export could say which points were carried -- this is that number. */
 /** `ey`: where the earned equipment put the bar on a frame the hands also answered (round
  *  twenty-three, 2026-11-20). Recorded, never used; see barPathPointSchema. */
-export type PathTracePoint = { t: number; x: number; y: number; c?: number; s?: BarPointSource; ey?: number; r?: "s" | "x" };
+export type PathTracePoint = { t: number; x: number; y: number; c?: number; s?: BarPointSource; ey?: number; py?: number; r?: "s" | "x" };
 
 export type RepMetrics = {
   // Nullable because a lift can have a rep whose peak velocity is genuinely not measurable
@@ -423,6 +423,9 @@ export function buildPathTrace(
       c: Math.round((p.confidence ?? 1) * 100) / 100,
       ...(p.source ? { s: p.source } : {}),
       ...(p.equipmentY != null ? { ey: Math.round((p.equipmentY - origin.y) * 1000) / 10 } : {}),
+      // The equipment's own centre along the lift, earned or not (`ey` is only what an EARNED
+      // box implies for the bar). Same origin and unit as y.
+      ...(p.equipmentRawY != null ? { py: Math.round((p.equipmentRawY - origin.y) * 1000) / 10 } : {}),
       ...(p.repaired ? { r: p.repaired } : {}),
     }));
 }
@@ -1693,18 +1696,31 @@ export function trimOversizedLeadIn(
   phases: { startIdx: number; endIdx: number }[],
   positions: number[],
   ratio: number,
+  // GLUED IN TIME, NOT ONLY IN DISTANCE (round thirty-six, 2026-12-08). Single-arm row, right arm,
+  // build 929, 8 pulls logged and 7 found: the dumbbell was picked up, held about a second and a
+  // half a hand's width above the hang, then pulled. The pickup and pull 1 were one upward phase
+  // 1.45x the set's median -- under the 1.6 oversized-edge ratio, so the rule above never looked
+  // at it -- lasting 2.1s against pulls of 0.45s, and the overlong test deleted the whole phase,
+  // pull 1 included. With the samples' times a leading phase that is at least a rep's travel and
+  // overlong by the rack-move ratio is treated the same way: its last rep of travel is kept.
+  times?: number[],
 ): { startIdx: number; endIdx: number }[] {
   if (phases.length < 4) return phases;
   const amplitude = (p: { startIdx: number; endIdx: number }) => Math.abs(positions[p.endIdx] - positions[p.startIdx]);
   const sorted = phases.map(amplitude).sort((a, b) => a - b);
   const median = sorted[Math.floor(sorted.length / 2)];
   if (!(median > 0)) return phases;
+  const duration = (p: { startIdx: number; endIdx: number }) => (times ? times[p.endIdx] - times[p.startIdx] : 0);
+  const sortedDurations = phases.map(duration).sort((a, b) => a - b);
+  const medianDuration = sortedDurations[Math.floor(sortedDurations.length / 2)];
+  const gluedInTime = (p: { startIdx: number; endIdx: number }) =>
+    times != null && medianDuration > 0 && amplitude(p) >= median && duration(p) > medianDuration * LEAD_IN_OVERLONG_RATIO;
   // The glued phase is an oversized one among the first few that is followed directly by a run of
   // rep-sized phases -- the set itself. Everything before it is the lead-in (the pickup's own
   // wobbles, the walk to the bench, the clean's first pull) and is dropped.
   const repSized = (p: { startIdx: number; endIdx: number }) => {
     const a = amplitude(p);
-    return a >= median * EDGE_LEAD_IN_REP_SIZED_LOW && a <= median * ratio;
+    return a >= median * EDGE_LEAD_IN_REP_SIZED_LOW && a <= median * ratio && !gluedInTime(p);
   };
   const runAfter = (k: number) => {
     let n = 0;
@@ -1713,7 +1729,7 @@ export function trimOversizedLeadIn(
   };
   let k = -1;
   for (let i = 0; i <= Math.min(MAX_LEAD_IN_PHASES, phases.length - 1); i++) {
-    if (amplitude(phases[i]) > median * ratio && runAfter(i) >= MIN_SET_RUN_AFTER_LEAD_IN) k = i;
+    if ((amplitude(phases[i]) > median * ratio || gluedInTime(phases[i])) && runAfter(i) >= MIN_SET_RUN_AFTER_LEAD_IN) k = i;
   }
   if (k < 0) return phases;
   const p = phases[k];
@@ -1740,6 +1756,10 @@ export function trimOversizedLeadIn(
   return [{ startIdx: start, endIdx: p.endIdx, leadInTrimmed: true } as { startIdx: number; endIdx: number }, ...phases.slice(k + 1)];
 }
 
+/** How many times the set's median phase duration a leading phase must run to be glued in time:
+ *  the rack-move test's own 2.5 (EDGE_PHANTOM_DURATION_RATIO inside summarizeTrackedSet), since it
+ *  is that test whose deletion this rescues the first rep from. */
+const LEAD_IN_OVERLONG_RATIO = 2.5;
 /** A phase counts as rep-sized for the lead-in search above from half the median up to the
  *  oversized-edge ratio -- the same half the edge-phantom test uses. */
 const EDGE_LEAD_IN_REP_SIZED_LOW = 0.5;
@@ -3252,7 +3272,7 @@ export function summarizeTrackedSet(
     if (best && best.metrics && best.metrics.repBreakdown.length < expectedReps) {
       for (const gate of relativeGateCandidates(ySmoothed, relativeRepFloorM)) {
         const metrics = summarizePhases(
-          trimOversizedLeadIn(segmentPhases(ySmoothed, gate), ySmoothed, tune.edgeOversizedAmplitudeRatio),
+          trimOversizedLeadIn(segmentPhases(ySmoothed, gate), ySmoothed, tune.edgeOversizedAmplitudeRatio, points.map((p) => p.t)),
         );
         const error = metrics ? Math.abs(metrics.repBreakdown.length - expectedReps) : Infinity;
         if (error < best.error) best = { metrics, error };

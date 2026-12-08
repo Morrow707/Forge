@@ -12,7 +12,7 @@ import {
 } from "./pose-tracking";
 import { postureForExercise, postureAllowsHeightCalibration, romBucketForExercise } from "./exercise-camera-profile";
 import { cameraTunablesFor } from "@shared/camera-tunables-by-lift";
-import { learnedLidarFor } from "@shared/lidar-learning";
+import { learnedLidarFor, LIDAR_VERSIONS } from "@shared/lidar-learning";
 
 /* THE LEDGER REPLAY, moved out of the-ledger-replays-every-paired-take.test.ts on 2026-11-11 so
  * the same code that PINS every sealed take also SWEEPS a proposed setting across them
@@ -113,6 +113,11 @@ export function blendX1000(
 
 /** The take as the build that filmed it saw it. */
 export function asFilmedX1000(row: LedgerRow): number {
+  // A take filmed with a learned LiDAR version applied carries the reading before it and the
+  // version's id; the phone's blend saw the corrected reading.
+  const version = row.lidarVersionAsFilmed ? LIDAR_VERSIONS.find((v) => v.id === row.lidarVersionAsFilmed) : null;
+  if (row.lidarVersionAsFilmed && !version) throw new Error(`${row.id}: LiDAR version "${row.lidarVersionAsFilmed}" is not on record`);
+  if (version) row = learnedLidarRow(row, version);
   return blendX1000(candidatesAsFilmedWithBodyModel(row), (s) => {
     if (s === "body_model" && row.bodyModel) return row.bodyModel.uncertaintyFraction;
     const u = row.uncertaintiesAsFilmed[s];
@@ -127,7 +132,7 @@ export function liveX1000(row: LedgerRow, patch: LedgerSettingsPatch = {}, opts:
   // LIDAR'S LEARNED VERSION FOR THE LIFT, applied exactly as the phone applies it
   // (shared/lidar-learning.ts), so the replay never certifies a blend no phone produces. The
   // learner itself replays with it off and supplies its own candidate correction.
-  const learned = opts.applyLearnedLidar === false ? null : learnedLidarFor(row.exercise);
+  const learned = opts.applyLearnedLidar === false ? null : learnedLidarFor(row.exercise, undefined, row.lidarReadAt);
   if (learned) row = learnedLidarRow(row, learned);
   const heightVotesToday = postureAllowsHeightCalibration(postureForExercise(row.exercise));
   // THE STATURE YARDSTICK RUNS EXACTLY WHERE THE HEIGHT RULER VOTES (2026-11-06), so a candidate it

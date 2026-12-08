@@ -6,6 +6,7 @@ import type { SecondSkeletonReport } from "./second-skeleton";
  * zod strips what the schema does not declare, silently. Every field of the MediaPipe record a
  * phone sends has to come back out of the save, nested ones included.
  */
+const CHOSEN_AMONG_SEVERAL = 4;
 const report: SecondSkeletonReport = {
   samplesWithBody: 40,
   agreement: {
@@ -22,6 +23,7 @@ const report: SecondSkeletonReport = {
   jointsReplacedAsJumped: 1,
   disputesKept: 0,
   otherPersonSkipped: 0,
+  lifterChosenAmongSeveral: CHOSEN_AMONG_SEVERAL,
   usedAlone: false,
   teaching: {
     confidenceAtLeast: 0.9,

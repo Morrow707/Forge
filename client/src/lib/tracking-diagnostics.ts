@@ -115,6 +115,11 @@ export type TraceDiagnostics = {
    *  points it built. Absent on a bilateral lift. */
   unilateralWorkingHand?: "left" | "right" | null;
   barPointFromWorkingHand?: number;
+  /** One-arm lifts: frames the motion tracker filled through its learned offset, the frames that
+   *  taught it, and the offset's wander as a share of shoulder breadth (working-hand-point.ts). */
+  barPointFromImplementOffset?: number;
+  implementOffsetFrames?: number;
+  implementOffsetSpread?: number | null;
   /** The side the athlete filmed, as the set row declares it (shared/unilateral-sides.ts), and
    *  whether the hand the take MEASURED as working disagrees with it. The measurement wins the
    *  point; the disagreement is recorded, because a Vision left/right swap and a mis-tapped side

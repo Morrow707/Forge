@@ -2,7 +2,7 @@
  * scale blend. See shared/lidar-learning.ts for what is learned and why. Read by a test and
  * scripts/teach-the-cameras.ts, never by a page. */
 import { ACCURACY_LEDGER, sensorScaleX1000, type LedgerRow } from "@shared/accuracy-ledger";
-import { learnedLidarFor, type LidarVersion } from "@shared/lidar-learning";
+import { learnedLidarFor, type LidarReadAt, type LidarVersion } from "@shared/lidar-learning";
 import { errorPctFor, learnedLidarRow } from "./ledger-replay";
 import { LIDAR_FLOOR_RULER_UNCERTAINTY } from "./lidar-floor-ruler";
 
@@ -20,6 +20,8 @@ export type LidarLearning = {
   why: string;
   proposed: Pick<LidarVersion, "biasFraction" | "uncertaintyFloor"> | null;
   evidence: LidarVersion["evidence"] | null;
+  /** The kind of reading these takes carry; a version written from them is for that kind only. */
+  readAt?: LidarReadAt | null;
 };
 
 const lidarOf = (row: LedgerRow) => row.candidates.find((c) => c.source === "lidar");
@@ -62,22 +64,39 @@ const errorWith = (row: LedgerRow, v: Pick<LidarVersion, "biasFraction" | "uncer
 
 /** The live pipeline's error on a row, with the lift's current learned version applied if any. */
 function currentErrorPct(row: LedgerRow, versions?: readonly LidarVersion[]): number {
-  return errorWith(row, learnedLidarFor(row.exercise, versions));
+  return errorWith(row, learnedLidarFor(row.exercise, versions, row.lidarReadAt));
+}
+
+/* A VERSION IS LEARNED FROM ONE KIND OF READING (round thirty-six, 2026-12-08). The kind a lift is
+ * read by NOW is its newest row's; a row sealed before kinds were recorded takes the kind of the
+ * lift's version on record, which was learned from exactly those rows. Rows of another kind are
+ * left out, so the row's readings carried to the hand by the 3D pose can never again teach a
+ * correction that is then applied to a reading taken at the feet. */
+function kindOf(row: LedgerRow, versions: readonly LidarVersion[] | undefined): LidarReadAt | null {
+  return row.lidarReadAt ?? learnedLidarFor(row.exercise, versions)?.readAt ?? null;
+}
+function rowsOfTheCurrentKind(mine: LedgerRow[], versions: readonly LidarVersion[] | undefined): { rows: LedgerRow[]; readAt: LidarReadAt | null } {
+  const newest = [...mine].sort((a, b) => a.date.localeCompare(b.date))[mine.length - 1];
+  const readAt = newest ? kindOf(newest, versions) : null;
+  // A row with no kind recorded and no version to take one from is kept: its kind is unknown, not
+  // different (the bench's takes before 2026-12-08).
+  return { rows: readAt == null ? mine : mine.filter((r) => { const kind = kindOf(r, versions); return kind == null || kind === readAt; }), readAt };
 }
 
 export function lidarLearnings(rows: readonly LedgerRow[] = ACCURACY_LEDGER, versions?: readonly LidarVersion[]): LidarLearning[] {
   const withLidar = lidarRows(rows);
   const exercises = [...new Set(withLidar.map((r) => r.exercise))].sort();
   return exercises.map((exercise) => {
-    const mine = withLidar.filter((r) => r.exercise === exercise);
+    const { rows: mine, readAt } = rowsOfTheCurrentKind(withLidar.filter((r) => r.exercise === exercise), versions);
     if (mine.length < MIN_TAKES) {
       return {
         exercise,
         takes: mine.length,
         status: "recording" as const,
-        why: `${mine.length} take(s) with a LiDAR reading beside the OVR; ${MIN_TAKES} needed`,
+        why: `${mine.length} take(s) with a LiDAR reading${readAt ? ` read ${readAt}` : ""} beside the OVR; ${MIN_TAKES} needed`,
         proposed: null,
         evidence: null,
+        readAt,
       };
     }
     const before = meanAbs(mine.map((r) => currentErrorPct(r, versions)));
@@ -100,6 +119,7 @@ export function lidarLearnings(rows: readonly LedgerRow[] = ACCURACY_LEDGER, ver
         : `does not earn it: ${evidence.meanAbsErrorPctBefore}% now, ${evidence.heldOutMeanAbsErrorPct}% held out, ${evidence.allInMeanAbsErrorPct}% across all`,
       proposed,
       evidence,
+      readAt,
     };
   });
 }
@@ -107,9 +127,9 @@ export function lidarLearnings(rows: readonly LedgerRow[] = ACCURACY_LEDGER, ver
 const SLUG_SEPARATOR = "-";
 export function nextLidarVersion(l: LidarLearning, date: string, versions: readonly LidarVersion[]): LidarVersion | null {
   if (l.status !== "adopt" || !l.proposed || !l.evidence) return null;
-  const current = learnedLidarFor(l.exercise, versions);
+  const current = learnedLidarFor(l.exercise, versions, l.readAt);
   if (current && current.biasFraction === l.proposed.biasFraction && current.uncertaintyFloor === l.proposed.uncertaintyFloor) return null;
   const n = versions.filter((v) => v.exercise === l.exercise).length + 1;
   const slug = l.exercise.toLowerCase().split(" ").filter(Boolean).join(SLUG_SEPARATOR);
-  return { id: `lidar-${slug}-v${n}`, exercise: l.exercise, date, ...l.proposed, evidence: l.evidence };
+  return { id: `lidar-${slug}-v${n}`, exercise: l.exercise, date, ...(l.readAt ? { readAt: l.readAt } : {}), ...l.proposed, evidence: l.evidence };
 }

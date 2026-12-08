@@ -506,7 +506,7 @@ export function useAvBodyTracking(active: boolean, orientation?: "portrait" | "l
     // THE SECOND SKELETON STARTS HERE, beside Apple's file read: MediaPipe reads the saved copy as
     // soon as it exists. Loaded on demand, so MediaPipe never enters the app's first download.
     const secondSkeleton = startSecondSkeleton(blobPromise, async (url) =>
-      (await import("./video-pose-analysis")).openPoseVideoSession(url),
+      (await import("./video-pose-analysis")).openPoseVideoSession(url, { severalPeople: true }),
     );
     // The picture's size, from any frame Apple sends, for frames MediaPipe fills where Apple saw nobody.
     let frameSize: { width: number; height: number } | null = null;

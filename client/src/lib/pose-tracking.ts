@@ -88,7 +88,14 @@ const PRESENCE_MIN_VISIBILITY = 0.75;
 // worldLandmarks (real-world meters, hip-centered) sidestep that entirely,
 // and also drive every absolute-distance metric (bar path, velocity, ROM,
 // power) -- see deriveBarPoint et al. below.
-export type PoseFrame = { t: number; landmarks: NormalizedLandmark[]; worldLandmarks: Landmark[] };
+export type PoseFrame = {
+  t: number;
+  landmarks: NormalizedLandmark[];
+  worldLandmarks: Landmark[];
+  /** Every OTHER person the read found in the same picture, when it was asked for several
+   *  (getSeveralPosesLandmarker). The second skeleton picks the lifter among them. */
+  others?: NormalizedLandmark[][];
+};
 
 let landmarkerPromise: Promise<PoseLandmarker> | null = null;
 
@@ -166,6 +173,31 @@ export function getOfflinePoseLandmarker(): Promise<PoseLandmarker> {
     );
   }
   return offlineLandmarkerPromise;
+}
+
+let severalPosesLandmarkerPromise: Promise<PoseLandmarker> | null = null;
+
+/** How many people the second skeleton's read may return in one picture. */
+export const SECOND_SKELETON_MAX_POSES = 3;
+
+// A fourth instance, for the second skeleton only (second-skeleton-runner.ts), and the only one
+// that returns MORE THAN ONE PERSON. Round thirty-six, 2026-12-08: on a bench filmed with three
+// people in the picture the single-person read followed somebody else on 399 of 501 samples, every
+// one of them was (rightly) not used, and MediaPipe filled nothing: the left wrist's longest unseen
+// stretch stayed at 3.03s. With several people returned, the one standing where Apple's tracker has
+// the lifter is the one read. Its own instance for the same reason as the two above: VIDEO mode
+// keeps tracking state per instance.
+export function getSeveralPosesLandmarker(): Promise<PoseLandmarker> {
+  if (!severalPosesLandmarkerPromise) {
+    severalPosesLandmarkerPromise = FilesetResolver.forVisionTasks(WASM_BASE_PATH).then((fileset) =>
+      PoseLandmarker.createFromOptions(fileset, {
+        baseOptions: { modelAssetPath: MODEL_URL, delegate: "GPU" },
+        runningMode: "VIDEO",
+        numPoses: SECOND_SKELETON_MAX_POSES,
+      }),
+    );
+  }
+  return severalPosesLandmarkerPromise;
 }
 
 export function visible<T extends { visibility: number }>(lm: T | undefined): lm is T {
