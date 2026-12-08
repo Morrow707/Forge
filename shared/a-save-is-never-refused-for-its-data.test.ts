@@ -7,6 +7,7 @@
  * here against the real save schemas.
  */
 import { describe, expect, it } from "vitest";
+import filmed from "../client/src/lib/__fixtures__/ovr-2026-12-07-export.json";
 import { createSkillSessionLogSchema, setLogInputSchema, trackingDiagnosticsSchema } from "./schema";
 
 const skill = (over: Record<string, unknown>) =>
@@ -57,7 +58,9 @@ describe("the diagnostics note can never cost the take its save", () => {
     expect(parsed.success).toBe(true);
     if (!parsed.success) return;
     expect(parsed.data.peakVelocityMps).toBe(0.82);
-    expect(parsed.data.trackingDiagnostics?.outcome).toBe("diagnostics_unreadable");
+    // The one wrong field is cut out and named; the rest of the note is kept (2026-12-08).
+    expect(parsed.data.trackingDiagnostics?.outcome).toBe("tracked");
+    expect((parsed.data.trackingDiagnostics as Record<string, unknown>).bodyPose).toBeUndefined();
     expect(parsed.data.trackingDiagnostics?.message).toBe("what the athlete saw");
     expect(parsed.data.trackingDiagnostics?.validationIssues?.join(" ")).toContain("bodyPose");
   });
@@ -66,6 +69,66 @@ describe("the diagnostics note can never cost the take its save", () => {
     const parsed = skill({ elapsedSeconds: 4.9, trackingDiagnostics: { outcome: "an outcome this server has never heard of" } });
     expect(parsed.success).toBe(true);
     if (parsed.success) expect(parsed.data.trackingDiagnostics?.outcome).toBe("diagnostics_unreadable");
+  });
+
+  describe("one wrong field costs only that field (build 927, 2026-12-08)", () => {
+    // What build 927 sent on four sensor-paired takes: a stored lift's `history` key written out
+    // as a bone. The server kept three lines and threw the rest of the record away.
+    // A real record from the day before (it validates), with the bad key added as 927 sent it.
+    const real = (filmed as { exerciseName: string; trackingDiagnostics: Record<string, any> }[]).find(
+      (c) => c.exerciseName === "Romanian Deadlift",
+    )!.trackingDiagnostics;
+    const sent = () => {
+      const copy = JSON.parse(JSON.stringify(real));
+      copy.calibration.bodyModelStored = {
+        upperArm: { metres: 0.33, takes: 4, spreadFraction: 0.05 },
+        history: { upperArm: [0.33, 0.34] },
+      };
+      return copy;
+    };
+
+    it("the record it is built from validates as filmed", () => {
+      expect(trackingDiagnosticsSchema.safeParse(real).success).toBe(true);
+    });
+
+    it("the note as sent does not validate, which is the premise", () => {
+      const strict = trackingDiagnosticsSchema.safeParse(sent());
+      expect(strict.success).toBe(false);
+    });
+
+    it("the take keeps its outcome, its trace and its scale, and loses only the bad key", () => {
+      const parsed = set({ trackingDiagnostics: sent() });
+      expect(parsed.success).toBe(true);
+      if (!parsed.success) return;
+      const kept = parsed.data.trackingDiagnostics;
+      expect(kept?.outcome).toBe(real.outcome);
+      expect(kept?.trace?.points).toBe(real.trace.points);
+      expect(kept?.calibration?.scaleFactor).toBe(real.calibration.scaleFactor);
+      expect(kept?.calibration?.lidarFloor).toBeTruthy();
+      expect(kept?.recording?.secondSkeleton).toBeTruthy();
+      expect(kept?.calibration?.bodyModelStored).toEqual({ upperArm: { metres: 0.33, takes: 4, spreadFraction: 0.05 } });
+      expect(kept?.validationIssues?.join(" ")).toContain("bodyModelStored.history");
+    });
+
+    it("a wrong entry in a list is cut without taking its neighbours", () => {
+      const parsed = set({
+        trackingDiagnostics: { outcome: "tracked", validationIssues: ["kept", 7, "also kept"] },
+      });
+      expect(parsed.success && parsed.data.trackingDiagnostics?.outcome).toBe("tracked");
+    });
+
+    it("a value that should have been an object is cut, and the rest is kept", () => {
+      const copy = sent();
+      delete copy.calibration.bodyModelStored.history;
+      copy.calibration.lidarFloor = "not an object";
+      const parsed = set({ trackingDiagnostics: copy });
+      expect(parsed.success && parsed.data.trackingDiagnostics?.calibration?.scaleFactor).toBe(real.calibration.scaleFactor);
+    });
+
+    it("a note with no usable outcome still falls back to the small record", () => {
+      const parsed = set({ trackingDiagnostics: { outcome: "never heard of it", trace: { points: 3, velocityRejections: 0 } } });
+      expect(parsed.success && parsed.data.trackingDiagnostics?.outcome).toBe("diagnostics_unreadable");
+    });
   });
 
   it("a note that is not even an object is still not a reason to refuse", () => {

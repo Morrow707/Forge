@@ -254,6 +254,10 @@ export type RepMetrics = {
    *  SAMPLE_STARVED_GAP_MULTIPLE times the take's median interval -- and so kept their row in
    *  repBreakdown but left the set's aggregates. See sampleStarvedRepNumbers on the provenance. */
   repsSampleStarved?: number;
+  /** Excursions that left and came back faster than a body can move, and the frames replaced
+   *  -- see repairExcursionsThatComeBack. */
+  excursionsRepaired?: number;
+  excursionFramesRepaired?: number;
   // True when this lift's bar deliberately does not travel a straight vertical line, so the two
   // numbers derived from that assumption -- barPathDeviationCm and peakVelocityMps -- are
   // withheld at the set level and the per-rep equivalents must not be charted either. The
@@ -807,6 +811,90 @@ export function rejectImplausibleAccelerationSpikes(
     i = runEnd;
   }
   return cleaned;
+}
+
+// A TRACE THAT LEAVES AND COMES BACK FASTER THAN A BODY CAN MOVE (2026-12-08).
+//
+// The spike repair above fixes a jump of a frame or two: only the frames at the EDGES of a jump
+// are flagged, so a wrong read that lasts half a second keeps its middle. On the 12-08 dumbbell
+// press the hands read 3 to 4 metres away for 15 frames (0.5s) after the last rep and then came
+// back. That one excursion became a 450cm "rep", the eight real 54cm presses fell under the
+// relative amplitude gate, and the set reported one rep at 2.59 m/s.
+//
+// The rule: the trace jumps further than the athlete can reach (TELEPORT_MIN_JUMP_OF_STATURE of
+// their height) at more than TELEPORT_SPEED_MULTIPLE times this tracker's top plausible speed,
+// comes back the same way within TELEPORT_MAX_SECONDS, and lands within TELEPORT_RETURN_FRACTION
+// of the jump from where it left. The size test is what keeps it off a real rep on a rough trace:
+// without it the 09-29 bench set 7, whose presses are read in one or two frames, lost six of its
+// nine reps to this rule (measured the day it was written). Those frames are replaced by a
+// straight line between the last frame before and the first frame after, exactly as the spike
+// repair does. A hand that really moved does not come back; a jump that does not come back is
+// left alone. This filters samples, never a take (Rule #1). Shared: it is a rule about what a
+// body can do, not a number fitted on a lift.
+export const TELEPORT_SPEED_MULTIPLE = 2;
+export const TELEPORT_MAX_SECONDS = 1.5;
+export const TELEPORT_RETURN_FRACTION = 0.25;
+export const TELEPORT_MIN_JUMP_OF_STATURE = 0.75;
+/** The jump floor when no height is on file: three quarters of a 2m body. */
+export const TELEPORT_MIN_JUMP_FALLBACK_M = 1.5;
+const TELEPORT_METRES_PER_INCH = 0.0254;
+
+export function repairExcursionsThatComeBack(
+  points: TrackedPoint[],
+  maxPlausibleSpeedMps: number,
+  heightIn?: number | null,
+): { points: TrackedPoint[]; excursions: number; framesRepaired: number } {
+  const untouched = { points, excursions: 0, framesRepaired: 0 };
+  if (points.length < 3 || !(maxPlausibleSpeedMps > 0)) return untouched;
+  const limit = maxPlausibleSpeedMps * TELEPORT_SPEED_MULTIPLE;
+  const minJumpM =
+    heightIn != null && heightIn > 0
+      ? heightIn * TELEPORT_METRES_PER_INCH * TELEPORT_MIN_JUMP_OF_STATURE
+      : TELEPORT_MIN_JUMP_FALLBACK_M;
+  const stepSpeed = (a: TrackedPoint, b: TrackedPoint) => {
+    const dt = (b.t - a.t) / 1000;
+    return dt > 0 ? Math.abs(b.y - a.y) / dt : 0;
+  };
+  const cleaned = points.map((p) => ({ ...p }));
+  let excursions = 0;
+  let framesRepaired = 0;
+  let i = 1;
+  while (i < points.length) {
+    const before = points[i - 1];
+    const jump = points[i].y - before.y;
+    if (stepSpeed(before, points[i]) <= limit || Math.abs(jump) < minJumpM) {
+      i++;
+      continue;
+    }
+    let back = -1;
+    for (let k = i + 1; k < points.length; k++) {
+      if ((points[k].t - before.t) / 1000 > TELEPORT_MAX_SECONDS) break;
+      const returned = Math.abs(points[k].y - before.y) <= Math.abs(jump) * TELEPORT_RETURN_FRACTION;
+      if (returned && stepSpeed(points[k - 1], points[k]) > limit) {
+        back = k;
+        break;
+      }
+    }
+    if (back < 0) {
+      i++;
+      continue;
+    }
+    const after = points[back];
+    const span = after.t - before.t;
+    for (let k = i; k < back; k++) {
+      const frac = span > 0 ? (points[k].t - before.t) / span : 0;
+      cleaned[k] = {
+        ...points[k],
+        x: before.x + (after.x - before.x) * frac,
+        y: before.y + (after.y - before.y) * frac,
+        z: before.z + (after.z - before.z) * frac,
+      };
+    }
+    excursions++;
+    framesRepaired += back - i;
+    i = back + 1;
+  }
+  return excursions > 0 ? { points: cleaned, excursions, framesRepaired } : untouched;
 }
 
 // A VELOCITY NEEDS A LONG ENOUGH BASELINE, AND 120fps DOES NOT GIVE IT ONE.
@@ -1969,7 +2057,8 @@ export function summarizeTrackedSet(
   // downstream (smoothing, phase segmentation, bar-path deviation) ever
   // sees them -- see rejectImplausibleAccelerationSpikes above. `points` is
   // used everywhere below instead of the raw parameter.
-  const repairedPoints = rejectImplausibleAccelerationSpikes(rawPoints, tune.maxPlausibleAccelG);
+  const excursionRepair = repairExcursionsThatComeBack(rawPoints, tune.maxPlausibleSpeedMps, heightIn);
+  const repairedPoints = rejectImplausibleAccelerationSpikes(excursionRepair.points, tune.maxPlausibleAccelG);
   const scaledPoints =
     positionScaleCorrection !== 1
       ? repairedPoints.map((p) => ({ ...p, x: p.x * positionScaleCorrection, y: p.y * positionScaleCorrection, z: p.z * positionScaleCorrection }))
@@ -3032,6 +3121,8 @@ export function summarizeTrackedSet(
     // Counts of REPS, not of the set's aggregate pool: a starved rep keeps its flag and its row.
     repPeaksFlooredToMean: everyRealConcentric.filter((c) => c.peakFloored).length,
     repPeaksCappedToMeanRatio: everyRealConcentric.filter((c) => c.peakCapped).length,
+    excursionsRepaired: excursionRepair.excursions,
+    excursionFramesRepaired: excursionRepair.framesRepaired,
     // THE SET'S MEAN IS THE SET'S DISTANCE OVER THE SET'S TIME, not the average of the reps'
     // ratios. A rep whose hands dropped out mid-drive gets a short window and a mean of 1.2 on
     // a set lifted at 0.8; averaging ratios lets that one rep move the set 10%, while summing

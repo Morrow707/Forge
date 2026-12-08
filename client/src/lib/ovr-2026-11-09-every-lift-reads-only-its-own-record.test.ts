@@ -125,7 +125,9 @@ describe("the 2026-11-09 export replays through each lift's own record", () => {
 
   it("the squat's own numbers reach the squat and nothing else", () => {
     expect(FITTED_OVERRIDES["Back Squat"].driveOnsetFraction).toBe(0.01); // 0.02 until round twenty-three (2026-11-20)
-    for (const name of ["Romanian Deadlift", "Bench Press", "Pendlay Row", "Barbell Shoulder Press"]) {
+    // The bench's own window became 0.01 too on 2026-12-08 (round thirty-five), in its own record:
+    // two records holding one value are still two records, so it left this list.
+    for (const name of ["Romanian Deadlift", "Pendlay Row", "Barbell Shoulder Press"]) {
       expect(cameraTunablesFor(name, romBucketForExercise(name)).values.driveOnsetFraction, name)
         .not.toBe(FITTED_OVERRIDES["Back Squat"].driveOnsetFraction);
     }

@@ -1,6 +1,18 @@
 # Operating notes for Claude Code sessions in this repo
 
-## RULE #1: THE CAMERA NEVER REJECTS. EVER.
+# **RULE #1: THE CAMERA NEVER REJECTS. EVER. BAD NUMBERS ARE BETTER THAN NO NUMBERS.**
+
+**NOTHING REJECTS. NOT A TAKE, NOT A REP, NOT A SAVE, NOT THE RECORD OF WHAT THE CAMERA SAW.**
+Scott, 2026-12-08, after a shoulder press saved one rep of 450cm and four takes lost their
+diagnostics: "Rule number one. Make it fucking bold and larger, nothing should reject, bad numbers
+are better than no numbers so I'm not sure why you set them up to reject."
+
+**A TAKE THAT SAVES A USELESS NUMBER HAS BEEN REJECTED.** One wrong stretch of frames may not
+replace a set's reps, and one wrong field may not replace a take's record. Both happened on
+2026-12-08 and both are fixed: a trace excursion that comes back is repaired before the reps are
+read (`repairExcursionsThatComeBack`), and the server cuts out only the field that failed and
+keeps the rest of the diagnostics (`mendDiagnostics` in `shared/schema.ts`).
+
 
 **This is the first rule in this file on purpose, and it applies to every camera build Forge
 ever ships.** Scott, 2026-09-22, after the fourth refusal in three weeks of calibration:
@@ -4114,6 +4126,19 @@ halves before splitting anything else:
   choice). And a one-arm lift's live take is re-read from the file when its working wrist was unseen
   past 1.0s (`wristGaps`, `maxLiveWorkingWristGapSeconds`); the hook also stopped dropping
   `arbiterTunables` at Record (inert: every lift holds the defaults). Native: `verify_build`, beta.
+- **ROUND THIRTY-FIVE, 2026-12-08: BENCH, DUMBBELL PRESS, SINGLE-ARM ROW ON BUILD 927. TWO BUGS OF MINE FIRST.**
+  (1) Build 927's new `bodyModelStored` record wrote a stored lift's `history` key as a bone; the server replaced the
+  whole diagnostics of all four takes with "diagnostics_unreadable", so no ruler, LiDAR, skeleton or MediaPipe record
+  survives from this round and none of the four taught the skeleton. Fixed twice: the phone builds the record with
+  `storedBonesForLift` (bones only, tested on a model the server built), and the server now cuts out only the wrong
+  field and keeps the rest (ships on Render, so 927 takes keep their record from the deploy on). (2) The press saved
+  one rep of 450cm: the hands read 3-4m away for 15 frames after the last press. Shared rule
+  `repairExcursionsThatComeBack` (bar-tracking.ts); replayed, the press reads 8 of 8, +1.2% range, +2.8% mean, -1.7%
+  peak. OVR rules (Scott): press skips its first 2 reps; row logged as Pendlay Row, rep 1 a set-up, right reps 2-9,
+  the next nine not filmed, 0.73 a set-up, left the eight from 0.84. Results as filmed: bench -2.0% range, +37% mean
+  (the trace is 43% straight-line fill; cause not known without the record); row right +18.9%, left -12.3%. Steps:
+  bench window 0.03 -> 0.01, press peak cap 1.52 -> 1.55, row none (no candidates to cost a scale step). No ledger
+  rows this round. Fixture `ovr-2026-12-08-export.json`. See the STATUS BOARD.
 - **2026-12-07: THE ATHLETE HAS ONE SKELETON, TAUGHT BY EVERY LIFT, AND THE CAMERA USES IT.** Scott: "Is there a way for the
   other lifts to teach other lifts? ... my limb measurements shouldn't move from lift to lift, only get better" and "have the
   camera use those readings ... be open for change and correction". `users.bodyModel.skeleton` (new, started empty):

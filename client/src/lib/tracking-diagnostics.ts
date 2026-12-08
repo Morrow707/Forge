@@ -89,6 +89,10 @@ export type TraceDiagnostics = {
   /** Reps kept in the breakdown and left out of the set's aggregates for a hole in their own
    *  trace -- see bar-tracking.ts SAMPLE_STARVED_GAP_MULTIPLE. */
   repsSampleStarved?: number;
+  /** Trace excursions that came back faster than a body can move, repaired before the reps
+   *  were read -- see bar-tracking.ts repairExcursionsThatComeBack. */
+  excursionsRepaired?: number;
+  excursionFramesRepaired?: number;
   /** The gate on the COMBINED bar point, separate from the per-side one above. */
   combinedVelocityRejections?: number;
   /** Which branch of barPointFromSides built each point -- see its call site. */

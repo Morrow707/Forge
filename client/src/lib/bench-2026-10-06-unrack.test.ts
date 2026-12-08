@@ -61,8 +61,9 @@ describe("the 10-06 bench: the un-rack is not rep 1", () => {
     // (+6% at onset 0). Pinned at what it reads; the window is fitted next round, on drives.
     const m = replayCapture(stored[0]).metrics!;
     const err = m.meanVelocityMps! / SENSOR.meanVelocityMps - 1;
-    expect(err).toBeGreaterThan(0.15);
-    expect(err).toBeLessThan(0.35);
+    // +13% at the bench's own 0.01 since round thirty-five (2026-12-08); +26% at 0.04, +6% at 0.
+    expect(err).toBeGreaterThan(0.05);
+    expect(err).toBeLessThan(0.2);
   });
 
   /* The scale was already right on this take, and the point of saying so here is that a later

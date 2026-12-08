@@ -19,6 +19,7 @@ import {
   RULERS_THAT_MAY_TEACH_A_LIMB,
   readBodyModel,
   bonesAcrossLifts,
+  storedBonesForLift,
   athleteSkeleton,
   sortSkeletonReadings,
   SKELETON_MIN_BONES_TO_VOTE,
@@ -2389,7 +2390,13 @@ export function AvBarTrackerDialog({
     // the ones reporting nothing at all about why.
     const traceDiagnostics = (
       repsFound: number | null,
-      peakBounds?: { repPeaksFlooredToMean?: number; repPeaksCappedToMeanRatio?: number; repsSampleStarved?: number },
+      peakBounds?: {
+        repPeaksFlooredToMean?: number;
+        repPeaksCappedToMeanRatio?: number;
+        repsSampleStarved?: number;
+        excursionsRepaired?: number;
+        excursionFramesRepaired?: number;
+      },
     ) => {
       let largestGapSeconds: number | null = null;
       for (let i = 1; i < trace.length; i++) {
@@ -2402,6 +2409,8 @@ export function AvBarTrackerDialog({
         repPeaksFlooredToMean: peakBounds?.repPeaksFlooredToMean,
         repPeaksCappedToMeanRatio: peakBounds?.repPeaksCappedToMeanRatio,
         repsSampleStarved: peakBounds?.repsSampleStarved,
+        excursionsRepaired: peakBounds?.excursionsRepaired,
+        excursionFramesRepaired: peakBounds?.excursionFramesRepaired,
         framesUsable,
         framesNoWristOrImplement,
         wristsBelowVisibilityFloor,
@@ -2626,14 +2635,7 @@ export function AvBarTrackerDialog({
       // WHAT THE MEMORY HOLDS FOR THIS LIFT, whether or not it could be read (2026-12-07). The RDL
       // of that day had `bodyModel: null` and nothing said why: no bones stored, or bones whose
       // spread across takes is past LIMB_CONVERGED_MAX_SPREAD. Each bone's length, takes and spread.
-      const storedForLift = (bodyModel as StoredBodyModel | null | undefined)?.byLift?.[exerciseName] ?? null;
-      calibrationDiagnostics.bodyModelStored = storedForLift
-        ? Object.fromEntries(
-            Object.entries(storedForLift)
-              .filter(([, e]) => e != null)
-              .map(([limb, e]) => [limb, { metres: e!.metres, takes: e!.takes, spreadFraction: e!.spreadFraction }]),
-          )
-        : null;
+      calibrationDiagnostics.bodyModelStored = storedBonesForLift(bodyModel as StoredBodyModel | null | undefined, exerciseName);
       calibrationDiagnostics.bodyModelAcrossLifts = acrossLiftsReading
         ? {
             scale: acrossLiftsReading.scale,

@@ -14,7 +14,45 @@ check that withholds a number the pipeline already computed is wrong as written:
 
 See the RULE #1 section at the top of CLAUDE.md for the full statement.
 
-## STATUS BOARD -- READ THIS FIRST ON ANY CALIBRATION DAY (updated 2026-12-07, round thirty-four: squat, RDL and box jump on build 920, the first takes with MediaPipe)
+## STATUS BOARD -- READ THIS FIRST ON ANY CALIBRATION DAY (updated 2026-12-08, round thirty-five: bench, dumbbell press and single-arm row on build 927)
+
+**ROUND THIRTY-FIVE, 2026-12-08: BUILD 927. THE DIAGNOSTICS OF ALL FOUR TAKES WERE LOST TO A BUG IN 927.**
+- **Bug 1, the record:** `calibration.bodyModelStored` (new in 927) walked every key of the stored lift and wrote
+  `history` as a bone with no length. The server's check failed on it and replaced each take's WHOLE diagnostics with
+  `diagnostics_unreadable`. Numbers, clips and hand traces saved; rulers, LiDAR, skeleton and MediaPipe records did
+  not, and the skeleton was taught nothing. Same key that crashed build 883. Fixed in two places: `storedBonesForLift`
+  (`shared/athlete-body-model.ts`, bones only; `server/the-stored-bones-record-is-bones-only.test.ts` runs it on a
+  model the server built), and `mendDiagnostics` (`shared/schema.ts`): the server cuts out the field that failed, keeps
+  the rest and lists what it cut in `validationIssues`. The server half ships on Render, so build 927 keeps its record
+  from that deploy on, with `bodyModelStored.history` cut.
+- **Bug 2, the press:** after the last press the hands read 3-4m away for 15 frames (0.5s) and came back. The spike
+  repair only fixes the edges of a jump, so the excursion became one 450cm "rep" at 2.59 m/s and the eight presses
+  fell under the relative amplitude gate. Shared rule `repairExcursionsThatComeBack` (`bar-tracking.ts`): the trace
+  jumps further than three quarters of the athlete's height at more than twice the tracker's top speed and returns
+  the same way within 1.5s to within a quarter of the jump from where it left; those frames become a straight line.
+  Without the size test it took six reps off the 09-29 bench set 7, whose presses are read in one or two frames. Counted in `trace.excursionsRepaired` /
+  `excursionFramesRepaired`. No other take in the corpus changes (the full suite's pinned replays hold).
+- **OVR rules (Scott):** press skips its first 2 reps. Row was logged on the OVR as Pendlay Row: rep 1 a set-up,
+  right arm reps 2-9, the next nine reps were not filmed, 0.73 a set-up, left arm the eight from 0.84.
+
+| Take | OVR (range, mean, peak) | Forge as filmed | Replayed with the fixes |
+|---|---|---|---|
+| Bench 135x8 | 36.83cm, 0.709, 1.01 | 36.1 (-2.0%), 0.97 (+37%), 1.58 (+56%) | 36.1, 0.76 (+7%) at window 0.01, peak 1.53 |
+| Dumbbell press 30x8 | 54.36cm, 0.866, 1.384 | 1 rep, 450cm, 2.59 | 8 of 8, 55.0 (+1.2%), 0.89 (+2.8%), 1.39 (+0.4%) |
+| Row right 70x8 | 39.94cm, 0.8125, 1.2775 | 47.5 (+18.9%), 1.00, 1.50 | unchanged |
+| Row left 70x8 | 37.97cm, 0.80, 1.249 | 33.3 (-12.3%), 0.73, 1.02 | unchanged |
+
+- **Steps:** Bench `driveOnsetFraction` 0.03 -> 0.01 (evidence in `FITTED_OVERRIDE_EVIDENCE`: nine of ten bench
+  traces since 11-06 move toward the sensor's 0.47-0.52s press or hold; 12-01 set 2 moves past it). Press
+  `maxPeakToMeanRatio` 1.52 -> 1.55. Row: none. No ledger rows (no candidates).
+- **Open, bench:** 43% of the moving trace is straight-line fill (16-28% on the four benches before) and the hands sit
+  at the chest then jump to lockout in 0.1-0.2s. The scale is right (-2.0%); the timing is the trace. Whether the fill
+  is MediaPipe, the occlusion fill or the still-torso guard cannot be read without the record. Read
+  `recording.secondSkeleton.effect` and `trace` on the next bench before touching anything.
+- **Open, row:** right +18.9%, left -12.3%, 31 points apart, the fifth round the two arms disagree. No candidates.
+- **Known not to work:** bench window 0 (two takes read 0.57-0.59s); row smoothing as a peak lever (no order across
+  165-260ms on the left).
+
 
 **ALSO 2026-12-07: THE ATHLETE HAS ONE SKELETON, TAUGHT BY EVERY LIFT, AND THE CAMERA USES IT (not filmed yet).**
 Scott: "Is there a way for the other lifts to teach other lifts? ... my limb measurements shouldn't move from lift to

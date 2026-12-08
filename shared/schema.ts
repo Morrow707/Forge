@@ -10784,6 +10784,8 @@ export const trackingDiagnosticsSchema = z.object({
       repPeaksFlooredToMean: z.number().optional(),
       repPeaksCappedToMeanRatio: z.number().optional(),
       repsSampleStarved: z.number().optional(),
+      excursionsRepaired: z.number().optional(),
+      excursionFramesRepaired: z.number().optional(),
       combinedVelocityRejections: z.number().optional(),
       barPointFromBothHands: z.number().optional(),
       barPointFromLoneHandCarried: z.number().optional(),
@@ -11249,19 +11251,88 @@ export const trackingDiagnosticsSchema = z.object({
  *  were wrong, so the take is saved and the fault is still findable. */
 const MAX_VALIDATION_ISSUES = 12;
 const MAX_ISSUE_LENGTH = 300;
+const MAX_MENDING_ROUNDS = 6;
+
+type DiagnosticsIssue = { path: PropertyKey[]; message: string };
+
+function describeIssue(issue: DiagnosticsIssue): string {
+  return `${issue.path.map(String).join(".") || "(root)"}: ${issue.message}`.slice(0, MAX_ISSUE_LENGTH);
+}
+
+/** Remove the value an issue points at. When the value itself is missing (a required key that was
+ *  never sent), the thing that is wrong is the object that should have held it, so that goes. */
+function cutOut(root: unknown, path: PropertyKey[]): boolean {
+  if (path.length === 0) return false;
+  const holders: unknown[] = [root];
+  for (const key of path.slice(0, -1)) {
+    const next = (holders[holders.length - 1] as Record<PropertyKey, unknown> | null | undefined)?.[key];
+    if (next == null) break;
+    if (typeof next !== "object") {
+      // Something that should have been an object is not one: that value is what is wrong.
+      delete (holders[holders.length - 1] as Record<PropertyKey, unknown>)[key];
+      return true;
+    }
+    holders.push(next);
+  }
+  const reached = holders.length === path.length;
+  // The path no longer exists: an earlier cut in this round already removed what held it.
+  if (!reached) return false;
+  const leafHolder = holders[holders.length - 1] as Record<PropertyKey, unknown>;
+  const leafKey = path[holders.length - 1];
+  const leafPresent = leafHolder != null && Object.prototype.hasOwnProperty.call(leafHolder, leafKey);
+  // Present and wrong: cut the leaf. Absent: cut the object that lacks it.
+  const depth = leafPresent ? holders.length - 1 : holders.length - 2;
+  if (depth < 0) return false;
+  const holder = holders[depth] as Record<PropertyKey, unknown> | unknown[];
+  const key = path[depth];
+  if (Array.isArray(holder) && typeof key === "number") holder.splice(key, 1);
+  else delete (holder as Record<PropertyKey, unknown>)[key];
+  return true;
+}
+
+function mendDiagnostics(raw: unknown, firstIssues: DiagnosticsIssue[]): z.infer<typeof trackingDiagnosticsSchema> | null {
+  if (raw == null || typeof raw !== "object") return null;
+  let working: unknown;
+  try {
+    working = JSON.parse(JSON.stringify(raw));
+  } catch {
+    return null;
+  }
+  const found = firstIssues.map(describeIssue);
+  let issues = firstIssues;
+  for (let round = 0; round < MAX_MENDING_ROUNDS; round++) {
+    // Deepest and last first, so cutting one array entry does not shift another issue's index.
+    const ordered = [...issues].sort((a, b) => b.path.length - a.path.length || String(b.path).localeCompare(String(a.path)));
+    const cutAny = ordered.map((issue) => cutOut(working, issue.path)).some(Boolean);
+    if (!cutAny) return null;
+    const again = trackingDiagnosticsSchema.safeParse(working);
+    if (again.success) {
+      return { ...again.data, validationIssues: found.slice(0, MAX_VALIDATION_ISSUES) };
+    }
+    issues = again.error.issues;
+    found.push(...issues.map(describeIssue));
+  }
+  return null;
+}
 export const diagnosticsThatNeverRefuseASave = z
   .unknown()
   .transform((raw): z.infer<typeof trackingDiagnosticsSchema> | null => {
     if (raw == null) return null;
     const parsed = trackingDiagnosticsSchema.safeParse(raw);
     if (parsed.success) return parsed.data;
+    // ONE WRONG FIELD COSTS ONLY THAT FIELD (2026-12-08). Build 927 sent one new record with a
+    // key out of shape, and this replaced the WHOLE blob of four sensor-paired takes with the
+    // small record below: every ruler, the LiDAR reading and the MediaPipe record gone for one
+    // bad key. Now the parts that failed are cut out, the rest is stored, and the issues are kept
+    // on the record so the fault is still findable. Only a blob that cannot be mended (its
+    // outcome is missing or unknown) falls through to the small record.
+    const mended = mendDiagnostics(raw, parsed.error.issues);
+    if (mended) return mended;
     const sentMessage = (raw as { message?: unknown } | null)?.message;
     return {
       outcome: "diagnostics_unreadable",
       message: typeof sentMessage === "string" ? sentMessage.slice(0, MAX_ISSUE_LENGTH) : null,
-      validationIssues: parsed.error.issues
-        .slice(0, MAX_VALIDATION_ISSUES)
-        .map((issue) => `${issue.path.join(".") || "(root)"}: ${issue.message}`.slice(0, MAX_ISSUE_LENGTH)),
+      validationIssues: parsed.error.issues.slice(0, MAX_VALIDATION_ISSUES).map(describeIssue),
     };
   })
   .optional();

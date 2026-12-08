@@ -393,9 +393,9 @@ export const FITTED_OVERRIDES: Record<string, Partial<CameraTunables>> = {
     depthRulerUncertainty: 0.6,
     body3DCorrectedUncertainty: 0.045,
     driveOnsetFraction: 0,
-    maxPeakToMeanRatio: 1.52,
+    maxPeakToMeanRatio: 1.55,
   },
-  "Bench Press": { body3DCorrectedUncertainty: 0.29, depthRulerUncertainty: 0.1, driveOnsetFraction: 0.03, lowVisibilityWristFloor: 0.1 },
+  "Bench Press": { body3DCorrectedUncertainty: 0.29, depthRulerUncertainty: 0.1, driveOnsetFraction: 0.01, lowVisibilityWristFloor: 0.1 },
   "Single-Arm Dumbbell Row": { depthRulerUncertainty: 0.65, driveOnsetFraction: 0, biacromialToleranceFraction: 0.25, body3DCorrectedUncertainty: 0.198, velocitySmoothingMs: 240 },
 };
 
@@ -725,6 +725,14 @@ export const FITTED_OVERRIDE_EVIDENCE: Record<string, string> = {
     "correction. Replayed through reconcileScaleEstimates on all four; no squat, RDL or bench row " +
     "moves, since each reads its own record.",
   "Dumbbell Shoulder Press":
+    "2026-12-08, round thirty-five (RULE #6), build 927, 0.5x, 30lb, OVR reps 3-10 (the first 2 set-ups): 54.36cm, 0.866, 1.384. " +
+    "The phone reported ONE rep of 450cm at 2.59 m/s: the hands read 3-4m away for 15 frames after the last press and came " +
+    "back, and that excursion swallowed the eight presses -- a bug, fixed the same round as a shared rule " +
+    "(repairExcursionsThatComeBack). Replayed with the rule: 8 of 8, 55.0cm (+1.2%), mean 0.89 (+2.8%), peak 1.36 (-1.7%). " +
+    "maxPeakToMeanRatio 1.52 -> 1.55 (the sensor's own peak/mean on this take is 1.60): peak -1.7% -> +0.4%; on the earlier " +
+    "press traces every set peak rises 1.4-2.3% (12-04 1.45 -> 1.47 against 1.40 on a take whose range read +6%; 12-01 set 1 " +
+    "1.27 -> 1.29 against 1.46; 12-01 set 2 1.39 -> 1.41 against 1.35). Means, ranges and rep counts unchanged. No ruler " +
+    "candidates survive from this take (the diagnostics bug of the same day), so no ledger row and no scale step. " +
     "2026-12-04, round thirty-three (RULE #6), 0.5x, the camera code of build 901, OVR reps 3-10 (the first 2 set-ups): 56.32cm, " +
     "0.871, 1.40. Forge 59.7cm (+6.0%), mean 0.95, peak 1.44, 8 of 8. body3DCorrectedUncertainty 0.05 -> 0.045: this take " +
     "+6.00% -> +5.88%, the 13 press sets average 8.36% -> 8.22%; 12-01 set 1 moves the other way, -9.06% -> -9.29%. " +
@@ -815,6 +823,15 @@ export const FITTED_OVERRIDE_EVIDENCE: Record<string, string> = {
   // ROUND FOURTEEN, 2026-11-10, build 728 beside the OVR. Costed by
   // client/src/lib/ovr-2026-11-10-every-lift-reads-only-its-own-record.test.ts.
   "Bench Press":
+    "2026-12-08, round thirty-five (RULE #6), build 927, 0.5x, 135x8, OVR 36.83cm, 0.709, 1.01. Forge 36.1cm (-2.0%), mean 0.97 " +
+    "(+37%), peak 1.58 (+56%), 8 of 8. The scale landed and the speed did not: 43% of the moving trace is straight-line fill " +
+    "(16-28% on the four benches before it) and the presses read 0.23-0.5s long against the sensor's 0.52s. Which system filled " +
+    "it is not known: build 927 sent one record out of shape and the server replaced this take's whole diagnostics (fixed the " +
+    "same round), so there are no ruler candidates and no ledger row. driveOnsetFraction 0.03 -> 0.01: this take's mean +34% -> " +
+    "+7% on the replay (0.95 -> 0.76); across the ten bench traces from 11-06 on, range over mean (the sensor's is 0.47-0.52s) " +
+    "moves toward the sensor or holds on nine (0.38 -> 0.40, 0.42 -> 0.45, 0.40 -> 0.44, 0.41 -> 0.42, 0.38 -> 0.47) and past it " +
+    "on one, 12-01 set 2 (0.40 -> 0.56), the take the still-torso bug cut to 22cm. 0 was swept and reads two takes 0.57-0.59s. " +
+    "No rep count moves at any value. The peak (+42% at any window) is the same filled trace and no setting was moved for it. " +
     "2026-12-04, round thirty-three (RULE #6), 0.5x, the camera code of build 901, 135x8, OVR 37.59cm, 0.73, 1.01. Forge 37.8cm " +
     "(+0.56%), 5 of 8 reps from the lifter-split bug fixed the same round. body3DCorrectedUncertainty 0.3 -> 0.29: this take " +
     "+0.56% -> +0.47%, the 10 bench sets average 7.13% -> 7.09%. " +
@@ -880,6 +897,13 @@ export const FITTED_OVERRIDE_EVIDENCE: Record<string, string> = {
     "0.04, and +33.1% and +4.6% at 0.03; both takes move toward the sensor, no rep count moves, and " +
     "the peak does not move. 0.02 is the next step.",
   "Single-Arm Dumbbell Row":
+    "2026-12-08, round thirty-five, build 927, 0.5x, 70lb, filmed from the side, each arm its own row. OVR (logged as Pendlay " +
+    "Row): rep 1 a set-up, right reps 2-9 (39.94cm, 0.8125, 1.2775); nine reps not filmed; then a set-up, left the eight from " +
+    "0.84 (37.97cm, 0.80, 1.249). Forge right 47.5cm (+18.9%), 1.00, 1.50; left 33.3cm (-12.3%), 0.73, 1.02; 8 of 8 both. NO " +
+    "NUMBER MOVED: the two arms ask for scales 31 points apart again, and the ruler candidates that would cost a scale step " +
+    "were lost with the diagnostics (build 927's out-of-shape record, fixed the same round). With the scale divided out both " +
+    "sides' means read +3.5% and +4.0% at window 0, one frame of a 0.5s pull; smoothing was swept 165-260 and the left peak " +
+    "moves without order (1.32, 1.00, 1.10, 1.02, 0.98), so no step was taken on it. " +
     "2026-12-04, round thirty-three (RULE #6), 0.5x, the camera code of build 901, 70lb, OVR rep 1 and rep 10 set-ups: right " +
     "reps 2-9 42.89cm, left 11-18 43.62cm. Forge right 29.0cm (-32.4%), left 21.6cm (-50.5%): LiDAR led with the hands at 0.64 " +
     "and 0.53 of the feet's distance. depthRulerUncertainty 0.6 -> 0.65: right -32.39% -> -32.17%, left -50.48% -> -50.19%, the " +

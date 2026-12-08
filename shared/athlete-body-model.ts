@@ -238,6 +238,26 @@ function isLimbEstimate(value: unknown): value is LimbEstimate {
   return v != null && typeof v === "object" && typeof v.metres === "number" && Array.isArray(v.sources);
 }
 
+/** What the per-lift memory holds for one lift, bones only, for the export.
+ *
+ *  A stored lift also holds `history` (every reading per bone), which is not a bone. Build 927
+ *  walked every key, wrote `history` out as a bone with no length, and the server replaced the
+ *  whole diagnostics record of four takes with "unreadable" (2026-12-08). The same key threw on
+ *  build 883. Anything that is not an estimate is skipped. */
+export function storedBonesForLift(
+  stored: StoredBodyModel | null | undefined,
+  lift: string,
+): Record<string, { metres: number; takes: number; spreadFraction: number }> | null {
+  const forLift = stored?.byLift?.[lift];
+  if (!forLift) return null;
+  return Object.fromEntries(
+    Object.entries(forLift)
+      .filter((entry): entry is [string, LimbEstimate] => isLimbEstimate(entry[1]))
+      .filter(([, e]) => Number.isFinite(e.takes) && Number.isFinite(e.spreadFraction))
+      .map(([limb, e]) => [limb, { metres: e.metres, takes: e.takes, spreadFraction: e.spreadFraction }]),
+  );
+}
+
 export function bonesAcrossLifts(
   stored: StoredBodyModel | null | undefined,
   exceptLift: string | null,
