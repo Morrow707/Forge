@@ -73,7 +73,7 @@ See the RULE #1 section at the top of CLAUDE.md for the full statement.
 - **Bench: ONE STEP, AND THE TRACE IS NOT FIXED.** `depthRulerUncertainty` 0.1 -> 0.11 (today -10.61% -> -10.56%, the
   eleven bench sets 7.41% -> 7.22%). The fault is the trace: 202 wrist frames under the visibility floor, 98 points
   redrawn by the spike repair, four of eight presses read 0.23-0.30s long against the sensor's 0.5s (the other four
-  read 0.47-0.53s and their means are within 8% of the OVR's). **What was tried:** 929's rule that an earned plate
+  read 0.47-0.53s; three of those four means are within 3% of the OVR's rep for rep and one is 19% low). **What was tried:** 929's rule that an earned plate
   places the bar over weak wrists. **What the take measured:** the plate never earned it. Its offset from the hands
   wandered 0.898 grips (about 145 pixels, more than the 82-pixel press) over 408 frames where both were seen, with the
   lock held on 733 frames at 0.82 confidence and the box the right size. So either wrists ABOVE the visibility floor
