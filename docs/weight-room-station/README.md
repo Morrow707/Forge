@@ -60,3 +60,15 @@ Twelve more, all yes ("yes to all even the smaller ones"):
 - Rack tiles and athlete names are soft pills with the ombre on the selected one, like the tabs. The walk-up button reads "+ Add athlete".
 - The "Block 1 of 4 · next" line is white at night (dark in Light); the lift name is the team orange.
 - No "every change is saved" label. The name across the top is bigger, the coach sets it (Falcons Football, Cougars Baseball), and it stays on one line, growing or shrinking to fill the space.
+
+## On-screen notices (Scott, 2026-12-10)
+
+Removed, do not add back: the screen-awake label; "Tap the number to type a weight"; "Coach programmed N"
+(the changed-reps line "Saving 4 for Name only" stays); "Tap a saved set to fix it"; "Plates are each side";
+the typed-weight note; "Double tap. One tap does nothing"; the whole-rack and Big view explainer lines; "You
+place every athlete..."; the hints under the team name and the code letters; "Forge makes the numbers"; the
+"This tablet is a guest" paragraph; the two start-screen explainer lines; the summary's "already in that
+athlete's app" line.
+
+Kept: "fixing set N", "Too late to undo", the wrong-code message, "Nobody was signed out", the bodyweight and
+timed-lift lines, "Their first set starts it", and "No account needed" under Weight Room Entrance.
