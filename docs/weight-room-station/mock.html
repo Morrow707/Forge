@@ -471,6 +471,10 @@ header.st::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px
 .people button[aria-pressed=true] .dots i.on{background:#fff}
 .racks{padding-block:4px 10px}
 .addath{border-radius:999px}
+/* The block line reads in the page's own lettering colour (white at night); the lift's name is the team's orange. */
+.blk .eyebrow{color:var(--fg)}
+.blk b{color:var(--hi)}
+:root[data-look=day] .blk b{color:var(--brand)}
 /* Tab styles for the 1-6 strip, switched from the top strip */
 :root[data-tabs] .views button{transform:none!important;box-shadow:none!important;text-shadow:none!important}
 :root[data-tabs=line] .views{gap:22px}
