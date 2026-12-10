@@ -7175,5 +7175,7 @@
   "Used another app before? Bring your history": "¿Usabas otra app antes? Trae tu historial",
   "A notebook or spreadsheet": "Un cuaderno o una hoja de cálculo",
   "Another app": "Otra app",
-  "Forge's best guess. Check it's the same lift.": "La mejor suposición de Forge. Comprueba que sea el mismo levantamiento."
+  "Forge's best guess. Check it's the same lift.": "La mejor suposición de Forge. Comprueba que sea el mismo levantamiento.",
+  "The AI can't edit a Forge program directly. Save your own copy and it can rewrite that one.": "La IA no puede editar un programa de Forge directamente. Guarda tu propia copia y podrá reescribirla.",
+  "The AI program builder comes with the AI Coach plans. Everything else on this screen works on your plan.": "El creador de programas con IA viene con los planes AI Coach. Todo lo demás en esta pantalla funciona con tu plan."
 }

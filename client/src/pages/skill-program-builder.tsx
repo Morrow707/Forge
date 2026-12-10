@@ -465,6 +465,7 @@ export function SkillProgramBuilderPage({
               onApplied={handleChatApplied}
               resourcePath="skill-programs"
               title={t("AI Skill Builder")}
+              ownedByReader={editable}
             />
           </div>
         )}

@@ -1009,6 +1009,7 @@ export function ProgramBuilderPage({
               apiBase={apiBase}
               programId={programId}
               onApplied={handleChatApplied}
+              ownedByReader={ownsProgram}
             />
           </div>
         )}

@@ -77,16 +77,28 @@ describe("the AI program panel answers every permanent status", () => {
     expect(src.slice(mainReturn)).toMatch(/send\s*\./);
   });
 
+  // 2026-12-10: a user's iPhone raised "Data request failed ... Program not found" on a Forge
+  // program open in the builder. The card above was right; the request should never have gone.
+  it("does not ask for a chat it already knows will be refused", () => {
+    const query = src.slice(src.indexOf("useQuery<ProgramChatMessage[]>"));
+    const options = query.slice(0, query.indexOf("});"));
+    expect(options, "the chat query is sent for a program the reader does not own").toContain("enabled: ownedByReader");
+    expect(options, "the chat query is sent on a plan the server will answer 402 to").toContain("!planHasNoAi");
+    for (const file of ["program-builder.tsx", "skill-program-builder.tsx"]) {
+      const page = strip(readFileSync(join(__dirname, "../pages", file), "utf8"));
+      expect(page, `${file} mounts the panel without saying whose program it is`).toContain("ownedByReader={");
+    }
+  });
+
   it("the 404 card names what the athlete CAN do, rather than only refusing", () => {
     const at = src.indexOf("error.status === 404");
     expect(at).toBeGreaterThan(-1);
     // Bounded by the end of this early return, not a character window.
     const body = src.slice(at, src.indexOf("\n  }", at));
     expect(
-      /[Dd]uplicate/.test(body),
-      "the 404 card refuses without naming the Duplicate action, which is the one thing that " +
-        "turns a Forge template into a program the AI can edit. A refusal with no alternative is " +
-        "what Rule #1 is about.",
+      /your own copy/.test(body),
+      "the 404 card refuses without naming the copy, which is the one thing that turns a Forge " +
+        "program into one the AI can edit. A refusal with no alternative is what Rule #1 is about.",
     ).toBe(true);
   });
 });

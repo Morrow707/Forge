@@ -2965,9 +2965,14 @@ export function WorkoutPage({
               />
             )}
             {pages.length === 0 ? (
-              <p className="py-10 text-center text-sm text-muted-foreground">
-                {t("Nothing prescribed for this day yet.")}
-              </p>
+              // A warm-up-only day (the fifty Forge warm-up programs) is not an empty day: the
+              // block above is the whole session, so the sentence only shows when there is
+              // truly nothing (2026-12-10).
+              warmupHasItems(data.day.warmup) ? null : (
+                <p className="py-10 text-center text-sm text-muted-foreground">
+                  {t("Nothing prescribed for this day yet.")}
+                </p>
+              )
             ) : (
               <>
                 <div className="flex items-center justify-between gap-3">

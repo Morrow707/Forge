@@ -49,6 +49,7 @@ export function ProgramAiChatPanel({
   onApplied,
   resourcePath = "programs",
   title = "AI Program Builder",
+  ownedByReader = true,
 }: {
   apiBase: string;
   programId: number;
@@ -59,6 +60,11 @@ export function ProgramAiChatPanel({
    * identical either way, so this is the only thing that needs to change to
    * reuse this panel for Skills. */
   resourcePath?: string;
+  /** False when the program on screen is not the reader's own (a Forge program open in the
+   * builder). The chat route answers 404 for it, so the panel does not ask at all and says what
+   * does work instead (2026-12-10: the request was sent anyway and the iPhone app raised its
+   * "Data request failed" alert for an answer that was always going to be a refusal). */
+  ownedByReader?: boolean;
   /** Header text -- "AI Program Builder" (default) for strength, "AI Skill
    * Builder" for skills, so the two paywalled products never read as the
    * same one. */
@@ -117,9 +123,22 @@ export function ProgramAiChatPanel({
   const [awaitingSince, setAwaitingSince] = useState<number | null>(null);
   const AWAIT_LIMIT_MS = 6 * 60_000;
 
+  // A REQUEST THAT CAN ONLY BE REFUSED IS NOT SENT (2026-12-10). Two refusals are known before
+  // asking: the program is not the reader's own (404), and a Free Agent's plan has no AI coach
+  // (402). The entitlement is the server's own answer, read from the route every paywall
+  // surface already uses; while it is unknown the chat waits, and if it cannot be read the chat
+  // is asked anyway so the server still decides.
+  const asksEntitlement = apiBase === "/api/athlete" && resourcePath === "programs";
+  const { data: entitlements, isError: entitlementsFailed } = useQuery<{ aiCoach?: boolean }>({
+    queryKey: ["/api/athlete/entitlements"],
+    enabled: asksEntitlement && ownedByReader,
+  });
+  const planHasNoAi = asksEntitlement && entitlements !== undefined && entitlements.aiCoach !== true;
+  const planUnknown = asksEntitlement && entitlements === undefined && !entitlementsFailed;
   const { data: messages, isLoading, error } = useQuery<ProgramChatMessage[]>({
     queryKey: [fetchUrl],
     queryFn: () => getJson(fetchUrl),
+    enabled: ownedByReader && !planHasNoAi && !planUnknown,
     refetchInterval: awaitingSince != null ? 5000 : false,
   });
 
@@ -217,7 +236,7 @@ export function ProgramAiChatPanel({
   // Duplicate is drawn unconditionally on /athlete/programs (unlike Edit, which is behind
   // `p.editable`) and titled "Duplicate as a new editable program"; it POSTs a copy owned by the
   // athlete, and the AI can edit that.
-  if (error instanceof ApiError && error.status === 404) {
+  if (!ownedByReader || (error instanceof ApiError && error.status === 404)) {
     return (
       <Card>
         <CardHeader className="shrink-0">
@@ -229,7 +248,26 @@ export function ProgramAiChatPanel({
         <CardContent className="flex flex-col items-center justify-center gap-3 py-10 text-center">
           <Lock className="h-8 w-8 text-muted-foreground" />
           <p className="max-w-xs text-sm text-muted-foreground">
-            {t("The AI can't edit a Forge template directly. Duplicate it from your program list and it can rewrite your copy.")}
+            {t("The AI can't edit a Forge program directly. Save your own copy and it can rewrite that one.")}
+          </p>
+        </CardContent>
+      </Card>
+    );
+  }
+
+  if (planHasNoAi) {
+    return (
+      <Card>
+        <CardHeader className="shrink-0">
+          <CardTitle className="flex items-center gap-2">
+            <Sparkles className="h-5 w-5 text-primary" />
+            {title}
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="flex flex-col items-center justify-center gap-3 py-10 text-center">
+          <Lock className="h-8 w-8 text-muted-foreground" />
+          <p className="max-w-xs text-sm text-muted-foreground">
+            {t("The AI program builder comes with the AI Coach plans. Everything else on this screen works on your plan.")}
           </p>
         </CardContent>
       </Card>
