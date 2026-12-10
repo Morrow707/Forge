@@ -1300,6 +1300,12 @@ export const teams = pgTable(
     // primary color still shows the org's logo underneath it, rather than
     // losing the logo the moment it sets anything of its own. Null on any
     // one field means "fall through to the org's value for that field."
+    // The weight room station (2026-12-10): the name across the top of the rack screens (null =
+    // the team's name), the three letters at the front of each practice code (null = the first
+    // three letters of the name), and how many racks the room has.
+    stationName: text("station_name"),
+    stationCodePrefix: text("station_code_prefix"),
+    stationRackCount: integer("station_rack_count").notNull().default(6),
     brandLogoUrl: text("brand_logo_url"),
     brandPrimaryColor: text("brand_primary_color"),
     brandSecondaryColor: text("brand_secondary_color"),
@@ -12749,3 +12755,142 @@ export const assignmentSeasonSetups = pgTable(
   }),
 );
 export type AssignmentSeasonSetup = typeof assignmentSeasonSetups.$inferSelect;
+
+/* THE WEIGHT ROOM STATION, MANY TABLETS (2026-12-10). Rules in shared/weight-room-station.ts and
+ * server/weight-room-practice.ts. A PRACTICE is one team's session on one day with a code like
+ * CAL-5786; a DEVICE is a tablet or phone that typed the code (only the hash of its token is
+ * stored, like the TV link); RACK PLACES are the coach's groups, kept per team between practices.
+ * None of these tables holds a camera number. */
+export const weightRoomPractices = pgTable(
+  "weight_room_practices",
+  {
+    id: serial("id").primaryKey(),
+    coachId: integer("coach_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    teamId: integer("team_id")
+      .notNull()
+      .references(() => teams.id, { onDelete: "cascade" }),
+    date: date("date").notNull(),
+    codePrefix: text("code_prefix").notNull(),
+    codeDigits: text("code_digits").notNull(),
+    // Which block of the day each rack is on: { "<rack>": <block index> }.
+    rackBlocks: json("rack_blocks").$type<Record<string, number>>(),
+    // The coach's change to the day for every rack, by exercise id: sets and reps for today only.
+    dayChanges: json("day_changes").$type<Record<string, { sets?: number; reps?: string }>>(),
+    startedAt: timestamp("started_at").notNull().defaultNow(),
+    endedAt: timestamp("ended_at"),
+  },
+  (table) => ({
+    teamDateIdx: index("weight_room_practices_team_date_idx").on(table.teamId, table.date),
+    codeIdx: index("weight_room_practices_code_idx").on(table.codeDigits),
+  }),
+);
+
+export const weightRoomDevices = pgTable(
+  "weight_room_devices",
+  {
+    id: serial("id").primaryKey(),
+    practiceId: integer("practice_id")
+      .notNull()
+      .references(() => weightRoomPractices.id, { onDelete: "cascade" }),
+    tokenHash: text("token_hash").notNull(),
+    // "tablet" (typed the code signed out), "phone" (a signed-in phone used as a rack screen),
+    // "coach" (the coach's own device).
+    kind: text("kind").notNull().default("tablet"),
+    label: text("label"),
+    rack: integer("rack"),
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+    lastSeenAt: timestamp("last_seen_at"),
+    lastSavedAt: timestamp("last_saved_at"),
+    revokedAt: timestamp("revoked_at"),
+  },
+  (table) => ({
+    tokenUnique: uniqueIndex("weight_room_devices_token_unique").on(table.tokenHash),
+    practiceIdx: index("weight_room_devices_practice_idx").on(table.practiceId),
+  }),
+);
+
+export const weightRoomRackPlaces = pgTable(
+  "weight_room_rack_places",
+  {
+    id: serial("id").primaryKey(),
+    teamId: integer("team_id")
+      .notNull()
+      .references(() => teams.id, { onDelete: "cascade" }),
+    athleteId: integer("athlete_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    rack: integer("rack").notNull(),
+  },
+  (table) => ({
+    teamAthleteUnique: uniqueIndex("weight_room_rack_places_team_athlete_unique").on(table.teamId, table.athleteId),
+  }),
+);
+
+/** One athlete's day at the station: out or limited today (also proof they were there), and a
+ * different lift for a limited athlete, by the exercise it stands in for. */
+export const weightRoomAthleteDays = pgTable(
+  "weight_room_athlete_days",
+  {
+    id: serial("id").primaryKey(),
+    teamId: integer("team_id")
+      .notNull()
+      .references(() => teams.id, { onDelete: "cascade" }),
+    athleteId: integer("athlete_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    date: date("date").notNull(),
+    status: text("status"),
+    swaps: json("swaps").$type<Record<string, number>>(),
+  },
+  (table) => ({
+    teamAthleteDateUnique: uniqueIndex("weight_room_athlete_days_unique").on(table.teamId, table.athleteId, table.date),
+  }),
+);
+
+/** What the station knows about a set that the workout log has no column for: reps missed, how it
+ * felt, and which device typed it. Keyed by the athlete's day and the exercise, because a day
+ * re-save re-creates the set rows. */
+export const weightRoomSetMarks = pgTable(
+  "weight_room_set_marks",
+  {
+    id: serial("id").primaryKey(),
+    athleteId: integer("athlete_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    date: date("date").notNull(),
+    exerciseId: integer("exercise_id").notNull(),
+    setNumber: integer("set_number").notNull(),
+    missedReps: integer("missed_reps").notNull().default(0),
+    felt: text("felt"),
+    deviceId: integer("device_id"),
+    practiceId: integer("practice_id"),
+    updatedAt: timestamp("updated_at").notNull().defaultNow(),
+  },
+  (table) => ({
+    setUnique: uniqueIndex("weight_room_set_marks_unique").on(table.athleteId, table.date, table.exerciseId, table.setNumber),
+  }),
+);
+
+export type WeightRoomGuestSet = { exerciseId: number; setNumber: number; reps: string | null; weight: string | null; unit: "lbs" | "kg" };
+
+/** Somebody lifting today who is not in Forge yet, by the name typed at the rack. Their sets wait
+ * here until the coach links them to an account. */
+export const weightRoomGuests = pgTable(
+  "weight_room_guests",
+  {
+    id: serial("id").primaryKey(),
+    practiceId: integer("practice_id")
+      .notNull()
+      .references(() => weightRoomPractices.id, { onDelete: "cascade" }),
+    name: text("name").notNull(),
+    rack: integer("rack"),
+    sets: json("sets").$type<WeightRoomGuestSet[]>(),
+    linkedAthleteId: integer("linked_athlete_id"),
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+  },
+  (table) => ({
+    practiceIdx: index("weight_room_guests_practice_idx").on(table.practiceId),
+  }),
+);

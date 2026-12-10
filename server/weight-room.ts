@@ -132,7 +132,7 @@ export function stationDateAllowed(today: string, date: string): boolean {
 
 /** Scheduled (not rest) program days for an athlete on one calendar day: their own today, unless
  * a day inside the replay window is asked for. */
-async function scheduledDays(athleteId: number, date?: string) {
+export async function scheduledDays(athleteId: number, date?: string) {
   const today = await storage.todayForAthlete(athleteId);
   const on = date ?? today;
   const calendar = await storage.getCalendarForAthlete(athleteId, on, on);

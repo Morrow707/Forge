@@ -65,6 +65,7 @@ import { registerCoachMessageRoutes } from "./coach-messages";
 import { registerCoachNeedsTodayRoutes } from "./coach-needs-today";
 import { registerLanguageRoutes } from "./language-routes";
 import { registerWeightRoomRoutes } from "./weight-room";
+import { registerWeightRoomPracticeRoutes } from "./weight-room-practice";
 import { registerWeightRoomSheetRoutes } from "./weight-room-sheets";
 import { registerHardyRoutes, isKnownAdult } from "./hardy";
 import { mountFeatureUsageCounter, registerFeatureUsage } from "./feature-usage";
@@ -1926,6 +1927,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   registerCoachNeedsTodayRoutes(app);
   registerLanguageRoutes(app);
   registerWeightRoomRoutes(app);
+  registerWeightRoomPracticeRoutes(app);
   // Hardy: search for everyone signed in; answers in a sentence only where Forge already allows AI
   // help (a coach or admin, or a Free Agent on an AI plan), and only for an adult. See server/hardy.ts.
   registerHardyRoutes(app, {

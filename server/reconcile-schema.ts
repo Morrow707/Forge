@@ -4183,6 +4183,84 @@ CREATE TABLE IF NOT EXISTS "weight_room_station_entries" (
 );
 CREATE INDEX IF NOT EXISTS "weight_room_station_entries_athlete_date_idx"
   ON "weight_room_station_entries" ("athlete_id", "date");
+
+ALTER TABLE "teams" ADD COLUMN IF NOT EXISTS "station_name" text;
+ALTER TABLE "teams" ADD COLUMN IF NOT EXISTS "station_code_prefix" text;
+ALTER TABLE "teams" ADD COLUMN IF NOT EXISTS "station_rack_count" integer NOT NULL DEFAULT 6;
+
+CREATE TABLE IF NOT EXISTS "weight_room_practices" (
+  "id" serial PRIMARY KEY,
+  "coach_id" integer NOT NULL REFERENCES "users"("id") ON DELETE CASCADE,
+  "team_id" integer NOT NULL REFERENCES "teams"("id") ON DELETE CASCADE,
+  "date" date NOT NULL,
+  "code_prefix" text NOT NULL,
+  "code_digits" text NOT NULL,
+  "rack_blocks" json,
+  "day_changes" json,
+  "started_at" timestamp NOT NULL DEFAULT now(),
+  "ended_at" timestamp
+);
+CREATE INDEX IF NOT EXISTS "weight_room_practices_team_date_idx" ON "weight_room_practices" ("team_id", "date");
+CREATE INDEX IF NOT EXISTS "weight_room_practices_code_idx" ON "weight_room_practices" ("code_digits");
+
+CREATE TABLE IF NOT EXISTS "weight_room_devices" (
+  "id" serial PRIMARY KEY,
+  "practice_id" integer NOT NULL REFERENCES "weight_room_practices"("id") ON DELETE CASCADE,
+  "token_hash" text NOT NULL,
+  "kind" text NOT NULL DEFAULT 'tablet',
+  "label" text,
+  "rack" integer,
+  "created_at" timestamp NOT NULL DEFAULT now(),
+  "last_seen_at" timestamp,
+  "last_saved_at" timestamp,
+  "revoked_at" timestamp
+);
+CREATE UNIQUE INDEX IF NOT EXISTS "weight_room_devices_token_unique" ON "weight_room_devices" ("token_hash");
+CREATE INDEX IF NOT EXISTS "weight_room_devices_practice_idx" ON "weight_room_devices" ("practice_id");
+
+CREATE TABLE IF NOT EXISTS "weight_room_rack_places" (
+  "id" serial PRIMARY KEY,
+  "team_id" integer NOT NULL REFERENCES "teams"("id") ON DELETE CASCADE,
+  "athlete_id" integer NOT NULL REFERENCES "users"("id") ON DELETE CASCADE,
+  "rack" integer NOT NULL
+);
+CREATE UNIQUE INDEX IF NOT EXISTS "weight_room_rack_places_team_athlete_unique" ON "weight_room_rack_places" ("team_id", "athlete_id");
+
+CREATE TABLE IF NOT EXISTS "weight_room_athlete_days" (
+  "id" serial PRIMARY KEY,
+  "team_id" integer NOT NULL REFERENCES "teams"("id") ON DELETE CASCADE,
+  "athlete_id" integer NOT NULL REFERENCES "users"("id") ON DELETE CASCADE,
+  "date" date NOT NULL,
+  "status" text,
+  "swaps" json
+);
+CREATE UNIQUE INDEX IF NOT EXISTS "weight_room_athlete_days_unique" ON "weight_room_athlete_days" ("team_id", "athlete_id", "date");
+
+CREATE TABLE IF NOT EXISTS "weight_room_set_marks" (
+  "id" serial PRIMARY KEY,
+  "athlete_id" integer NOT NULL REFERENCES "users"("id") ON DELETE CASCADE,
+  "date" date NOT NULL,
+  "exercise_id" integer NOT NULL,
+  "set_number" integer NOT NULL,
+  "missed_reps" integer NOT NULL DEFAULT 0,
+  "felt" text,
+  "device_id" integer,
+  "practice_id" integer,
+  "updated_at" timestamp NOT NULL DEFAULT now()
+);
+CREATE UNIQUE INDEX IF NOT EXISTS "weight_room_set_marks_unique" ON "weight_room_set_marks" ("athlete_id", "date", "exercise_id", "set_number");
+
+CREATE TABLE IF NOT EXISTS "weight_room_guests" (
+  "id" serial PRIMARY KEY,
+  "practice_id" integer NOT NULL REFERENCES "weight_room_practices"("id") ON DELETE CASCADE,
+  "name" text NOT NULL,
+  "rack" integer,
+  "sets" json,
+  "linked_athlete_id" integer,
+  "created_at" timestamp NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS "weight_room_guests_practice_idx" ON "weight_room_guests" ("practice_id");
+
 CREATE TABLE IF NOT EXISTS "weight_room_display_tokens" (
   "id" serial PRIMARY KEY,
   "coach_id" integer NOT NULL REFERENCES "users"("id") ON DELETE CASCADE,
