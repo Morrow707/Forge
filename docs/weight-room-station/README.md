@@ -41,3 +41,4 @@ Added later the same day:
   want any of the rest of the app to rotate." Today `ios/App/App/Info.plist` allows landscape on
   every iPhone screen and there is no orientation plugin, so the build has to lock the rest of the
   app upright and let the station route alone follow the device. A web browser cannot be locked.
+  Scott, same day: "same rule for ipads, lock everything but the station." iPad allows all four orientations today.
