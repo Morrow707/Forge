@@ -59,3 +59,4 @@ Twelve more, all yes ("yes to all even the smaller ones"):
 - A short first-time walk-through. Included in the coach plan, no extra charge.
 - Rack tiles and athlete names are soft pills with the ombre on the selected one, like the tabs. The walk-up button reads "+ Add athlete".
 - The "Block 1 of 4 · next" line is white at night (dark in Light); the lift name is the team orange.
+- No "every change is saved" label. The name across the top is bigger, the coach sets it (Falcons Football, Cougars Baseball), and it stays on one line, growing or shrinking to fill the space.
