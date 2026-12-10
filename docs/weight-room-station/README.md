@@ -57,3 +57,4 @@ Twelve more, all yes ("yes to all even the smaller ones"):
 - An athlete with no max opens at the empty bar; their first set starts it.
 - A tablet that joined before can reopen with no connection. Several teams: one code each.
 - A short first-time walk-through. Included in the coach plan, no extra charge.
+- Rack tiles and athlete names are soft pills with the ombre on the selected one, like the tabs. The walk-up button reads "+ Add athlete".
