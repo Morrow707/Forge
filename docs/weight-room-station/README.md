@@ -42,3 +42,4 @@ Added later the same day:
   every iPhone screen and there is no orientation plugin, so the build has to lock the rest of the
   app upright and let the station route alone follow the device. A web browser cannot be locked.
   Scott, same day: "same rule for ipads, lock everything but the station." iPad allows all four orientations today.
+  Then, final: "actually, no, let everything rotate on ipad." So: iPhone locks everything but the station; iPad is left as it is, every screen free to turn.
