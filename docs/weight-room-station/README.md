@@ -9,7 +9,7 @@ Decisions Scott made, in his words where short:
 - Reps open at what the coach programmed; a changed rep count is saved for that athlete only.
 - Missed rep, Out today, Limited today and Rotate are all a quick double tap.
 - Every change saves by itself. Undo for ten seconds. Tap a saved set to fix it.
-- lb and kg switch. No sound. Screen stays awake.
+- lb and kg switch. No sound. Screen stays awake, with no label saying so.
 - Racks are set by the coach ("strong athletes will lift with strong"); Forge never assigns.
   An athlete who walks up picks their name from the team list.
 - No guest account. "Weight Room Entrance" on the sign-in screen, small, then a code:

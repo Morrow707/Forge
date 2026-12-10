@@ -598,7 +598,7 @@ function rackStrip(){
 }
 function header(){
   return '<header class="st gut"><div class="nm"><p class="eyebrow">Weight room station</p><h1>'+esc(S.teamName||"Weight Room")+'</h1></div>'+
-    '<div class="stat"><span>'+(awake?"Screen kept awake":"Keeps the screen awake")+'</span>'+(S.guestPhone?'<button class="btn out" data-act="leavephone">Leave weight room</button>':'<button class="btn out" data-act="leave">Leave station</button>')+'</div></header>';
+    '<div class="stat">'+(S.guestPhone?'<button class="btn out" data-act="leavephone">Leave weight room</button>':'<button class="btn out" data-act="leave">Leave station</button>')+'</div></header>';
 }
 function liftLine(){
   return '<div class="lift">'+blockNav()+'<span class="rest" id="rest">'+restText(S.rack)+'</span></div>';
