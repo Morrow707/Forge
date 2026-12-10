@@ -9206,6 +9206,11 @@ knows Smith Machine, Safety Squat Bar, Flywheel, GHD, Stability Ball, Slider, Hu
   `resolveAssignmentDate` returns null past it (it now returns `Date | null`; every reader handles it). "Logged" means
   a set with data, a warm-up tick or a completed day: OPENING A DAY SAVES AN EMPTY LOG, which moves with the day and
   never blocks a delete. The calendar shows only the NEWEST program on a date (`reconcileOverlappingAssignments`), so
-  a warm-up program and a main program added for the same dates hide each other; the dialog marks a hidden day. Not
-  built: a coach moving or removing a program assigned to an ATHLETE (no route exists for that either).
-  `own-calendar.itest.ts` (7 cases, three mutations caught); watched in a browser at 390px. Client: `verify_build`.
+  a warm-up program and a main program added for the same dates hide each other; the dialog marks a hidden day. A COACH
+  DOES THE SAME FOR A ROSTER ATHLETE ("Edit schedule" on the athlete's page,
+  `/api/coach/roster/:athleteId/calendar/*`): only programs the coach's staff assigned, never one the athlete added
+  themselves; the roster read (`getRosterAthleteForCoach`) is the gate, so another program's coach or a narrowed
+  assistant gets 404; an athletic trainer is refused by the trainer gate; a parked athlete's days are not moved (the
+  hold refusal), the program can still be removed; the athlete gets one in-app notification (`calendar_changed`, no
+  email) per change. `own-calendar.itest.ts` (11 cases, five mutations caught); both screens watched in a browser at
+  390px. Client: `verify_build`.

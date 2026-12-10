@@ -11,9 +11,9 @@
  *     another account's program is not found.
  */
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { db } from "./db";
-import { assignments, coachAthletes, programDays, programWeeks, programs, workoutLogs } from "@shared/schema";
+import { assignments, coachAthletes, coachStaff, notifications, programDays, programWeeks, programs, workoutLogs } from "@shared/schema";
 import { resetDatabase } from "./test-support/fixtures";
 import { loginAs, makeLoginableUser, startTestServer, type TestClient, type TestServer } from "./test-support/http-app";
 
@@ -22,6 +22,11 @@ const OK = 200;
 const CREATED = 201;
 const NOT_FOUND = 404;
 const CONFLICT = 409;
+const BAD_REQUEST = 400;
+const FORBIDDEN = 403;
+/** The notification is written without being awaited, so the test waits for it. */
+const NOTIFY_WAIT_MS = 50;
+const NOTIFY_TRIES = 40;
 /** The program's two training days sit on day 1 and day 3 of its week. */
 const DAY_B_NUMBER = 3;
 const DAY_B = DAY_B_NUMBER - 1;
@@ -45,6 +50,9 @@ let server: TestServer;
 let soloClient: TestClient;
 let otherClient: TestClient;
 let coachedClient: TestClient;
+let coachClient: TestClient;
+let outsideCoachClient: TestClient;
+let trainerClient: TestClient;
 let ids: { solo: number; coach: number; coached: number; programId: number; dayIds: number[] };
 
 /** One week, two training days (day 1 and day 3). */
@@ -95,6 +103,12 @@ beforeAll(async () => {
   soloClient = await loginAs(server.baseUrl, solo);
   otherClient = await loginAs(server.baseUrl, other);
   coachedClient = await loginAs(server.baseUrl, coached);
+  coachClient = await loginAs(server.baseUrl, coach);
+  const outsideCoach = await makeLoginableUser({ role: "coach", name: "Other Program" });
+  outsideCoachClient = await loginAs(server.baseUrl, outsideCoach);
+  const trainer = await makeLoginableUser({ role: "coach", name: "Athletic Trainer" });
+  await db.insert(coachStaff).values({ primaryCoachId: coach.id, staffCoachId: trainer.id, staffKind: "athletic_trainer" });
+  trainerClient = await loginAs(server.baseUrl, trainer);
 });
 
 afterAll(async () => {
@@ -194,7 +208,7 @@ describe("changing your own calendar", () => {
     await db.insert(workoutLogs).values({ assignmentId, programDayId: ids.dayIds[0], athleteId: ids.solo, date: TODAY, completed: true });
     const res = await soloClient.post("/api/my/calendar/remove-program", { kind: "exercise", assignmentId, today: TODAY });
     expect(res.status).toBe(OK);
-    expect(res.body).toEqual({ outcome: "ended", endedOn: TODAY, keptLoggedDays: 1 });
+    expect(res.body).toEqual({ outcome: "ended", endedOn: TODAY, keptLoggedDays: 1, programName: "Two Day Split" });
     expect(await calendarDates(soloClient, assignmentId)).toEqual([TODAY]);
     expect(await db.select().from(workoutLogs).where(eq(workoutLogs.assignmentId, assignmentId))).toHaveLength(1);
     // Nothing left to change, so it is no longer listed.
@@ -222,5 +236,82 @@ describe("changing your own calendar", () => {
     expect(strangerMove.status).toBe(NOT_FOUND);
     expect(await db.select().from(assignments).where(eq(assignments.id, mine))).toHaveLength(1);
     expect(await db.select().from(assignments).where(eq(assignments.id, fromCoach.id))).toHaveLength(1);
+  });
+});
+
+async function waitForNotification(userId: number, type: string): Promise<number> {
+  const count = async () =>
+    (await db.select().from(notifications).where(and(eq(notifications.userId, userId), eq(notifications.type, type)))).length;
+  const poll = async (triesLeft: number): Promise<number> => {
+    const n = await count();
+    if (n > 0 || triesLeft === 0) return n;
+    await new Promise((resolve) => setTimeout(resolve, NOTIFY_WAIT_MS));
+    return poll(triesLeft - 1);
+  };
+  return poll(NOTIFY_TRIES);
+}
+
+describe("a coach changing a roster athlete's calendar", () => {
+  const base = () => `/api/coach/roster/${ids.coached}/calendar`;
+  const assignFromCoach = async () => {
+    const [row] = await db
+      .insert(assignments)
+      .values({ programId: ids.programId, athleteId: ids.coached, coachId: ids.coach, startDate: TODAY })
+      .returning();
+    return row.id;
+  };
+
+  it("lists what the staff assigned and not what the athlete added themselves", async () => {
+    await db.delete(assignments).where(eq(assignments.athleteId, ids.coached));
+    const fromCoach = await assignFromCoach();
+    const [selfAdded] = await db
+      .insert(assignments)
+      .values({ programId: ids.programId, athleteId: ids.coached, coachId: ids.coached, startDate: TODAY })
+      .returning();
+    const res = await coachClient.get(`${base()}/programs?today=${TODAY}`);
+    expect(res.status).toBe(OK);
+    expect(res.body.map((p: ListedProgram) => p.assignmentId)).toEqual([fromCoach]);
+    const notTheirs = await coachClient.post(`${base()}/remove-program`, { kind: "exercise", assignmentId: selfAdded.id });
+    expect(notTheirs.status).toBe(NOT_FOUND);
+    await db.delete(assignments).where(eq(assignments.athleteId, ids.coached));
+  });
+
+  it("moves a day, the athlete sees it on the new date and is told", async () => {
+    const assignmentId = await assignFromCoach();
+    const res = await coachClient.post(`${base()}/move-day`, {
+      kind: "exercise",
+      assignmentId,
+      programDayId: ids.dayIds[1],
+      calendarWeekNumber: 1,
+      toDate: daysFromToday(MOVED_B),
+    });
+    expect(res.status).toBe(OK);
+    expect(await calendarDates(coachedClient, assignmentId)).toEqual([TODAY, daysFromToday(MOVED_B)]);
+    expect(await waitForNotification(ids.coached, "calendar_changed")).toBe(1);
+  });
+
+  it("removes the program from the athlete's calendar", async () => {
+    const [row] = await db.select().from(assignments).where(eq(assignments.athleteId, ids.coached));
+    const res = await coachClient.post(`${base()}/remove-program`, { kind: "exercise", assignmentId: row!.id, today: TODAY });
+    expect(res.status).toBe(OK);
+    expect(res.body.outcome).toBe("deleted");
+    expect(await calendarDates(coachedClient, row!.id)).toEqual([]);
+  });
+
+  it("refuses a coach from another program, an athletic trainer, and a move for a parked athlete", async () => {
+    const assignmentId = await assignFromCoach();
+    const move = { kind: "exercise", assignmentId, programDayId: ids.dayIds[0], calendarWeekNumber: 1, toDate: daysFromToday(ELSEWHERE) };
+    expect((await outsideCoachClient.get(`${base()}/programs`)).status).toBe(NOT_FOUND);
+    expect((await outsideCoachClient.post(`${base()}/move-day`, move)).status).toBe(NOT_FOUND);
+    expect((await outsideCoachClient.post(`${base()}/remove-program`, { kind: "exercise", assignmentId })).status).toBe(NOT_FOUND);
+    expect((await trainerClient.post(`${base()}/move-day`, move)).status).toBe(FORBIDDEN);
+    expect((await trainerClient.post(`${base()}/remove-program`, { kind: "exercise", assignmentId })).status).toBe(FORBIDDEN);
+    await db.update(coachAthletes).set({ heldAt: new Date() }).where(eq(coachAthletes.athleteId, ids.coached));
+    const parked = await coachClient.post(`${base()}/move-day`, move);
+    expect(parked.status).toBe(BAD_REQUEST);
+    expect(parked.body.message).toContain("Coached Athlete");
+    await db.update(coachAthletes).set({ heldAt: null }).where(eq(coachAthletes.athleteId, ids.coached));
+    expect(await db.select().from(assignments).where(eq(assignments.id, assignmentId))).toHaveLength(1);
+    expect(await calendarDates(coachedClient, assignmentId)).toEqual([TODAY, daysFromToday(DAY_B)]);
   });
 });

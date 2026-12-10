@@ -13,14 +13,21 @@
  *                  kept with endedOn, so the logged days and their numbers stay and every later
  *                  day stops being scheduled (resolveAssignmentDate returns null past it).
  *
+ * A COACH DOES THE SAME FOR A ROSTER ATHLETE (same day, Scott: "build the coach one too, move or
+ * remove an athlete's program"): the programs the coach's staff assigned to that athlete, for an
+ * athlete in the coach's ordinary scope. A program the athlete added themselves stays the
+ * athlete's. A parked (held) athlete's days are not moved (the hold refusal names the hold); the
+ * program can still be removed. The athlete gets one notification saying what changed.
+ *
  * Nothing here is a camera number and nothing a set recorded is ever deleted. */
 import type { Express, Request } from "express";
 import { z } from "zod";
 import { and, eq, inArray } from "drizzle-orm";
 import { formatISO } from "date-fns";
 import { db } from "./db";
-import { requireAuth } from "./auth";
-import { assignmentWeekOccurrences, occurrenceOverrideKey, resolveAssignmentDate } from "./storage";
+import { notifyUser } from "./notify";
+import { requireAuth, requireRole } from "./auth";
+import { assignmentWeekOccurrences, occurrenceOverrideKey, resolveAssignmentDate, storage } from "./storage";
 import {
   CAMERA_DERIVED_SET_COLUMNS,
   assignments,
@@ -68,6 +75,12 @@ export type OwnCalendarProgram = {
   /** Today and later, in date order. */
   upcoming: OwnCalendarDay[];
 };
+
+/** Whose calendar, and whose assignments on it may be changed: the reader's own (they assigned
+ * it to themselves), or a roster athlete's as assigned by anyone on the coach's staff. */
+export type CalendarScope = { athleteId: number; assignerIds: number[] };
+
+export const ownScope = (userId: number): CalendarScope => ({ athleteId: userId, assignerIds: [userId] });
 
 type Occurrence = Omit<OwnCalendarDay, "hiddenBy">;
 
@@ -160,11 +173,11 @@ async function logsWithSomethingRecorded(logIds: number[]): Promise<Set<number>>
   return new Set([...sets.filter((r) => recorded(r.set)).map((r) => r.logId), ...warmups.map((w) => w.logId)]);
 }
 
-async function loadOwnExercise(userId: number, assignmentId?: number): Promise<LoadedAssignment[]> {
+async function loadOwnExercise(scope: CalendarScope, assignmentId?: number): Promise<LoadedAssignment[]> {
   const rows = await db.query.assignments.findMany({
     where: and(
-      eq(assignments.athleteId, userId),
-      eq(assignments.coachId, userId),
+      eq(assignments.athleteId, scope.athleteId),
+      inArray(assignments.coachId, scope.assignerIds),
       assignmentId == null ? undefined : eq(assignments.id, assignmentId),
     ),
     with: { program: programWith },
@@ -196,11 +209,11 @@ async function loadOwnExercise(userId: number, assignmentId?: number): Promise<L
   );
 }
 
-async function loadOwnSkill(userId: number, assignmentId?: number): Promise<LoadedAssignment[]> {
+async function loadOwnSkill(scope: CalendarScope, assignmentId?: number): Promise<LoadedAssignment[]> {
   const rows = await db.query.skillAssignments.findMany({
     where: and(
-      eq(skillAssignments.athleteId, userId),
-      eq(skillAssignments.coachId, userId),
+      eq(skillAssignments.athleteId, scope.athleteId),
+      inArray(skillAssignments.coachId, scope.assignerIds),
       assignmentId == null ? undefined : eq(skillAssignments.id, assignmentId),
     ),
     with: { program: programWith },
@@ -238,9 +251,9 @@ async function loadOwnSkill(userId: number, assignmentId?: number): Promise<Load
 }
 
 /** Every program the reader put on their own calendar, or the one named. */
-async function loadOwn(userId: number, only?: { kind: OwnCalendarKind; assignmentId: number }): Promise<LoadedAssignment[]> {
-  if (only) return only.kind === "exercise" ? loadOwnExercise(userId, only.assignmentId) : loadOwnSkill(userId, only.assignmentId);
-  const [exercise, skill] = await Promise.all([loadOwnExercise(userId), loadOwnSkill(userId)]);
+async function loadOwn(scope: CalendarScope, only?: { kind: OwnCalendarKind; assignmentId: number }): Promise<LoadedAssignment[]> {
+  if (only) return only.kind === "exercise" ? loadOwnExercise(scope, only.assignmentId) : loadOwnSkill(scope, only.assignmentId);
+  const [exercise, skill] = await Promise.all([loadOwnExercise(scope), loadOwnSkill(scope)]);
   return [...exercise, ...skill];
 }
 
@@ -262,8 +275,8 @@ async function programShownOnEachDate(userId: number): Promise<Map<string, { ass
     }, new Map<string, { assignmentId: number; programName: string }>());
 }
 
-export async function listOwnCalendarPrograms(userId: number, today: string): Promise<OwnCalendarProgram[]> {
-  const [loaded, shown] = await Promise.all([loadOwn(userId), programShownOnEachDate(userId)]);
+export async function listOwnCalendarPrograms(scope: CalendarScope, today: string): Promise<OwnCalendarProgram[]> {
+  const [loaded, shown] = await Promise.all([loadOwn(scope), programShownOnEachDate(scope.athleteId)]);
   const hiddenBy = (a: LoadedAssignment, date: string): string | null => {
     if (a.kind !== "exercise") return null;
     const winner = shown.get(date);
@@ -303,10 +316,10 @@ async function carryEmptyLog(kind: OwnCalendarKind, logId: number, toDate: strin
 }
 
 export async function moveOwnCalendarDay(
-  userId: number,
+  scope: CalendarScope,
   input: { kind: OwnCalendarKind; assignmentId: number; programDayId: number; calendarWeekNumber: number; toDate: string },
-): Promise<{ date: string }> {
-  const [a] = await loadOwn(userId, input);
+): Promise<{ date: string; title: string; programName: string; moved: boolean }> {
+  const [a] = await loadOwn(scope, input);
   if (!a || a.ended) throw new OwnCalendarError(NOT_FOUND, "That program is not on your calendar.");
   const day = a.occurrences.find(
     (o) => o.programDayId === input.programDayId && o.calendarWeekNumber === input.calendarWeekNumber,
@@ -315,7 +328,8 @@ export async function moveOwnCalendarDay(
   if (day.logged) {
     throw new OwnCalendarError(CONFLICT, "That day already has a workout logged, so it stays on the day you did it.");
   }
-  if (day.date === input.toDate) return { date: day.date };
+  const told = { title: day.title, programName: a.programName };
+  if (day.date === input.toDate) return { date: day.date, ...told, moved: false };
   // The day's address is program day + date, so two visits of the same day cannot share a date.
   const clash = a.occurrences.some(
     (o) => o.programDayId === input.programDayId && o.calendarWeekNumber !== input.calendarWeekNumber && o.date === input.toDate,
@@ -330,21 +344,21 @@ export async function moveOwnCalendarDay(
   // A day that was only opened has an empty log on its old date; it goes with the day.
   const emptyLogId = a.emptyLogIds.get(logKey(input.programDayId, day.date));
   if (emptyLogId != null) await carryEmptyLog(a.kind, emptyLogId, input.toDate);
-  return { date: input.toDate };
+  return { date: input.toDate, ...told, moved: true };
 }
 
 export async function removeOwnCalendarProgram(
-  userId: number,
+  scope: CalendarScope,
   input: { kind: OwnCalendarKind; assignmentId: number },
   today: string,
-): Promise<{ outcome: "deleted" } | { outcome: "ended"; endedOn: string; keptLoggedDays: number }> {
-  const [a] = await loadOwn(userId, input);
+): Promise<({ outcome: "deleted" } | { outcome: "ended"; endedOn: string; keptLoggedDays: number }) & { programName: string }> {
+  const [a] = await loadOwn(scope, input);
   if (!a || a.ended) throw new OwnCalendarError(NOT_FOUND, "That program is not on your calendar.");
   const loggedDates = Array.from(a.loggedKeys, (k) => k.split("|")[1]!).sort();
   if (loggedDates.length === 0 && !a.hasLooseSessions) {
     if (a.kind === "exercise") await db.delete(assignments).where(eq(assignments.id, a.id));
     else await db.delete(skillAssignments).where(eq(skillAssignments.id, a.id));
-    return { outcome: "deleted" };
+    return { outcome: "deleted", programName: a.programName };
   }
   // Keep everything through the last logged day; nothing from today on unless it was logged.
   const yesterday = dayBefore(today);
@@ -352,7 +366,7 @@ export async function removeOwnCalendarProgram(
   const endedOn = lastLogged && lastLogged > yesterday ? lastLogged : yesterday;
   if (a.kind === "exercise") await db.update(assignments).set({ endedOn }).where(eq(assignments.id, a.id));
   else await db.update(skillAssignments).set({ endedOn }).where(eq(skillAssignments.id, a.id));
-  return { outcome: "ended", endedOn, keptLoggedDays: loggedDates.length };
+  return { outcome: "ended", endedOn, keptLoggedDays: loggedDates.length, programName: a.programName };
 }
 
 function reader(req: Request) {
@@ -373,10 +387,73 @@ export function registerOwnCalendarRoutes(app: Express): void {
     if (err instanceof OwnCalendarError) return res.status(err.status).json({ message: err.message });
     throw err;
   };
+  const moveBody = z.object({
+    kind: kindSchema,
+    assignmentId: z.number().int(),
+    programDayId: z.number().int(),
+    calendarWeekNumber: z.number().int().min(1),
+    toDate: isoSchema,
+  });
+  const removeBody = z.object({ kind: kindSchema, assignmentId: z.number().int(), today: isoSchema.optional() });
+
+  /** The coach's reach over a roster athlete each handler has already resolved against the caller. */
+  const scopeFor = async (coachId: number, athleteId: number): Promise<CalendarScope> => ({
+    athleteId,
+    assignerIds: await storage.getEffectiveCoachIds(coachId),
+  });
+  const athleteNotFound = (res: import("express").Response) => res.status(NOT_FOUND).json({ message: "Athlete not found" });
+  const tellAthlete = (athleteId: number, title: string, body: string) =>
+    void notifyUser(athleteId, "calendar_changed", title, body, "/athlete/calendar", { skipEmail: true }).catch(() => undefined);
+
+  app.get("/api/coach/roster/:athleteId/calendar/programs", requireRole("coach"), async (req, res) => {
+    // The roster read is the gate: an athlete outside this coach's roster or teams is a 404.
+    const user = reader(req);
+    const athlete = await storage.getRosterAthleteForCoach(user.id, Number(req.params.athleteId));
+    if (!athlete) return athleteNotFound(res);
+    const scope = await scopeFor(user.id, athlete.id);
+    const today = isoSchema.safeParse(req.query.today);
+    res.json(await listOwnCalendarPrograms(scope, today.success ? today.data : utcToday()));
+  });
+
+  app.post("/api/coach/roster/:athleteId/calendar/move-day", requireRole("coach"), async (req, res) => {
+    // The roster read is the gate: an athlete outside this coach's roster or teams is a 404.
+    const user = reader(req);
+    const athlete = await storage.getRosterAthleteForCoach(user.id, Number(req.params.athleteId));
+    if (!athlete) return athleteNotFound(res);
+    const scope = await scopeFor(user.id, athlete.id);
+    const parsed = moveBody.safeParse(req.body);
+    if (!parsed.success) return res.status(BAD_REQUEST).json({ message: "Pick a date to move this day to." });
+    // A parked athlete is not scheduled; the refusal names the hold and how to lift it.
+    await storage.assertSeatIsNotHeld(scope.athleteId, user.id);
+    try {
+      const result = await moveOwnCalendarDay(scope, parsed.data);
+      if (result.moved) tellAthlete(scope.athleteId, "Your coach moved a training day", `${result.title} (${result.programName}) is now on ${result.date}.`);
+      res.json(result);
+    } catch (err) {
+      fail(res, err);
+    }
+  });
+
+  app.post("/api/coach/roster/:athleteId/calendar/remove-program", requireRole("coach"), async (req, res) => {
+    // The roster read is the gate: an athlete outside this coach's roster or teams is a 404.
+    const user = reader(req);
+    const athlete = await storage.getRosterAthleteForCoach(user.id, Number(req.params.athleteId));
+    if (!athlete) return athleteNotFound(res);
+    const scope = await scopeFor(user.id, athlete.id);
+    const parsed = removeBody.safeParse(req.body);
+    if (!parsed.success) return res.status(BAD_REQUEST).json({ message: "Choose a program to remove." });
+    try {
+      const result = await removeOwnCalendarProgram(scope, parsed.data, parsed.data.today ?? utcToday());
+      tellAthlete(scope.athleteId, "Your coach removed a program", `${result.programName} is off your calendar. Anything you logged is kept.`);
+      res.json(result);
+    } catch (err) {
+      fail(res, err);
+    }
+  });
 
   app.get("/api/my/calendar/programs", requireAuth, trains, async (req, res) => {
     const today = isoSchema.safeParse(req.query.today);
-    res.json(await listOwnCalendarPrograms(reader(req).id, today.success ? today.data : utcToday()));
+    res.json(await listOwnCalendarPrograms(ownScope(reader(req).id), today.success ? today.data : utcToday()));
   });
 
   app.post("/api/my/calendar/move-day", requireAuth, trains, async (req, res) => {
@@ -391,7 +468,7 @@ export function registerOwnCalendarRoutes(app: Express): void {
       .safeParse(req.body);
     if (!parsed.success) return res.status(BAD_REQUEST).json({ message: "Pick a date to move this day to." });
     try {
-      res.json(await moveOwnCalendarDay(reader(req).id, parsed.data));
+      res.json(await moveOwnCalendarDay(ownScope(reader(req).id), parsed.data));
     } catch (err) {
       fail(res, err);
     }
@@ -403,7 +480,7 @@ export function registerOwnCalendarRoutes(app: Express): void {
       .safeParse(req.body);
     if (!parsed.success) return res.status(BAD_REQUEST).json({ message: "Choose a program to remove." });
     try {
-      res.json(await removeOwnCalendarProgram(reader(req).id, parsed.data, parsed.data.today ?? utcToday()));
+      res.json(await removeOwnCalendarProgram(ownScope(reader(req).id), parsed.data, parsed.data.today ?? utcToday()));
     } catch (err) {
       fail(res, err);
     }

@@ -22,6 +22,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "
 import { AthleteProfileDialog } from "@/components/athlete-profile-dialog";
 import { AthleteSwitcher } from "@/components/athlete-switcher";
 import { CalendarLinkDialog } from "@/components/calendar-link-dialog";
+import { EditMyCalendarDialog } from "@/components/edit-my-calendar-dialog";
 import { BodyMetricsPanel } from "@/components/body-metrics-panel";
 import { AthleteDeviceData } from "@/components/athlete-device-data";
 import { StandingHeightPanel } from "@/components/standing-height-panel";
@@ -63,6 +64,7 @@ import {
   Pin,
   PauseCircle,
   RotateCcw,
+  CalendarCog,
 } from "lucide-react";
 import { msg, useT } from "@/i18n";
 import { TranslatableText } from "@/components/translatable-text";
@@ -216,6 +218,7 @@ export default function AthleteDetailPage() {
 
   const [editOpen, setEditOpen] = useState(false);
   const [calendarOpen, setCalendarOpen] = useState(false);
+  const [scheduleOpen, setScheduleOpen] = useState(false);
   const [wellnessOpen, setWellnessOpen] = useState(false);
   const [acwrOpen, setAcwrOpen] = useState(false);
   const [exportOpen, setExportOpen] = useState(false);
@@ -544,6 +547,10 @@ export default function AthleteDetailPage() {
                   <FileDown className="h-3.5 w-3.5" />
                   {t("Export History")}
                 </Button>
+                <Button variant="outline" onClick={() => setScheduleOpen(true)}>
+                  <CalendarCog className="h-3.5 w-3.5" />
+                  {t("Edit schedule")}
+                </Button>
                 <Button variant="outline" onClick={() => setCalendarOpen(true)}>
                   <CalendarDays className="h-3.5 w-3.5" />
                   {t("Export Calendar")}
@@ -829,6 +836,8 @@ export default function AthleteDetailPage() {
         athlete={editOpen ? athlete : null}
         onOpenChange={(open) => !open && setEditOpen(false)}
       />
+
+      <EditMyCalendarDialog open={scheduleOpen} onOpenChange={setScheduleOpen} athlete={{ id: athlete.id, name: athlete.name }} />
 
       <CalendarLinkDialog
         open={calendarOpen}

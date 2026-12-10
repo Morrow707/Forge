@@ -7193,5 +7193,13 @@
   "{title} moved to {date}.": "{title} se movió al {date}.",
   "Couldn't move that day. Try again.": "No se pudo mover ese día. Inténtalo de nuevo.",
   "New date for {title}": "Nueva fecha para {title}",
-  "Not showing: {name} is on this date. Move it to a free day.": "No se muestra: {name} está en esta fecha. Muévelo a un día libre."
+  "Not showing: {name} is on this date. Move it to a free day.": "No se muestra: {name} está en esta fecha. Muévelo a un día libre.",
+  "{name}'s schedule": "Calendario de {name}",
+  "Move a day to another date, or take a program your staff assigned off this athlete's calendar. They are told what changed.": "Mueve un día a otra fecha o quita del calendario de este atleta un programa que asignó tu equipo. Se le avisa de lo que cambió.",
+  "this athlete's programs": "los programas de este atleta",
+  "Nothing your staff assigned is coming up for this athlete. A program they added themselves is theirs to change.": "No hay próximos días de programas que asignó tu equipo para este atleta. Un programa que agregó el propio atleta lo cambia el atleta.",
+  "Removed from the calendar. The logged days are kept.": "Quitado del calendario. Los días registrados se conservan.",
+  "Removed from the calendar.": "Quitado del calendario.",
+  "This takes every day that is left off this athlete's calendar. The days they already logged stay, with their numbers.": "Esto quita del calendario de este atleta todos los días que quedan. Los días que ya registró se conservan, con sus números.",
+  "This takes the whole program off this athlete's calendar. You can assign it again.": "Esto quita todo el programa del calendario de este atleta. Puedes asignarlo otra vez."
 }

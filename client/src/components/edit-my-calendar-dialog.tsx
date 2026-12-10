@@ -42,7 +42,9 @@ type OwnProgram = {
 
 type RemoveResult = { outcome: "deleted" } | { outcome: "ended"; endedOn: string; keptLoggedDays: number };
 
-const PROGRAMS_KEY = "/api/my/calendar/programs";
+/** The reader's own calendar, or (a coach) one roster athlete's. */
+const OWN_BASE = "/api/my/calendar";
+const baseFor = (athleteId: number | undefined) => (athleteId == null ? OWN_BASE : `/api/coach/roster/${athleteId}/calendar`);
 /** How many upcoming days show before "Show all". */
 const DAYS_SHOWN = 7;
 
@@ -62,12 +64,22 @@ function messageOf(err: unknown, fallback: string): string {
   return err instanceof ApiError && err.message ? err.message : fallback;
 }
 
-export function EditMyCalendarDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
+export function EditMyCalendarDialog({
+  open,
+  onOpenChange,
+  athlete,
+}: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  /** A coach changing a roster athlete's calendar. Left out, the reader changes their own. */
+  athlete?: { id: number; name: string };
+}) {
   const t = useT();
   const today = todayIso();
+  const base = baseFor(athlete?.id);
   const { data, isLoading, isError, refetch } = useQuery<OwnProgram[]>({
-    queryKey: [PROGRAMS_KEY, today],
-    queryFn: () => getJson(`${PROGRAMS_KEY}?today=${today}`),
+    queryKey: [`${base}/programs`, today],
+    queryFn: () => getJson(`${base}/programs?today=${today}`),
     enabled: open,
   });
 
@@ -75,12 +87,14 @@ export function EditMyCalendarDialog({ open, onOpenChange }: { open: boolean; on
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[85dvh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>{t("Edit schedule")}</DialogTitle>
+          <DialogTitle>{athlete ? t("{name}'s schedule", { name: athlete.name }) : t("Edit schedule")}</DialogTitle>
           <DialogDescription>
-            {t("Move a day to another date, or take a program you added off your calendar.")}
+            {athlete
+              ? t("Move a day to another date, or take a program your staff assigned off this athlete's calendar. They are told what changed.")
+              : t("Move a day to another date, or take a program you added off your calendar.")}
           </DialogDescription>
         </DialogHeader>
-        <ProgramList programs={data} isLoading={isLoading} isError={isError} onRetry={() => void refetch()} today={today} />
+        <ProgramList programs={data} isLoading={isLoading} isError={isError} onRetry={() => void refetch()} today={today} base={base} forAthlete={athlete != null} />
       </DialogContent>
     </Dialog>
   );
@@ -92,33 +106,49 @@ function ProgramList({
   isError,
   onRetry,
   today,
+  base,
+  forAthlete,
 }: {
   programs: OwnProgram[] | undefined;
   isLoading: boolean;
   isError: boolean;
   onRetry: () => void;
   today: string;
+  base: string;
+  forAthlete: boolean;
 }) {
   const t = useT();
   if (isLoading) return <div className="h-24 animate-pulse rounded-md bg-surface" />;
-  if (isError) return <ReadFailed what={t("your programs")} onRetry={onRetry} />;
+  if (isError) return <ReadFailed what={forAthlete ? t("this athlete's programs") : t("your programs")} onRetry={onRetry} />;
   if (!programs?.length) {
     return (
       <p className="py-6 text-center text-sm text-muted-foreground">
-        {t("Nothing you added is coming up. Programs a coach assigned are changed by the coach.")}
+        {forAthlete
+          ? t("Nothing your staff assigned is coming up for this athlete. A program they added themselves is theirs to change.")
+          : t("Nothing you added is coming up. Programs a coach assigned are changed by the coach.")}
       </p>
     );
   }
   return (
     <div className="space-y-4">
       {programs.map((p) => (
-        <ProgramCard key={programKey(p)} program={p} today={today} />
+        <ProgramCard key={programKey(p)} program={p} today={today} base={base} forAthlete={forAthlete} />
       ))}
     </div>
   );
 }
 
-function ProgramCard({ program, today }: { program: OwnProgram; today: string }) {
+function ProgramCard({
+  program,
+  today,
+  base,
+  forAthlete,
+}: {
+  program: OwnProgram;
+  today: string;
+  base: string;
+  forAthlete: boolean;
+}) {
   const t = useT();
   const [showAll, setShowAll] = useState(false);
   const [confirming, setConfirming] = useState(false);
@@ -127,7 +157,7 @@ function ProgramCard({ program, today }: { program: OwnProgram; today: string })
 
   const remove = useMutation({
     mutationFn: async (): Promise<RemoveResult> => {
-      const res = await apiRequest("POST", "/api/my/calendar/remove-program", {
+      const res = await apiRequest("POST", `${base}/remove-program`, {
         kind: program.kind,
         assignmentId: program.assignmentId,
         today,
@@ -136,9 +166,7 @@ function ProgramCard({ program, today }: { program: OwnProgram; today: string })
     },
     onSuccess: (result) => {
       toast.success(
-        result.outcome === "ended"
-          ? t("Removed from your calendar. The days you logged are kept.")
-          : t("Removed from your calendar."),
+        result.outcome === "ended" ? t("Removed from the calendar. The logged days are kept.") : t("Removed from the calendar."),
       );
       refreshCalendars();
     },
@@ -150,7 +178,7 @@ function ProgramCard({ program, today }: { program: OwnProgram; today: string })
       <p className="text-sm font-semibold">{program.programName}</p>
       <div className="mt-2 space-y-1.5">
         {days.map((d) => (
-          <DayRow key={`${d.programDayId}-${d.calendarWeekNumber}`} program={program} day={d} />
+          <DayRow key={`${d.programDayId}-${d.calendarWeekNumber}`} program={program} day={d} base={base} />
         ))}
       </div>
       {hidden > 0 && (
@@ -162,9 +190,7 @@ function ProgramCard({ program, today }: { program: OwnProgram; today: string })
         {confirming ? (
           <div className="space-y-2">
             <p className="text-xs text-muted-foreground">
-              {program.loggedDays > 0
-                ? t("This takes every day that is left off your calendar. The days you already logged stay, with their numbers.")
-                : t("This takes the whole program off your calendar. You can add it again from your library.")}
+              {removeWarning(t, program.loggedDays > 0, forAthlete)}
             </p>
             <div className="flex gap-2">
               <Button variant="destructive" size="sm" disabled={remove.isPending} onClick={() => remove.mutate()}>
@@ -186,11 +212,23 @@ function ProgramCard({ program, today }: { program: OwnProgram; today: string })
   );
 }
 
-function DayRow({ program, day }: { program: OwnProgram; day: OwnDay }) {
+/** What Remove does, said for whose calendar it is and whether anything was logged. */
+function removeWarning(t: ReturnType<typeof useT>, hasLoggedDays: boolean, forAthlete: boolean): string {
+  if (hasLoggedDays) {
+    return forAthlete
+      ? t("This takes every day that is left off this athlete's calendar. The days they already logged stay, with their numbers.")
+      : t("This takes every day that is left off your calendar. The days you already logged stay, with their numbers.");
+  }
+  return forAthlete
+    ? t("This takes the whole program off this athlete's calendar. You can assign it again.")
+    : t("This takes the whole program off your calendar. You can add it again from your library.");
+}
+
+function DayRow({ program, day, base }: { program: OwnProgram; day: OwnDay; base: string }) {
   const t = useT();
   const move = useMutation({
     mutationFn: async (toDate: string) => {
-      await apiRequest("POST", "/api/my/calendar/move-day", {
+      await apiRequest("POST", `${base}/move-day`, {
         kind: program.kind,
         assignmentId: program.assignmentId,
         programDayId: day.programDayId,
