@@ -334,7 +334,7 @@ header.st::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px
 :root[data-solo] .proposal,:root[data-solo] .brandrow,:root[data-solo] .views{display:none}
 .solo-back{position:fixed;left:max(12px,env(safe-area-inset-left,0px));bottom:calc(12px + env(safe-area-inset-bottom,0px));padding:6px 12px;border-radius:999px;background:var(--amber);color:#1d0f00;font-size:12px;font-weight:700;z-index:5}
 @media (min-width:601px) and (max-width:860px){.people{grid-template-columns:repeat(5,minmax(0,1fr))}.people button{padding:8px}.people button b{font-size:14px}}
-@media (orientation:landscape) and (min-width:900px){
+@media (orientation:landscape) and (min-width:620px){
   .panel.split{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);column-gap:24px;align-items:start}
   .panel.split>.who{grid-column:1/-1}
   .panel.split .pb{border-left:1px solid var(--border);padding-left:24px;align-self:stretch}
@@ -378,6 +378,47 @@ header.st::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px
   .bar{height:84px;transform:scale(.82);transform-origin:center}
   .rk-main .who .name{font-size:28px}
   .panel{padding:12px}
+}
+/* A phone turned sideways: very little height, so the header shrinks to one line and the bar drawing gives way to the plate list. */
+@media (orientation:landscape) and (max-height:520px){
+  header.st{padding-block:4px;gap:8px}
+  header.st .eyebrow,header.st .stat span{display:none}
+  h1{font-size:18px}
+  header.st .btn{min-height:32px;padding:0 12px;font-size:13px}
+  main{padding-block:6px 16px}
+  .panel{padding:10px}
+  .rk-main{row-gap:6px}
+  .rk-main .blk .eyebrow,.rk-main .blk .bx{display:none}
+  .rk-main .racks button span{display:none}
+  .rk-main .racks button{padding:4px 10px}
+  .rk-main>.people{flex-wrap:nowrap;overflow-x:auto}
+  .rk-main .people button{flex:none}
+  .rk-main .addath{padding:4px 10px;font-size:11px}
+  .rk-main .miss{padding:4px 10px;font-size:12px}
+  .rk-main .pb .row{gap:8px}
+  .rk-main .blk>button{padding:5px 9px}
+  .rk-main .blk>button small{display:none}
+  .rk-main .people button{padding:5px 10px}
+  .rk-main .who .name{font-size:22px}
+  .rk-main .who .meta{font-size:12px}
+  .rk-main .who{margin-bottom:2px}
+  .rk-main .bar,.rk-main .hint{display:none}
+  .total{margin-top:0}
+  .total>button,.total input,:root[data-look=board] .total>button{font-size:54px}
+  .rk-main .chip{width:42px;height:42px;font-size:18px}
+  .rk-main .pad{margin-top:6px}.rk-main .quick{margin-top:6px}
+  .rk-main .quick button{padding:5px 10px;font-size:12px}
+  .reps button{width:40px;height:40px;font-size:22px}.reps output{font-size:34px}
+  .btn.big{min-height:44px;font-size:18px!important;padding:0 18px}
+  .notes{margin-top:8px}.flag{margin-top:8px;padding-top:8px}
+  .bigv{gap:4px}
+  .bname{font-size:clamp(22px,10vh,40px)}
+  .bnum{font-size:min(18vw,36vh)}.bnum.sm{font-size:min(10vw,22vh)}
+  .bunit{font-size:13px}.bside{font-size:16px}
+  .bnav button,.bweight button,.breps button{width:48px;height:48px;font-size:28px;border-radius:10px}
+  .bigv>.bsave{min-height:48px;font-size:24px!important}
+  .blk.sm .eyebrow{display:none}
+  .bpeople button{padding:3px 10px}
 }
 /* Tab styles for the 1-6 strip, switched from the top strip */
 :root[data-tabs] .views button{transform:none!important;box-shadow:none!important;text-shadow:none!important}
@@ -636,7 +677,7 @@ var PHASES=[
 function viewPlan(){
   return '<main class="gut"><div class="plan"><div><p class="eyebrow">How this goes into Forge</p><h2>Five phases now, one for later</h2><p class="lead">Each phase is usable by itself and is tested before the next one starts. The station is a web page, so a phase reaches every tablet browser the day it is deployed. The iPhone and iPad app picks it up with its next build.</p></div>'+
   PHASES.map(function(ph,i){return '<section class="panel ph"><div class="top"><span class="n">'+(i+1)+'</span><div><h3>'+ph.t+'</h3><p class="sub">'+ph.sub+'</p></div></div><div class="cols"><div><h4>What the coach sees</h4><ul>'+ph.see.map(function(x){return '<li>'+esc(x)+'</li>'}).join("")+'</ul></div><div><h4>How it is built in</h4><ul>'+ph.how.map(function(x){return '<li>'+esc(x)+'</li>'}).join("")+'</ul></div></div><div class="foot">See it: '+ph.go.map(function(g){return '<button data-view="'+g[0]+'">'+g[1]+'</button>'}).join("")+'<span>'+ph.ship+'</span></div></section>'}).join("")+
-  '<section class="panel ph"><h4>What stays the same in every phase</h4><ul><li>Nothing is refused. A set that cannot be sent waits on the tablet and goes when the connection is back.</li><li>Filming stays optional and stays on the phone camera path that exists.</li><li>Works upright and sideways. Sideways on a tablet the weight sits on the left and reps and Save on the right, so the whole set fits one screen with no scrolling. Turning the tablet loses nothing.</li><li>No leaderboard on the rack tablet and no typing except the weight.</li><li>The station follows the language chosen on that device, English or Spanish, like the rest of Forge. The mock is in English only.</li><li>Each phase is checked in a browser and against a real database before it ships. None of it counts as proven on a real tablet until you have tried it in the weight room.</li></ul></section></div></main>';
+  '<section class="panel ph"><h4>What stays the same in every phase</h4><ul><li>Nothing is refused. A set that cannot be sent waits on the tablet and goes when the connection is back.</li><li>Filming stays optional and stays on the phone camera path that exists.</li><li>Works upright and sideways, on a tablet and on a phone. Sideways, the weight sits on the left and reps and Save on the right. Turning the device loses nothing.</li><li>Only the weight room station turns. Today the iPhone app lets every screen turn sideways; the build locks the rest of Forge upright and lets the station alone follow the device. In a web browser Forge cannot stop a phone from turning, so there the other screens simply keep their upright layout.</li><li>No leaderboard on the rack tablet and no typing except the weight.</li><li>The station follows the language chosen on that device, English or Spanish, like the rest of Forge. The mock is in English only.</li><li>Each phase is checked in a browser and against a real database before it ships. None of it counts as proven on a real tablet until you have tried it in the weight room.</li></ul></section></div></main>';
 }
 function settle(){var a=A[S.sel];if(!a.rack||a.status==="out"&&!active(a.rack).length){var f=A.filter(function(x){return x.rack&&x.status!=="out"})[0];if(f)pick(f.id)}else pick(S.sel)}
 function render(){

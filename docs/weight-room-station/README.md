@@ -37,3 +37,7 @@ Added later the same day:
   profile back.
 - Each rack is on a block of the day's program. Rotate and Back are both a double tap.
 - Works upright and sideways. Sideways on a tablet: weight on the left, reps and Save on the right, one screen.
+- Phones turn too. Scott: "i only want this one thing to rotate, the weight room station, i don't
+  want any of the rest of the app to rotate." Today `ios/App/App/Info.plist` allows landscape on
+  every iPhone screen and there is no orientation plugin, so the build has to lock the rest of the
+  app upright and let the station route alone follow the device. A web browser cannot be locked.
