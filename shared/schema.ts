@@ -1988,6 +1988,8 @@ export const skillAssignments = pgTable(
     startDate: date("start_date").notNull(),
     durationWeeks: integer("duration_weeks").notNull().default(1),
     dateOverrides: json("date_overrides").$type<Record<string, string>>(),
+    // Same meaning as assignments.endedOn.
+    endedOn: date("ended_on"),
     createdAt: timestamp("created_at").notNull().defaultNow(),
   },
   (table) => ({
@@ -2396,6 +2398,14 @@ export const assignments = pgTable(
     // back to that computed date. Only ever applied to the first cycle
     // through the program's weeks -- see resolveAssignmentDate.
     dateOverrides: json("date_overrides").$type<Record<string, string>>(),
+    // The last calendar date this program still shows on. Set when its owner
+    // removes a program from their calendar after logging some of it: the
+    // logged days and their numbers stay, every day after this date is no
+    // longer scheduled. Null (every row before 2026-12-10) means not removed.
+    // A program removed before anything was logged is deleted outright.
+    // A key "<program_day_id>@<calendar week number>" in dateOverrides moves
+    // ONE occurrence of a day (any cycle); see resolveAssignmentDate.
+    endedOn: date("ended_on"),
     createdAt: timestamp("created_at").notNull().defaultNow(),
   },
   (table) => ({

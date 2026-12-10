@@ -116,7 +116,10 @@ async function occurrencesOn(coachId: number, athleteIds: number[], date: string
     Array.from(assignmentWeekOccurrences(a.program.weeks, a.durationWeeks)).flatMap(({ week, calendarWeekNumber, isFirstCycle }) =>
       week.days
         .filter((day) => !day.isRestDay)
-        .filter((day) => formatISO(resolveAssignmentDate(a, calendarWeekNumber, day.dayNumber, day.id, isFirstCycle), { representation: "date" }) === date)
+        .filter((day) => {
+          const resolved = resolveAssignmentDate(a, calendarWeekNumber, day.dayNumber, day.id, isFirstCycle);
+          return resolved != null && formatISO(resolved, { representation: "date" }) === date;
+        })
         .map((day) => ({ athleteId: a.athleteId, assignmentId: a.id, programDayId: day.id, title: day.title, programName: a.program.name })),
     ),
   );

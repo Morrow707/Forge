@@ -43,6 +43,7 @@ import { registerEmailListRoutes } from "./email-list";
 import { registerVelocityZoneRoutes } from "./velocity-zones";
 import { forgeEventsForFeed, registerCalendarEventRoutes } from "./calendar-events";
 import { registerAttendanceRoutes } from "./attendance";
+import { registerOwnCalendarRoutes } from "./own-calendar";
 import { refusedReturnToTrainingWithoutSetup, registerSeasonSetupRoutes } from "./season-setup";
 import { mountAthleticTrainerGate } from "./athletic-trainer-gate";
 import { STAFF_KINDS } from "@shared/staff-kinds";
@@ -1910,6 +1911,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   registerVelocityZoneRoutes(app);
   registerCalendarEventRoutes(app);
   registerAttendanceRoutes(app);
+  registerOwnCalendarRoutes(app);
   registerSeasonSetupRoutes(app);
   registerAthleticTrainerRoutes(app);
   registerThrowingWorkloadRoutes(app);

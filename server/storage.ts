@@ -1496,17 +1496,34 @@ function programTagColumns(structure: ProgramStructureInput) {
   };
 }
 
+/** The dateOverrides key that moves ONE occurrence of a program day (any cycle of a repeated
+ * program). The plain "<program_day_id>" key, written when a program is assigned, still places
+ * the first cycle only. */
+export function occurrenceOverrideKey(programDayId: number, calendarWeekNumber: number): string {
+  return `${programDayId}@${calendarWeekNumber}`;
+}
+
+/** The calendar date of one occurrence of a program day, or NULL when the program was removed
+ * from the calendar before that date (`endedOn`). `endedOn` is a required key so that every
+ * reader selects it: a reader that forgot it would go on scheduling a removed program. */
 export function resolveAssignmentDate(
-  assignment: { startDate: string; dateOverrides?: Record<string, string> | null },
+  assignment: { startDate: string; dateOverrides?: Record<string, string> | null; endedOn: string | null },
   calendarWeekNumber: number,
   dayNumber: number,
   programDayId: number,
   applyOverride: boolean,
-): Date {
-  const override = applyOverride ? assignment.dateOverrides?.[String(programDayId)] : undefined;
-  if (override) return parseISO(override);
-  const offset = (calendarWeekNumber - 1) * 7 + (dayNumber - 1);
-  return addDays(parseISO(assignment.startDate), offset);
+): Date | null {
+  const moved = assignment.dateOverrides?.[occurrenceOverrideKey(programDayId, calendarWeekNumber)];
+  const override = moved ?? (applyOverride ? assignment.dateOverrides?.[String(programDayId)] : undefined);
+  let date: Date;
+  if (override) {
+    date = parseISO(override);
+  } else {
+    const offset = (calendarWeekNumber - 1) * 7 + (dayNumber - 1);
+    date = addDays(parseISO(assignment.startDate), offset);
+  }
+  if (assignment.endedOn && formatISO(date, { representation: "date" }) > assignment.endedOn) return null;
+  return date;
 }
 
 // Expands a program's own week pattern into `durationWeeks` calendar weeks
@@ -10977,10 +10994,9 @@ Based on this athlete's actual rate of improvement, suggest a realistic target v
       )) {
         for (const day of week.days) {
           if (day.isRestDay) continue;
-          const dateStr = formatISO(
-            resolveAssignmentDate(a, calendarWeekNumber, day.dayNumber, day.id, isFirstCycle),
-            { representation: "date" },
-          );
+          const resolved = resolveAssignmentDate(a, calendarWeekNumber, day.dayNumber, day.id, isFirstCycle);
+          if (!resolved) continue;
+          const dateStr = formatISO(resolved, { representation: "date" });
           if (dateStr >= windowStart && dateStr <= windowEnd) {
             scheduled.push({ assignmentId: a.id, programDayId: day.id, date: dateStr });
           }
@@ -23421,7 +23437,7 @@ ${entriesText}${libraryReference ? `\n\n${libraryReference}` : ""}`;
       )) {
         for (const day of week.days) {
           const date = resolveAssignmentDate(a, calendarWeekNumber, day.dayNumber, day.id, isFirstCycle);
-          if (isWithinInterval(date, { start, end })) {
+          if (date && isWithinInterval(date, { start, end })) {
             entries.push({
               kind: "skill",
               date: formatISO(date, { representation: "date" }),
@@ -23495,7 +23511,7 @@ ${entriesText}${libraryReference ? `\n\n${libraryReference}` : ""}`;
       )) {
         for (const day of week.days) {
           const date = resolveAssignmentDate(a, calendarWeekNumber, day.dayNumber, day.id, isFirstCycle);
-          if (isWithinInterval(date, { start, end })) {
+          if (date && isWithinInterval(date, { start, end })) {
             entries.push({
               kind: "exercise",
               date: formatISO(date, { representation: "date" }),
@@ -23634,7 +23650,7 @@ ${entriesText}${libraryReference ? `\n\n${libraryReference}` : ""}`;
       )) {
         for (const day of week.days) {
           const date = resolveAssignmentDate(a, calendarWeekNumber, day.dayNumber, day.id, isFirstCycle);
-          if (isWithinInterval(date, { start, end })) {
+          if (date && isWithinInterval(date, { start, end })) {
             entries.push({
               kind: "exercise",
               date: formatISO(date, { representation: "date" }),
@@ -30090,10 +30106,9 @@ These are heuristic biomechanics flags (knee angle, valgus knee-vs-ankle ratio, 
       )) {
         for (const day of week.days) {
           if (day.isRestDay) continue;
-          const dateStr = formatISO(
-            resolveAssignmentDate(a, calendarWeekNumber, day.dayNumber, day.id, isFirstCycle),
-            { representation: "date" },
-          );
+          const resolved = resolveAssignmentDate(a, calendarWeekNumber, day.dayNumber, day.id, isFirstCycle);
+          if (!resolved) continue;
+          const dateStr = formatISO(resolved, { representation: "date" });
           if (dateStr <= (todayByAthlete.get(a.athleteId) ?? utcToday()) && !byDate.has(dateStr)) {
             byDate.set(dateStr, { assignmentId: a.id, programDayId: day.id });
           }

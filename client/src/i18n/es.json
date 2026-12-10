@@ -7177,5 +7177,21 @@
   "Another app": "Otra app",
   "Forge's best guess. Check it's the same lift.": "La mejor suposición de Forge. Comprueba que sea el mismo levantamiento.",
   "The AI can't edit a Forge program directly. Save your own copy and it can rewrite that one.": "La IA no puede editar un programa de Forge directamente. Guarda tu propia copia y podrá reescribirla.",
-  "The AI program builder comes with the AI Coach plans. Everything else on this screen works on your plan.": "El creador de programas con IA viene con los planes AI Coach. Todo lo demás en esta pantalla funciona con tu plan."
+  "The AI program builder comes with the AI Coach plans. Everything else on this screen works on your plan.": "El creador de programas con IA viene con los planes AI Coach. Todo lo demás en esta pantalla funciona con tu plan.",
+  "Edit schedule": "Editar calendario",
+  "Move a day to another date, or take a program you added off your calendar.": "Mueve un día a otra fecha o quita de tu calendario un programa que agregaste.",
+  "Nothing you added is coming up. Programs a coach assigned are changed by the coach.": "No tienes próximos días de programas que agregaste. Los programas que asignó un entrenador los cambia el entrenador.",
+  "Removed from your calendar. The days you logged are kept.": "Quitado de tu calendario. Los días que registraste se conservan.",
+  "Removed from your calendar.": "Quitado de tu calendario.",
+  "Couldn't remove that program. Try again.": "No se pudo quitar ese programa. Inténtalo de nuevo.",
+  "Show {count} more day": "Mostrar {count} día más",
+  "Show {count} more days": "Mostrar {count} días más",
+  "This takes every day that is left off your calendar. The days you already logged stay, with their numbers.": "Esto quita de tu calendario todos los días que quedan. Los días que ya registraste se conservan, con sus números.",
+  "This takes the whole program off your calendar. You can add it again from your library.": "Esto quita todo el programa de tu calendario. Puedes agregarlo otra vez desde tu biblioteca.",
+  "Keep it": "Conservar",
+  "Remove from calendar": "Quitar del calendario",
+  "{title} moved to {date}.": "{title} se movió al {date}.",
+  "Couldn't move that day. Try again.": "No se pudo mover ese día. Inténtalo de nuevo.",
+  "New date for {title}": "Nueva fecha para {title}",
+  "Not showing: {name} is on this date. Move it to a free day.": "No se muestra: {name} está en esta fecha. Muévelo a un día libre."
 }

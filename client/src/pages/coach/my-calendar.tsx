@@ -7,9 +7,10 @@ import { Card, CardContent } from "@/components/ui/card";
 import { CalendarView, type CalendarEntry } from "@/components/calendar-view";
 import { useCalendarEventsLayer } from "@/components/calendar-event-dialog";
 import { CalendarLinkDialog } from "@/components/calendar-link-dialog";
+import { EditMyCalendarDialog } from "@/components/edit-my-calendar-dialog";
 import { apiRequest } from "@/lib/queryClient";
 import { ReadFailed } from "@/components/read-failed";
-import { Dumbbell, CalendarDays, TrendingUp } from "lucide-react";
+import { Dumbbell, CalendarDays, TrendingUp, CalendarCog } from "lucide-react";
 import { OwnWeightRequired } from "@/components/own-weight-required";
 import { useT } from "@/i18n";
 
@@ -32,6 +33,7 @@ export default function CoachMyCalendar() {
   const [range, setRange] = useState<{ start: string; end: string }>({ start: "", end: "" });
   const eventsLayer = useCalendarEventsLayer(range);
   const [syncOpen, setSyncOpen] = useState(false);
+  const [editOpen, setEditOpen] = useState(false);
 
   const { data: entries = [], isError, refetch } = useQuery<CalendarEntry[]>({
     queryKey: ["/api/coach/my/calendar", range.start, range.end],
@@ -58,6 +60,10 @@ export default function CoachMyCalendar() {
               <TrendingUp className="h-4 w-4" />
               {t("My Progress")}
             </Link>
+          </Button>
+          <Button variant="outline" size="sm" onClick={() => setEditOpen(true)}>
+            <CalendarCog className="h-4 w-4" />
+            {t("Edit schedule")}
           </Button>
           <Button variant="outline" size="sm" onClick={() => setSyncOpen(true)}>
             <CalendarDays className="h-4 w-4" />
@@ -104,6 +110,7 @@ export default function CoachMyCalendar() {
         title={t("Sync Your Calendar")}
         fetchUrl="/api/coach/my/calendar-link"
       />
+      <EditMyCalendarDialog open={editOpen} onOpenChange={setEditOpen} />
       {eventsLayer.dialog}
       <OwnWeightRequired />
     </AppShell>

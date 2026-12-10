@@ -457,6 +457,7 @@ CREATE TABLE IF NOT EXISTS "skill_assignments" (
   "created_at" timestamp NOT NULL DEFAULT now()
 );
 CREATE INDEX IF NOT EXISTS "skill_assignments_athlete_idx" ON "skill_assignments" ("athlete_id");
+ALTER TABLE "skill_assignments" ADD COLUMN IF NOT EXISTS "ended_on" date;
 CREATE INDEX IF NOT EXISTS "skill_assignments_coach_idx" ON "skill_assignments" ("coach_id");
 
 CREATE TABLE IF NOT EXISTS "skill_session_logs" (
@@ -615,6 +616,7 @@ CREATE TABLE IF NOT EXISTS "assignments" (
 ALTER TABLE "assignments" ADD COLUMN IF NOT EXISTS "correctives_enabled" boolean NOT NULL DEFAULT true;
 ALTER TABLE "assignments" ADD COLUMN IF NOT EXISTS "duration_weeks" integer NOT NULL DEFAULT 1;
 ALTER TABLE "assignments" ADD COLUMN IF NOT EXISTS "date_overrides" json;
+ALTER TABLE "assignments" ADD COLUMN IF NOT EXISTS "ended_on" date;
 
 CREATE TABLE IF NOT EXISTS "assignment_correctives" (
   "id" serial PRIMARY KEY,

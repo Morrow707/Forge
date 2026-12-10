@@ -5,11 +5,12 @@ import { Button } from "@/components/ui/button";
 import { CalendarView, type CalendarEntry } from "@/components/calendar-view";
 import { useCalendarEventsLayer } from "@/components/calendar-event-dialog";
 import { CalendarLinkDialog } from "@/components/calendar-link-dialog";
+import { EditMyCalendarDialog } from "@/components/edit-my-calendar-dialog";
 import { useQuery } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { usePullToRefresh } from "@/hooks/use-pull-to-refresh";
 import { cn } from "@/lib/utils";
-import { CalendarDays, ChevronDown, Loader2 } from "lucide-react";
+import { CalendarDays, ChevronDown, Loader2, CalendarCog } from "lucide-react";
 
 import { useT } from "@/i18n";
 // Kept in sync with the hook call below -- shared so the indicator's own
@@ -27,6 +28,7 @@ export default function AthleteCalendar() {
   const [range, setRange] = useState<{ start: string; end: string }>({ start: "", end: "" });
   const eventsLayer = useCalendarEventsLayer(range);
   const [syncOpen, setSyncOpen] = useState(false);
+  const [editOpen, setEditOpen] = useState(false);
 
   const { data: entries = [], refetch } = useQuery<CalendarEntry[]>({
     queryKey: ["/api/athlete/calendar", range.start, range.end],
@@ -57,6 +59,10 @@ export default function AthleteCalendar() {
       actions={
         <div className="flex flex-wrap items-center gap-2">
           {eventsLayer.addButton}
+          <Button variant="outline" size="sm" onClick={() => setEditOpen(true)}>
+            <CalendarCog className="h-4 w-4" />
+            {t("Edit schedule")}
+          </Button>
           <Button variant="outline" size="sm" onClick={() => setSyncOpen(true)}>
             <CalendarDays className="h-4 w-4" />
             {t("Calendar Sync")}
@@ -117,6 +123,7 @@ export default function AthleteCalendar() {
         title={t("Sync Your Calendar")}
         fetchUrl="/api/athlete/calendar-link"
       />
+      <EditMyCalendarDialog open={editOpen} onOpenChange={setEditOpen} />
       {eventsLayer.dialog}
     </AppShell>
   );

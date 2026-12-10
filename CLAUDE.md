@@ -9191,3 +9191,21 @@ knows Smith Machine, Safety Squat Bar, Flywheel, GHD, Stability Ball, Slider, Hu
   by month, a dotted line on the trend, and "Best before Forge" under a lighter Forge PR. A whole import
   can be removed. Any athlete may use it (a record, not coaching). The model path has not run against
   the real model (no key here); the first real screenshot is its test. Client: `verify_build`.
+- **2026-12-10: A PERSON CAN MOVE A DAY OR REMOVE A PROGRAM ON THEIR OWN CALENDAR, AND TWO BUGS OFF A USER'S
+  SCREENSHOTS.** (1) "Data request failed ... /programs/477/chat ... Program not found": the AI panel asked for the
+  chat of a Forge program the reader does not own (the route always answers 404) and the native first-failure alert
+  showed it. `ProgramAiChatPanel` takes `ownedByReader` and never sends that request; it also asks nothing when a
+  Free Agent's plan has no AI. (2) "Nothing prescribed for this day yet." was printed on a warm-up-only day; 50 Forge
+  programs ("... Warm-Up (Quick/Full)", "... Game-Day Warm-Up") are warm-up only by design and none is empty. The
+  sentence now shows only when the day has no warm-up either. (3) `server/own-calendar.ts` +
+  `edit-my-calendar-dialog.tsx` ("Edit schedule" on the athlete, coach and admin own calendars): a program the
+  reader added themselves (assignment athlete = assigner) lists its upcoming days with a date box, and Remove from
+  calendar. A moved day is stored in `dateOverrides` under `"<program_day_id>@<calendar week>"`
+  (`occurrenceOverrideKey`), so any cycle of a repeated program can move. Remove deletes the assignment when nothing
+  was recorded; otherwise it sets the new `assignments.ended_on` / `skill_assignments.ended_on` and
+  `resolveAssignmentDate` returns null past it (it now returns `Date | null`; every reader handles it). "Logged" means
+  a set with data, a warm-up tick or a completed day: OPENING A DAY SAVES AN EMPTY LOG, which moves with the day and
+  never blocks a delete. The calendar shows only the NEWEST program on a date (`reconcileOverlappingAssignments`), so
+  a warm-up program and a main program added for the same dates hide each other; the dialog marks a hidden day. Not
+  built: a coach moving or removing a program assigned to an ATHLETE (no route exists for that either).
+  `own-calendar.itest.ts` (7 cases, three mutations caught); watched in a browser at 390px. Client: `verify_build`.
