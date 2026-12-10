@@ -330,6 +330,55 @@ header.st::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px
 .bars button[aria-pressed=true]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
 .notes .units{margin-right:6px}
 .notes .units button{font-size:13px;padding:6px 11px}
+/* Upright and sideways. Sideways on a tablet: weight on the left, reps and save on the right, one screen, no scrolling. */
+:root[data-solo] .proposal,:root[data-solo] .brandrow,:root[data-solo] .views{display:none}
+.solo-back{position:fixed;left:max(12px,env(safe-area-inset-left,0px));bottom:calc(12px + env(safe-area-inset-bottom,0px));padding:6px 12px;border-radius:999px;background:var(--amber);color:#1d0f00;font-size:12px;font-weight:700;z-index:5}
+@media (min-width:601px) and (max-width:860px){.people{grid-template-columns:repeat(5,minmax(0,1fr))}.people button{padding:8px}.people button b{font-size:14px}}
+@media (orientation:landscape) and (min-width:900px){
+  .panel.split{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);column-gap:24px;align-items:start}
+  .panel.split>.who{grid-column:1/-1}
+  .panel.split .pb{border-left:1px solid var(--border);padding-left:24px;align-self:stretch}
+  .panel.split .pb .row{margin-top:0;padding-top:0;border-top:0}
+  .rk-main{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:16px;row-gap:8px;align-items:center}
+  .rk-main>.racks,.rk-main>.lift{margin:0}
+  .rk-main>.people{margin:0;display:flex;gap:6px;flex-wrap:wrap}
+  .rk-main .people button{display:inline-flex;gap:8px;align-items:baseline;padding:7px 12px}
+  .rk-main .people button b{font-size:15px}
+  .rk-main .people .dots{display:none}
+  .rk-main>div[style]{margin:0!important}
+  .rk-main>.panel,.rk-main>.work{grid-column:1/-1}
+  .rk-main .racks button{min-width:0;padding:6px 10px}
+  .rk-main .racks button b{font-size:14px}
+  .rk-main .blk b{font-size:20px}
+  .rk-main .pad{gap:6px}
+  .rk-main .chip{width:48px;height:48px;font-size:20px;border-width:2px}
+  .rk-main .chip.sm{font-size:15px}
+  .rk-main .chip small{display:none}
+  .rk-main .sw{width:88px;margin-right:2px}
+  .rk-main .sw[aria-checked=true]::after{transform:translateX(54px)}
+  .rk-main .hint{margin:0}
+  .bigv{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);column-gap:28px;max-width:1120px;align-items:center}
+  .bigv>.blk,.bigv>.bpeople,.bigv>.bnav{grid-column:1/-1}
+  .bigv>.bweight{grid-column:1;grid-row:4}.bigv>.bside{grid-column:1;grid-row:5}
+  .bigv>.breps{grid-column:2;grid-row:4}.bigv>.bsave{grid-column:2;grid-row:5;min-height:90px}
+  .bnum{font-size:min(20vw,32vh)}.bnum.sm{font-size:min(11vw,18vh)}.bname{font-size:clamp(34px,8vh,72px)}
+  .bnav button,.bweight button,.breps button{width:80px;height:80px;font-size:44px}
+}
+@media (orientation:landscape) and (min-width:900px) and (max-height:880px){
+  header.st{padding-block:8px}h1{font-size:26px}main{padding-block:10px 20px}
+  .racks{margin-bottom:8px;padding-bottom:2px}.racks button{padding:6px 10px}.lift{margin-bottom:8px}.people{margin-bottom:8px}.people button{padding:8px 12px}
+  .blk b{font-size:22px}
+  .total>button,.total input,:root[data-look=board] .total>button{font-size:84px}
+  .bar{height:104px;margin-top:0}.pad{margin-top:8px}.quick{margin-top:8px}
+  .panel{padding:14px}.side .panel+.panel{margin-top:10px}
+  .bigv{gap:10px}
+}
+@media (orientation:landscape) and (min-width:900px) and (max-height:790px){
+  .total>button,.total input,:root[data-look=board] .total>button{font-size:68px}
+  .bar{height:84px;transform:scale(.82);transform-origin:center}
+  .rk-main .who .name{font-size:28px}
+  .panel{padding:12px}
+}
 /* Tab styles for the 1-6 strip, switched from the top strip */
 :root[data-tabs] .views button{transform:none!important;box-shadow:none!important;text-shadow:none!important}
 :root[data-tabs=line] .views{gap:22px}
@@ -344,7 +393,7 @@ header.st::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px
 :root[data-tabs=soft] .views button[aria-pressed=true]{background:var(--grad)!important;color:var(--on)!important;box-shadow:0 6px 18px color-mix(in srgb,var(--brand) 45%,transparent),inset 0 1px 0 rgb(255 255 255 / .28)!important}
 </style>
 
-<div class="proposal gut"><b>Proposed design.</b> Not in the app yet. Names and numbers are made up. Everything here works: tap it. <span class="looks">Mode: <button data-look="board" aria-pressed="true">Night</button><button data-look="day" aria-pressed="false">Light</button></span> <span class="looks">Tabs: <button data-tabs="soft" aria-pressed="true">Soft</button><button data-tabs="line" aria-pressed="false">Underline</button><button data-tabs="seg" aria-pressed="false">Joined</button></span> <span class="looks"><button data-act="startover">Start over</button></span></div>
+<div class="proposal gut"><b>Proposed design.</b> Not in the app yet. Names and numbers are made up. Everything here works: tap it. <span class="looks">Mode: <button data-look="board" aria-pressed="true">Night</button><button data-look="day" aria-pressed="false">Light</button></span> <span class="looks">Tabs: <button data-tabs="soft" aria-pressed="true">Soft</button><button data-tabs="line" aria-pressed="false">Underline</button><button data-tabs="seg" aria-pressed="false">Joined</button></span> <span class="looks"><button data-act="startover">Start over</button><button data-act="solo">Station only</button></span></div>
 <div class="brandrow gut" id="brandrow"><b>Team colours</b><span id="presets"></span>
 <label for="c-main">Main <input type="color" id="c-main" value="#c63a10"></label><label for="c-second">Second <input type="color" id="c-second" value="#ff9a33"></label>
 <small>A program with Full Personalization picks its own. Main colours the buttons, outlines and selection. Second colours the lit numbers and progress. Without it, the station is Forge ember.</small></div>
@@ -360,6 +409,7 @@ header.st::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px
 </nav>
 <div id="app"></div>
 <div id="toast" class="toast" role="status" hidden></div>
+<button class="solo-back" id="solo-back" data-act="solo" hidden>Mock controls</button>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script>
@@ -470,17 +520,17 @@ function viewRack(){
   var wu=[[.4,5],[.6,3],[.8,2]].map(function(x){var ww=Math.max(BAR,rs(w*x[0]));return '<li><span>'+ww+' × '+x[1]+'</span><span>'+(platesFor(ww).map(fmt).join(" · ")||"bar only")+'</span></li>'}).join("");
   var flag='<div class="flag">'+[["out","Out today"],["limited","Limited today"]].map(function(x){return '<button data-act="status" data-s="'+x[0]+'" aria-pressed="'+(a.status===x[0])+'">'+x[1]+'</button>'}).join("")+'<small>Double tap. One tap does nothing.</small></div>';
   if(a.status==="limited")flag+='<div class="flag" style="border-top:0;padding-top:0;margin-top:8px"><small>Different lift for today:</small>'+LF.alts.map(function(n){return '<button data-act="swap" data-n="'+n+'" aria-pressed="'+(a.swaps[LI(a)]===n)+'">'+n+'</button>'}).join("")+'</div>';
-  return header()+'<main class="gut">'+rackStrip()+liftLine()+people+addBox()+
-  '<div class="work"><section class="panel'+(dl?" deload":"")+(S.fx?" fx":"")+'">'+
+  return header()+'<main class="gut rk-main">'+rackStrip()+liftLine()+people+addBox()+
+  '<div class="work"><section class="panel split'+(dl?" deload":"")+(S.fx?" fx":"")+'">'+
     '<div class="who"><span class="name">'+esc(a.name)+(a.swaps[LI(a)]?' <small class="prog chg" style="font-family:var(--sans);text-transform:none;letter-spacing:0">doing '+esc(a.swaps[LI(a)])+' today</small>':"")+(S.edit!=null?' <small class="prog chg" style="font-family:var(--sans);text-transform:none;letter-spacing:0">fixing set '+(S.edit+1)+' · saves as you change it</small>':"")+'</span>'+(KIND()==="bw"?'<span class="meta">Target <b>'+REPS+' reps</b><br>Bodyweight</span>':'<span class="meta">Target <b>'+cv(a.target)+' × '+REPS+'</b><br>Last time '+cv(a.last)+' × '+REPS+' · Best '+cv(a.max)+'</span>')+'</div>'+
-    '<div class="total">'+total+'<span class="units" role="group" aria-label="Pounds or kilos"><button data-act="unit" data-u="lb" aria-pressed="'+(S.unit==="lb")+'">lb</button><button data-act="unit" data-u="kg" aria-pressed="'+(S.unit==="kg")+'">kg</button></span></div><p class="hint">Tap the number to type a weight. That is about '+(S.unit==="lb"?fmt(Math.round(w/KG*10)/10)+" kg":fmt(Math.round(w*KG))+" lbs")+'.</p>'+
+    '<div class="pcol"><div class="total">'+total+'<span class="units" role="group" aria-label="Pounds or kilos"><button data-act="unit" data-u="lb" aria-pressed="'+(S.unit==="lb")+'">lb</button><button data-act="unit" data-u="kg" aria-pressed="'+(S.unit==="kg")+'">kg</button></span></div><p class="hint">Tap the number to type a weight. That is about '+(S.unit==="lb"?fmt(Math.round(w/KG*10)/10)+" kg":fmt(Math.round(w*KG))+" lbs")+'.</p>'+
     bar+'<p class="each">'+each+'</p>'+barPick+
     (K!=="bar"?altPad:'<div class="pad"><button class="sw" role="switch" data-act="mode" aria-checked="'+dl+'" aria-label="Plates load or deload">'+(dl?"DELOAD":"LOAD")+'</button>'+chips+'</div>')+
     '<div class="quick"><button data-act="target">Target '+cv(a.target)+'</button><button data-act="same"'+(a.sets.length?"":" disabled")+'>Same as last set</button><button data-act="bump" data-d="'+U[S.unit].step+'">+'+U[S.unit].step+'</button><button data-act="bump" data-d="'+2*U[S.unit].step+'">+'+2*U[S.unit].step+'</button>'+(K==="bar"?'<button data-act="clear">Empty bar</button>':"")+'</div>'+
-    '<div class="row"><div class="reps"><span class="lab">Reps</span><button data-act="reps" data-d="-1" aria-label="One less rep">−</button><output>'+S.reps+'</output><button data-act="reps" data-d="1" aria-label="One more rep">+</button><span class="prog'+(S.reps!==REPS?" chg":"")+'">'+(S.reps===REPS?"Coach programmed "+REPS:"Coach programmed "+REPS+".<br>Saving "+S.reps+" for "+esc(a.name)+" only.")+(S.miss?"<br>"+S.miss+" missed rep marked.":"")+'</span></div>'+
+    '</div><div class="pcol pb"><div class="row"><div class="reps"><span class="lab">Reps</span><button data-act="reps" data-d="-1" aria-label="One less rep">−</button><output>'+S.reps+'</output><button data-act="reps" data-d="1" aria-label="One more rep">+</button><span class="prog'+(S.reps!==REPS?" chg":"")+'">'+(S.reps===REPS?"Coach programmed "+REPS:"Coach programmed "+REPS+".<br>Saving "+S.reps+" for "+esc(a.name)+" only.")+(S.miss?"<br>"+S.miss+" missed rep marked.":"")+'</span></div>'+
     '<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><button class="miss" data-act="miss">Missed rep<small>(double tap)</small></button><button class="btn sec big" data-act="film">Film this set</button>'+(S.edit!=null?'<button class="btn pri big" data-act="doneedit">Done fixing</button>':'<button class="btn pri big" data-act="save"'+(full?" disabled":"")+'>'+(a.status==="out"?"Out today":full?"All sets done":"Save · Next")+'</button>')+'</div></div>'+
     '<div class="notes"><span class="units" role="group" aria-label="How hard it felt">'+["Easy","Right","Hard"].map(function(f){return '<button data-act="feel" data-f="'+f+'" aria-pressed="'+(S.feel===f)+'">'+f+'</button>'}).join("")+'</span>'+notes+'</div>'+flag+
-  '</section><aside class="side"><div class="panel"><h3>'+esc(a.name)+' today</h3><ul class="log">'+log+'</ul><p class="hint" style="text-align:left;margin-top:8px">Tap a saved set to fix it.</p></div>'+
+  '</div></section><aside class="side"><div class="panel"><h3>'+esc(a.name)+' today</h3><ul class="log">'+log+'</ul><p class="hint" style="text-align:left;margin-top:8px">Tap a saved set to fix it.</p></div>'+
     (K!=="bar"?"":'<div class="panel"><h3>Warm-up to '+fmt(w)+'</h3><ul class="log">'+wu+'</ul><p class="hint" style="text-align:left;margin-top:8px">Plates are each side.</p></div>')+
     '<div class="panel"><h3>Who is left at rack '+S.rack+'</h3><div class="left">'+left+'</div></div></aside></div></main>';
 }
@@ -586,7 +636,7 @@ var PHASES=[
 function viewPlan(){
   return '<main class="gut"><div class="plan"><div><p class="eyebrow">How this goes into Forge</p><h2>Five phases now, one for later</h2><p class="lead">Each phase is usable by itself and is tested before the next one starts. The station is a web page, so a phase reaches every tablet browser the day it is deployed. The iPhone and iPad app picks it up with its next build.</p></div>'+
   PHASES.map(function(ph,i){return '<section class="panel ph"><div class="top"><span class="n">'+(i+1)+'</span><div><h3>'+ph.t+'</h3><p class="sub">'+ph.sub+'</p></div></div><div class="cols"><div><h4>What the coach sees</h4><ul>'+ph.see.map(function(x){return '<li>'+esc(x)+'</li>'}).join("")+'</ul></div><div><h4>How it is built in</h4><ul>'+ph.how.map(function(x){return '<li>'+esc(x)+'</li>'}).join("")+'</ul></div></div><div class="foot">See it: '+ph.go.map(function(g){return '<button data-view="'+g[0]+'">'+g[1]+'</button>'}).join("")+'<span>'+ph.ship+'</span></div></section>'}).join("")+
-  '<section class="panel ph"><h4>What stays the same in every phase</h4><ul><li>Nothing is refused. A set that cannot be sent waits on the tablet and goes when the connection is back.</li><li>Filming stays optional and stays on the phone camera path that exists.</li><li>No leaderboard on the rack tablet and no typing except the weight.</li><li>The station follows the language chosen on that device, English or Spanish, like the rest of Forge. The mock is in English only.</li><li>Each phase is checked in a browser and against a real database before it ships. None of it counts as proven on a real tablet until you have tried it in the weight room.</li></ul></section></div></main>';
+  '<section class="panel ph"><h4>What stays the same in every phase</h4><ul><li>Nothing is refused. A set that cannot be sent waits on the tablet and goes when the connection is back.</li><li>Filming stays optional and stays on the phone camera path that exists.</li><li>Works upright and sideways. Sideways on a tablet the weight sits on the left and reps and Save on the right, so the whole set fits one screen with no scrolling. Turning the tablet loses nothing.</li><li>No leaderboard on the rack tablet and no typing except the weight.</li><li>The station follows the language chosen on that device, English or Spanish, like the rest of Forge. The mock is in English only.</li><li>Each phase is checked in a browser and against a real database before it ships. None of it counts as proven on a real tablet until you have tried it in the weight room.</li></ul></section></div></main>';
 }
 function settle(){var a=A[S.sel];if(!a.rack||a.status==="out"&&!active(a.rack).length){var f=A.filter(function(x){return x.rack&&x.status!=="out"})[0];if(f)pick(f.id)}else pick(S.sel)}
 function render(){
@@ -626,6 +676,7 @@ document.addEventListener("click",function(e){
   else if(act==="unit"){var to=b.dataset.u;if(to!==S.unit){var cur=weight(),was=S.edit;S.edit=null;setUnit(to);setWeight(rs(to==="kg"?cur/KG:cur*KG));S.draft={};S.edit=was}}
   else if(act==="blk"&&dbl("blk"+b.dataset.d+S.rack)){var cb=S.lift[S.rack]||0,nb=Math.max(0,Math.min(LIFTS.length-1,cb+(+b.dataset.d)));
     if(nb!==cb){S.lift[S.rack]=nb;S.draft={};applyLift();var al=active(S.rack);if(al.length)pick(nextIn(S.rack,al[al.length-1].id));toast("Rack "+S.rack+" is on block "+(nb+1)+": "+LIFTS[nb].n)}}
+  else if(act==="solo"){var de=document.documentElement,on=!de.hasAttribute("data-solo");if(on)de.setAttribute("data-solo","");else de.removeAttribute("data-solo");$("solo-back").hidden=!on;if(on&&S.view==="home")S.view="rack"}
   else if(act==="setw")setWeight(+b.dataset.w);
   else if(act==="bar"){S.barI[S.unit]=+b.dataset.i;setUnit(S.unit)}
   else if(act==="feel"){S.feel=S.feel===b.dataset.f?null:b.dataset.f}

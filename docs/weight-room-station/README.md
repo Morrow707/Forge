@@ -36,3 +36,4 @@ Added later the same day:
   into a rack screen with the same code. Nobody is signed out; "Leave weight room" puts their own
   profile back.
 - Each rack is on a block of the day's program. Rotate and Back are both a double tap.
+- Works upright and sideways. Sideways on a tablet: weight on the left, reps and Save on the right, one screen.
