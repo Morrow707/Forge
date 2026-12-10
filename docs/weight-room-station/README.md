@@ -22,3 +22,17 @@ Decisions Scott made, in his words where short:
 - Coach's phone view: every rack's progress and the list of tablets.
 - No leaderboard on the rack tablet. No spotter order. Max day is just a programmed day.
 - Later, not now: bar speed at the rack, numbers only, no video.
+
+Added later the same day:
+- Lifts with no barbell: dumbbells take the weight in each hand, bodyweight lifts take reps only.
+- Other bars in one tap (35, 15, trap bar, kilo bars).
+- A new best updates the athlete's max by itself. Scott: "the system should auto update, no manualness
+  needed, we already track prs automatically."
+- One tap for how a set felt: easy, right, hard.
+- A limited athlete can be given a different lift for the day.
+- The station follows the device's language, English or Spanish (the mock is English only).
+- End practice is a small double tap button on the coach's phone; it closes the code.
+- No tablets: "Weight Room Entrance" in the menu of a phone that is already signed in turns the phone
+  into a rack screen with the same code. Nobody is signed out; "Leave weight room" puts their own
+  profile back.
+- Each rack is on a block of the day's program. Rotate is a double tap; Back is a single tap.

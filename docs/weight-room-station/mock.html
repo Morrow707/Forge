@@ -325,6 +325,11 @@ header.st::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px
 .blk.sm>div{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;justify-content:center}
 .blk.sm b{font-size:18px}
 .blk.sm>button{padding:6px 12px;font-size:12px}
+.bars{display:flex;gap:6px;justify-content:center;align-items:center;flex-wrap:wrap;font-size:12px;color:var(--dim);margin-top:8px}
+.bars button{padding:4px 11px;border-radius:999px;border:1px solid var(--border);font-weight:600;font-size:12px;color:var(--dim)}
+.bars button[aria-pressed=true]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.notes .units{margin-right:6px}
+.notes .units button{font-size:13px;padding:6px 11px}
 /* Tab styles for the 1-6 strip, switched from the top strip */
 :root[data-tabs] .views button{transform:none!important;box-shadow:none!important;text-shadow:none!important}
 :root[data-tabs=line] .views{gap:22px}
@@ -360,38 +365,39 @@ header.st::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px
 <script>
 (function(){
 var SETS=4, REPS=5, REST=120, KG=2.20462, BAR=45, SIZES=[45,35,25,10,5,2.5];
-var U={lb:{bar:45,sizes:[45,35,25,10,5,2.5],step:5,name:"lbs"},kg:{bar:20,sizes:[25,20,15,10,5,2.5,1.25],step:2.5,name:"kg"}};
+var U={lb:{bars:[[45,"45"],[35,"35"],[15,"15"],[55,"Trap 55"]],sizes:[45,35,25,10,5,2.5],step:5,name:"lbs"},kg:{bars:[[20,"20"],[15,"15"],[10,"10"]],sizes:[25,20,15,10,5,2.5,1.25],step:2.5,name:"kg"}};
 var NAMES="Marcus R,Jordan A,Devin T,Chris L,Sam P,Andre W,Tyler B,Isaiah M,Cole H,Mateo G,Darius K,Evan S,Luis F,Noah P,Trey J,Caleb D,Omar N,Jalen C,Wyatt E,Miles O,Diego V,Grant Y,Roman Z,Xavier Q,Kai L,Bryce T,Elijah F,Nico R,Hayes M,Jonah W".split(",");
 var r5=function(n){return Math.round(n/5)*5};
-var LIFTS=[{n:"Back Squat",sets:4,reps:5,pct:.75,f:1},{n:"Romanian Deadlift",sets:3,reps:8,pct:.6,f:.9},{n:"Barbell Lunge",sets:3,reps:6,pct:.5,f:.6}];
+var LIFTS=[{n:"Back Squat",kind:"bar",sets:4,reps:5,pct:.75,f:1,alts:["Goblet Squat","Box Squat","Leg Press"]},{n:"Romanian Deadlift",kind:"bar",sets:3,reps:8,pct:.6,f:.9,alts:["Back Extension","Glute Bridge"]},{n:"Dumbbell Walking Lunge",kind:"db",sets:3,reps:8,pct:.8,f:.18,alts:["Step-Up","Split Squat"]},{n:"Pull-Up",kind:"bw",sets:3,reps:6,pct:0,f:0,alts:["Band Pull-Up","Lat Pulldown"]}];
+function KIND(){return LIFTS[(S&&S.lift&&S.lift[S.rack])||0].kind}
 function LI(a){return (S&&S.lift&&S.lift[a.rack])||0}
 var A=NAMES.map(function(n,i){var max=r5(245+((i*37)%130));
-  var a={id:i,name:n+".",rack:0,maxes:LIFTS.map(function(l){return r5(max*l.f)}),all:LIFTS.map(function(){return[]}),prs:LIFTS.map(function(){return false}),notes:{},status:null};
+  var a={id:i,name:n+".",rack:0,maxes:LIFTS.map(function(l){return r5(max*l.f)}),all:LIFTS.map(function(){return[]}),prs:LIFTS.map(function(){return false}),swaps:LIFTS.map(function(){return null}),notes:{},status:null};
   Object.defineProperties(a,{sets:{get:function(){return a.all[LI(a)]}},max:{get:function(){return a.maxes[LI(a)]},set:function(v){a.maxes[LI(a)]=v}},pr:{get:function(){return a.prs[LI(a)]},set:function(v){a.prs[LI(a)]=v}},
-    target:{get:function(){return r5(a.maxes[LI(a)]*LIFTS[LI(a)].pct)}},last:{get:function(){return a.target-10}}});
+    target:{get:function(){return r5(a.maxes[LI(a)]*LIFTS[LI(a)].pct)}},last:{get:function(){return Math.max(0,a.target-10)}}});
   return a});
 function tot(a){return a.all.reduce(function(t,x){return t+x.length},0)}
 A.slice().sort(function(x,y){return y.maxes[0]-x.maxes[0]}).forEach(function(a,k){a.rack=Math.floor(k/5)+1;
   var done=a.rack<4?2:(a.rack===4&&k%5===0?1:0);for(var q=0;q<done;q++)a.all[0].push({w:a.target,r:REPS})});
-var S={view:"rack",rack:4,sel:15,plates:[],typed:null,mode:"load",reps:REPS,editing:false,restEnd:{},draft:{},move:null,tap:null,unit:"lb",edit:null,miss:0,undo:null,lift:{},prefix:"FRG",digits:String(1000+Math.floor(Math.random()*9000)),adding:false,join:0,code:"",joinErr:false};
-var KEY="forge-station-mock-v4",awake=false,askedWake=false;
-function snap(){return{A:A.map(function(a){return{rack:a.rack,maxes:a.maxes,all:a.all,notes:a.notes,prs:a.prs,status:a.status}}),S:S}}
-function load(d){d.A.forEach(function(x,i){A[i].rack=x.rack;A[i].maxes=x.maxes;A[i].all=x.all;A[i].notes=x.notes;A[i].prs=x.prs;A[i].status=x.status});
+var S={view:"rack",rack:4,sel:15,plates:[],typed:null,mode:"load",reps:REPS,editing:false,restEnd:{},draft:{},move:null,tap:null,unit:"lb",edit:null,miss:0,undo:null,lift:{},barI:{},feel:null,ended:false,viaPhone:false,guestPhone:false,prefix:"FRG",digits:String(1000+Math.floor(Math.random()*9000)),adding:false,join:0,code:"",joinErr:false};
+var KEY="forge-station-mock-v5",awake=false,askedWake=false;
+function snap(){return{A:A.map(function(a){return{rack:a.rack,maxes:a.maxes,all:a.all,notes:a.notes,prs:a.prs,swaps:a.swaps,status:a.status}}),S:S}}
+function load(d){d.A.forEach(function(x,i){A[i].rack=x.rack;A[i].maxes=x.maxes;A[i].all=x.all;A[i].notes=x.notes;A[i].prs=x.prs;A[i].status=x.status;if(x.swaps)A[i].swaps=x.swaps});
   for(var k in d.S)S[k]=d.S[k];S.editing=false;S.move=null;S.tap=null;S.undo=null;S.restEnd={};setUnit(S.unit)}
 var INIT=JSON.stringify(snap());
 function persist(){try{localStorage.setItem(KEY,JSON.stringify(snap()))}catch(e){}}
-function restore(){try{var d=JSON.parse(localStorage.getItem(KEY));if(!d||!d.A||d.A.length!==A.length||!d.A[0].all)return false;load(d);return true}catch(e){return false}}
+function restore(){try{var d=JSON.parse(localStorage.getItem(KEY));if(!d||!d.A||d.A.length!==A.length||!d.A[0].all||d.A[0].all.length!==LIFTS.length)return false;load(d);return true}catch(e){return false}}
 function applyLift(){var l=LIFTS[S.lift[S.rack]||0];SETS=l.sets;REPS=l.reps}
 function blockNav(small){var i=S.lift[S.rack]||0,l=LIFTS[i];
-  return '<div class="blk'+(small?" sm":"")+'"><button data-act="blk" data-d="-1"'+(i===0?" disabled":"")+'>‹ Back</button><div><span class="eyebrow">Block '+(i+1)+' of '+LIFTS.length+(i<LIFTS.length-1?" · next: "+LIFTS[i+1].n:" · last block")+'</span><b>'+l.n+'</b><span class="bx">'+l.sets+' × '+l.reps+' at '+Math.round(l.pct*100)+'%</span></div><button data-act="blk" data-d="1"'+(i===LIFTS.length-1?" disabled":"")+'>Rotate ›<small>(double tap)</small></button></div>'}
-function setUnit(u){S.unit=u;BAR=U[u].bar;SIZES=U[u].sizes}
+  return '<div class="blk'+(small?" sm":"")+'"><button data-act="blk" data-d="-1"'+(i===0?" disabled":"")+'>‹ Back</button><div><span class="eyebrow">Block '+(i+1)+' of '+LIFTS.length+(i<LIFTS.length-1?" · next: "+LIFTS[i+1].n:" · last block")+'</span><b>'+l.n+'</b><span class="bx">'+l.sets+' × '+l.reps+(l.kind==="bar"?" at "+Math.round(l.pct*100)+"%":l.kind==="db"?" · weight is each hand":" · bodyweight")+'</span></div><button data-act="blk" data-d="1"'+(i===LIFTS.length-1?" disabled":"")+'>Rotate ›<small>(double tap)</small></button></div>'}
+function setUnit(u){S.unit=u;BAR=U[u].bars[(S.barI&&S.barI[u])||0][0];SIZES=U[u].sizes}
 function rs(n){var st=U[S.unit].step;return Math.round(n/st)*st}
 function cv(lb){return S.unit==="lb"?lb:rs(lb/KG)}
 function unitOf(s){return s.u||"lb"}
 function cvSet(s){return unitOf(s)===S.unit?s.w:rs(S.unit==="kg"?s.w/KG:s.w*KG)}
 function toLb(s){return unitOf(s)==="kg"?s.w*KG:s.w}
-function sw(s){return fmt(s.w)+(unitOf(s)==="kg"?" kg":"")}
-function syncEdit(){if(S.edit==null)return;var s=A[S.sel].sets[S.edit];if(!s){S.edit=null;return}s.w=weight();s.r=S.reps;s.u=S.unit;s.m=S.miss}
+function sw(s){return (s.w===0?"BW":fmt(s.w))+(unitOf(s)==="kg"?" kg":"")}
+function syncEdit(){if(S.edit==null)return;var s=A[S.sel].sets[S.edit];if(!s){S.edit=null;return}s.w=weight();s.r=S.reps;s.u=S.unit;s.m=S.miss;s.f=S.feel}
 function dbl(key){var now=Date.now();if(S.tap&&S.tap.k===key&&now-S.tap.t<600){S.tap=null;return true}S.tap={k:key,t:now};toast("Double tap to change it");return false}
 var $=function(id){return document.getElementById(id)};
 var esc=function(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})};
@@ -403,11 +409,12 @@ function platesFor(w){var rem=(w-BAR)/2,p=[];SIZES.forEach(function(z){while(rem
 function weight(){return S.typed!=null?S.typed:BAR+2*sum(S.plates)}
 function setWeight(w){
   w=Math.max(0,Math.min(1500,Number(w)||0));
+  if(KIND()!=="bar"){S.plates=[];S.typed=w;return}
   var p=platesFor(w);
   S.plates=p; S.typed=(BAR+2*sum(p)===w)?null:w;
 }
 function pick(id){
-  var a=A[id]; S.sel=id; S.rack=a.rack; applyLift(); S.reps=REPS; S.editing=false; S.mode="load"; S.edit=null; S.miss=0; S.adding=false;
+  var a=A[id]; S.sel=id; S.rack=a.rack; applyLift(); S.reps=REPS; S.editing=false; S.mode="load"; S.edit=null; S.miss=0; S.adding=false; S.feel=null;
   setWeight(a.sets.length?cvSet(a.sets[a.sets.length-1]):cv(a.target));
 }
 function nextIn(k,after){
@@ -419,7 +426,7 @@ function nextIn(k,after){
 var toastT;
 function toast(msg,cls,undo){var t=$("toast");t.innerHTML=esc(msg)+(undo?'<button data-act="undo">Undo</button>':"");t.className="toast"+(cls?" "+cls:"");t.hidden=false;clearTimeout(toastT);toastT=setTimeout(function(){t.hidden=true},undo?10000:2600)}
 function logSet(a,w,r,m){
-  a.sets.push({w:w,r:r,u:S.unit,m:m||0});
+  a.sets.push({w:w,r:r,u:S.unit,m:m||0,f:S.feel||null});
   var est=toLb({w:w,u:S.unit})*(1+r/30);
   if(est>a.max){a.max=Math.round(est);a.pr=true;return true}
   return false;
@@ -434,7 +441,7 @@ function rackStrip(){
 }
 function header(){
   return '<header class="st gut"><div><p class="eyebrow">Weight room station</p><h1>Varsity Football</h1></div>'+
-    '<div class="stat"><span class="ok">✓ Every change is saved</span><span>'+(awake?"Screen kept awake":"Keeps the screen awake")+'</span><button class="btn out" data-act="leave">Leave station</button></div></header>';
+    '<div class="stat"><span class="ok">✓ Every change is saved</span><span>'+(awake?"Screen kept awake":"Keeps the screen awake")+'</span>'+(S.guestPhone?'<button class="btn out" data-act="leavephone">Leave weight room</button>':'<button class="btn out" data-act="leave">Leave station</button>')+'</div></header>';
 }
 function liftLine(){
   return '<div class="lift">'+blockNav()+'<span class="rest" id="rest">'+restText(S.rack)+'</span></div>';
@@ -451,24 +458,30 @@ function viewRack(){
   var chips=SIZES.map(function(z){var off=dl&&S.plates.indexOf(z)<0;
     return '<button class="chip'+(fmt(z).length>3?" sm":"")+'" data-act="plate" data-z="'+z+'"'+(off?" disabled":"")+' aria-label="'+(dl?"Take off":"Add")+' a '+fmt(z)+' on each side">'+fmt(z)+'<small>'+(dl?"−":"+")+'</small></button>'}).join("");
   var notes=["Depth","Knees in","Bar speed good","Go up next week"].map(function(n){return '<button data-act="note" data-n="'+n+'" aria-pressed="'+(!!a.notes[n])+'">'+n+'</button>'}).join("");
-  var log=a.sets.map(function(s,i){return '<li class="btnli'+(S.edit===i?" ed":"")+'"><button class="set" data-act="editset" data-i="'+i+'" aria-label="Fix set '+(i+1)+'"><span>Set '+(i+1)+'</span><b>'+sw(s)+' × '+s.r+(s.r!==REPS?' <small class="prog chg">of '+REPS+'</small>':"")+(s.m?' <small class="prog chg">· '+s.m+' missed</small>':"")+'</b></button></li>'}).join("");
+  var log=a.sets.map(function(s,i){return '<li class="btnli'+(S.edit===i?" ed":"")+'"><button class="set" data-act="editset" data-i="'+i+'" aria-label="Fix set '+(i+1)+'"><span>Set '+(i+1)+'</span><b>'+sw(s)+' × '+s.r+(s.r!==REPS?' <small class="prog chg">of '+REPS+'</small>':"")+(s.m?' <small class="prog chg">· '+s.m+' missed</small>':"")+(s.f?' <small class="prog">· '+s.f.toLowerCase()+'</small>':"")+'</b></button></li>'}).join("");
   if(a.sets.length<SETS&&S.edit==null)log+='<li class="next"><span>Set '+(a.sets.length+1)+'</span><span>now</span></li>';
   var left=list.map(function(p){var ok=p.sets.length>=SETS;return '<span class="'+(ok?"ok":"")+'">'+esc(p.name)+" "+(p.status==="out"?"out":p.sets.length+"/"+SETS)+'</span>'}).join("");
   var full=a.sets.length>=SETS||a.status==="out";
+  var LF=LIFTS[S.lift[S.rack]||0],K=LF.kind,stp=U[S.unit].step,altPad="";
+  if(K!=="bar"){bar="";each=K==="db"?"Weight in each hand.":"Bodyweight. Add weight only if they wear it.";
+    if(K==="bw"&&!S.editing)total='<button data-act="edit" aria-label="Bodyweight, tap to add weight">'+(w?"+"+fmt(w):"BW")+'</button>';
+    altPad='<div class="pad"><button class="chip sm" data-act="bump" data-d="-'+stp+'" aria-label="Less">−'+stp+'</button>'+(K==="db"?[20,30,40,50,60,70].map(function(z){var zz=S.unit==="kg"?rs(z/KG):z;return '<button class="chip" data-act="setw" data-w="'+zz+'">'+fmt(zz)+'</button>'}).join(""):"")+'<button class="chip sm" data-act="bump" data-d="'+stp+'" aria-label="More">+'+stp+'</button></div>'}
+  var barPick=K==="bar"?'<div class="bars">Bar '+U[S.unit].bars.map(function(x,i){return '<button data-act="bar" data-i="'+i+'" aria-pressed="'+(BAR===x[0])+'">'+x[1]+'</button>'}).join("")+'</div>':"";
   var wu=[[.4,5],[.6,3],[.8,2]].map(function(x){var ww=Math.max(BAR,rs(w*x[0]));return '<li><span>'+ww+' × '+x[1]+'</span><span>'+(platesFor(ww).map(fmt).join(" · ")||"bar only")+'</span></li>'}).join("");
   var flag='<div class="flag">'+[["out","Out today"],["limited","Limited today"]].map(function(x){return '<button data-act="status" data-s="'+x[0]+'" aria-pressed="'+(a.status===x[0])+'">'+x[1]+'</button>'}).join("")+'<small>Double tap. One tap does nothing.</small></div>';
+  if(a.status==="limited")flag+='<div class="flag" style="border-top:0;padding-top:0;margin-top:8px"><small>Different lift for today:</small>'+LF.alts.map(function(n){return '<button data-act="swap" data-n="'+n+'" aria-pressed="'+(a.swaps[LI(a)]===n)+'">'+n+'</button>'}).join("")+'</div>';
   return header()+'<main class="gut">'+rackStrip()+liftLine()+people+addBox()+
   '<div class="work"><section class="panel'+(dl?" deload":"")+(S.fx?" fx":"")+'">'+
-    '<div class="who"><span class="name">'+esc(a.name)+(S.edit!=null?' <small class="prog chg" style="font-family:var(--sans);text-transform:none;letter-spacing:0">fixing set '+(S.edit+1)+' · saves as you change it</small>':"")+'</span><span class="meta">Target <b>'+cv(a.target)+' × '+REPS+'</b><br>Last time '+cv(a.last)+' × '+REPS+' · Best '+cv(a.max)+'</span></div>'+
+    '<div class="who"><span class="name">'+esc(a.name)+(a.swaps[LI(a)]?' <small class="prog chg" style="font-family:var(--sans);text-transform:none;letter-spacing:0">doing '+esc(a.swaps[LI(a)])+' today</small>':"")+(S.edit!=null?' <small class="prog chg" style="font-family:var(--sans);text-transform:none;letter-spacing:0">fixing set '+(S.edit+1)+' · saves as you change it</small>':"")+'</span>'+(KIND()==="bw"?'<span class="meta">Target <b>'+REPS+' reps</b><br>Bodyweight</span>':'<span class="meta">Target <b>'+cv(a.target)+' × '+REPS+'</b><br>Last time '+cv(a.last)+' × '+REPS+' · Best '+cv(a.max)+'</span>')+'</div>'+
     '<div class="total">'+total+'<span class="units" role="group" aria-label="Pounds or kilos"><button data-act="unit" data-u="lb" aria-pressed="'+(S.unit==="lb")+'">lb</button><button data-act="unit" data-u="kg" aria-pressed="'+(S.unit==="kg")+'">kg</button></span></div><p class="hint">Tap the number to type a weight. That is about '+(S.unit==="lb"?fmt(Math.round(w/KG*10)/10)+" kg":fmt(Math.round(w*KG))+" lbs")+'.</p>'+
-    bar+'<p class="each">'+each+'</p>'+
-    '<div class="pad"><button class="sw" role="switch" data-act="mode" aria-checked="'+dl+'" aria-label="Plates load or deload">'+(dl?"DELOAD":"LOAD")+'</button>'+chips+'</div>'+
-    '<div class="quick"><button data-act="target">Target '+cv(a.target)+'</button><button data-act="same"'+(a.sets.length?"":" disabled")+'>Same as last set</button><button data-act="bump" data-d="'+U[S.unit].step+'">+'+U[S.unit].step+'</button><button data-act="bump" data-d="'+2*U[S.unit].step+'">+'+2*U[S.unit].step+'</button><button data-act="clear">Empty bar</button></div>'+
+    bar+'<p class="each">'+each+'</p>'+barPick+
+    (K!=="bar"?altPad:'<div class="pad"><button class="sw" role="switch" data-act="mode" aria-checked="'+dl+'" aria-label="Plates load or deload">'+(dl?"DELOAD":"LOAD")+'</button>'+chips+'</div>')+
+    '<div class="quick"><button data-act="target">Target '+cv(a.target)+'</button><button data-act="same"'+(a.sets.length?"":" disabled")+'>Same as last set</button><button data-act="bump" data-d="'+U[S.unit].step+'">+'+U[S.unit].step+'</button><button data-act="bump" data-d="'+2*U[S.unit].step+'">+'+2*U[S.unit].step+'</button>'+(K==="bar"?'<button data-act="clear">Empty bar</button>':"")+'</div>'+
     '<div class="row"><div class="reps"><span class="lab">Reps</span><button data-act="reps" data-d="-1" aria-label="One less rep">−</button><output>'+S.reps+'</output><button data-act="reps" data-d="1" aria-label="One more rep">+</button><span class="prog'+(S.reps!==REPS?" chg":"")+'">'+(S.reps===REPS?"Coach programmed "+REPS:"Coach programmed "+REPS+".<br>Saving "+S.reps+" for "+esc(a.name)+" only.")+(S.miss?"<br>"+S.miss+" missed rep marked.":"")+'</span></div>'+
     '<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><button class="miss" data-act="miss">Missed rep<small>(double tap)</small></button><button class="btn sec big" data-act="film">Film this set</button>'+(S.edit!=null?'<button class="btn pri big" data-act="doneedit">Done fixing</button>':'<button class="btn pri big" data-act="save"'+(full?" disabled":"")+'>'+(a.status==="out"?"Out today":full?"All sets done":"Save · Next")+'</button>')+'</div></div>'+
-    '<div class="notes">'+notes+'</div>'+flag+
+    '<div class="notes"><span class="units" role="group" aria-label="How hard it felt">'+["Easy","Right","Hard"].map(function(f){return '<button data-act="feel" data-f="'+f+'" aria-pressed="'+(S.feel===f)+'">'+f+'</button>'}).join("")+'</span>'+notes+'</div>'+flag+
   '</section><aside class="side"><div class="panel"><h3>'+esc(a.name)+' today</h3><ul class="log">'+log+'</ul><p class="hint" style="text-align:left;margin-top:8px">Tap a saved set to fix it.</p></div>'+
-    '<div class="panel"><h3>Warm-up to '+fmt(w)+'</h3><ul class="log">'+wu+'</ul><p class="hint" style="text-align:left;margin-top:8px">Plates are each side.</p></div>'+
+    (K!=="bar"?"":'<div class="panel"><h3>Warm-up to '+fmt(w)+'</h3><ul class="log">'+wu+'</ul><p class="hint" style="text-align:left;margin-top:8px">Plates are each side.</p></div>')+
     '<div class="panel"><h3>Who is left at rack '+S.rack+'</h3><div class="left">'+left+'</div></div></aside></div></main>';
 }
 function viewAll(){
@@ -485,15 +498,15 @@ function viewAll(){
 }
 function code(){return S.prefix+"-"+S.digits}
 function drawQR(){var el=$("qr");if(!el)return;try{var q=qrcode(0,"M");q.addData("Forge weight room sample "+code());q.make();el.innerHTML=q.createSvgTag(4,2)}catch(x){el.textContent="QR code"}}
-function codePanel(){return '<div class="today" style="margin-top:18px"><p class="eyebrow">Adding the rack tablets</p><div class="panel"><div>Code for this practice</div><div class="coderow"><div><div class="code"><input id="prefix" class="pfx" maxlength="3" autocapitalize="characters" autocomplete="off" spellcheck="false" aria-label="Your three letters, tap to change" value="'+esc(S.prefix)+'">-'+S.digits+'</div><p class="hint" style="text-align:left;margin-top:8px">Tap the letters to change them. They are remembered.<br>Forge makes the numbers, new for every practice.</p></div><div class="qr" id="qr" aria-label="QR code for this practice"></div></div><div><button class="btn out" style="min-height:38px" data-act="newcode">New numbers</button></div><span style="color:var(--dim)">Point a tablet camera at the square, or tap Weight Room Entrance and type the code. No password goes on a shared tablet. The code stops when practice ends.</span></div></div>'}
+function codePanel(){return '<div class="today" style="margin-top:18px"><p class="eyebrow">Adding the rack tablets</p><div class="panel"><div>'+(S.ended?"Practice ended. The code is closed. Start weight room opens a new one.":"Code for this practice")+'</div><div class="coderow"><div><div class="code"><input id="prefix" class="pfx" maxlength="3" autocapitalize="characters" autocomplete="off" spellcheck="false" aria-label="Your three letters, tap to change" value="'+esc(S.prefix)+'">-'+S.digits+'</div><p class="hint" style="text-align:left;margin-top:8px">Tap the letters to change them. They are remembered.<br>Forge makes the numbers, new for every practice.</p></div><div class="qr" id="qr" aria-label="QR code for this practice"></div></div><div><button class="btn out" style="min-height:38px" data-act="newcode">New numbers</button></div><span style="color:var(--dim)">Point a tablet camera at the square, or tap Weight Room Entrance and type the code. No password goes on a shared tablet. The code stops when practice ends.</span></div></div>'}
 function addList(q){q=q.toLowerCase();var l=A.filter(function(a){return a.rack!==S.rack&&a.name.toLowerCase().indexOf(q)===0}).sort(function(x,y){return x.name<y.name?-1:1}).slice(0,8);
   return l.length?l.map(function(a){return '<button data-act="addhere" data-id="'+a.id+'"><b>'+esc(a.name)+'</b><span>'+(a.rack?"now at rack "+a.rack:"not lifting today")+'</span></button>'}).join(""):'<p class="none">Nobody on this team by that name.</p>'}
 function addBox(){
   if(!S.adding)return '<div style="margin:-6px 0 14px"><button class="addath" data-act="addath">+ Athlete walks up to this rack</button></div>';
   return '<div class="panel" style="margin-bottom:14px"><div class="who"><b style="font-size:18px">Who is lifting at rack '+S.rack+'?</b><button class="btn out" style="min-height:36px" data-act="addath">Close</button></div><input id="add-q" class="addq" placeholder="Start typing a first name" autocomplete="off" aria-label="Find an athlete"><div class="stack addlist" id="add-list">'+addList("")+'</div></div>';
 }
-function joinPanel(){var j=S.join||0,h='<div class="today" style="margin-top:18px"><p class="eyebrow">On a rack tablet · try it</p><div class="panel">';
-  if(j===0)h+='<b style="font-size:20px">Sign in to Forge</b><div class="fake">Email</div><div class="fake">Password</div><button class="btn sec" disabled>Sign in</button><div class="or">or</div><button class="btn pri" style="justify-self:start" data-act="join" data-j="1">Weight Room Entrance</button><span style="color:var(--dim)">No account needed. For the tablets at the racks.</span>';
+function joinPanel(){var j=S.join||0,h='<div class="today" style="margin-top:18px"><p class="eyebrow">'+(j&&S.viaPhone?"On a phone that is already signed in":"On a rack tablet · try it")+'</p><div class="panel">';
+  if(j===0)h+='<b style="font-size:20px">Sign in to Forge</b><div class="fake">Email</div><div class="fake">Password</div><button class="btn sec" disabled>Sign in</button><div class="or">or</div><button class="btn pri" style="justify-self:start" data-act="join" data-j="1">Weight Room Entrance</button><span style="color:var(--dim)">No account needed. For the tablets at the racks.</span></div></div><div class="today" style="margin-top:18px"><p class="eyebrow">No tablets? On a phone that is already signed in · try it</p><div class="panel"><b style="font-size:20px">More</b><div class="stack">'+["My Programs","Progress","Nutrition"].map(function(x){return '<button disabled><b>'+x+'</b><span>›</span></button>'}).join("")+'<button data-act="join" data-j="1" data-phone="1"><b>Weight Room Entrance</b><span>›</span></button><button disabled><b>Settings</b><span>›</span></button></div><span style="color:var(--dim)">The phone becomes a rack screen for a while, with the same code. Nobody is signed out. Leave weight room puts their own profile back.</span>';
   else if(j===1)h+='<b style="font-size:20px">Weight Room Entrance</b><label for="join-code" style="color:var(--dim)">Type the code on your coach\u2019s screen. In this mock it is '+code()+'.</label><input id="join-code" class="codein" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="ABC-0000" value="'+esc(S.code||"")+'"><button class="btn pri" data-act="joincode">Enter</button><button class="btn sec" data-act="scan">Scan the square with the camera instead</button>'+(S.joinErr?'<span class="pr">That code is not open right now. Ask your coach for the code for today.</span>':"")+'<button class="btn out" data-act="join" data-j="0">Back</button>';
   else h+='<b style="font-size:20px">Varsity Football · Lower Body A</b><span style="color:var(--dim)">Which rack is this tablet at?</span><div class="rackpick">'+[1,2,3,4,5,6].map(function(k){return '<button data-act="joinrack" data-k="'+k+'">Rack '+k+'</button>'}).join("")+'</div><span style="color:var(--dim)">This tablet is a guest. It can show the workout, change the view and enter or fix sets. Nothing else in Forge opens from here. It will remember its rack for next practice.</span>';
   return h+'</div></div>';
@@ -501,7 +514,7 @@ function joinPanel(){var j=S.join||0,h='<div class="today" style="margin-top:18p
 function viewHome(){
   return '<main class="gut"><div class="today"><p class="eyebrow">Coach dashboard</p><h2 style="margin-bottom:12px">Today</h2>'+
   '<div class="panel"><div><span class="tag">Lift day</span></div><div><b style="font-size:20px">Varsity Football</b><br><span style="color:var(--dim)">Lower Body A · 3:15 PM · 30 athletes in season</span></div>'+
-  '<button class="btn pri big" data-view="rack">Start weight room</button></div></div>'+
+  '<button class="btn pri big" data-act="startp">Start weight room</button></div></div>'+
   '<p class="eyebrow" style="margin-top:22px">On a tablet, Weight Room sits on the main bar</p>'+
   '<div class="nav"><span>Dashboard</span><span>Roster</span><span>Library</span><span>Calendar</span><span class="on">Weight Room</span><span>More</span></div>'+
   codePanel()+
@@ -513,10 +526,11 @@ function viewSum(){
   var lifted=A.filter(function(a){return tot(a)}), missed=A.filter(function(a){return!tot(a)}), prs=A.filter(function(a){return a.prs.some(Boolean)});
   var down=A.filter(function(a){return a.sets.some(function(s){return toLb(s)<a.last-1})}), noted=A.filter(function(a){return Object.keys(a.notes).some(function(n){return a.notes[n]})});
   var li=function(arr,f){return arr.length?'<ul class="list">'+arr.map(function(a){return '<li><span>'+esc(a.name)+' · Rack '+a.rack+'</span><span>'+f(a)+'</span></li>'}).join("")+'</ul>':'<p class="none">Nobody yet.</p>'};
-  return header()+'<main class="gut"><div class="lift"><div><h2>After practice</h2><p>Lower Body A · all blocks</p></div></div>'+
+  return header()+'<main class="gut"><div class="lift"><div><h2>After practice</h2><p>Lower Body A · all blocks'+(S.ended?" · practice ended, code closed":"")+'</p></div></div>'+
   '<div class="sum"><div class="panel"><b>'+lifted.length+'</b><span>of '+A.length+' lifted</span></div><div class="panel"><b>'+sum(A.map(tot))+'</b><span>sets logged</span></div>'+
   '<div class="panel"><b>'+prs.length+'</b><span>new bests</span></div><div class="panel"><b>'+missed.length+'</b><span>not logged yet</span></div></div>'+
-  '<div class="two"><div class="panel"><h3 class="eyebrow" style="margin-bottom:10px">New bests</h3>'+li(prs,function(a){return"est. max "+a.max})+'</div>'+
+  '<p class="none" style="margin-bottom:14px">Every set entered at a rack is already in that athlete\u2019s own Forge app.</p>'+
+  '<div class="two"><div class="panel"><h3 class="eyebrow" style="margin-bottom:10px">New bests · maxes updated by themselves</h3>'+li(prs,function(a){return"est. max "+a.max})+'</div>'+
   '<div class="panel"><h3 class="eyebrow" style="margin-bottom:10px">Went under last time</h3>'+li(down,function(a){return"last time "+a.last})+'</div>'+
   '<div class="panel"><h3 class="eyebrow" style="margin-bottom:10px">Coach notes</h3>'+li(noted,function(a){return esc(Object.keys(a.notes).filter(function(n){return a.notes[n]}).join(", "))})+'</div>'+
   '<div class="panel"><h3 class="eyebrow" style="margin-bottom:10px">Not logged yet</h3>'+li(missed.slice(0,8),function(a){return a.status==="out"?"out today":"0 of "+SETS})+(missed.length>8?'<p class="none" style="margin-top:8px">and '+(missed.length-8)+' more</p>':"")+'</div></div></main>';
@@ -530,7 +544,7 @@ function viewRacks(){
   return h+'</div></main>';
 }
 function viewRoam(){
-  var tots=[],k,h='<main class="gut"><div class="phone"><div><p class="eyebrow">Head coach · on a phone</p><h2>Lower Body A · every rack</h2></div>';
+  var tots=[],k,h='<main class="gut"><div class="phone"><div class="who" style="align-items:center;margin:0"><div><p class="eyebrow">Head coach · on a phone</p><h2>Lower Body A · every rack</h2></div><button class="miss" data-act="endp">End practice<small>(double tap)</small></button></div>';
   for(k=1;k<=6;k++){var l=active(k);tots.push(l.length?sum(l.map(function(a){return Math.min(a.sets.length,LIFTS[S.lift[k]||0].sets)}))/(l.length*LIFTS[S.lift[k]||0].sets):1)}
   var low=Math.min.apply(null,tots);
   for(k=1;k<=6;k++){var pct=Math.round(tots[k-1]*100),beh=tots[k-1]===low&&low<1;
@@ -545,26 +559,26 @@ function viewBig(){
     return '<button data-act="pick" data-id="'+p.id+'" aria-pressed="'+(p.id===S.sel)+'" class="'+(d?"done":"")+'"><b>'+esc(p.name)+'</b><span class="cnt">'+(p.status==="out"?"Out":Math.min(p.sets.length,SETS)+" / "+SETS)+' <small>'+(p.status==="out"?"today":d?"done":"sets")+'</small></span><div class="dots">'+dots+'</div></button>'}).join("")+'</div>';
   return header()+'<main class="gut"><div class="bigv">'+blockNav(true)+strip+
    '<div class="bnav"><button data-act="step" data-d="-1" aria-label="Previous athlete">‹</button><div><p class="eyebrow">Rack '+a.rack+' · '+(full?"done":"Set "+(a.sets.length+1)+" of "+SETS)+'</p><div class="bname">'+esc(a.name)+'</div></div><button data-act="step" data-d="1" aria-label="Next athlete">›</button></div>'+
-   '<div class="bweight"><button data-act="bump" data-d="-'+st+'" aria-label="Less weight">−</button><div><span class="bnum">'+fmt(w)+'</span><span class="bunit">'+U[S.unit].name+'</span></div><button data-act="bump" data-d="'+st+'" aria-label="More weight">+</button></div>'+
-   '<p class="bside">'+(S.plates.length?"Each side: "+S.plates.map(fmt).join(" · "):"Empty bar")+'</p>'+
+   '<div class="bweight"><button data-act="bump" data-d="-'+st+'" aria-label="Less weight">−</button><div><span class="bnum">'+(KIND()==="bw"&&!w?"BW":fmt(w))+'</span><span class="bunit">'+U[S.unit].name+'</span></div><button data-act="bump" data-d="'+st+'" aria-label="More weight">+</button></div>'+
+   '<p class="bside">'+(KIND()==="db"?"each hand":KIND()==="bw"?"bodyweight":S.plates.length?"Each side: "+S.plates.map(fmt).join(" · "):"Empty bar")+'</p>'+
    '<div class="breps"><button data-act="reps" data-d="-1" aria-label="One less rep">−</button><div><span class="bnum sm">'+S.reps+'</span><span class="bunit">reps</span></div><button data-act="reps" data-d="1" aria-label="One more rep">+</button></div>'+
    '<button class="btn pri big bsave" data-act="save"'+(full?" disabled":"")+'>'+(full?"Done":"Save · Next")+'</button></div></main>';
 }
 var PHASES=[
- {t:"The bar and the plates",sub:"On the athlete screen the station already has",see:["The big weight, the drawn bar and the plate buttons","The small Load switch that slides to red Deload","Weight opens at the athlete's target, reps at what the coach programmed","Changed reps are saved for that one athlete, shown as 4 of 5","Missed rep, by double tap","lb and kg switch, with kilo plates and a 20 kg bar","Every change saves by itself; close the tablet and nothing is lost","Undo for ten seconds, and tap a saved set to fix it","The screen stays awake"],
+ {t:"The bar and the plates",sub:"On the athlete screen the station already has",see:["The big weight, the drawn bar and the plate buttons","Other bars in one tap: 35, 15, a trap bar, and the kilo bars","Dumbbell lifts take the weight in each hand; bodyweight lifts take reps only","One tap for how a set felt: easy, right, hard","The small Load switch that slides to red Deload","Weight opens at the athlete's target, reps at what the coach programmed","Changed reps are saved for that one athlete, shown as 4 of 5","Missed rep, by double tap","lb and kg switch, with kilo plates and a 20 kg bar","Every change saves by itself; close the tablet and nothing is lost","Undo for ten seconds, and tap a saved set to fix it","The screen stays awake"],
   how:["Built into the station page that exists today, so the tiles, the offline waiting list and the password to leave keep working","Sets go through the same save the phones use, so a set an athlete filmed on their phone is never overwritten","The tablet writes each change to its own storage first, then sends it; that part exists and is extended to cover a set still being entered","Pounds or kilos is already stored on every set; nothing new needed","One new field on a set: how many reps were missed"],
   go:[["rack","One athlete"]],ship:"No new sign-in, no new screens to find."},
- {t:"Racks",sub:"Groups the coach builds, and who is left",see:["Set the racks: tap an athlete, tap a rack. Strongest listed first with their max","Forge never places anyone","A Not lifting today box","The rack strip with sets done, and the athlete strip under it","Who is left at this rack","Out today and Limited today, by double tap","Save jumps to the next athlete at the rack"],
+ {t:"Racks",sub:"Groups the coach builds, and who is left",see:["Set the racks: tap an athlete, tap a rack. Strongest listed first with their max","Forge never places anyone","A Not lifting today box","A limited athlete can be given a different lift for the day","The rack strip with sets done, and the athlete strip under it","Who is left at this rack","Out today and Limited today, by double tap","Save jumps to the next athlete at the rack"],
   how:["Racks are saved per team, so next practice opens with the same groups until the coach changes them","Out and limited are saved per athlete for that day only, and tell the attendance page the athlete was there","The order inside a rack comes from each athlete's best logged lift, which Forge already has","A coach who never sets racks still gets the name tiles the station has today"],
   go:[["racks","Set the racks"],["rack","One athlete"]],ship:"Works on one tablet or many."},
- {t:"Thirty tablets and the coach's phone",sub:"One code for today, nobody signs in at a rack",see:["Start weight room on the coach's Today card, one tap","On a tablet, Weight Room sits on the main bar","A code for each practice, like CAL-5786: three letters the coach types once and can change by tapping them, and four numbers Forge makes new every time","A QR square a tablet camera can scan instead of typing","On each tablet: Weight Room Entrance on the sign-in screen, type or scan the code, pick its rack. The tablet remembers its rack","An athlete who walks up to a rack taps + Athlete and picks their name from the team; they move to that rack","The coach's phone: every rack's progress, the slowest marked Behind, tap to jump in","The list of tablets, when each last saved, any that are offline, and a switch to turn one off"],
+ {t:"Thirty tablets and the coach's phone",sub:"One code for today, nobody signs in at a rack",see:["Start weight room on the coach's Today card, one tap","On a tablet, Weight Room sits on the main bar","A code for each practice, like CAL-5786: three letters the coach types once and can change by tapping them, and four numbers Forge makes new every time","A QR square a tablet camera can scan instead of typing","No tablets: Weight Room Entrance in the menu of a phone that is already signed in turns it into a rack screen for a while. Leave weight room puts their own profile back, and nobody is signed out","End practice on the coach phone, a small double tap button: the code closes and the summary opens","On each tablet: Weight Room Entrance on the sign-in screen, type or scan the code, pick its rack. The tablet remembers its rack","An athlete who walks up to a rack taps + Athlete and picks their name from the team; they move to that rack","The coach's phone: every rack's progress, the slowest marked Behind, tap to jump in","The list of tablets, when each last saved, any that are offline, and a switch to turn one off"],
   how:["Built the way the TV board link already is: a key the coach can switch off, stored scrambled, that opens one team and nothing else","The entrance makes no account. The tablet is a guest that can read today's workout for that team and save sets. It cannot open the roster, billing, messages or any other page","The code ends when the coach ends practice, or that night","Several wrong codes in a row on one tablet and the entrance pauses for a minute, so the numbers cannot be guessed","Athletes show as first name and last initial, as the station does today","Two tablets saving at once do not collide: each set is saved against its own athlete, and a clash re-reads and adds, as phones do"],
   go:[["home","Getting there"],["roam","Coach's phone"]],ship:"This is the piece that lets 120 athletes log at the same time."},
  {t:"Faster ways in",sub:"Whole rack, Big view, warm-ups, next lift",see:["Whole rack: five athletes on one screen, one save for all","Big view: one athlete, huge name, huge weight, plates per side, full width Save","Warm-up sets to the working weight, with plates per side","Type any weight and the bar shows what to load","Blocks: each rack shows which block of the program it is on and what comes next. Rotate moves the whole rack on, Back returns, and every view follows"],
   how:["All three views read and save the same sets, so a coach can switch between them mid set","Warm-ups are worked out on the tablet from the working weight; they are a guide and are not saved as sets","Blocks follow the order of the program for the day, which the station already loads. Each rack keeps its own place, so half the room can be on a different block"],
   go:[["all","Whole rack"],["big","Big view"]],ship:"Rotate and Back sit on every view of the rack."},
  {t:"The look, and after practice",sub:"Night, Light and the team's colours",see:["Night: black, hard corners, lit numbers. Light: white cards, dark lettering","Ombre buttons and the soft tabs, on the station only","Team colours for a program with Full Personalization: main colour on buttons, outlines and selection, second colour on the lit numbers and progress","Green for Load, red for Deload and gold for a new best never change","After practice: who lifted, new bests, who went under last time, coach notes, who is not logged"],
-  how:["Night and Light follow the light or dark choice the coach already has","Team colours come from the Branding page the coach already fills in; nothing new to set up","Button lettering turns black by itself on a pale team colour","New bests use hand entered weight and reps only, the same rule as the strength profile","The summary is built from the sets of the day; nothing extra is stored"],
+  how:["Night and Light follow the light or dark choice the coach already has","Team colours come from the Branding page the coach already fills in; nothing new to set up","Button lettering turns black by itself on a pale team colour","New bests use hand entered weight and reps only, the same rule as the strength profile","A new best updates that athlete\u2019s max by itself, so next week follows. Forge already tracks bests this way; nothing for the coach to press","The summary is built from the sets of the day; nothing extra is stored"],
   go:[["sum","After practice"]],ship:"The rest of Forge keeps its flat buttons."},
  {t:"Later: bar speed at the rack",sub:"Not built now. Noted so the station is shaped for it",see:["After each set: how fast the bar moved, against the speed zone the coach set for that athlete and lift","A flag when the bar slows more than 20 percent inside a set","A suggested weight for the next set from that speed","Numbers only. No video is taken or kept; a coach who wants video films that athlete themselves"],
   how:["Forge already has speed zones per athlete per lift, and already takes readings from bar sensors a school owns. The station would show those first","Forge's own camera reading joins only once it has been proven against a sensor. Until then it stays off the station","Each set on the station already has a place for a speed number, so nothing built in phases 1 to 5 has to be redone","Any speed number shown from a camera carries the same accuracy note the rest of Forge shows"],
@@ -572,7 +586,7 @@ var PHASES=[
 function viewPlan(){
   return '<main class="gut"><div class="plan"><div><p class="eyebrow">How this goes into Forge</p><h2>Five phases now, one for later</h2><p class="lead">Each phase is usable by itself and is tested before the next one starts. The station is a web page, so a phase reaches every tablet browser the day it is deployed. The iPhone and iPad app picks it up with its next build.</p></div>'+
   PHASES.map(function(ph,i){return '<section class="panel ph"><div class="top"><span class="n">'+(i+1)+'</span><div><h3>'+ph.t+'</h3><p class="sub">'+ph.sub+'</p></div></div><div class="cols"><div><h4>What the coach sees</h4><ul>'+ph.see.map(function(x){return '<li>'+esc(x)+'</li>'}).join("")+'</ul></div><div><h4>How it is built in</h4><ul>'+ph.how.map(function(x){return '<li>'+esc(x)+'</li>'}).join("")+'</ul></div></div><div class="foot">See it: '+ph.go.map(function(g){return '<button data-view="'+g[0]+'">'+g[1]+'</button>'}).join("")+'<span>'+ph.ship+'</span></div></section>'}).join("")+
-  '<section class="panel ph"><h4>What stays the same in every phase</h4><ul><li>Nothing is refused. A set that cannot be sent waits on the tablet and goes when the connection is back.</li><li>Filming stays optional and stays on the phone camera path that exists.</li><li>No leaderboard on the rack tablet and no typing except the weight.</li><li>Each phase is checked in a browser and against a real database before it ships. None of it counts as proven on a real tablet until you have tried it in the weight room.</li></ul></section></div></main>';
+  '<section class="panel ph"><h4>What stays the same in every phase</h4><ul><li>Nothing is refused. A set that cannot be sent waits on the tablet and goes when the connection is back.</li><li>Filming stays optional and stays on the phone camera path that exists.</li><li>No leaderboard on the rack tablet and no typing except the weight.</li><li>The station follows the language chosen on that device, English or Spanish, like the rest of Forge. The mock is in English only.</li><li>Each phase is checked in a browser and against a real database before it ships. None of it counts as proven on a real tablet until you have tried it in the weight room.</li></ul></section></div></main>';
 }
 function settle(){var a=A[S.sel];if(!a.rack||a.status==="out"&&!active(a.rack).length){var f=A.filter(function(x){return x.rack&&x.status!=="out"})[0];if(f)pick(f.id)}else pick(S.sel)}
 function render(){
@@ -591,7 +605,7 @@ document.addEventListener("click",function(e){
   if(b.dataset.tabs){document.documentElement.setAttribute("data-tabs",b.dataset.tabs);Array.prototype.forEach.call(document.querySelectorAll("button[data-tabs]"),function(x){x.setAttribute("aria-pressed",x===b)});return}
   if(b.dataset.view){S.view=b.dataset.view;S.move=null;if(S.view==="rack"||S.view==="all"||S.view==="big")settle();render();return}
   if(!askedWake&&navigator.wakeLock){askedWake=true;try{navigator.wakeLock.request("screen").then(function(){awake=true;render()},function(){})}catch(x){}}
-  var act=b.dataset.act;if(!act)return;S.fx=act==="plate"||act==="bump"||act==="target"||act==="same";
+  var act=b.dataset.act;if(!act)return;S.fx=act==="plate"||act==="setw"||act==="bar"||act==="bump"||act==="target"||act==="same";
   if(S.editing&&act!=="edit")commitTyped();
   var a=A[S.sel];
   if(act==="rack"||act==="jump"){var l=active(+b.dataset.k);if(!l.length)toast("Nobody is lifting at rack "+b.dataset.k);else{if(act==="jump")S.view="rack";pick(nextIn(+b.dataset.k,l[l.length-1].id))}}
@@ -612,13 +626,20 @@ document.addEventListener("click",function(e){
   else if(act==="unit"){var to=b.dataset.u;if(to!==S.unit){var cur=weight(),was=S.edit;S.edit=null;setUnit(to);setWeight(rs(to==="kg"?cur/KG:cur*KG));S.draft={};S.edit=was}}
   else if(act==="blk"&&(+b.dataset.d<0||dbl("blk"+S.rack))){var cb=S.lift[S.rack]||0,nb=Math.max(0,Math.min(LIFTS.length-1,cb+(+b.dataset.d)));
     if(nb!==cb){S.lift[S.rack]=nb;S.draft={};applyLift();var al=active(S.rack);if(al.length)pick(nextIn(S.rack,al[al.length-1].id));toast("Rack "+S.rack+" is on block "+(nb+1)+": "+LIFTS[nb].n)}}
+  else if(act==="setw")setWeight(+b.dataset.w);
+  else if(act==="bar"){S.barI[S.unit]=+b.dataset.i;setUnit(S.unit)}
+  else if(act==="feel"){S.feel=S.feel===b.dataset.f?null:b.dataset.f}
+  else if(act==="swap"){a.swaps[LI(a)]=a.swaps[LI(a)]===b.dataset.n?null:b.dataset.n}
+  else if(act==="endp"){if(dbl("endp")){S.ended=true;S.join=0;S.view="sum";toast("Practice ended. The code is closed and every rack screen is back where it started.")}}
+  else if(act==="startp"){if(S.ended){S.ended=false;S.digits=String(1000+Math.floor(Math.random()*9000))}S.view="rack";settle()}
+  else if(act==="leavephone"){S.guestPhone=false;S.viaPhone=false;S.view="home";toast("Back to their own profile. Nobody was signed out.")}
   else if(act==="newcode"){S.digits=String(1000+Math.floor(Math.random()*9000));toast("New numbers. The old code no longer works.")}
   else if(act==="scan"){S.join=2;S.joinErr=false;toast("Scanned "+code())}
   else if(act==="addath"){S.adding=!S.adding}
   else if(act==="addhere"){var mA=A[+b.dataset.id],from=mA.rack,here=S.rack;mA.rack=here;pick(mA.id);toast(mA.name+" is at rack "+here+(from?", moved from rack "+from:""))}
-  else if(act==="join"){S.join=+b.dataset.j;S.joinErr=false}
-  else if(act==="joincode"){S.code=$("join-code").value;if(S.code.replace(/[^a-z0-9]/gi,"").toUpperCase()===S.prefix+S.digits){S.join=2;S.joinErr=false}else S.joinErr=true}
-  else if(act==="joinrack"){var jl=active(+b.dataset.k);S.join=0;S.code="";if(jl.length){S.view="rack";pick(nextIn(+b.dataset.k,jl[jl.length-1].id));toast("This tablet is rack "+b.dataset.k)}}
+  else if(act==="join"){S.join=+b.dataset.j;S.joinErr=false;if(b.dataset.phone)S.viaPhone=true;else if(S.join===1)S.viaPhone=false}
+  else if(act==="joincode"){S.code=$("join-code").value;if(S.code.replace(/[^a-z0-9]/gi,"").toUpperCase()===S.prefix+S.digits&&!S.ended){S.join=2;S.joinErr=false}else S.joinErr=true}
+  else if(act==="joinrack"){var jl=active(+b.dataset.k);S.join=0;S.code="";if(jl.length){S.view="rack";pick(nextIn(+b.dataset.k,jl[jl.length-1].id));S.guestPhone=!!S.viaPhone;toast(S.viaPhone?"This phone is a guest at rack "+b.dataset.k+". Their own profile is untouched.":"This tablet is rack "+b.dataset.k)}}
   else if(act==="miss"){if(dbl("miss")){S.reps=Math.max(0,S.reps-1);S.miss++;toast("Missed rep marked")}}
   else if(act==="editset"){var es=a.sets[+b.dataset.i];S.edit=null;setUnit(unitOf(es));setWeight(es.w);S.reps=es.r;S.miss=es.m||0;S.mode="load";S.edit=+b.dataset.i}
   else if(act==="doneedit"){syncEdit();pick(S.sel);toast("Set fixed")}
@@ -634,7 +655,7 @@ document.addEventListener("click",function(e){
   else if(act==="leave")toast("Asks for the coach's password, as today.");
   else if(act==="save"){var w=weight(),wasA={};wasA[a.id]={max:a.max,pr:a.pr};var pr=logSet(a,w,S.reps,S.miss);S.restEnd[a.rack]=Date.now()+REST*1000;
     S.undo={ids:[a.id],was:wasA,until:Date.now()+10000};
-    var nx=nextIn(a.rack,a.id);toast(pr?a.name+" new best: "+fmt(w)+" × "+S.reps:"Saved "+a.name+" "+fmt(w)+" × "+S.reps,pr?"pr":"",true);pick(nx)}
+    var nx=nextIn(a.rack,a.id);toast(pr?a.name+" new best. Max updated to "+fmt(cv(A[a.id].max)):"Saved "+a.name+" "+(w?fmt(w):"BW")+" × "+S.reps,pr?"pr":"",true);pick(nx)}
   else if(act==="dw"){var d=S.draft[b.dataset.id];d.w=Math.max(0,d.w+(+b.dataset.d))}
   else if(act==="dr"){var q=S.draft[b.dataset.id];q.r=Math.max(1,Math.min(30,q.r+(+b.dataset.d)))}
   else if(act==="alltarget")inRack(S.rack).forEach(function(p){S.draft[p.id]={w:cv(p.target),r:REPS}});
