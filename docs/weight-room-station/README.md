@@ -35,4 +35,4 @@ Added later the same day:
 - No tablets: "Weight Room Entrance" in the menu of a phone that is already signed in turns the phone
   into a rack screen with the same code. Nobody is signed out; "Leave weight room" puts their own
   profile back.
-- Each rack is on a block of the day's program. Rotate is a double tap; Back is a single tap.
+- Each rack is on a block of the day's program. Rotate and Back are both a double tap.

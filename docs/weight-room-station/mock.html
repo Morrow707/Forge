@@ -389,7 +389,7 @@ function persist(){try{localStorage.setItem(KEY,JSON.stringify(snap()))}catch(e)
 function restore(){try{var d=JSON.parse(localStorage.getItem(KEY));if(!d||!d.A||d.A.length!==A.length||!d.A[0].all||d.A[0].all.length!==LIFTS.length)return false;load(d);return true}catch(e){return false}}
 function applyLift(){var l=LIFTS[S.lift[S.rack]||0];SETS=l.sets;REPS=l.reps}
 function blockNav(small){var i=S.lift[S.rack]||0,l=LIFTS[i];
-  return '<div class="blk'+(small?" sm":"")+'"><button data-act="blk" data-d="-1"'+(i===0?" disabled":"")+'>‹ Back</button><div><span class="eyebrow">Block '+(i+1)+' of '+LIFTS.length+(i<LIFTS.length-1?" · next: "+LIFTS[i+1].n:" · last block")+'</span><b>'+l.n+'</b><span class="bx">'+l.sets+' × '+l.reps+(l.kind==="bar"?" at "+Math.round(l.pct*100)+"%":l.kind==="db"?" · weight is each hand":" · bodyweight")+'</span></div><button data-act="blk" data-d="1"'+(i===LIFTS.length-1?" disabled":"")+'>Rotate ›<small>(double tap)</small></button></div>'}
+  return '<div class="blk'+(small?" sm":"")+'"><button data-act="blk" data-d="-1"'+(i===0?" disabled":"")+'>‹ Back<small>(double tap)</small></button><div><span class="eyebrow">Block '+(i+1)+' of '+LIFTS.length+(i<LIFTS.length-1?" · next: "+LIFTS[i+1].n:" · last block")+'</span><b>'+l.n+'</b><span class="bx">'+l.sets+' × '+l.reps+(l.kind==="bar"?" at "+Math.round(l.pct*100)+"%":l.kind==="db"?" · weight is each hand":" · bodyweight")+'</span></div><button data-act="blk" data-d="1"'+(i===LIFTS.length-1?" disabled":"")+'>Rotate ›<small>(double tap)</small></button></div>'}
 function setUnit(u){S.unit=u;BAR=U[u].bars[(S.barI&&S.barI[u])||0][0];SIZES=U[u].sizes}
 function rs(n){var st=U[S.unit].step;return Math.round(n/st)*st}
 function cv(lb){return S.unit==="lb"?lb:rs(lb/KG)}
@@ -624,7 +624,7 @@ document.addEventListener("click",function(e){
   else if(act==="edit")S.editing=true;
   else if(act==="target")setWeight(cv(a.target));
   else if(act==="unit"){var to=b.dataset.u;if(to!==S.unit){var cur=weight(),was=S.edit;S.edit=null;setUnit(to);setWeight(rs(to==="kg"?cur/KG:cur*KG));S.draft={};S.edit=was}}
-  else if(act==="blk"&&(+b.dataset.d<0||dbl("blk"+S.rack))){var cb=S.lift[S.rack]||0,nb=Math.max(0,Math.min(LIFTS.length-1,cb+(+b.dataset.d)));
+  else if(act==="blk"&&dbl("blk"+b.dataset.d+S.rack)){var cb=S.lift[S.rack]||0,nb=Math.max(0,Math.min(LIFTS.length-1,cb+(+b.dataset.d)));
     if(nb!==cb){S.lift[S.rack]=nb;S.draft={};applyLift();var al=active(S.rack);if(al.length)pick(nextIn(S.rack,al[al.length-1].id));toast("Rack "+S.rack+" is on block "+(nb+1)+": "+LIFTS[nb].n)}}
   else if(act==="setw")setWeight(+b.dataset.w);
   else if(act==="bar"){S.barI[S.unit]=+b.dataset.i;setUnit(S.unit)}
