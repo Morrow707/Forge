@@ -43,3 +43,17 @@ Added later the same day:
   app upright and let the station route alone follow the device. A web browser cannot be locked.
   Scott, same day: "same rule for ipads, lock everything but the station." iPad allows all four orientations today.
   Then, final: "actually, no, let everything rotate on ipad." So: iPhone locks everything but the station; iPad is left as it is, every screen free to turn.
+
+Twelve more, all yes ("yes to all even the smaller ones"):
+- Every set records which tablet or phone entered it.
+- A new best typed on a student's phone still updates the max by itself (Scott wants no manual step);
+  it is marked "from a phone" and the coach can undo it in one tap. This reading of his "yes" to a
+  two-way question was my choice; he has not confirmed it.
+- Two athletes with the same name show a jersey number.
+- Someone not in Forge yet can be added by name for today; their sets are linked to an account later.
+- Supersets: a block can hold two lifts, with an A/B switch.
+- Timed work counts seconds instead of reps.
+- The coach can change sets and reps for every rack mid-practice from their phone.
+- An athlete with no max opens at the empty bar; their first set starts it.
+- A tablet that joined before can reopen with no connection. Several teams: one code each.
+- A short first-time walk-through. Included in the coach plan, no extra charge.
