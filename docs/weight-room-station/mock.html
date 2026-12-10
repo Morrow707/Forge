@@ -420,6 +420,49 @@ header.st::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px
   .blk.sm .eyebrow{display:none}
   .bpeople button{padding:3px 10px}
 }
+/* A phone held upright: one-line header, racks and athletes as single scrolling lines, the block on one row, so the weight is on the first screen. */
+@media (max-width:600px){
+  header.st{padding-block:6px;gap:8px;flex-wrap:nowrap}
+  header.st .eyebrow,header.st .stat span:not(.ok){display:none}
+  header.st .stat{flex-wrap:nowrap;gap:8px}
+  header.st .stat .ok{font-size:11px;white-space:nowrap}
+  h1{font-size:20px}
+  header.st .btn{min-height:34px;padding:0 10px;font-size:12px;white-space:nowrap}
+  main{padding-block:8px 32px}
+  .rk-main .racks{margin-bottom:8px;padding-bottom:2px}
+  .rk-main .racks button{min-width:0;padding:6px 10px}
+  .rk-main .racks button span{display:none}
+  .rk-main .racks button b{font-size:14px}
+  .rk-main .lift{margin-bottom:8px;gap:4px}
+  .rk-main .blk{gap:8px;width:100%}
+  .rk-main .blk>div{flex:1 1 0;min-width:0}
+  .rk-main .blk b{font-size:20px}
+  .rk-main .blk .eyebrow{font-size:10px}
+  .rk-main .blk>button{flex:none;padding:6px 8px;font-size:12px}
+  .rk-main .blk .units{order:5;flex-basis:100%}
+  .rk-main .rest{font-size:12px}
+  .rk-main .people{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:6px;margin-bottom:8px}
+  .rk-main .people button{flex:none;display:inline-flex;gap:8px;align-items:baseline;padding:7px 12px}
+  .rk-main .people button b{font-size:15px}
+  .rk-main .people .dots{display:none}
+  .rk-main .addath{padding:5px 10px;font-size:11px}
+  .panel{padding:14px}
+  .who .name{font-size:28px}
+  .rk-main .chip{width:46px;height:46px;font-size:19px;border-width:2px}
+  .rk-main .chip.sm{font-size:14px}
+  .rk-main .chip small{display:none}
+  .rk-main .pad{gap:5px}
+  .rk-main .sw{width:84px;margin-right:0}
+  .rk-main .sw[aria-checked=true]::after{transform:translateX(50px)}
+  .bar{height:96px}
+  .blk.sm .eyebrow{display:none}
+  .blk.sm>button small{display:none}
+  .bigv{gap:10px}
+  .bsave{min-height:80px;font-size:32px!important}
+  .bnum{font-size:clamp(96px,30vw,160px)}
+  .bnum.sm{font-size:clamp(64px,18vw,96px)}
+  .bname{font-size:clamp(36px,11vw,56px)}
+}
 /* Tab styles for the 1-6 strip, switched from the top strip */
 :root[data-tabs] .views button{transform:none!important;box-shadow:none!important;text-shadow:none!important}
 :root[data-tabs=line] .views{gap:22px}
