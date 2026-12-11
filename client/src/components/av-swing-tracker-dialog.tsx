@@ -614,20 +614,10 @@ export function AvSwingTrackerDialog({
               </div>
             )}
 
-            {(analyzing || saving) && (
-              <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-black/60">
-                <div className="h-8 w-8 animate-spin rounded-full border-2 border-teal-400 border-t-transparent" />
-                <p className="text-sm text-white">
-                  {analyzing
-                    ? t("Analyzing swing, {analyzedFrames} frames processed…", { analyzedFrames })
-                    : t("Saving your video… {percent}%", { percent: Math.round(uploadProgress * 100) })}
-                </p>
-                {analyzing && (
-                  <Button variant="outline" size="sm" onClick={cancelAnalysis}>
-                    <XCircle className="h-4 w-4" />
-                    {t("Cancel")}
-                  </Button>
-                )}
+            {(analyzing || saving) && !recording && (
+              <div className="absolute left-1/2 top-[max(0.75rem,env(safe-area-inset-top))] z-10 flex max-w-[80%] -translate-x-1/2 items-center gap-2 rounded-full bg-black/60 px-3 py-1.5 text-xs text-white">
+                <div className="h-3 w-3 shrink-0 animate-spin rounded-full border-2 border-teal-400 border-t-transparent" />
+                {t("Your last take is still being read. You can film the next one now.")}
               </div>
             )}
 
@@ -651,7 +641,7 @@ export function AvSwingTrackerDialog({
           </div>
 
           <div className="absolute inset-x-0 bottom-0 z-10 flex flex-wrap items-center justify-center gap-2 bg-gradient-to-t from-black/80 via-black/40 to-transparent px-3 pb-[max(1rem,env(safe-area-inset-bottom))] pt-8">
-            {!recording && !analyzing && !saving && (
+            {!recording && (
               <Button
                 size="lg"
                 onClick={() => {
@@ -668,11 +658,6 @@ export function AvSwingTrackerDialog({
               <Button size="lg" variant="secondary" onClick={stopTracking}>
                 <Square className="h-4 w-4" />
                 {t("Stop")}
-              </Button>
-            )}
-            {(analyzing || saving) && (
-              <Button size="lg" variant="secondary" disabled>
-                {analyzing ? t("Analyzing…") : t("Saving… {percent}%", { percent: Math.round(uploadProgress * 100) })}
               </Button>
             )}
           </div>

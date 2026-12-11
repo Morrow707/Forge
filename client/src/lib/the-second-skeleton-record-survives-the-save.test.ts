@@ -51,4 +51,11 @@ describe("the MediaPipe record through the save", () => {
     const saved = recording.partial().parse({ secondSkeleton: report });
     expect(saved.secondSkeleton).toEqual(report);
   });
+
+  it("keeps the count of why reads found nobody (2026-12-11)", () => {
+    const reads = { reads: 344, seekFailed: 0, noPose: 300, notPlausible: 44, onePersonAsked: 344, onePersonFound: 120, slowestReadMs: 61 };
+    const recording = trackingDiagnosticsSchema.shape.recording.unwrap().unwrap();
+    const saved = recording.partial().parse({ secondSkeleton: { ...report, reads } });
+    expect((saved.secondSkeleton as { reads?: unknown }).reads).toEqual(reads);
+  });
 });

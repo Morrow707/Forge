@@ -41,6 +41,20 @@
         "heldOutMeanAbsErrorPct": 7.38,
         "allInMeanAbsErrorPct": 2.44
       }
+    },
+    {
+      "id": "lidar-bench-press-v1",
+      "exercise": "Bench Press",
+      "date": "2026-12-11",
+      "readAt": "pose_depth",
+      "biasFraction": -0.226,
+      "uncertaintyFloor": 0.1834,
+      "evidence": {
+        "takes": 4,
+        "meanAbsErrorPctBefore": 5.22,
+        "heldOutMeanAbsErrorPct": 3.65,
+        "allInMeanAbsErrorPct": 3.44
+      }
     }
   ]
 }

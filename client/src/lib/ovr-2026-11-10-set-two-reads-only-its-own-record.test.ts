@@ -53,7 +53,7 @@ const ROW_DRIVE_BEFORE = 0.02;
 
 /** liveErrorPct on the two new ledger rows (as filmed: bench -14.8, press +10.1). */
 const BENCH_SET2_LIVE = -10.83; // -10.83 after round thirty-six (bench depth 0.11); -10.37 before
-const PRESS_SET2_LIVE = 0.77; // 0.77 after round thirty-six (press 3D 0.06); 0.17 before
+const PRESS_SET2_LIVE = 1.25; // 1.25 after round thirty-seven (press 3D 0.07); 0.77 after round thirty-six; 0.17 before
 
 const TRACE_UNITS_PER_UNIT = 100;
 const CM_PER_IN = 2.54;

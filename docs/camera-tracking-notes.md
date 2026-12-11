@@ -14,7 +14,97 @@ check that withholds a number the pipeline already computed is wrong as written:
 
 See the RULE #1 section at the top of CLAUDE.md for the full statement.
 
-## STATUS BOARD -- READ THIS FIRST ON ANY CALIBRATION DAY (updated 2026-12-08, round thirty-six: set 2 of bench and press, sets 3-4 of the row, on build 929)
+## STATUS BOARD -- READ THIS FIRST ON ANY CALIBRATION DAY (updated 2026-12-11, round thirty-seven: bench, dumbbell press, single-arm row right then left)
+
+**2026-12-11, ROUND THIRTY-SEVEN: BENCH 135x8, DUMBBELL PRESS 30lb, SINGLE-ARM ROW 70lb RIGHT THEN LEFT, ALL AT 0.5x.**
+Fixture `ovr-2026-12-11-export.json`, test `round-thirty-seven.test.ts`, four ledger rows `2026-12-11-*`. The build
+on the phone was not read off the run list (931 or later).
+
+OVR rules this round (Scott): the press skips its first 3 reps (reps 4-11 are the set). The row is logged on the OVR
+as Pendlay Row, 18 reps; the two reps near 0.5 m/s (rep 1 and rep 10) are set-ups; right is reps 2-9, left 11-18;
+right is filmed first.
+
+| take | OVR range / mean / peak | phone as filmed | after this round (replayed) |
+|---|---|---|---|
+| Row right | 45.70cm / 0.9275 / 1.445 | 2 reps of 272.7cm | 8 of 8, 45.3cm (-0.8%), 0.96 (+3%), 1.42 (-2%) |
+| Row left | 41.53cm / 0.8375 / 1.3275 | 45.4cm (+9.3%), 0.94, 1.70 | 40.3cm (-3.0%), 0.83 (-1%), 1.51 (+13%) |
+| Press | 53.57cm / 0.9025 / 1.4275 | 48.7cm (-9.1%), 0.86, 1.34 | range -8.55% (ledger), velocities as filmed |
+| Bench | 37.59cm / 0.69 / 0.99 | 36.9cm (-1.8%), 0.84 (+22%), 1.29 (+30%) | range -0.68% (ledger), mean +22% (open), peak 1.16 (+17%) |
+
+WHY THE RIGHT ROW BROKE AND THE LEFT DID NOT. From 3.7s to 6.2s, before the first pull, the working wrist (seen at
+about 0.3 confidence) read 4.4m away along the lift and came back. The excursion repair only fixed excursions
+shorter than 1.5s; this one lasted 2.4s, so it stayed, became one 538cm "rep", and the eight real pulls fell under
+the size gate. The left had no such jump. Where the wrist landmark went is not known: this take was saved as
+`scale_suspect`, and that save path did not send the skeleton frames up (bug, fixed below).
+
+WHAT WORKS NOW (do not undo):
+- `repairExcursionsThatComeBack` (bar-tracking.ts): a jump of at least the athlete's height that comes back is
+  repaired however long it lasts; under a body length the 1.5s limit stands. A jump is measured over its whole run
+  of fast steps (a stored trace shows a one-frame jump as a 3-step ramp). No other stored take moved.
+- The scale is taken at the working hand on a bent-over one-arm lift (`workingHandDepth`, recorded since 12-08,
+  `applied: true` now; `scaleAtBody` is what the bones and the skeleton are still taught with). Both row takes read
+  the working arm as the near one (ratio 0.887): right +11.8% -> -0.8%, left +9.3% -> -3.0%. Ledger field
+  `workingHandScaleRatio`. Only fires where the facing is clear and LiDAR gave a distance.
+- When the rep count was met, the lead-in is still tried and taken if its reps are clearly more alike
+  (`LEAD_IN_MORE_ALIKE` 0.6 of the other set's spread). The right row's eight were pulls 2-8 plus the stand-up
+  after the set (74.7cm over 0.84s); it now reads pull 1 cut from the pickup and pulls 2-8, which line up with the
+  OVR rep for rep within 6%. No other stored take changed its count.
+- A `scale_suspect` or scale-free take now sends its skeleton frames up (it sent none).
+- Bench: its own peak cap `maxPeakToMeanRatio` 1.45 (the sensor's own peak over mean: 1.435 today, 1.41 on 10-30).
+  12-11 peak 1.28 -> 1.16, 10-30 set 1 1.32 -> 1.18 (sensor 1.15), 10-30 set 3 1.51 -> 1.38 (sensor 1.14).
+- Bench: first learned LiDAR version `lidar-bench-press-v1` (bias -0.226, floor 0.183; 4 takes; 5.22% -> 3.65% held
+  out). Bench rows -7.75 / -10.56 / -1.84 -> -4.42 / -7.91 / -0.68. Bench standing 7.22% -> 6.17% over 12 sets.
+- Press: `body3DCorrectedUncertainty` 0.06 -> 0.07. Today -9.09 -> -8.55, 12-08 +9.63 -> +8.92. COST: the 15 press
+  sets average 8.56% -> 8.74% (older takes read high and move up 0.2-0.9). 0.08 and 0.1 are worse on average
+  (8.96%, 9.62%): do not take them without new takes that read low.
+- MediaPipe: when the several-people model sees nobody, the one-person model is asked on the same frame; every
+  take records why reads found nobody (`recording.secondSkeleton.reads`: seek failed / no pose / not plausible /
+  one-person asked and found / slowest read); the search no longer waits on one slow read past its deadline.
+
+KNOWN NOT TO WORK (measured this round; do not retry without new evidence):
+- Bench: letting the plate place the bar where the plate moves with the hands. Mean 0.83 -> 0.95, peak 1.52. The
+  plate's path does not predict the hands on this take (least-squares slope -0.12, residual 8cm).
+- Bench mean: `driveOnsetFraction` 0, `travelOnsetMarginM` 0.001 to 0.03, `velocitySmoothingMs` 200 to 300. None
+  moves the mean (0.83 at every value).
+- Press: loosening the 3D ruler past 0.07 (see cost above).
+- Row LiDAR: a learned version for readings at the feet. Four takes, held (does not bring them closer held out).
+
+OPEN, WITH WHAT WAS TRIED AND WHAT THE NEXT TAKE MUST RECORD:
+- Bench mean +22%. The wrists sit still at the chest for 0.1-0.3s and then rise in 0.33-0.47s; the sensor's press
+  takes 0.48-0.54s. The slow start of each press is missing from the trace, and the grinding last rep (sensor 1.05s
+  at 0.40) reads 0.61s at 0.70. Tried: everything in the list above. MediaPipe is the system meant to fill the
+  chest; it followed another person (2.1 torso lengths off Apple, 3 people in view) and filled nothing. Next bench:
+  read `secondSkeleton.reads` and `agreement`, and `lifterChosenAmongSeveral` (0 today with 3 people in view).
+- MediaPipe found a body on 0 of 344 / 301 / 450 reads on the row and press takes (about 6ms a read). On 12-08, one
+  build earlier, it found the lifter on the same lifts. Cause not known from the record. The fallback and the
+  counters above are what the next take records to settle it.
+- Row left: the last pull runs into the stand-up (70cm over 0.77s) and is one rep. The set's range and mean do not
+  change with or without it (45.4cm either way); its own rep row is wrong. The rest-at-top rule does not cut it
+  because the hand never rests between the pull and the stand-up. Next: a trailing version of the lead-in rule,
+  tested on this fixture and the right side's.
+- Press: Forge's first rep is cut from the clean (lead-in) and left out of the set's numbers, as built, so the set
+  is 7 measured presses against the sensor's 8.
+- Bench with NO logged rep count replays as 1 rep of 75.6cm. Not what happened on the phone (the count was logged);
+  seen in replay only. Not fixed.
+
+NO WAIT BETWEEN TAKES (Scott: "I should be able to go from drill to drill to drill and film without it making me
+wait"). What he hit: the camera already closes at Stop and the read runs behind it, but opening the camera again
+drew "Analyzing recording, N frames processed" over it with Start Set hidden until the last take's read finished.
+Today's waits, off the export: right row 14.5s (file read), press 37s, bench 20s plus 45s of MediaPipe's search.
+- BUILT: `client/src/lib/take-read-queue.ts` + `use-av-body-tracking.ts`. File reads run one at a time in the
+  order takes were stopped. A recording made while any take is waiting for or in its read is NOT analysed live
+  (a live run resets the detectors the read is using); it is read from its file when its turn comes. Each take's
+  live frames, length and cancel flag are its own. The double-tap guard covers the Stop only (it used to be held
+  through the read, so a second take stopped during the first's read would have come back with nothing).
+- BUILT: in the five dialogs that close at Stop (bar, jump, kettlebell, med ball, swing) the full-screen
+  "Analyzing" cover is a small note ("Your last take is still being read. You can film the next one now.") and
+  Start Set stays. Closing the bar camera no longer cancels a read in progress.
+- NOT BUILT: sprint, mechanics and sled. Their dialog stays open after Stop to show the result for review, so the
+  wait there is part of that screen; the queue underneath is the same. No native (Swift) change was made.
+- NOT RUN ON A PHONE. The queue is tested by running it (`take-read-queue.test.ts`, three mutations caught); the
+  hook and the dialogs are checked by reading the source only. A take filmed during another's read always goes the
+  file path, so it takes longer to finish than a live one; `recording.analysisPath` and the debug console line
+  "recording while N earlier take(s) are still being read" say when that happened.
 
 **2026-12-11, NO FILMING: EVERY TRACKER READS ITS OWN RECORD AND HANDS OVERWATCH ITS OWN SETTINGS. HELD ON THE DEVELOPMENT BRANCH.**
 Scott: "Make every camera system work on every lift, also make sure they are separate but equal ... changing something

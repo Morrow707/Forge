@@ -966,15 +966,20 @@ export function AvBarTrackerDialog({
     trackingDiagnostics: TrackingDiagnostics,
     uploadPromise: Promise<{ status: "uploaded"; url: string } | { status: "queued" }> | null,
     forSetNumber: number,
+    // THE SKELETON GOES UP WITH A SUSPECT TAKE TOO (2026-12-11, round thirty-seven). The right
+    // single-arm row was saved as scale_suspect with no skeleton frames, so the one take whose
+    // wrist read 4.4m away has no per-frame body record to say where it went. A take the pipeline
+    // doubts is the one whose record matters most.
+    skeletonFrames: PoseFrame[] | null,
   ) {
     const withDiagnostics: RepMetrics = { ...metrics, captureDeviceInfo, trackingDiagnostics };
     if (recordVideo && uploadPromise) {
-      onCapture(withDiagnostics, undefined, forSetNumber);
+      onCapture(withDiagnostics, undefined, forSetNumber, skeletonFrames);
       onOpenChange(false);
       uploadInBackground(uploadPromise, videoContext ?? { label: exerciseName });
       return;
     }
-    onCapture(withDiagnostics, undefined, forSetNumber);
+    onCapture(withDiagnostics, undefined, forSetNumber, null);
     onOpenChange(false);
   }
 
@@ -986,6 +991,7 @@ export function AvBarTrackerDialog({
     trackingDiagnostics: TrackingDiagnostics,
     uploadPromise: Promise<{ status: "uploaded"; url: string } | { status: "queued" }> | null,
     forSetNumber: number,
+    skeletonFrames: PoseFrame[] | null,
   ) {
     const metrics: RepMetrics = {
       ...EMPTY_REP_METRICS,
@@ -1015,7 +1021,7 @@ export function AvBarTrackerDialog({
         // Same as the refusal path above: the set is handed up and the dialog closes now, and
         // the clip attaches itself when it lands. See uploadInBackground.
         toast.warning(t("{message} (Video uploading for your coach.)", { message: full }));
-        onCapture(metrics, undefined, forSetNumber);
+        onCapture(metrics, undefined, forSetNumber, skeletonFrames);
         onOpenChange(false);
         uploadInBackground(uploadPromise, videoContext ?? { label: exerciseName });
       } catch (err) {
@@ -1673,7 +1679,24 @@ export function AvBarTrackerDialog({
         : ((canUseHeight ? calibrateFromFrames(calibrationInput, ASSUMED_STATURE_IN) : null) ??
           shoulderWidthScaleFromFrames(calibrationInput, ASSUMED_STATURE_IN, posture, scaleTunables.maxShoulderSpanSpread).scale ??
           null);
-    const scaleFactor = scaleVerdict.scale ?? assumedScale;
+    const scaleAtBody = scaleVerdict.scale ?? assumedScale;
+    // ON A BENT-OVER ONE-ARM LIFT THE SCALE IS TAKEN AT THE WORKING HAND (2026-12-11, round
+    // thirty-seven). Every ruler measures the body: LiDAR at the feet, the shoulder span, the 3D
+    // bones. The hand hangs under its own shoulder, half a shoulder breadth nearer the phone or
+    // farther, and a nearer thing is bigger in the picture. Both 12-11 row takes read the working
+    // arm as the near one and shipped +11.8% and +9.3% of the sensor at the body's scale; at the
+    // hand they read -0.8% and -3.0%. Recorded since 12-08 as `workingHandDepth`, applied now.
+    // Only where the facing is clear and LiDAR gave a distance; otherwise the body's scale stands.
+    const handDepth = workingHandDepth({
+      frames: liftFrames,
+      workingHand: unilateralWorkingHand,
+      heightIn,
+      bodyDistanceM: lidarRuler.reading?.distanceM ?? null,
+      scaleAtBody,
+    });
+    const scaleAtHandApplies =
+      handDepth?.scaleAtHand != null && unilateralWorkingHand != null && !postureAllowsHeightCalibration(posture);
+    const scaleFactor = scaleAtHandApplies ? (handDepth?.scaleAtHand ?? scaleAtBody) : scaleAtBody;
     // WHAT THE OTHER RULERS SAID WITHOUT THE REMEMBERED BONE, for teaching it: a bone learned
     // from a scale it voted in is its own echo. Null unless two or more of them agreed.
     const consensusWithoutBodyModel = (() => {
@@ -2387,7 +2410,7 @@ export function AvBarTrackerDialog({
     // of 3mm, 2026-11-16), so the remembered bones could never give back a scale. A bone learned
     // and a bone read have to be the same measurement, or the difference lands in every distance.
     const limbMeasurementsM = independentTeacher
-      ? measureLimbsInMetres(calibrationInput, scaleFactor)
+      ? measureLimbsInMetres(calibrationInput, scaleAtBody)
       : lidarTeacherScale != null
         ? measureLimbsInMetres(calibrationInput, lidarTeacherScale)
         : consensusWithoutBodyModel != null
@@ -2541,7 +2564,8 @@ export function AvBarTrackerDialog({
           }),
           uploadPromise,
           forSetNumber,
-        );
+        skeletonFrames,
+      );
         return;
       }
       // Not even a rep boundary could be found, so there is genuinely nothing to report.
@@ -2618,15 +2642,9 @@ export function AvBarTrackerDialog({
       // The LiDAR reading beside every other ruler, as ratios, so overwatch's cross-check (does
       // the body agree with the floor? does the plate?) is in the export on every take.
       calibrationDiagnostics.bodyLoss = measureBodyLoss(rawFrames);
-      // One-arm lifts: which arm is nearer the phone and what the scale would be at that hand.
-      // Recorded only -- see working-hand-depth.ts.
-      calibrationDiagnostics.workingHandDepth = workingHandDepth({
-        frames: liftFrames,
-        workingHand: unilateralWorkingHand,
-        heightIn,
-        bodyDistanceM: lidarRuler.reading?.distanceM ?? null,
-        scaleAtBody: scaleFactor,
-      });
+      // One-arm lifts: which arm is nearer the phone, the scale at that hand, and whether the take
+      // used it -- see working-hand-depth.ts.
+      calibrationDiagnostics.workingHandDepth = handDepth ? { ...handDepth, applied: scaleAtHandApplies } : null;
       calibrationDiagnostics.lidarFloor = {
         scan: recordingStats.lidarFloor ?? null,
         unavailableBecause: recordingStats.lidarFloorUnavailableBecause ?? null,
@@ -2675,7 +2693,7 @@ export function AvBarTrackerDialog({
         lidarTeacherScale != null
           ? { scale: lidarTeacherScale, source: "lidar" }
           : independentTeacher && (SKELETON_TEACHERS as readonly string[]).includes(scaleSource)
-            ? { scale: scaleFactor, source: scaleSource as string }
+            ? { scale: scaleAtBody, source: scaleSource as string }
             : null;
       const skeletonMetres = skeletonTeacher ? measureLimbsInMetres(liftFrames, skeletonTeacher.scale) : null;
       calibrationDiagnostics.bodySkeleton = {
@@ -2945,7 +2963,8 @@ export function AvBarTrackerDialog({
           }),
           uploadPromise,
           forSetNumber,
-        );
+        skeletonFrames,
+      );
         return;
       }
 
@@ -3048,6 +3067,7 @@ export function AvBarTrackerDialog({
         }),
         uploadPromise,
         forSetNumber,
+        skeletonFrames,
       );
       return;
     }
@@ -3306,8 +3326,11 @@ export function AvBarTrackerDialog({
                 // right after, not gated on that cancel completing -- this button's whole job is
                 // being a guaranteed way out even if analysis/recording itself is hung, the same
                 // problem that made waiting on it unacceptable in the first place.
-                if (analyzing) cancelAnalysis();
-                else if (recording) void cancelRecording();
+                // 2026-12-11: closing the camera no longer cancels a take that is being read in
+                // the background (the athlete opens the camera for the next take while the last
+                // one is read, and closing it must not cost the last one its numbers). The set
+                // card is where a read in progress shows.
+                if (recording) void cancelRecording();
                 onOpenChange(false);
               }}
               className="absolute right-3 top-[max(0.75rem,env(safe-area-inset-top))] z-10 flex h-9 w-9 items-center justify-center rounded-full bg-black/50 text-white backdrop-blur-sm transition-colors hover:bg-black/70"
@@ -3322,29 +3345,10 @@ export function AvBarTrackerDialog({
               </div>
             )}
 
-            {(analyzing || saving) && (
-              <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-black/60">
-                <div className="h-8 w-8 animate-spin rounded-full border-2 border-teal-400 border-t-transparent" />
-                <p className="text-sm text-white">
-                  {/* The upload now starts the instant the recording exists, running
-                      concurrently with analysis instead of waiting for it -- so both are
-                      routinely true at once. Analyzing's own progress stays the headline
-                      number while it's still running (saving is happening quietly behind it),
-                      and only takes over once analysis is done but the upload still has a tail
-                      left. */}
-                  {analyzing
-                    ? t("Analyzing recording, {analyzedFrames} frames processed…", { analyzedFrames })
-                    : t("Saving your video… {percent}%", { percent: Math.round(uploadProgress * 100) })}
-                </p>
-                {/* Cancel only applies to the on-device analysis pass (cancelAnalysis calls
-                    the native cancelAvAnalysis) -- shown exactly while analysis is still
-                    running, independent of whether the (now-concurrent) upload has finished. */}
-                {analyzing && (
-                  <Button variant="outline" size="sm" onClick={cancelAnalysis}>
-                    <XCircle className="h-4 w-4" />
-                    {t("Cancel")}
-                  </Button>
-                )}
+            {(analyzing || saving) && !recording && (
+              <div className="absolute left-1/2 top-[max(0.75rem,env(safe-area-inset-top))] z-10 flex max-w-[80%] -translate-x-1/2 items-center gap-2 rounded-full bg-black/60 px-3 py-1.5 text-xs text-white">
+                <div className="h-3 w-3 shrink-0 animate-spin rounded-full border-2 border-teal-400 border-t-transparent" />
+                {t("Your last take is still being read. You can film the next one now.")}
               </div>
             )}
 
@@ -3353,7 +3357,7 @@ export function AvBarTrackerDialog({
                 front has not taken a slightly worse video -- they have taken one where bar drift,
                 the fault that matters most on that lift, points straight at the lens and cannot
                 be seen at all. Telling them afterwards costs them the set. */}
-            {!recording && !analyzing && !saving && !guidanceDismissed && filmGuidance && (
+            {!recording && !guidanceDismissed && filmGuidance && (
               <div className="absolute inset-0 z-20 flex items-center justify-center bg-black/70 p-6">
                 <div className="relative w-full max-w-sm rounded-lg bg-neutral-900 p-5 text-sm text-white shadow-xl">
                   <button
@@ -3379,7 +3383,7 @@ export function AvBarTrackerDialog({
               </div>
             )}
 
-            {!recording && !analyzing && !saving && !heightIn && (
+            {!recording && !heightIn && (
               <div className="absolute inset-x-4 top-1/2 -translate-y-1/2 rounded-md bg-amber-500/80 px-3 py-2 text-center text-sm font-semibold text-black">
                 {t("Add your height in your profile to get calibrated numbers from this camera.")}
               </div>
@@ -3405,7 +3409,7 @@ export function AvBarTrackerDialog({
           </div>
 
           <div className="absolute inset-x-0 bottom-0 z-10 flex flex-wrap items-center justify-center gap-2 bg-gradient-to-t from-black/80 via-black/40 to-transparent px-3 pb-[max(1rem,env(safe-area-inset-bottom))] pt-8">
-            {!recording && !analyzing && !saving && (
+            {!recording && (
               <Button
                 size="lg"
                 onClick={() => {
@@ -3429,11 +3433,6 @@ export function AvBarTrackerDialog({
               <Button size="lg" variant="secondary" onClick={stopTracking}>
                 <Square className="h-4 w-4" />
                 {t("Stop Set")}
-              </Button>
-            )}
-            {(analyzing || saving) && (
-              <Button size="lg" variant="secondary" disabled>
-                {analyzing ? t("Analyzing…") : t("Saving… {percent}%", { percent: Math.round(uploadProgress * 100) })}
               </Button>
             )}
           </div>

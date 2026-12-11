@@ -28,6 +28,7 @@ import { buildSkeletonReplayFrames } from "@/lib/vision-body-landmarks";
 import type { PoseFrame } from "@/lib/pose-tracking";
 import { salvageFailedAnalysis } from "@/lib/stalled-analysis-salvage";
 import { describeSecondSkeleton, startSecondSkeleton } from "@/lib/second-skeleton-runner";
+import { readInTurn, takeBeingRead, takesAwaitingTheirRead } from "@/lib/take-read-queue";
 import { learnedSecondSkeletonFor } from "@shared/second-skeleton-learning";
 import { detectorTeachingFrames } from "@/lib/detector-teaching";
 
@@ -69,6 +70,9 @@ const ANALYSIS_SAMPLE_STRIDE = 2;
 // orientation defaults to portrait, which is every tracker except the sprint one. See
 // AvBodyTrackingPlugin.swift's captureOrientation for why a sprint wants landscape and why
 // only a sprint is worth the sideways UI a portrait-locked app gives in exchange.
+// Filming the next take while the last one is still being read: see take-read-queue.ts.
+type LiveTake = { frames: NativePoseFrame[]; unsubscribe: () => void; startedAt: number };
+
 export function useAvBodyTracking(active: boolean, orientation?: "portrait" | "landscape") {
   const containerRef = useRef<HTMLDivElement>(null);
   const [supported, setSupported] = useState<boolean | null>(null);
@@ -83,10 +87,19 @@ export function useAvBodyTracking(active: boolean, orientation?: "portrait" | "l
    * re-delivered every tick, so without this each line would repeat forever. */
   const mirroredDiagRef = useRef<Set<string>>(new Set());
   const [recording, setRecording] = useState(false);
-  const [analyzing, setAnalyzing] = useState(false);
+  const [analyzing, setAnalyzingFlag] = useState(false);
+  // How many of THIS dialog's takes are still being read; `analyzing` is "at least one".
+  const analysesInFlightRef = useRef(0);
+  const setAnalyzing = (on: boolean) => {
+    analysesInFlightRef.current = Math.max(0, analysesInFlightRef.current + (on ? 1 : -1));
+    setAnalyzingFlag(analysesInFlightRef.current > 0);
+  };
+  // The take being recorded now: its own live frames and its own listener (rule 3 above).
+  const liveTakeRef = useRef<LiveTake | null>(null);
   const [analyzedFrames, setAnalyzedFrames] = useState(0);
 
-  const recordingPathRef = useRef<string | null>(null);
+  // Every recording of this dialog's that is still being read (more than one when takes are filmed back to back).
+  const recordingPathsRef = useRef<Set<string>>(new Set());
   // Wall-clock length of the take, captured at stop. ANALYSIS PROGRESS IS MEASURED AGAINST IT.
   //
   // The native side reports no progress of its own, but every sampled frame already arrives as
@@ -94,12 +107,14 @@ export function useAvBodyTracking(active: boolean, orientation?: "portrait" | "l
   // into the take the analysis has reached is on the wire already, and dividing it by how long
   // the athlete actually filmed turns it into a real percentage instead of a spinner. Nothing
   // native has to change for this, which is why it lives here.
-  const recordedSecondsRef = useRef<number | null>(null);
-  const recordStartedAtRef = useRef<number | null>(null);
+  // The length is the take's own now (a local in doStopRecordingAndAnalyze, from LiveTake.startedAt):
+  // a ref here was overwritten by the next Record while the last take was still being read.
   // Distinguishes an analysis that failed for a real reason from one that stopped because
   // cancelAnalysis() was called -- analyzeAvRecording's promise rejects either way (see its
   // own comment), and only the former should surface as an `error` state.
-  const cancelledRef = useRef(false);
+  // The flag is the take's own ({ cancelled } in doStopRecordingAndAnalyze); this points at this
+  // dialog's take whose read is running or waiting, for the Cancel button.
+  const takesInFlightRef = useRef<{ cancelled: boolean }[]>([]);
   // See stopRecordingAndAnalyze's own comment -- true for the whole duration of one
   // stop-and-analyze call, so a second call arriving while the first is still in flight is a
   // safe no-op instead of racing the native plugin's own single-in-flight-recording state.
@@ -272,13 +287,10 @@ export function useAvBodyTracking(active: boolean, orientation?: "portrait" | "l
   // recording's still being processed).
   useEffect(() => {
     return () => {
-      if (recordingPathRef.current) void deleteAvRecording(recordingPathRef.current);
-      liveUnsubscribeRef.current?.();
+      recordingPathsRef.current.forEach((path) => void deleteAvRecording(path));
+      liveTakeRef.current?.unsubscribe();
     };
   }, []);
-  // See startRecording: live frames collect here from Record until the take is decided.
-  const liveFramesRef = useRef<NativePoseFrame[]>([]);
-  const liveUnsubscribeRef = useRef<(() => void) | null>(null);
 
   // PHASE 5B: A CALLER THAT SAYS WHAT IT IS FILMING GETS ITS ANALYSIS DONE BY THE TIME IT
   // STOPS. One that does not behaves exactly as before -- the native side will not build a
@@ -304,19 +316,28 @@ export function useAvBodyTracking(active: boolean, orientation?: "portrait" | "l
   }) {
     setError(null);
     setRecording(true);
-    recordStartedAtRef.current = Date.now();
+
     // LISTEN FROM THE FIRST FRAME, NOT FROM STOP. The live path emits its frames while the
     // athlete lifts. This hook used to subscribe only in stopRecordingAndAnalyze, which meant
     // every live frame was emitted into nothing -- so even a take the native side judged
     // complete would have produced no trace on this side. Kept in a ref, chosen or discarded
     // once analyzeAvRecording says which path produced the take.
-    liveFramesRef.current = [];
-    liveUnsubscribeRef.current?.();
-    liveUnsubscribeRef.current = onAvPoseFrame((frame) => {
-      if (frame.source === "live") liveFramesRef.current.push(frame);
-    });
+    liveTakeRef.current?.unsubscribe();
+    const frames: NativePoseFrame[] = [];
+    liveTakeRef.current = {
+      frames,
+      startedAt: Date.now(),
+      unsubscribe: onAvPoseFrame((frame) => {
+        if (frame.source === "live") frames.push(frame);
+      }),
+    };
+    // Rule 2 above: no live analysis while another take is waiting for or in its file read.
+    const anotherTakeIsBeingRead = takesAwaitingTheirRead() > 0;
+    if (anotherTakeIsBeingRead && options != null) {
+      logDebug("CAM", `recording while ${takesAwaitingTheirRead()} earlier take(s) are still being read: this take is read from its file when its turn comes`);
+    }
     startAvRecording({
-      liveAnalysis: options != null,
+      liveAnalysis: options != null && !anotherTakeIsBeingRead,
       sampleEveryNthFrame: ANALYSIS_SAMPLE_STRIDE,
       detectBox: options?.detectBox,
       trackingMode: options?.trackingMode,
@@ -339,9 +360,8 @@ export function useAvBodyTracking(active: boolean, orientation?: "portrait" | "l
   // already-started analysis).
   async function cancelRecording() {
     setRecording(false);
-    liveUnsubscribeRef.current?.();
-    liveUnsubscribeRef.current = null;
-    liveFramesRef.current = [];
+    liveTakeRef.current?.unsubscribe();
+    liveTakeRef.current = null;
     try {
       // ToPath, not the blob form: this recording is about to be deleted, and reading it meant
       // a full 720p re-encode of a clip nobody will ever watch.
@@ -421,13 +441,12 @@ export function useAvBodyTracking(active: boolean, orientation?: "portrait" | "l
       }
     | null
   > {
+    // The guard covers the STOP only (a double tap on Stop reaching the recorder twice). It used
+    // to be held through the whole read, which made a second take stopped during the first one's
+    // read come back with nothing.
     if (stoppingRef.current) return null;
     stoppingRef.current = true;
-    try {
-      return await doStopRecordingAndAnalyze(options);
-    } finally {
-      stoppingRef.current = false;
-    }
+    return doStopRecordingAndAnalyze(options);
   }
 
   async function doStopRecordingAndAnalyze(options?: {
@@ -463,8 +482,11 @@ export function useAvBodyTracking(active: boolean, orientation?: "portrait" | "l
     setRecording(false);
     setAnalyzing(true);
     setAnalyzedFrames(0);
-    cancelledRef.current = false;
     lastFailureRef.current = null;
+    // THIS TAKE'S OWN: its live frames and listener, its cancel flag, its length (rule 3).
+    const liveTake = liveTakeRef.current;
+    liveTakeRef.current = null;
+    const take = { cancelled: false };
     // Snapshot now, not at the very end -- diagLog is this render's closed-over value and
     // won't pick up anything the native side logs after this point anyway (the session's still
     // running, but the recording that snapshot describes has already stopped).
@@ -478,14 +500,17 @@ export function useAvBodyTracking(active: boolean, orientation?: "portrait" | "l
       // 720p upload copy it has been encoding beside it.
       ({ path, uploadPath, tilt } = await stopAvRecordingToPath());
     } catch (err) {
+      stoppingRef.current = false;
+      liveTake?.unsubscribe();
       setError(err instanceof Error ? err.message : "Couldn't save the recording");
       setAnalyzing(false);
       lastFailureRef.current = { stage: "stop_recording", detail: err instanceof Error ? err.message : String(err), framesRead: 0 };
       return null;
     }
-    recordingPathRef.current = path;
-    recordedSecondsRef.current =
-      recordStartedAtRef.current != null ? (Date.now() - recordStartedAtRef.current) / 1000 : null;
+    stoppingRef.current = false;
+    recordingPathsRef.current.add(path);
+    const recordedSeconds = liveTake ? (Date.now() - liveTake.startedAt) / 1000 : null;
+    takesInFlightRef.current.push(take);
     // THE CAMERA CLOSES HERE, before anything slow. Everything below runs behind a dismissed
     // dialog -- tracker dialogs stay mounted after close (lazyDialog, see CLAUDE.md) precisely
     // so a save path can finish afterwards.
@@ -522,7 +547,7 @@ export function useAvBodyTracking(active: boolean, orientation?: "portrait" | "l
       // the analysis got", and a frame Vision found no body in is just as analyzed as one it
       // did -- gating this on `tracked` would make the bar crawl on exactly the takes that are
       // hardest to read, which is when the athlete most needs to see something happening.
-      const totalSeconds = recordedSecondsRef.current;
+      const totalSeconds = recordedSeconds;
       if (options?.onAnalysisProgress && totalSeconds != null && totalSeconds > 0) {
         // Never 100 from here: the last sampled frame is not the end of the work (the summary,
         // the metrics and the diagnostics all follow it), and a bar sitting full while the
@@ -538,14 +563,22 @@ export function useAvBodyTracking(active: boolean, orientation?: "portrait" | "l
     // Set when the analysis failed and the frames it had already read are the take.
     let salvagedFrames: NativePoseFrame[] | null = null;
     const analysisStartedAt = Date.now();
-    try {
-      recordingStats = await analyzeAvRecording(
+    // One read at a time, in the order the takes were stopped; from this call until its read
+    // settles the take counts as awaiting, so a recording started meanwhile is not analysed live.
+    const read = readInTurn(take, () =>
+      analyzeAvRecording(
         path, ANALYSIS_SAMPLE_STRIDE, options?.detectBox, options?.trackingMode, options?.body3DStride, options?.handPoseStride
-      );
+      ),
+    ).finally(() => {
+      takesInFlightRef.current = takesInFlightRef.current.filter((t) => t !== take);
+    });
+    try {
+      recordingStats = await read;
     } catch (err) {
       unsubscribe();
+      liveTake?.unsubscribe();
       const detail = err instanceof Error ? err.message : String(err);
-      if (!cancelledRef.current) {
+      if (!take.cancelled) {
         // Reported whether or not the take is salvaged below: a recurring native hang (most
         // commonly AvBodyTrackingPlugin's own stall watchdog) needs a signal either way.
         Sentry.captureException(err instanceof Error ? err : new Error(String(err)), {
@@ -560,13 +593,13 @@ export function useAvBodyTracking(active: boolean, orientation?: "portrait" | "l
       }
       // RULE #1: a read that failed partway keeps what it read. Only the athlete's own cancel,
       // or a failure with no frame on either trace, comes back with nothing.
-      const salvaged = cancelledRef.current
+      const salvaged = take.cancelled
         ? null
         : salvageFailedAnalysis({
             fileFrames,
-            liveFrames: liveFramesRef.current,
+            liveFrames: liveTake?.frames ?? [],
             detail,
-            recordedSeconds: recordedSecondsRef.current,
+            recordedSeconds,
             elapsedSeconds: (Date.now() - analysisStartedAt) / MS_PER_SECOND,
           });
       if (!salvaged) {
@@ -574,10 +607,10 @@ export function useAvBodyTracking(active: boolean, orientation?: "portrait" | "l
         // AFTER the blob read, never before: deleting the original out from under an in-flight
         // re-encode is how a failed analysis would also cost the video.
         void blobPromise.catch(() => {}).then(() => deleteAvRecording(path));
-        recordingPathRef.current = null;
+        recordingPathsRef.current.delete(path);
         setAnalyzing(false);
-        lastFailureRef.current = { stage: cancelledRef.current ? "cancelled" : "analysis", detail, framesRead: fileFrames.length };
-        if (!cancelledRef.current) setError(detail || "Analysis failed");
+        lastFailureRef.current = { stage: take.cancelled ? "cancelled" : "analysis", detail, framesRead: fileFrames.length };
+        if (!take.cancelled) setError(detail || "Analysis failed");
         return null;
       }
       logDebug(
@@ -590,13 +623,11 @@ export function useAvBodyTracking(active: boolean, orientation?: "portrait" | "l
     // The recorder's own facts about the take, carried beside the analysis pass's.
     if (tilt.cameraTiltSamples || tilt.lidarFloor || tilt.lidarFloorUnavailableBecause || tilt.lidarScene) recordingStats = { ...recordingStats, ...tilt };
     unsubscribe();
-    liveUnsubscribeRef.current?.();
-    liveUnsubscribeRef.current = null;
+    liveTake?.unsubscribe();
     // THE TAKE IS WHICHEVER FEEDER THE NATIVE SIDE SAYS PRODUCED IT. A live trace the gate
     // accepted is complete by construction; a file read that ran means the live one was not,
     // and its frames are dropped rather than mixed in.
-    const liveFrames = liveFramesRef.current;
-    liveFramesRef.current = [];
+    const liveFrames = liveTake?.frames ?? [];
     const framesAsThePhoneChose =
       salvagedFrames ?? (recordingStats.analysisPath === "live" ? liveFrames.filter((f) => f.tracked) : fileFrames);
     // WITH SEVERAL PEOPLE IN THE PICTURE, THE LIFTER IS PICKED AGAIN NOW THAT THE TAKE IS WHOLE.
@@ -640,7 +671,7 @@ export function useAvBodyTracking(active: boolean, orientation?: "portrait" | "l
     } else if (recordingStats.liveFallbackReason) {
       logDebug("CAM", `live trace not used (${recordingStats.liveFallbackReason}); file read: ${rawFrames.length} frames`);
     }
-    recordingPathRef.current = null;
+    recordingPathsRef.current.delete(path);
     setAnalyzing(false);
     // Built here, once, for every caller -- see buildSkeletonReplayFrames' own comment for why
     // this is the only way iOS's skeleton replay can work at all (unlike Android/MediaPipe,
@@ -662,9 +693,15 @@ export function useAvBodyTracking(active: boolean, orientation?: "portrait" | "l
     return { blob, rawFrames, skeletonFrames, captureDeviceInfo, recordingStats, secondSkeletonFrames: second.mediapipeFrames };
   }
 
+  // Cancels THIS dialog's takes: the one being read is interrupted, one still waiting its turn
+  // never starts. Another dialog's read is left alone.
   function cancelAnalysis() {
-    cancelledRef.current = true;
-    void cancelAvAnalysis();
+    const mine = takesInFlightRef.current;
+    mine.forEach((t) => {
+      t.cancelled = true;
+    });
+    const running = takeBeingRead();
+    if (running && mine.includes(running)) void cancelAvAnalysis();
   }
 
   return {

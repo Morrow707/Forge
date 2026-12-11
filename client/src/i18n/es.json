@@ -7501,5 +7501,6 @@
   "Stop scanning": "Dejar de escanear",
   "Scan the code": "Escanear el código",
   "The clip could not be saved.": "No se pudo guardar el video.",
-  "{weight} lb": "{weight} lb"
+  "{weight} lb": "{weight} lb",
+  "Your last take is still being read. You can film the next one now.": "Tu última toma todavía se está leyendo. Ya puedes grabar la siguiente."
 }

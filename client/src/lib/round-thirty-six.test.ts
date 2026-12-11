@@ -49,11 +49,11 @@ const SIX_DIGITS = 6;
 const CM_PER_M = 100;
 const RAW_LIDAR_SCALE = 0.003433741414168391;
 const RAW_LIDAR_UNCERTAINTY = 0.06;
-const ROW_TAKES_AT_THE_FEET = 2;
+const ROW_TAKES_AT_THE_FEET = 4; // two this round, two more on 2026-12-11
 const OVERSIZED_RATIO = 1.6;
 const PICKUP_ABOVE_HANG = 0.2;
 const BENCH_DEPTH = 0.11;
-const PRESS_3D = 0.06;
+const PRESS_3D = 0.07; // round thirty-seven (2026-12-11) stepped it from this round's 0.06
 const ROW_DEPTH = 0.65;
 const REPLAY_UNDER_SHIPPED = 0.75;
 const COMMENT_STARTS = ["//", "/*", "*"];
@@ -165,9 +165,11 @@ describe("a learned LiDAR version applies only to the kind of reading it was lea
     expect(learnedLidarFor(PRESS, LIDAR_VERSIONS, "pose_depth")).toBeNull();
   });
 
-  it("the row is back to recording: two takes read at the feet, three needed", () => {
+  // Two takes at the feet this round left the row recording; the two of 2026-12-11 make four, and a
+  // correction learned from them does not bring them closer, so it holds.
+  it("the row left its pose-depth version behind: takes read at the feet are scored on their own", () => {
     const row = lidarLearnings().find((l) => l.exercise === ROW);
-    expect(row?.status).toBe("recording");
+    expect(row?.status).toBe("hold");
     expect(row?.readAt).toBe("feet");
     expect(row?.takes).toBe(ROW_TAKES_AT_THE_FEET);
   });

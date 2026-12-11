@@ -116,7 +116,7 @@ describe("a sprint or mechanics take whose analysis failed writes a row", () => 
 describe("the bar tracker and the sled, 2026-11-29", () => {
   it("the bar falls back to an assumed stature only when the vote produced nothing", () => {
     const src = read("av-bar-tracker-dialog.tsx");
-    expect(src).toContain("const scaleFactor = scaleVerdict.scale ?? assumedScale;");
+    expect(src).toContain("const scaleAtBody = scaleVerdict.scale ?? assumedScale;");
     expect(src).toMatch(/const assumedScale =\s*scaleVerdict\.scale != null\s*\? null/);
     expect(src).toContain("assumedStatureIn: assumedScale != null ? ASSUMED_STATURE_IN : null,");
   });

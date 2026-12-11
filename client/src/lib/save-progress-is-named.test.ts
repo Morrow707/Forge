@@ -34,7 +34,8 @@ describe("both halves of the wait have their own bar", () => {
     // sampled frame arrives carrying its own timestamp into the clip, and it is divided by how
     // long the athlete actually filmed. No timer, no easing, no fabricated ramp.
     expect(hook).toContain("Math.round((frame.timestamp / totalSeconds) * 100)");
-    expect(hook).toContain("const totalSeconds = recordedSecondsRef.current;");
+    // The length is the take's own since 2026-12-11 (a ref was overwritten by the next Record while this take was read).
+    expect(hook).toContain("const totalSeconds = recordedSeconds;");
   });
 
   it("does not let the analysis bar reach 100 on its own", () => {

@@ -23,7 +23,7 @@ const ONE_DECIMAL = 1;
 const PERCENT = 100;
 const BENCH_3D_STEP = 0.29; // 0.29 after round thirty-three
 /** Round twenty-seven set 0.06; twenty-eight took it to 0.055 and twenty-nine to 0.05; the evidence keeps all three. */
-const PRESS_3D_STEP = 0.06; // 0.06 after round thirty-six (press 3D 0.06); 0.045 before; 0.045 after round thirty-three
+const PRESS_3D_STEP = 0.07; // 0.07 after round thirty-seven (2026-12-11); 0.06 after round thirty-six (press 3D 0.06); 0.045 before; 0.045 after round thirty-three
 const ROW_DEPTH_STEP = 0.55;
 const ROUND_27_EVIDENCE_HEAD = "2026-11-24, round twenty-seven";
 

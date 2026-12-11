@@ -42,10 +42,32 @@ describe("a trace that leaves and comes back faster than a body can move", () =>
     expect(repairExcursionsThatComeBack(moved, BAR_TOP_SPEED_MPS).excursions).toBe(0);
   });
 
-  it("one that stays away longer than the limit is left alone", () => {
+  it("one under a body length that stays away longer than the limit is left alone", () => {
+    const UNDER_A_BODY_Y = REST_Y + 1.7;
+    const longAway = Math.ceil((TELEPORT_MAX_SECONDS * 1000) / FRAME_MS) + FRAMES_AWAY;
+    const slow = [...flat(0, FRAMES_BEFORE, REST_Y), ...flat(FRAMES_BEFORE, longAway, UNDER_A_BODY_Y), ...flat(FRAMES_BEFORE + longAway, FRAMES_AFTER, REST_Y)];
+    expect(repairExcursionsThatComeBack(slow, BAR_TOP_SPEED_MPS, STATURE_IN).excursions).toBe(0);
+  });
+
+  it("one further than the athlete is tall is repaired however long it stays away (the 12-11 right row, 2.4s)", () => {
     const longAway = Math.ceil((TELEPORT_MAX_SECONDS * 1000) / FRAME_MS) + FRAMES_AWAY;
     const slow = [...flat(0, FRAMES_BEFORE, REST_Y), ...flat(FRAMES_BEFORE, longAway, FAR_Y), ...flat(FRAMES_BEFORE + longAway, FRAMES_AFTER, REST_Y)];
-    expect(repairExcursionsThatComeBack(slow, BAR_TOP_SPEED_MPS).excursions).toBe(0);
+    const repaired = repairExcursionsThatComeBack(slow, BAR_TOP_SPEED_MPS, STATURE_IN);
+    expect(repaired.excursions).toBe(1);
+    expect(repaired.framesRepaired).toBe(longAway);
+  });
+
+  it("a jump drawn as a ramp of fast steps is measured whole, not a step at a time", () => {
+    const RAMP_STEPS = 3;
+    const step = (FAR_Y - REST_Y) / RAMP_STEPS;
+    const up = Array.from({ length: RAMP_STEPS - 1 }, (_, k) => point(FRAMES_BEFORE + k, REST_Y + step * (k + 1)));
+    const top = flat(FRAMES_BEFORE + RAMP_STEPS - 1, FRAMES_AWAY, FAR_Y);
+    const downFrom = FRAMES_BEFORE + RAMP_STEPS - 1 + FRAMES_AWAY;
+    const down = Array.from({ length: RAMP_STEPS - 1 }, (_, k) => point(downFrom + k, FAR_Y - step * (k + 1)));
+    const ramped = [...flat(0, FRAMES_BEFORE, REST_Y), ...up, ...top, ...down, ...flat(downFrom + RAMP_STEPS - 1, FRAMES_AFTER, REST_Y)];
+    const repaired = repairExcursionsThatComeBack(ramped, BAR_TOP_SPEED_MPS, STATURE_IN);
+    expect(repaired.excursions).toBe(1);
+    expect(Math.max(...repaired.points.map((p) => p.y))).toBeLessThan(REST_Y + step);
   });
 
   it("a jump the athlete could reach is left alone, however fast: a rough trace reads real presses that way", () => {

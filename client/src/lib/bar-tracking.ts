@@ -845,6 +845,15 @@ export const TELEPORT_SPEED_MULTIPLE = 2;
 export const TELEPORT_MAX_SECONDS = 1.5;
 export const TELEPORT_RETURN_FRACTION = 0.25;
 export const TELEPORT_MIN_JUMP_OF_STATURE = 0.75;
+// A JUMP LONGER THAN THE WHOLE BODY HAS NO TIME LIMIT (2026-12-11, round thirty-seven). The right
+// single-arm row read the working hand 4.4 metres from where it was for 2.4 seconds while the
+// athlete set up, then came back. 2.4s is past TELEPORT_MAX_SECONDS, so it was left in, became one
+// 538cm "rep", and the eight real pulls fell under the relative amplitude gate: the set saved 2
+// reps of 273cm. A hand cannot be further from itself than the athlete is tall, however long the
+// wrong read lasts, so a jump of at least this share of the athlete's height that comes back the
+// same way is repaired whatever its length. Under it the 1.5s limit stands, because a real move
+// of under a body length can be held.
+export const TELEPORT_NO_TIME_LIMIT_OF_STATURE = 1;
 /** The jump floor when no height is on file: three quarters of a 2m body. */
 export const TELEPORT_MIN_JUMP_FALLBACK_M = 1.5;
 const TELEPORT_METRES_PER_INCH = 0.0254;
@@ -861,6 +870,7 @@ export function repairExcursionsThatComeBack(
     heightIn != null && heightIn > 0
       ? heightIn * TELEPORT_METRES_PER_INCH * TELEPORT_MIN_JUMP_OF_STATURE
       : TELEPORT_MIN_JUMP_FALLBACK_M;
+  const beyondTheBodyM = minJumpM * (TELEPORT_NO_TIME_LIMIT_OF_STATURE / TELEPORT_MIN_JUMP_OF_STATURE);
   const stepSpeed = (a: TrackedPoint, b: TrackedPoint) => {
     const dt = (b.t - a.t) / 1000;
     return dt > 0 ? Math.abs(b.y - a.y) / dt : 0;
@@ -871,14 +881,31 @@ export function repairExcursionsThatComeBack(
   let i = 1;
   while (i < points.length) {
     const before = points[i - 1];
-    const jump = points[i].y - before.y;
-    if (stepSpeed(before, points[i]) <= limit || Math.abs(jump) < minJumpM) {
+    if (stepSpeed(before, points[i]) <= limit) {
+      i++;
+      continue;
+    }
+    // THE JUMP IS THE WHOLE RUN OF TOO-FAST STEPS THE SAME WAY, not its first step. A stored trace
+    // has already been through the spike repair, which redraws a one-frame jump as a ramp of two
+    // or three frames; measured a step at a time, the 12-11 right row's 4.4m jump was three steps
+    // of 1.45m. On the phone's raw points the run is one step and this is what it always was.
+    const direction = Math.sign(points[i].y - before.y);
+    let landed = i;
+    while (
+      landed + 1 < points.length &&
+      stepSpeed(points[landed], points[landed + 1]) > limit &&
+      Math.sign(points[landed + 1].y - points[landed].y) === direction
+    ) {
+      landed++;
+    }
+    const jump = points[landed].y - before.y;
+    if (Math.abs(jump) < minJumpM) {
       i++;
       continue;
     }
     let back = -1;
-    for (let k = i + 1; k < points.length; k++) {
-      if ((points[k].t - before.t) / 1000 > TELEPORT_MAX_SECONDS) break;
+    for (let k = landed + 1; k < points.length; k++) {
+      if (Math.abs(jump) < beyondTheBodyM && (points[k].t - before.t) / 1000 > TELEPORT_MAX_SECONDS) break;
       const returned = Math.abs(points[k].y - before.y) <= Math.abs(jump) * TELEPORT_RETURN_FRACTION;
       if (returned && stepSpeed(points[k - 1], points[k]) > limit) {
         back = k;
@@ -1754,6 +1781,17 @@ export function trimOversizedLeadIn(
   // Whatever came before the trimmed rep (the lead-in) is dropped, not left as phases of its own:
   // it is neither a rep nor the descent of one.
   return [{ startIdx: start, endIdx: p.endIdx, leadInTrimmed: true } as { startIdx: number; endIdx: number }, ...phases.slice(k + 1)];
+}
+
+/** A set cut from the lead-in replaces one that met the count only when its reps' distances are
+ *  spread under this share of the other set's spread: "clearly more alike", not a coin toss. */
+export const LEAD_IN_MORE_ALIKE = 0.6;
+
+/** Largest rep distance minus smallest, over the median, across every rep the set returned. */
+export function repDistanceSpread(metrics: { repBreakdown: { romCm: number }[] }): number {
+  const roms = metrics.repBreakdown.map((r) => r.romCm).sort((a, b) => a - b);
+  const median = roms[Math.floor(roms.length / 2)];
+  return roms.length > 1 && median > 0 ? (roms[roms.length - 1] - roms[0]) / median : 0;
 }
 
 /** How many times the set's median phase duration a leading phase must run to be glued in time:
@@ -3277,6 +3315,26 @@ export function summarizeTrackedSet(
         const error = metrics ? Math.abs(metrics.repBreakdown.length - expectedReps) : Infinity;
         if (error < best.error) best = { metrics, error };
         if (error === 0) break;
+      }
+    }
+    // THE COUNT WAS MET BY THE WRONG PHASE (round thirty-seven, 2026-12-11). Both sides of a
+    // single-arm row found 8 of 8, and on both the eight were pulls 2-8 plus the athlete standing
+    // up with the dumbbell after the set (70-75cm over 0.8s against pulls of 41-55cm over 0.5s),
+    // while pull 1 sat glued to the pickup. The rescue above never ran, because the count was not
+    // short. So the lead-in is tried here too, and its set is taken only when it lands exactly as
+    // near the count and its reps are clearly more alike (the spread of their distances is under
+    // LEAD_IN_MORE_ALIKE of the other set's). Rep by rep against the sensor the pulls then line up.
+    if (best && best.metrics && best.metrics.repBreakdown.length >= expectedReps) {
+      for (const gate of relativeGateCandidates(ySmoothed, relativeRepFloorM)) {
+        const phases = segmentPhases(ySmoothed, gate);
+        const trimmed = trimOversizedLeadIn(phases, ySmoothed, tune.edgeOversizedAmplitudeRatio, points.map((p) => p.t));
+        if (trimmed === phases) continue;
+        const metrics = summarizePhases(trimmed);
+        const error = metrics ? Math.abs(metrics.repBreakdown.length - expectedReps) : Infinity;
+        if (metrics && error === best.error && repDistanceSpread(metrics) < repDistanceSpread(best.metrics as RepMetrics) * LEAD_IN_MORE_ALIKE) {
+          best = { metrics, error };
+          break;
+        }
       }
     }
     if (best && best.metrics) return best.metrics;

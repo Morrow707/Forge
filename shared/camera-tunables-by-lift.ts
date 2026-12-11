@@ -406,11 +406,11 @@ export const FITTED_OVERRIDES: Record<string, Partial<CameraTunables>> = {
     biacromialToleranceFraction: 0.4,
     heightRulerUncertainty: 0.4,
     depthRulerUncertainty: 0.6,
-    body3DCorrectedUncertainty: 0.06,
+    body3DCorrectedUncertainty: 0.07,
     driveOnsetFraction: 0,
     maxPeakToMeanRatio: 1.55,
   },
-  "Bench Press": { body3DCorrectedUncertainty: 0.29, depthRulerUncertainty: 0.11, driveOnsetFraction: 0.01, lowVisibilityWristFloor: 0.1 },
+  "Bench Press": { body3DCorrectedUncertainty: 0.29, depthRulerUncertainty: 0.11, driveOnsetFraction: 0.01, lowVisibilityWristFloor: 0.1, maxPeakToMeanRatio: 1.45 },
   "Single-Arm Dumbbell Row": { depthRulerUncertainty: 0.65, driveOnsetFraction: 0, biacromialToleranceFraction: 0.25, body3DCorrectedUncertainty: 0.198, velocitySmoothingMs: 240 },
 };
 
@@ -740,6 +740,13 @@ export const FITTED_OVERRIDE_EVIDENCE: Record<string, string> = {
     "correction. Replayed through reconcileScaleEstimates on all four; no squat, RDL or bench row " +
     "moves, since each reads its own record.",
   "Dumbbell Shoulder Press":
+    "2026-12-11, round thirty-seven (RULE #7), set 1, 0.5x, 30lb. OVR 11 reps, the first 3 set-ups (Scott): reps 4-11, 53.57cm, " +
+    "0.9025, 1.4275. Forge 48.7cm (-9.1%), 0.86 (-4.7%), 1.34 (-6.1%); 7 presses measured and the first cut from the clean and " +
+    "left out of the set's numbers, as built. LiDAR with its learned version was the closest ruler (-4.4%); the 3D bone at 0.06 " +
+    "(-12.3%) carried 54% of the blend and the skeleton (-13.4%) 15%. STEP: body3DCorrectedUncertainty 0.06 -> 0.07, which hands " +
+    "weight to LiDAR: this take -9.09 -> -8.55, the 12-08 set 2 +9.63 -> +8.92. REPORTED, NOT HIDDEN: the 15 press sets average " +
+    "8.56% -> 8.74%, because this lift read high on most earlier takes and low on this one and on 12-01 set 1; the two newest " +
+    "takes both move toward the sensor. 0.08 and 0.1 were costed (average 8.96%, 9.62%) and not taken. || " +
     "2026-12-08, round thirty-six (RULE #7), set 2, build 929, 0.5x, 30lb, OVR 13 reps with the first 3 and the last not the " +
     "set (Scott): reps 4-12, 53.37cm, 0.962, 1.428. Nine working reps were done and 8 logged, so Forge kept 8: 59.1cm (+10.7%), " +
     "1.10 (+14%), 1.70 (+19%). LiDAR with its learned version read +0.5% on the scale the sensor requires; the 3D bone read " +
@@ -845,6 +852,17 @@ export const FITTED_OVERRIDE_EVIDENCE: Record<string, string> = {
   // ROUND FOURTEEN, 2026-11-10, build 728 beside the OVR. Costed by
   // client/src/lib/ovr-2026-11-10-every-lift-reads-only-its-own-record.test.ts.
   "Bench Press":
+    "2026-12-11, round thirty-seven (RULE #7), set 1, 0.5x, 135x8, three people in view. OVR 37.59cm, 0.69, 0.99. Forge 36.9cm " +
+    "(-1.8%), 0.84 (+22%), 1.29 (+30%), 8 of 8. PEAK: this lift's own maxPeakToMeanRatio 1.45, the sensor's own peak over mean " +
+    "(1.435 on this set, 1.41 on the 10-30 sets); the shared 2.0 let single-frame spikes through a trace with 115 redrawn points. " +
+    "Replayed: this take 1.28 -> 1.16 (+29% -> +17%), 12-08 set 2 1.23 -> 1.20, 12-04 1.20 -> 1.04; no mean, range or rep count " +
+    "moves. SCALE: the bench's first learned LiDAR version (lidar-bench-press-v1, bias -0.226, floor 0.183, three takes, 5.22% " +
+    "-> 3.65% held out). MEAN, OPEN WITH WHAT WAS TRIED: the wrists sit still at the chest 0.1-0.3s and then rise in 0.33-0.47s " +
+    "where the sensor's press takes 0.48-0.54s, so the slow start of each press is missing from the trace. Tried and measured: " +
+    "driveOnsetFraction 0 (mean unchanged), travelOnsetMarginM 0.001-0.03 (unchanged), velocitySmoothingMs 200-300 (mean " +
+    "unchanged), and letting the plate place the bar where it moves with the hands (mean 0.83 -> 0.95, worse). MediaPipe, which " +
+    "exists to fill this hole, followed another person (2.1 torso lengths off) and filled nothing. The next bench has to record " +
+    "why each MediaPipe read gave no lifter (added this round). || " +
     "2026-12-08, round thirty-six (RULE #7), set 2, build 929, 0.5x, 135x8, OVR 36.58cm, 0.73, 1.06. Forge 32.7cm (-10.6%), " +
     "0.90 (+23%), 1.27 (+20%), 8 of 8. The object lock held 733 of 1002 frames (0 before build 929) and the plate was boxed at " +
     "0.98 of its size. The trace is the fault again: 202 wrist frames under the visibility floor, 98 points redrawn by the " +
@@ -927,6 +945,17 @@ export const FITTED_OVERRIDE_EVIDENCE: Record<string, string> = {
     "0.04, and +33.1% and +4.6% at 0.03; both takes move toward the sensor, no rep count moves, and " +
     "the peak does not move. 0.02 is the next step.",
   "Single-Arm Dumbbell Row":
+    "2026-12-11, round thirty-seven, right (set 2) then left (set 1), 0.5x, 70lb, the first row takes on the wrist-placed point " +
+    "with LiDAR read at the feet. OVR 18 reps, the two near 0.5 m/s the set-ups (Scott): right reps 2-9 (45.70cm, 0.9275, 1.445), " +
+    "left reps 11-18 (41.53cm, 0.8375, 1.3275). The phone saved the right as 2 reps of 272.7cm and the left as 45.4cm (+9.3%). " +
+    "NO RULER NUMBER MOVED; THREE RULES. (1) repairExcursionsThatComeBack: a jump of at least the athlete's height that comes " +
+    "back is repaired however long it lasts (the right wrist read 4.4m away for 2.4s before pull 1; the limit was 1.5s), and a " +
+    "jump is measured over its whole run of fast steps. (2) The take's scale is taken at the working hand on a bent-over " +
+    "one-arm lift (workingHandDepth, recorded since 12-08): right +11.8% -> -0.8%, left +9.3% -> -3.0%. (3) When the count was " +
+    "met, the lead-in is still tried and taken if its reps are clearly more alike: the right's eight were pulls 2-8 and the " +
+    "stand-up after the set (74.7cm over 0.84s); it now reads pull 1 cut from the pickup and pulls 2-8, 45.3cm at the hand " +
+    "against 45.70, mean 0.96 against 0.9275, peak 1.42 against 1.445. The left's last pull runs into the stand-up (70cm) and " +
+    "is still one rep; its set numbers do not change with or without it. || " +
     "2026-12-08, round thirty-six, sets 3 (left) and 4 (right), build 929, 0.5x, 70lb. OVR 18 reps, the two near 0.4 m/s the " +
     "set-ups (Scott): right reps 2-9 (48.99cm, 0.97, 1.535), left reps 11-18 (46.83cm, 0.915, 1.471). Forge right 94.4cm " +
     "(+93%), 7 of 8; left 51.9cm (+10.8%), 8 of 8. NO RULER NUMBER MOVED; THREE CAUSES WERE FIXED AS RULES. (1) LiDAR's learned " +

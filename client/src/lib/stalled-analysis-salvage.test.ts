@@ -75,13 +75,14 @@ describe("the hook and the dialogs use it", () => {
   const hook = read("use-av-body-tracking.ts");
 
   it("the hook salvages inside the analysis catch, and never for the athlete's own cancel", () => {
-    const catchAt = hook.indexOf("} catch (err) {", hook.indexOf("recordingStats = await analyzeAvRecording("));
+    // The read goes through the take queue since 2026-12-11 (take-read-queue.ts); the catch is the same one.
+    const catchAt = hook.indexOf("} catch (err) {", hook.indexOf("recordingStats = await read;"));
     const salvageAt = hook.indexOf("salvageFailedAnalysis(", catchAt);
     const nextReturnNull = hook.indexOf("return null;", catchAt);
     expect(catchAt).toBeGreaterThan(0);
     expect(salvageAt).toBeGreaterThan(catchAt);
     expect(salvageAt).toBeLessThan(nextReturnNull);
-    expect(hook).toContain("const salvaged = cancelledRef.current ? null : salvageFailedAnalysis(");
+    expect(hook).toContain("const salvaged = take.cancelled ? null : salvageFailedAnalysis(");
     // The salvaged frames are what the take is read from (the lifter choice among several people runs on them after).
     expect(hook).toMatch(/const framesAsThePhoneChose\s*=\s*salvagedFrames \?\?/);
   });

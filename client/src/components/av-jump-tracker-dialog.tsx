@@ -1109,30 +1109,14 @@ export function AvJumpTrackerDialog({
               </div>
             )}
 
-            {(analyzing || saving) && (
-              <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-black/60">
-                <div className="h-8 w-8 animate-spin rounded-full border-2 border-teal-400 border-t-transparent" />
-                <p className="text-sm text-white">
-                  {/* The upload now starts the instant the recording exists, running
-                      concurrently with analysis rather than waiting for it (see stopTracking's
-                      own comment) -- so both are routinely true at once. Analyzing's own
-                      progress stays the headline number while it's still running (saving is
-                      happening quietly behind it), and only takes over once analysis is done
-                      but the upload still has a tail left. */}
-                  {analyzing
-                    ? t("Analyzing recording, {analyzedFrames} frames processed…", { analyzedFrames })
-                    : t("Saving your video… {percent}%", { percent: Math.round(uploadProgress * 100) })}
-                </p>
-                {analyzing && (
-                  <Button variant="outline" size="sm" onClick={cancelAnalysis}>
-                    <XCircle className="h-4 w-4" />
-                    {t("Cancel")}
-                  </Button>
-                )}
+            {(analyzing || saving) && !recording && (
+              <div className="absolute left-1/2 top-[max(0.75rem,env(safe-area-inset-top))] z-10 flex max-w-[80%] -translate-x-1/2 items-center gap-2 rounded-full bg-black/60 px-3 py-1.5 text-xs text-white">
+                <div className="h-3 w-3 shrink-0 animate-spin rounded-full border-2 border-teal-400 border-t-transparent" />
+                {t("Your last take is still being read. You can film the next one now.")}
               </div>
             )}
 
-            {!recording && !analyzing && !saving && !heightIn && (
+            {!recording && !heightIn && (
               <div className="absolute inset-x-4 top-1/2 -translate-y-1/2 rounded-md bg-amber-500/80 px-3 py-2 text-center text-sm font-semibold text-black">
                 {t("Add your height in your profile to get calibrated jump numbers from this camera.")}
               </div>
@@ -1158,7 +1142,7 @@ export function AvJumpTrackerDialog({
           </div>
 
           <div className="absolute inset-x-0 bottom-0 z-10 flex flex-wrap items-center justify-center gap-2 bg-gradient-to-t from-black/80 via-black/40 to-transparent px-3 pb-[max(1rem,env(safe-area-inset-bottom))] pt-8">
-            {!recording && !analyzing && !saving && (
+            {!recording && (
               <Button
                 size="lg"
                 onClick={() => {
@@ -1175,11 +1159,6 @@ export function AvJumpTrackerDialog({
               <Button size="lg" variant="secondary" onClick={stopTracking}>
                 <Square className="h-4 w-4" />
                 {t("Stop Set")}
-              </Button>
-            )}
-            {(analyzing || saving) && (
-              <Button size="lg" variant="secondary" disabled>
-                {analyzing ? t("Analyzing…") : t("Saving… {percent}%", { percent: Math.round(uploadProgress * 100) })}
               </Button>
             )}
           </div>

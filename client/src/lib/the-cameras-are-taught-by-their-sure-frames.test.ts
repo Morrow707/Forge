@@ -178,24 +178,27 @@ describe("MediaPipe is taught by the joints both skeletons were sure of", () => 
   });
 });
 
-const BENCH_LIDAR_TAKES = 3;
+const BENCH_LIDAR_TAKES = 4;
 
 describe("LiDAR is taught by the OVR", () => {
   it("every version on record brings its lift's takes closer to the OVR than LiDAR as read", () => {
     LIDAR_VERSIONS.forEach((v) => {
-      const rows = lidarRows().filter((r) => r.exercise === v.exercise);
+      // A version is a correction for one kind of reading (round thirty-six), so it is scored on
+      // the takes read that way; a row from before the kind was recorded is kept.
+      const rows = lidarRows().filter((r) => r.exercise === v.exercise && (v.readAt == null || r.lidarReadAt == null || r.lidarReadAt === v.readAt));
       const before = rows.reduce((s, r) => s + Math.abs(errorPctFor(r, {}, { applyLearnedLidar: false })), 0) / rows.length;
       const after = rows.reduce((s, r) => s + Math.abs(errorPctFor(withLearnedLidar(r, v), {}, { applyLearnedLidar: false })), 0) / rows.length;
       expect(after, v.id).toBeLessThan(before);
     });
   });
 
-  // The bench had two LiDAR takes until 2026-12-08; its third (set 2 on build 929) lets it be
-  // scored, and a correction learned from three does not bring them closer, so nothing is adopted.
-  it("waits for three takes, then holds unless the correction brings them closer: the bench has three and holds", () => {
+  // The bench had three LiDAR takes on 2026-12-08 and held: a correction learned from three did
+  // not bring them closer. Its fourth (2026-12-11) did, held out and all in, so its first version
+  // is on record.
+  it("waits for three takes, then adopts only what brings them closer: the bench's fourth take earned its first version", () => {
     const bench = lidarLearnings().find((l) => l.exercise === "Bench Press");
     expect(bench?.takes).toBe(BENCH_LIDAR_TAKES);
-    expect(bench?.status).toBe("hold");
+    expect(LIDAR_VERSIONS.some((v) => v.id === "lidar-bench-press-v1" && v.exercise === "Bench Press")).toBe(true);
   });
 
   it("applies a lift's version to the reading and says what it was before; any other lift reads as measured", () => {

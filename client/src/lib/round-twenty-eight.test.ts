@@ -17,13 +17,13 @@ const ONE_DECIMAL = 1;
 /** Round twenty-eight took the row's shoulder floor to 0.24 and the press's 3D to 0.055; round
  *  twenty-nine took them to 0.25 and 0.05, and the evidence keeps both. */
 const ROW_SHOULDER_STEP = 0.25;
-const PRESS_3D_STEP = 0.06; // 0.06 after round thirty-six (press 3D 0.06); 0.045 before; 0.045 after round thirty-three
+const PRESS_3D_STEP = 0.07; // 0.07 after round thirty-seven (2026-12-11); 0.06 after round thirty-six (press 3D 0.06); 0.045 before; 0.045 after round thirty-three
 /** Through the live pipeline after round twenty-nine's steps. Round twenty-nine's floor moved the
  *  right side back to where it was filmed (-1.53%), recorded in its evidence; the left and the press
  *  still read closer than as filmed. */
 const ROW_RIGHT_LIVE = -1.59; // -1.71 before round thirty-three's depth 0.65; -1.87 before round thirty-two's depth 0.6; -1.53 before round thirty-one's 3D 0.198
 const ROW_LEFT_LIVE = -18.07; // -18.61 before round thirty-three; -19.26 before round thirty-two; -19.07 before round thirty-one
-const PRESS_LIVE = 11.79; // 11.79 after round thirty-six (press 3D 0.06); 11.05 before; 11.28 before round thirty-three's 3D 0.045
+const PRESS_LIVE = 12.38; // 12.38 after round thirty-seven (press 3D 0.07); 11.79 after round thirty-six (press 3D 0.06); 11.05 before; 11.28 before round thirty-three's 3D 0.045
 /** As filmed on build 838. */
 const ROW_RIGHT_AS_FILMED = -1.53;
 const ROW_LEFT_AS_FILMED = -19.07;

@@ -141,6 +141,23 @@ export type PoseVideoSession = {
   /** The lifter MediaPipe sees at `t` seconds, or null when it sees nobody (or the seek stalled). */
   readAt: (t: number) => Promise<PoseFrame | null>;
   close: () => void;
+  /** Why reads came back with nobody, counted. See PoseReadStats. */
+  stats?: () => PoseReadStats;
+};
+
+/** WHY A READ GAVE NO LIFTER (2026-12-11, round thirty-seven). Three takes that day read 344, 301
+ *  and 450 moments and found a body on none of them, and the record could not say whether the
+ *  clip would not seek, the model saw nobody, or it saw somebody the plausibility check refused.
+ *  Counted per session; records only. */
+export type PoseReadStats = {
+  reads: number;
+  seekFailed: number;
+  noPose: number;
+  notPlausible: number;
+  /** Reads where the several-people model saw nobody and the one-person model was asked instead. */
+  onePersonAsked: number;
+  /** Of those, the reads where the one-person model found the lifter. */
+  onePersonFound: number;
 };
 
 // A seek that never reports back is a read with nobody in it, never a hang.
@@ -168,6 +185,12 @@ export async function openPoseVideoSession(videoUrl: string, options: { severalP
   // With `severalPeople` every person in the picture comes back (the first as the frame itself,
   // the rest in `others`), so the caller can pick the lifter. See getSeveralPosesLandmarker.
   const landmarker = options.severalPeople ? await getSeveralPosesLandmarker() : await getOfflinePoseLandmarker();
+  // WHEN THE SEVERAL-PEOPLE MODEL SEES NOBODY, THE ONE-PERSON MODEL IS ASKED (2026-12-11). The
+  // several-people model shipped in build 931 and found a body on 0 of 1,095 reads across three
+  // one-person takes; the one-person model had found the lifter on these lifts on 12-08. Loaded
+  // only when first needed. One sensor failing is what the other is for.
+  let onePerson: Awaited<ReturnType<typeof getOfflinePoseLandmarker>> | null = null;
+  const stats: PoseReadStats = { reads: 0, seekFailed: 0, noPose: 0, notPlausible: 0, onePersonAsked: 0, onePersonFound: 0 };
   const video = document.createElement("video");
   // Same three settings, same reasons, as analyzeVideoPose above.
   video.crossOrigin = "anonymous";
@@ -187,14 +210,31 @@ export async function openPoseVideoSession(videoUrl: string, options: { severalP
     const duration = await resolveVideoDuration(video);
     const readAt = async (t: number): Promise<PoseFrame | null> => {
       const at = Math.max(0, Math.min(t, duration));
-      if (!(await seekTo(video, at))) return null;
+      stats.reads += 1;
+      if (!(await seekTo(video, at))) {
+        stats.seekFailed += 1;
+        return null;
+      }
       // Always forward, whatever order the times are asked in: see analyseLoadedVideo's comment.
       const timestampMs = Math.max(Math.round(performance.now()), lastOfflineTimestampMs + 1);
       const detection = landmarker.detectForVideo(video, timestampMs);
       lastOfflineTimestampMs = timestampMs;
-      const people = detection.landmarks
-        .map((landmarks, k) => ({ landmarks, worldLandmarks: detection.worldLandmarks[k] }))
-        .filter((p) => p.landmarks && p.worldLandmarks && isPlausibleHumanFrame(p.landmarks));
+      const seen = detection.landmarks.map((landmarks, k) => ({ landmarks, worldLandmarks: detection.worldLandmarks[k] }));
+      let people = seen.filter((p) => p.landmarks && p.worldLandmarks && isPlausibleHumanFrame(p.landmarks));
+      if (people.length === 0 && options.severalPeople) {
+        stats.onePersonAsked += 1;
+        onePerson = onePerson ?? (await getOfflinePoseLandmarker());
+        const again = onePerson.detectForVideo(video, lastOfflineTimestampMs + 1);
+        lastOfflineTimestampMs += 1;
+        const single = again.landmarks.map((landmarks, k) => ({ landmarks, worldLandmarks: again.worldLandmarks[k] }));
+        people = single.filter((p) => p.landmarks && p.worldLandmarks && isPlausibleHumanFrame(p.landmarks));
+        if (people.length > 0) stats.onePersonFound += 1;
+        else if (seen.length === 0 && single.length === 0) stats.noPose += 1;
+        else stats.notPlausible += 1;
+      } else if (people.length === 0) {
+        if (seen.length === 0) stats.noPose += 1;
+        else stats.notPlausible += 1;
+      }
       if (people.length === 0) return null;
       const [first, ...rest] = people;
       return {
@@ -204,7 +244,7 @@ export async function openPoseVideoSession(videoUrl: string, options: { severalP
         ...(rest.length > 0 ? { others: rest.map((p) => p.landmarks) } : {}),
       };
     };
-    return { duration: Number.isFinite(duration) ? duration : 0, readAt, close };
+    return { duration: Number.isFinite(duration) ? duration : 0, readAt, close, stats: () => ({ ...stats }) };
   } catch (err) {
     close();
     throw err;

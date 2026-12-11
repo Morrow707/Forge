@@ -9275,8 +9275,8 @@ knows Smith Machine, Safety Squat Bar, Flywheel, GHD, Stability Ball, Slider, Hu
   on (App Store guideline 1.2). (3) The nine station items are in `docs/weight-room-station/README.md`
   ("ADDED 2026-12-11"); test `server/weight-room-station-follow-ups.itest.ts`. The next App Store version is
   1.0.3 (`MARKETING_VERSION`); 1.0.2 was submitted on build 936.
-- **2026-12-11: EVERY TRACKER READS ITS OWN RECORD; MECHANICS BLENDS ITS RULERS. HELD ON THE DEVELOPMENT BRANCH, NOT ON
-  MAIN, NOT IN A BUILD.** Scott: "Make every camera system work on every lift, also make sure they are separate but
+- **2026-12-11: EVERY TRACKER READS ITS OWN RECORD; MECHANICS BLENDS ITS RULERS. Shipped with round thirty-seven
+  (below).** Scott: "Make every camera system work on every lift, also make sure they are separate but
   equal." All fifteen tracker dialogs resolve `cameraTunablesFor` (the unplumbed list is empty); all eight native ones
   send overwatch's settings at Record and Stop and record `liftRecord` / `overwatch` in the export
   (`client/src/lib/take-record.ts`). New fields `maxPlausibleSprintSpeedYps` and `browserFrameSpeedGateMps`. Mechanics
@@ -9285,3 +9285,21 @@ knows Smith Machine, Safety Squat Bar, Flywheel, GHD, Stability Ball, Slider, Hu
   `shared/every-lift-and-drill-is-separate-but-equal.test.ts`. Still open: no object class for sprint, sled or a flat
   jump (needs a retrain); the skeleton is bar-only; sprint and sled compute no scale; nothing learns on a drill until
   it is filmed beside a sensor. Not run on a phone. See the STATUS BOARD.
+- **ROUND THIRTY-SEVEN, 2026-12-11: BENCH, DUMBBELL PRESS, ROW RIGHT THEN LEFT, AT 0.5x. READ THE STATUS BOARD ENTRY
+  FIRST; it lists what works, what was tried and does not, and what is open.** OVR rules (Scott): the press skips its
+  first 3 reps; the row is "Pendlay Row" on the OVR, 18 reps, the two near 0.5 m/s are set-ups, right 2-9, left 11-18.
+  The right row saved 2 reps of 272.7cm: the wrist read 4.4m away for 2.4s before pull 1 and the excursion repair
+  stopped at 1.5s. Fixed as rules: a jump of at least the athlete's height that comes back is repaired whatever its
+  length; the scale is taken at the working hand on a bent-over one-arm lift (`workingHandDepth`, applied; right
+  +11.8% -> -0.8%, left +9.3% -> -3.0%); when the count was met the lead-in is still tried and taken if its reps are
+  clearly more alike (the right's eight were pulls 2-8 and the stand-up); a suspect take sends its skeleton frames.
+  Steps: bench peak cap 1.45 and its first learned LiDAR version; press 3D 0.06 -> 0.07 (cost: press average 8.56% ->
+  8.74%). OPEN: bench mean +22% (the wrists sit still at the chest, the slow start of each press is missing; window,
+  margin, smoothing and plate-placing were all tried and do not move it); MediaPipe found nobody on 3 of 4 takes
+  (the one-person model is now asked, and each take records why a read found nobody). Standings: bench 6.17% over 12
+  sets, press 8.74% over 15, row 12.46% over 27.
+- **2026-12-11: THE NEXT TAKE CAN BE FILMED WHILE THE LAST ONE IS READ.** `client/src/lib/take-read-queue.ts`: reads
+  run one at a time; a recording made while a take is waiting for or in its read is not analysed live and is read
+  from its file in turn; each take's state is its own. The five dialogs that close at Stop (bar, jump, kettlebell,
+  med ball, swing) show a small note in place of the "Analyzing" cover and keep Start Set. Sprint, mechanics and
+  sled are not changed (their dialog stays open for review). No Swift change. Not run on a phone.

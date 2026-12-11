@@ -39,6 +39,18 @@ export type SecondSkeletonRunReport = SecondSkeletonReport & {
    *  Milliseconds: the copy becoming ready and the clip opening, the even pass, how long after
    *  the start Apple's frames arrived, and the search. Null where that step never ran. */
   timing?: { openedAfterMs: number | null; evenPassMs: number | null; appleReadyAfterMs: number | null; searchMs: number | null };
+  /** WHY READS CAME BACK WITH NOBODY, and the slowest single read (2026-12-11). Three takes read
+   *  1,095 moments and found a body on none; a bench's search spent 45s on two moments. Counts
+   *  from the clip session (video-pose-analysis.ts PoseReadStats); null from a session that keeps none. */
+  reads?: {
+    reads: number;
+    seekFailed: number;
+    noPose: number;
+    notPlausible: number;
+    onePersonAsked: number;
+    onePersonFound: number;
+    slowestReadMs: number;
+  } | null;
 };
 
 /** Reads per second in the even pass, and the most it takes on a long clip. */
@@ -54,7 +66,9 @@ const STOP_GRACE_MS = 3000;
 const CAMERA_FPS = 30;
 const NEIGHBOUR_SECONDS = 1 / CAMERA_FPS;
 
+type ReadCounts = { reads: number; seekFailed: number; noPose: number; notPlausible: number; onePersonAsked: number; onePersonFound: number };
 type Session = {
+  stats?: () => ReadCounts;
   duration: number;
   readAt: (t: number) => Promise<PoseFrame | null>;
   close: () => void;
@@ -131,6 +145,14 @@ export function startSecondSkeleton(
   // Set when the take moved on without the pass: a clip that opens afterwards is closed at once.
   let abandoned = false;
 
+  let slowestReadMs = 0;
+  const timedRead = async (session: Session, t: number) => {
+    const from = performance.now();
+    const read = await session.readAt(t);
+    slowestReadMs = Math.max(slowestReadMs, Math.round(performance.now() - from));
+    return read;
+  };
+
   const cleanUp = () => {
     sessionRef?.close();
     if (urlRef) URL.revokeObjectURL(urlRef);
@@ -152,7 +174,7 @@ export function startSecondSkeleton(
       evenPassStoppedEarly = await inOrder(
         times,
         async (t) => {
-          const read = await session.readAt(t);
+          const read = await timedRead(session, t);
           samplesRead += 1;
           if (read) frames.push(read);
         },
@@ -203,22 +225,36 @@ export function startSecondSkeleton(
         let searched = 0;
         let foundBySearch = 0;
         const searchStartedAt = performance.now();
-        const searchStoppedEarly = await inOrder(
+        // THE TAKE DOES NOT WAIT ON ONE SLOW READ (2026-12-11). The deadline was only looked at
+        // between searches, and a bench's search spent 45s on two moments while the athlete stood
+        // at "Analyzing". The search now races the deadline itself (plus the same grace the even
+        // pass gets); what it found by then is used, and a read still running is left behind.
+        let searchAbandoned = false;
+        const searching = inOrder(
           searchTimes,
           async (t) => {
             searched += 1;
             const tries = [t, t + NEIGHBOUR_SECONDS, t - NEIGHBOUR_SECONDS];
             const found = await tries.reduce<Promise<PoseFrame | null>>(
-              async (prev, at) => (await prev) ?? session.readAt(at),
+              async (prev, at) => (await prev) ?? (searchAbandoned ? null : timedRead(session, at)),
               Promise.resolve(null),
             );
-            if (found) {
+            if (found && !searchAbandoned) {
               foundBySearch += 1;
               frames.push(found);
             }
           },
-          () => performance.now() > deadline,
+          () => searchAbandoned || performance.now() > deadline,
         );
+        const msToDeadline = Math.max(0, deadline - performance.now());
+        const searchStoppedEarly = await Promise.race([
+          searching,
+          sleep(msToDeadline + STOP_GRACE_MS).then(() => {
+            searchAbandoned = true;
+            return true;
+          }),
+        ]);
+        const readCounts = session.stats ? { ...session.stats(), slowestReadMs } : null;
         const searchMs = Math.round(performance.now() - searchStartedAt);
         cleanUp();
         const mediapipeFrames = [...frames].sort((a, b) => a.t - b.t);
@@ -241,6 +277,7 @@ export function startSecondSkeleton(
               appleReadyAfterMs: Math.round(appleDoneAt - startedAt),
               searchMs,
             },
+            reads: readCounts,
           },
         };
       } catch (err) {
@@ -279,6 +316,9 @@ export function describeSecondSkeleton(r: SecondSkeletonRunReport): string {
     r.usedAlone ? "used alone, Apple saw too little" : null,
     `${r.framesFilled} frames filled, ${jointsFilled} joints filled, ${r.jointsReplacedAsJumped} jumped joints replaced, ${r.disputesKept} disputes kept Apple`,
     r.stoppedEarlyBecause ? "stopped at the deadline" : null,
+    r.reads
+      ? `reads with nobody: ${r.reads.seekFailed} seek failed, ${r.reads.noPose} no pose, ${r.reads.notPlausible} not plausible; one-person model asked ${r.reads.onePersonAsked}, found ${r.reads.onePersonFound}; slowest read ${r.reads.slowestReadMs}ms`
+      : null,
     describeWristGaps(r),
   ]
     .filter((part): part is string => part != null)

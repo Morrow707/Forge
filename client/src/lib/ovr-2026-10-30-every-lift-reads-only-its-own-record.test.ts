@@ -59,7 +59,9 @@ const CORRECTED: Record<string, { reps: number; romCm: number; mean: number; pea
   // The bench's means moved 0.90 -> 0.86 and 0.97 -> 0.95 on 2026-11-10 (round fourteen, its own
   // driveOnsetFraction 0.03, fitted on the DRIVES); its peaks and ranges did not move.
   // Set 1's mean moved 0.86 -> 0.83 on 2026-12-08 (round thirty-five, the bench's window 0.01).
-  "2026-10-30 Bench Press set 1": { reps: 8, romCm: 37.1, mean: 0.83, peak: 1.32, sensor: S(OVR_BENCH_2026_10_30) },
+  // Set 1's peak moved 1.32 -> 1.18 on 2026-12-11 (round thirty-seven, the bench's own peak cap
+  // 1.45): against the sensor's 1.15 that is +15% -> +3%.
+  "2026-10-30 Bench Press set 1": { reps: 8, romCm: 37.1, mean: 0.83, peak: 1.18, sensor: S(OVR_BENCH_2026_10_30) },
   // Round thirty-six (2026-12-08): the lead-in trim reads time as well as distance, so the row's
   // set 2 and the press's set 2 each count the eighth rep the athlete logged (78.4, 1.18, 1.91 at
   // seven on the row; the press's first rep is cut out of its lead-in and left out of the numbers).
@@ -68,7 +70,8 @@ const CORRECTED: Record<string, { reps: number; romCm: number; mean: number; pea
   "2026-10-30 Pendlay Row set 3": { reps: 8, romCm: 67.6, mean: 0.90, peak: 1.62, sensor: S(OVR_PENDLAY_ROW_SET3_2026_10_30) },
   "2026-10-30 Barbell Shoulder Press set 3": { reps: 8, romCm: 62.2, mean: 0.84, peak: 1.59, sensor: S(OVR_BARBELL_SHOULDER_PRESS_SET3_2026_10_30) },
   // Set 3: 0.95 -> 0.93 the same day.
-  "2026-10-30 Bench Press set 3": { reps: 7, romCm: 42.0, mean: 0.93, peak: 1.51, sensor: S(OVR_BENCH_SET3_2026_10_30) },
+  // Set 3's peak 1.51 -> 1.38 the same way (sensor 1.14).
+  "2026-10-30 Bench Press set 3": { reps: 7, romCm: 42.0, mean: 0.93, peak: 1.38, sensor: S(OVR_BENCH_SET3_2026_10_30) },
 };
 
 describe("the 2026-10-30 export replays through each lift's own record", () => {
@@ -99,8 +102,9 @@ describe("the 2026-10-30 export replays through each lift's own record", () => {
     expect(VELOCITY_OVERRIDES_REMOVED_2026_11_05["Barbell Shoulder Press"]).toEqual(["driveOnsetFraction"]);
     // Round fourteen (2026-11-10) gave the bench a window again, fitted on the corrected labels and
     // dated after the fix; the smoothing and the cap stay gone.
-    expect(FITTED_OVERRIDES["Bench Press"]).toEqual({ body3DCorrectedUncertainty: 0.29, depthRulerUncertainty: 0.11, driveOnsetFraction: 0.01, lowVisibilityWristFloor: 0.1 }); // window 0.03 until round thirty-five; depth 0.1 until round thirty-six (2026-12-08)
-    expect(FITTED_OVERRIDE_EVIDENCE["Bench Press"]).toMatch(/^2026-12-08, round thirty-six[\s\S]*2026-12-08, round thirty-five[\s\S]*2026-12-04, round thirty-three[\s\S]*2026-12-01, round thirty-two[\s\S]*2026-12-01, round thirty-one[\s\S]*2026-11-24, round twenty-seven[\s\S]*2026-11-24, round twenty-six[\s\S]*2026-11-17, round twenty-one[\s\S]*2026-11-17, round nineteen[\s\S]*2026-11-10, round sixteen[\s\S]*2026-11-10, round fifteen[\s\S]*2026-11-10, round fourteen/);
+    // A peak cap is back from round thirty-seven (2026-12-11), fitted on the drives: the sensor's own peak over mean.
+    expect(FITTED_OVERRIDES["Bench Press"]).toEqual({ body3DCorrectedUncertainty: 0.29, depthRulerUncertainty: 0.11, driveOnsetFraction: 0.01, lowVisibilityWristFloor: 0.1, maxPeakToMeanRatio: 1.45 }); // window 0.03 until round thirty-five; depth 0.1 until round thirty-six (2026-12-08)
+    expect(FITTED_OVERRIDE_EVIDENCE["Bench Press"]).toMatch(/^2026-12-11, round thirty-seven[\s\S]*2026-12-08, round thirty-six[\s\S]*2026-12-08, round thirty-five[\s\S]*2026-12-04, round thirty-three[\s\S]*2026-12-01, round thirty-two[\s\S]*2026-12-01, round thirty-one[\s\S]*2026-11-24, round twenty-seven[\s\S]*2026-11-24, round twenty-six[\s\S]*2026-11-17, round twenty-one[\s\S]*2026-11-17, round nineteen[\s\S]*2026-11-10, round sixteen[\s\S]*2026-11-10, round fifteen[\s\S]*2026-11-10, round fourteen/);
     expect(FITTED_OVERRIDES["Barbell Shoulder Press"]).toBeUndefined();
     expect(Object.keys(FITTED_OVERRIDES["Pendlay Row"])).toEqual(["depthRulerUncertainty"]);
     for (const [name, bucket] of [["Pendlay Row", "horizontal_press_or_row"], ["Barbell Shoulder Press", "overhead_press"]]) {

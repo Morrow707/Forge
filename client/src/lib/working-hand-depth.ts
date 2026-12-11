@@ -13,8 +13,10 @@ import { POSE_LANDMARKS, visible } from "./pose-tracking";
  *
  * This works out which arm is the near one from the picture alone (an athlete facing the left of
  * the picture shows the phone their left side) and what the scale would be at the working hand.
- * RECORDED ONLY for now: `calibration.workingHandDepth`. It joins the scale once the takes with
- * a sensor reading show the direction and the size are right; nothing reads it until then.
+ * Recorded as `calibration.workingHandDepth` from 12-08. APPLIED FROM 2026-12-11 (round
+ * thirty-seven) on a bent-over one-arm lift: the two row takes filmed that day on the
+ * wrist-placed point read +11.8% and +9.3% of the sensor at the body's scale and -0.8% and -3.0%
+ * at the hand's. The bar dialog sets `applied`; this function only measures.
  */
 export const HALF_SHOULDER_BREADTH_OF_STATURE = 0.115;
 const METRES_PER_INCH = 0.0254;
@@ -36,7 +38,8 @@ export type WorkingHandDepth = {
   scaleAtBody: number | null;
   scaleAtHand: number | null;
   framesUsed: number;
-  applied: false;
+  /** Whether the take's scale was taken at the hand. Set by the caller. */
+  applied: boolean;
 };
 
 function median(values: number[]): number {

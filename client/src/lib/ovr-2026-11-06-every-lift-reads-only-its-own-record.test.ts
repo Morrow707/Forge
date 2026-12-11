@@ -83,7 +83,8 @@ describe("the 2026-11-06 export: three systems on three lifts", () => {
     const own = cameraTunablesFor("Bench Press", "horizontal_press_or_row");
     // The SHARED record this take was filmed on: the bench's own window (0.03) and 3D-pose
     // uncertainty (0.25) arrived in round fourteen, 2026-11-10, and are replayed below.
-    const m = replay(f, { driveOnsetFraction: 0.04, body3DCorrectedUncertainty: 0.2 });
+    // The bench's own peak cap (1.45) arrived in round thirty-seven, 2026-12-11; the shared 2.0 is what this take shipped on.
+    const m = replay(f, { driveOnsetFraction: 0.04, body3DCorrectedUncertainty: 0.2, maxPeakToMeanRatio: 2 });
     expect(m.repBreakdown.length).toBe(8);
     // Within a hundredth: the stored trace is rounded to a hundredth of a unit, and the live
     // path's phone series is not (0.65 against a shipped 0.64 on the mean; the peak and the range

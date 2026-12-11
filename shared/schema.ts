@@ -10507,6 +10507,18 @@ export const trackingDiagnosticsSchema = z.object({
               searchMs: z.number().nullable().optional(),
             })
             .optional(),
+          reads: z
+            .object({
+              reads: z.number(),
+              seekFailed: z.number(),
+              noPose: z.number(),
+              notPlausible: z.number(),
+              onePersonAsked: z.number(),
+              onePersonFound: z.number(),
+              slowestReadMs: z.number(),
+            })
+            .nullable()
+            .optional(),
           unavailableBecause: z.string().max(500).nullable().optional(),
           samplesWithBody: z.number().optional(),
           agreement: z
