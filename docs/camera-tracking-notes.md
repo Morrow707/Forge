@@ -19,6 +19,7 @@ See the RULE #1 section at the top of CLAUDE.md for the full statement.
 **2026-12-11, ROUND THIRTY-SEVEN: BENCH 135x8, DUMBBELL PRESS 30lb, SINGLE-ARM ROW 70lb RIGHT THEN LEFT, ALL AT 0.5x.**
 Fixture `ovr-2026-12-11-export.json`, test `round-thirty-seven.test.ts`, four ledger rows `2026-12-11-*`. The build
 on the phone was not read off the run list (931 or later).
+SHIPPED AS BUILD 947 (`a94d7c1`, 2026-12-11; 945 was its pre-flight). Film the next round on 947 or newer.
 
 OVR rules this round (Scott): the press skips its first 3 reps (reps 4-11 are the set). The row is logged on the OVR
 as Pendlay Row, 18 reps; the two reps near 0.5 m/s (rep 1 and rep 10) are set-ups; right is reps 2-9, left 11-18;

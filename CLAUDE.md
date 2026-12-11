@@ -9308,4 +9308,7 @@ knows Smith Machine, Safety Squat Bar, Flywheel, GHD, Stability Ball, Slider, Hu
   Info.plist had two dashes in a row inside three comments, which is not valid XML. Fixed in the file;
   `shared/the-ios-plists-are-well-formed-xml.test.ts` keeps it. Never write "--" inside a plist comment. A lane
   that dies in step 12 within a minute has compiled nothing: read the job log before blaming the code.
+- **2026-12-11: THE BUILD TO FILM ON IS 947** (`a94d7c1`, version 1.0.3: round thirty-seven, every tracker on its own
+  record, and filming the next take while the last is read). 945 was its pre-flight; 943 failed on the plist, 944 and
+  946 were cancelled duplicates. Not run on a phone. Read the run list for anything newer.
 
