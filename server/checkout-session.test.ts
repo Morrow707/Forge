@@ -71,7 +71,7 @@ describe("the beta gate", () => {
     vi.stubEnv("STRIPE_PRICE_COACH_PER_ATHLETE", "price_per_athlete");
 
     const tier = await billing.createFreeAgentTierCheckout(1, "a@b.test", "basic", "s", "c");
-    const coach = await billing.createCoachSubscriptionCheckout(2, "c@d.test", 12, "s", "c");
+    const coach = await billing.createCoachSubscriptionCheckout(2, "c@d.test", { athletes: 12, months: 1, addOns: [] }, "s", "c");
     const lesson = await billing.createLessonCheckout(
       3,
       "e@f.test",
@@ -145,7 +145,7 @@ describe("a coach organisation's roster", () => {
     const billing = await loadBilling(true);
     vi.stubEnv("STRIPE_PRICE_COACH_PER_ATHLETE", "price_per_athlete");
 
-    await billing.createCoachSubscriptionCheckout(9, "coach@b.test", 37, "s", "c");
+    await billing.createCoachSubscriptionCheckout(9, "coach@b.test", { athletes: 37, months: 1, addOns: [] }, "s", "c");
 
     const args = sessionsCreate.mock.calls[0][0];
     expect(args.mode).toBe("subscription");
@@ -160,7 +160,7 @@ describe("a coach organisation's roster", () => {
     vi.stubEnv("STRIPE_PRICE_COACH_PER_ATHLETE", "price_per_athlete");
     vi.stubEnv("STRIPE_PRICE_COACH_BASE", undefined);
 
-    await billing.createCoachSubscriptionCheckout(9, "coach@b.test", 5, "s", "c");
+    await billing.createCoachSubscriptionCheckout(9, "coach@b.test", { athletes: 5, months: 1, addOns: [] }, "s", "c");
 
     expect(ORG_BASE_CENTS).toBe(0);
     expect(sessionsCreate.mock.calls[0][0].line_items).toHaveLength(1);
@@ -170,7 +170,7 @@ describe("a coach organisation's roster", () => {
     const billing = await loadBilling(true);
     vi.stubEnv("STRIPE_PRICE_COACH_PER_ATHLETE", undefined);
 
-    const result = await billing.createCoachSubscriptionCheckout(9, "coach@b.test", 5, "s", "c");
+    const result = await billing.createCoachSubscriptionCheckout(9, "coach@b.test", { athletes: 5, months: 1, addOns: [] }, "s", "c");
     expect((result as { error: string }).error).toMatch(/no stripe price/i);
     expect(sessionsCreate).not.toHaveBeenCalled();
   });

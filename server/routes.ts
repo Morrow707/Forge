@@ -30,6 +30,7 @@ import {
   ALL_ADD_ON_IDS,
   FULL_PERSONALIZATION_INCLUDED_AT_ATHLETES,
   coachMonthlyCents,
+  MAX_BANDED_ATHLETES,
 } from "@shared/billing-tiers";
 import { createServer, type Server } from "http";
 import path from "path";
@@ -81,7 +82,13 @@ import {
   createStripePromoForCode,
   endStripePromoForCode,
   cancelSubscriptionsForDeletedAccount,
+  accountHasExtraVideoStorage,
+  pauseCoachPlan,
+  resumeCoachPlan,
+  setCoachPlanAutoRenew,
+  coachPlanTermStatus,
 } from "./billing";
+import { MAX_TERM_MONTHS, MIN_TERM_MONTHS, PLAN_BUILDER_ADD_ON_IDS } from "@shared/plan-terms";
 import { uploadsLimiter } from "./rate-limiters";
 import { storage, CohortQueryBudgetExceeded, CohortQueryDifferencingRefused, leaderboardDisplayName } from "./storage";
 import { redeemPromoCode, checkoutCodeFor } from "./promo-codes";
@@ -16002,6 +16009,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const schema = z.object({
         tier: z.enum(FREE_AGENT_TIER_ORDER as [FreeAgentTierId, ...FreeAgentTierId[]]),
         promoCode: z.string().trim().max(40).optional(),
+        months: z.coerce.number().int().min(MIN_TERM_MONTHS).max(MAX_TERM_MONTHS).default(1),
       });
       const parsed = schema.safeParse(req.body);
       if (!parsed.success) {
@@ -16010,6 +16018,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // A code typed on the receipt is checked AGAIN here, never trusted from the preview: the
       // preview is a picture, this is the charge.
       let discount: { couponId: string; codeId: number } | null = null;
+      // A FORGE CODE IS FOR A MONTHLY PLAN (2026-12-11). Its Stripe coupon covers every bill
+      // inside its months, so on a 7-month plan a 30-day code would take the whole 7-month bill
+      // to $0. Refused rather than silently giving away months.
+      if (parsed.data.promoCode && parsed.data.months > 1) {
+        return res.status(400).json({ message: "Codes work on monthly plans. Pick 1 month to use a code." });
+      }
       if (parsed.data.promoCode) {
         const verdict = await checkoutCodeFor(user.id, parsed.data.promoCode, parsed.data.tier as FreeAgentTierId);
         if (!verdict.ok) return res.status(400).json({ message: verdict.message });
@@ -16023,6 +16037,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         successUrl,
         cancelUrl,
         discount,
+        parsed.data.months,
       );
       if ("error" in result) return res.status(503).json({ message: result.error });
       res.json(result);
@@ -16044,13 +16059,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
         .object({
           tier: z.enum(FREE_AGENT_TIER_ORDER as [FreeAgentTierId, ...FreeAgentTierId[]]),
           promoCode: z.string().trim().max(40).optional(),
+          months: z.coerce.number().int().min(MIN_TERM_MONTHS).max(MAX_TERM_MONTHS).default(1),
         })
         .safeParse(req.body);
       if (!parsed.success) return res.status(400).json({ message: "Pick a plan first." });
       const tier = FREE_AGENT_TIERS[parsed.data.tier as FreeAgentTierId];
       let codeMessage: string | null = null;
       let discount: { code: string; percentOff: number; months: number } | null = null;
-      if (parsed.data.promoCode) {
+      if (parsed.data.promoCode && parsed.data.months > 1) {
+        codeMessage = "Codes work on monthly plans. Pick 1 month to use a code.";
+      } else if (parsed.data.promoCode) {
         const verdict = await checkoutCodeFor(user.id, parsed.data.promoCode, parsed.data.tier as FreeAgentTierId);
         if (verdict.ok) discount = { code: verdict.code, percentOff: verdict.percentOff, months: verdict.months };
         else codeMessage = verdict.message;
@@ -16069,7 +16087,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
         label: tier.label,
         codeAccepted: discount != null,
         codeMessage,
-        receipt: checkoutReceipt(tier.monthlyPriceCents, discount),
+        // One bill covers `months` months at the monthly price times the months (2026-12-11).
+        receipt: checkoutReceipt(tier.monthlyPriceCents * parsed.data.months, discount, parsed.data.months),
+        months: parsed.data.months,
         switchesInPlace,
         carriedDiscount: carried
           ? { code: carried.code, percentOff: carried.percentOff, endsAt: carried.endsAt?.toISOString() ?? null }
@@ -16089,10 +16109,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
     async (req, res) => {
       const user = currentUser(req);
       const parsed = z
-        .object({ tier: z.enum(FREE_AGENT_TIER_ORDER as [FreeAgentTierId, ...FreeAgentTierId[]]) })
+        .object({
+          tier: z.enum(FREE_AGENT_TIER_ORDER as [FreeAgentTierId, ...FreeAgentTierId[]]),
+          months: z.coerce.number().int().min(MIN_TERM_MONTHS).max(MAX_TERM_MONTHS).default(1),
+        })
         .safeParse(req.body);
       if (!parsed.success) return res.status(400).json({ message: "Pick a plan first." });
-      const result = await switchFreeAgentTierInPlace(user.id, parsed.data.tier as FreeAgentTierId);
+      const result = await switchFreeAgentTierInPlace(user.id, parsed.data.tier as FreeAgentTierId, parsed.data.months);
       if ("error" in result) return res.status(503).json({ message: result.error });
       if (!result.switched) return res.status(409).json({ message: "Use checkout for this plan.", useCheckout: true });
       res.json({ switched: true, tier: parsed.data.tier });
@@ -16329,22 +16352,94 @@ export async function registerRoutes(app: Express): Promise<Server> {
     refuseExemptBuyer,
     async (req, res) => {
       const user = currentUser(req);
-      // The roster band, which is what /coach/billing quotes. The BILLED count, not the raw
-      // seat count: a school that told us at signup it expects 180 athletes and has not added
-      // anybody yet would otherwise check out on the zero-athlete band, which is the cheapest
-      // one there is. See storage.getBilledAthleteCountForCoach for why it is the larger of
-      // the two rather than either on its own.
-      const seats = await storage.getBilledAthleteCountForCoach(user.id);
-      const { successUrl, cancelUrl } = checkoutReturnUrls(req, "/coach");
+      // THE PLAN THE COACH BUILT (2026-12-11): how many athletes, how many months (1 to 12), the
+      // add-ons, and a tick that they read "Removing athletes or pausing gives a credit toward
+      // your next bill. No refunds." Refused without the tick: it is the condition of the sale.
+      const parsed = z
+        .object({
+          athletes: z.coerce.number().int().min(1).max(MAX_BANDED_ATHLETES),
+          months: z.coerce.number().int().min(MIN_TERM_MONTHS).max(MAX_TERM_MONTHS),
+          addOns: z.array(z.enum(PLAN_BUILDER_ADD_ON_IDS as [AddOnId, ...AddOnId[]])).max(PLAN_BUILDER_ADD_ON_IDS.length).default([]),
+          agreedToCreditTerms: z.literal(true),
+        })
+        .safeParse(req.body);
+      if (!parsed.success) {
+        const agreed = (req.body as { agreedToCreditTerms?: unknown } | undefined)?.agreedToCreditTerms === true;
+        return res.status(400).json({
+          message: agreed
+            ? "Pick how many athletes and how many months."
+            : "Tick the box to agree that removing athletes or pausing gives a credit, not a refund.",
+        });
+      }
+      // The typed number becomes the plan's stated size, so the plan screen and every re-bill read
+      // it; then the plan is sized by the BILLED count, the larger of that number and the roster
+      // (storage.getBilledAthleteCountForCoach), the same rule the plan page and every re-bill use.
+      // A plan that undercounted the roster would be corrected upward the moment the next athlete
+      // joined, so it is never sold below it.
+      await storage.setPlannedAthleteCount(user.id, parsed.data.athletes);
+      const billed = await storage.getBilledAthleteCountForCoach(user.id);
+      const athletes = Math.max(parsed.data.athletes, billed);
+      // An add-on the program already has (bought, comped or included) is not sold twice.
+      const entitlements = await getEntitlementsForCoach(user.id);
+      const alreadyHas: Record<string, boolean> = {
+        full_bundle: entitlements.hasCustomColors && entitlements.hasTeamIdentity,
+        coaches_corner: await hasCoachesCornerAccess(user),
+        coach_video_storage: await (async () => {
+          const row = await storage.getUser(user.id);
+          return row ? accountHasExtraVideoStorage(row) : false;
+        })(),
+      };
+      const addOns = parsed.data.addOns.filter((a) => !alreadyHas[a]);
+      const { successUrl, cancelUrl } = checkoutReturnUrls(req, "/coach/billing");
       const result = await createCoachSubscriptionCheckout(
         user.id,
         user.email,
-        seats,
+        { athletes, months: parsed.data.months, addOns },
         successUrl,
         cancelUrl,
       );
       if ("error" in result) return res.status(503).json({ message: result.error });
       res.json(result);
+    },
+  );
+
+  // PAUSE, RESUME AND AUTO-RENEW (2026-12-11). Primary coach only, web only: each one moves money
+  // at Stripe (a credit, a fresh term, a renewal that will or will not happen).
+  app.post(
+    "/api/coach/plan/pause",
+    requireRole("coach"),
+    requirePrimaryCoachForBilling,
+    requireWebCheckout,
+    async (req, res) => {
+      const result = await pauseCoachPlan(currentUser(req).id);
+      if ("error" in result) return res.status(409).json({ message: result.error });
+      res.json({ ...(await coachPlanPayload(currentUser(req).id)), creditCents: result.creditCents });
+    },
+  );
+
+  app.post(
+    "/api/coach/plan/resume",
+    requireRole("coach"),
+    requirePrimaryCoachForBilling,
+    requireWebCheckout,
+    async (req, res) => {
+      const result = await resumeCoachPlan(currentUser(req).id);
+      if ("error" in result) return res.status(409).json({ message: result.error });
+      res.json(await coachPlanPayload(currentUser(req).id));
+    },
+  );
+
+  app.post(
+    "/api/coach/plan/auto-renew",
+    requireRole("coach"),
+    requirePrimaryCoachForBilling,
+    requireWebCheckout,
+    async (req, res) => {
+      const parsed = z.object({ on: z.boolean() }).safeParse(req.body);
+      if (!parsed.success) return res.status(400).json({ message: "Say whether the plan renews." });
+      const result = await setCoachPlanAutoRenew(currentUser(req).id, parsed.data.on);
+      if ("error" in result) return res.status(409).json({ message: result.error });
+      res.json(await coachPlanPayload(currentUser(req).id));
     },
   );
 
@@ -16398,6 +16493,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // has been paid for yet, which is every coach who only typed a number.
       paidBand: paidBand ? { id: paidBand.id, label: paidBand.label } : null,
       perAthleteCents: ORG_PER_ATHLETE_CENTS,
+      // The plan's length, renewal, auto-renew switch and pause, read off the primary's row.
+      term: await coachPlanTermStatus(primaryId),
     };
   }
 

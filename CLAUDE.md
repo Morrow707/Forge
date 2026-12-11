@@ -9228,3 +9228,26 @@ knows Smith Machine, Safety Squat Bar, Flywheel, GHD, Stability Ball, Slider, Hu
   New tables: `weight_room_practices`, `_devices`, `_rack_places`, `_athlete_days`, `_set_marks`, `_guests`;
   three columns on `teams`. `weight-room-practice.itest.ts`, `shared/weight-room-station.test.ts`; every screen
   driven in a browser against real Postgres. Not run on a tablet or a phone.
+- **2026-12-11: COACH AND FREE AGENT PLANS RUN 1 TO 12 MONTHS.** Scott, through another session,
+  with the live Stripe prices already made (lookup keys `coach_per_athlete_Nmo`,
+  `personalization_Nmo`, `coaches_corner_Nmo`, `video_storage_Nmo`, `free_agent_basic_Nmo`,
+  `free_agent_ai_coach_Nmo`, `free_agent_ai_video_Nmo`, N = 2..12; month 1 is the env Price).
+  `shared/plan-terms.ts` is the rule and the quote (`quoteCoachPlan`, the same numbers on screen
+  and on the bill). The coach billing page has a plan builder (`coach-plan-builder.tsx`):
+  athletes (never below the billed count), months, add-ons not already held (Full
+  Personalization included at 50+, Coaches Corner at 100+), the total, and a box that must be
+  ticked: "Removing athletes or pausing gives a credit toward your next bill. No refunds."
+  (`agreedToCreditTerms`, 400 without it). Add-ons go on the plan's subscription at the plan's
+  length and are granted on its handle. **More athletes mid-term are charged now for the months
+  left (`always_invoice`); fewer are a credit (`create_prorations`); nothing is ever refunded.**
+  The per-athlete line is found by PRODUCT, not one price id. **Pause** (`/api/coach/plan/pause`)
+  stops collection on every live subscription, credits the unused share of the term to the Stripe
+  customer balance (less any coupon's percent off), sets `users.planPausedAt`, and the team loses
+  every paid tool (`PAUSED_ENTITLEMENTS`, `coachPlanIsPaidFor` false) until **resume**, which
+  starts a fresh term. **Auto-renew** is on by default; off is `cancel_at_period_end`.
+  `subscriptions.termMonths` records the length (null = 1). A Free Agent picks the same lengths
+  on the plans screen. **Codes are monthly only**: Stripe's code box and Forge codes are offered
+  on a 1-month plan, and a coupon is never put on a longer one (a 30-day code would make a
+  7-month bill free). The billing portal is Stripe's default configuration; Stripe sends the
+  renewal reminders. **Not run against real Stripe**: the first real multi-month checkout, pause
+  and resume are their test. `server/coach-plan-terms.test.ts`. Client: `verify_build`.

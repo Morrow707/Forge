@@ -133,16 +133,17 @@ describe("web checkout never runs inside the native app", () => {
 describe("prices and quantities come from the server, never the request", () => {
   it("charges the coach for exactly the athletes it bills, counted on the server", () => {
     const idx = routes.indexOf('"/api/billing/checkout/coach"');
-    const route = routes.slice(idx, idx + 900);
-    // The count comes from storage, never from the request body: a
-    // client-supplied quantity would be a client-supplied price. It is the BILLED count (the
-    // larger of the roster and what the school said it expects at signup), not the bare roster
-    // -- a school that has not added anybody yet would otherwise check out on the cheapest band
-    // there is. See storage.getBilledAthleteCountForCoach.
-    expect(route).toContain("getBilledAthleteCountForCoach");
-    expect(route).not.toMatch(/req\.body/);
+    // Bounded by the next route, never a character count: the handler grew past any fixed window.
+    const route = routes.slice(idx, routes.indexOf("\n  app.", idx));
+    // Since 2026-12-11 the coach builds the plan and types how many athletes it is for, so the
+    // number does come from the request -- but it is FLOORED by the BILLED count (the larger of
+    // the roster and the plan's stated size), read from storage. A typed number can raise what is
+    // charged and never lower it below the athletes already on the roster. See
+    // storage.getBilledAthleteCountForCoach.
+    expect(route).toContain("getBilledAthleteCountForCoach(user.id)");
+    expect(route).toContain("Math.max(parsed.data.athletes, billed)");
     // $4 an athlete, exactly (2026-11-18): the quantity is the count, never a band's ceiling.
-    expect(billing).toContain("quantity: athleteCount");
+    expect(billing).toContain("quantity: quote.athletes");
     expect(billing).not.toContain("quantity: band.athleteCapIncluded");
   });
 

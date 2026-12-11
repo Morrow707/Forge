@@ -708,6 +708,9 @@ export const users = pgTable(
     // field existed, and every staff coach, whose org's number lives on
     // the primary's row).
     plannedAthleteCount: integer("planned_athlete_count"),
+    // When the primary coach paused the program's plan (2026-12-11). While set, billing is paused
+    // at Stripe and the team has no paid access (billing.ts coachPlanIsPaidFor). Null = not paused.
+    planPausedAt: timestamp("plan_paused_at"),
     // Whether this program's roster had earned Full Personalization (a paid plan and 50 athletes)
     // the last time it was checked, so the coach is told once when the line is crossed either way
     // (server/personalization-included-notice.ts). Null until first checked; nothing is sent then.
@@ -3382,6 +3385,9 @@ export const subscriptions = pgTable(
     // goes once per end date (a promo code that moves the date earns one more). See
     // server/trial-ending-job.ts.
     trialEndingNotifiedFor: timestamp("trial_ending_notified_for"),
+    // How many months one bill of this subscription covers, 1 to 12 (shared/plan-terms.ts). Null
+    // reads as 1: every subscription bought before lengths existed was monthly.
+    termMonths: integer("term_months"),
     currentPeriodEnd: timestamp("current_period_end"),
     cancelAtPeriodEnd: boolean("cancel_at_period_end").notNull().default(false),
     // ONE OF THE SUBSCRIPTION HANDLES BELOW IS SET, AND IT NAMES THE RAIL THIS ROW BELONGS TO:

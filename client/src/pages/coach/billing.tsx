@@ -17,11 +17,12 @@ import { Label } from "@/components/ui/label";
 import { ReadFailed } from "@/components/read-failed";
 import { ApiError, apiRequest, getJson } from "@/lib/queryClient";
 import { toast } from "sonner";
-import { CreditCard, Users } from "lucide-react";
+import { Users } from "lucide-react";
 import { bandForAthleteCount, coachMonthlyCents, formatCents, ORG_PER_ATHLETE_CENTS } from "@shared/billing-tiers";
 import { useAuth } from "@/hooks/use-auth";
 import { SubscriptionLegalLinks } from "@/components/subscription-legal-links";
 import { useT } from "@/i18n";
+import { CoachPlanBuilder, CoachPlanTermControls } from "@/components/coach-plan-builder";
 
 /** GET /api/coach/entitlements, the add-on half. purchasableAddOns is derived
  * server-side from COACH_PURCHASABLE_ADD_ON_ORDER, so this page never holds its
@@ -52,6 +53,15 @@ type CoachPlan = {
     athleteFloor: number;
   } | null;
   perAthleteCents: number;
+  /** The plan's length, renewal and pause (2026-12-11). */
+  term?: {
+    onCard: boolean;
+    termMonths: number;
+    renewsAt: string | null;
+    autoRenew: boolean;
+    pausedAt: string | null;
+    status: string | null;
+  };
 };
 
 /** A coach's own billing page.
@@ -90,7 +100,6 @@ export default function CoachBilling() {
   const isPrimaryCoach = user?.isPrimaryCoach === true;
   // On the admin's exempt list: this coach is told so and is offered nothing to buy.
   const covered = user?.planCoveredByForge === true;
-  const [starting, setStarting] = useState(false);
   const [openingPortal, setOpeningPortal] = useState(false);
 
   const queryClient = useQueryClient();
@@ -219,18 +228,6 @@ export default function CoachBilling() {
   const band = bandForAthleteCount(plan?.billedCount ?? roster.length);
   // $4 for each billed athlete, exactly (2026-11-18); the band is only a size label.
   const monthlyCents = coachMonthlyCents(plan?.billedCount ?? roster.length);
-
-  async function subscribe() {
-    setStarting(true);
-    try {
-      const res = await apiRequest("POST", "/api/billing/checkout/coach", {});
-      const { url } = await res.json();
-      window.location.href = url;
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : t("Couldn't start checkout, try again"));
-      setStarting(false);
-    }
-  }
 
   async function savePlan() {
     const n = Number(planDraft);
@@ -531,18 +528,36 @@ export default function CoachBilling() {
             <p className="rounded-md bg-surface-elevated p-3 text-sm text-muted-foreground">
               {t("Billing is not open here yet. The band above is what this roster costs.")}
             </p>
+          ) : plan?.term?.onCard ? (
+            <>
+              <CoachPlanTermControls
+                term={plan.term}
+                onChanged={() => void queryClient.invalidateQueries({ queryKey: ["/api/coach/plan"] })}
+              />
+              <div className="flex flex-wrap gap-2">
+                <Button variant="outline" onClick={openPortal} disabled={openingPortal}>
+                  {openingPortal ? t("Opening...") : t("Manage billing")}
+                </Button>
+              </div>
+            </>
           ) : (
-            <div className="flex flex-wrap gap-2">
-              <Button onClick={subscribe} disabled={starting}>
-                <CreditCard className="h-4 w-4" />
-                {starting ? t("Opening checkout...") : t("Subscribe")}
-              </Button>
-              <Button variant="outline" onClick={openPortal} disabled={openingPortal}>
-                {openingPortal ? t("Opening...") : t("Manage billing")}
-              </Button>
-            </div>
+            <>
+              <CoachPlanBuilder
+                startingAthletes={plan?.billedCount ?? roster.length}
+                rosterCount={plan?.rosterCount ?? roster.length}
+                alreadyHas={
+                  new Set(
+                    (entitlements?.purchasableAddOns ?? []).filter((a) => a.unlocked).map((a) => a.id),
+                  )
+                }
+              />
+              <div className="flex flex-wrap gap-2">
+                <Button variant="ghost" size="sm" onClick={openPortal} disabled={openingPortal}>
+                  {openingPortal ? t("Opening...") : t("Manage billing")}
+                </Button>
+              </div>
+            </>
           )}
-          <SubscriptionLegalLinks compact />
         </CardContent>
       </Card>
     </AppShell>

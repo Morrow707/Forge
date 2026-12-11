@@ -2179,6 +2179,7 @@ CREATE TABLE IF NOT EXISTS "subscriptions" (
 );
 ALTER TABLE "subscriptions" ADD COLUMN IF NOT EXISTS "google_play_purchase_token" text;
 ALTER TABLE "subscriptions" ADD COLUMN IF NOT EXISTS "trial_ending_notified_for" timestamp;
+ALTER TABLE "subscriptions" ADD COLUMN IF NOT EXISTS "term_months" integer;
 CREATE UNIQUE INDEX IF NOT EXISTS "subscriptions_user_idx" ON "subscriptions" ("user_id");
 CREATE INDEX IF NOT EXISTS "subscriptions_stripe_subscription_idx" ON "subscriptions" ("stripe_subscription_id");
 CREATE INDEX IF NOT EXISTS "subscriptions_google_play_token_idx" ON "subscriptions" ("google_play_purchase_token");
@@ -3584,6 +3585,7 @@ CREATE INDEX IF NOT EXISTS "external_waiver_view_grants_admin_idx"
 -- and billing uses the larger of the two (storage.getBilledAthleteCountForCoach). Null means
 -- never stated. See shared/schema.ts.
 ALTER TABLE "users" ADD COLUMN IF NOT EXISTS "planned_athlete_count" integer;
+ALTER TABLE "users" ADD COLUMN IF NOT EXISTS "plan_paused_at" timestamp;
 -- Last known answer to "has this program's roster earned Full Personalization" (2026-11-18), so a
 -- crossing of the 50-athlete line is announced once. Null until first checked.
 ALTER TABLE "users" ADD COLUMN IF NOT EXISTS "full_personalization_earned" boolean;

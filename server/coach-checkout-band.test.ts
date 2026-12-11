@@ -48,7 +48,7 @@ describe("coach checkout bills the band", () => {
 
   it("line-items the per-athlete price with the athletes as the quantity, never a ceiling", () => {
     expect(fn).toContain("coachPerAthletePriceId()");
-    expect(fn).toContain("quantity: athleteCount");
+    expect(fn).toContain("quantity: quote.athletes");
     expect(fn).not.toContain("athleteCapIncluded");
   });
 
@@ -58,10 +58,11 @@ describe("coach checkout bills the band", () => {
 
   it("records on the subscription which band was quoted", () => {
     expect(fn).toContain("quotedMonthlyCents");
-    expect(fn).toContain("athleteCount: String(athleteCount)");
+    expect(fn).toContain("athleteCount: String(quote.athletes)");
+    expect(fn).toContain("termMonths: String(quote.months)");
   });
 
-  it("takes the roster count rather than assuming one size fits all", () => {
-    expect(fn).toContain("rosterAthleteCount: number");
+  it("takes the plan the coach built (athletes, months, add-ons) rather than assuming one size fits all", () => {
+    expect(fn).toContain("plan: { athletes: number; months: number; addOns: readonly string[] }");
   });
 });

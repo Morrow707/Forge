@@ -20,7 +20,17 @@ import { useT } from "@/i18n";
  * starts a purchase and requires this component on it, so a sixth purchase surface cannot ship
  * without the links the first five were rejected for lacking.
  */
-export function SubscriptionLegalLinks({ compact = false, className }: { compact?: boolean; className?: string }) {
+export function SubscriptionLegalLinks({
+  compact = false,
+  className,
+  renewal,
+}: {
+  compact?: boolean;
+  className?: string;
+  /** The compact form's first sentence, for a plan whose length is not a month (a coach plan of
+   *  2 to 12 months, sold on the web only). Omitted, it says the plan is monthly. */
+  renewal?: string;
+}) {
   const t = useT();
   const ios = Capacitor.isNativePlatform() && Capacitor.getPlatform() === "ios";
   const links = (
@@ -37,7 +47,7 @@ export function SubscriptionLegalLinks({ compact = false, className }: { compact
   if (compact) {
     return (
       <p className={cn("text-xs text-muted-foreground", className)} data-testid="subscription-legal-links">
-        {t("Monthly, renews until cancelled.")} {links}
+        {renewal ?? t("Monthly, renews until cancelled.")} {links}
       </p>
     );
   }

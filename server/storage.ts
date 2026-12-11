@@ -6741,6 +6741,13 @@ export const storage = {
     return row ?? null;
   },
 
+  /** Pause or resume a program's plan (2026-12-11). The ONE writer of users.planPausedAt; always
+   *  the primary coach's row, which is where billing lives. Null resumes. */
+  async setCoachPlanPaused(coachId: number, pausedAt: Date | null) {
+    const primaryId = await this.getPrimaryCoachId(coachId);
+    await db.update(users).set({ planPausedAt: pausedAt }).where(eq(users.id, primaryId));
+  },
+
   /** What a completed Stripe coach-subscription checkout actually bought, written onto the
    * account. The webhook used to flip the subscription row to active and write no tier at all,
    * so a school paid for a band and the account still said "no plan assigned" -- the same defect

@@ -45,8 +45,14 @@ describe("the plan route bills the larger of typed and roster", () => {
   it("agrees with the checkout route, which asks the same question", () => {
     // The two were allowed to disagree and the disagreement was the bug. Both derive seats from
     // the same storage method now.
-    const checkout = routes.slice(routes.indexOf('"/api/billing/checkout/coach"'));
-    expect(checkout.slice(0, 1800)).toContain("getBilledAthleteCountForCoach(user.id)");
+    const at = routes.indexOf('"/api/billing/checkout/coach"');
+    // Bounded by the next route, never a character count.
+    const checkout = routes.slice(at, routes.indexOf("\n  app.", at));
+    expect(checkout).toContain("getBilledAthleteCountForCoach(user.id)");
+    // The typed plan size is recorded first, so the billed count it reads includes it.
+    expect(checkout.indexOf("await storage.setPlannedAthleteCount(")).toBeLessThan(
+      checkout.indexOf("await storage.getBilledAthleteCountForCoach("),
+    );
   });
 });
 

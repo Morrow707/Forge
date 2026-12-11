@@ -38,7 +38,25 @@ function dollars(cents: number): string {
   return `$${(cents / 100).toFixed(2)}`;
 }
 
-export function checkoutReceipt(monthlyPriceCents: number, discount: CheckoutDiscount | null): CheckoutReceipt {
+export function checkoutReceipt(
+  monthlyPriceCents: number,
+  discount: CheckoutDiscount | null,
+  /** How many months one bill covers (2026-12-11). `monthlyPriceCents` is then that whole bill.
+   *  A Forge code is refused on a plan longer than a month, so this is only ever read with no
+   *  discount. */
+  termMonths = 1,
+): CheckoutReceipt {
+  if (!discount && termMonths > 1) {
+    return {
+      monthlyPriceCents,
+      discount: null,
+      discountCentsPerMonth: 0,
+      dueTodayCents: monthlyPriceCents,
+      discountedMonthlyCents: monthlyPriceCents,
+      fullPriceStartsAfterMonths: 0,
+      summary: `${dollars(monthlyPriceCents)} today for ${termMonths} months, then ${dollars(monthlyPriceCents)} every ${termMonths} months until you turn off renewal. Tax is added at checkout.`,
+    };
+  }
   if (!discount) {
     return {
       monthlyPriceCents,

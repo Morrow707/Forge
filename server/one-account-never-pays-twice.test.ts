@@ -46,6 +46,7 @@ const clearCoachBandFn = vi.fn();
 vi.mock("./storage", () => ({
   storage: {
     upsertSubscriptionByUserId,
+    setCoachPlanPaused: vi.fn(),
     updateSubscriptionByUserId,
     upsertStripeCustomerId,
     updateSubscriptionByStripeId,
@@ -195,6 +196,7 @@ describe("a Free Agent with no subscriptions row still gets their purchase recor
       status: "active",
       stripeCustomerId: "cus_xyz",
       stripeSubscriptionId: "sub_new",
+      termMonths: 1,
       cancelAtPeriodEnd: false,
     });
     expect(updateSubscriptionByUserId).not.toHaveBeenCalled();
@@ -246,6 +248,8 @@ describe("a Free Agent with no subscriptions row still gets their purchase recor
       stripeCustomerId: "cus_school",
       stripeSubscriptionId: "sub_band",
       cancelAtPeriodEnd: false,
+      // A checkout with no length in its metadata is a monthly one (every plan before 2026-12-11).
+      termMonths: 1,
     });
     // And the band is still recorded, which is the thing actually bought.
     expect(applyCoachSubscriptionBand).toHaveBeenCalled();

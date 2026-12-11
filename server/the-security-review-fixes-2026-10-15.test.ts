@@ -59,6 +59,8 @@ const endAddOnsForDeletedStripeSubscription = vi.fn();
 vi.mock("./storage", () => ({
   storage: {
     getPrimaryCoachId,
+    // The paused check (2026-12-11) reads the primary's row; null means not paused.
+    getUser: vi.fn(async () => null),
     getBilledAthleteCountForCoach,
     getSubscriptionForUser,
     applyCoachSubscriptionBand,

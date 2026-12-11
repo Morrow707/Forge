@@ -38,6 +38,7 @@ vi.mock("./storage", () => ({
     getSubscriptionForUser,
     upsertSubscriptionByUserId,
     endAddOnsForDeletedStripeSubscription,
+    setCoachPlanPaused: vi.fn(),
   },
 }));
 

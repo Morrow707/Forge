@@ -49,6 +49,7 @@ import { CameraMetricCaveat } from "@/components/camera-metric-caveat";
 import { SubscriptionLegalLinks } from "@/components/subscription-legal-links";
 import { forgeCodeEntryIsAllowed } from "@/lib/forge-code-entry";
 import { checkoutReceipt, type CheckoutReceipt } from "@shared/checkout-receipt";
+import { TERM_MONTH_OPTIONS } from "@shared/plan-terms";
 import { formatCents } from "@shared/billing-tiers";
 
 import { translate, useT } from "@/i18n";
@@ -249,6 +250,8 @@ export default function AthleteUpgrade() {
   useEffect(() => {
     if (orderTier) orderRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   }, [orderTier]);
+  // How many months one bill covers, 1 to 12 (2026-12-11). Codes work on monthly plans only.
+  const [orderMonths, setOrderMonths] = useState(1);
   const [orderCode, setOrderCode] = useState(carriedCode);
   const [appliedCode, setAppliedCode] = useState(carriedCode);
   const { data: orderPreview, isFetching: orderPreviewLoading } = useQuery<{
@@ -260,11 +263,12 @@ export default function AthleteUpgrade() {
     /** A code still running on the current plan, which stays on through a plan change. */
     carriedDiscount?: { code: string | null; percentOff: number; endsAt: string | null } | null;
   }>({
-    queryKey: ["/api/billing/checkout/free-agent-tier/preview", orderTier, appliedCode],
+    queryKey: ["/api/billing/checkout/free-agent-tier/preview", orderTier, appliedCode, orderMonths],
     queryFn: async () => {
       const res = await apiRequest("POST", "/api/billing/checkout/free-agent-tier/preview", {
         tier: orderTier,
-        promoCode: appliedCode || undefined,
+        promoCode: (orderMonths === 1 && appliedCode) || undefined,
+        months: orderMonths,
       });
       return res.json();
     },
@@ -273,7 +277,8 @@ export default function AthleteUpgrade() {
   const orderReceipt: CheckoutReceipt | null =
     orderTier === null
       ? null
-      : (orderPreview?.receipt ?? checkoutReceipt(FREE_AGENT_TIERS[orderTier].monthlyPriceCents, null));
+      : (orderPreview?.receipt ??
+        checkoutReceipt(FREE_AGENT_TIERS[orderTier].monthlyPriceCents * orderMonths, null, orderMonths));
 
   async function startWebCheckout(tier: FreeAgentTierId) {
     setCheckoutTier(tier);
@@ -281,7 +286,7 @@ export default function AthleteUpgrade() {
       if (orderPreview?.switchesInPlace) {
         // Already paying by card: the plan changes on that card and any code stays on it.
         try {
-          await apiRequest("POST", "/api/billing/switch/free-agent-tier", { tier });
+          await apiRequest("POST", "/api/billing/switch/free-agent-tier", { tier, months: orderMonths });
           await qc.invalidateQueries({ queryKey: ["/api/athlete/entitlements"] });
           await qc.invalidateQueries({ queryKey: ["/api/auth/me"] });
           toast.success(t("You're on {label} now.", { label: FREE_AGENT_TIERS[tier].label }));
@@ -296,7 +301,8 @@ export default function AthleteUpgrade() {
       const res = await apiRequest("POST", "/api/billing/checkout/free-agent-tier", {
         tier,
         // Only a code the receipt accepted rides the checkout; a refused one would fail it.
-        promoCode: orderPreview?.codeAccepted ? appliedCode : undefined,
+        promoCode: orderPreview?.codeAccepted && orderMonths === 1 ? appliedCode : undefined,
+        months: orderMonths,
       });
       const { url } = await res.json();
       window.location.href = url;
@@ -623,7 +629,27 @@ export default function AthleteUpgrade() {
               <p className="font-display text-lg font-bold uppercase tracking-wide">{t("Your order")}</p>
               <div className="space-y-2 text-sm">
                 <div className="flex items-center justify-between gap-3">
-                  <span>{t("{label}, monthly", { label: FREE_AGENT_TIERS[orderTier].label })}</span>
+                  <label htmlFor="order-months" className="text-muted-foreground">{t("Billed every")}</label>
+                  <select
+                    id="order-months"
+                    data-testid="select-order-months"
+                    className="h-9 rounded-md border border-input bg-surface px-2 text-sm"
+                    value={orderMonths}
+                    onChange={(e) => setOrderMonths(Number(e.target.value))}
+                  >
+                    {TERM_MONTH_OPTIONS.map((m) => (
+                      <option key={m} value={m}>
+                        {t.plural(m, "{count} month", "{count} months")}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div className="flex items-center justify-between gap-3">
+                  <span>
+                    {orderMonths === 1
+                      ? t("{label}, monthly", { label: FREE_AGENT_TIERS[orderTier].label })
+                      : t("{label}, {count} months", { label: FREE_AGENT_TIERS[orderTier].label, count: orderMonths })}
+                  </span>
                   <span data-testid="receipt-price">{formatCents(orderReceipt.monthlyPriceCents)}</span>
                 </div>
                 {orderReceipt.discount && (
@@ -662,7 +688,9 @@ export default function AthleteUpgrade() {
                       </p>
                     )}
                     <p className="text-xs text-muted-foreground">
-                      {t("Your plan changes now on the card you already have on file. Nothing new to enter. Your next bill is adjusted for the change, then it is {value} each month until you cancel.", { value: formatCents(orderReceipt.monthlyPriceCents) })}</p>
+                      {orderMonths === 1
+                        ? t("Your plan changes now on the card you already have on file. Nothing new to enter. Your next bill is adjusted for the change, then it is {value} each month until you cancel.", { value: formatCents(orderReceipt.monthlyPriceCents) })
+                        : t("Your plan changes now on the card you already have on file. Nothing new to enter. Your next bill is adjusted for the change, then it is {value} every {count} months until you cancel.", { value: formatCents(orderReceipt.monthlyPriceCents), count: orderMonths })}</p>
                   </div>
                 ) : (
                   <>
@@ -676,7 +704,7 @@ export default function AthleteUpgrade() {
                   </>
                 )}
               </div>
-              {forgeCodeEntryIsAllowed() && !orderPreview?.switchesInPlace && (
+              {forgeCodeEntryIsAllowed() && !orderPreview?.switchesInPlace && orderMonths === 1 && (
                 <div className="space-y-1.5">
                   <p className="text-sm font-semibold">{t("Have a coupon code?")}</p>
                   <div className="flex items-center gap-2">

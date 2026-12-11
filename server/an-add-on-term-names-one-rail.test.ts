@@ -136,7 +136,8 @@ describe("the paid month is read off the subscription ITEM", () => {
     const bare = billing
       .split("\n")
       .filter((l) => /current_period_end/.test(l))
-      .filter((l) => !/items/.test(l) && !/current_period_end \?\?/.test(l));
+      // A read off a SubscriptionItem (`items...` or a loop's `item.`) is where the field lives now.
+      .filter((l) => !/\bitems?\b/.test(l) && !/current_period_end \?\?/.test(l));
     expect(bare).toEqual([]);
   });
 

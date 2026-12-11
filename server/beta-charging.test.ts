@@ -36,7 +36,7 @@ describe("nothing can be charged while Forge is in beta", () => {
     const billing = await import("./billing");
     const results = [
       await billing.createFreeAgentTierCheckout(1, "a@b.c", "ai_coach", "s", "c"),
-      await billing.createCoachSubscriptionCheckout(1, "a@b.c", 25, "s", "c"),
+      await billing.createCoachSubscriptionCheckout(1, "a@b.c", { athletes: 25, months: 1, addOns: [] }, "s", "c"),
       await billing.createLessonCheckout(
         1,
         "a@b.c",

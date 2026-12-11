@@ -31,6 +31,17 @@ import {
 import { entitlementTierForFreeAgentTier } from "./apple-iap";
 import { derivePrivacyTier } from "@shared/privacy-tiers";
 import { resolveVideoRetentionLimits, type VideoRetentionLimits } from "@shared/video-retention";
+import {
+  COACH_ADD_ON_LOOKUP_STEMS,
+  COACH_PER_ATHLETE_LOOKUP_STEM,
+  FREE_AGENT_TIER_LOOKUP_STEMS,
+  MAX_TERM_MONTHS,
+  PLAN_BUILDER_ADD_ON_IDS,
+  isTermMonths,
+  quoteCoachPlan,
+  termLabel,
+  termLookupKey,
+} from "@shared/plan-terms";
 
 // ---------- Entitlements (what an account is allowed to do) ----------
 // Resolves what a primary coach's org / Free Agent / video-retention track
@@ -94,6 +105,16 @@ const UNLIMITED_ENTITLEMENTS: Entitlements = {
   hasCoachesCorner: true,
 };
 
+/** Everything closed: a paused plan pays for nothing, so nothing it buys is open. */
+const PAUSED_ENTITLEMENTS: Entitlements = {
+  hasCustomColors: false,
+  hasTeamIdentity: false,
+  hasWorkflowCustomization: false,
+  hasMultiTeam: false,
+  hasPersonalPage: false,
+  hasCoachesCorner: false,
+};
+
 export interface BillingAccount {
   billingTier: string | null;
   billingAddOns: string[] | null;
@@ -103,6 +124,9 @@ export interface BillingAccount {
   addOnTerms?: AddOnTerms | null;
   isBetaAccount: boolean;
   trialExpiresAt: Date | null;
+  /** Set while the primary coach has paused the program's plan (2026-12-11). Optional so a caller
+   *  that predates pausing keeps compiling; absent reads as not paused. */
+  planPausedAt?: Date | null;
 }
 
 /** Whether a program's plan is paid for right now, read off the PRIMARY coach's row.
@@ -116,6 +140,9 @@ export interface BillingAccount {
 export function coachPlanIsPaidFor(account: BillingAccount): boolean {
   const trialActive = account.trialExpiresAt != null && account.trialExpiresAt.getTime() > Date.now();
   if (!ENFORCEMENT_ENABLED || account.isBetaAccount || trialActive) return true;
+  // A PAUSED PLAN IS NOT A PAID ONE (Scott, 2026-12-11: "the team loses access while paused").
+  // Billing is paused at Stripe for the same span, so nobody is charged for the locked time.
+  if (account.planPausedAt) return false;
   return Boolean(account.billingTier && BILLING_TIERS[account.billingTier as BillingTierId]);
 }
 
@@ -142,6 +169,8 @@ export function getEntitlements(account: BillingAccount, activeSeats = 0): Entit
   if (!ENFORCEMENT_ENABLED || account.isBetaAccount || trialActive) {
     return UNLIMITED_ENTITLEMENTS;
   }
+  // Paused: nothing the plan pays for is open, add-ons included, until the coach resumes.
+  if (account.planPausedAt) return PAUSED_ENTITLEMENTS;
 
   const tier = account.billingTier ? BILLING_TIERS[account.billingTier as BillingTierId] : null;
   // ACTIVE, not merely owned. A cancelled add-on stays in the array until its paid month runs
@@ -478,16 +507,22 @@ export async function createFreeAgentTierCheckout(
   // goes on the session, so Stripe's page shows and charges what Forge's receipt showed. Stripe
   // refuses a session carrying both a discount and the type-a-code box, so it is one or the other.
   discount?: { couponId: string; codeId: number } | null,
+  // 1 to 12 months per bill (2026-12-11), the same lengths coaches get. Monthly by default.
+  months = 1,
 ): Promise<CheckoutResult> {
   const closed = chargingClosed();
   if (closed) return closed;
   const stripe = getStripeClient();
   if (!stripe) return { error: "Billing isn't configured yet." };
-  const priceId = freeAgentPriceId(tier);
-  if (!priceId) return { error: `No Stripe price configured for the ${tier} tier yet.` };
+  const priceId = await freeAgentTermPriceId(stripe, tier, months);
+  if (!priceId) {
+    return { error: `No Stripe price is set up for the ${FREE_AGENT_TIERS[tier].label} plan at ${termLabel(months)} yet.` };
+  }
   const session = await stripe.checkout.sessions.create({
     mode: "subscription",
-    ...(discount ? { discounts: [{ coupon: discount.couponId }] } : { allow_promotion_codes: true }),
+    // The type-a-code box only on a monthly plan: a coupon covers every bill inside its months,
+    // so on a 7-month bill a one-month code would make the whole bill free.
+    ...(discount ? { discounts: [{ coupon: discount.couponId }] } : months === 1 ? { allow_promotion_codes: true } : {}),
     // A card is collected even when today's total is $0, so the plan continues after free time.
     payment_method_collection: "always",
     ...(await baseSessionParams(userId, userEmail)),
@@ -496,9 +531,10 @@ export async function createFreeAgentTierCheckout(
       kind: "free_agent_tier",
       userId: String(userId),
       tier,
+      termMonths: String(months),
       ...(discount ? { promoCodeId: String(discount.codeId) } : {}),
     },
-    subscription_data: { metadata: { kind: "free_agent_tier", userId: String(userId), tier } },
+    subscription_data: { metadata: { kind: "free_agent_tier", userId: String(userId), tier, termMonths: String(months) } },
     success_url: successUrl,
     cancel_url: cancelUrl,
   });
@@ -553,13 +589,16 @@ export async function currentPlanDiscount(
 export async function switchFreeAgentTierInPlace(
   userId: number,
   tier: FreeAgentTierId,
+  months = 1,
 ): Promise<{ switched: true } | { switched: false; reason: string } | { error: string }> {
   const closed = chargingClosed();
   if (closed) return closed;
   const stripe = getStripeClient();
   if (!stripe) return { switched: false, reason: "stripe_not_configured" };
-  const priceId = freeAgentPriceId(tier);
-  if (!priceId) return { error: `No Stripe price configured for the ${tier} tier yet.` };
+  const priceId = await freeAgentTermPriceId(stripe, tier, months);
+  if (!priceId) {
+    return { error: `No Stripe price is set up for the ${FREE_AGENT_TIERS[tier].label} plan at ${termLabel(months)} yet.` };
+  }
   const sub = await storage.getSubscriptionForUser(userId);
   if (
     !sub?.stripeSubscriptionId ||
@@ -585,7 +624,7 @@ export async function switchFreeAgentTierInPlace(
       proration_behavior: "create_prorations",
       // Somebody who had set the old plan to end and then picks a new one is staying.
       cancel_at_period_end: false,
-      metadata: { ...live.metadata, kind: "free_agent_tier", userId: String(userId), tier },
+      metadata: { ...live.metadata, kind: "free_agent_tier", userId: String(userId), tier, termMonths: String(months) },
     });
   } catch (err) {
     return { error: `Couldn't change your plan: ${(err as Error).message}` };
@@ -595,11 +634,13 @@ export async function switchFreeAgentTierInPlace(
     tier: entitlementTierForFreeAgentTier(tier),
     status: "active",
     cancelAtPeriodEnd: false,
+    termMonths: months,
   });
   await storage.updateFreeAgentBilling(userId, { freeAgentTier: tier });
   await storage.logBillingEvent(userId, "free_agent_tier.switched_in_place", {
     subscriptionId: live.id,
     tier,
+    termMonths: months,
   });
   return { switched: true };
 }
@@ -743,14 +784,18 @@ export async function syncCoachSubscriptionBand(
 ): Promise<{ synced: false; reason: string } | { synced: true; previousQuantity: number; quantity: number; prorated: boolean }> {
   const stripe = getStripeClient();
   if (!stripe) return { synced: false, reason: "stripe_not_configured" };
-  const perAthletePrice = coachPerAthletePriceId();
-  if (!perAthletePrice) return { synced: false, reason: "no_per_athlete_price" };
   const sub = await storage.getSubscriptionForUser(userId);
   if (!sub?.stripeSubscriptionId || sub.accountType !== "coach") return { synced: false, reason: "no_stripe_subscription" };
   if (!["active", "trialing", "past_due"].includes(sub.status)) return { synced: false, reason: `status_${sub.status}` };
+  // A PAUSED PLAN IS NOT BILLED, so a roster change while paused moves nothing; resuming brings
+  // the quantity up to date (resumeCoachPlan).
+  if ((await storage.getUser(userId))?.planPausedAt) return { synced: false, reason: "paused" };
   const band = bandForAthleteCount(athleteCount);
   const stripeSub = await stripe.subscriptions.retrieve(sub.stripeSubscriptionId);
-  const item = stripeSub.items.data.find((i) => i.price.id === perAthletePrice);
+  // BY PRODUCT, NOT BY ONE PRICE ID (2026-12-11): a plan of any length from 1 to 12 months
+  // carries its own Price of the same product (isCoachPerAthletePrice).
+  const matches = await Promise.all(stripeSub.items.data.map((i) => isCoachPerAthletePrice(stripe, i.price)));
+  const item = stripeSub.items.data.find((_, idx) => matches[idx]);
   if (!item) return { synced: false, reason: "no_per_athlete_item" };
   const previousQuantity = item.quantity ?? 0;
   // EXACTLY THE ATHLETES, never the band's ceiling (2026-11-18): $4 for each one. At least one,
@@ -758,16 +803,26 @@ export async function syncCoachSubscriptionBand(
   const quantity = Math.max(1, Math.floor(athleteCount));
   if (quantity === previousQuantity) return { synced: true, previousQuantity, quantity, prorated: false };
   const up = quantity > previousQuantity;
+  // CHARGE OR CREDIT, NEVER REFUND (Scott, 2026-12-11). Adding athletes mid-term is charged now
+  // for the months left on the term only ("always_invoice" bills the prorated remainder at once).
+  // Removing athletes creates a prorated credit that comes off the next bill
+  // ("create_prorations"); Stripe never pays money back for it.
   await stripe.subscriptionItems.update(item.id, {
     quantity,
-    proration_behavior: up ? "create_prorations" : "none",
+    proration_behavior: up ? "always_invoice" : "create_prorations",
   });
   await stripe.subscriptions.update(sub.stripeSubscriptionId, {
     metadata: { band: band.id, athleteCount: String(quantity), quotedMonthlyCents: String(coachMonthlyCents(quantity)) },
   });
   await storage.applyCoachSubscriptionBand(userId, band.id);
-  await storage.logBillingEvent(userId, "coach.plan.band_synced", { previousQuantity, quantity, band: band.id, prorated: up });
-  return { synced: true, previousQuantity, quantity, prorated: up };
+  await storage.logBillingEvent(userId, "coach.plan.band_synced", {
+    previousQuantity,
+    quantity,
+    band: band.id,
+    prorated: true,
+    charged: up ? "now_for_months_left" : "credit_to_next_bill",
+  });
+  return { synced: true, previousQuantity, quantity, prorated: true };
 }
 
 /** A coach add-on bought by the coach themselves -- Coaches Corner today.
@@ -1029,7 +1084,7 @@ export async function createCoachAddOnCheckout(
 export async function createCoachSubscriptionCheckout(
   userId: number,
   userEmail: string,
-  rosterAthleteCount: number,
+  plan: { athletes: number; months: number; addOns: readonly string[] },
   successUrl: string,
   cancelUrl: string,
 ): Promise<CheckoutResult> {
@@ -1037,15 +1092,18 @@ export async function createCoachSubscriptionCheckout(
   if (closed) return closed;
   const stripe = getStripeClient();
   if (!stripe) return { error: "Billing isn't configured yet." };
-  const perAthletePrice = coachPerAthletePriceId();
-  if (!perAthletePrice) return { error: "No Stripe price configured for coach plans yet." };
-  const band = bandForAthleteCount(rosterAthleteCount);
-  // $4 for every athlete, exactly (2026-11-18). A program with no athletes yet is charged for one,
-  // because Stripe refuses a subscription line of zero.
-  const athleteCount = Math.max(1, Math.floor(rosterAthleteCount));
+  // THE PLAN THE COACH BUILT (2026-12-11): athletes x months at $4 an athlete a month, plus the
+  // add-ons they ticked that the roster does not already include. quoteCoachPlan is the same
+  // function the screen drew the total with, so what was shown is what is put on the bill.
+  const quote = quoteCoachPlan(plan);
+  const perAthletePrice = await coachPerAthleteTermPriceId(stripe, quote.months);
+  if (!perAthletePrice) {
+    return { error: `No Stripe price is set up for the coach plan at ${termLabel(quote.months)} yet.` };
+  }
+  const band = bandForAthleteCount(quote.athletes);
 
   const lineItems: { price: string; quantity: number }[] = [
-    { price: perAthletePrice, quantity: athleteCount },
+    { price: perAthletePrice, quantity: quote.athletes },
   ];
   // Only while there is a fee to charge. Line-iteming a $0 price is how the old
   // behaviour managed to look configured while billing nothing.
@@ -1054,19 +1112,34 @@ export async function createCoachSubscriptionCheckout(
     if (!basePrice) return { error: "No Stripe price configured for the account fee yet." };
     lineItems.push({ price: basePrice, quantity: 1 });
   }
+  // Every line of one subscription bills on the same schedule, so an add-on rides the plan at
+  // the plan's own length and is granted on this subscription's handle (the webhook below).
+  const addOnPrices = await Promise.all(
+    quote.chargedAddOns.map(async (id) => ({ id, price: await coachAddOnTermPriceId(stripe, id, quote.months) })),
+  );
+  const missing = addOnPrices.find((a) => !a.price);
+  if (missing) {
+    return {
+      error: `No Stripe price is set up for ${BILLING_ADD_ONS[missing.id].label} at ${termLabel(quote.months)} yet.`,
+    };
+  }
+  lineItems.push(...addOnPrices.map((a) => ({ price: a.price as string, quantity: 1 })));
 
   const metadata = {
     kind: "coach_subscription",
     userId: String(userId),
-    // What they were quoted, recorded on the subscription: a roster that grows past
-    // the band later is a different bill, and this is what says which one this was.
+    // What they were quoted, recorded on the subscription.
     band: band.id,
-    athleteCount: String(athleteCount),
-    quotedMonthlyCents: String(coachMonthlyCents(athleteCount)),
+    athleteCount: String(quote.athletes),
+    termMonths: String(quote.months),
+    addOns: quote.chargedAddOns.join(","),
+    quotedMonthlyCents: String(coachMonthlyCents(quote.athletes)),
+    quotedTermCents: String(quote.totalCents),
   };
   const session = await stripe.checkout.sessions.create({
     mode: "subscription",
-    allow_promotion_codes: true,
+    // The type-a-code box only on a monthly plan; see createFreeAgentTierCheckout.
+    ...(quote.months === 1 ? { allow_promotion_codes: true } : {}),
     ...(await baseSessionParams(userId, userEmail)),
     line_items: lineItems,
     metadata,
@@ -1076,6 +1149,278 @@ export async function createCoachSubscriptionCheckout(
   });
   if (!session.url) return { error: "Stripe didn't return a checkout URL." };
   return { url: session.url };
+}
+
+// ---------- Plan lengths of 1 to 12 months (2026-12-11) ----------
+//
+// The monthly Prices are configured in the environment (server/stripe-prices.ts); the 2- to
+// 12-month ones are found in Stripe by lookup key (shared/plan-terms.ts names the keys) and
+// remembered for the life of the process. A lookup that finds nothing is not remembered, so a
+// Price created later is picked up without a restart.
+const termPriceCache = new Map<string, string>();
+
+async function priceIdForTerm(
+  stripe: Stripe,
+  stem: string,
+  months: number,
+  monthlyPriceId: string | null,
+): Promise<string | null> {
+  if (!isTermMonths(months)) return null;
+  if (months === 1) return monthlyPriceId;
+  const key = termLookupKey(stem, months);
+  if (!key) return null;
+  const cached = termPriceCache.get(key);
+  if (cached) return cached;
+  try {
+    const found = await stripe.prices.list({ lookup_keys: [key], active: true, limit: 1 });
+    const id = found.data[0]?.id ?? null;
+    if (id) termPriceCache.set(key, id);
+    return id;
+  } catch (err) {
+    console.warn(`Could not look up Stripe price ${key}: ${(err as Error).message}`);
+    return null;
+  }
+}
+
+export function coachPerAthleteTermPriceId(stripe: Stripe, months: number): Promise<string | null> {
+  return priceIdForTerm(stripe, COACH_PER_ATHLETE_LOOKUP_STEM, months, coachPerAthletePriceId());
+}
+
+export function coachAddOnTermPriceId(stripe: Stripe, addOn: AddOnId, months: number): Promise<string | null> {
+  const stem = COACH_ADD_ON_LOOKUP_STEMS[addOn];
+  if (!stem) return Promise.resolve(null);
+  return priceIdForTerm(stripe, stem, months, coachAddOnPriceId(addOn));
+}
+
+export function freeAgentTermPriceId(stripe: Stripe, tier: FreeAgentTierId, months: number): Promise<string | null> {
+  return priceIdForTerm(stripe, FREE_AGENT_TIER_LOOKUP_STEMS[tier], months, freeAgentPriceId(tier));
+}
+
+/** THE PRODUCT DECIDES, NEVER ONE PRICE ID. A coach on a 7-month plan has the per-athlete line
+ *  on coach_per_athlete_7mo, which is not the monthly Price in the environment; matching that one
+ *  id is what made syncCoachSubscriptionBand answer "no_per_athlete_item" for every length but
+ *  one. The line is the per-athlete one when its lookup key carries the stem, it is the monthly
+ *  Price, or it belongs to the same Stripe product as the monthly Price. */
+const productOfPriceCache = new Map<string, string>();
+async function productOfPrice(stripe: Stripe, priceId: string): Promise<string | null> {
+  const cached = productOfPriceCache.get(priceId);
+  if (cached) return cached;
+  try {
+    const price = await stripe.prices.retrieve(priceId);
+    const product = typeof price.product === "string" ? price.product : price.product?.id ?? null;
+    if (product) productOfPriceCache.set(priceId, product);
+    return product;
+  } catch {
+    return null;
+  }
+}
+
+export async function isCoachPerAthletePrice(stripe: Stripe, price: Stripe.Price): Promise<boolean> {
+  if (price.lookup_key && price.lookup_key.startsWith(`${COACH_PER_ATHLETE_LOOKUP_STEM}_`)) return true;
+  const monthly = coachPerAthletePriceId();
+  if (!monthly) return false;
+  if (price.id === monthly) return true;
+  const monthlyProduct = await productOfPrice(stripe, monthly);
+  const product = typeof price.product === "string" ? price.product : price.product?.id;
+  return Boolean(monthlyProduct && product === monthlyProduct);
+}
+
+/** Months one bill of a live Stripe subscription covers, read off its first line. */
+function termMonthsOf(sub: Stripe.Subscription): number {
+  const recurring = sub.items.data[0]?.price?.recurring;
+  if (!recurring) return 1;
+  if (recurring.interval === "year") return MAX_TERM_MONTHS;
+  return isTermMonths(recurring.interval_count) ? recurring.interval_count : 1;
+}
+
+/** Every Stripe subscription this program pays on: the plan and any add-on bought on its own. */
+async function liveCoachSubscriptionIds(userId: number): Promise<string[]> {
+  return liveStripeSubscriptionIdsFor(userId);
+}
+
+/** AUTO-RENEW, ON BY DEFAULT, THE COACH'S TO TURN OFF ANY TIME BEFORE THE RENEWAL. Off is
+ *  Stripe's cancel-at-period-end: the paid term runs out and nothing more is charged. */
+export async function setCoachPlanAutoRenew(
+  userId: number,
+  on: boolean,
+): Promise<{ ok: true; autoRenew: boolean } | { error: string }> {
+  const closed = chargingClosed();
+  if (closed) return closed;
+  const stripe = getStripeClient();
+  if (!stripe) return { error: "Billing isn't configured yet." };
+  const sub = await storage.getSubscriptionForUser(userId);
+  if (!sub?.stripeSubscriptionId || sub.accountType !== "coach") {
+    return { error: "There is no plan on a card to change." };
+  }
+  try {
+    await stripe.subscriptions.update(sub.stripeSubscriptionId, { cancel_at_period_end: !on });
+  } catch (err) {
+    return { error: `Couldn't change auto-renew: ${(err as Error).message}` };
+  }
+  await storage.updateSubscriptionByUserId(userId, { cancelAtPeriodEnd: !on });
+  await storage.logBillingEvent(userId, on ? "coach.plan.auto_renew_on" : "coach.plan.auto_renew_off", {
+    subscriptionId: sub.stripeSubscriptionId,
+  });
+  return { ok: true, autoRenew: on };
+}
+
+/** What is left of a subscription's current bill, in cents, before tax. The share of the term
+ *  not yet used, times what the term costs. */
+function unusedTermCents(sub: Stripe.Subscription, nowSec: number): number {
+  return sub.items.data
+    .map((item) => {
+      const start = item.current_period_start;
+      const end = item.current_period_end;
+      const unit = item.price?.unit_amount ?? 0;
+      const qty = item.quantity ?? 1;
+      if (!start || !end || end <= start || nowSec >= end) return 0;
+      const left = Math.min(1, Math.max(0, (end - Math.max(nowSec, start)) / (end - start)));
+      return Math.floor(unit * qty * left);
+    })
+    .reduce((a, b) => a + b, 0);
+}
+
+/** The largest percentage off any live discount on a subscription, 0 when there is none. */
+function percentOffOf(sub: Stripe.Subscription): number {
+  const discounts = ((sub as unknown as { discounts?: unknown[] }).discounts ?? []) as Array<
+    { coupon?: { percent_off?: number | null } | null; source?: { coupon?: { percent_off?: number | null } | string | null } } | string
+  >;
+  const pcts = discounts.map((d) => {
+    if (typeof d === "string") return 100; // unexpanded: assume it is free time rather than over-credit
+    const coupon = d.coupon ?? (typeof d.source?.coupon === "object" ? d.source?.coupon : null);
+    return Number(coupon?.percent_off ?? 0) || 0;
+  });
+  return Math.min(100, Math.max(0, ...pcts, 0));
+}
+
+/** PAUSE: BILLING STOPS AND THE TEAM IS LOCKED UNTIL THE COACH RESUMES (Scott, 2026-12-11:
+ *  "Coaches can pause anytime, and the team loses access while paused" and "pausing gives a
+ *  credit toward the next bill, no refunds").
+ *
+ *  For every live Stripe subscription the program pays on: collection is paused (any bill that
+ *  comes due while paused is voided, so nothing is charged for locked time), and the unused share
+ *  of the term already paid for is put on the customer's Stripe balance as a credit, which Stripe
+ *  takes off the next bill. Nothing is refunded. */
+export async function pauseCoachPlan(
+  userId: number,
+): Promise<{ ok: true; creditCents: number } | { error: string }> {
+  const closed = chargingClosed();
+  if (closed) return closed;
+  const stripe = getStripeClient();
+  if (!stripe) return { error: "Billing isn't configured yet." };
+  const user = await storage.getUser(userId);
+  if (user?.planPausedAt) return { error: "The plan is already paused." };
+  const row = await storage.getSubscriptionForUser(userId);
+  if (!row?.stripeSubscriptionId || row.accountType !== "coach" || !row.stripeCustomerId) {
+    return { error: "There is no plan on a card to pause." };
+  }
+  const nowSec = Math.floor(Date.now() / 1000);
+  const ids = await liveCoachSubscriptionIds(userId);
+  const results = await Promise.all(
+    ids.map(async (id) => {
+      try {
+        const sub = await stripe.subscriptions.retrieve(id, { expand: ["discounts"] });
+        if (!["active", "trialing", "past_due"].includes(sub.status) || sub.pause_collection) {
+          return { id, credit: 0, ok: true };
+        }
+        // Never credit money that was not paid: a code's percentage off comes off the credit
+        // too, so a plan on 100% free time is credited nothing. A trial was paid nothing.
+        const credit =
+          sub.status === "trialing" ? 0 : Math.floor(unusedTermCents(sub, nowSec) * (1 - percentOffOf(sub) / 100));
+        await stripe.subscriptions.update(id, { pause_collection: { behavior: "void" } });
+        if (credit > 0) {
+          await stripe.customers.createBalanceTransaction(row.stripeCustomerId as string, {
+            amount: -credit,
+            currency: "usd",
+            description: `Credit for the unused part of your plan, paused ${new Date().toISOString().slice(0, 10)}`,
+            metadata: { kind: "coach_plan_pause_credit", userId: String(userId), subscriptionId: id },
+          });
+        }
+        return { id, credit, ok: true };
+      } catch (err) {
+        return { id, credit: 0, ok: false, error: (err as Error).message };
+      }
+    }),
+  );
+  const failed = results.filter((r) => !r.ok);
+  const creditCents = results.reduce((sum, r) => sum + r.credit, 0);
+  if (failed.length === results.length && results.length > 0) {
+    return { error: `Couldn't pause the plan: ${failed[0] && "error" in failed[0] ? failed[0].error : "Stripe refused"}` };
+  }
+  await storage.setCoachPlanPaused(userId, new Date());
+  await storage.logBillingEvent(userId, "coach.plan.paused", {
+    subscriptionIds: ids,
+    creditCents,
+    ...(failed.length ? { failed } : {}),
+  });
+  return { ok: true, creditCents };
+}
+
+/** RESUME: billing starts again today and the team is open again. Each subscription starts a
+ *  fresh term from now, so the program pays for time it can use and never for the paused gap;
+ *  the credit given at the pause comes off that first bill. */
+export async function resumeCoachPlan(userId: number): Promise<{ ok: true } | { error: string }> {
+  const closed = chargingClosed();
+  if (closed) return closed;
+  const stripe = getStripeClient();
+  if (!stripe) return { error: "Billing isn't configured yet." };
+  const user = await storage.getUser(userId);
+  if (!user?.planPausedAt) return { error: "The plan is not paused." };
+  const ids = await liveCoachSubscriptionIds(userId);
+  const results = await Promise.all(
+    ids.map(async (id) => {
+      try {
+        const sub = await stripe.subscriptions.retrieve(id);
+        if (!sub.pause_collection) return { id, ok: true };
+        await stripe.subscriptions.update(id, {
+          pause_collection: "" as unknown as Stripe.SubscriptionUpdateParams.PauseCollection,
+          billing_cycle_anchor: "now",
+          proration_behavior: "none",
+        });
+        return { id, ok: true };
+      } catch (err) {
+        return { id, ok: false, error: (err as Error).message };
+      }
+    }),
+  );
+  const failed = results.filter((r) => !r.ok);
+  if (failed.length === results.length && results.length > 0) {
+    return { error: "Couldn't resume the plan at Stripe. Nothing was charged; try again." };
+  }
+  await storage.setCoachPlanPaused(userId, null);
+  await storage.logBillingEvent(userId, "coach.plan.resumed", {
+    subscriptionIds: ids,
+    ...(failed.length ? { failed } : {}),
+  });
+  // The roster may have changed while paused; bring the quantity up to date now that it bills.
+  await rebillCoachBandAfterJoin(userId);
+  return { ok: true };
+}
+
+/** The plan as the billing screen shows it: its length, when it renews, whether it will, and
+ *  whether it is paused. Read from the row the webhooks keep, never from Stripe on every load. */
+export async function coachPlanTermStatus(userId: number): Promise<{
+  onCard: boolean;
+  termMonths: number;
+  renewsAt: string | null;
+  autoRenew: boolean;
+  pausedAt: string | null;
+  status: string | null;
+}> {
+  const row = await storage.getSubscriptionForUser(userId);
+  const user = await storage.getUser(userId);
+  const onCard =
+    Boolean(row?.stripeSubscriptionId) &&
+    row?.accountType === "coach" &&
+    ["active", "trialing", "past_due"].includes(row?.status ?? "");
+  return {
+    onCard,
+    termMonths: row?.termMonths ?? 1,
+    renewsAt: row?.currentPeriodEnd ? row.currentPeriodEnd.toISOString() : null,
+    autoRenew: !(row?.cancelAtPeriodEnd ?? false),
+    pausedAt: user?.planPausedAt ? user.planPausedAt.toISOString() : null,
+    status: row?.status ?? null,
+  };
 }
 
 /** A one-off class-lesson purchase.
@@ -1812,6 +2157,7 @@ export async function handleStripeWebhookEvent(event: Stripe.Event): Promise<voi
           status: "active",
           stripeCustomerId: customerId,
           stripeSubscriptionId: session.subscription,
+          termMonths: isTermMonths(Number(session.metadata?.termMonths)) ? Number(session.metadata?.termMonths) : 1,
           // A fresh purchase is not a cancelled one: an account that cancelled at period end
           // and came back would otherwise carry cancelAtPeriodEnd from the subscription it
           // just replaced.
@@ -1871,6 +2217,7 @@ export async function handleStripeWebhookEvent(event: Stripe.Event): Promise<voi
         // consult `tier === "pro"` and was moved onto the entitlements object (see
         // hasCoachesCorner's own comment above), so this is the inert value the row would have
         // carried had signup created it.
+        const termMonthsMeta = Number(session.metadata?.termMonths);
         await storage.upsertSubscriptionByUserId(userId, {
           accountType: "coach",
           tier: "base",
@@ -1878,7 +2225,30 @@ export async function handleStripeWebhookEvent(event: Stripe.Event): Promise<voi
           stripeCustomerId: customerId,
           stripeSubscriptionId: session.subscription,
           cancelAtPeriodEnd: false,
+          termMonths: isTermMonths(termMonthsMeta) ? termMonthsMeta : 1,
         });
+        // A new plan is a running plan: a program that paused, then bought afresh, is unpaused.
+        await storage.setCoachPlanPaused(userId, null);
+        // THE ADD-ONS THAT RODE THE PLAN (2026-12-11). The plan builder puts them on this one
+        // subscription at the plan's length, so each is granted on THIS subscription's handle:
+        // when the plan ends, endAddOnsForDeletedStripeSubscription ends them with it, and a
+        // standalone monthly add-on subscription it replaces is cancelled like any superseded one.
+        const planAddOns = String(session.metadata?.addOns ?? "")
+          .split(",")
+          .map((a) => a.trim())
+          .filter((a): a is AddOnId => (PLAN_BUILDER_ADD_ON_IDS as string[]).includes(a));
+        for (const addOnId of planAddOns) {
+          const granted = await storage.addCoachBillingAddOn(userId, addOnId, {
+            stripeSubscriptionId: session.subscription,
+          });
+          if (
+            granted?.supersededStripeSubscriptionId &&
+            granted.supersededStripeSubscriptionId !== session.subscription &&
+            granted.supersededStripeSubscriptionId !== priorSubscriptionId
+          ) {
+            await cancelSupersededStripeSubscription(userId, granted.supersededStripeSubscriptionId);
+          }
+        }
       } else {
         // Anything else that arrives in subscription mode without a kind this handler knows.
         // A plain patch, because there is nothing here to build a row out of -- accountType and
@@ -1933,6 +2303,7 @@ export async function handleStripeWebhookEvent(event: Stripe.Event): Promise<voi
         status: mapStripeStatus(sub.status) ?? undefined,
         cancelAtPeriodEnd: sub.cancel_at_period_end,
         currentPeriodEnd: currentPeriodEndSec != null ? new Date(currentPeriodEndSec * 1000) : undefined,
+        termMonths: termMonthsOf(sub),
       });
       if (updated) {
         await storage.logBillingEvent(
@@ -2200,6 +2571,14 @@ export async function applyStripeCouponToSubscriptions(
   }
   for (const id of subscriptionIds) {
     try {
+      // NOT ON A PLAN LONGER THAN A MONTH (2026-12-11): a code's coupon covers every bill inside
+      // its months, and one bill of a 7-month plan would be made free by a one-month code.
+      // Reported as not applied, never silently given.
+      const live = await stripe.subscriptions.retrieve(id);
+      if (termMonthsOf(live) > 1) {
+        failed.push(id);
+        continue;
+      }
       await stripe.subscriptions.update(id, { discounts: [{ coupon: couponId }] });
       applied.push(id);
     } catch (err) {

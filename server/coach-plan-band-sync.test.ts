@@ -19,7 +19,8 @@ vi.mock("stripe", () => ({
     subscriptionItems = { update: subscriptionItemsUpdate };
   },
 }));
-vi.mock("./storage", () => ({ storage: { getSubscriptionForUser, applyCoachSubscriptionBand, logBillingEvent } }));
+const getUser = vi.fn(async () => ({ planPausedAt: null }));
+vi.mock("./storage", () => ({ storage: { getSubscriptionForUser, applyCoachSubscriptionBand, logBillingEvent, getUser } }));
 
 async function loadBilling() {
   vi.resetModules();
@@ -39,26 +40,27 @@ afterEach(() => {
 });
 
 describe("syncCoachSubscriptionBand", () => {
-  it("raises the quantity to exactly the athletes, prorated", async () => {
+  it("raises the quantity to exactly the athletes, charged now for the months left", async () => {
     const { syncCoachSubscriptionBand } = await loadBilling();
     const result = await syncCoachSubscriptionBand(7, 23);
-    // 23 athletes are 23 x $4, never the 40 of the band's ceiling (2026-11-18).
+    // 23 athletes are 23 x $4, never the 40 of the band's ceiling (2026-11-18). Adding athletes
+    // mid-term charges only the months left, now (2026-12-11).
     expect(result).toEqual({ synced: true, previousQuantity: 20, quantity: 23, prorated: true });
-    expect(subscriptionItemsUpdate).toHaveBeenCalledWith("si_1", { quantity: 23, proration_behavior: "create_prorations" });
+    expect(subscriptionItemsUpdate).toHaveBeenCalledWith("si_1", { quantity: 23, proration_behavior: "always_invoice" });
     expect(applyCoachSubscriptionBand).toHaveBeenCalledWith(7, bandForAthleteCount(23).id);
   });
 
-  it("lowers it without a credit", async () => {
+  it("lowers it with a credit toward the next bill, never a refund (2026-12-11)", async () => {
     const { syncCoachSubscriptionBand } = await loadBilling();
     const result = await syncCoachSubscriptionBand(7, 3);
-    expect(result).toMatchObject({ synced: true, prorated: false, quantity: 3 });
-    expect(subscriptionItemsUpdate).toHaveBeenCalledWith("si_1", { quantity: 3, proration_behavior: "none" });
+    expect(result).toMatchObject({ synced: true, prorated: true, quantity: 3 });
+    expect(subscriptionItemsUpdate).toHaveBeenCalledWith("si_1", { quantity: 3, proration_behavior: "create_prorations" });
   });
 
   it("moves for one athlete inside a band, does nothing when it already matches, and nothing without a live subscription", async () => {
     const { syncCoachSubscriptionBand } = await loadBilling();
     expect(await syncCoachSubscriptionBand(7, 18)).toMatchObject({ synced: true, previousQuantity: 20, quantity: 18 });
-    expect(subscriptionItemsUpdate).toHaveBeenCalledWith("si_1", { quantity: 18, proration_behavior: "none" });
+    expect(subscriptionItemsUpdate).toHaveBeenCalledWith("si_1", { quantity: 18, proration_behavior: "create_prorations" });
     subscriptionItemsUpdate.mockClear();
     expect(await syncCoachSubscriptionBand(7, 20)).toMatchObject({ synced: true, previousQuantity: 20, quantity: 20 });
     expect(subscriptionItemsUpdate).not.toHaveBeenCalled();

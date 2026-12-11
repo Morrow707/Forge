@@ -36,9 +36,17 @@ describe("the web rail: every sale checkout accepts a Stripe promotion code", ()
         // The Free Agent tier checkout takes one or the other since 2026-11-13: a Forge code the
         // receipt already accepted goes on as the session's discount, and Stripe refuses a
         // session carrying both. With no code it still offers Stripe's own box.
+        // Since 2026-12-11 a plan can be bought for 1 to 12 months, and the code box is offered
+        // on a MONTHLY plan only: a 30-day free code applied to a 7-month bill would make the
+        // whole bill free. So the two plan checkouts gate the box on the length; the add-on and
+        // guardian-free sales still offer it unconditionally.
         expect(head).toContain("allow_promotion_codes: true");
         if (head.includes("discounts:")) {
-          expect(head).toMatch(/discount \? \{ discounts: \[\{ coupon: discount\.couponId \}\] \} : \{ allow_promotion_codes: true \}/);
+          expect(head).toContain(
+            "discount ? { discounts: [{ coupon: discount.couponId }] } : months === 1 ? { allow_promotion_codes: true } : {}",
+          );
+        } else if (head.includes("quote.months")) {
+          expect(head).toContain("quote.months === 1 ? { allow_promotion_codes: true } : {}");
         }
       }
     }
