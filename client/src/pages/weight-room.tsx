@@ -9,7 +9,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useLocation, useSearch } from "wouter";
 import { toast as appToast } from "sonner";
-import type { StationRackDetail, StationSetInput, StationState } from "@shared/weight-room-station";
+import { parseCode, type StationRackDetail, type StationSetInput, type StationState } from "@shared/weight-room-station";
 import {
   StationApiError,
   StationOfflineError,
@@ -75,6 +75,54 @@ function reasonOf(t: T, err: unknown): string {
   return err instanceof Error && err.message ? t(err.message) : t("Something went wrong. Try again.");
 }
 
+/** The code a scanned QR square carries: the link's own code, or a code read straight. */
+function codeFromScan(text: string): string | null {
+  const linked = text.includes("code=") ? new URLSearchParams(text.slice(text.indexOf("?"))).get("code") : null;
+  return parseCode(linked ?? text) ? (linked ?? text).trim() : null;
+}
+
+/** Reads the coach's QR square with this device's camera. The reader is loaded only when asked for. */
+function CodeScanner({ t, onCode }: { t: T; onCode: (code: string) => void }) {
+  const video = useRef<HTMLVideoElement | null>(null);
+  const [failed, setFailed] = useState(false);
+  // The newest callback, read when a code is found, so the camera is opened once and not on every render.
+  const found = useRef(onCode);
+  found.current = onCode;
+  useEffect(() => {
+    const live = { on: true, stop: () => undefined as void };
+    const start = async () => {
+      try {
+        const { BarcodeScanner } = await import("@/lib/barcode-scanner");
+        if (!live.on || !video.current) return;
+        const scanner = new BarcodeScanner();
+        live.stop = () => scanner.stop();
+        await scanner.start(
+          video.current,
+          (text) => {
+            const code = codeFromScan(text);
+            if (code && live.on) found.current(code);
+          },
+          () => setFailed(true),
+        );
+        if (!live.on) scanner.stop();
+      } catch {
+        setFailed(true);
+      }
+    };
+    void start();
+    return () => {
+      live.on = false;
+      live.stop();
+    };
+  }, []);
+  return (
+    <>
+      <video ref={video} className="scan" muted playsInline />
+      {failed ? <span className="pr">{t("The camera could not be opened. Type the code.")}</span> : null}
+    </>
+  );
+}
+
 function Entrance({ phone, said, onJoined }: { phone: boolean; said: string | null; onJoined: () => void }) {
   const t = useT();
   const search = useSearch();
@@ -82,6 +130,7 @@ function Entrance({ phone, said, onJoined }: { phone: boolean; said: string | nu
   const [code, setCode] = useState(linked);
   const [error, setError] = useState<string | null>(said);
   const [busy, setBusy] = useState(false);
+  const [scanning, setScanning] = useState(false);
   const join = useCallback(
     async (typed: string) => {
       if (!typed.trim()) return;
@@ -121,6 +170,19 @@ function Entrance({ phone, said, onJoined }: { phone: boolean; said: string | nu
           <button type="submit" className="btn pri" disabled={busy}>
             {t("Join")}
           </button>
+          <button type="button" className="btn out" disabled={busy} onClick={() => setScanning((on) => !on)}>
+            {scanning ? t("Stop scanning") : t("Scan the code")}
+          </button>
+          {scanning ? (
+            <CodeScanner
+              t={t}
+              onCode={(found) => {
+                setScanning(false);
+                setCode(found);
+                void join(found);
+              }}
+            />
+          ) : null}
           {error ? <span className="pr">{error}</span> : null}
           <span className="lbl">{t("No account needed. For the tablets at the racks.")}</span>
         </form>

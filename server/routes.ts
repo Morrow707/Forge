@@ -66,7 +66,7 @@ import { registerCoachMessageRoutes } from "./coach-messages";
 import { registerCoachNeedsTodayRoutes } from "./coach-needs-today";
 import { registerLanguageRoutes } from "./language-routes";
 import { registerWeightRoomRoutes } from "./weight-room";
-import { registerWeightRoomPracticeRoutes } from "./weight-room-practice";
+import { attachStationClip, registerWeightRoomPracticeRoutes, stationAthleteOnTeam, stationDevice, type StationRequest } from "./weight-room-practice";
 import { registerWeightRoomSheetRoutes } from "./weight-room-sheets";
 import { registerHardyRoutes, isKnownAdult } from "./hardy";
 import { mountFeatureUsageCounter, registerFeatureUsage } from "./feature-usage";
@@ -14594,6 +14594,47 @@ export async function registerRoutes(app: Express): Promise<Server> {
       });
     },
   );
+
+  // FILM THIS SET, AT THE RACK (2026-12-11). A rack tablet has nobody signed in: the practice
+  // token is the credential (stationDevice), and the clip is filed as the ATHLETE's own footage,
+  // attached to the set that was just saved, exactly where a clip from their own phone goes. Two
+  // refusals come before anything is kept: an athlete who is not on the practice's team, and an
+  // athlete whose camera collection is turned off. A refused clip's file is deleted.
+  app.post("/api/public/weight-room/film", stationDevice, requireDiskSpace, (req, res) => {
+    uploadFormVideo.single("video")(req, res, async (err: unknown) => {
+      const discard = async () => {
+        if (req.file) await fsPromises.unlink(req.file.path).catch(() => undefined);
+      };
+      try {
+        if (err) return res.status(400).json({ message: err instanceof Error ? err.message : "Upload failed" });
+        if (!req.file) return res.status(400).json({ message: "No video file provided" });
+        const station = (req as StationRequest).station;
+        const athleteId = Number(req.body?.athleteId);
+        const exerciseId = Number(req.body?.exerciseId);
+        const setNumber = Number(req.body?.setNumber);
+        const idsAreWhole = [athleteId, exerciseId, setNumber].every((n) => Number.isInteger(n) && n > 0);
+        if (!station || !idsAreWhole || !(await stationAthleteOnTeam(station.practice, athleteId))) {
+          await discard();
+          return res.status(404).json({ message: "That athlete is not on this team." });
+        }
+        if (await isTrackingOptedOut(athleteId)) {
+          await discard();
+          return res.status(403).json({ message: TRACKING_OFF_MESSAGE });
+        }
+        const url = `/uploads/form-videos/${req.file.filename}`;
+        const result = await attachStationClip(station.practice, athleteId, exerciseId, setNumber, url);
+        // Not attached (the set is not saved yet, or already has a clip): the file is kept under
+        // the athlete, where their Video Bank offers to link it, the same as a phone clip.
+        res.status(201).json({ attached: result.attached, cause: result.attached ? null : result.cause });
+      } catch (caught) {
+        await discard();
+        const status = (caught as { status?: number }).status;
+        if (typeof status === "number") return res.status(status).json({ message: (caught as Error).message });
+        console.error("[weight-room] film upload failed", caught);
+        res.status(500).json({ message: "The clip could not be saved." });
+      }
+    });
+  });
 
   app.get(
     "/api/athlete/assignments/:assignmentId/days/:programDayId/comments",

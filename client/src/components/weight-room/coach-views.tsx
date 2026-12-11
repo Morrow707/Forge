@@ -19,6 +19,11 @@ const QrSquare = lazy(async () => {
 const MAX_SETS = 12;
 const NAME_MAX = 30;
 const LABEL_MAX = 40;
+const JERSEY_MAX = 4;
+
+/** Strongest first, by best on the day's first barbell lift; an athlete with no best goes last, by name. */
+const strongestFirst = <P extends { name: string; best: number | null }>(people: readonly P[]): P[] =>
+  [...people].sort((a, b) => (b.best ?? -1) - (a.best ?? -1) || a.name.localeCompare(b.name));
 // Anything that is not a letter. Matches the "4" in "C4L"; leaves "CAL" alone.
 // https://regex101.com/?regex=%5B%5EA-Za-z%5D&flags=g&testString=C4L
 const NOT_A_LETTER = /[^A-Za-z]/g;
@@ -33,7 +38,8 @@ export type PracticeSummary = {
   notLogged: string[];
   out: string[];
   limited: string[];
-  newBests: { name: string; lift: string; weight: string | null; reps: string | null; unit: StationUnit }[];
+  newBests: { athleteId: number; exerciseId: number; setNumber: number; name: string; lift: string; weight: string | null; reps: string | null; unit: StationUnit; fromPhone: boolean }[];
+  coachNotes: { name: string; notes: string[] }[];
   wentUnder: { name: string; lift: string; today: number; last: number }[];
   guests: StationGuest[];
 };
@@ -63,8 +69,15 @@ function useCoachAct(ctx: StationCtx) {
 
 export function SetRacksView({ ctx }: { ctx: StationCtx }) {
   const { t, state, act, say } = ctx;
+  const coach = useCoachAct(ctx);
   const [moving, setMoving] = useState<number | null>(null);
   const mover = state.people.find((p) => p.id === moving) ?? null;
+  const [jersey, setJersey] = useState("");
+  useEffect(() => setJersey(mover?.jersey ?? ""), [mover?.id, mover?.jersey]);
+  const saveJersey = async () => {
+    if (!mover || jersey.trim() === (mover.jersey ?? "")) return;
+    if (await coach("POST", teamUrl(ctx, "jersey"), { athleteId: mover.id, number: jersey.trim() || null })) say(t("Jersey number saved"));
+  };
   const places: (number | null)[] = [...Array.from({ length: state.practice.rackCount }, (_, i) => i + 1), null];
   const moveTo = async (rack: number | null) => {
     if (!mover) return;
@@ -80,9 +93,18 @@ export function SetRacksView({ ctx }: { ctx: StationCtx }) {
         </div>
         <span className="rest">{mover ? t("Moving {name}: tap a rack.", { name: mover.name }) : t("Tap an athlete, then tap where they go.")}</span>
       </div>
+      {state.bestLift ? <p className="eyebrow">{t("Strongest first · best {lift}", { lift: t.exercise(state.bestLift) })}</p> : null}
+      {mover ? (
+        <div className="guestrow">
+          <label htmlFor="wr-jersey" className="lbl">
+            {t("Jersey number for {name}", { name: mover.name })}
+          </label>
+          <input id="wr-jersey" className="addq flat" inputMode="numeric" maxLength={JERSEY_MAX} autoComplete="off" value={jersey} onChange={(e) => setJersey(e.target.value)} onBlur={() => void saveJersey()} />
+        </div>
+      ) : null}
       <div className="grid6">
         {places.map((rack) => {
-          const here = state.people.filter((p) => p.rack === rack).sort((a, b) => a.name.localeCompare(b.name));
+          const here = strongestFirst(state.people.filter((p) => p.rack === rack));
           return (
             // The whole rack is the target while an athlete is picked up, as on the approved mock.
             <section key={rack ?? 0} className="panel" onClick={mover && mover.rack !== rack ? () => void moveTo(rack) : undefined}>
@@ -116,7 +138,11 @@ export function SetRacksView({ ctx }: { ctx: StationCtx }) {
                     }}
                   >
                     <b>{p.name}</b>
-                    <span>{p.status ? (p.status === "out" ? t("out") : t("limited")) : ""}</span>
+                    <span>
+                      {p.best != null ? t("{weight} lb", { weight: p.best }) : ""}
+                      {p.best != null && p.status ? " · " : ""}
+                      {p.status ? (p.status === "out" ? t("out") : t("limited")) : ""}
+                    </span>
                   </button>
                 ))}
                 {here.length === 0 ? <p className="none">{t("Empty")}</p> : null}
@@ -456,7 +482,8 @@ function WalkUps({ ctx, guests, onLinked }: { ctx: StationCtx; guests: StationGu
 }
 
 export function AfterPracticeView({ ctx, ended }: { ctx: StationCtx; ended: PracticeSummary | null }) {
-  const { t, state } = ctx;
+  const { t, state, say } = ctx;
+  const coach = useCoachAct(ctx);
   const url = practiceUrl(ctx, "summary");
   const query = useQuery<PracticeSummary>({ queryKey: [url], queryFn: () => getJson(url), refetchInterval: STATE_POLL_MS });
   const summary = query.data ?? ended;
@@ -468,6 +495,11 @@ export function AfterPracticeView({ ctx, ended }: { ctx: StationCtx; ended: Prac
     );
   }
   const flagged = [...summary.out.map((name) => ({ name, status: t("out today") })), ...summary.limited.map((name) => ({ name, status: t("limited") }))];
+  const undoBest = async (best: PracticeSummary["newBests"][number]) => {
+    if (!(await coach("POST", practiceUrl(ctx, "bests/undo"), { athleteId: best.athleteId, exerciseId: best.exerciseId, setNumber: best.setNumber }))) return;
+    say(t("{name}'s best was taken back. The set stays as logged.", { name: best.name }));
+    await query.refetch();
+  };
   const more = summary.notLogged.length - NAME_MATCHES_SHOWN;
   return (
     <main className="gut">
@@ -498,14 +530,23 @@ export function AfterPracticeView({ ctx, ended }: { ctx: StationCtx; ended: Prac
       <div className="two">
         <div className="panel">
           <h3 className="eyebrow hd">{t("New bests · maxes updated by themselves")}</h3>
-          <NameList
-            ctx={ctx}
-            rows={summary.newBests.map((best, i) => ({
-              key: `${best.name}:${best.lift}:${i}`,
-              left: best.name,
-              right: `${t.exercise(best.lift)} ${best.weight ?? ""}${best.unit === "kg" ? " kg" : ""} × ${best.reps ?? ""}`,
-            }))}
-          />
+          {summary.newBests.length === 0 ? <p className="none">{t("Nobody yet.")}</p> : null}
+          <ul className="list">
+            {summary.newBests.map((best) => (
+              <li key={`${best.athleteId}:${best.exerciseId}:${best.setNumber}`} className="wrap">
+                <span>{best.name}</span>
+                <span>
+                  {`${t.exercise(best.lift)} ${best.weight ?? ""}${best.unit === "kg" ? " kg" : ""} × ${best.reps ?? ""}`}
+                  {best.fromPhone ? ` · ${t("from a phone")} ` : " "}
+                  {best.fromPhone ? (
+                    <button type="button" className="mini" onClick={() => void undoBest(best)}>
+                      {t("Undo")}
+                    </button>
+                  ) : null}
+                </span>
+              </li>
+            ))}
+          </ul>
         </div>
         <div className="panel">
           <h3 className="eyebrow hd">{t("Went under last time")}</h3>
@@ -526,6 +567,10 @@ export function AfterPracticeView({ ctx, ended }: { ctx: StationCtx; ended: Prac
         <div className="panel">
           <h3 className="eyebrow hd">{t("Out or limited today")}</h3>
           <NameList ctx={ctx} rows={flagged.map((row, i) => ({ key: `${row.name}:${i}`, left: row.name, right: row.status }))} />
+        </div>
+        <div className="panel">
+          <h3 className="eyebrow hd">{t("Coach notes")}</h3>
+          <NameList ctx={ctx} rows={(summary.coachNotes ?? []).map((row) => ({ key: row.name, left: row.name, right: row.notes.map((note) => t(note)).join(", ") }))} />
         </div>
         <WalkUps ctx={ctx} guests={summary.guests} onLinked={() => void query.refetch()} />
       </div>

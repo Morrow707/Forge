@@ -2,9 +2,12 @@
  *
  * A port of docs/weight-room-station/mock.html (rackStrip, blockNav, viewRack, addBox). The class
  * names are the mock's; pages/weight-room.css holds its rules. */
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { ZONE_VERDICT_LABEL, SPEED_DROP_SHARE, speedDropShare, zoneVerdict } from "@shared/velocity-zones";
 import {
+  COACH_NOTES,
   FEELS,
+  nextWeightFromSpeed,
   formatWeight,
   loadedWeight,
   platesFor,
@@ -13,7 +16,7 @@ import {
   type Feel,
   type StationStatus,
 } from "@shared/weight-room-station";
-import { addGuest, fetchAlternatives, placeAthlete, setAthleteStatus, swapLift } from "@/lib/station-api";
+import { addGuest, fetchAlternatives, placeAthlete, setAthleteNote, setAthleteStatus, swapLift } from "@/lib/station-api";
 import { msg } from "@/i18n";
 import { DUMBBELL_PICKS_LBS, NAME_MATCHES_SHOWN, UNIT_SHORT, entryWeight, inUnit, personKey, setText, type RackPerson } from "./station-helpers";
 import type { RackEntry, StationCtx } from "./use-rack";
@@ -25,6 +28,13 @@ const SUPERSET_LETTERS = "AB";
 const MS_PER_SECOND = 1000;
 const SECONDS_PER_MINUTE = 60;
 const TWO_DIGITS = 2;
+const PERCENT = 100;
+const NOTE_LABEL: Record<(typeof COACH_NOTES)[number], string> = {
+  Depth: msg("Depth"),
+  "Knees in": msg("Knees in"),
+  "Bar speed good": msg("Bar speed good"),
+  "Go up next week": msg("Go up next week"),
+};
 
 type ViewProps = { ctx: StationCtx; rk: RackEntry };
 
@@ -481,6 +491,7 @@ function RepsAndSave({ ctx, rk }: ViewProps) {
           {t("Missed rep")}
           <small>{t("(double tap)")}</small>
         </button>
+        <FilmButton ctx={ctx} rk={rk} />
         {blockedLine ? <p className="err">{blockedLine}</p> : null}
         {!blockedLine && rk.entry.fixing != null ? (
           <button type="button" className="btn pri big" onClick={() => void rk.doneFixing()}>
@@ -498,7 +509,9 @@ function RepsAndSave({ ctx, rk }: ViewProps) {
 }
 
 function FeelRow({ ctx, rk }: ViewProps) {
-  const { t } = ctx;
+  const { t, state, act } = ctx;
+  const person = rk.selected;
+  const notes = person && !person.guest ? (state.people.find((p) => p.id === person.id)?.notes ?? []) : [];
   return (
     <div className="notes">
       <span className="units" role="group" aria-label={t("How hard it felt")}>
@@ -508,7 +521,44 @@ function FeelRow({ ctx, rk }: ViewProps) {
           </button>
         ))}
       </span>
+      {person && !person.guest
+        ? COACH_NOTES.map((note) => {
+            const on = notes.includes(note);
+            return (
+              <button key={note} type="button" aria-pressed={on} onClick={() => void act(() => setAthleteNote(person.id, note, !on))}>
+                {t(NOTE_LABEL[note])}
+              </button>
+            );
+          })
+        : null}
     </div>
+  );
+}
+
+/** Film this set: opens the device's camera. The clip is sent after the set is saved, and is
+ * filed as the athlete's own video. Filming is optional and never holds up a save. */
+function FilmButton({ ctx, rk }: ViewProps) {
+  const { t } = ctx;
+  const input = useRef<HTMLInputElement | null>(null);
+  const person = rk.selected;
+  if (!person || person.guest || rk.entry.fixing != null) return null;
+  return (
+    <>
+      <input
+        ref={input}
+        type="file"
+        accept="video/*"
+        capture="environment"
+        hidden
+        onChange={(e) => {
+          rk.setClip(e.target.files?.[0] ?? null);
+          e.target.value = "";
+        }}
+      />
+      <button type="button" className="btn sec big" aria-pressed={rk.clip != null} onClick={() => (rk.clip ? rk.setClip(null) : input.current?.click())}>
+        {rk.clip ? t("Clip ready · tap to drop it") : t("Film this set")}
+      </button>
+    </>
   );
 }
 
@@ -591,6 +641,7 @@ function TodayLog({ ctx, rk }: ViewProps) {
                 {count !== programmed ? <small className="prog chg"> {t("of {count}", { count: programmed })}</small> : null}
                 {s.missedReps ? <small className="prog chg"> · {t("{count} missed", { count: s.missedReps })}</small> : null}
                 {s.felt ? <small className="prog"> · {t(FEEL_LABEL[s.felt]).toLowerCase()}</small> : null}
+                {s.fromPhone ? <small className="prog"> · {t("from a phone")}</small> : null}
                 {s.filmed ? <span className="tag"> {t("filmed")}</span> : null}
                 {s.best ? <span className="tag best"> {t("new best")}</span> : null}
               </b>
@@ -611,11 +662,6 @@ function TodayLog({ ctx, rk }: ViewProps) {
             </li>
           );
         })}
-        {person.guest && person.done > 0 ? (
-          <li>
-            <span>{t.plural(person.done, "{count} set saved today", "{count} sets saved today")}</span>
-          </li>
-        ) : null}
         {!rk.full && rk.entry.fixing == null ? (
           <li className="next">
             <span>{t("Set {n}", { n: rk.setNumber })}</span>
@@ -623,6 +669,55 @@ function TodayLog({ ctx, rk }: ViewProps) {
           </li>
         ) : null}
       </ul>
+    </div>
+  );
+}
+
+/** Bar speed at the rack, numbers only: what a bar sensor the school owns read for each set today,
+ * against the speed zone the coach set for this athlete on this lift. No camera number shows here. */
+function BarSpeed({ ctx, rk }: ViewProps) {
+  const { t } = ctx;
+  const lift = rk.athleteLift;
+  const read = rk.logged.filter((s) => s.speedMps != null);
+  if (!lift || read.length === 0) return null;
+  const zone = lift.zone;
+  const first = read[0].speedMps;
+  const last = read[read.length - 1];
+  const next = nextWeightFromSpeed(Number(last.weight ?? 0), last.speedMps, zone, last.unit ?? rk.entry.unit);
+  const DECIMALS = 2;
+  return (
+    <div className="panel">
+      <h3>{t("Bar speed")}</h3>
+      <ul className="log">
+        {read.map((s) => {
+          const speed = s.speedMps ?? 0;
+          const drop = s === read[0] ? null : speedDropShare(first, speed);
+          const slowed = drop != null && drop > SPEED_DROP_SHARE;
+          return (
+            <li key={s.setNumber}>
+              <span>{t("Set {n}", { n: s.setNumber })}</span>
+              <span>
+                {t("{speed} m/s", { speed: speed.toFixed(DECIMALS) })}
+                {zone ? <small className="prog"> · {t(ZONE_VERDICT_LABEL[zoneVerdict(speed, zone)])}</small> : null}
+                {slowed ? <small className="prog chg"> · {t("slowed {percent}%", { percent: Math.round((drop ?? 0) * PERCENT) })}</small> : null}
+              </span>
+            </li>
+          );
+        })}
+      </ul>
+      {zone ? (
+        <p className="each">{t("Zone {low} to {high} m/s", { low: zone.lowMps.toFixed(DECIMALS), high: zone.highMps.toFixed(DECIMALS) })}</p>
+      ) : (
+        <p className="each">{t("No speed zone set for this lift.")}</p>
+      )}
+      {next != null && rk.kind === "bar" ? (
+        <div className="quick">
+          <button type="button" onClick={() => rk.setWeight(inUnit(next, last.unit ?? rk.entry.unit, rk.entry.unit))}>
+            {t("Next set from speed: {weight}", { weight: formatWeight(next) })}
+          </button>
+        </div>
+      ) : null}
+      <p className="each">{t("From the bar sensor.")}</p>
     </div>
   );
 }
@@ -731,6 +826,7 @@ export function OneAthleteView({ ctx, rk }: ViewProps) {
           </section>
           <aside className="side">
             <TodayLog ctx={ctx} rk={rk} />
+            <BarSpeed ctx={ctx} rk={rk} />
             <WarmUp ctx={ctx} rk={rk} />
             <WhoIsLeft ctx={ctx} rk={rk} />
           </aside>

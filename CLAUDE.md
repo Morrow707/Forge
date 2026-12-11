@@ -9263,3 +9263,16 @@ knows Smith Machine, Safety Squat Bar, Flywheel, GHD, Stability Ball, Slider, Hu
   says so on a longer plan. The redemption is recorded when Stripe confirms the checkout.
   `coach90-works-on-every-plan.test.ts`. The Stripe promotion code named COACH90 (100% for some
   months) is NOT what the builder uses; only Stripe's own box on a 1-month plan would apply it.
+- **2026-12-11: THE NINE STATION ITEMS, A LIVE OUTAGE, AND REPORT / STOP MESSAGES.** (1) **THE USERS TABLE MAY
+  HOLD AT MOST 100 COLUMNS.** Postgres passes 100 arguments to one function, and a query that loads a user
+  inside another row (`with: { athlete: true }`) names every users column as one argument. A 101st column
+  (`plan_paused_at`) made teams and exercise lists fail on the live site with "cannot pass more than 100
+  arguments to a function" (36 integration files red). The retired `gripWidthIn` left the table definition (the
+  database column stays); `shared/the-users-table-fits-in-one-query.test.ts` counts the columns. A new users
+  fact goes in its own table, or a retired column comes out. (2) Messages: Report on the other person's message
+  (and on a parent's card), filed in the admin's Reported problems inbox under path `message:<id>` with ids and
+  roles; Stop messages / Allow messages again per thread (`coach_message_blocks`), which stops BOTH sides while
+  on (App Store guideline 1.2). (3) The nine station items are in `docs/weight-room-station/README.md`
+  ("ADDED 2026-12-11"); test `server/weight-room-station-follow-ups.itest.ts`. The next App Store version is
+  1.0.3 (`MARKETING_VERSION`); 1.0.2 was submitted on build 936.
+

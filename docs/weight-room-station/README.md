@@ -94,17 +94,37 @@ count); End practice and the summary; both looks; team colours from Full Persona
 typed with no connection waits on the device and sends when the connection returns; a gold "new
 best" tag on a saved set; a three-step walk-through.
 
-NOT built, each for a stated reason:
-- Coach note chips (Depth, Knees in ...) and the summary's coach notes: no table for them yet.
-- "From a phone" mark on a new best and its one-tap undo: Scott has not confirmed that reading.
-- Film this set: the station takes no video; a coach films with the phone camera path.
-- Jersey numbers: Forge stores none, so two athletes who would read the same show more letters
-  of the last name ("Caleb Dia." / "Caleb Dun.").
-- An in-app QR scanner: the QR square is a link, read by the tablet's own camera.
-- Strongest first on Set the racks: the list is by name.
-- A walk-up name's saved sets cannot be listed or fixed at the rack, and have no target.
-- Out and Limited do not write to the attendance page.
-- Bar speed at the rack: later, as planned.
+ADDED 2026-12-11 (Scott: "build the nine things you left out"), each run on a real database
+(`server/weight-room-station-follow-ups.itest.ts`) and looked at in a browser:
+- Coach note chips on One athlete (Depth, Knees in, Bar speed good, Go up next week), kept for the
+  day on `weight_room_athlete_days.notes`, listed under Coach notes in the summary.
+- A set typed on a phone that joined with the code reads "from a phone". A new best from a phone
+  has Undo in the summary: the set stays as logged, it stops showing as a best
+  (`weight_room_set_marks.best_undone`, and `is_pr` is cleared on the set) and it no longer raises
+  the max at the rack. LIMIT: if the athlete later re-saves that day from their own app, Forge's
+  own best flag can come back on that set; the station keeps ignoring it.
+- Film this set: opens the device camera; the clip is sent after the set is saved
+  (`POST /api/public/weight-room/film`), filed as the athlete's own video and attached to that set.
+  Refused for an athlete whose camera collection is off. A clip is not kept on the device, so with
+  no connection it is not sent and the screen says so; the set is unaffected. Not for walk-up names.
+- Jersey numbers: `team_members.jersey_number`, typed on Set the racks after tapping an athlete.
+  Shown only where two athletes would read the same ("Caleb D. #12"); with no number they still
+  get more letters of the last name.
+- Scan the code on the entrance: the device camera reads the coach's QR square (the same reader the
+  food scanner uses, loaded only when asked for).
+- Set the racks lists the strongest first with each best, on the day's first barbell lift, from
+  sets logged before today.
+- A walk-up name's sets are listed at the rack and can be fixed like anybody's. They have no target:
+  the weight opens at the empty bar.
+- Out today and Limited today mark the athlete present on the attendance page for that day, unless
+  the coach already marked the day there.
+- Bar speed at the rack, numbers only: a reading from a bar sensor the school owns (Devices) shows
+  on its set in m/s, against the speed zone the coach set, with a "slowed N%" flag past 20% and a
+  suggested next weight (5% down when slower than the zone, 5% up when faster: a first rule, not a
+  fitted one). The k-th reading of that lift that day is the k-th set. No camera number shows.
+  Sensor sync runs every ten minutes, so a reading can appear some minutes after the set.
 
 NOT checked: a real tablet or iPhone (the iPhone turning and the native sign-in link are
-compile-checked only), Spanish on screen, and reopening a tablet that was fully closed while offline.
+compile-checked only), Spanish on screen, reopening a tablet that was fully closed while offline,
+the camera opening for Film this set and Scan the code (a headless browser has no camera; the
+scanner showed its "could not be opened" line), and bar speed against a real sensor account.

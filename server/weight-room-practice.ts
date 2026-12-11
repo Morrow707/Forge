@@ -31,9 +31,13 @@ import { db } from "./db";
 import { requireRole } from "./auth";
 import { storage, StaleWorkoutLogError } from "./storage";
 import {
+  attendanceRecords,
+  deviceReadings,
   exercises,
   programDays,
+  teamMembers,
   teams,
+  velocityZones,
   weightRoomAthleteDays,
   weightRoomDevices,
   weightRoomGuests,
@@ -47,12 +51,14 @@ import {
   type WeightRoomGuestSet,
 } from "@shared/schema";
 import { shiftIsoDate } from "@shared/athlete-day";
+import { normalizeName, readingNumbers } from "@shared/device-integrations";
 import { assertOwnsTeam, documentGate, scheduledDays, stationAthletes, stationDateAllowed, storedEntriesOf, STATION_REPLAY_DAYS } from "./weight-room";
 import { hashDisplayToken, mergeStationSets, setWasFilmed } from "./weight-room-merge";
 import {
   blocksOf,
   clampBlock,
   cleanPrefix,
+  COACH_NOTES,
   convertWeight,
   DEFAULT_RACKS,
   digitsFrom,
@@ -72,6 +78,7 @@ import {
   type StationAthleteLift,
   type StationBlock,
   type StationLift,
+  type StationLoggedSet,
   type StationRackDetail,
   type StationSetInput,
   type StationState,
@@ -108,6 +115,11 @@ const ALTERNATIVES_MAX = 6;
 const RANDOM_BYTES = 4;
 /** One more than the largest number four random bytes can make. */
 const UINT32_RANGE = 4_294_967_296;
+const JERSEY_MAX = 4;
+const HOUR_MS = 3_600_000;
+/** A bar sensor's reading counts for the practice from half a day before its date to a day and a half after, so any time zone's practice day is inside. */
+const READING_HOURS_BEFORE = 12;
+const READING_HOURS_AFTER = 36;
 
 class StationError extends Error {
   constructor(
@@ -226,7 +238,12 @@ async function buildState(practice: Practice): Promise<Omit<StationState, "devic
   const rackOf = new Map(places.map((p) => [p.athleteId, p.rack]));
   const dayOf = new Map(days.map((d) => [d.athleteId, d]));
   const blockedOf = new Map(gates.map((g) => [g.id, g.blocked]));
-  const names = stationNames(roster.athletes);
+  const jerseyOf = new Map(roster.team.members.map((m) => [m.athleteId, m.jerseyNumber?.trim() || null]));
+  const names = stationNames(roster.athletes.map((a) => ({ id: a.id, name: a.name, jersey: jerseyOf.get(a.id) ?? null })));
+  // "Strongest first": each athlete's best on the day's first barbell lift, from before today.
+  const dayLifts = blocks.flatMap((b) => b.lifts);
+  const bestLift = dayLifts.find((l) => l.kind === "bar") ?? dayLifts[0] ?? null;
+  const bestHistory = bestLift ? await historyBefore(ids, [bestLift.exerciseId], practice.date) : [];
   const rackBlocks = practice.rackBlocks ?? {};
   const blockFor = (rack: number | null) => blocks[clampBlock(rackBlocks[String(rack ?? 0)] ?? 0, blocks.length)];
   const state: Omit<StationState, "device"> = {
@@ -241,6 +258,7 @@ async function buildState(practice: Practice): Promise<Omit<StationState, "devic
     },
     colours,
     blocks,
+    bestLift: bestLift?.name ?? null,
     rackBlocks,
     people: roster.athletes.map((a) => {
       const rack = rackOf.get(a.id) ?? null;
@@ -254,6 +272,9 @@ async function buildState(practice: Practice): Promise<Omit<StationState, "devic
         setsDone: lifts.reduce((n, lift) => n + (typed.get(`${a.id}:${swaps[String(lift.exerciseId)] ?? lift.exerciseId}`) ?? 0), 0),
         setsTotal: lifts.reduce((n, lift) => n + lift.sets, 0),
         blocked: blockedOf.get(a.id) ?? false,
+        notes: dayOf.get(a.id)?.notes ?? [],
+        best: bestAndLast(bestHistory.filter((h) => h.athleteId === a.id), "lbs").max,
+        jersey: jerseyOf.get(a.id) ?? null,
       };
     }),
     guests: guests.map((g) => ({ id: g.id, name: g.name, rack: g.rack, setsDone: (g.sets ?? []).length })),
@@ -266,15 +287,25 @@ const forget = (practiceId: number) => stateCache.delete(practiceId);
 
 /* ---------------------------------------------------------------- one rack, in detail */
 
-type History = { athleteId: number; exerciseId: number | null; date: string; reps: string | null; weight: string | null; weightUnit: string | null };
+type History = { athleteId: number; exerciseId: number | null; date: string; setNumber: number; reps: string | null; weight: string | null; weightUnit: string | null };
 
+/** Sets logged before `before`. A set whose new best the coach took back is left out, so it does
+ * not raise the athlete's max at the rack. */
 async function historyBefore(athleteIds: number[], exerciseIds: number[], before: string): Promise<History[]> {
   if (athleteIds.length === 0 || exerciseIds.length === 0) return [];
+  const [rows, undone] = await Promise.all([historyRows(athleteIds, exerciseIds, before), db.select().from(weightRoomSetMarks).where(and(inArray(weightRoomSetMarks.athleteId, athleteIds), eq(weightRoomSetMarks.bestUndone, true)))]);
+  if (undone.length === 0) return rows;
+  const takenBack = new Set(undone.map((m) => `${m.athleteId}:${m.date}:${m.setNumber}`));
+  return rows.filter((h) => !takenBack.has(`${h.athleteId}:${h.date}:${h.setNumber}`));
+}
+
+function historyRows(athleteIds: number[], exerciseIds: number[], before: string): Promise<History[]> {
   return db
     .select({
       athleteId: workoutLogs.athleteId,
       exerciseId: workoutLogEntries.exerciseId,
       date: workoutLogs.date,
+      setNumber: workoutSetEntries.setNumber,
       reps: workoutSetEntries.reps,
       weight: workoutSetEntries.weight,
       weightUnit: workoutSetEntries.weightUnit,
@@ -339,6 +370,36 @@ async function rackDetail(practice: Practice, rack: number): Promise<StationRack
     : [];
   const swapsOf = new Map(dayRows.map((d) => [d.athleteId, d.swaps ?? {}]));
   const doingIds = [...new Set([...lifts.map((l) => l.exerciseId), ...dayRows.flatMap((d) => Object.values(d.swaps ?? {}))])];
+  const dayStart = new Date(`${practice.date}T00:00:00Z`).getTime();
+  const guestRows = (await db.select().from(weightRoomGuests).where(eq(weightRoomGuests.practiceId, practice.id))).filter((g) => g.rack === rack);
+  const [phones, readings, zones] = await Promise.all([
+    db.select({ id: weightRoomDevices.id }).from(weightRoomDevices).where(and(eq(weightRoomDevices.practiceId, practice.id), eq(weightRoomDevices.kind, "phone"))),
+    ids.length
+      ? db
+          .select()
+          .from(deviceReadings)
+          .where(
+            and(
+              inArray(deviceReadings.athleteId, ids),
+              gte(deviceReadings.recordedAt, new Date(dayStart - READING_HOURS_BEFORE * HOUR_MS)),
+              lt(deviceReadings.recordedAt, new Date(dayStart + READING_HOURS_AFTER * HOUR_MS)),
+            ),
+          )
+      : Promise.resolve([]),
+    ids.length && doingIds.length
+      ? db.select().from(velocityZones).where(and(inArray(velocityZones.athleteId, ids), inArray(velocityZones.exerciseId, doingIds)))
+      : Promise.resolve([]),
+  ]);
+  const phoneIds = new Set(phones.map((d) => d.id));
+  /** The bar sensor's mean speeds for one athlete on one lift today, oldest first. The k-th reading
+   * is the k-th set. Only a sensor the school owns: no camera number is read here. */
+  const speedsFor = (athleteId: number, liftName: string): number[] =>
+    readings
+      .filter((r) => r.athleteId === athleteId && normalizeName(r.exerciseName) === normalizeName(liftName))
+      .sort((a, b) => a.recordedAt.getTime() - b.recordedAt.getTime())
+      .map((r) => readingNumbers(r.vendor, r.raw))
+      .map((n) => n.meanVelocityMps ?? n.velocityMps)
+      .filter((v): v is number => v != null && v > 0);
   const [history, marks, names] = await Promise.all([
     historyBefore(ids, doingIds, practice.date),
     ids.length
@@ -362,6 +423,8 @@ async function rackDetail(practice: Practice, rack: number): Promise<StationRack
           const entry = slot?.day.detail.log?.entries.find((e) => e.programExerciseId === slot.pe.id);
           const unit = asUnit((entry?.sets[0] as { weightUnit?: string | null } | undefined)?.weightUnit);
           const { max, last } = bestAndLast(history.filter((h) => h.athleteId === person.id && h.exerciseId === doingId), unit);
+          const speeds = speedsFor(person.id, nameOf.get(doingId) ?? lift.name);
+          const zone = zones.find((z) => z.athleteId === person.id && z.exerciseId === doingId);
           return {
             exerciseId: lift.exerciseId,
             doing: { exerciseId: doingId, name: nameOf.get(doingId) ?? lift.name },
@@ -370,9 +433,11 @@ async function rackDetail(practice: Practice, rack: number): Promise<StationRack
             max,
             last,
             unit,
+            zone: zone ? { lowMps: zone.lowMps, highMps: zone.highMps } : null,
             logged: (entry?.sets ?? [])
               .filter((s) => Boolean(s.reps) || Boolean(s.weight))
-              .map((s) => {
+              .sort((a, b) => a.setNumber - b.setNumber)
+              .map((s, index) => {
                 const mark = marks.find((m) => m.athleteId === person.id && m.exerciseId === lift.exerciseId && m.setNumber === s.setNumber);
                 return {
                   setNumber: s.setNumber,
@@ -380,18 +445,42 @@ async function rackDetail(practice: Practice, rack: number): Promise<StationRack
                   weight: s.weight,
                   unit: asUnit((s as { weightUnit?: string | null }).weightUnit),
                   filmed: setWasFilmed(s as unknown as Record<string, unknown>),
-                  best: Boolean((s as { isPr?: boolean | null }).isPr),
+                  best: Boolean((s as { isPr?: boolean | null }).isPr) && !mark?.bestUndone,
                   missedReps: mark?.missedReps ?? 0,
                   felt: (mark?.felt as Feel | null | undefined) ?? null,
+                  fromPhone: mark?.deviceId != null && phoneIds.has(mark.deviceId),
+                  speedMps: speeds[index] ?? null,
                 };
-              })
-              .sort((a, b) => a.setNumber - b.setNumber),
+              }),
           };
         }),
       };
     }),
   );
-  return { rack, block, athletes };
+  const guests = guestRows.map((g) => ({
+    id: g.id,
+    lifts: lifts.map((lift) => ({
+      exerciseId: lift.exerciseId,
+      logged: (g.sets ?? [])
+        .filter((set) => set.exerciseId === lift.exerciseId)
+        .map(
+          (set): StationLoggedSet => ({
+            setNumber: set.setNumber,
+            reps: set.reps,
+            weight: set.weight,
+            unit: set.unit,
+            filmed: false,
+            best: false,
+            missedReps: set.missedReps ?? 0,
+            felt: (set.felt as Feel | null | undefined) ?? null,
+            fromPhone: false,
+            speedMps: null,
+          }),
+        )
+        .sort((a, b) => a.setNumber - b.setNumber),
+    })),
+  }));
+  return { rack, block, athletes, guests };
 }
 
 /* ---------------------------------------------------------------- saving sets */
@@ -505,7 +594,18 @@ async function placeAthlete(practice: Practice, athleteId: number, rack: number 
   forget(practice.id);
 }
 
-async function setAthleteDay(practice: Practice, athleteId: number, patch: { status?: StationStatus | null; swap?: { exerciseId: number; toExerciseId: number | null } }) {
+/** Out today and Limited today both mean the athlete came: the attendance page reads present,
+ * unless the coach already marked the day. A mark made there is never overwritten from here. */
+async function markHere(practice: Practice, athleteId: number) {
+  await db
+    .insert(attendanceRecords)
+    .values({ programCoachId: await storage.getPrimaryCoachId(practice.coachId), athleteId, date: practice.date, status: "present", teamId: practice.teamId, markedByCoachId: practice.coachId })
+    .onConflictDoNothing({ target: [attendanceRecords.programCoachId, attendanceRecords.athleteId, attendanceRecords.date] });
+}
+
+type DayPatch = { status?: StationStatus | null; swap?: { exerciseId: number; toExerciseId: number | null }; note?: { text: string; on: boolean } };
+
+async function setAthleteDay(practice: Practice, athleteId: number, patch: DayPatch) {
   const roster = await rosterOf(practice);
   if (!roster.athletes.some((a) => a.id === athleteId)) throw new StationError(NOT_FOUND, "That athlete is not on this team.");
   const where = and(eq(weightRoomAthleteDays.teamId, practice.teamId), eq(weightRoomAthleteDays.athleteId, athleteId), eq(weightRoomAthleteDays.date, practice.date));
@@ -516,8 +616,11 @@ async function setAthleteDay(practice: Practice, athleteId: number, patch: { sta
     else swaps[String(patch.swap.exerciseId)] = patch.swap.toExerciseId;
   }
   const status = patch.status === undefined ? (existing?.status ?? null) : patch.status;
-  if (existing) await db.update(weightRoomAthleteDays).set({ status, swaps }).where(eq(weightRoomAthleteDays.id, existing.id));
-  else await db.insert(weightRoomAthleteDays).values({ teamId: practice.teamId, athleteId, date: practice.date, status, swaps });
+  const held = (existing?.notes ?? []).filter((n) => n !== patch.note?.text);
+  const notes = patch.note?.on ? [...held, patch.note.text] : held;
+  if (existing) await db.update(weightRoomAthleteDays).set({ status, swaps, notes }).where(eq(weightRoomAthleteDays.id, existing.id));
+  else await db.insert(weightRoomAthleteDays).values({ teamId: practice.teamId, athleteId, date: practice.date, status, swaps, notes });
+  if (patch.status) await markHere(practice, athleteId);
   forget(practice.id);
 }
 
@@ -583,6 +686,7 @@ async function summaryOf(practice: Practice) {
         .select({
           athleteId: workoutLogs.athleteId,
           exerciseId: workoutLogEntries.exerciseId,
+          setNumber: workoutSetEntries.setNumber,
           reps: workoutSetEntries.reps,
           weight: workoutSetEntries.weight,
           weightUnit: workoutSetEntries.weightUnit,
@@ -594,6 +698,19 @@ async function summaryOf(practice: Practice) {
         .where(and(inArray(workoutLogs.athleteId, ids), eq(workoutLogs.date, practice.date)))
     : [];
   const typed = todays.filter((s) => Boolean(s.reps) || Boolean(s.weight));
+  const [marks, phones, dayRows] = await Promise.all([
+    ids.length ? db.select().from(weightRoomSetMarks).where(and(inArray(weightRoomSetMarks.athleteId, ids), eq(weightRoomSetMarks.date, practice.date))) : Promise.resolve([]),
+    db.select({ id: weightRoomDevices.id }).from(weightRoomDevices).where(and(eq(weightRoomDevices.practiceId, practice.id), eq(weightRoomDevices.kind, "phone"))),
+    db.select().from(weightRoomAthleteDays).where(and(eq(weightRoomAthleteDays.teamId, practice.teamId), eq(weightRoomAthleteDays.date, practice.date))),
+  ]);
+  const phoneIds = new Set(phones.map((d) => d.id));
+  /** The station's mark for a logged set. A limited athlete's set is logged as the lift they did
+   * instead, while the mark is kept under the lift that was programmed. */
+  const markOf = (athleteId: number, exerciseId: number, setNumber: number) => {
+    const swaps = dayRows.find((d) => d.athleteId === athleteId)?.swaps ?? {};
+    const programmed = Object.entries(swaps).find(([, to]) => to === exerciseId)?.[0];
+    return marks.find((m) => m.athleteId === athleteId && m.setNumber === setNumber && (m.exerciseId === exerciseId || String(m.exerciseId) === programmed));
+  };
   const lifts = state.blocks.flatMap((b) => b.lifts);
   const history = await historyBefore(ids, lifts.map((l) => l.exerciseId), practice.date);
   const nameOf = new Map(state.people.map((p) => [p.id, p.name]));
@@ -612,8 +729,22 @@ async function summaryOf(practice: Practice) {
     out: state.people.filter((p) => p.status === "out").map((p) => p.name),
     limited: state.people.filter((p) => p.status === "limited").map((p) => p.name),
     newBests: typed
-      .filter((s) => s.isPr && s.exerciseId != null)
-      .map((s) => ({ name: nameOf.get(s.athleteId) ?? "Athlete", lift: liftName.get(s.exerciseId as number) ?? "", weight: s.weight, reps: s.reps, unit: asUnit(s.weightUnit) })),
+      .filter((s) => s.isPr && s.exerciseId != null && !markOf(s.athleteId, s.exerciseId, s.setNumber)?.bestUndone)
+      .map((s) => {
+        const mark = markOf(s.athleteId, s.exerciseId as number, s.setNumber);
+        return {
+          athleteId: s.athleteId,
+          exerciseId: s.exerciseId as number,
+          setNumber: s.setNumber,
+          name: nameOf.get(s.athleteId) ?? "Athlete",
+          lift: liftName.get(s.exerciseId as number) ?? "",
+          weight: s.weight,
+          reps: s.reps,
+          unit: asUnit(s.weightUnit),
+          fromPhone: mark?.deviceId != null && phoneIds.has(mark.deviceId),
+        };
+      }),
+    coachNotes: state.people.filter((p) => p.notes.length > 0).map((p) => ({ name: p.name, notes: p.notes })),
     wentUnder: state.people.flatMap((p) =>
       lifts.flatMap((lift) => {
         const today = topToday(p.id, lift.exerciseId);
@@ -640,9 +771,79 @@ async function linkGuest(practice: Practice, guestId: number, athleteId: number)
   return outcome;
 }
 
+/** The coach takes back a new best (one typed on a phone, say). The set stays as logged; it stops
+ * showing as a best and stops raising the athlete's max at the rack. */
+async function undoBest(practice: Practice, athleteId: number, exerciseId: number, setNumber: number) {
+  const roster = await rosterOf(practice);
+  if (!roster.athletes.some((a) => a.id === athleteId)) throw new StationError(NOT_FOUND, "That athlete is not on this team.");
+  const [dayRow] = await db
+    .select()
+    .from(weightRoomAthleteDays)
+    .where(and(eq(weightRoomAthleteDays.teamId, practice.teamId), eq(weightRoomAthleteDays.athleteId, athleteId), eq(weightRoomAthleteDays.date, practice.date)));
+  const programmed = Object.entries(dayRow?.swaps ?? {}).find(([, to]) => to === exerciseId)?.[0];
+  const markExerciseId = programmed ? Number(programmed) : exerciseId;
+  await db
+    .insert(weightRoomSetMarks)
+    .values({ athleteId, date: practice.date, exerciseId: markExerciseId, setNumber, bestUndone: true, practiceId: practice.id })
+    .onConflictDoUpdate({
+      target: [weightRoomSetMarks.athleteId, weightRoomSetMarks.date, weightRoomSetMarks.exerciseId, weightRoomSetMarks.setNumber],
+      set: { bestUndone: true, updatedAt: new Date() },
+    });
+  const sets = await db
+    .select({ id: workoutSetEntries.id })
+    .from(workoutSetEntries)
+    .innerJoin(workoutLogEntries, eq(workoutSetEntries.logEntryId, workoutLogEntries.id))
+    .innerJoin(workoutLogs, eq(workoutLogEntries.workoutLogId, workoutLogs.id))
+    .where(and(eq(workoutLogs.athleteId, athleteId), eq(workoutLogs.date, practice.date), eq(workoutLogEntries.exerciseId, exerciseId), eq(workoutSetEntries.setNumber, setNumber)));
+  if (sets.length > 0) await db.update(workoutSetEntries).set({ isPr: false }).where(inArray(workoutSetEntries.id, sets.map((r) => r.id)));
+  forget(practice.id);
+}
+
+/** Where a clip filmed at the rack belongs: the athlete's own logged set for that lift. */
+export async function attachStationClip(practice: Practice, athleteId: number, exerciseId: number, setNumber: number, videoUrl: string) {
+  const roster = await rosterOf(practice);
+  if (!roster.athletes.some((a) => a.id === athleteId) || !(await storage.athleteIsInCoachScope(practice.coachId, athleteId))) {
+    throw new StationError(NOT_FOUND, "That athlete is not on this team.");
+  }
+  const slot = slotFor(await athleteDays(athleteId, practice.date), exerciseId);
+  if (!slot) throw new StationError(BAD_REQUEST, "That lift is not on this athlete's program today.");
+  // The clip is the athlete's own footage, held under their id like a clip from their own phone.
+  await storage.recordUploadedFile(videoUrl, athleteId);
+  const result = await storage.attachVideoToLoggedSet(athleteId, {
+    assignmentId: slot.day.assignmentId,
+    programDayId: slot.day.programDayId,
+    date: practice.date,
+    programExerciseId: slot.pe.id,
+    setNumber,
+    videoUrl,
+    label: `${slot.pe.exercise.name} · Set ${setNumber}`,
+  });
+  // Not attached: the clip is kept and listed in the athlete's Video Bank to be linked by hand.
+  if (!result.attached) {
+    await storage.recordUnattachedVideoUpload({
+      athleteId,
+      videoUrl,
+      label: `${slot.pe.exercise.name} · Set ${setNumber}`,
+      cause: result.cause,
+      attachReason: null,
+      target: { assignmentId: slot.day.assignmentId, programDayId: slot.day.programDayId, date: practice.date, programExerciseId: slot.pe.id, setNumber },
+    });
+  }
+  forget(practice.id);
+  return result;
+}
+
+/** Whether this roster athlete may be filmed at the rack: on the team and in the coach's scope. */
+export async function stationAthleteOnTeam(practice: Practice, athleteId: number): Promise<boolean> {
+  const roster = await rosterOf(practice);
+  return roster.athletes.some((a) => a.id === athleteId) && (await storage.athleteIsInCoachScope(practice.coachId, athleteId));
+}
+
+export type StationPractice = Practice;
+
 /* ---------------------------------------------------------------- routes */
 
-type StationRequest = Request & { station?: { practice: Practice; device: Device } };
+export type StationRequest = Request & { station?: { practice: Practice; device: Device } };
 
 const joinLimiter = rateLimit({
   windowMs: MINUTE_MS,
@@ -677,7 +878,7 @@ const guarded =
   };
 
 /** The device behind the token, and its practice. Nothing else in Forge reads this header. */
-const stationDevice: RequestHandler = async (req, res, next) => {
+export const stationDevice: RequestHandler = async (req, res, next) => {
   try {
     const token = String(req.header(STATION_TOKEN_HEADER) ?? "");
     if (!token) return res.status(UNAUTHORIZED).json({ message: "Type the code for today to open the weight room." });
@@ -773,6 +974,7 @@ export function registerWeightRoomPracticeRoutes(app: Express): void {
         athleteId: z.number().int().positive(),
         status: z.enum(STATION_STATUSES).nullable().optional(),
         swap: z.object({ exerciseId: z.number().int().positive(), toExerciseId: z.number().int().positive().nullable() }).optional(),
+        note: z.object({ text: z.enum(COACH_NOTES), on: z.boolean() }).optional(),
       })
       .safeParse(req.body);
     if (!parsed.success) throw new StationError(BAD_REQUEST, "That change could not be read.");
@@ -808,7 +1010,7 @@ export function registerWeightRoomPracticeRoutes(app: Express): void {
     if (!parsed.success) throw new StationError(BAD_REQUEST, "That set could not be read. Check the weight and reps.");
     const [guest] = await db.select().from(weightRoomGuests).where(and(eq(weightRoomGuests.id, Number(req.params.guestId)), eq(weightRoomGuests.practiceId, practice.id)));
     if (!guest) throw new StationError(NOT_FOUND, "That name is not on this practice.");
-    const typed: WeightRoomGuestSet[] = parsed.data.sets.map((s) => ({ exerciseId: s.exerciseId, setNumber: s.setNumber, reps: s.reps, weight: s.weight, unit: s.unit }));
+    const typed: WeightRoomGuestSet[] = parsed.data.sets.map((s) => ({ exerciseId: s.exerciseId, setNumber: s.setNumber, reps: s.reps, weight: s.weight, unit: s.unit, missedReps: s.missedReps ?? 0, felt: s.felt ?? null }));
     const kept = (guest.sets ?? []).filter((old) => !typed.some((s) => s.exerciseId === old.exerciseId && s.setNumber === old.setNumber));
     await db.update(weightRoomGuests).set({ sets: [...kept, ...typed.filter((s) => Boolean(s.reps) || Boolean(s.weight))] }).where(eq(weightRoomGuests.id, guest.id));
     forget(practice.id);
@@ -945,6 +1147,33 @@ export function registerWeightRoomPracticeRoutes(app: Express): void {
     const dayChanges = { ...(practice.dayChanges ?? {}), [String(exerciseId)]: { ...(practice.dayChanges?.[String(exerciseId)] ?? {}), ...change } };
     await db.update(weightRoomPractices).set({ dayChanges }).where(eq(weightRoomPractices.id, practice.id));
     forget(practice.id);
+    res.json({ ok: true });
+  }));
+
+  app.post("/api/coach/weight-room/practices/:practiceId/bests/undo", coachOnly, guarded(async (req, res) => {
+    const user = reader(req);
+    const practice = await practiceById(Number(req.params.practiceId));
+    if (!practice || !(await assertOwnsTeam(user.id, practice.teamId))) throw notFound();
+    const parsed = z.object({ athleteId: z.number().int().positive(), exerciseId: z.number().int().positive(), setNumber: z.number().int().positive().max(SET_NUMBER_MAX) }).safeParse(req.body);
+    if (!parsed.success) throw new StationError(BAD_REQUEST, "That best could not be read.");
+    await undoBest(practice, parsed.data.athleteId, parsed.data.exerciseId, parsed.data.setNumber);
+    res.json({ ok: true });
+  }));
+
+  app.post("/api/coach/weight-room/teams/:teamId/jersey", coachOnly, guarded(async (req, res) => {
+    const user = reader(req);
+    if (!(await assertOwnsTeam(user.id, Number(req.params.teamId)))) throw new StationError(NOT_FOUND, "Team not found");
+    const team = await teamFor(user.id, Number(req.params.teamId));
+    const parsed = z.object({ athleteId: z.number().int().positive(), number: z.string().trim().max(JERSEY_MAX).nullable() }).safeParse(req.body);
+    if (!parsed.success) throw new StationError(BAD_REQUEST, "A jersey number is up to four characters.");
+    const changed = await db
+      .update(teamMembers)
+      .set({ jerseyNumber: parsed.data.number || null })
+      .where(and(eq(teamMembers.teamId, team.id), eq(teamMembers.athleteId, parsed.data.athleteId)))
+      .returning({ id: teamMembers.id });
+    if (changed.length === 0) throw new StationError(NOT_FOUND, "That athlete is not on this team.");
+    const open = await openPractice(team.id);
+    if (open) forget(open.id);
     res.json({ ok: true });
   }));
 

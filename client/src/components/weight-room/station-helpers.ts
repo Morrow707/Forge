@@ -257,20 +257,33 @@ export function setText(set: StationLoggedSet, kind: LiftKind): string {
  * takes the set away. */
 export function withWaitingSets(detail: StationRackDetail | null, waiting: readonly WaitingSet[]): StationRackDetail | null {
   if (!detail || waiting.length === 0) return detail;
+  const laidOver = <L extends { exerciseId: number; logged: StationLoggedSet[] }>(who: number, guest: boolean, lift: L): L => {
+    const mine = waiting.filter((w) => w.guest === guest && w.who === who && w.set.exerciseId === lift.exerciseId);
+    if (mine.length === 0) return lift;
+    const kept = lift.logged.filter((s) => !mine.some((w) => w.set.setNumber === s.setNumber));
+    const added = mine
+      .filter((w) => w.set.reps != null || w.set.weight != null)
+      .map(
+        (w): StationLoggedSet => ({
+          setNumber: w.set.setNumber,
+          reps: w.set.reps,
+          weight: w.set.weight,
+          unit: w.set.unit,
+          filmed: false,
+          best: false,
+          missedReps: w.set.missedReps ?? 0,
+          felt: w.set.felt ?? null,
+          fromPhone: false,
+          speedMps: null,
+        }),
+      );
+    return { ...lift, logged: [...kept, ...added].sort((a, b) => a.setNumber - b.setNumber) };
+  };
   return {
     ...detail,
-    athletes: detail.athletes.map((athlete) => ({
-      ...athlete,
-      lifts: athlete.lifts.map((lift) => {
-        const mine = waiting.filter((w) => !w.guest && w.who === athlete.id && w.set.exerciseId === lift.exerciseId);
-        if (mine.length === 0) return lift;
-        const kept = lift.logged.filter((s) => !mine.some((w) => w.set.setNumber === s.setNumber));
-        const added = mine
-          .filter((w) => w.set.reps != null || w.set.weight != null)
-          .map((w): StationLoggedSet => ({ setNumber: w.set.setNumber, reps: w.set.reps, weight: w.set.weight, unit: w.set.unit, filmed: false, best: false, missedReps: w.set.missedReps ?? 0, felt: w.set.felt ?? null }));
-        return { ...lift, logged: [...kept, ...added].sort((a, b) => a.setNumber - b.setNumber) };
-      }),
-    })),
+    athletes: detail.athletes.map((athlete) => ({ ...athlete, lifts: athlete.lifts.map((lift) => laidOver(athlete.id, false, lift)) })),
+    // A rack remembered from before walk-up sets were listed has no guests on it.
+    guests: (detail.guests ?? []).map((guest) => ({ ...guest, lifts: guest.lifts.map((lift) => laidOver(guest.id, true, lift)) })),
   };
 }
 

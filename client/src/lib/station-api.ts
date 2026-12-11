@@ -113,6 +113,25 @@ export const swapLift = (athleteId: number, exerciseId: number, toExerciseId: nu
 export const fetchAlternatives = (exerciseId: number) => call<{ exerciseId: number; name: string }[]>("GET", `/alternatives/${exerciseId}`);
 export const setRackBlock = (rack: number, block: number) => call<{ rackBlocks: Record<string, number> }>("POST", "/rack-block", { rack, block });
 export const addGuest = (name: string, rack: number | null) => call<{ id: number }>("POST", "/guests", { name, rack });
+/** Puts one of the coach's note chips on an athlete for today, or takes it off. */
+export const setAthleteNote = (athleteId: number, text: string, on: boolean) => call<{ ok: true }>("POST", "/athlete-day", { athleteId, note: { text, on } });
+
+/** Sends a clip filmed at the rack for a set that has been saved. It is filed as the athlete's
+ * own footage. A clip is too large to keep on the device, so with no connection it is not sent
+ * and the caller says so; the set itself is unaffected. */
+export async function filmSet(athleteId: number, exerciseId: number, setNumber: number, clip: File): Promise<{ attached: boolean }> {
+  const token = stationToken();
+  const body = new FormData();
+  body.append("athleteId", String(athleteId));
+  body.append("exerciseId", String(exerciseId));
+  body.append("setNumber", String(setNumber));
+  body.append("video", clip);
+  const response = await fetch(resolveApiUrl(`${BASE}/film`), { method: "POST", headers: token ? { [STATION_TOKEN_HEADER]: token } : {}, body }).catch(() => null);
+  if (!response) throw new StationOfflineError("No connection");
+  const payload = (await response.json().catch(() => null)) as { message?: string; attached?: boolean } | null;
+  if (!response.ok) throw new StationApiError(response.status, payload?.message ?? "The clip could not be saved.");
+  return { attached: Boolean(payload?.attached) };
+}
 
 /* ---------------------------------------------------------------- sets that are waiting */
 

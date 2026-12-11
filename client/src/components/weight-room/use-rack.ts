@@ -12,12 +12,13 @@ import {
   type StationAthleteLift,
   type StationBlock,
   type StationLift,
+  type StationLoggedSet,
   type StationRackDetail,
   type StationSetInput,
   type StationState,
   type StationStatus,
 } from "@shared/weight-room-station";
-import { setRackBlock, type WaitingSet } from "@/lib/station-api";
+import { StationOfflineError, filmSet, setRackBlock, type WaitingSet } from "@/lib/station-api";
 import type { T } from "@/i18n";
 import {
   MAX_PLATES_PER_SIDE,
@@ -79,7 +80,11 @@ function peopleAt(state: StationState, detail: StationRackDetail | null, rack: n
   const athletes = state.people
     .filter((p) => p.rack === rack)
     .map((p): RackPerson => ({ id: p.id, name: p.name, guest: false, status: statusOf(p.status), blocked: p.blocked, done: doneOf(p.id, p.setsDone) }));
-  const guests = state.guests.filter((g) => g.rack === rack).map((g): RackPerson => ({ id: g.id, name: g.name, guest: true, status: null, blocked: false, done: g.setsDone }));
+  const guestDone = (id: number, fallback: number) => {
+    const mine = detail?.rack === rack ? detail.guests?.find((g) => g.id === id)?.lifts.find((l) => l.exerciseId === lift?.exerciseId) : undefined;
+    return mine ? mine.logged.length : fallback;
+  };
+  const guests = state.guests.filter((g) => g.rack === rack).map((g): RackPerson => ({ id: g.id, name: g.name, guest: true, status: null, blocked: false, done: guestDone(g.id, g.setsDone) }));
   return [...athletes, ...guests].sort((a, b) => a.name.localeCompare(b.name));
 }
 
@@ -109,8 +114,14 @@ export function useRackEntry(ctx: StationCtx) {
   useEffect(() => setLiftAt(0), [rack, blockIndex]);
 
   const weight = entryWeight(entry, kind);
-  const logged = athleteLift?.logged ?? [];
-  const setNumber = entry.fixing ?? (selected?.guest ? selected.done + 1 : nextSetNumber(logged));
+  // A walk-up name has no day in Forge: their sets for this lift are listed off the rack itself,
+  // so they can be seen and fixed like anybody's.
+  const guestLogged: StationLoggedSet[] =
+    selected?.guest && detail?.rack === rack ? (detail.guests?.find((g) => g.id === selected.id)?.lifts.find((l) => l.exerciseId === lift?.exerciseId)?.logged ?? []) : [];
+  const logged = selected?.guest ? guestLogged : (athleteLift?.logged ?? []);
+  const setNumber = entry.fixing ?? nextSetNumber(logged);
+  /** A clip filmed for the set being entered; it is sent once the set has been saved. */
+  const [clip, setClip] = useState<File | null>(null);
   const programmedSets = lift?.sets ?? 0;
   const full = selected != null && entry.fixing == null && (selected.done >= programmedSets || selected.status === "out");
   const cannotSave = !selected || !lift || selected.blocked || (athleteLift != null && !athleteLift.onTheirDay);
@@ -199,7 +210,21 @@ export function useRackEntry(ctx: StationCtx) {
     setSelectedKey(nextAtRack(counted, personKey(who), lift.sets));
     // The same athlete again (alone at the rack): the weight stays, the marks on the set do not.
     setEntry((prev) => ({ ...prev, missed: 0, felt: null, reps: programmedCount(lift.reps) }));
-    await save(who, input, said);
+    const kept = await save(who, input, said);
+    const filmed = clip;
+    setClip(null);
+    if (!filmed || who.guest) return;
+    if (!kept) {
+      say(t("The set was not saved, so the clip was not sent."));
+      return;
+    }
+    try {
+      const sent = await filmSet(who.id, lift.exerciseId, input.setNumber, filmed);
+      say(sent.attached ? t("Clip saved with {name}'s set", { name: who.name }) : t("Clip saved to {name}'s videos", { name: who.name }));
+      await ctx.refresh();
+    } catch (err) {
+      say(err instanceof StationOfflineError ? t("No connection, so the clip was not sent. The set is saved.") : t(err instanceof Error ? err.message : "The clip could not be saved."));
+    }
   };
 
   const setBlock = (delta: number) => act(() => setRackBlock(rack, blockIndex + delta));
@@ -227,6 +252,8 @@ export function useRackEntry(ctx: StationCtx) {
     bars: barsFor(entry.unit),
     plates: PLATES[entry.unit],
     restEndsAt: restEnds[String(rack)] ?? null,
+    clip,
+    setClip,
     setWeight,
     plate,
     setUnit,
