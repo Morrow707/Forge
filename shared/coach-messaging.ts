@@ -112,3 +112,42 @@ export function notificationPreview(body: string): string {
   const clean = body.replace(WHITESPACE_RUN, " ").trim();
   return clean.length > NOTIFICATION_PREVIEW_LENGTH ? `${clean.slice(0, NOTIFICATION_PREVIEW_LENGTH - 1)}…` : clean;
 }
+
+/* ---- reporting and blocking (2026-12-11, App Store guideline 1.2) ---- */
+
+/** How long the reason on a report may be. */
+export const REPORT_REASON_MAX_LENGTH = 500;
+
+/** Who is reporting a message. A sender never reports their own; they remove it. */
+export type MessageReporter = "other_party" | "guardian";
+
+/** The sentence both sides read while a block is on. The blocker is told how to lift it. */
+export function blockedSentence(blockedByMe: boolean): string {
+  return blockedByMe
+    ? "You stopped messages in this conversation. Nothing new can be sent until you allow them again."
+    : "Messages are stopped in this conversation.";
+}
+
+/** The path a reported message is filed under in the admin's reports inbox. One report per
+ *  person per message: the same path from the same person is the same report. */
+export function messageReportPath(messageId: number): string {
+  return `message:${messageId}`;
+}
+
+/** What the admin's inbox shows for a reported message. Ids and roles, never a name. */
+export function messageReportText(input: {
+  messageId: number;
+  coachId: number;
+  athleteId: number;
+  writtenBy: "coach" | "athlete";
+  reportedBy: "coach" | "athlete" | "guardian";
+  reason: string | null;
+  body: string;
+}): string {
+  return [
+    `REPORTED MESSAGE ${input.messageId} (coach ${input.coachId}, athlete ${input.athleteId}).`,
+    `Written by the ${input.writtenBy}. Reported by the ${input.reportedBy}.`,
+    input.reason ? `Reason given: ${input.reason}` : "No reason given.",
+    `The message: ${input.body}`,
+  ].join("\n");
+}

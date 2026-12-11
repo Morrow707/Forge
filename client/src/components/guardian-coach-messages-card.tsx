@@ -1,8 +1,9 @@
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
 import { MessagesSquare } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { ReadFailed } from "@/components/read-failed";
-import { getJson } from "@/lib/queryClient";
+import { ApiError, apiRequest, getJson } from "@/lib/queryClient";
 import type { ThreadMessage } from "@/components/coach-message-thread";
 import { useT } from "@/i18n";
 import { TranslatableText } from "@/components/translatable-text";
@@ -61,6 +62,16 @@ function Body({
   athleteName: string;
 }) {
   const t = useT();
+  const qc = useQueryClient();
+  // A parent can report a message to Forge too (2026-12-11). No reason box here: one tap.
+  const report = useMutation({
+    mutationFn: async (id: number) => apiRequest("POST", `/api/messages/${id}/report`, {}),
+    onSuccess: () => {
+      toast.success(t("Reported. Forge reviews every report."));
+      void qc.invalidateQueries({ queryKey: ["/api/guardian/athletes"] });
+    },
+    onError: (err) => toast.error(err instanceof ApiError ? t(err.message) : t("Couldn't send that report, try again")),
+  });
   if (isError) return <ReadFailed what={t("these messages")} error={error} onRetry={onRetry} />;
   if (isLoading) return <p className="text-sm text-muted-foreground">{t("Loading…")}</p>;
   if (!data || data.threads.length === 0) return <p className="text-sm text-muted-foreground">{t("No private messages yet.")}</p>;
@@ -85,6 +96,15 @@ function Body({
                   {m.body != null && <TranslatableText text={m.body} />}
                 </p>
                 {m.removed && <p className="mt-1 text-xs italic text-muted-foreground">{t("The sender removed this message; the other side no longer sees it.")}</p>}
+                <p className="mt-1 text-xs text-muted-foreground">
+                  {m.reportedByMe ? (
+                    t("Reported")
+                  ) : (
+                    <button type="button" className="underline" disabled={report.isPending} onClick={() => report.mutate(m.id)}>
+                      {t("Report")}
+                    </button>
+                  )}
+                </p>
               </li>
             ))}
           </ul>

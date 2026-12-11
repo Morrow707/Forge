@@ -430,8 +430,13 @@ export const users = pgTable(
     // they do today. See gripWidthScaleFromFrames.
     // RETIRED 2026-09-30, never read or written since. The athlete is not asked for a body
     // measurement the camera should take itself (CLAUDE.md, "The camera measures the athlete").
-    // The column stays until a migration drops it; nothing reads it.
-    gripWidthIn: real("grip_width_in"),
+    // The column stays in the database until a migration drops it; nothing reads it.
+    // REMOVED FROM THIS TABLE DEFINITION 2026-12-11 (it was `gripWidthIn: real("grip_width_in")`):
+    // Postgres passes at most 100 arguments to a function, and a query that loads a user inside
+    // another row (a team with its athletes, an exercise with its owner) names every column of this
+    // table as one argument. A 101st column made every such query fail on the live site
+    // (shared/the-users-table-fits-in-one-query.test.ts). A new users column needs a column
+    // taken out, or its own small table.
     // WHAT THE CAMERA HAS LEARNED ABOUT THIS ATHLETE'S OWN BODY, IN REAL METRES.
     //
     // An upper arm is the same length next week. So the first take with a ruler the body had no
@@ -12368,6 +12373,29 @@ export const coachAthleteMessageReads = pgTable(
   },
   (table) => ({
     readerThreadUnique: uniqueIndex("coach_athlete_message_reads_unique").on(table.userId, table.coachId, table.athleteId),
+  }),
+);
+
+/** One party of a coach and athlete thread has stopped messages in it (2026-12-11, App Store
+ * guideline 1.2: a way to block). While a row exists NEITHER side sends in that thread; both still
+ * read it. Only the person who blocked can lift it. It changes nothing else about the coaching. */
+export const coachMessageBlocks = pgTable(
+  "coach_message_blocks",
+  {
+    id: serial("id").primaryKey(),
+    blockerId: integer("blocker_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    coachId: integer("coach_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    athleteId: integer("athlete_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+  },
+  (table) => ({
+    blockerThreadUnique: uniqueIndex("coach_message_blocks_unique").on(table.blockerId, table.coachId, table.athleteId),
   }),
 );
 

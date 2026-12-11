@@ -4,9 +4,11 @@ import {
   coachAthleteMessageReads,
   coachAthleteMessages,
   coachAthletes,
+  coachMessageBlocks,
   coachStaff,
   guardianLinks,
   notifications,
+  problemReports,
   teamCoaches,
   teamMembers,
   teamPosts,
@@ -39,6 +41,7 @@ const NO_CONTENT = 204;
 const BAD_REQUEST = 400;
 const FORBIDDEN = 403;
 const NOT_FOUND = 404;
+const CONFLICT = 409;
 const MINOR_AGE = 15;
 const ADULT_AGE = 24;
 const OVER_LIMIT = 2001;
@@ -106,6 +109,8 @@ afterAll(async () => {
 
 beforeEach(async () => {
   await db.delete(coachAthleteMessageReads);
+  await db.delete(coachMessageBlocks);
+  await db.delete(problemReports);
   await db.delete(coachAthleteMessages);
   await db.delete(notifications);
   await db.delete(teamPosts);
@@ -291,5 +296,89 @@ describe("team announcements stay on the board; the reply goes private", () => {
     expect((await c.minor.post(`/api/athlete/messages/${coach.id}`, { body: "re", teamPostId: teammatePost.id })).status).toBe(BAD_REQUEST);
     expect((await c.minor.post(`/api/athlete/messages/${coach.id}`, { body: "re", teamPostId: otherBoard.id })).status).toBe(BAD_REQUEST);
     expect(await messagesInDb()).toHaveLength(0);
+  });
+});
+
+/* REPORT AND BLOCK (2026-12-11, App Store guideline 1.2). A message can be reported to Forge by
+ * the person it was sent to, or by a minor's linked guardian, once each; the report lands in the
+ * admin's reports inbox with ids and roles and no name. Either side can stop messages in the
+ * thread: while stopped NEITHER sends, both still read, and only the one who stopped it lifts it. */
+describe("reporting a message and stopping messages", () => {
+  it("the other party reports a message once; it lands in the admin inbox with no name in it", async () => {
+    const sent = await c.coach.post(`/api/coach/messages/${minor.id}`, { body: "See me after practice." });
+    const id = sent.body.id as number;
+    const first = await c.minor.post(`/api/messages/${id}/report`, { reason: "This made me uncomfortable" });
+    expect(first.status).toBe(CREATED);
+    expect((await c.minor.post(`/api/messages/${id}/report`, {})).status, "the same person, the same message").toBe(CONFLICT);
+
+    const rows = await db.select().from(problemReports);
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toMatchObject({ userId: minor.id, path: `message:${id}` });
+    expect(rows[0].message).toContain("See me after practice.");
+    expect(rows[0].message).toContain("This made me uncomfortable");
+    expect(rows[0].message).toContain("Written by the coach. Reported by the athlete.");
+    expect(rows[0].message, "ids and roles, never a name").not.toContain("Rivera");
+    expect(rows[0].message).not.toContain("Jamie");
+
+    const thread = await c.minor.get(`/api/athlete/messages/${coach.id}`);
+    expect(thread.body.messages[0]).toMatchObject({ id, reportedByMe: true });
+    const coachView = await c.coach.get(`/api/coach/messages/${minor.id}`);
+    expect(coachView.body.messages[0].reportedByMe, "the sender is not told").toBe(false);
+
+    const inbox = await c.admin.get("/api/admin/problem-reports");
+    expect(inbox.body.map((r: { path: string }) => r.path)).toContain(`message:${id}`);
+  });
+
+  it("nobody reports their own message, a stranger's report is a miss, and a guardian may report", async () => {
+    const sent = await c.coach.post(`/api/coach/messages/${minor.id}`, { body: "Bring your forms." });
+    const id = sent.body.id as number;
+    expect((await c.coach.post(`/api/messages/${id}/report`, {})).status).toBe(BAD_REQUEST);
+    expect((await c.outsider.post(`/api/messages/${id}/report`, {})).status).toBe(NOT_FOUND);
+    expect((await c.adult.post(`/api/messages/${id}/report`, {})).status, "a teammate is not in the thread").toBe(NOT_FOUND);
+    expect((await c.otherParent.post(`/api/messages/${id}/report`, {})).status).toBe(NOT_FOUND);
+    expect(await db.select().from(problemReports)).toHaveLength(0);
+
+    expect((await c.parent.post(`/api/messages/${id}/report`, {})).status).toBe(CREATED);
+    const [row] = await db.select().from(problemReports);
+    expect(row.message).toContain("Reported by the guardian.");
+    const card = await c.parent.get(`/api/guardian/athletes/${minor.id}/messages`);
+    expect(card.body.threads[0].messages[0].reportedByMe).toBe(true);
+  });
+
+  it("a removed message cannot be reported by the party who can no longer see it", async () => {
+    const sent = await c.coach.post(`/api/coach/messages/${minor.id}`, { body: "typo" });
+    await c.coach.post(`/api/messages/${sent.body.id}/remove`, {});
+    expect((await c.minor.post(`/api/messages/${sent.body.id}/report`, {})).status).toBe(NOT_FOUND);
+  });
+
+  it("stopping messages stops both sides, both still read, and only the one who stopped it lifts it", async () => {
+    await c.coach.post(`/api/coach/messages/${minor.id}`, { body: "Before." });
+    expect((await c.minor.post(`/api/athlete/messages/${coach.id}/block`, { blocked: true })).status).toBe(OK);
+
+    const coachSend = await c.coach.post(`/api/coach/messages/${minor.id}`, { body: "After." });
+    expect(coachSend.status).toBe(FORBIDDEN);
+    expect(coachSend.body.message).toBe("Messages are stopped in this conversation.");
+    expect((await c.minor.post(`/api/athlete/messages/${coach.id}`, { body: "Me too" })).status).toBe(FORBIDDEN);
+    expect(await messagesInDb()).toHaveLength(1);
+
+    const mine = await c.minor.get(`/api/athlete/messages/${coach.id}`);
+    expect(mine.body).toMatchObject({ canSend: false, blockedByMe: true });
+    expect(mine.body.messages).toHaveLength(1);
+    const theirs = await c.coach.get(`/api/coach/messages/${minor.id}`);
+    expect(theirs.body).toMatchObject({ canSend: false, blockedByMe: false, readOnlyReason: "Messages are stopped in this conversation." });
+
+    // The coach cannot lift the athlete's block: their own switch is a different row.
+    await c.coach.post(`/api/coach/messages/${minor.id}/block`, { blocked: false });
+    expect((await c.coach.post(`/api/coach/messages/${minor.id}`, { body: "Still stopped" })).status).toBe(FORBIDDEN);
+
+    await c.minor.post(`/api/athlete/messages/${coach.id}/block`, { blocked: false });
+    expect((await c.coach.post(`/api/coach/messages/${minor.id}`, { body: "Back on." })).status).toBe(CREATED);
+  });
+
+  it("a block is one thread: the athlete's other coach and the coach's other athlete are untouched", async () => {
+    await c.minor.post(`/api/athlete/messages/${coach.id}/block`, { blocked: true });
+    expect((await c.staff.post(`/api/coach/messages/${minor.id}`, { body: "From the assistant" })).status).toBe(CREATED);
+    expect((await c.coach.post(`/api/coach/messages/${adult.id}`, { body: "To another athlete" })).status).toBe(CREATED);
+    expect((await c.outsider.post(`/api/coach/messages/${minor.id}/block`, { blocked: true })).status, "no thread, nothing to stop").toBe(NOT_FOUND);
   });
 });

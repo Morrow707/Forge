@@ -4166,6 +4166,15 @@ CREATE TABLE IF NOT EXISTS "coach_athlete_message_reads" (
   "last_read_at" timestamp NOT NULL DEFAULT now()
 );
 CREATE UNIQUE INDEX IF NOT EXISTS "coach_athlete_message_reads_unique" ON "coach_athlete_message_reads" ("user_id", "coach_id", "athlete_id");
+-- Blocking in a coach and athlete thread (2026-12-11).
+CREATE TABLE IF NOT EXISTS "coach_message_blocks" (
+  "id" serial PRIMARY KEY,
+  "blocker_id" integer NOT NULL REFERENCES "users"("id") ON DELETE CASCADE,
+  "coach_id" integer NOT NULL REFERENCES "users"("id") ON DELETE CASCADE,
+  "athlete_id" integer NOT NULL REFERENCES "users"("id") ON DELETE CASCADE,
+  "created_at" timestamp NOT NULL DEFAULT now()
+);
+CREATE UNIQUE INDEX IF NOT EXISTS "coach_message_blocks_unique" ON "coach_message_blocks" ("blocker_id", "coach_id", "athlete_id");
 
 -- ---- WEIGHT ROOM MODE (2026-11-21) ----
 -- A save made at a coach's shared tablet, and a gym TV's read-only display link. See

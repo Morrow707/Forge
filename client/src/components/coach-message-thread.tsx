@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { ReadFailed } from "@/components/read-failed";
 import { ApiError, apiRequest, getJson } from "@/lib/queryClient";
-import { MESSAGE_MAX_LENGTH } from "@shared/coach-messaging";
+import { MESSAGE_MAX_LENGTH, REPORT_REASON_MAX_LENGTH } from "@shared/coach-messaging";
 import { cn } from "@/lib/utils";
 
 /* ONE PRIVATE THREAD: A COACH AND ONE ATHLETE THEY COACH (2026-11-21). Used by the coach's and the
@@ -19,7 +19,10 @@ import { cn } from "@/lib/utils";
  *   - a held or ended thread shows its sentence and no composer;
  *   - when a parent can see the thread, both parties are told so above the composer;
  *   - text only, 2000 characters, and a sender may remove their own message (the other side then
- *     sees that one was removed; nothing is edited and nothing is deleted). */
+ *     sees that one was removed; nothing is edited and nothing is deleted);
+ *   - the other person's message can be REPORTED to Forge, with an optional reason, once;
+ *   - either side can STOP MESSAGES in the thread and allow them again. While stopped neither
+ *     side sends, and the server says so in its own sentence. */
 
 export type ThreadMessage = {
   id: number;
@@ -27,6 +30,8 @@ export type ThreadMessage = {
   senderRole: "coach" | "athlete";
   body: string | null;
   removed: boolean;
+  /** This reader already reported the message. Absent on older servers. */
+  reportedByMe?: boolean;
   createdAt: string;
   replyTo: { teamPostId: number; body: string } | null;
 };
@@ -36,6 +41,8 @@ type Thread = {
   state: "active" | "held" | "ended";
   canSend: boolean;
   readOnlyReason: string | null;
+  /** This reader stopped messages in the thread. Absent on older servers. */
+  blockedByMe?: boolean;
   parentCanSee: boolean;
   messages: ThreadMessage[];
 };
@@ -85,12 +92,42 @@ export function CoachMessageThread({
     onError: () => toast.error(t("Couldn't remove that message")),
   });
 
+  const [reporting, setReporting] = useState<number | null>(null);
+  const [reason, setReason] = useState("");
+  const report = useMutation({
+    mutationFn: async (id: number) => apiRequest("POST", `/api/messages/${id}/report`, { reason: reason.trim() || undefined }),
+    onSuccess: () => {
+      setReporting(null);
+      setReason("");
+      toast.success(t("Reported. Forge reviews every report."));
+      refresh();
+    },
+    onError: (err) => toast.error(err instanceof ApiError ? t(err.message) : t("Couldn't send that report, try again")),
+  });
+
+  const block = useMutation({
+    mutationFn: async (blocked: boolean) => apiRequest("POST", `${threadUrl}/block`, { blocked }),
+    onSuccess: refresh,
+    onError: (err) => toast.error(err instanceof ApiError ? t(err.message) : t("Couldn't change that, try again")),
+  });
+
   if (isLoading) return <div className="h-40 animate-pulse rounded-md bg-surface" />;
   if (isError || !data) return <ReadFailed what={t("this conversation")} error={error} onRetry={() => void refetch()} />;
 
   return (
     <div className="flex flex-col gap-3" data-testid="coach-message-thread">
-      <h2 className="text-base font-semibold">{data.with.name}</h2>
+      <div className="flex items-center justify-between gap-2">
+        <h2 className="text-base font-semibold">{data.with.name}</h2>
+        <button
+          type="button"
+          className="text-xs text-muted-foreground underline"
+          disabled={block.isPending}
+          onClick={() => block.mutate(!data.blockedByMe)}
+          data-testid="button-block-messages"
+        >
+          {data.blockedByMe ? t("Allow messages again") : t("Stop messages")}
+        </button>
+      </div>
       <div className="space-y-2">
         {data.messages.length === 0 && <p className="py-6 text-center text-sm text-muted-foreground">{t("No messages yet.")}</p>}
         {data.messages.map((m) => (
@@ -123,7 +160,47 @@ export function CoachMessageThread({
                   {t("Remove")}
                 </button>
               )}
+              {!m.fromMe && m.body !== null && m.reportedByMe && <span data-testid={`reported-${m.id}`}>{t("Reported")}</span>}
+              {!m.fromMe && m.body !== null && !m.reportedByMe && reporting !== m.id && (
+                <button
+                  type="button"
+                  className="underline"
+                  onClick={() => {
+                    setReporting(m.id);
+                    setReason("");
+                  }}
+                  data-testid={`button-report-${m.id}`}
+                >
+                  {t("Report")}
+                </button>
+              )}
             </div>
+            {reporting === m.id && (
+              <form
+                className="mt-2 space-y-2"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  report.mutate(m.id);
+                }}
+              >
+                <Textarea
+                  value={reason}
+                  onChange={(e) => setReason(e.target.value)}
+                  maxLength={REPORT_REASON_MAX_LENGTH}
+                  placeholder={t("What is wrong with this message? (optional)")}
+                  aria-label={t("Why you are reporting this message")}
+                  className="min-h-12 text-sm"
+                />
+                <div className="flex items-center gap-2">
+                  <Button type="submit" size="sm" disabled={report.isPending}>
+                    {t("Send report to Forge")}
+                  </Button>
+                  <Button type="button" size="sm" variant="outline" onClick={() => setReporting(null)}>
+                    {t("Cancel")}
+                  </Button>
+                </div>
+              </form>
+            )}
           </div>
         ))}
       </div>
@@ -166,7 +243,7 @@ export function CoachMessageThread({
       ) : (
         <p className="flex items-center gap-1.5 rounded-md border p-3 text-sm text-muted-foreground" data-testid="text-thread-read-only">
           <Lock className="h-4 w-4 shrink-0" />
-          {data.readOnlyReason}
+          {data.readOnlyReason ? t(data.readOnlyReason) : null}
         </p>
       )}
     </div>
