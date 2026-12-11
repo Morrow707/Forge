@@ -9303,3 +9303,9 @@ knows Smith Machine, Safety Squat Bar, Flywheel, GHD, Stability Ball, Slider, Hu
   from its file in turn; each take's state is its own. The five dialogs that close at Stop (bar, jump, kettlebell,
   med ball, swing) show a small note in place of the "Analyzing" cover and keep Start Set. Sprint, mechanics and
   sled are not changed (their dialog stays open for review). No Swift change. Not run on a phone.
+- **2026-12-11: iOS RUN 943 FAILED AT "agvtool left App/Info.plist unreadable", AND IT WAS THE PLIST.** fastlane is
+  not pinned (`ios/Gemfile`), and 2.243.0 (2.242.0 on run 942) re-reads Info.plist after setting the build number.
+  Info.plist had two dashes in a row inside three comments, which is not valid XML. Fixed in the file;
+  `shared/the-ios-plists-are-well-formed-xml.test.ts` keeps it. Never write "--" inside a plist comment. A lane
+  that dies in step 12 within a minute has compiled nothing: read the job log before blaming the code.
+
