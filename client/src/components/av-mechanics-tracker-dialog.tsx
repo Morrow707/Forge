@@ -19,7 +19,12 @@ import { isAvPreviewPlatform, type PoseFrame as NativePoseFrame } from "@/lib/na
 import { useAvBodyTracking } from "@/lib/use-av-body-tracking";
 import { AvCameraChrome } from "@/components/av-camera-chrome";
 import { visionJointsToWorldLandmarks } from "@/lib/vision-body-landmarks";
-import { calibrateFromFrames, scaleWorldLandmarks } from "@/lib/pose-tracking";
+import { calibrateFromFrames, reconcileScaleEstimates, scaleWorldLandmarks } from "@/lib/pose-tracking";
+import { bodyScaleFallbacks } from "@/lib/body-scale-fallback";
+import { cameraTunablesFor, TRACKER_FOR_TRACKING_LEVEL } from "@shared/camera-tunables-by-lift";
+import { objectClassForSkillType } from "@shared/drill-object-class";
+import { overwatchForRecord, recordDiagnostics } from "@/lib/take-record";
+import type { AvAnalysisResult } from "@/lib/native-av-preview";
 import {
   analyzeMechanics,
   detectMechanicsFaults,
@@ -124,8 +129,21 @@ export function AvMechanicsTrackerDialog({
   // THE FOURTH CAMERA SYSTEM (2026-11-29): what the LiDAR floor scan read on this take, held for
   // the save, which happens later. See lidar-floor-witness.ts.
   const lidarFloorRef = useRef<ReturnType<ReturnType<typeof lidarFloorWitness>["record"]> | null>(null);
-  const scaleSourceRef = useRef<"height" | "lidar" | null>(null);
+  const scaleSourceRef = useRef<"height" | "lidar" | "both" | "shoulder_width" | "body_3d" | "depth" | null>(null);
   const scaleFactorRef = useRef<number | null>(null);
+  // What the rulers said and how the blend weighed them, and the object lock's record, held for
+  // the save, which happens later.
+  const scaleRecordRef = useRef<Record<string, unknown> | null>(null);
+  const objectLockRef = useRef<{ objectLock: AvAnalysisResult["objectLock"] | null; objectLockSecondary: AvAnalysisResult["objectLockSecondary"] | null } | null>(null);
+  // THIS DRILL'S OWN NUMBERS (2026-12-11), resolved by the drill's exact name: the wrist-speed
+  // ceiling, the ruler uncertainties, overwatch's settings. Every record holds the shared values
+  // today. See shared/camera-tunables-by-lift.ts.
+  const drillRecord = cameraTunablesFor(drillName, null, TRACKER_FOR_TRACKING_LEVEL.mechanics ?? "mechanics");
+  const { arbiterTunables } = overwatchForRecord(drillRecord);
+  // THE OBJECT THIS DRILL HAS, WHEN THE DETECTOR KNOWS IT (shared/drill-object-class.ts). A
+  // witness for overwatch and a record in the export; no mechanics number is read from it.
+  const objectClass = objectClassForSkillType(skillType);
+  const objectSystem = declareObjectSystem("av_mechanics", { coreMlClass: objectClass });
   const recordedBlobRef = useRef<Blob | null>(null);
 
   const stepRef = useRef<Step>("warning");
@@ -183,7 +201,7 @@ export function AvMechanicsTrackerDialog({
 
   async function handleStop() {
     changeStep("analyzing");
-    const result = await stopRecordingAndAnalyze({ liftName: drillName });
+    const result = await stopRecordingAndAnalyze({ liftName: drillName, arbiterTunables, trackingMode: objectClass ?? undefined });
     if (!result) {
       // THE TAKE WAS FILMED, SO IT GETS A ROW (Rule #1, 2026-11-29). This used to go straight back
       // to the camera with nothing written: no row, no reason, no trace that a camera ran.
@@ -196,7 +214,7 @@ export function AvMechanicsTrackerDialog({
         skillProgramDayId,
         skillProgramExerciseId,
         trackingLevel: "mechanics",
-        trackingDiagnostics: analysisFailedDiagnostics(failure, declareObjectSystem("av_mechanics")),
+        trackingDiagnostics: analysisFailedDiagnostics(failure, objectSystem),
       }).catch(() => {
         // The retry below is the athlete's next move either way; the row is best-effort.
       });
@@ -219,9 +237,10 @@ export function AvMechanicsTrackerDialog({
     blob: Blob,
     rawFrames: { t: number; worldLandmarks: Landmark[] }[],
     nativeRawFrames: NativePoseFrame[],
-    recording: LidarFloorCapture,
+    recording: LidarFloorCapture & Pick<AvAnalysisResult, "objectLock" | "objectLockSecondary">,
     activeFormat: string | null | undefined,
   ) {
+    objectLockRef.current = { objectLock: recording.objectLock ?? null, objectLockSecondary: recording.objectLockSecondary ?? null };
     // A SHORT CAPTURE IS STILL A CAPTURE. This used to toast and send the athlete back to the
     // camera with nothing saved -- a refusal (Rule #1). The analysis runs on whatever frames
     // there are; every number it cannot compute comes back null, which the review already
@@ -231,16 +250,52 @@ export function AvMechanicsTrackerDialog({
     }
 
     const heightScale = calibrateFromFrames(rawFrames, heightIn);
-    // LIDAR IS THE MAIN RULER (2026-11-30). With a LiDAR reading it is the scale and the height
-    // ruler is recorded beside it with the ratio between them; with no LiDAR reading the height
-    // ruler is the scale as before; with neither, the numbers that need a scale come back blank
-    // and the take still saves. This tracker runs no scale blend, so height is not averaged in.
+    // EVERY RULER, HELD AGAINST THE OTHERS (2026-12-11). This tracker used LiDAR alone when it had
+    // a reading and the height ruler alone otherwise, so nothing ever checked either. It now runs
+    // the same blend the bar, jump, kettlebell, med ball and swing trackers run
+    // (reconcileScaleEstimates): height, the 3D skeleton and shoulder breadth beside LiDAR. LiDAR
+    // still leads when it has a reading; the rulers that agree with it are averaged in, and
+    // overwatch lets it go only when nothing agrees with it and two other rulers agree with each
+    // other. With no LiDAR the body rulers are weighed against each other. Each ruler's
+    // uncertainty is this drill's own (drillRecord). With no ruler at all the three numbers that
+    // need a scale come back blank and the take still saves, as before.
+    // THIS MOVES THE THREE SCALED NUMBERS (wrist speed, stride length, release height) on takes
+    // where a second ruler exists; none of them has been held against a sensor either way.
+    const tune = drillRecord.values;
+    const bodyFallbacks = bodyScaleFallbacks(nativeRawFrames, rawFrames, heightIn, "standing", {
+      maxShoulderSpanSpread: tune.maxShoulderSpanSpread,
+      biacromialToleranceFraction: tune.biacromialToleranceFraction,
+      body3DCorrectedUncertainty: tune.body3DCorrectedUncertainty,
+    });
     // A throw or a stride stands tall at some point: the head gives the distance with no feet seen.
     const lidar = lidarFloorWitness({ recording, activeFormat, frames: nativeRawFrames, heightIn, standsUpright: true, exercise: drillName });
-    const scaleFactor = lidar.estimate?.scale ?? heightScale ?? null;
+    const scaleVerdict = reconcileScaleEstimates(
+      [
+        ...(heightScale != null ? [{ source: "height" as const, scale: heightScale, uncertaintyFraction: tune.heightRulerUncertainty }] : []),
+        ...bodyFallbacks.candidates,
+        ...(lidar.estimate ? [lidar.estimate] : []),
+      ],
+      tune.maxScaleAgreementTolerance,
+    );
+    const scaleFactor = scaleVerdict.scale ?? lidar.estimate?.scale ?? heightScale ?? null;
     scaleFactorRef.current = scaleFactor;
-    scaleSourceRef.current = lidar.estimate ? "lidar" : heightScale != null ? "height" : null;
-    lidarFloorRef.current = lidar.record(heightScale != null ? [{ source: "height", scale: heightScale }] : []);
+    scaleSourceRef.current = (scaleVerdict.agreedSources.length > 1 ? "both" : (scaleVerdict.agreedSources[0] ?? null)) as typeof scaleSourceRef.current;
+    lidarFloorRef.current = lidar.record([
+      ...(heightScale != null ? [{ source: "height", scale: heightScale }] : []),
+      ...bodyFallbacks.candidates,
+    ]);
+    scaleRecordRef.current = {
+      scaleCandidates: [
+        ...(heightScale != null ? [{ source: "height", scale: heightScale, measured: null, samples: null }] : []),
+        ...bodyFallbacks.diagnostics,
+        ...(lidar.estimate ? [{ source: "lidar", scale: lidar.estimate.scale, measured: null, samples: null }] : []),
+      ].map((c) => ({ ...c, weightPct: scaleVerdict.weights.find((w) => c.source === w.source || c.source.startsWith(`${w.source}:`))?.weightPct ?? 0 })),
+      scaleOutliers: scaleVerdict.outliers.map((o) => ({ source: o.source, ratioToChosen: o.ratioToChosen })),
+      scaleCorroborated: scaleVerdict.corroborated,
+      body3DRuler: bodyFallbacks.body3DRuler,
+      shoulderRuler: bodyFallbacks.shoulderRuler,
+      ...(scaleVerdict.blendTrace ? { scaleBlend: scaleVerdict.blendTrace } : {}),
+    };
     // Phase B: real depth when a frame has it -- see av-bar-tracker-dialog.tsx's own identical
     // comment for the full reasoning. rawFrames/nativeRawFrames are positionally aligned (both
     // derived from the same result.rawFrames via a plain, non-filtering .map()).
@@ -260,7 +315,7 @@ export function AvMechanicsTrackerDialog({
     // Measured off the frames the analysis actually ran on, and held for save() -- `frames` is
     // local to this function and the POST happens later. See trace-sampling.ts.
     samplingRef.current = measureTraceSampling(frames);
-    const mechanicsResult = analyzeMechanics(frames, mode, effectiveThresholds);
+    const mechanicsResult = analyzeMechanics(frames, mode, effectiveThresholds, tune.maxPlausibleSpeedMps);
     if (scaleFactor == null) {
       // Only the genuinely scale-dependent metrics get nulled -- see this
       // file's own comment on why the rest (angles, percentages, timing)
@@ -340,8 +395,14 @@ export function AvMechanicsTrackerDialog({
         // exactly what CLAUDE.md's capture-diagnostics rules exist to prevent. Measured;
         // gates nothing, and an older server that ignores the key still logs the capture.
         trackingDiagnostics: { outcome: "tracked", sampling: samplingRef.current,
-          objectSystem: declareObjectSystem("av_mechanics"),
-          calibration: { scaleFactor: scaleFactorRef.current, scaleSource: scaleSourceRef.current, lidarFloor: lidarFloorRef.current },
+          objectSystem,
+          objectLock: objectLockRef.current?.objectLock ?? null,
+          objectLockSecondary: objectLockRef.current?.objectLockSecondary ?? null,
+          calibration: {
+            scaleFactor: scaleFactorRef.current, scaleSource: scaleSourceRef.current, lidarFloor: lidarFloorRef.current,
+            ...(scaleRecordRef.current ?? {}),
+            ...recordDiagnostics(drillRecord),
+          },
         },
         // ARC-1 -- the normalized confidence column both capture tracks now
         // share (see skillSessionLogs.trustScorePct's own schema comment).
@@ -521,7 +582,7 @@ export function AvMechanicsTrackerDialog({
             </p>
             <DialogFooter>
               {step === "capture" && !recording && (
-                <Button onClick={() => startRecording({ lidarFloorScan: true, ...MECHANICS_SENSOR_STRIDES })} disabled={supported === false}>
+                <Button onClick={() => startRecording({ lidarFloorScan: true, arbiterTunables, trackingMode: objectClass ?? undefined, ...MECHANICS_SENSOR_STRIDES })} disabled={supported === false}>
                   <Play className="h-4 w-4" />
                   {t("Start Recording")}
                 </Button>

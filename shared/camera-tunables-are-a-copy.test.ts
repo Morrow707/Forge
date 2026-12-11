@@ -12,6 +12,7 @@
 // 2. SEPARATE RECORDS. Two identities resolve to two objects, and writing a fitted number onto
 //    one is invisible to the other. This is the whole point: a 40-yard dash calibration must not
 //    reach the bench press.
+import { MAX_PLAUSIBLE_SPRINT_SPEED_YARDS_PER_SEC } from "../client/src/lib/sprint-tracking";
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -95,7 +96,7 @@ describe("the per-lift numbers are a copy of today's numbers", () => {
      * the registry is their source and a pin would be circular. That is the end state this file
      * is driving everything towards, so it is a graduation and not an exemption -- but it has to
      * be written down, because "no pin" and "no pin yet" look identical in a filter. */
-    const REGISTRY_IS_THE_SOURCE = new Set(["maxCountTrimPerEdge", "minCountTrimOddness"]);
+    const REGISTRY_IS_THE_SOURCE = new Set(["maxCountTrimPerEdge", "minCountTrimOddness", "browserFrameSpeedGateMps"]);
     for (const k of REGISTRY_IS_THE_SOURCE) {
       expect(
         Object.keys(SHARED_CAMERA_TUNABLES),
@@ -139,6 +140,7 @@ describe("the per-lift numbers are a copy of today's numbers", () => {
       SHARED_CAMERA_TUNABLES.biacromialToleranceFraction * 2,
     );
     expect(SHARED_CAMERA_TUNABLES.maxPlausibleAccelG).toBe(MAX_PLAUSIBLE_ACCEL_G);
+    expect(SHARED_CAMERA_TUNABLES.maxPlausibleSprintSpeedYps).toBe(MAX_PLAUSIBLE_SPRINT_SPEED_YARDS_PER_SEC);
     expect(SHARED_CAMERA_TUNABLES.occlusionMinGapMs).toBe(OCCLUSION_MIN_GAP_MS);
     expect(SHARED_CAMERA_TUNABLES.occlusionMaxGapMs).toBe(OCCLUSION_MAX_GAP_MS);
     // The gates, split per tracker on Scott's second instruction.

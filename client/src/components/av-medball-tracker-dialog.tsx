@@ -16,6 +16,7 @@ import { toast } from "sonner";
 import { Circle, Square, X, XCircle, AlertTriangle } from "lucide-react";
 import { useAvBodyTracking } from "@/lib/use-av-body-tracking";
 import { cameraTunablesFor, TRACKER_FOR_TRACKING_LEVEL } from "@shared/camera-tunables-by-lift";
+import { overwatchForRecord, recordDiagnostics } from "@/lib/take-record";
 import { AvCameraChrome } from "@/components/av-camera-chrome";
 import {
   visionJointsToWorldLandmarks,
@@ -196,6 +197,12 @@ export function AvMedballTrackerDialog({
   videoContext?: VideoRecordContext;
 }) {
   const t = useT();
+  // OVERWATCH'S SETTINGS FOR THIS EXERCISE (2026-12-11): the newest learned version for its exact
+  // name when one exists, its own record's values otherwise. Sent to the phone at Record and at
+  // Stop, as the bar tracker has always done. The values equal the phone's defaults today.
+  const { arbiterTunables } = overwatchForRecord(
+    cameraTunablesFor(exerciseName, null, TRACKER_FOR_TRACKING_LEVEL.med_ball ?? "med_ball"),
+  );
 
   // WHICH SET THIS TAKE IS FOR, PINNED AT STOP. Every onCapture below goes through here, so no
   // exit has to remember to carry it and none of them can forget.
@@ -312,6 +319,7 @@ export function AvMedballTrackerDialog({
     const result = await stopRecordingAndAnalyze({
       // The lift's learned way of reading MediaPipe beside Apple's skeleton (second-skeleton-learning.ts).
       liftName: exerciseName ?? undefined,
+      arbiterTunables,
       // THE CAMERA CLOSES WHEN THE RECORDER STOPS, not when the analysis ends -- same
       // change the bar and jump dialogs got, and the reason this one needed a set number
       // threading through it first. Only when the parent gave us somewhere to hand the
@@ -552,6 +560,8 @@ export function AvMedballTrackerDialog({
         ...(lidar.estimate ? [{ source: "lidar", scale: lidar.estimate.scale, measured: null, samples: null }] : []),
       ],
       scaleCorroborated: scaleVerdict.corroborated,
+      // The record this exercise read and the overwatch settings it was handed.
+      ...recordDiagnostics(liftTunables),
       assumedStatureIn: lastResort.assumedStatureIn,
       body3DRuler: bodyFallbacks.body3DRuler,
       lidarFloor: lidar.record([
@@ -875,7 +885,7 @@ export function AvMedballTrackerDialog({
                 size="lg"
                 onClick={() => {
                   setError(null);
-                  startRecording({ trackingMode: "med_ball", lidarFloorScan: true, ...MEDBALL_SENSOR_STRIDES });
+                  startRecording({ trackingMode: "med_ball", lidarFloorScan: true, arbiterTunables, ...MEDBALL_SENSOR_STRIDES });
                 }}
                 disabled={!supported || !heightIn}
               >

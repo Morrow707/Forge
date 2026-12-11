@@ -17,10 +17,11 @@ import { join } from "node:path";
 // CLAUDE.md, "THE CAMERA ARCHITECTURE"): they have a body tracker and nothing for overwatch to
 // judge it against, which is a known ceiling rather than a gap. They are named here so adding a
 // fifth is a deliberate act rather than an omission nobody notices.
+// The mechanics tracker left this list on 2026-12-11: it asks for the drill's ball where the model
+// knows it (shared/drill-object-class.ts) and for nothing where it does not.
 const NO_IMPLEMENT_IN_THE_SCENE = [
   "av-jump-tracker-dialog.tsx",
   "av-sprint-tracker-dialog.tsx",
-  "av-mechanics-tracker-dialog.tsx",
   "av-horizontal-load-tracker-dialog.tsx",
   "av-goniometer-capture-dialog.tsx",
   "av-overhead-squat-capture-dialog.tsx",

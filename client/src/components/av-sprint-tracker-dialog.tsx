@@ -54,6 +54,8 @@ import { burnTrackingOverlay, type OverlayRepMarker } from "@/lib/video-overlay"
 
 import { useT } from "@/i18n";
 import { lidarFloorWitness, type LidarFloorCapture } from "@/lib/lidar-floor-witness";
+import { cameraTunablesFor, TRACKER_FOR_TRACKING_LEVEL } from "@shared/camera-tunables-by-lift";
+import { overwatchForRecord, recordDiagnostics } from "@/lib/take-record";
 import { HEAD_HEIGHT_ERROR_M } from "@/lib/lidar-floor-ruler";
 type Step = "warning" | "calibrate" | "capture" | "analyzing" | "manual" | "review";
 
@@ -237,6 +239,11 @@ export function AvSprintTrackerDialog({
   // the 40 default reports every speed at double -- and a 5-10-5 shuttle covers 20 yards over
   // three legs, which no reading of its name gives you. See sprintDefaultsFor.
   const drillDefaults = sprintDefaultsFor(drillName);
+  // THIS DRILL'S OWN NUMBERS (2026-12-11). Resolved by the drill's exact name, so the 40-Yard Dash
+  // and the 60-Yard Dash each read their own record: the speed gate, and overwatch's settings.
+  // Every record holds the shared values today, so no time and no flag changes.
+  const drillRecord = cameraTunablesFor(drillName, null, TRACKER_FOR_TRACKING_LEVEL.sprint ?? "sprint");
+  const { arbiterTunables } = overwatchForRecord(drillRecord);
   const [presetId, setPresetId] = useState(drillDefaults?.presetId ?? "40yd");
   const preset: SprintPreset = SPRINT_PRESETS.find((p) => p.id === presetId) ?? SPRINT_PRESETS[2];
   // The finish-line view times a straight sprint only; a shuttle or the 3-cone doubles back.
@@ -407,7 +414,7 @@ export function AvSprintTrackerDialog({
 
   function startCapture() {
     changeStep("capture");
-    startRecording({ lidarFloorScan: true, ...SPRINT_SENSOR_STRIDES });
+    startRecording({ lidarFloorScan: true, arbiterTunables, ...SPRINT_SENSOR_STRIDES });
     recordingTimeoutRef.current = setTimeout(() => {
       if (stepRef.current === "capture") void stopCaptureAndAnalyze();
     }, MAX_RECORDING_MS);
@@ -424,7 +431,7 @@ export function AvSprintTrackerDialog({
     setReadFailed(false);
     if (recordingTimeoutRef.current) clearTimeout(recordingTimeoutRef.current);
     changeStep("analyzing");
-    const result = await stopRecordingAndAnalyze({ liftName: drillName });
+    const result = await stopRecordingAndAnalyze({ liftName: drillName, arbiterTunables });
     if (!result) {
       // THE TAKE WAS FILMED, SO IT GETS A ROW (Rule #1, 2026-11-29). This used to go straight back
       // to the camera with nothing written: no row, no reason, no trace that a camera ran.
@@ -493,7 +500,7 @@ export function AvSprintTrackerDialog({
     const crossing = finishView
       ? finishViewResult(rawFrames, checkpoints)
       : checkpoints
-        ? detectSprintCrossings(pointsRef.current, { checkpoints })
+        ? detectSprintCrossings(pointsRef.current, { checkpoints }, drillRecord.values.maxPlausibleSprintSpeedYps)
         : null;
     if (crossing) {
       manuallyTimedRef.current = false;
@@ -530,7 +537,7 @@ export function AvSprintTrackerDialog({
       totalDistanceYards: distance,
       splits: [{ fromCheckpoint: 0, toCheckpoint: 1, elapsedSeconds: r.totalElapsedSeconds, distanceYards: distance }],
       avgSpeedYardsPerSec: avg,
-      likelyGlitch: avg > MAX_PLAUSIBLE_SPRINT_SPEED_YARDS_PER_SEC,
+      likelyGlitch: avg > drillRecord.values.maxPlausibleSprintSpeedYps,
       incompleteDrill: false,
       crossingsFound: 2,
       crossingsExpected: 2,
@@ -572,7 +579,7 @@ export function AvSprintTrackerDialog({
     const checkpoints = buildCheckpoints();
     if (!checkpoints) return;
     manuallyTimedRef.current = true;
-    const manualResult = buildManualSprintResult(startTime, finishTime, checkpoints);
+    const manualResult = buildManualSprintResult(startTime, finishTime, checkpoints, drillRecord.values.maxPlausibleSprintSpeedYps);
     if (!manualResult) {
       toast.error(t("Finish must be after start, scrub back and try again"));
       return;
@@ -676,7 +683,8 @@ export function AvSprintTrackerDialog({
         // gates nothing, and an older server that ignores the key still logs the capture.
         trackingDiagnostics: { outcome: "tracked", sampling: measureTraceSampling(framesRef.current),
           objectSystem: declareObjectSystem("av_sprint"),
-          ...(lidarFloorRef.current ? { calibration: { scaleFactor: null, lidarFloor: lidarFloorRef.current } } : {}),
+          // The record this drill read and the overwatch settings it was handed, on every take.
+          calibration: { scaleFactor: null, ...(lidarFloorRef.current ? { lidarFloor: lidarFloorRef.current } : {}), ...recordDiagnostics(drillRecord) },
           sprintFinishView: finishView && finishViewRef.current
             ? {
                 startConfidence: finishViewRef.current.startConfidence,

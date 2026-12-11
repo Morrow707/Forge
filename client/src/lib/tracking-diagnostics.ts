@@ -1046,6 +1046,9 @@ export function samplingOnlyDiagnostics(
   points: { t: number }[] | null | undefined,
   outcome: TrackingOutcome = "tracked",
   objectSystem: CaptureObjectSystem | null = null,
+  /** What little a browser take can say about its calibration: the per-lift record it read
+   *  (recordDiagnostics in take-record.ts). Null keeps the old shape. */
+  calibration: Record<string, unknown> | null = null,
 ): TrackingDiagnostics {
   return {
     outcome,
@@ -1068,7 +1071,7 @@ export function samplingOnlyDiagnostics(
     repConsistency: null,
     objectLock: null,
     objectLockSecondary: null,
-    calibration: null,
+    calibration,
     // Cast through unknown on purpose, and this is the honest shape rather than a shortcut. The
     // TS type describes what the NATIVE path produces, where bodyPose, objectDetection and
     // recording are always filled; this mode has no AVAssetReader, no CoreML detector and no

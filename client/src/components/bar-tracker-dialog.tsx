@@ -1,3 +1,4 @@
+import { cameraTunablesFor, TRACKER_FOR_TRACKING_LEVEL } from "@shared/camera-tunables-by-lift";
 import { useEffect, useRef, useState } from "react";
 import { declareObjectSystem } from "@shared/capture-object-system";
 import {
@@ -297,7 +298,9 @@ function isJumpMetrics(r: RepMetrics | JumpSetMetrics): r is JumpSetMetrics {
 // jump mode -- ankle speed at landing/takeoff can legitimately run past
 // this, the same reasoning interpolateOcclusionGap's own maxGapMs already
 // gives jump mode more headroom for.
-const MAX_PLAUSIBLE_VELOCITY_MPS = 4;
+// THE VALUE IS IN THE REGISTRY NOW (browserFrameSpeedGateMps, 4) and is read off this lift's own
+// record inside the component. MAX_PLAUSIBLE_VELOCITY_MPS, which the comments in this file cite,
+// is that field: see shared/camera-tunables-by-lift.ts.
 
 // A real two-handed grip on a barbell -- narrowest close-grip bench,
 // widest wide-grip squat/deadlift -- always lands in here for an adult. A
@@ -319,12 +322,13 @@ const LIVE_JUMP_REVERSAL_CM = 10;
 function isPlausibleVelocity(
   prev: { x: number; y: number; t: number } | null,
   next: { x: number; y: number; t: number },
+  maxSpeedMps: number,
 ): boolean {
   if (!prev) return true;
   const dtSec = (next.t - prev.t) / 1000;
   if (dtSec <= 0) return true;
   const distanceM = Math.hypot(next.x - prev.x, next.y - prev.y);
-  return distanceM / dtSec <= MAX_PLAUSIBLE_VELOCITY_MPS;
+  return distanceM / dtSec <= maxSpeedMps;
 }
 
 // Android/web's own equipment-to-detector-class map -- same idea as
@@ -484,6 +488,18 @@ export function BarTrackerDialog({
   videoContext?: VideoRecordContext;
 }) {
   const t = useT();
+  // THIS LIFT'S OWN NUMBERS (2026-12-11), resolved by its exact name: the browser bar tracker's
+  // per-frame speed gate comes off its own record. Held in a ref because the frame loop that
+  // reads it outlives a render. The lift's phone-fitted numbers (FITTED_OVERRIDES) are NOT
+  // applied to the browser's rep measurement below: they were fitted on the phone's skeleton and
+  // no browser take has been held against a sensor.
+  const liftRecord = cameraTunablesFor(
+    exerciseName,
+    null,
+    mode === "jump" ? TRACKER_FOR_TRACKING_LEVEL.jump ?? "jump" : TRACKER_FOR_TRACKING_LEVEL.bar_path ?? "bar",
+  );
+  const frameSpeedGateRef = useRef(liftRecord.values.browserFrameSpeedGateMps);
+  frameSpeedGateRef.current = liftRecord.values.browserFrameSpeedGateMps;
   const videoRef = useRef<HTMLVideoElement>(null);
   const overlayRef = useRef<HTMLCanvasElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
@@ -1604,7 +1620,7 @@ export function BarTrackerDialog({
         // rather than standing as this frame's reading. `prev` on the next
         // tick naturally falls back to the same last-good point since
         // nothing was pushed this frame, no separate bookkeeping needed.
-        if (mode === "jump" || isPlausibleVelocity(prev, point)) {
+        if (mode === "jump" || isPlausibleVelocity(prev, point, frameSpeedGateRef.current)) {
           if (prev)
             for (const gapPoint of interpolateOcclusionGap(prev, point, mode === "jump" ? 400 : 300))
               trace.push(gapPoint);
@@ -1645,7 +1661,7 @@ export function BarTrackerDialog({
             z: wrists.left.z,
           };
           const prevLeft = leftTraceRef.current[leftTraceRef.current.length - 1];
-          if (mode === "jump" || isPlausibleVelocity(prevLeft ?? null, leftPoint)) {
+          if (mode === "jump" || isPlausibleVelocity(prevLeft ?? null, leftPoint, frameSpeedGateRef.current)) {
             if (prevLeft)
               for (const g of interpolateOcclusionGap(prevLeft, leftPoint, mode === "jump" ? 400 : 300))
                 leftTraceRef.current.push(g);
@@ -1660,7 +1676,7 @@ export function BarTrackerDialog({
             z: wrists.right.z,
           };
           const prevRight = rightTraceRef.current[rightTraceRef.current.length - 1];
-          if (mode === "jump" || isPlausibleVelocity(prevRight ?? null, rightPoint)) {
+          if (mode === "jump" || isPlausibleVelocity(prevRight ?? null, rightPoint, frameSpeedGateRef.current)) {
             if (prevRight)
               for (const g of interpolateOcclusionGap(prevRight, rightPoint, mode === "jump" ? 400 : 300))
                 rightTraceRef.current.push(g);
@@ -1741,7 +1757,7 @@ export function BarTrackerDialog({
             // frame, uncaught because MAX_PLAUSIBLE_GRIP_OFFSET_M above only
             // checks tracker-vs-wrist agreement WITHIN this frame, not this
             // frame against the last one.
-            if (fusedLeft && !isPlausibleVelocity(prevFusedLeftRef.current, { ...fusedLeft, t })) {
+            if (fusedLeft && !isPlausibleVelocity(prevFusedLeftRef.current, { ...fusedLeft, t }, frameSpeedGateRef.current)) {
               rejectionEventsRef.current.push(t);
               fusedLeft = null;
             }
@@ -1787,7 +1803,7 @@ export function BarTrackerDialog({
                   }
                 : null;
             // See fusedLeft's own comment just above -- same fix, mirrored.
-            if (fusedRight && !isPlausibleVelocity(prevFusedRightRef.current, { ...fusedRight, t })) {
+            if (fusedRight && !isPlausibleVelocity(prevFusedRightRef.current, { ...fusedRight, t }, frameSpeedGateRef.current)) {
               rejectionEventsRef.current.push(t);
               fusedRight = null;
             }

@@ -155,6 +155,9 @@ function checkpointDirection(checkpoints: SprintCheckpoint[], index: number): 1 
 export function detectSprintCrossings(
   points: SprintPoint[],
   calibration: SprintCalibration,
+  // THIS DRILL'S OWN GATE (shared/camera-tunables-by-lift.ts, maxPlausibleSprintSpeedYps). Defaulted
+  // to the constant every caller used before, so a caller that passes nothing is unchanged.
+  maxPlausibleSpeedYardsPerSec: number = MAX_PLAUSIBLE_SPRINT_SPEED_YARDS_PER_SEC,
 ): SprintResult | null {
   const checkpoints = calibration.checkpoints;
   if (checkpoints.length < 2 || points.length < 2) return null;
@@ -209,9 +212,9 @@ export function detectSprintCrossings(
   // 3-cone drill's overall average can look reasonable while one glitched
   // leg (a checkpoint crossed a frame too early) is individually impossible.
   const likelyGlitch =
-    avgSpeedYardsPerSec > MAX_PLAUSIBLE_SPRINT_SPEED_YARDS_PER_SEC ||
+    avgSpeedYardsPerSec > maxPlausibleSpeedYardsPerSec ||
     splits.some(
-      (s) => s.elapsedSeconds > 0 && s.distanceYards / s.elapsedSeconds > MAX_PLAUSIBLE_SPRINT_SPEED_YARDS_PER_SEC,
+      (s) => s.elapsedSeconds > 0 && s.distanceYards / s.elapsedSeconds > maxPlausibleSpeedYardsPerSec,
     );
 
   return {
@@ -409,12 +412,18 @@ const MS_PER_SECOND_FOR_CLOCK = 1000;
 
 /** A TIME MARKED BY HAND ON THE CLIP, as a SprintResult. Shared by the iPhone and web sprint
  *  dialogs: the web one had no way to keep a run whose finish was never auto-detected. */
-export function buildManualSprintResult(startTime: number, finishTime: number, checkpoints: SprintCheckpoint[]): SprintResult | null {
+export function buildManualSprintResult(
+  startTime: number,
+  finishTime: number,
+  checkpoints: SprintCheckpoint[],
+  // This drill's own gate; see detectSprintCrossings.
+  maxPlausibleSpeedYardsPerSec: number = MAX_PLAUSIBLE_SPRINT_SPEED_YARDS_PER_SEC,
+): SprintResult | null {
   const totalElapsedSeconds = Math.round((finishTime - startTime) * 1000) / 1000;
   if (totalElapsedSeconds <= 0) return null;
   const totalDistanceYards = checkpoints.slice(1).reduce((sum, cp) => sum + (cp.segmentDistanceYards ?? 0), 0);
   const avgSpeedYardsPerSec = totalDistanceYards > 0 ? Math.round((totalDistanceYards / totalElapsedSeconds) * 100) / 100 : 0;
-  const likelyGlitch = avgSpeedYardsPerSec > MAX_PLAUSIBLE_SPRINT_SPEED_YARDS_PER_SEC;
+  const likelyGlitch = avgSpeedYardsPerSec > maxPlausibleSpeedYardsPerSec;
   const splits: SprintSplit[] = [
     { fromCheckpoint: 0, toCheckpoint: checkpoints.length - 1, elapsedSeconds: totalElapsedSeconds, distanceYards: totalDistanceYards },
   ];

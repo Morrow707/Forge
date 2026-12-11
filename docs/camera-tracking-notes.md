@@ -16,6 +16,34 @@ See the RULE #1 section at the top of CLAUDE.md for the full statement.
 
 ## STATUS BOARD -- READ THIS FIRST ON ANY CALIBRATION DAY (updated 2026-12-08, round thirty-six: set 2 of bench and press, sets 3-4 of the row, on build 929)
 
+**2026-12-11, NO FILMING: EVERY TRACKER READS ITS OWN RECORD AND HANDS OVERWATCH ITS OWN SETTINGS. HELD ON THE DEVELOPMENT BRANCH.**
+Scott: "Make every camera system work on every lift, also make sure they are separate but equal ... changing something
+on a 40 yard dash doesn't accidentally change something on a 60 yard dash. A barbell bench calibration doesn't change
+an incline calibration."
+- **Separate:** all fifteen tracker dialogs call `cameraTunablesFor(name, bucket, tracker)`; `NOT_PLUMBED_YET` is empty.
+  New registry fields: `maxPlausibleSprintSpeedYps` (15, the sprint's and the sled's gate, in yards per second) and
+  `browserFrameSpeedGateMps` (4, the browser bar tracker's gate, copied at its own value, not unified with the phone's 3).
+  The mechanics wrist ceiling is threaded through `analyzeMechanics`. The sled dialogs take `exerciseName`.
+  Every fitted or learned number is looked up by exact name: `FITTED_OVERRIDES`, LiDAR versions, overwatch versions,
+  second-skeleton versions. `shared/every-lift-and-drill-is-separate-but-equal.test.ts` drives each with a made-up
+  entry for one name and checks the neighbour (40 vs 60 yard, bench vs incline); two mutations caught.
+- **Equal, native trackers:** all eight send overwatch's settings at Record and at Stop (`client/src/lib/take-record.ts`;
+  only the bar did before) and write `calibration.liftRecord` and `calibration.overwatch` to the export. The values
+  equal the phone's defaults today, so no take changes from this.
+- **Mechanics, the one place numbers move:** it now runs the same ruler blend as the other trackers (height, 3D bone,
+  shoulder, LiDAR through `reconcileScaleEstimates`) where it used LiDAR alone, else height alone. Wrist speed, stride
+  length and release height change on takes where a second ruler exists. None has been held against a sensor either
+  way. It also asks the object detector for the drill's ball where the model knows it (`shared/drill-object-class.ts`:
+  Hitting, Pitching, Fielding, Catching -> baseball; Full Swing -> golf ball; Groundstrokes, Serve -> tennis ball).
+  The detection is a witness and a record only; no mechanics number reads it.
+- **Not done, and why:** (1) sprint, sled and a flat jump still have no object: the model has no cone, sled or box
+  class, so that needs labelled photos and a retrain. (2) Sprint and sled compute no scale, so LiDAR is still recorded
+  only. (3) The athlete's skeleton is still read and taught by the bar tracker only. (4) The browser bar tracker reads
+  its own frame gate but its rep measurement still runs on the shared record, not the lift's phone-fitted numbers.
+  (5) Nothing learns on a drill until it is filmed beside a sensor.
+- **Not run on a phone.** The mechanics object detection adds per-frame work on a path that films fast throws; read
+  `recording.liveDropRate` and `objectLock` on the first mechanics take.
+
 **ROUND THIRTY-SIX, 2026-12-08, BUILD 929 (the first takes on it). FIVE CAUSES FOUND, FIVE RULES, ONE THING STILL NOT KNOWN.**
 - **OVR rules (Scott):** row is 18 reps on the OVR, the two near 0.4 m/s are set-ups: right arm reps 2-9, left arm
   reps 11-18 (right first, then left). Press is 13 reps on the OVR: skip the first 3 and the last, the nine between are

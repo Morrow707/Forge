@@ -6,6 +6,7 @@ import { measureLimbSpansInUnits, measureLimbsInMetres } from "@/lib/measure-lim
 import { declareObjectSystem } from "@shared/capture-object-system";
 import { logDebug } from "@/lib/debug-console";
 import { cameraTunablesFor, TRACKER_FOR_TRACKING_LEVEL } from "@shared/camera-tunables-by-lift";
+import { overwatchForRecord, recordDiagnostics } from "@/lib/take-record";
 import { ankleRiseFrom3D, ankle3DScaleErrorRatio } from "@/lib/ankle-3d-ruler";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
@@ -160,6 +161,12 @@ export function AvJumpTrackerDialog({
   // A crash in the numbers step still saves the set -- see metrics-step-salvage.ts.
   const { onCapture, handedUpFor } = useCountedCapture(onCaptureFromParent, 2);
   const t = useT();
+  // OVERWATCH'S SETTINGS FOR THIS EXERCISE (2026-12-11): the newest learned version for its exact
+  // name when one exists, its own record's values otherwise. Sent to the phone at Record and at
+  // Stop, as the bar tracker has always done. The values equal the phone's defaults today.
+  const { arbiterTunables } = overwatchForRecord(
+    cameraTunablesFor(exerciseName, null, TRACKER_FOR_TRACKING_LEVEL.jump ?? "jump"),
+  );
   const [saving, setSaving] = useState(false);
   const [uploadProgress, setUploadProgress] = useState(0);
 
@@ -216,6 +223,7 @@ export function AvJumpTrackerDialog({
       const result = await stopRecordingAndAnalyze({
         // The lift's learned way of reading MediaPipe beside Apple's skeleton (second-skeleton-learning.ts).
         liftName: exerciseName ?? undefined,
+      arbiterTunables,
         onAnalysisProgress: (percent) => onAnalysisProgress?.(forSetNumber, percent),
         detectBox: usesBox === true,
         ...JUMP_SENSOR_STRIDES,
@@ -597,6 +605,8 @@ export function AvJumpTrackerDialog({
         : {}),
       // The whole record this jump ran on, with each number's source -- see the bar dialog's
       // liftRecord. Values only.
+      // Which overwatch settings the phone was handed for this jump.
+      overwatch: recordDiagnostics(jumpTunables).overwatch,
       liftRecord: {
         identity: jumpTunables.identity,
         tracker: jumpTunables.tracker,
@@ -1153,7 +1163,7 @@ export function AvJumpTrackerDialog({
                 size="lg"
                 onClick={() => {
                   setError(null);
-                  startRecording({ detectBox: usesBox === true, lidarFloorScan: true, ...JUMP_SENSOR_STRIDES });
+                  startRecording({ detectBox: usesBox === true, lidarFloorScan: true, arbiterTunables, ...JUMP_SENSOR_STRIDES });
                 }}
                 disabled={!supported || !heightIn}
               >

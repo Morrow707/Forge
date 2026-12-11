@@ -179,6 +179,19 @@ export type CameraTunables = {
   // tracker, so the 46 bar lifts shared one and the 8 jumps shared another.
   /** Ceiling on a single frame's speed for THIS movement, m/s. */
   maxPlausibleSpeedMps: number;
+  /** The per-frame speed ceiling of the bar tracker that runs in a WEB BROWSER (MediaPipe), m/s.
+   *  It has been 4 since that tracker was written, where the phone's is 3 (maxPlausibleSpeedMps),
+   *  and nobody has filmed a browser take beside a sensor to say which is right. Copied here at
+   *  its own value on 2026-12-11, NOT unified with the phone's: the registry is now its only
+   *  source, so the browser bar tracker reads its own record like every other tracker and a
+   *  number fitted on one lift's browser takes moves that lift only. */
+  browserFrameSpeedGateMps: number;
+  /** Ceiling on a timed run's average speed (the whole run and each split), in YARDS per second.
+   *  A sprint or a sled push is timed over a known distance and never scaled, so its gate is in
+   *  its own units and is its own field. It only ever sets a flag (`likelyGlitch`); the time is
+   *  kept (Rule #1). In the record since 2026-12-11 so a number fitted on the 40-yard dash moves
+   *  the 40-yard dash and no other drill. */
+  maxPlausibleSprintSpeedYps: number;
   /** Ceiling on a frame-to-frame acceleration, in g. */
   maxPlausibleAccelG: number;
   /** The most a set's velocity may change across it before the fatigue number is withheld, %. */
@@ -232,6 +245,8 @@ export const SHARED_CAMERA_TUNABLES: Readonly<CameraTunables> = Object.freeze({
   edgeOversizedAmplitudeRatio: 1.6, // EDGE_OVERSIZED_AMPLITUDE_RATIO
   boxRulerUncertainty: 0.05, // av-jump-tracker-dialog.tsx's box scale, a bare literal until 10-20
   maxPlausibleSpeedMps: 3, // MAX_PLAUSIBLE_LIFT_VELOCITY_MPS -- the bar's, overridden per tracker
+  browserFrameSpeedGateMps: 4, // was MAX_PLAUSIBLE_VELOCITY_MPS in bar-tracker-dialog.tsx; the registry is its source
+  maxPlausibleSprintSpeedYps: 15, // MAX_PLAUSIBLE_SPRINT_SPEED_YARDS_PER_SEC, sprint-tracking.ts
   maxPlausibleAccelG: 6, // MAX_PLAUSIBLE_ACCEL_G
   maxPlausibleVelocityChangePct: 100, // MAX_PLAUSIBLE_VELOCITY_CHANGE_PCT
   minTrackingConfidence: 0.5, // MIN_TRACKING_CONFIDENCE
@@ -339,8 +354,8 @@ const GATES_BY_TRACKER: Record<FilmingTracker, Partial<CameraTunables>> = {
   // MAX_PLAUSIBLE_GRIP_SPEED_MPS, swing-tracking.ts -- the GRIP, not the club head.
   golf_swing: { maxPlausibleSpeedMps: 15 },
   baseball_swing: { maxPlausibleSpeedMps: 15 },
-  // MAX_PLAUSIBLE_SPRINT_SPEED_YARDS_PER_SEC is in yards per second and stays in its own file;
-  // a sprint has no metre-per-second frame gate to copy.
+  // A sprint's gate is maxPlausibleSprintSpeedYps (yards per second), a shared field of its own;
+  // it has no metre-per-second frame gate to copy.
   sprint: {},
   // MAX_PLAUSIBLE_WRIST_SPEED_MPS, mechanics-tracking.ts.
   mechanics: { maxPlausibleSpeedMps: 20 },

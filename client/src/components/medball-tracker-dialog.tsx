@@ -1,3 +1,5 @@
+import { cameraTunablesFor, TRACKER_FOR_TRACKING_LEVEL } from "@shared/camera-tunables-by-lift";
+import { recordDiagnostics } from "@/lib/take-record";
 import type { MovementProfile } from "@shared/schema";
 import { declareObjectSystem } from "@shared/capture-object-system";
 import { emptyTakeDiagnostics, samplingOnlyDiagnostics } from "@/lib/tracking-diagnostics";
@@ -49,7 +51,8 @@ const EMPTY_MEDBALL_METRICS: MedballSetMetrics = {
 // a hard rotational throw or overhead slam (untuned against real footage, same caveat every
 // heuristic constant in this codebase carries) and below this many confident samples there isn't
 // enough of a tracked trace to trust a frame-to-frame speed reading from it at all.
-const MAX_PLAUSIBLE_BALL_SPEED_MPS = 25;
+// The ball-speed ceiling is in the registry (med_ball.maxPlausibleSpeedMps, 25) and is read off
+// this exercise's own record below; shared/camera-tunables-are-a-copy.test.ts pins the value.
 const MIN_BALL_SPEED_SAMPLES = 4;
 
 type BallPoint = { t: number; x: number; y: number; confidence: number };
@@ -87,7 +90,10 @@ export function MedballTrackerDialog({
   movementProfile,
   onCapture,
   videoContext,
+  exerciseName,
 }: {
+  /** The exercise filmed, so the take reads its own record. Optional for older callers. */
+  exerciseName?: string | null;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   recordVideo?: boolean;
@@ -100,6 +106,9 @@ export function MedballTrackerDialog({
   videoContext?: VideoRecordContext;
 }) {
   const t = useT();
+  // THIS EXERCISE'S OWN NUMBERS (2026-12-11), resolved by its exact name. The browser path has no
+  // phone-side overwatch to hand settings to; it reads its own gate and records whose record it read.
+  const liftRecord = cameraTunablesFor(exerciseName, null, TRACKER_FOR_TRACKING_LEVEL.med_ball ?? "med_ball");
   const videoRef = useRef<HTMLVideoElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const videoTrackRef = useRef<MediaStreamTrack | null>(null);
@@ -326,7 +335,7 @@ export function MedballTrackerDialog({
     }
     if (speeds.length < MIN_BALL_SPEED_SAMPLES) return null;
     const plausible = speeds.filter(
-      (v) => v <= (movementProfile?.maxPlausibleSpeedMps ?? MAX_PLAUSIBLE_BALL_SPEED_MPS),
+      (v) => v <= (movementProfile?.maxPlausibleSpeedMps ?? liftRecord.values.maxPlausibleSpeedMps),
     );
     const pool = plausible.length > 0 ? plausible : speeds;
     const speedMps = Math.round(percentile(pool, 0.95) * 100) / 100;
@@ -476,6 +485,7 @@ export function MedballTrackerDialog({
         framesRef.current.map((f) => ({ t: f.t })),
         "tracked",
         declareObjectSystem("medball"),
+        { liftRecord: recordDiagnostics(liftRecord).liftRecord },
       ),
     };
 

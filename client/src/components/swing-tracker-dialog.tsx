@@ -1,3 +1,5 @@
+import { cameraTunablesFor, TRACKER_FOR_TRACKING_LEVEL } from "@shared/camera-tunables-by-lift";
+import { recordDiagnostics } from "@/lib/take-record";
 import { emptyTakeDiagnostics, samplingOnlyDiagnostics } from "@/lib/tracking-diagnostics";
 import { declareObjectSystem } from "@shared/capture-object-system";
 import type { MovementProfile } from "@shared/schema";
@@ -68,7 +70,10 @@ export function SwingTrackerDialog({
   movementProfile,
   onCapture,
   videoContext,
+  exerciseName,
 }: {
+  /** The exercise filmed, so the take reads its own record. Optional for older callers. */
+  exerciseName?: string | null;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   sport: "golf" | "baseball";
@@ -82,6 +87,13 @@ export function SwingTrackerDialog({
   videoContext?: VideoRecordContext;
 }) {
   const t = useT();
+  // THIS SWING'S OWN NUMBERS (2026-12-11), resolved by its exact name. The browser path has no
+  // phone-side overwatch to hand settings to; it reads its own gate and records whose record it read.
+  const liftRecord = cameraTunablesFor(
+    exerciseName,
+    null,
+    sport === "golf" ? TRACKER_FOR_TRACKING_LEVEL.golf_swing ?? "golf_swing" : TRACKER_FOR_TRACKING_LEVEL.baseball_swing ?? "baseball_swing",
+  );
   const label = sport === "golf" ? "Golf Swing" : "Baseball Swing";
 
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -293,7 +305,7 @@ export function SwingTrackerDialog({
             rotationTrace: rotation?.trace ?? [],
             trust: rotation?.trust ?? null,
             captureDeviceInfo: null,
-            trackingDiagnostics: samplingOnlyDiagnostics(framesRef.current, "tracked", declareObjectSystem("swing")),
+            trackingDiagnostics: samplingOnlyDiagnostics(framesRef.current, "tracked", declareObjectSystem("swing"), { liftRecord: recordDiagnostics(liftRecord).liftRecord }),
           }
         : null;
 

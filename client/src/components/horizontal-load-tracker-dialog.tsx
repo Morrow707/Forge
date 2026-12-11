@@ -1,3 +1,5 @@
+import { cameraTunablesFor, TRACKER_FOR_TRACKING_LEVEL } from "@shared/camera-tunables-by-lift";
+import { recordDiagnostics } from "@/lib/take-record";
 import type { MovementProfile } from "@shared/schema";
 import { declareObjectSystem } from "@shared/capture-object-system";
 import { emptyTakeDiagnostics, samplingOnlyDiagnostics, type TrackingDiagnostics } from "@/lib/tracking-diagnostics";
@@ -128,7 +130,10 @@ export function HorizontalLoadTrackerDialog({
   movementProfile,
   onCapture,
   videoContext,
+  exerciseName,
 }: {
+  /** The exercise filmed, so the take reads its own record. Optional for older callers. */
+  exerciseName?: string | null;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   recordVideo?: boolean;
@@ -146,6 +151,9 @@ export function HorizontalLoadTrackerDialog({
   videoContext?: VideoRecordContext;
 }) {
   const t = useT();
+  // THIS EXERCISE'S OWN NUMBERS (2026-12-11), resolved by its exact name. The browser path has no
+  // phone-side overwatch to hand settings to; it reads its own gate and records whose record it read.
+  const liftRecord = cameraTunablesFor(exerciseName, null, TRACKER_FOR_TRACKING_LEVEL.horizontal_load ?? "horizontal_load");
   const videoRef = useRef<HTMLVideoElement>(null);
   const overlayCanvasRef = useRef<HTMLCanvasElement>(null);
   const manualVideoRef = useRef<HTMLVideoElement>(null);
@@ -345,7 +353,7 @@ export function HorizontalLoadTrackerDialog({
         framesRef.current.push({ t, landmarks, worldLandmarks });
 
         const checkpoints = buildCheckpoints();
-        const crossing = checkpoints ? detectSprintCrossings(pointsRef.current, { checkpoints }) : null;
+        const crossing = checkpoints ? detectSprintCrossings(pointsRef.current, { checkpoints }, liftRecord.values.maxPlausibleSprintSpeedYps) : null;
         if (crossing) {
           finishCapture(crossing);
           return;
@@ -439,6 +447,7 @@ export function HorizontalLoadTrackerDialog({
         framesRef.current.map((f) => ({ t: f.t })),
         "tracked",
         declareObjectSystem("horizontal_load"),
+        { liftRecord: recordDiagnostics(liftRecord).liftRecord },
       ),
     });
   }
@@ -460,7 +469,7 @@ export function HorizontalLoadTrackerDialog({
       finishTime,
       distanceNum,
       frameCoverageRef.current,
-      movementProfile?.maxPlausibleSprintSpeedYardsPerSec ?? undefined,
+      movementProfile?.maxPlausibleSprintSpeedYardsPerSec ?? liftRecord.values.maxPlausibleSprintSpeedYps,
     );
     if (!manualResult) {
       toast.error(t("Finish must be after start (and distance must be set), scrub back and try again"));

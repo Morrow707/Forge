@@ -1,3 +1,5 @@
+import { cameraTunablesFor, TRACKER_FOR_TRACKING_LEVEL } from "@shared/camera-tunables-by-lift";
+import { recordDiagnostics } from "@/lib/take-record";
 import type { MovementProfile } from "@shared/schema";
 import { declareObjectSystem } from "@shared/capture-object-system";
 import { emptyTakeDiagnostics, samplingOnlyDiagnostics } from "@/lib/tracking-diagnostics";
@@ -22,7 +24,7 @@ import {
   blendSpeedEstimates,
   type PoseFrame,
 } from "@/lib/pose-tracking";
-import { summarizeKbSwingSet, MAX_PLAUSIBLE_KB_SWING_SPEED_MPS, type KbSwingSetMetrics } from "@/lib/kb-swing-tracking";
+import { summarizeKbSwingSet, type KbSwingSetMetrics } from "@/lib/kb-swing-tracking";
 import { MIN_TRACKING_CONFIDENCE, type TrackedPoint } from "@/lib/bar-tracking";
 import { ImplementTracker } from "@/lib/implement-tracking";
 import { lockCameraExposure } from "@/lib/camera-exposure";
@@ -74,7 +76,10 @@ export function KbSwingTrackerDialog({
   movementProfile,
   onCapture,
   videoContext,
+  exerciseName,
 }: {
+  /** The exercise filmed, so the take reads its own record. Optional for older callers. */
+  exerciseName?: string | null;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   recordVideo?: boolean;
@@ -87,6 +92,9 @@ export function KbSwingTrackerDialog({
   videoContext?: VideoRecordContext;
 }) {
   const t = useT();
+  // THIS EXERCISE'S OWN NUMBERS (2026-12-11), resolved by its exact name. The browser path has no
+  // phone-side overwatch to hand settings to; it reads its own gate and records whose record it read.
+  const liftRecord = cameraTunablesFor(exerciseName, null, TRACKER_FOR_TRACKING_LEVEL.kb_swing ?? "kb_swing");
   const videoRef = useRef<HTMLVideoElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const videoTrackRef = useRef<MediaStreamTrack | null>(null);
@@ -383,7 +391,7 @@ export function KbSwingTrackerDialog({
       }
       if (speeds.length >= MIN_BELL_SPEED_SAMPLES) {
         const plausible = speeds.filter(
-          (v) => v <= (movementProfile?.maxPlausibleSpeedMps ?? MAX_PLAUSIBLE_KB_SWING_SPEED_MPS),
+          (v) => v <= (movementProfile?.maxPlausibleSpeedMps ?? liftRecord.values.maxPlausibleSpeedMps),
         );
         const pool = plausible.length > 0 ? plausible : speeds;
         const confidence = confidentBellPoints.reduce((a, p) => a + p.confidence, 0) / confidentBellPoints.length;
@@ -417,6 +425,7 @@ export function KbSwingTrackerDialog({
         traceRef.current.map((p) => ({ t: p.t })),
         "tracked",
         declareObjectSystem("kb_swing"),
+        { liftRecord: recordDiagnostics(liftRecord).liftRecord },
       ),
     };
 

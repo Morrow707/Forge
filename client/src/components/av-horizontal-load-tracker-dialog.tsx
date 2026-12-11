@@ -41,6 +41,8 @@ import { videoFilenameForBlob } from "@/lib/video-recording";
 
 import { useT } from "@/i18n";
 import { lidarFloorWitness, type LidarFloorCapture } from "@/lib/lidar-floor-witness";
+import { cameraTunablesFor, TRACKER_FOR_TRACKING_LEVEL } from "@shared/camera-tunables-by-lift";
+import { overwatchForRecord, recordDiagnostics } from "@/lib/take-record";
 import { HEAD_HEIGHT_ERROR_M } from "@/lib/lidar-floor-ruler";
 /** AVFoundation + Vision horizontal-load tracking (sled push/pull, loaded carry) -- the
  * "horizontal-linear" trajectory pattern's first built mode. Genuinely new; no ARKit
@@ -184,7 +186,11 @@ export function AvHorizontalLoadTrackerDialog({
   onCapture,
   videoContext,
   heightIn,
+  exerciseName,
 }: {
+  /** The exercise filmed, so this take reads its own record (a Sled Push and a Farmer Carry are
+   *  separate). Optional: an older caller resolves the unnamed record, which holds the same values. */
+  exerciseName?: string | null;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   recordVideo?: boolean;
@@ -205,6 +211,10 @@ export function AvHorizontalLoadTrackerDialog({
   heightIn?: number | null;
 }) {
   const t = useT();
+  // THIS EXERCISE'S OWN NUMBERS (2026-12-11): the speed gate and overwatch's settings, resolved by
+  // the exercise's exact name. Every record holds the shared values today, so nothing changes.
+  const liftRecord = cameraTunablesFor(exerciseName, null, TRACKER_FOR_TRACKING_LEVEL.horizontal_load ?? "horizontal_load");
+  const { arbiterTunables } = overwatchForRecord(liftRecord);
   const overlayCanvasRef = useRef<HTMLCanvasElement>(null);
   const manualVideoRef = useRef<HTMLVideoElement>(null);
   const checkpointsRef = useRef<number[]>([]);
@@ -339,7 +349,7 @@ export function AvHorizontalLoadTrackerDialog({
 
   function startCapture() {
     changeStep("capture");
-    startRecording({ lidarFloorScan: true, ...HORIZONTAL_LOAD_SENSOR_STRIDES });
+    startRecording({ lidarFloorScan: true, arbiterTunables, ...HORIZONTAL_LOAD_SENSOR_STRIDES });
     recordingTimeoutRef.current = setTimeout(() => {
       if (stepRef.current === "capture") void stopCaptureAndAnalyze();
     }, MAX_RECORDING_MS);
@@ -356,6 +366,8 @@ export function AvHorizontalLoadTrackerDialog({
     changeStep("analyzing");
     uploadPromiseRef.current = null;
     const captured = await stopRecordingAndAnalyze({
+      liftName: exerciseName ?? undefined,
+      arbiterTunables,
       onBlobReady: recordVideo
         ? (blob) => {
             setSaving(true);
@@ -454,7 +466,7 @@ export function AvHorizontalLoadTrackerDialog({
     };
 
     const checkpoints = buildCheckpoints();
-    const crossing = checkpoints ? detectSprintCrossings(pointsRef.current, { checkpoints }) : null;
+    const crossing = checkpoints ? detectSprintCrossings(pointsRef.current, { checkpoints }, liftRecord.values.maxPlausibleSprintSpeedYps) : null;
     if (crossing) {
       finishWithResult(fromSprintResult(crossing, frameCoverageRef.current));
     } else {
@@ -475,8 +487,9 @@ export function AvHorizontalLoadTrackerDialog({
           (skeletonFramesRef.current ?? []).map((f) => ({ t: f.t })),
         ),
         objectSystem: declareObjectSystem("av_horizontal_load"),
-        ...(lidarFloorRef.current ? { calibration: { scaleFactor: null, lidarFloor: lidarFloorRef.current } } : {}),
-      } as TrackingDiagnostics,
+        // The record this exercise read and the overwatch settings it was handed, on every take.
+        calibration: { scaleFactor: null, ...(lidarFloorRef.current ? { lidarFloor: lidarFloorRef.current } : {}), ...recordDiagnostics(liftRecord) },
+      } as unknown as TrackingDiagnostics,
     });
   }
 
@@ -497,7 +510,7 @@ export function AvHorizontalLoadTrackerDialog({
       finishTime,
       distanceNum,
       frameCoverageRef.current,
-      movementProfile?.maxPlausibleSprintSpeedYardsPerSec ?? undefined,
+      movementProfile?.maxPlausibleSprintSpeedYardsPerSec ?? liftRecord.values.maxPlausibleSprintSpeedYps,
     );
     if (!manualResult) {
       toast.error(t("Finish must be after start (and distance must be set), scrub back and try again"));

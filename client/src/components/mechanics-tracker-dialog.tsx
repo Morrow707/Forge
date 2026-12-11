@@ -1,3 +1,5 @@
+import { cameraTunablesFor, TRACKER_FOR_TRACKING_LEVEL } from "@shared/camera-tunables-by-lift";
+import { recordDiagnostics } from "@/lib/take-record";
 import { saveSkillSession } from "@/lib/skill-session-sync";
 import { measureTraceSampling } from "@/lib/trace-sampling";
 import { declareObjectSystem } from "@shared/capture-object-system";
@@ -113,6 +115,9 @@ export function MechanicsTrackerDialog({
   setNumber?: number;
 }) {
   const t = useT();
+  // THIS DRILL'S OWN NUMBERS (2026-12-11), resolved by its exact name. The browser path has no
+  // phone-side overwatch to hand settings to; it reads its own gate and records whose record it read.
+  const drillRecord = cameraTunablesFor(drillName, null, TRACKER_FOR_TRACKING_LEVEL.mechanics ?? "mechanics");
   const qc = useQueryClient();
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -381,7 +386,7 @@ export function MechanicsTrackerDialog({
     }
 
     const effectiveThresholds = thresholds ?? DEFAULT_SKILL_FAULT_THRESHOLDS;
-    const mechanicsResult = analyzeMechanics(framesRef.current, mode, effectiveThresholds);
+    const mechanicsResult = analyzeMechanics(framesRef.current, mode, effectiveThresholds, drillRecord.values.maxPlausibleSpeedMps);
     setResult(mechanicsResult);
     setFaults(cameraAngle ? detectMechanicsFaults(mechanicsResult, cameraAngle, effectiveThresholds) : []);
     recordedBlobRef.current = blob;
@@ -481,7 +486,7 @@ export function MechanicsTrackerDialog({
         // so a sprint or mechanics take that went wrong left no account of itself, which is
         // exactly what CLAUDE.md's capture-diagnostics rules exist to prevent. Measured;
         // gates nothing, and an older server that ignores the key still logs the capture.
-        trackingDiagnostics: { outcome: "tracked", sampling: measureTraceSampling(framesRef.current), objectSystem: declareObjectSystem("mechanics") },
+        trackingDiagnostics: { outcome: "tracked", sampling: measureTraceSampling(framesRef.current), objectSystem: declareObjectSystem("mechanics"), calibration: { liftRecord: recordDiagnostics(drillRecord).liftRecord } },
         // ARC-1 -- the normalized confidence column both capture tracks now
         // share (see skillSessionLogs.trustScorePct's own schema comment).
         trustScorePct: result.trust?.score ?? null,

@@ -39,75 +39,17 @@ const COMPONENTS = join(__dirname, "..", "client", "src", "components");
 /** A dialog that does not resolve a record yet, and why not. A reason under eighty characters is
  *  a placeholder rather than an argument, so the test refuses one -- somebody adding an entry has
  *  to say what that tracker would read and what is in the way. */
-const NOT_PLUMBED_YET: Record<string, string> = {
-  "av-sprint-tracker-dialog.tsx":
-    "A sprint is timed, not scaled: no scale blend, no ruler uncertainty and no metre-per-second " +
-    "frame gate exists on this path (MAX_PLAUSIBLE_SPRINT_SPEED_YARDS_PER_SEC is in yards per " +
-    "second and stays in its own file), so there is nothing in the record for it to read yet. " +
-    "Wiring it means putting the sprint's own gate in the registry first, in its own units.",
-  "av-mechanics-tracker-dialog.tsx":
-    "Reads MAX_PLAUSIBLE_WRIST_SPEED_MPS from mechanics-tracking.ts, which IS in the registry as " +
-    "the mechanics tracker's maxPlausibleSpeedMps (20) -- but the gate is applied inside " +
-    "mechanics-tracking.ts rather than at the dialog, so the parameter has to be threaded through " +
-    "that module the way robustPeakSpeed's was before the dialog can pass this drill's own value.",
-  "av-horizontal-load-tracker-dialog.tsx":
-    "A sled push or loaded carry covers a known distance in a straight line and takes its scale " +
-    "from that distance, not from a body ruler or an object; it runs no scale blend at all. The " +
-    "registry has no horizontal_load field it would read today, which is the open half of Rule " +
-    "#4 for this mode (it names no object system either) and is one job, not two.",
-  // THESE FOUR REASONS WERE REWRITTEN 2026-10-23 BECAUSE THEY WERE WRONG IN THREE WAYS, and the
-  // wrongness all pointed the same way: it made these files sound unreachable and identical to
-  // their twins, so nobody looked at them.
-  //
-  // (1) "Android is parked" is not why they are not wired. `isAvPreviewPlatform()` is
-  //     `Capacitor.isNativePlatform() && getPlatform() === "ios"`, so these four run on EVERY
-  //     BROWSER -- including the live website on a laptop. They are the web path, not an Android
-  //     path, and nothing about them is parked.
-  // (2) "Same shape as the av- dialog" is false for three of the four: kb-swing and swing hold
-  //     no registry-eligible constant at all, and medball holds exactly one (its 25 m/s ball
-  //     gate, which is already the registry's `med_ball.maxPlausibleSpeedMps`).
-  // (3) The claim that medball "carries the same stale literal" -- the 0.05 height-ruler
-  //     uncertainty -- is simply not true: that file runs no scale blend, has no height ruler
-  //     and contains no 0.05. CLAUDE.md repeats the claim and is wrong about it too.
-  "bar-tracker-dialog.tsx":
-    "The WEB half of the bar tracker (MediaPipe, a separate implementation from its iOS twin), " +
-    "and it runs in any browser -- not an Android-only path. NOT the same shape as the av- " +
-    "dialog: its per-frame plausibility gate is a module-level MAX_PLAUSIBLE_VELOCITY_MPS of 4 " +
-    "where the iOS dialog's is a function-local 3 and the registry's bar value is 3. Three " +
-    "copies, two values, none reading the record. Wiring it is a NUMBER MOVING on the web path " +
-    "(4 -> 3) and no web capture has been filmed beside the sensor, so it waits on evidence " +
-    "rather than on a device -- Rule #6.",
-  "kb-swing-tracker-dialog.tsx":
-    "The web half of the kettlebell swing tracker, live in any browser. It holds NO " +
-    "registry-eligible constant: no scale blend, no ruler uncertainty, and its only module " +
-    "constant is MIN_BELL_SPEED_SAMPLES, which is a sample count rather than a fitted gate. " +
-    "There is nothing here for a record to hand it, so wiring it would be cosmetic and would " +
-    "take it off this list under false pretences.",
-  "medball-tracker-dialog.tsx":
-    "The web half of the med ball tracker, live in any browser. Its one registry-eligible " +
-    "constant is MAX_PLAUSIBLE_BALL_SPEED_MPS = 25, which already equals the registry's " +
-    "med_ball.maxPlausibleSpeedMps, and it is read behind a movementProfile override. It runs no " +
-    "scale blend, so it has no height ruler and none of the stale 0.05 its iOS twin carries. " +
-    "Wiring the one gate moves no number and is the smallest of the four; it waits only so the " +
-    "web halves land together with the bar's 4-vs-3 decision above.",
-  "swing-tracker-dialog.tsx":
-    "The web half of the golf and baseball swing tracker, live in any browser. Like kb-swing it " +
-    "declares no module constant at all -- the registry has nothing to give it today, and its " +
-    "iOS twin's separation (golf and baseball as distinct identities off the sport prop) is " +
-    "about a scale blend this file does not run.",
-  "sprint-tracker-dialog.tsx":
-    "The web/Android half of the sprint tracker, and blocked by the same thing as its iOS twin: a " +
-    "timed sprint reads no ruler uncertainty and its speed gate is in yards per second, so the " +
-    "registry has nothing for it yet. Wiring waits on the sprint's own gate being added.",
-  "mechanics-tracker-dialog.tsx":
-    "The web/Android half of the mechanics tracker, blocked by the same thing as its iOS twin: " +
-    "the wrist speed gate is applied inside mechanics-tracking.ts, so that module needs the " +
-    "defaulted parameter before either dialog can hand it this drill's own number.",
-  "horizontal-load-tracker-dialog.tsx":
-    "The web/Android half of the horizontal load tracker, blocked by the same thing as its iOS " +
-    "twin: a distance-scaled mode runs no scale blend and the registry has no field it would " +
-    "read. Same one job as the av- half, done at the same time.",
-};
+// EMPTY SINCE 2026-12-11. Scott: "Make every camera system work on every lift, also make sure
+// they are separate but equal ... changing something on a 40 yard dash doesn't accidentally change
+// something on a 60 yard dash." All fifteen dialogs resolve their own record now:
+//   - the sprint and the sled read maxPlausibleSprintSpeedYps (yards per second, a field of its own);
+//   - mechanics reads its wrist-speed ceiling through analyzeMechanics' defaulted parameter;
+//   - the browser bar tracker reads browserFrameSpeedGateMps (4, copied at its own value, not
+//     unified with the phone's 3), and the browser kettlebell and med ball read their speed gate;
+//   - the browser swing tracker has no gate to read and records whose record the take was under.
+// The machinery stays: a sixteenth dialog that resolves no record fails until it is wired or
+// named here with a reason.
+const NOT_PLUMBED_YET: Record<string, string> = {};
 
 /** The ARGUMENT TEXT of every `cameraTunablesFor(...)` call in a file, paren-matched so a nested
  *  call or a ternary inside the arguments is kept whole. Assertions go against this rather than

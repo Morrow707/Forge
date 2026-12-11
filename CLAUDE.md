@@ -9275,4 +9275,13 @@ knows Smith Machine, Safety Squat Bar, Flywheel, GHD, Stability Ball, Slider, Hu
   on (App Store guideline 1.2). (3) The nine station items are in `docs/weight-room-station/README.md`
   ("ADDED 2026-12-11"); test `server/weight-room-station-follow-ups.itest.ts`. The next App Store version is
   1.0.3 (`MARKETING_VERSION`); 1.0.2 was submitted on build 936.
-
+- **2026-12-11: EVERY TRACKER READS ITS OWN RECORD; MECHANICS BLENDS ITS RULERS. HELD ON THE DEVELOPMENT BRANCH, NOT ON
+  MAIN, NOT IN A BUILD.** Scott: "Make every camera system work on every lift, also make sure they are separate but
+  equal." All fifteen tracker dialogs resolve `cameraTunablesFor` (the unplumbed list is empty); all eight native ones
+  send overwatch's settings at Record and Stop and record `liftRecord` / `overwatch` in the export
+  (`client/src/lib/take-record.ts`). New fields `maxPlausibleSprintSpeedYps` and `browserFrameSpeedGateMps`. Mechanics
+  runs the shared ruler blend (its three scaled numbers move, unvalidated either way) and asks the detector for the
+  drill's ball where the model knows it (`shared/drill-object-class.ts`). Test:
+  `shared/every-lift-and-drill-is-separate-but-equal.test.ts`. Still open: no object class for sprint, sled or a flat
+  jump (needs a retrain); the skeleton is bar-only; sprint and sled compute no scale; nothing learns on a drill until
+  it is filmed beside a sensor. Not run on a phone. See the STATUS BOARD.

@@ -4924,6 +4924,7 @@ function ExerciseLogContent({
               }
               return (
                 <AvHorizontalLoadTrackerDialog
+                  exerciseName={item.exerciseName}
                   open={trackingSet !== null}
                   onOpenChange={(open) => !open && setTrackingSet(null)}
                   recordVideo={mergedTracking}
@@ -4937,6 +4938,7 @@ function ExerciseLogContent({
             if (item.trackingLevel === "kb_swing") {
               return (
                 <KbSwingTrackerDialog
+                  exerciseName={item.exerciseName}
                   open={trackingSet !== null}
                   onOpenChange={(open) => !open && setTrackingSet(null)}
                   recordVideo={mergedTracking}
@@ -4948,6 +4950,7 @@ function ExerciseLogContent({
             }
             return (
               <HorizontalLoadTrackerDialog
+                exerciseName={item.exerciseName}
                 open={trackingSet !== null}
                 onOpenChange={(open) => !open && setTrackingSet(null)}
                 recordVideo={mergedTracking}
@@ -4991,6 +4994,7 @@ function ExerciseLogContent({
             }
             return (
               <MedballTrackerDialog
+                exerciseName={item.exerciseName}
                 open={trackingSet !== null}
                 onOpenChange={(open) => !open && setTrackingSet(null)}
                 recordVideo={mergedTracking}
@@ -5040,6 +5044,7 @@ function ExerciseLogContent({
             // already collected live by the time recording stops).
             return (
               <SwingTrackerDialog
+                exerciseName={item.exerciseName}
                 open={trackingSet !== null}
                 onOpenChange={(open) => !open && setTrackingSet(null)}
                 sport={item.trackingLevel === "golf_swing" ? "golf" : "baseball"}

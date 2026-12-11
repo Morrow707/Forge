@@ -190,7 +190,7 @@ export type MechanicsResult = {
 // frame tracking glitch (a misdetected wrist landmark jumping across the
 // frame), never a real throw. Untuned against real footage (this sandbox
 // has no camera to test against).
-const MAX_PLAUSIBLE_WRIST_SPEED_MPS = 20;
+export const MAX_PLAUSIBLE_WRIST_SPEED_MPS = 20;
 
 // The smallest angle between two directions, always in [0, 180].
 //
@@ -212,6 +212,10 @@ export function analyzeMechanics(
   frames: MechanicsFrame[],
   mode: MechanicsMode,
   thresholds: SkillFaultThresholds = DEFAULT_SKILL_FAULT_THRESHOLDS,
+  // THIS DRILL'S OWN WRIST-SPEED CEILING (shared/camera-tunables-by-lift.ts, maxPlausibleSpeedMps
+  // on the mechanics tracker). Defaulted to the constant, so a caller that passes nothing is
+  // unchanged. It filters samples and never refuses a take.
+  maxPlausibleWristSpeedMps: number = MAX_PLAUSIBLE_WRIST_SPEED_MPS,
 ): MechanicsResult {
   const times = frames.map((f) => f.t);
   const hipAnglesRaw = frames.map((f) => segmentAngleDeg(f.worldLandmarks, POSE_LANDMARKS.LEFT_HIP, POSE_LANDMARKS.RIGHT_HIP));
@@ -302,7 +306,7 @@ export function analyzeMechanics(
     // this one number being wrong.
     const plausibleWristSpeeds = wristSpeedSamples
       .map((s) => s.speed)
-      .filter((v) => v <= MAX_PLAUSIBLE_WRIST_SPEED_MPS);
+      .filter((v) => v <= maxPlausibleWristSpeedMps);
     const wristSpeeds = plausibleWristSpeeds.length > 0 ? plausibleWristSpeeds : wristSpeedSamples.map((s) => s.speed);
     // The ceiling filter above quietly discards these; the trust score is where the fact that
     // there WERE any finally gets recorded rather than only ever affecting the number.

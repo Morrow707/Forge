@@ -75,7 +75,12 @@ export const OBJECT_SYSTEM_BY_TRACKER: Record<TrackerKey, CaptureObjectSystem> =
       + "bat is what moves.",
   },
   av_sprint: { declared: "none", coreMlClass: null, secondaryCoreMlClass: null, boxDetector: false, reason: NO_OBJECT_IN_THE_SCENE },
-  av_mechanics: { declared: "none", coreMlClass: null, secondaryCoreMlClass: null, boxDetector: false, reason: NO_OBJECT_IN_THE_SCENE },
+  av_mechanics: {
+    declared: "coreml", coreMlClass: null, secondaryCoreMlClass: null, boxDetector: false,
+    reason: "The drill's ball, resolved per drill from its skill type (shared/drill-object-class.ts): "
+      + "baseball, golf ball or tennis ball. A drill whose ball the model does not know asks for "
+      + "no class, and its coreMlClass stays null: overwatch then has one witness.",
+  },
   av_horizontal_load: {
     declared: "none", coreMlClass: null, secondaryCoreMlClass: null, boxDetector: false,
     reason: "A sled or a carry: the load is behind or beside the athlete and is not a class this "
