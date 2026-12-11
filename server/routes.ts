@@ -84,6 +84,7 @@ import {
   cancelSubscriptionsForDeletedAccount,
   accountHasExtraVideoStorage,
   pauseCoachPlan,
+  changeCoachPlanDuringFreeTime,
   resumeCoachPlan,
   setCoachPlanAutoRenew,
   coachPlanTermStatus,
@@ -91,7 +92,7 @@ import {
 import { MAX_TERM_MONTHS, MIN_TERM_MONTHS, PLAN_BUILDER_ADD_ON_IDS } from "@shared/plan-terms";
 import { uploadsLimiter } from "./rate-limiters";
 import { storage, CohortQueryBudgetExceeded, CohortQueryDifferencingRefused, leaderboardDisplayName } from "./storage";
-import { redeemPromoCode, checkoutCodeFor } from "./promo-codes";
+import { redeemPromoCode, checkoutCodeFor, coachCheckoutCodeFor } from "./promo-codes";
 import { checkoutReceipt } from "@shared/checkout-receipt";
 import { promoDiscountMonths, promoPercentOff, promoTargetOf } from "@shared/promo-codes";
 import { formatTrackingReport, buildTrackingReportEntries } from "./tracking-report";
@@ -16361,6 +16362,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
           months: z.coerce.number().int().min(MIN_TERM_MONTHS).max(MAX_TERM_MONTHS),
           addOns: z.array(z.enum(PLAN_BUILDER_ADD_ON_IDS as [AddOnId, ...AddOnId[]])).max(PLAN_BUILDER_ADD_ON_IDS.length).default([]),
           agreedToCreditTerms: z.literal(true),
+          // A Forge code (COACH90): checked again here, never trusted from the screen.
+          code: z.string().trim().max(64).optional(),
         })
         .safeParse(req.body);
       if (!parsed.success) {
@@ -16390,6 +16393,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
         })(),
       };
       const addOns = parsed.data.addOns.filter((a) => !alreadyHas[a]);
+      let code: { codeId: number; freeDays: number } | { codeId: number; couponId: string } | undefined;
+      if (parsed.data.code) {
+        const verdict = await coachCheckoutCodeFor(user.id, parsed.data.code, parsed.data.months);
+        if (!verdict.ok) return res.status(400).json({ message: verdict.message });
+        code =
+          verdict.kind === "free_time"
+            ? { codeId: verdict.codeId, freeDays: verdict.freeDays }
+            : { codeId: verdict.codeId, couponId: verdict.couponId };
+      }
       const { successUrl, cancelUrl } = checkoutReturnUrls(req, "/coach/billing");
       const result = await createCoachSubscriptionCheckout(
         user.id,
@@ -16397,9 +16409,61 @@ export async function registerRoutes(app: Express): Promise<Server> {
         { athletes, months: parsed.data.months, addOns },
         successUrl,
         cancelUrl,
+        code,
       );
       if ("error" in result) return res.status(503).json({ message: result.error });
       res.json(result);
+    },
+  );
+
+  // A CODE TYPED IN THE PLAN BUILDER (2026-12-11, COACH90). Checks it and says what it gives,
+  // spending nothing; the checkout checks it again. A free-time code works at every plan length.
+  app.post(
+    "/api/billing/checkout/coach/code",
+    requireRole("coach"),
+    requirePrimaryCoachForBilling,
+    requireWebCheckout,
+    async (req, res) => {
+      const parsed = z
+        .object({
+          code: z.string().trim().min(1).max(64),
+          months: z.coerce.number().int().min(MIN_TERM_MONTHS).max(MAX_TERM_MONTHS),
+        })
+        .safeParse(req.body);
+      if (!parsed.success) return res.status(400).json({ message: "Type a code." });
+      const verdict = await coachCheckoutCodeFor(currentUser(req).id, parsed.data.code, parsed.data.months);
+      if (!verdict.ok) return res.status(400).json({ message: verdict.message });
+      res.json(
+        verdict.kind === "free_time"
+          ? { code: verdict.code, kind: "free_time", freeDays: verdict.freeDays }
+          : { code: verdict.code, kind: "percent_off", percentOff: verdict.percentOff, months: verdict.months },
+      );
+    },
+  );
+
+  // CHANGE THE PLAN WHILE IT IS STILL FREE: athletes and length, in place, free days kept.
+  app.post(
+    "/api/coach/plan/change-during-free-time",
+    requireRole("coach"),
+    requirePrimaryCoachForBilling,
+    requireWebCheckout,
+    async (req, res) => {
+      const user = currentUser(req);
+      const parsed = z
+        .object({
+          athletes: z.coerce.number().int().min(1).max(MAX_BANDED_ATHLETES),
+          months: z.coerce.number().int().min(MIN_TERM_MONTHS).max(MAX_TERM_MONTHS),
+        })
+        .safeParse(req.body);
+      if (!parsed.success) return res.status(400).json({ message: "Pick how many athletes and how many months." });
+      // Never below the athletes already on the roster, as at checkout.
+      const roster = await storage.getRosterSeatCountForCoach(user.id);
+      const result = await changeCoachPlanDuringFreeTime(user.id, {
+        athletes: Math.max(parsed.data.athletes, roster),
+        months: parsed.data.months,
+      });
+      if ("error" in result) return res.status(409).json({ message: result.error });
+      res.json(await coachPlanPayload(user.id));
     },
   );
 

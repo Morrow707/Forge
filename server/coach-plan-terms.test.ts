@@ -216,3 +216,95 @@ describe("a paused plan locks the team", () => {
     expect(billing.getEntitlements({ ...account, planPausedAt: null, billingAddOns: ["full_bundle"] }).hasCustomColors).toBe(true);
   });
 });
+
+describe("COACH90 works on every plan: free days, then the plan the coach built", () => {
+  it("puts the free days on a 7-month plan as a trial, never as a coupon, and takes the card", async () => {
+    const billing = await loadBilling();
+    await billing.createCoachSubscriptionCheckout(
+      9,
+      "c@b.test",
+      { athletes: 100, months: 7, addOns: [] },
+      "s",
+      "c",
+      { codeId: 41, freeDays: 90 },
+    );
+    const args = sessionsCreate.mock.calls[0][0];
+    expect(args.subscription_data.trial_period_days).toBe(90);
+    expect(args.discounts).toBeUndefined();
+    expect(args.allow_promotion_codes).toBeUndefined();
+    expect(args.payment_method_collection).toBe("always");
+    // The plan billed after the free days is the plan built: 100 athletes on the 7-month price.
+    expect(args.line_items).toEqual([{ price: "price_coach_per_athlete_7mo", quantity: 100 }]);
+    expect(args.metadata).toMatchObject({ promoCodeId: "41", freeDays: "90", quotedTermCents: "280000" });
+  });
+  it("on a monthly plan with no code still offers Stripe's own box, and never alongside a code", async () => {
+    const billing = await loadBilling();
+    await billing.createCoachSubscriptionCheckout(9, "c@b.test", { athletes: 5, months: 1, addOns: [] }, "s", "c");
+    expect(sessionsCreate.mock.calls[0][0].allow_promotion_codes).toBe(true);
+    await billing.createCoachSubscriptionCheckout(9, "c@b.test", { athletes: 5, months: 1, addOns: [] }, "s", "c", {
+      codeId: 41,
+      freeDays: 90,
+    });
+    expect(sessionsCreate.mock.calls[1][0].allow_promotion_codes).toBeUndefined();
+    expect(sessionsCreate.mock.calls[1][0].subscription_data.trial_period_days).toBe(90);
+  });
+  it("a percent-off code is a coupon on the session", async () => {
+    const billing = await loadBilling();
+    await billing.createCoachSubscriptionCheckout(9, "c@b.test", { athletes: 5, months: 1, addOns: [] }, "s", "c", {
+      codeId: 7,
+      couponId: "co_half",
+    });
+    const args = sessionsCreate.mock.calls[0][0];
+    expect(args.discounts).toEqual([{ coupon: "co_half" }]);
+    expect(args.subscription_data.trial_period_days).toBeUndefined();
+  });
+});
+
+describe("changing the plan while it is still free", () => {
+  function trialSub(status: string) {
+    return {
+      id: "sub_free",
+      status,
+      items: {
+        data: [
+          {
+            id: "si_ath",
+            quantity: 100,
+            price: { id: "price_coach_per_athlete_7mo", lookup_key: "coach_per_athlete_7mo", product: "prod_ath", recurring: { interval: "month", interval_count: 7 } },
+          },
+          {
+            id: "si_vid",
+            quantity: 1,
+            price: { id: "price_video_storage_7mo", lookup_key: "video_storage_7mo", product: "prod_vid", recurring: { interval: "month", interval_count: 7 } },
+          },
+        ],
+      },
+    };
+  }
+  beforeEach(() => {
+    storageMock.getSubscriptionForUser.mockResolvedValue({ stripeSubscriptionId: "sub_free", accountType: "coach" });
+    (storageMock as Record<string, unknown>).setPlannedAthleteCount = vi.fn();
+    pricesRetrieve.mockImplementation(async (id: string) => ({ id, product: id === "price_monthly_video" ? "prod_vid" : "prod_ath" }));
+  });
+  it("moves every line to the new length in place, no proration, free days kept", async () => {
+    const billing = await loadBilling();
+    subsRetrieve.mockResolvedValue(trialSub("trialing"));
+    const r = await billing.changeCoachPlanDuringFreeTime(9, { athletes: 60, months: 3 });
+    expect(r).toEqual({ ok: true, athletes: 60, months: 3 });
+    expect(subsUpdate).toHaveBeenCalledWith("sub_free", {
+      items: [
+        { id: "si_ath", price: "price_coach_per_athlete_3mo", quantity: 60 },
+        { id: "si_vid", price: "price_video_storage_3mo", quantity: 1 },
+      ],
+      proration_behavior: "none",
+    });
+    expect(storageMock.updateSubscriptionByUserId).toHaveBeenCalledWith(9, { termMonths: 3 });
+  });
+  it("once the free days are over it changes nothing and says what to do instead", async () => {
+    const billing = await loadBilling();
+    subsRetrieve.mockResolvedValue(trialSub("active"));
+    const r = await billing.changeCoachPlanDuringFreeTime(9, { athletes: 60, months: 3 });
+    expect((r as { error: string }).error).toContain("free days are over");
+    expect(subsUpdate).not.toHaveBeenCalled();
+  });
+});

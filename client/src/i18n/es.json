@@ -7448,5 +7448,18 @@
   "{name} x {months}": "{name} x {months}",
   "Total for {months}": "Total por {months}",
   "Tax is added at checkout. Renews every month until you turn renewal off.": "Los impuestos se añaden al pagar. Se renueva cada mes hasta que desactives la renovación.",
-  "Billed every {count} months, renews until you turn renewal off.": "Se cobra cada {count} meses y se renueva hasta que desactives la renovación."
+  "Billed every {count} months, renews until you turn renewal off.": "Se cobra cada {count} meses y se renueva hasta que desactives la renovación.",
+  "Code {code}: free for {count} days, until {date}.": "Código {code}: gratis por {count} días, hasta el {date}.",
+  "On {date} your card is charged {price} for {months}, then {price} every {months} until you turn renewal off. Tax is added.": "El {date} se cobra a tu tarjeta {price} por {months}, y luego {price} cada {months} hasta que desactives la renovación. Se añaden impuestos.",
+  "Code {code}: {percent}% off for {count} months, taken off at checkout.": "Código {code}: {percent}% de descuento por {count} meses, aplicado al pagar.",
+  "Code (optional)": "Código (opcional)",
+  "e.g. COACH90": "p. ej. COACH90",
+  "This code takes a percent off monthly bills. Choose 1 month to use it.": "Este código descuenta un porcentaje de las facturas mensuales. Elige 1 mes para usarlo.",
+  "Start {count} free days": "Empezar {count} días gratis",
+  "Free until": "Gratis hasta",
+  "On {date} your card is charged {price} for {months}, plus any add-ons on your plan. Tax is added.": "El {date} se cobra a tu tarjeta {price} por {months}, más los complementos de tu plan. Se añaden impuestos.",
+  "Plan changed. Still free until {date}.": "Plan cambiado. Sigue gratis hasta el {date}.",
+  "Save changes": "Guardar cambios",
+  "You can change the number of athletes or the length, or turn renewal off, any time before {date}. Your first bill comes then.": "Puedes cambiar el número de atletas o la duración, o desactivar la renovación, en cualquier momento antes del {date}. Tu primera factura llega entonces.",
+  "Your first bill comes on {date}. You can change the number of athletes or the length, or turn renewal off, before then.": "Tu primera factura llega el {date}. Antes de esa fecha puedes cambiar el número de atletas o la duración, o desactivar la renovación."
 }

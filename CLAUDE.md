@@ -9251,3 +9251,15 @@ knows Smith Machine, Safety Squat Bar, Flywheel, GHD, Stability Ball, Slider, Hu
   7-month bill free). The billing portal is Stripe's default configuration; Stripe sends the
   renewal reminders. **Not run against real Stripe**: the first real multi-month checkout, pause
   and resume are their test. `server/coach-plan-terms.test.ts`. Client: `verify_build`.
+  **COACH90 WORKS ON EVERY COACH PLAN** (Scott, same day: "90 days free for whatever roster size
+  and plan length they choose"). A FREE-TIME code typed in the plan builder
+  (`coachCheckoutCodeFor` in `server/promo-codes.ts`, `POST /api/billing/checkout/coach/code`)
+  goes on the Stripe subscription as `trial_period_days`, never as a coupon, so it is the same at
+  every length; the card is taken today, $0 is due, and the plan built is billed when the days
+  end. The builder shows "Due today $0.00" and what the card is charged on that date. While the
+  days last, "Change plan" on the billing page changes athletes and length in place
+  (`changeCoachPlanDuringFreeTime`, no proration, free days kept, add-ons move to the new
+  length); after them it answers with a sentence. A PERCENT-OFF code stays a monthly coupon and
+  says so on a longer plan. The redemption is recorded when Stripe confirms the checkout.
+  `coach90-works-on-every-plan.test.ts`. The Stripe promotion code named COACH90 (100% for some
+  months) is NOT what the builder uses; only Stripe's own box on a 1-month plan would apply it.

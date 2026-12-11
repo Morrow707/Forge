@@ -61,6 +61,7 @@ type CoachPlan = {
     autoRenew: boolean;
     pausedAt: string | null;
     status: string | null;
+    freeUntil?: string | null;
   };
 };
 
@@ -532,6 +533,7 @@ export default function CoachBilling() {
             <>
               <CoachPlanTermControls
                 term={plan.term}
+                athletes={plan.billedCount}
                 onChanged={() => void queryClient.invalidateQueries({ queryKey: ["/api/coach/plan"] })}
               />
               <div className="flex flex-wrap gap-2">

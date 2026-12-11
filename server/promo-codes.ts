@@ -259,3 +259,69 @@ export async function checkoutCodeFor(
     months: promoDiscountMonths(record),
   };
 }
+
+/**
+ * A CODE TYPED IN THE COACH PLAN BUILDER (2026-12-11). Scott: COACH90 works on every plan -- "a
+ * coach using COACH90 gets 90 days free for whatever roster size and plan length they choose".
+ *
+ * A FREE-TIME code is not a coupon here, and that is the whole point: a 100%-off coupon for three
+ * monthly bills would clear a whole 7-month bill, so the free days go on the Stripe subscription as
+ * a trial instead (`subscription_data.trial_period_days`). The card is taken today, nothing is
+ * charged until the free days end, and then the plan the coach built is billed in full. That is the
+ * same at every length, which is what a coupon cannot be.
+ *
+ * A PERCENT-OFF code is a coupon on monthly bills, so it keeps working on a 1-month plan and asks
+ * for one on a longer plan, in words. Like checkoutCodeFor, this spends nothing: the redemption is
+ * recorded when Stripe says the checkout completed.
+ */
+export type CoachCheckoutCodeVerdict =
+  | { ok: true; codeId: number; code: string; kind: "free_time"; freeDays: number }
+  | { ok: true; codeId: number; code: string; kind: "percent_off"; couponId: string; percentOff: number; months: number }
+  | { ok: false; message: string };
+
+export async function coachCheckoutCodeFor(
+  userId: number,
+  code: string,
+  planMonths: number,
+  now: Date = new Date(),
+): Promise<CoachCheckoutCodeVerdict> {
+  const found = await storage.findRedeemableCode(code);
+  if (!found.ok) return found;
+  const record = found.record;
+  const target = promoTargetOf(record);
+  if (target && target !== PROMO_COACH_TARGET) {
+    return { ok: false, message: `This code is for ${promoTargetName(target)}, not the coach plan.` };
+  }
+  if (await storage.hasRedeemedCode(userId, record.id)) {
+    return { ok: false, message: "You've already used this code" };
+  }
+  const user = await storage.getUser(userId);
+  if (!user) return { ok: false, message: "That code isn't valid" };
+  if (promoAudienceOf(record) === "new_accounts") {
+    const windowDays = Math.max(NEW_ACCOUNT_WINDOW_DAYS, promoKindOf(record) === "free_time" ? record.trialDays : 0);
+    if (now.getTime() - user.createdAt.getTime() > windowDays * DAY_MS) {
+      return { ok: false, message: `This code is for accounts in their first ${windowDays} days, and yours is older than that.` };
+    }
+  }
+  if (promoKindOf(record) === "free_time") {
+    if (!Number.isInteger(record.trialDays) || record.trialDays < 1) {
+      return { ok: false, message: "That code isn't valid" };
+    }
+    return { ok: true, codeId: record.id, code: record.code, kind: "free_time", freeDays: record.trialDays };
+  }
+  if (planMonths !== 1) {
+    return { ok: false, message: "This code takes a percent off monthly bills. Choose 1 month to use it." };
+  }
+  if (!record.stripeCouponId) {
+    return { ok: false, message: "This code isn't set up for card checkout yet. Ask Forge support." };
+  }
+  return {
+    ok: true,
+    codeId: record.id,
+    code: record.code,
+    kind: "percent_off",
+    couponId: record.stripeCouponId,
+    percentOff: promoPercentOff(record),
+    months: promoDiscountMonths(record),
+  };
+}

@@ -26,6 +26,10 @@ import {
 import { useT } from "@/i18n";
 import { SubscriptionLegalLinks } from "@/components/subscription-legal-links";
 
+type AppliedCoachCode =
+  | { code: string; kind: "free_time"; freeDays: number }
+  | { code: string; kind: "percent_off"; percentOff: number; months: number };
+
 export function CoachPlanBuilder({
   startingAthletes,
   rosterCount,
@@ -45,6 +49,11 @@ export function CoachPlanBuilder({
   const [addOns, setAddOns] = useState<string[]>([]);
   const [agreed, setAgreed] = useState(false);
   const [starting, setStarting] = useState(false);
+  // A Forge code (COACH90). Checked by the server before it is shown as applied, and again at
+  // checkout; a free-time code puts free days on the plan at any length.
+  const [codeText, setCodeText] = useState("");
+  const [checkingCode, setCheckingCode] = useState(false);
+  const [applied, setApplied] = useState<AppliedCoachCode | null>(null);
 
   const typed = Number(athletesShown);
   const athletesValid = Number.isInteger(typed) && typed >= 1 && typed <= 5000;
@@ -53,6 +62,26 @@ export function CoachPlanBuilder({
   const quote = quoteCoachPlan({ athletes, months, addOns });
   const monthsText = t.plural(quote.months, "{count} month", "{count} months");
   const offered = PLAN_BUILDER_ADD_ON_IDS.filter((id) => !alreadyHas.has(id));
+
+  // A percent-off code is for monthly bills; choosing a longer plan takes it off.
+  const code = applied && (applied.kind === "free_time" || months === 1) ? applied : null;
+  const freeUntil = code?.kind === "free_time" ? new Date(Date.now() + code.freeDays * 86_400_000) : null;
+  const freeUntilText = freeUntil ? t.date(freeUntil, { month: "short", day: "numeric", year: "numeric" }) : "";
+
+  async function checkCode() {
+    const typedCode = codeText.trim();
+    if (!typedCode) return;
+    setCheckingCode(true);
+    try {
+      const res = await apiRequest("POST", "/api/billing/checkout/coach/code", { code: typedCode, months });
+      setApplied((await res.json()) as AppliedCoachCode);
+    } catch (err) {
+      setApplied(null);
+      toast.error(err instanceof Error ? err.message : t("That code isn't valid"));
+    } finally {
+      setCheckingCode(false);
+    }
+  }
 
   function toggle(id: string, on: boolean) {
     setAddOns((current) => (on ? [...current, id] : current.filter((a) => a !== id)));
@@ -66,6 +95,7 @@ export function CoachPlanBuilder({
         months,
         addOns,
         agreedToCreditTerms: agreed,
+        ...(code ? { code: code.code } : {}),
       });
       const { url } = await res.json();
       window.location.href = url;
@@ -153,11 +183,64 @@ export function CoachPlanBuilder({
           <span>{t("Total for {months}", { months: monthsText })}</span>
           <span data-testid="plan-total">{formatCents(quote.totalCents)}</span>
         </div>
-        <p className="text-xs text-muted-foreground">
-          {quote.months === 1
-            ? t("Tax is added at checkout. Renews every month until you turn renewal off.")
-            : t("Tax is added at checkout. Renews every {count} months until you turn renewal off.", { count: quote.months })}
-        </p>
+        {freeUntil ? (
+          <div className="space-y-1 pt-1" data-testid="plan-after-free-days">
+            <div className="flex justify-between font-semibold">
+              <span>{t("Due today")}</span>
+              <span>{formatCents(0)}</span>
+            </div>
+            <p className="text-sm">
+              {t("Code {code}: free for {count} days, until {date}.", { code: code!.code, count: code?.kind === "free_time" ? code.freeDays : 0, date: freeUntilText })}
+            </p>
+            <p className="text-sm font-medium">
+              {t("On {date} your card is charged {price} for {months}, then {price} every {months} until you turn renewal off. Tax is added.", {
+                date: freeUntilText,
+                price: formatCents(quote.totalCents),
+                months: monthsText,
+              })}
+            </p>
+            <p className="text-xs text-muted-foreground">
+              {t("You can change the number of athletes or the length, or turn renewal off, any time before {date}. Your first bill comes then.", { date: freeUntilText })}
+            </p>
+          </div>
+        ) : (
+          <p className="text-xs text-muted-foreground">
+            {quote.months === 1
+              ? t("Tax is added at checkout. Renews every month until you turn renewal off.")
+              : t("Tax is added at checkout. Renews every {count} months until you turn renewal off.", { count: quote.months })}
+          </p>
+        )}
+        {code?.kind === "percent_off" && (
+          <p className="text-sm">
+            {t("Code {code}: {percent}% off for {count} months, taken off at checkout.", {
+              code: code.code,
+              percent: code.percentOff,
+              count: code.months,
+            })}
+          </p>
+        )}
+      </div>
+
+      <div className="flex flex-col gap-1">
+        <Label htmlFor="planCode" className="text-sm">{t("Code (optional)")}</Label>
+        <div className="flex gap-2">
+          <Input
+            id="planCode"
+            value={codeText}
+            autoCapitalize="characters"
+            onChange={(e) => {
+              setCodeText(e.target.value);
+              setApplied(null);
+            }}
+            placeholder={t("e.g. COACH90")}
+          />
+          <Button type="button" variant="outline" onClick={() => void checkCode()} disabled={!codeText.trim() || checkingCode}>
+            {checkingCode ? t("Checking...") : t("Apply")}
+          </Button>
+        </div>
+        {applied?.kind === "percent_off" && months !== 1 && (
+          <p className="text-xs text-muted-foreground">{t("This code takes a percent off monthly bills. Choose 1 month to use it.")}</p>
+        )}
       </div>
 
       <label className="flex items-start gap-2 text-sm">
@@ -167,7 +250,11 @@ export function CoachPlanBuilder({
 
       <Button onClick={() => void checkout()} disabled={!agreed || !athletesValid || starting} className="w-fit">
         <CreditCard className="h-4 w-4" />
-        {starting ? t("Opening checkout...") : t("Pay {price}", { price: formatCents(quote.totalCents) })}
+        {starting
+          ? t("Opening checkout...")
+          : code?.kind === "free_time"
+            ? t("Start {count} free days", { count: code.freeDays })
+            : t("Pay {price}", { price: formatCents(quote.totalCents) })}
       </Button>
       <SubscriptionLegalLinks
         compact
@@ -184,15 +271,29 @@ export function CoachPlanBuilder({
 /** The plan once it is on a card: its length, the renewal date and switch, and pause. */
 export function CoachPlanTermControls({
   term,
+  athletes,
   onChanged,
 }: {
-  term: { termMonths: number; renewsAt: string | null; autoRenew: boolean; pausedAt: string | null };
+  term: { termMonths: number; renewsAt: string | null; autoRenew: boolean; pausedAt: string | null; freeUntil?: string | null };
+  /** The athletes the plan is for now, to start the change-while-free editor from. */
+  athletes: number;
   onChanged: () => void;
 }) {
   const t = useT();
-  const [busy, setBusy] = useState<null | "pause" | "resume" | "renew">(null);
+  const [busy, setBusy] = useState<null | "pause" | "resume" | "renew" | "change">(null);
+  const [changing, setChanging] = useState(false);
+  const [changeAthletes, setChangeAthletes] = useState<string | null>(null);
+  const [changeMonths, setChangeMonths] = useState<number | null>(null);
+  const freeUntilText = term.freeUntil
+    ? t.date(new Date(term.freeUntil), { month: "short", day: "numeric", year: "numeric" })
+    : "";
+  const nextAthletes = Number(changeAthletes ?? String(athletes));
+  const nextAthletesValid = Number.isInteger(nextAthletes) && nextAthletes >= 1 && nextAthletes <= 5000;
+  const nextMonths = changeMonths ?? term.termMonths;
+  const nextQuote = quoteCoachPlan({ athletes: nextAthletesValid ? nextAthletes : 1, months: nextMonths, addOns: [] });
+  const nextMonthsText = t.plural(nextMonths, "{count} month", "{count} months");
 
-  async function post(path: string, body: unknown, which: "pause" | "resume" | "renew", done: string) {
+  async function post(path: string, body: unknown, which: "pause" | "resume" | "renew" | "change", done: string) {
     setBusy(which);
     try {
       const res = await apiRequest("POST", path, body);
@@ -218,13 +319,90 @@ export function CoachPlanTermControls({
           <span className="text-muted-foreground">{t("Billed every")}</span>
           <span>{t.plural(term.termMonths, "{count} month", "{count} months")}</span>
         </div>
-        {term.renewsAt && !paused && (
+        {term.freeUntil && !paused && (
+          <div className="flex justify-between" data-testid="plan-free-until">
+            <span className="text-muted-foreground">{t("Free until")}</span>
+            <span>{freeUntilText}</span>
+          </div>
+        )}
+        {term.renewsAt && !paused && !term.freeUntil && (
           <div className="flex justify-between">
             <span className="text-muted-foreground">{term.autoRenew ? t("Renews on") : t("Ends on")}</span>
             <span>{t.date(new Date(term.renewsAt), { month: "short", day: "numeric", year: "numeric" })}</span>
           </div>
         )}
       </div>
+
+      {term.freeUntil && !paused && (
+        <div className="space-y-2 rounded-md bg-surface-elevated p-3 text-sm" data-testid="plan-change-while-free">
+          <p>
+            {t("Your first bill comes on {date}. You can change the number of athletes or the length, or turn renewal off, before then.", { date: freeUntilText })}
+          </p>
+          {changing ? (
+            <div className="space-y-2">
+              <div className="grid grid-cols-2 gap-3">
+                <div className="flex flex-col gap-1">
+                  <Label htmlFor="changeAthletes" className="text-sm">{t("Athletes")}</Label>
+                  <Input
+                    id="changeAthletes"
+                    type="number"
+                    inputMode="numeric"
+                    min={1}
+                    max={5000}
+                    value={changeAthletes ?? String(athletes)}
+                    onChange={(e) => setChangeAthletes(e.target.value)}
+                  />
+                </div>
+                <div className="flex flex-col gap-1">
+                  <Label htmlFor="changeMonths" className="text-sm">{t("Months")}</Label>
+                  <Select value={String(nextMonths)} onValueChange={(v) => setChangeMonths(Number(v))}>
+                    <SelectTrigger id="changeMonths">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {TERM_MONTH_OPTIONS.map((m) => (
+                        <SelectItem key={m} value={String(m)}>
+                          {t.plural(m, "{count} month", "{count} months")}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+              <p className="font-medium">
+                {t("On {date} your card is charged {price} for {months}, plus any add-ons on your plan. Tax is added.", {
+                  date: freeUntilText,
+                  price: formatCents(nextQuote.totalCents),
+                  months: nextMonthsText,
+                })}
+              </p>
+              <div className="flex flex-wrap gap-2">
+                <Button
+                  size="sm"
+                  disabled={busy !== null || !nextAthletesValid}
+                  onClick={() =>
+                    void post(
+                      "/api/coach/plan/change-during-free-time",
+                      { athletes: nextAthletes, months: nextMonths },
+                      "change",
+                      t("Plan changed. Still free until {date}.", { date: freeUntilText }),
+                    ).then(() => setChanging(false))
+                  }
+                >
+                  {busy === "change" ? t("Saving...") : t("Save changes")}
+                </Button>
+                <Button size="sm" variant="ghost" onClick={() => setChanging(false)}>
+                  {t("Cancel")}
+                </Button>
+              </div>
+            </div>
+          ) : (
+            <Button size="sm" variant="outline" onClick={() => setChanging(true)}>
+              {t("Change plan")}
+            </Button>
+          )}
+        </div>
+      )}
 
       {paused ? (
         <p className="rounded-md bg-surface-elevated p-3 text-sm">

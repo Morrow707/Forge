@@ -1087,6 +1087,10 @@ export async function createCoachSubscriptionCheckout(
   plan: { athletes: number; months: number; addOns: readonly string[] },
   successUrl: string,
   cancelUrl: string,
+  /** A Forge code the route has already checked (promo-codes.ts coachCheckoutCodeFor). Free
+   *  days go on the subscription as a trial, so they are the same at every plan length; a
+   *  percent-off coupon is only ever passed on a 1-month plan. */
+  code?: { codeId: number; freeDays: number } | { codeId: number; couponId: string },
 ): Promise<CheckoutResult> {
   const closed = chargingClosed();
   if (closed) return closed;
@@ -1135,15 +1139,29 @@ export async function createCoachSubscriptionCheckout(
     addOns: quote.chargedAddOns.join(","),
     quotedMonthlyCents: String(coachMonthlyCents(quote.athletes)),
     quotedTermCents: String(quote.totalCents),
+    ...(code ? { promoCodeId: String(code.codeId) } : {}),
+    ...(code && "freeDays" in code ? { freeDays: String(code.freeDays) } : {}),
   };
+  const freeDays = code && "freeDays" in code ? code.freeDays : 0;
+  const couponId = code && "couponId" in code ? code.couponId : null;
+  // A Forge code that was typed in the builder replaces Stripe's own code box (Stripe refuses a
+  // session carrying both a discount and the box, and a code stacked on the free days would give
+  // more than the code says). With no Forge code, the box is offered on a monthly plan only; see
+  // createFreeAgentTierCheckout.
   const session = await stripe.checkout.sessions.create({
     mode: "subscription",
-    // The type-a-code box only on a monthly plan; see createFreeAgentTierCheckout.
-    ...(quote.months === 1 ? { allow_promotion_codes: true } : {}),
+    ...(couponId
+      ? { discounts: [{ coupon: couponId }] }
+      : !code && quote.months === 1
+        ? { allow_promotion_codes: true }
+        : {}),
+    // The card is taken today even when nothing is charged today, so the plan bills itself when
+    // the free days end.
+    ...(code ? { payment_method_collection: "always" as const } : {}),
     ...(await baseSessionParams(userId, userEmail)),
     line_items: lineItems,
     metadata,
-    subscription_data: { metadata },
+    subscription_data: { metadata, ...(freeDays > 0 ? { trial_period_days: freeDays } : {}) },
     success_url: successUrl,
     cancel_url: cancelUrl,
   });
@@ -1236,6 +1254,80 @@ function termMonthsOf(sub: Stripe.Subscription): number {
 /** Every Stripe subscription this program pays on: the plan and any add-on bought on its own. */
 async function liveCoachSubscriptionIds(userId: number): Promise<string[]> {
   return liveStripeSubscriptionIdsFor(userId);
+}
+
+/** CHANGE THE PLAN WHILE IT IS STILL FREE (2026-12-11, with COACH90). Scott: "show plainly what
+ *  they'll owe after the 90 days ... and that they can change their plan before then." While the
+ *  subscription is in its free days nothing has been charged, so the athletes and the length can
+ *  change in place with no proration and the free days are kept: Stripe keeps `trial_end` on an
+ *  item change. Every line moves to the new length together, because one subscription bills all
+ *  its lines on one schedule; an add-on stays on the plan at the new length. Once the free days
+ *  are over this answers with a sentence and changes nothing: from then on more athletes are
+ *  charged for the months left and fewer are a credit (syncCoachSubscriptionBand). */
+export async function changeCoachPlanDuringFreeTime(
+  userId: number,
+  plan: { athletes: number; months: number },
+): Promise<{ ok: true; athletes: number; months: number } | { error: string }> {
+  const closed = chargingClosed();
+  if (closed) return closed;
+  const stripe = getStripeClient();
+  if (!stripe) return { error: "Billing isn't configured yet." };
+  if (!isTermMonths(plan.months)) return { error: "Pick 1 to 12 months." };
+  const row = await storage.getSubscriptionForUser(userId);
+  if (!row?.stripeSubscriptionId || row.accountType !== "coach") {
+    return { error: "There is no plan on a card to change." };
+  }
+  let sub: Stripe.Subscription;
+  try {
+    sub = await stripe.subscriptions.retrieve(row.stripeSubscriptionId);
+  } catch (err) {
+    return { error: `Couldn't read your plan: ${(err as Error).message}` };
+  }
+  if (sub.status !== "trialing") {
+    return {
+      error:
+        "Your free days are over, so the length can't be changed now. Change the number of athletes on the plan above, or turn off renewal and build a new plan when this one ends.",
+    };
+  }
+  const perAthlete = await coachPerAthleteTermPriceId(stripe, plan.months);
+  if (!perAthlete) return { error: `No Stripe price is set up for the coach plan at ${termLabel(plan.months)} yet.` };
+  const items: Stripe.SubscriptionUpdateParams.Item[] = [];
+  for (const item of sub.items.data) {
+    if (await isCoachPerAthletePrice(stripe, item.price)) {
+      items.push({ id: item.id, price: perAthlete, quantity: plan.athletes });
+      continue;
+    }
+    // An add-on line: found by its product, then moved to the same add-on at the new length.
+    const itemProduct = typeof item.price.product === "string" ? item.price.product : item.price.product?.id;
+    let moved = false;
+    for (const addOnId of PLAN_BUILDER_ADD_ON_IDS) {
+      const monthly = coachAddOnPriceId(addOnId);
+      const addOnProduct = monthly ? await productOfPrice(stripe, monthly) : null;
+      if (addOnProduct && addOnProduct === itemProduct) {
+        const price = await coachAddOnTermPriceId(stripe, addOnId, plan.months);
+        if (!price) {
+          return { error: `No Stripe price is set up for ${BILLING_ADD_ONS[addOnId].label} at ${termLabel(plan.months)} yet.` };
+        }
+        items.push({ id: item.id, price, quantity: item.quantity ?? 1 });
+        moved = true;
+        break;
+      }
+    }
+    if (!moved) return { error: "Your plan has a line Forge doesn't recognise, so it was left as it is. Ask Forge support." };
+  }
+  try {
+    await stripe.subscriptions.update(sub.id, { items, proration_behavior: "none" });
+  } catch (err) {
+    return { error: `Couldn't change your plan: ${(err as Error).message}` };
+  }
+  await storage.setPlannedAthleteCount(userId, plan.athletes);
+  await storage.updateSubscriptionByUserId(userId, { termMonths: plan.months });
+  await storage.logBillingEvent(userId, "coach.plan.changed_during_free_time", {
+    subscriptionId: sub.id,
+    athletes: plan.athletes,
+    months: plan.months,
+  });
+  return { ok: true, athletes: plan.athletes, months: plan.months };
 }
 
 /** AUTO-RENEW, ON BY DEFAULT, THE COACH'S TO TURN OFF ANY TIME BEFORE THE RENEWAL. Off is
@@ -1406,6 +1498,8 @@ export async function coachPlanTermStatus(userId: number): Promise<{
   autoRenew: boolean;
   pausedAt: string | null;
   status: string | null;
+  /** While the plan is in its free days (a code like COACH90): the day the first bill comes. */
+  freeUntil: string | null;
 }> {
   const row = await storage.getSubscriptionForUser(userId);
   const user = await storage.getUser(userId);
@@ -1420,6 +1514,10 @@ export async function coachPlanTermStatus(userId: number): Promise<{
     autoRenew: !(row?.cancelAtPeriodEnd ?? false),
     pausedAt: user?.planPausedAt ? user.planPausedAt.toISOString() : null,
     status: row?.status ?? null,
+    freeUntil:
+      row?.status === "trialing" && row.trialEndsAt && row.trialEndsAt.getTime() > Date.now()
+        ? row.trialEndsAt.toISOString()
+        : null,
   };
 }
 
@@ -2218,10 +2316,16 @@ export async function handleStripeWebhookEvent(event: Stripe.Event): Promise<voi
         // hasCoachesCorner's own comment above), so this is the inert value the row would have
         // carried had signup created it.
         const termMonthsMeta = Number(session.metadata?.termMonths);
+        // A plan bought with a free-time code starts on Stripe as a trial of those days; the row
+        // says so, so the plan screen can show when the first bill comes.
+        const freeDaysMeta = Number(session.metadata?.freeDays);
+        const freeUntil =
+          Number.isInteger(freeDaysMeta) && freeDaysMeta > 0 ? new Date(Date.now() + freeDaysMeta * 86_400_000) : null;
         await storage.upsertSubscriptionByUserId(userId, {
           accountType: "coach",
           tier: "base",
-          status: "active",
+          status: freeUntil ? "trialing" : "active",
+          ...(freeUntil ? { trialEndsAt: freeUntil } : {}),
           stripeCustomerId: customerId,
           stripeSubscriptionId: session.subscription,
           cancelAtPeriodEnd: false,
@@ -2229,6 +2333,17 @@ export async function handleStripeWebhookEvent(event: Stripe.Event): Promise<voi
         });
         // A new plan is a running plan: a program that paused, then bought afresh, is unpaused.
         await storage.setCoachPlanPaused(userId, null);
+        // A Forge code that rode this checkout is spent now, as on the Free Agent path above.
+        const coachPromoCodeId = Number(session.metadata?.promoCodeId);
+        if (Number.isInteger(coachPromoCodeId) && coachPromoCodeId > 0) {
+          try {
+            if (!(await storage.hasRedeemedCode(userId, coachPromoCodeId))) {
+              await storage.recordCodeRedemption(userId, coachPromoCodeId);
+            }
+          } catch (err) {
+            console.warn(`Promo code ${coachPromoCodeId} redemption not recorded for user ${userId}: ${(err as Error).message}`);
+          }
+        }
         // THE ADD-ONS THAT RODE THE PLAN (2026-12-11). The plan builder puts them on this one
         // subscription at the plan's length, so each is granted on THIS subscription's handle:
         // when the plan ends, endAddOnsForDeletedStripeSubscription ends them with it, and a
@@ -2304,6 +2419,9 @@ export async function handleStripeWebhookEvent(event: Stripe.Event): Promise<voi
         cancelAtPeriodEnd: sub.cancel_at_period_end,
         currentPeriodEnd: currentPeriodEndSec != null ? new Date(currentPeriodEndSec * 1000) : undefined,
         termMonths: termMonthsOf(sub),
+        // The free days a code put on the plan; written only when Stripe has some, so a row whose
+        // trial date came from somewhere else is never cleared by an ordinary renewal.
+        ...(sub.trial_end ? { trialEndsAt: new Date(sub.trial_end * 1000) } : {}),
       });
       if (updated) {
         await storage.logBillingEvent(

@@ -41,12 +41,14 @@ describe("the web rail: every sale checkout accepts a Stripe promotion code", ()
         // whole bill free. So the two plan checkouts gate the box on the length; the add-on and
         // guardian-free sales still offer it unconditionally.
         expect(head).toContain("allow_promotion_codes: true");
-        if (head.includes("discounts:")) {
+        if (head.includes("!code && quote.months === 1")) {
+          // The coach plan: the box on a monthly plan with no Forge code typed; a Forge code
+          // (COACH90) replaces it, as free days at any length or a coupon on a monthly plan.
+          expect(head).toContain("couponId\n      ? { discounts: [{ coupon: couponId }] }");
+        } else if (head.includes("discounts:")) {
           expect(head).toContain(
             "discount ? { discounts: [{ coupon: discount.couponId }] } : months === 1 ? { allow_promotion_codes: true } : {}",
           );
-        } else if (head.includes("quote.months")) {
-          expect(head).toContain("quote.months === 1 ? { allow_promotion_codes: true } : {}");
         }
       }
     }
