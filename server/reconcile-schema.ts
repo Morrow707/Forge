@@ -4251,6 +4251,10 @@ CREATE TABLE IF NOT EXISTS "weight_room_set_marks" (
   "updated_at" timestamp NOT NULL DEFAULT now()
 );
 CREATE UNIQUE INDEX IF NOT EXISTS "weight_room_set_marks_unique" ON "weight_room_set_marks" ("athlete_id", "date", "exercise_id", "set_number");
+-- The nine station items of 2026-12-11: coach note chips, a taken-back best, jersey numbers.
+ALTER TABLE "weight_room_athlete_days" ADD COLUMN IF NOT EXISTS "notes" json;
+ALTER TABLE "weight_room_set_marks" ADD COLUMN IF NOT EXISTS "best_undone" boolean NOT NULL DEFAULT false;
+ALTER TABLE "team_members" ADD COLUMN IF NOT EXISTS "jersey_number" text;
 
 CREATE TABLE IF NOT EXISTS "weight_room_guests" (
   "id" serial PRIMARY KEY,

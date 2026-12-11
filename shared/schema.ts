@@ -1334,6 +1334,9 @@ export const teamMembers = pgTable(
     athleteId: integer("athlete_id")
       .notNull()
       .references(() => users.id, { onDelete: "cascade" }),
+    /** The number on the athlete's jersey for this team. The weight room station shows it when two
+     * athletes would otherwise read the same. Typed by the coach; never required. */
+    jerseyNumber: text("jersey_number"),
   },
   (table) => ({
     pairIdx: uniqueIndex("team_member_pair_idx").on(
@@ -12849,6 +12852,8 @@ export const weightRoomAthleteDays = pgTable(
     date: date("date").notNull(),
     status: text("status"),
     swaps: json("swaps").$type<Record<string, number>>(),
+    /** The coach's note chips for this athlete today (Depth, Knees in ...). */
+    notes: json("notes").$type<string[]>(),
   },
   (table) => ({
     teamAthleteDateUnique: uniqueIndex("weight_room_athlete_days_unique").on(table.teamId, table.athleteId, table.date),
@@ -12872,6 +12877,8 @@ export const weightRoomSetMarks = pgTable(
     felt: text("felt"),
     deviceId: integer("device_id"),
     practiceId: integer("practice_id"),
+    /** The coach took back a new best typed on a phone: the set stays, it stops counting as a best. */
+    bestUndone: boolean("best_undone").notNull().default(false),
     updatedAt: timestamp("updated_at").notNull().defaultNow(),
   },
   (table) => ({
@@ -12879,7 +12886,7 @@ export const weightRoomSetMarks = pgTable(
   }),
 );
 
-export type WeightRoomGuestSet = { exerciseId: number; setNumber: number; reps: string | null; weight: string | null; unit: "lbs" | "kg" };
+export type WeightRoomGuestSet = { exerciseId: number; setNumber: number; reps: string | null; weight: string | null; unit: "lbs" | "kg"; missedReps?: number; felt?: string | null };
 
 /** Somebody lifting today who is not in Forge yet, by the name typed at the rack. Their sets wait
  * here until the coach links them to an account. */

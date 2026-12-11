@@ -256,8 +256,10 @@ const SPACES = /\s+/;
 // https://regex101.com/?regex=%5E.&flags=&testString=d
 const FIRST_CHARACTER = /^./;
 
-/** "Caleb D." for everyone, and "Caleb Da." where two people on the team would read the same. */
-export function stationNames(people: readonly { id: number; name: string }[]): Map<number, string> {
+/** "Caleb D." for everyone. Where two people on the team would read the same, each shows their
+ * jersey number ("Caleb D. #12") when the coach has typed one, and more letters of the last name
+ * ("Caleb Dia.") when not. */
+export function stationNames(people: readonly { id: number; name: string; jersey?: string | null }[]): Map<number, string> {
   const parts = (name: string) => name.trim().split(SPACES).filter(Boolean);
   const short = (name: string, letters: number) => {
     const p = parts(name);
@@ -269,7 +271,30 @@ export function stationNames(people: readonly { id: number; name: string }[]): M
   const first = new Map(people.map((person) => [person.id, short(person.name, 1)]));
   const counts = [...first.values()].reduce((map, label) => map.set(label, (map.get(label) ?? 0) + 1), new Map<string, number>());
   const LONGER = 3;
-  return new Map(people.map((person) => [person.id, (counts.get(first.get(person.id) ?? "") ?? 0) > 1 ? short(person.name, LONGER) : (first.get(person.id) ?? "Athlete")]));
+  const told = (person: { id: number; name: string; jersey?: string | null }) => {
+    const jersey = person.jersey?.trim();
+    return jersey ? `${first.get(person.id) ?? "Athlete"} #${jersey}` : short(person.name, LONGER);
+  };
+  return new Map(people.map((person) => [person.id, (counts.get(first.get(person.id) ?? "") ?? 0) > 1 ? told(person) : (first.get(person.id) ?? "Athlete")]));
+}
+
+/* ---------------------------------------------------------------- coach notes and bar speed */
+
+/** The notes a coach can put on an athlete for the day, one tap each. */
+export const COACH_NOTES = ["Depth", "Knees in", "Bar speed good", "Go up next week"] as const;
+export type CoachNote = (typeof COACH_NOTES)[number];
+
+/** How far the next set moves when the bar was outside the athlete's speed zone. */
+const SPEED_STEP_SHARE = 0.05;
+
+/** The weight to try next, from how fast the last set moved against the athlete's zone: slower
+ * than the zone goes down one step of five percent, faster goes up one, inside stays. A first
+ * rule, not a fitted one. Null with no zone, no speed or no weight. */
+export function nextWeightFromSpeed(weight: number, speedMps: number | null, zone: { lowMps: number; highMps: number } | null, unit: StationUnit): number | null {
+  if (zone == null || speedMps == null || !(weight > 0)) return null;
+  if (speedMps < zone.lowMps) return roundToLoadable(weight * (1 - SPEED_STEP_SHARE), unit);
+  if (speedMps > zone.highMps) return roundToLoadable(weight * (1 + SPEED_STEP_SHARE), unit);
+  return roundToLoadable(weight, unit);
 }
 
 /* ---------------------------------------------------------------- what the server sends */
@@ -292,6 +317,12 @@ export type StationPerson = {
   setsTotal: number;
   /** Training is locked for this athlete until documents are on file. */
   blocked: boolean;
+  /** The coach's note chips for today. */
+  notes: string[];
+  /** Best estimated max, in pounds, on the day's first barbell lift, from sets logged before today. */
+  best: number | null;
+  /** The jersey number the coach typed for this team, if any. */
+  jersey: string | null;
 };
 
 export type StationGuest = { id: number; name: string; rack: number | null; setsDone: number };
@@ -301,6 +332,8 @@ export type StationState = {
   colours: { main: string; second: string } | null;
   device: { id: number; kind: string; rack: number | null; label: string | null };
   blocks: StationBlock[];
+  /** The lift the "best" on each person is for, when the day has one. */
+  bestLift: string | null;
   /** Which block each rack is on, by rack number. */
   rackBlocks: Record<string, number>;
   people: StationPerson[];
@@ -317,6 +350,10 @@ export type StationLoggedSet = {
   best: boolean;
   missedReps: number;
   felt: Feel | null;
+  /** Typed on a phone that joined with the code, not on a rack tablet. */
+  fromPhone: boolean;
+  /** Mean bar speed from a bar sensor the school owns, when one read this set. Never the camera. */
+  speedMps: number | null;
 };
 
 export type StationAthleteLift = {
@@ -330,12 +367,16 @@ export type StationAthleteLift = {
   last: { weight: number; reps: number } | null;
   unit: StationUnit;
   logged: StationLoggedSet[];
+  /** The speed zone the coach set for this athlete on this lift, if any. */
+  zone: { lowMps: number; highMps: number } | null;
 };
 
 export type StationRackDetail = {
   rack: number;
   block: number;
   athletes: { id: number; lifts: StationAthleteLift[] }[];
+  /** Walk-up names at this rack, with the sets saved for each lift of the block. */
+  guests: { id: number; lifts: { exerciseId: number; logged: StationLoggedSet[] }[] }[];
 };
 
 export type StationSetInput = {
