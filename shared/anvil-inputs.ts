@@ -204,6 +204,8 @@ export const NOT_A_SIGNAL_TABLE: Record<string, string> = {
     "Private text messages between a coach and one athlete they coach (server/coach-messages.ts). A conversation, not a measurement, and reading it for a signal would use private words for something neither party was told about.",
   coach_athlete_message_reads:
     "When each party last opened a coach-athlete message thread, for unread counts. A read marker about an inbox, not anything the athlete did or measured.",
+  coach_message_blocks:
+    "One party of a coach-athlete message thread stopped messages in it (server/coach-messages.ts). A switch on a conversation, not anything the athlete did or measured.",
   // A COACH'S OWN QUESTIONS (2026-11-19). Free-form answers to questions each program writes for
   // itself, worded differently on every roster and reworded at will; nothing compares across
   // athletes or across time, so there is no signal to read.

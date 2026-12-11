@@ -355,7 +355,13 @@ describe("no athlete route writes something another athlete reads", () => {
   it("an athlete write named like a message, post, reply or thread is a guarded coach-message route", () => {
     const social = athleteWrites.filter((r) => SOCIAL.test(r.path));
     expect(social.map((r) => r.path), "the coach-messaging send route is discovered").toContain("/api/athlete/messages/:coachId");
-    const unguarded = social.filter((r) => !(/coachingRelationship\(/.test(r.span) && /sendPermitFor\(/.test(r.span))).map((r) => `${r.file} ${r.path}`);
+    // The one other social-named athlete write is the BLOCK switch (2026-12-11): it sends no words
+    // to anybody. It stops messages in the athlete's own thread with a coach, still resolved through
+    // the coaching relationship, and it never reaches the one insert into the message table.
+    const stopsMessagesOnly = (span: string) => /coachingRelationship\(/.test(span) && /setBlock\(/.test(span) && !/insertCoachMessage\(/.test(span);
+    const unguarded = social
+      .filter((r) => !(/coachingRelationship\(/.test(r.span) && /sendPermitFor\(/.test(r.span)) && !stopsMessagesOnly(r.span))
+      .map((r) => `${r.file} ${r.path}`);
     expect(unguarded).toEqual([]);
   });
 

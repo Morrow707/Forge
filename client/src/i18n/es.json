@@ -7461,5 +7461,19 @@
   "Plan changed. Still free until {date}.": "Plan cambiado. Sigue gratis hasta el {date}.",
   "Save changes": "Guardar cambios",
   "You can change the number of athletes or the length, or turn renewal off, any time before {date}. Your first bill comes then.": "Puedes cambiar el número de atletas o la duración, o desactivar la renovación, en cualquier momento antes del {date}. Tu primera factura llega entonces.",
-  "Your first bill comes on {date}. You can change the number of athletes or the length, or turn renewal off, before then.": "Tu primera factura llega el {date}. Antes de esa fecha puedes cambiar el número de atletas o la duración, o desactivar la renovación."
+  "Your first bill comes on {date}. You can change the number of athletes or the length, or turn renewal off, before then.": "Tu primera factura llega el {date}. Antes de esa fecha puedes cambiar el número de atletas o la duración, o desactivar la renovación.",
+  "Reported": "Reportado",
+  "Report": "Reportar",
+  "Reported. Forge reviews every report.": "Reportado. Forge revisa cada reporte.",
+  "Couldn't send that report, try again": "No se pudo enviar el reporte, inténtalo de nuevo",
+  "Couldn't change that, try again": "No se pudo cambiar, inténtalo de nuevo",
+  "Allow messages again": "Permitir mensajes otra vez",
+  "Stop messages": "Detener mensajes",
+  "What is wrong with this message? (optional)": "¿Qué tiene de malo este mensaje? (opcional)",
+  "Why you are reporting this message": "Por qué reportas este mensaje",
+  "Send report to Forge": "Enviar reporte a Forge",
+  "You stopped messages in this conversation. Nothing new can be sent until you allow them again.": "Detuviste los mensajes en esta conversación. No se puede enviar nada nuevo hasta que los permitas otra vez.",
+  "Messages are stopped in this conversation.": "Los mensajes están detenidos en esta conversación.",
+  "You already reported this message. Forge has it.": "Ya reportaste este mensaje. Forge lo tiene.",
+  "This is your own message. Use Remove to take it back.": "Este es tu propio mensaje. Usa Quitar para retirarlo."
 }

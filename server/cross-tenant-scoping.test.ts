@@ -117,6 +117,9 @@ const OWNERSHIP_CHECKS = [
   // removeOwnMessage filters on the caller as the sender, so another person's id is a miss.
   "coachingRelationship(",
   "removeOwnMessage(",
+  // reportMessage answers "not found" unless the caller is the other party of the message's own
+  // thread, or the linked guardian of the minor athlete in it (getAthleteForGuardianScoped).
+  "reportMessage(",
   // Same shape, server/weight-room.ts: takes the caller's id first and updates only a display
   // link whose coach_id is that id, so another coach's link id matches nothing.
   "revokeDisplayLink",
