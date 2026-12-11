@@ -43,6 +43,10 @@ import { join } from "node:path";
  * team, every athlete gets ... photo food logging included") and the reworded pricing and food sentences,
  * after coached athletes got the meal photo: main read 177,576 bytes gzipped, this change 178,189 (+613).
  * Raw size stays inside 572 kB.
+ * RAISED 2026-12-11, raw 572 -> 573 kB, for the weight room station's entrance: the "Weight Room
+ * Entrance" link on the sign-in page and the /weight-room route (the station itself is a lazy chunk).
+ * Main read 585,772 bytes with a fresh build (44 over, unnoticed because this runs only after a build);
+ * this change 586,282 (+510).
  *
  * Runs only when dist/public exists (CI builds after `npm test`; a developer who has not built
  * sees it skipped, not failed). scripts/check-first-paint.mjs is the build-time twin that always
@@ -50,7 +54,7 @@ import { join } from "node:path";
 const DIST = join(__dirname, "..", "..", "..", "dist", "public");
 const built = existsSync(join(DIST, "index.html"));
 
-const EAGER_BUDGET_BYTES = 572 * 1024;
+const EAGER_BUDGET_BYTES = 573 * 1024;
 const EAGER_BUDGET_GZIP_BYTES = 175 * 1024;
 
 /** Chunks that must never be on the first paint, and what each one is. */

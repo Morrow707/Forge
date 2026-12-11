@@ -176,6 +176,9 @@ const coachNav: NavItem[] = [
   // covered, and asking them for it.
   { href: "/coach/athlete-documents", label: msg("Athlete Documents"), icon: FileWarning, overflow: true },
   { href: "/coach/about", label: msg("About"), icon: Info, overflow: true },
+  // A signed-in phone used as a rack screen for a while (schools with no tablets). Nobody is
+  // signed out; Leave weight room puts this profile back.
+  { href: "/weight-room?phone=1", label: msg("Weight Room Entrance"), icon: Dumbbell, overflow: true },
   { href: "/legal", label: msg("Terms & Privacy"), icon: Scale, overflow: true },
 ];
 
@@ -237,6 +240,8 @@ const athleteNav: NavItem[] = [
   { href: "/athlete/video-bank", label: msg("Video Bank"), icon: Video, overflow: true },
   { href: "/documents", label: msg("Documents"), icon: FileCheck2, overflow: true },
   { href: "/athlete/about", label: msg("About"), icon: Info },
+  // The same door for an athlete's phone: a rack screen for a while, with the coach's code.
+  { href: "/weight-room?phone=1", label: msg("Weight Room Entrance"), icon: Dumbbell, overflow: true },
   { href: "/legal", label: msg("Terms & Privacy"), icon: Scale, overflow: true },
 ];
 

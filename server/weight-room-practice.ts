@@ -47,7 +47,7 @@ import {
   type WeightRoomGuestSet,
 } from "@shared/schema";
 import { shiftIsoDate } from "@shared/athlete-day";
-import { documentGate, scheduledDays, stationAthletes, stationDateAllowed, storedEntriesOf, STATION_REPLAY_DAYS } from "./weight-room";
+import { assertOwnsTeam, documentGate, scheduledDays, stationAthletes, stationDateAllowed, storedEntriesOf, STATION_REPLAY_DAYS } from "./weight-room";
 import { hashDisplayToken, mergeStationSets, setWasFilmed } from "./weight-room-merge";
 import {
   blocksOf,
@@ -380,6 +380,7 @@ async function rackDetail(practice: Practice, rack: number): Promise<StationRack
                   weight: s.weight,
                   unit: asUnit((s as { weightUnit?: string | null }).weightUnit),
                   filmed: setWasFilmed(s as unknown as Record<string, unknown>),
+                  best: Boolean((s as { isPr?: boolean | null }).isPr),
                   missedReps: mark?.missedReps ?? 0,
                   felt: (mark?.felt as Feel | null | undefined) ?? null,
                 };
@@ -816,16 +817,17 @@ export function registerWeightRoomPracticeRoutes(app: Express): void {
 
   /* ---- the coach ---- */
 
-  /** The practice named in the URL, when its team is one this coach may run. */
-  const coachPractice = async (req: Request): Promise<Practice> => {
-    const user = reader(req);
-    const [practice] = await db.select().from(weightRoomPractices).where(eq(weightRoomPractices.id, Number(req.params.practiceId)));
-    if (!practice || !(await stationAthletes(user.id, practice.teamId))) throw new StationError(NOT_FOUND, "Practice not found");
-    return practice;
+  /** The practice named in the URL. Each handler then holds its team against the caller with
+   * assertOwnsTeam (narrowed for an assigned assistant), so another program's coach gets 404. */
+  const practiceById = async (id: number): Promise<Practice | null> => {
+    const [practice] = await db.select().from(weightRoomPractices).where(eq(weightRoomPractices.id, id));
+    return practice ?? null;
   };
+  const notFound = () => new StationError(NOT_FOUND, "Practice not found");
 
   app.get("/api/coach/weight-room/teams/:teamId/practice", coachOnly, guarded(async (req, res) => {
     const user = reader(req);
+    if (!(await assertOwnsTeam(user.id, Number(req.params.teamId)))) throw new StationError(NOT_FOUND, "Team not found");
     const team = await teamFor(user.id, Number(req.params.teamId));
     const practice = await openPractice(team.id);
     res.json({
@@ -840,6 +842,7 @@ export function registerWeightRoomPracticeRoutes(app: Express): void {
 
   app.post("/api/coach/weight-room/teams/:teamId/station-settings", coachOnly, guarded(async (req, res) => {
     const user = reader(req);
+    if (!(await assertOwnsTeam(user.id, Number(req.params.teamId)))) throw new StationError(NOT_FOUND, "Team not found");
     const team = await teamFor(user.id, Number(req.params.teamId));
     const parsed = z
       .object({ stationName: z.string().trim().max(NAME_MAX).optional(), codePrefix: z.string().trim().optional(), rackCount: z.number().int().min(1).max(MAX_RACKS).optional() })
@@ -864,6 +867,7 @@ export function registerWeightRoomPracticeRoutes(app: Express): void {
 
   app.post("/api/coach/weight-room/teams/:teamId/practice", coachOnly, guarded(async (req, res) => {
     const user = reader(req);
+    if (!(await assertOwnsTeam(user.id, Number(req.params.teamId)))) throw new StationError(NOT_FOUND, "Team not found");
     const team = await teamFor(user.id, Number(req.params.teamId));
     const today = isoDay.safeParse(req.body?.today);
     const utc = utcToday();
@@ -879,7 +883,9 @@ export function registerWeightRoomPracticeRoutes(app: Express): void {
   }));
 
   app.post("/api/coach/weight-room/practices/:practiceId/new-code", coachOnly, guarded(async (req, res) => {
-    const practice = await coachPractice(req);
+    const user = reader(req);
+    const practice = await practiceById(Number(req.params.practiceId));
+    if (!practice || !(await assertOwnsTeam(user.id, practice.teamId))) throw notFound();
     const digits = await freshDigits(practice.codePrefix);
     await db.update(weightRoomPractices).set({ codeDigits: digits }).where(eq(weightRoomPractices.id, practice.id));
     forget(practice.id);
@@ -887,18 +893,25 @@ export function registerWeightRoomPracticeRoutes(app: Express): void {
   }));
 
   app.post("/api/coach/weight-room/practices/:practiceId/end", coachOnly, guarded(async (req, res) => {
-    const practice = await coachPractice(req);
+    const user = reader(req);
+    const practice = await practiceById(Number(req.params.practiceId));
+    if (!practice || !(await assertOwnsTeam(user.id, practice.teamId))) throw notFound();
     await db.update(weightRoomPractices).set({ endedAt: new Date() }).where(eq(weightRoomPractices.id, practice.id));
     forget(practice.id);
     res.json(await summaryOf({ ...practice, endedAt: new Date() }));
   }));
 
   app.get("/api/coach/weight-room/practices/:practiceId/summary", coachOnly, guarded(async (req, res) => {
-    res.json(await summaryOf(await coachPractice(req)));
+    const user = reader(req);
+    const practice = await practiceById(Number(req.params.practiceId));
+    if (!practice || !(await assertOwnsTeam(user.id, practice.teamId))) throw notFound();
+    res.json(await summaryOf(practice));
   }));
 
   app.get("/api/coach/weight-room/practices/:practiceId/devices", coachOnly, guarded(async (req, res) => {
-    const practice = await coachPractice(req);
+    const user = reader(req);
+    const practice = await practiceById(Number(req.params.practiceId));
+    if (!practice || !(await assertOwnsTeam(user.id, practice.teamId))) throw notFound();
     const rows = await db
       .select()
       .from(weightRoomDevices)
@@ -908,7 +921,9 @@ export function registerWeightRoomPracticeRoutes(app: Express): void {
   }));
 
   app.post("/api/coach/weight-room/practices/:practiceId/devices/:deviceId", coachOnly, guarded(async (req, res) => {
-    const practice = await coachPractice(req);
+    const user = reader(req);
+    const practice = await practiceById(Number(req.params.practiceId));
+    if (!practice || !(await assertOwnsTeam(user.id, practice.teamId))) throw notFound();
     const parsed = z.object({ label: z.string().trim().max(LABEL_MAX).optional(), off: z.boolean().optional() }).safeParse(req.body);
     if (!parsed.success) throw new StationError(BAD_REQUEST, "That could not be saved.");
     await db
@@ -919,7 +934,9 @@ export function registerWeightRoomPracticeRoutes(app: Express): void {
   }));
 
   app.post("/api/coach/weight-room/practices/:practiceId/day-changes", coachOnly, guarded(async (req, res) => {
-    const practice = await coachPractice(req);
+    const user = reader(req);
+    const practice = await practiceById(Number(req.params.practiceId));
+    if (!practice || !(await assertOwnsTeam(user.id, practice.teamId))) throw notFound();
     const parsed = z
       .object({ exerciseId: z.number().int().positive(), sets: z.number().int().min(1).max(SET_NUMBER_MAX).optional(), reps: z.string().trim().min(1).max(REPS_MAX).optional() })
       .safeParse(req.body);
@@ -932,7 +949,9 @@ export function registerWeightRoomPracticeRoutes(app: Express): void {
   }));
 
   app.post("/api/coach/weight-room/practices/:practiceId/guests/:guestId/link", coachOnly, guarded(async (req, res) => {
-    const practice = await coachPractice(req);
+    const user = reader(req);
+    const practice = await practiceById(Number(req.params.practiceId));
+    if (!practice || !(await assertOwnsTeam(user.id, practice.teamId))) throw notFound();
     const parsed = z.object({ athleteId: z.number().int().positive() }).safeParse(req.body);
     if (!parsed.success) throw new StationError(BAD_REQUEST, "Pick the athlete this is.");
     res.json(await linkGuest(practice, Number(req.params.guestId), parsed.data.athleteId));

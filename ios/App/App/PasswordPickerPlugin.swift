@@ -359,11 +359,17 @@ final class NativeLoginViewController: UIViewController {
             "Are you an admin? ", link: "Log in here", target: self, action: #selector(adminTapped)
         )
 
+        // THE WEIGHT ROOM ENTRANCE (2026-12-10). A rack tablet has nobody signed in: this opens
+        // the station's code screen. Small, as Scott asked; the web sign-in page has the same link.
+        let weightRoom = Self.footerRow(
+            "", link: "Weight Room Entrance", target: self, action: #selector(weightRoomTapped)
+        )
+
         let cardStack = UIStackView(arrangedSubviews: [
             cardTitle,
             emailLabel, usernameField,
             passwordRow, passwordField,
-            signInButton, signUp, adminLogin,
+            signInButton, signUp, adminLogin, weightRoom,
         ])
         cardStack.axis = .vertical
         cardStack.spacing = 10
@@ -372,6 +378,7 @@ final class NativeLoginViewController: UIViewController {
         cardStack.setCustomSpacing(20, after: passwordField)
         cardStack.setCustomSpacing(20, after: signInButton)   // mt-5
         cardStack.setCustomSpacing(8, after: signUp)          // mt-2
+        cardStack.setCustomSpacing(8, after: adminLogin)      // mt-2
         cardStack.translatesAutoresizingMaskIntoConstraints = false
 
         let cardView = UIView()
@@ -664,6 +671,7 @@ final class NativeLoginViewController: UIViewController {
     @objc private func forgotTapped() { finish(.navigate(path: "/forgot-password")) }
     @objc private func signUpTapped() { finish(.navigate(path: "/signup")) }
     @objc private func adminTapped() { finish(.navigate(path: "/admin/login")) }
+    @objc private func weightRoomTapped() { finish(.navigate(path: "/weight-room")) }
 
     private func finish(_ outcome: Outcome) {
         guard !finished else { return }

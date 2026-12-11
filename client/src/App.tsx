@@ -118,6 +118,9 @@ const CoachLeaderboard = lazy(withLoadTimeout(() => import("@/pages/coach/leader
 const CoachWeightRoom = lazy(withLoadTimeout(() => import("@/pages/coach/weight-room")));
 const CoachWeightRoomStation = lazy(withLoadTimeout(() => import("@/pages/coach/weight-room-station")));
 const WeightRoomTvPage = lazy(withLoadTimeout(() => import("@/pages/weight-room-tv")));
+// The weight room station with many tablets (2026-12-10): no session, a practice code opens it.
+const WeightRoomStationPage = lazy(withLoadTimeout(() => import("@/pages/weight-room")));
+
 const CoachTeamBoard = lazy(withLoadTimeout(() => import("@/pages/coach/team-board")));
 const CoachMessages = lazy(withLoadTimeout(() => import("@/pages/coach/messages")));
 const CoachMyCalendar = lazy(withLoadTimeout(() => import("@/pages/coach/my-calendar")));
@@ -621,6 +624,8 @@ function Router() {
         {/* The gym TV: no session, the display link's token is the credential. noindex (see
             NOINDEX_PREFIXES and the page's own robots meta). */}
         <Route path="/tv/:token" component={WeightRoomTvPage} />
+        {/* A rack tablet or a phone used as one: the practice code is the way in, not a login. */}
+        <Route path="/weight-room" component={WeightRoomStationPage} />
         <Route path="/coach/leaderboard">
           <ProtectedRoute role="coach" component={CoachLeaderboard} />
         </Route>

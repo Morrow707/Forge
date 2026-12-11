@@ -9214,3 +9214,17 @@ knows Smith Machine, Safety Squat Bar, Flywheel, GHD, Stability Ball, Slider, Hu
   hold refusal), the program can still be removed; the athlete gets one in-app notification (`calendar_changed`, no
   email) per change. `own-calendar.itest.ts` (11 cases, five mutations caught); both screens watched in a browser at
   390px. Client: `verify_build`.
+- **2026-12-10: THE WEIGHT ROOM STATION WITH A TABLET AT EVERY RACK IS BUILT.** Design, decisions and the
+  built / not built / not checked lists are in `docs/weight-room-station/README.md`; read it before touching the
+  station. A coach starts practice for a team (`/coach/weight-room`, Start weight room) and gets a code like
+  CAL-5786. A tablet with NOBODY SIGNED IN opens Weight Room Entrance (`/weight-room`) and types it; the server
+  gives it a token (hash stored, `weight_room_devices`) that opens that one practice and no other route
+  (`server/weight-room-practice.ts`, header `x-station-token`, read only by the station's own routes). Every set
+  goes through the 2026-11-21 station's merge and `storage.submitWorkoutLog` as the practice's coach, so a filmed
+  set is never overwritten and two tablets add to each other. Shared rules (code, plates, kinds of lift, blocks)
+  are `shared/weight-room-station.ts`. The older single-tablet station (`/coach/weight-room/station/:teamId`) is
+  unchanged. iPhone: only the station turns sideways (`AppDelegate.weightRoomStationOpen`, set through
+  `AppIconPlugin.setStationOpen` because a new Swift file would need adding to the Xcode project by hand).
+  New tables: `weight_room_practices`, `_devices`, `_rack_places`, `_athlete_days`, `_set_marks`, `_guests`;
+  three columns on `teams`. `weight-room-practice.itest.ts`, `shared/weight-room-station.test.ts`; every screen
+  driven in a browser against real Postgres. Not run on a tablet or a phone.

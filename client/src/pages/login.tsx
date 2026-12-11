@@ -266,6 +266,12 @@ export default function LoginPage() {
                   </Link>
                 </p>
               )}
+              {/* A rack tablet has nobody signed in: this opens the station's code screen. */}
+              <p className="mt-2 text-center text-sm text-muted-foreground">
+                <Link href="/weight-room" className="font-semibold text-primary hover:underline">
+                  {t("Weight Room Entrance")}
+                </Link>
+              </p>
               {/* The pricing page lists the coach plan, which is sold on the web and never in
                   the app, so the native app does not link to it (App Store guideline 3.1.1). */}
               {!Capacitor.isNativePlatform() && (

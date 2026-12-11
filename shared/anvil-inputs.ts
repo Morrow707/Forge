@@ -219,6 +219,14 @@ export const NOT_A_SIGNAL_TABLE: Record<string, string> = {
   // starting with "weight" as a fitted number; this is a table name.
   "weight_room_station_entries":
     "An audit row saying a day was saved from a coach's shared weight-room tablet (server/weight-room.ts): which coach, which day, which revision. The sets themselves are ordinary workout_set_entries, which the Anvil already reads; this row records the device, not the athlete.",
+  // THE WEIGHT ROOM STATION WITH MANY TABLETS (2026-12-10). Quoted for the same reason as the
+  // key above. Where an athlete stands and what a coach marked; none is a measurement.
+  "weight_room_rack_places":
+    "Which rack a coach put an athlete at (server/weight-room-practice.ts). A grouping the coach chose for the room; it says nothing about the athlete's body or training.",
+  "weight_room_athlete_days":
+    "A coach's Out today or Limited today mark and a different lift picked for a limited athlete, per athlete per day. It is the coach's word for one practice with no reason attached, so it is not read as an injury or a restriction; the sets that were done already reach the Anvil through workout_logs.",
+  "weight_room_set_marks":
+    "What a rack tablet knows about a hand-typed set that the workout log has no column for: reps missed, a one-tap easy / right / hard, and which device typed it. A tap at a shared screen, often by whoever is holding the tablet, so it is not treated as the athlete's own rating of effort; the set itself is an ordinary workout_set_entries row the Anvil already reads.",
   // ATTENDANCE AND PARENT SUMMARY (2026-11-21). A coach's room mark, and the bookkeeping for a
   // guardian's weekly email; none of it is a measurement of the athlete.
   attendance_records:

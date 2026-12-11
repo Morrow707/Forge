@@ -29,6 +29,12 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     // starts portrait rather than reopening stuck sideways.
     static var landscapeCaptureActive = false
 
+    // THE WEIGHT ROOM STATION TURNS, AND IS THE ONLY SCREEN ON AN IPHONE THAT DOES (Scott,
+    // 2026-12-10: "i only want this one thing to rotate, the weight room station"). Set by
+    // AppIconPlugin.setStationOpen while the station page is mounted. In memory on purpose, like
+    // the flag above: a relaunch starts upright.
+    static var weightRoomStationOpen = false
+
     func application(
         _ application: UIApplication,
         supportedInterfaceOrientationsFor window: UIWindow?
@@ -39,6 +45,9 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         // happened to settle.
         if AppDelegate.landscapeCaptureActive {
             return .landscape
+        }
+        if AppDelegate.weightRoomStationOpen {
+            return UIDevice.current.userInterfaceIdiom == .pad ? .all : .allButUpsideDown
         }
         // iPad has always been free to rotate (see Info.plist) and nothing about the sprint
         // change should take that away.

@@ -13,6 +13,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { ReadFailed } from "@/components/read-failed";
 import { apiRequest, getJson, queryClient } from "@/lib/queryClient";
 import { setStationLock, stationPath } from "@/lib/weight-room-lock";
+import { StartWeightRoomCard } from "@/components/weight-room/start-weight-room-card";
 import { Dumbbell, Tv, Copy, Trash2, FileText, Upload } from "lucide-react";
 import { WeightRoomSheetEditor } from "@/components/weight-room-sheet-editor";
 import { WeightRoomSheetUploadDialog } from "@/components/weight-room-sheet-upload-dialog";
@@ -67,6 +68,7 @@ export default function CoachWeightRoomPage() {
   return (
     <AppShell title={t("Weight Room")}>
       <div className="mx-auto max-w-3xl space-y-6">
+        {teamList.length > 0 && <StartWeightRoomCard teams={teamList} />}
         <Card>
           <CardContent className="space-y-4 p-6">
             <div className="flex items-center gap-2">

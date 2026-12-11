@@ -313,6 +313,8 @@ export type StationLoggedSet = {
   weight: string | null;
   unit: StationUnit | null;
   filmed: boolean;
+  /** Forge marked this set a new best when it was saved (the same flag the athlete's own app shows). */
+  best: boolean;
   missedReps: number;
   felt: Feel | null;
 };

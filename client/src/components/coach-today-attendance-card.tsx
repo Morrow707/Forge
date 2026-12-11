@@ -87,6 +87,10 @@ export function CoachTodayAttendanceCard() {
             </CardTitle>
             <CardDescription>{t("Who has a session today, whether they logged it, and who was here.")}</CardDescription>
           </div>
+          {/* The way into the station with a tablet at every rack: the card it opens starts practice. */}
+          <Button asChild variant="outline" size="sm">
+            <Link href="/coach/weight-room">{t("Start weight room")}</Link>
+          </Button>
           {today.data && today.data.teams.length > 0 && (
             <Select value={teamId} onValueChange={setTeamId}>
               <SelectTrigger className="w-[160px]" data-testid="select-attendance-team">

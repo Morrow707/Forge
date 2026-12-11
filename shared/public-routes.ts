@@ -250,6 +250,8 @@ export const NOINDEX_PREFIXES = [
   "/dev",
   // A gym TV's display link (2026-11-21): a team's names behind a token, never a search result.
   "/tv",
+  // The weight room station (2026-12-10): a rack tablet's screen behind a practice code.
+  "/weight-room",
 ];
 
 /** Every route that needs a session, by prefix. Not in NOINDEX_PREFIXES because those are the

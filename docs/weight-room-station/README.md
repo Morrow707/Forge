@@ -1,6 +1,12 @@
-# Weight room station: proposed design (2026-12-10)
+# Weight room station (designed and built 2026-12-10)
 
-Not built. `mock.html` is the working mock Scott approved piece by piece in one session
+BUILT the same day on Scott's "build it all out and upload". The app's station is at `/weight-room`
+(`client/src/pages/weight-room.tsx`, `client/src/components/weight-room/`, `weight-room.css`),
+its data layer is `client/src/lib/station-api.ts`, the shared rules are
+`shared/weight-room-station.ts`, and the server is `server/weight-room-practice.ts`. See
+"What is built, and what is not" at the end of this file.
+
+`mock.html` is the working mock Scott approved piece by piece in one session
 (published as a Claude artifact). Open it in a browser wrapped in a plain HTML page, or
 republish it. Its last tab, "Build plan", is the build order.
 
@@ -72,3 +78,33 @@ athlete's app" line.
 
 Kept: "fixing set N", "Too late to undo", the wrong-code message, "Nobody was signed out", the bodyweight and
 timed-lift lines, "Their first set starts it", and "No account needed" under Weight Room Entrance.
+
+## What is built, and what is not (2026-12-10)
+
+Built and run in a real browser against a real database: Weight Room Entrance on both sign-in
+screens and in a signed-in phone's menu; Start weight room (the coach's Weight Room page, linked
+from the dashboard's Today card); the code (three letters the coach can change, four numbers Forge
+makes) and its QR square, which opens `/weight-room?code=...`; pick a rack; the plate pad with
+Load and Deload, other bars, pounds and kilos; reps, missed rep, easy / right / hard; Save and
+next; undo for ten seconds; fixing a saved set; dumbbell, bodyweight and timed lifts; blocks with
+Rotate and Back; supersets; Big view; Whole rack; Out and Limited today; a different lift for a
+limited athlete; add an athlete to a rack; a walk-up name for today and linking it to an athlete;
+Set the racks; the coach's phone (racks, tablets, change today, new numbers, team name, rack
+count); End practice and the summary; both looks; team colours from Full Personalization; a set
+typed with no connection waits on the device and sends when the connection returns; a gold "new
+best" tag on a saved set; a three-step walk-through.
+
+NOT built, each for a stated reason:
+- Coach note chips (Depth, Knees in ...) and the summary's coach notes: no table for them yet.
+- "From a phone" mark on a new best and its one-tap undo: Scott has not confirmed that reading.
+- Film this set: the station takes no video; a coach films with the phone camera path.
+- Jersey numbers: Forge stores none, so two athletes who would read the same show more letters
+  of the last name ("Caleb Dia." / "Caleb Dun.").
+- An in-app QR scanner: the QR square is a link, read by the tablet's own camera.
+- Strongest first on Set the racks: the list is by name.
+- A walk-up name's saved sets cannot be listed or fixed at the rack, and have no target.
+- Out and Limited do not write to the attendance page.
+- Bar speed at the rack: later, as planned.
+
+NOT checked: a real tablet or iPhone (the iPhone turning and the native sign-in link are
+compile-checked only), Spanish on screen, and reopening a tablet that was fully closed while offline.

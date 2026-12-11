@@ -13,8 +13,34 @@ public class AppIconPlugin: CAPPlugin, CAPBridgedPlugin {
     public let jsName = "AppIcon"
     public let pluginMethods: [CAPPluginMethod] = [
         CAPPluginMethod(name: "getIcon", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "setIcon", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "setIcon", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "setStationOpen", returnType: CAPPluginReturnPromise)
     ]
+
+    // THE WEIGHT ROOM STATION'S ROTATION (2026-12-10). It lives on this plugin, and not in a file
+    // of its own, because a new Swift file has to be added to the Xcode project by hand and this
+    // one is already in it. `open` true lets an iPhone turn sideways while the station is on
+    // screen; false puts every other screen back upright (AppDelegate reads the flag).
+    @objc func setStationOpen(_ call: CAPPluginCall) {
+        let open = call.getBool("open") ?? false
+        DispatchQueue.main.async {
+            AppDelegate.weightRoomStationOpen = open
+            // The same two steps the sprint camera takes (AvBodyTrackingPlugin): tell UIKit to
+            // ask the app delegate again, and, when closing on an iPhone, turn it back upright.
+            // Both need iOS 16; on 15 the answer still changes at the next turn of the device.
+            if #available(iOS 16.0, *),
+               let scene = UIApplication.shared.connectedScenes
+                   .compactMap({ $0 as? UIWindowScene })
+                   .first(where: { $0.activationState == .foregroundActive })
+                   ?? UIApplication.shared.connectedScenes.compactMap({ $0 as? UIWindowScene }).first {
+                scene.windows.first?.rootViewController?.setNeedsUpdateOfSupportedInterfaceOrientations()
+                if !open && UIDevice.current.userInterfaceIdiom != .pad {
+                    scene.requestGeometryUpdate(.iOS(interfaceOrientations: .portrait)) { _ in }
+                }
+            }
+            call.resolve(["open": open])
+        }
+    }
 
     @objc func getIcon(_ call: CAPPluginCall) {
         DispatchQueue.main.async {
