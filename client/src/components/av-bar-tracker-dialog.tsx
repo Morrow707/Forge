@@ -28,6 +28,8 @@ import {
   type StoredBodyModel,
   type AthleteBodyModel,
   type LimbKey,
+  LIFTS_WHERE_THE_SKELETON_VOTES,
+  SKELETON_UNEARNED_UNCERTAINTY,
 } from "@shared/athlete-body-model";
 import { framesAtTheLift, measureLegVisibility, measureLimbsInMetres, measureLimbSpansInUnits, type LegVisibility } from "@/lib/measure-limbs";
 import { measureBodyLoss } from "@/lib/body-loss";
@@ -1482,9 +1484,24 @@ export function AvBarTrackerDialog({
     const skeleton = athleteSkeleton(bodyModel as StoredBodyModel | null | undefined);
     const skeletonReading = readBodyModel(skeleton.model, measureLimbSpansInUnits(liftFrames));
     const bodyModelVotes = LIFTS_WHERE_THE_BODY_MODEL_VOTES.includes(exerciseName);
-    const skeletonVotes = skeletonReading != null && skeletonReading.limbsVoting >= SKELETON_MIN_BONES_TO_VOTE;
+    // It votes at the uncertainty it states only on a lift whose recorded readings beat the blend
+    // (LIFTS_WHERE_THE_SKELETON_VOTES); everywhere else it still votes, at no tighter than
+    // SKELETON_UNEARNED_UNCERTAINTY, so it is heard and cannot carry the blend (round thirty-nine).
+    // A vote that has earned its place comes first: where this lift's own remembered bones vote
+    // (LIFTS_WHERE_THE_BODY_MODEL_VOTES) and the skeleton has not earned its, the bones vote instead.
+    const skeletonEarned = LIFTS_WHERE_THE_SKELETON_VOTES.includes(exerciseName);
+    const skeletonVotes =
+      skeletonReading != null &&
+      skeletonReading.limbsVoting >= SKELETON_MIN_BONES_TO_VOTE &&
+      (skeletonEarned || !(bodyModelReading && bodyModelVotes));
     const bodyModelScale = skeletonVotes
-      ? { source: "body_model" as const, scale: skeletonReading.scale, uncertaintyFraction: skeletonReading.uncertaintyFraction }
+      ? {
+          source: "body_model" as const,
+          scale: skeletonReading.scale,
+          uncertaintyFraction: skeletonEarned
+            ? skeletonReading.uncertaintyFraction
+            : Math.max(skeletonReading.uncertaintyFraction, SKELETON_UNEARNED_UNCERTAINTY),
+        }
       : bodyModelReading && bodyModelVotes
         ? { source: "body_model" as const, scale: bodyModelReading.scale, uncertaintyFraction: bodyModelReading.uncertaintyFraction }
         : null;

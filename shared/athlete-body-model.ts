@@ -325,6 +325,27 @@ export function bonesAcrossLifts(
  * a reading, NOT a ruler: read as one on the 2026-12-07 takes they sat 14-23% over the scale the
  * OVR requires, because Vision's joints give shorter bones than the tables do. */
 export const SKELETON_MIN_BONES_TO_VOTE = 2;
+/** WHERE THE SKELETON VOTES AT THE UNCERTAINTY IT STATES, by the same rule as
+ *  LIFTS_WHERE_THE_BODY_MODEL_VOTES: a lift enters when the skeleton's readings sit closer to the
+ *  OVR than the blend did across that lift's sensor-paired sets. EMPTY from 2026-12-14 (round
+ *  thirty-nine, Scott: "if we know what my body dimensions are ... how are we 22% off? ... What is
+ *  overwatch doing?"). It voted at its own 0.08-0.18 on every bar lift from 2026-12-07 and read the
+ *  scale low on the paired takes since: RDL -22% and -31%, squat -9%. Its bones were taught on takes
+ *  whose scale was itself low (its torso 0.48m where Apple's 3D skeleton, scaled to the athlete's
+ *  height, reads 0.54m), and it agreed with the 3D skeleton and with LiDAR (whose hand distance is the
+ *  floor distance times a 3D-pose depth ratio), so overwatch counted three readings that share one
+ *  source as three witnesses and outvoted the plate. Off the list it still votes, as a grain of salt
+ *  (SKELETON_UNEARNED_UNCERTAINTY), and where the lift's own bones have earned their vote they vote
+ *  instead of it. It reads, records (calibration.bodySkeleton) and learns on every take; it never
+ *  blocks (Rule #1) and is not tuned. */
+export const LIFTS_WHERE_THE_SKELETON_VOTES: readonly string[] = [];
+/** HOW LOOSELY IT VOTES WHERE IT HAS NOT EARNED IT (Scott, same day: "trust them as a grain of salt
+ *  until confidence is 90% or higher but take it into account ... everything is a learning moment").
+ *  Costed on the eight paired takes it voted on: at 0.3 they sit within half a point of where they
+ *  sat with its vote gone (one-arm row left 0.87 -> 0.34, right -0.07 -> -0.32, squat set 1 -1.33 ->
+ *  -1.52, dumbbell press -7.55 -> -7.72); at its own stated 0.08-0.18 the RDL set 2 read -21.65 and
+ *  the squat set 1 -2.61. 0.2 costs more and 0.5 is within 0.1 of 0.3. */
+export const SKELETON_UNEARNED_UNCERTAINTY = 0.3;
 /** This many out-of-band readings of a settled bone in a row, all on one side, re-open it. */
 export const REFUSALS_THAT_REOPEN_A_BONE = 3;
 export const SKELETON_TEACHERS = ["plate", "gravity", "grip_width", "lidar"] as const;

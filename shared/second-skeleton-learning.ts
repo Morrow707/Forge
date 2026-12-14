@@ -50,8 +50,10 @@ export type SecondSkeletonLearning = {
   evidence: SecondSkeletonVersion["evidence"] | null;
 };
 
+// Through unknown: JSON infers each version's joints as its own object type, and versions with
+// different joints (the first two, 2026-12-14) make a union the record type cannot be cast from.
 export const SECOND_SKELETON_VERSIONS: readonly SecondSkeletonVersion[] = (
-  versionsOnRecord as { versions: SecondSkeletonVersion[] }
+  versionsOnRecord as unknown as { versions: SecondSkeletonVersion[] }
 ).versions;
 
 const MIN_TAKES = 3;

@@ -1,11 +1,11 @@
 {
   "Back Squat": {
-    "sets": 21,
-    "meanAbsPct": 3.15
+    "sets": 22,
+    "meanAbsPct": 3.18
   },
   "Romanian Deadlift": {
-    "sets": 19,
-    "meanAbsPct": 6.53
+    "sets": 20,
+    "meanAbsPct": 7.04
   },
   "Bench Press": {
     "sets": 12,
@@ -21,10 +21,10 @@
   },
   "Dumbbell Shoulder Press": {
     "sets": 15,
-    "meanAbsPct": 8.74
+    "meanAbsPct": 8.67
   },
   "Single-Arm Dumbbell Row": {
     "sets": 27,
-    "meanAbsPct": 12.46
+    "meanAbsPct": 12.35
   }
 }

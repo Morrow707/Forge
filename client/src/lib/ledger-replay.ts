@@ -1,4 +1,4 @@
-import { LIFTS_WHERE_THE_BODY_MODEL_VOTES } from "@shared/athlete-body-model";
+import { LIFTS_WHERE_THE_BODY_MODEL_VOTES, LIFTS_WHERE_THE_SKELETON_VOTES, SKELETON_UNEARNED_UNCERTAINTY } from "@shared/athlete-body-model";
 import {
   candidatesAsFilmedWithBodyModel,
   errorPctAgainstSensor,
@@ -74,7 +74,13 @@ export function liveUncertainty(source: string, exercise: string, row?: LedgerRo
   // off the row as filmed. No registry number decides it (round thirty-one, 2026-12-01).
   // THE ATHLETE'S ONE SKELETON STATES ITS OWN UNCERTAINTY ON THE TAKE (how well its settled bones
   // agreed), like LiDAR below; a row whose candidates carry `body_model` carries what it stated.
-  if (source === "body_model" && row?.uncertaintiesAsFilmed.body_model != null) return row.uncertaintiesAsFilmed.body_model;
+  // The row's body_model candidate is the athlete's skeleton (it voted from 2026-12-07): at what it
+  // stated where it has earned its vote, and no tighter than SKELETON_UNEARNED_UNCERTAINTY elsewhere
+  // (round thirty-nine), exactly as the phone does.
+  if (source === "body_model" && row?.uncertaintiesAsFilmed.body_model != null)
+    return LIFTS_WHERE_THE_SKELETON_VOTES.includes(row.exercise)
+      ? row.uncertaintiesAsFilmed.body_model
+      : Math.max(row.uncertaintiesAsFilmed.body_model, SKELETON_UNEARNED_UNCERTAINTY);
   if (source === "lidar") {
     const u = row?.uncertaintiesAsFilmed.lidar;
     if (u == null) throw new Error(`${row?.id ?? exercise}: a LiDAR candidate with no as-filmed uncertainty`);
@@ -122,7 +128,9 @@ export function asFilmedX1000(row: LedgerRow): number {
   if (row.lidarVersionAsFilmed && !version) throw new Error(`${row.id}: LiDAR version "${row.lidarVersionAsFilmed}" is not on record`);
   if (version) row = learnedLidarRow(row, version);
   const blend = blendX1000(candidatesAsFilmedWithBodyModel(row), (s) => {
-    if (s === "body_model" && row.bodyModel) return row.bodyModel.uncertaintyFraction;
+    // row.bodyModel is the per-lift bones; it states its own uncertainty only where IT voted as filmed.
+    // A body_model candidate the skeleton supplied (2026-12-07 to 12-14) keeps its row uncertainty.
+    if (s === "body_model" && row.bodyModel && row.bodyModelVotedAsFilmed) return row.bodyModel.uncertaintyFraction;
     const u = row.uncertaintiesAsFilmed[s];
     if (u == null) throw new Error(`${row.id}: no as-filmed uncertainty for "${s}"`);
     return u;
@@ -156,8 +164,16 @@ export function liveX1000(row: LedgerRow, patch: LedgerSettingsPatch = {}, opts:
     .filter((c) => !(c.source === "plate" && row.plateToGripRatio != null && row.plateToGripRatio < PLATE_TO_GRIP_RATIO_LOW));
   // The remembered bones vote where the phone lets them (LIFTS_WHERE_THE_BODY_MODEL_VOTES), at
   // the uncertainty they stated on the take.
-  const bodyModel = row.bodyModel && LIFTS_WHERE_THE_BODY_MODEL_VOTES.includes(row.exercise) ? row.bodyModel : null;
-  const withBodyModel = bodyModel ? [...candidates, { source: "body_model", scaleX1000: bodyModel.scaleX1000 }] : candidates;
+  // On the phone the skeleton's vote replaces the per-lift bones' (bodyModelScale in the bar tracker),
+  // so a row whose candidates already carry the skeleton gets no second body_model vote.
+  // Where the lift's own bones have earned their vote and the skeleton has not, the bones vote
+  // instead of it (round thirty-nine), as the bar tracker decides.
+  const bonesEarned = row.bodyModel != null && LIFTS_WHERE_THE_BODY_MODEL_VOTES.includes(row.exercise);
+  const skeletonYields = bonesEarned && !LIFTS_WHERE_THE_SKELETON_VOTES.includes(row.exercise);
+  const voting = skeletonYields ? candidates.filter((c) => c.source !== "body_model") : candidates;
+  const skeletonInRow = voting.some((c) => c.source === "body_model");
+  const bodyModel = row.bodyModel && !skeletonInRow && bonesEarned ? row.bodyModel : null;
+  const withBodyModel = bodyModel ? [...voting, { source: "body_model", scaleX1000: bodyModel.scaleX1000 }] : voting;
   const blend = blendX1000(withBodyModel, (s) => (s === "body_model" && bodyModel ? bodyModel.uncertaintyFraction : liveUncertainty(s, row.exercise, row, patch)));
   // The scale is taken at the working hand on a bent-over one-arm lift (round thirty-seven).
   return row.workingHandScaleRatio != null ? blend * row.workingHandScaleRatio : blend;

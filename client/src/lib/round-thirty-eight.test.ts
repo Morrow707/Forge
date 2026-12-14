@@ -272,7 +272,7 @@ describe("each lift's step is its own", () => {
   });
 
   it("every lift filmed today has this round written in its evidence", () => {
-    [SQUAT, RDL, "Box Jump"].forEach((lift) => expect(FITTED_OVERRIDE_EVIDENCE[lift].startsWith(ROUND_HEAD), lift).toBe(true));
+    [SQUAT, RDL, "Box Jump"].forEach((lift) => expect(FITTED_OVERRIDE_EVIDENCE[lift].includes(ROUND_HEAD), lift).toBe(true));
   });
 
   it("both takes are ledger rows, and the RDL has its first learned LiDAR version", () => {

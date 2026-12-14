@@ -4148,6 +4148,16 @@ halves before splitting anything else:
   choice). And a one-arm lift's live take is re-read from the file when its working wrist was unseen
   past 1.0s (`wristGaps`, `maxLiveWorkingWristGapSeconds`); the hook also stopped dropping
   `arbiterTunables` at Record (inert: every lift holds the defaults). Native: `verify_build`, beta.
+- **ROUND THIRTY-NINE, 2026-12-14 (the day's second round): SET 2 OF SQUAT, RDL, BOX JUMP ON BUILD 951, THE FIRST TAKES
+  WITH ROUND THIRTY-EIGHT ON THE PHONE.** The squat's fitted-slope speed held (peak -1.1%). The RDL's arm check acted
+  and the range still read 44.2cm against 56.52 (-21.8%): round thirty-eight's +0.3% was a simulation. The cause is the
+  scale: the plate (known size) read right on average and was outvoted by three rulers that share the 3D skeleton (the
+  stored skeleton, the 3D bone, and LiDAR's hand distance, which is floor distance times a 3D-pose ratio). **The stored
+  skeleton now votes as a grain of salt until it earns its place** (Scott: "trust them as a grain of salt ... but take
+  it into account"; `LIFTS_WHERE_THE_SKELETON_VOTES` empty, `SKELETON_UNEARNED_UNCERTAINTY` 0.3; earned per-lift bones
+  vote first): RDL set 2 -21.65% -> -16.81%. Steps: squat depth 0.21, RDL shoulder floor 0.16, box jump 3D 0.2. **Scott's
+  standard for the cameras: pure unison, every camera votes with trust it has earned, only overwatch above them.** The
+  next build: overwatch trusting the ruler of known size against a group that shares one source. Queued, no upload.
 - **ROUND THIRTY-SIX, 2026-12-08: SET 2 OF BENCH AND PRESS, SETS 3-4 OF THE ROW, THE FIRST TAKES ON BUILD 929.**
   OVR rules (Scott): row 18 reps, the two near 0.4 m/s are set-ups, right arm reps 2-9 then left 11-18; press 13 reps,
   skip the first 3 and the last. As filmed: bench -10.6% range, +23% mean; press +10.7%; row right +93% and 7 of 8;

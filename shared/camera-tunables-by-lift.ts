@@ -413,9 +413,9 @@ export const FITTED_OVERRIDES: Record<string, Partial<CameraTunables>> = {
   // SCALE numbers (ruler uncertainties) survive 2026-11-05; every VELOCITY number fitted before
   // it was fitted on the lowering and is gone -- see VELOCITY_OVERRIDES_REMOVED_2026_11_05 and
   // the-concentric-is-the-way-up.test.ts.
-  "Romanian Deadlift": { depthRulerUncertainty: 0.3, driveOnsetFraction: 0, maxPeakToMeanRatio: 1.66, biacromialToleranceFraction: 0.17, body3DCorrectedUncertainty: 0.09, maxArmLengthMismatch: 0.15, plateOverHandsDisputeGrips: 0.08 },
-  "Back Squat": { heightRulerUncertainty: 0.18, depthRulerUncertainty: 0.22, driveOnsetFraction: 0.01, velocitySmoothingMs: 130, speedLineFit: 1 },
-  "Box Jump": { boxRulerUncertainty: 0.07, heightRulerUncertainty: 0.05, body3DCorrectedUncertainty: 0.19 },
+  "Romanian Deadlift": { depthRulerUncertainty: 0.3, driveOnsetFraction: 0, maxPeakToMeanRatio: 1.66, biacromialToleranceFraction: 0.16, body3DCorrectedUncertainty: 0.09, maxArmLengthMismatch: 0.15, plateOverHandsDisputeGrips: 0.08 },
+  "Back Squat": { heightRulerUncertainty: 0.18, depthRulerUncertainty: 0.21, driveOnsetFraction: 0.01, velocitySmoothingMs: 130, speedLineFit: 1 },
+  "Box Jump": { boxRulerUncertainty: 0.07, heightRulerUncertainty: 0.05, body3DCorrectedUncertainty: 0.2 },
   "Pendlay Row": { depthRulerUncertainty: 0.6 },
   "Dumbbell Shoulder Press": {
     biacromialToleranceFraction: 0.4,
@@ -459,6 +459,11 @@ export const VELOCITY_OVERRIDES_REMOVED_2026_11_05: Record<string, string[]> = {
  *  an override with no evidence here is a number somebody guessed, and the test refuses it. */
 export const FITTED_OVERRIDE_EVIDENCE: Record<string, string> = {
   "Box Jump":
+    "2026-12-14, round thirty-nine (RULE #7), set 2, build 951, OVR reps 2-6: 67.0cm, 1.40, 2.776. Phone 5 jumps = OVR 2-6, rise " +
+    "71.4cm (+6.5%), mean 1.54 (+10.1%), peak 2.95 (+6.3%): a floor scale about 6% high, as on set 1. LiDAR sat on the scale the " +
+    "sensor asks for (3.95) and the height ruler (+7.8%) and 3D bone (+21.8%) pulled the blend up. Step: body3DCorrectedUncertainty " +
+    "0.19 -> 0.20 (the height ruler stays: it has flipped four times). Replayed blends: set 2 -0.05%, set 1 -0.04%, 12-07 -0.09%, " +
+    "11-30 set 4 -0.24%; nothing else filmed at 0.19. " +
     "2026-12-14, round thirty-eight (RULE #7), build 947, live path, 0.5x, OVR reps 2-6 (rep 1 a set-up jump, Scott): 70.8cm, " +
     "mean 1.418, peak 2.776. The phone counted 6 jumps for 5 logged; its jump 1 is the set-up, flagged and left out of the " +
     "averages, so jumps 2-6 are the OVR's reps 2-6. Hip peak 2.84 (+2.3%), best height 70.7cm, mean 1.61 (+13.6%). A bug, fixed " +
@@ -532,6 +537,11 @@ export const FITTED_OVERRIDE_EVIDENCE: Record<string, string> = {
     "about -0.1%, peak -7.3%. Set 1 is unchanged (its box ruler stepped out of the cluster). 0.08 is " +
     "the next step. No box-jump ledger row exists yet; the next filmed box jump is its test.",
   "Back Squat":
+    "2026-12-14, round thirty-nine (the second round of the day, RULE #7), set 2, build 951 (round thirty-eight on the phone), live, 0.5x: " +
+    "OVR 75.54cm / 0.74 / 1.082. Phone 72.0cm (-4.7%), 0.74 (0.0%), 1.07 (-1.1%): the fitted-slope speed held, rep peaks within 0.11. " +
+    "Step: depthRulerUncertainty 0.22 -> 0.21. With the shared skeleton rule of this round in (the athlete's skeleton no longer " +
+    "votes), set 2 -3.62% -> -3.60% and set 1 -1.34% -> -1.33%; the 22 squat sets average 3.11% -> 3.18% (the cost, named). Every " +
+    "other ruler step moved set 2 by 0.05 or less; LiDAR leads at 0.06 and its learning step held (2.73% now, 3.24% held out). " +
     "2026-12-14, round thirty-eight (RULE #7), build 947, live path, 0.5x, OVR 29.44in = 74.78cm / 0.73 / 1.07. 5 of 5, range " +
     "-3.3% (72.3cm), mean 0.0% (0.73; rep for rep 0.71/0.72/0.79/0.67/0.76 against 0.73/0.75/0.78/0.67/0.72), peak +17% (1.25): " +
     "reps 1, 3 and 5 peaked 1.37/1.47/1.25 against the sensor's 1.14/1.17/1.02. The cause: the reported speed differences a " +
@@ -677,6 +687,11 @@ export const FITTED_OVERRIDE_EVIDENCE: Record<string, string> = {
     "high ones, about +0.8% on the blend, replayed on all six squat ledger rows and no other lift's. " +
     "Not a refit of HEIGHT_RULER_UNCERTAINTY, which is shared and was fitted on a squat AND an RDL.",
   "Romanian Deadlift":
+    "2026-12-14, round thirty-nine (RULE #7), set 2, build 951 with the arm check and the riding plate on: OVR 56.52cm / 0.83 / " +
+    "1.42. Phone 44.2cm (-21.8%), 0.67, 1.13. The arm check acted (40 wrists refused) and the two arms read equal (0.98), so this is " +
+    "not set 1's fault. Step: biacromialToleranceFraction 0.17 -> 0.16. With the skeleton out of the vote (shared, this round: " +
+    "set 2 -21.65% -> -16.88%), the step takes set 2 to -16.81% and the 20 RDL sets 7.07% -> 7.04%. The rest of the gap is open: " +
+    "LiDAR reads the RDL about 10% low on both 12-14 sets and 22% high on 12-07; see the status board, round thirty-nine. " +
     "2026-12-14, round thirty-eight (RULE #7), build 947, live path, 0.5x, OVR 20.36in = 51.72cm / 0.70 / 1.20. 8 of 8, range " +
     "-14.5% (44.2cm), mean -30% (0.49), peak -26% (0.89). The cause is the wrists, not the scale: at the bottom of the pulls " +
     "the right wrist was seen at 0.14-0.3 and read 15-20cm up the arm (shoulder to wrist 42-50cm against the left arm's " +
