@@ -9317,7 +9317,9 @@ knows Smith Machine, Safety Squat Bar, Flywheel, GHD, Stability Ball, Slider, Hu
   `maxArmLengthMismatch` 0.15 (`arm-length-watch.ts`) and `plateOverHandsDisputeGrips` 0.08 (`PlateRiding` in
   `equipment-bar-point.ts`). Simulated on the stored take: +0.3% range, 0.0% mean, -3.3% peak; NOT run on a phone.
   Shared rules: a creep into a hold ends the rep (`creepStartBeforeRest`), a jump's apex needs two samples under it
-  (`APEX_DESCENT_SAMPLES`). Squat: its own peak cap 1.6. RDL scale: first learned LiDAR version and the learned ruler
+  (`APEX_DESCENT_SAMPLES`). Squat: the peak read high because the reported speed differenced a moving average over
+  unevenly spaced live frames; the squat now reads speed as a fitted slope (`speedLineFit` 1, per lift; peak +17% ->
+  +3.7% with no cap; a 1.6 cap was tried and removed). RDL scale: first learned LiDAR version and the learned ruler
   trust (3D 0.09, shoulder 0.17, depth 0.3). Box jump: no number moved. Standings: squat 3.15% over 21 sets, RDL 6.53%
   over 19 (was 7.89%).
 - **2026-12-11: THE BUILD TO FILM ON IS 947** (`a94d7c1`, version 1.0.3: round thirty-seven, every tracker on its own

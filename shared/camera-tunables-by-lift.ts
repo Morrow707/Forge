@@ -228,6 +228,9 @@ export type CameraTunables = {
    *  puts the bar before the plate places it for that frame (equipment-bar-point.ts). 0 = the
    *  disagreement is recorded on the take, and the hands keep the point. */
   plateOverHandsDisputeGrips: number;
+  /** 1 = this lift's reported speed is the slope of a line fitted through the positions in the
+   *  smoothing window (bar-tracking.ts slopeSpeeds); 0 = the moving-average difference. */
+  speedLineFit: number;
 };
 
 /** TODAY'S VALUES, and the only place they are written down. Read off the constants they came
@@ -268,6 +271,7 @@ export const SHARED_CAMERA_TUNABLES: Readonly<CameraTunables> = Object.freeze({
   maxYardstickDeviationRatio: 2.0, // MAX_YARDSTICK_DEVIATION_RATIO
   maxArmLengthMismatch: 0, // recorded only until a lift's own take earns it (ARM_LENGTH_RECORD_ONLY)
   plateOverHandsDisputeGrips: 0, // recorded only until a lift's own take earns it (PLATE_DISPUTE_RECORD_ONLY)
+  speedLineFit: 0, // SPEED_LINE_FIT_OFF
 });
 
 /** Which tracker films an identity. The caller knows it -- every tracker dialog names its own
@@ -410,7 +414,7 @@ export const FITTED_OVERRIDES: Record<string, Partial<CameraTunables>> = {
   // it was fitted on the lowering and is gone -- see VELOCITY_OVERRIDES_REMOVED_2026_11_05 and
   // the-concentric-is-the-way-up.test.ts.
   "Romanian Deadlift": { depthRulerUncertainty: 0.3, driveOnsetFraction: 0, maxPeakToMeanRatio: 1.66, biacromialToleranceFraction: 0.17, body3DCorrectedUncertainty: 0.09, maxArmLengthMismatch: 0.15, plateOverHandsDisputeGrips: 0.08 },
-  "Back Squat": { heightRulerUncertainty: 0.18, depthRulerUncertainty: 0.22, driveOnsetFraction: 0.01, velocitySmoothingMs: 130, maxPeakToMeanRatio: 1.6 },
+  "Back Squat": { heightRulerUncertainty: 0.18, depthRulerUncertainty: 0.22, driveOnsetFraction: 0.01, velocitySmoothingMs: 130, speedLineFit: 1 },
   "Box Jump": { boxRulerUncertainty: 0.07, heightRulerUncertainty: 0.05, body3DCorrectedUncertainty: 0.19 },
   "Pendlay Row": { depthRulerUncertainty: 0.6 },
   "Dumbbell Shoulder Press": {
@@ -530,14 +534,17 @@ export const FITTED_OVERRIDE_EVIDENCE: Record<string, string> = {
   "Back Squat":
     "2026-12-14, round thirty-eight (RULE #7), build 947, live path, 0.5x, OVR 29.44in = 74.78cm / 0.73 / 1.07. 5 of 5, range " +
     "-3.3% (72.3cm), mean 0.0% (0.73; rep for rep 0.71/0.72/0.79/0.67/0.76 against 0.73/0.75/0.78/0.67/0.72), peak +17% (1.25): " +
-    "reps 1, 3 and 5 peaked 1.37/1.47/1.25 against the sensor's 1.14/1.17/1.02 on spikes in the shoulder point. The sensor's " +
-    "own peak over mean on a squat is 1.37-1.56 on every take since 11-05 (1.56-1.71 on the two fast 10-01 sets, which a 1.6 cap " +
-    "would read up to 6% low: the cost), so this lift gets its own maxPeakToMeanRatio 2 -> 1.6 " +
-    "(the bench, press and RDL already have one). Replayed: today 1.25 -> 1.15 (+7.5%), the 12-07 take 1.20 -> 1.15 against " +
-    "1.19 (+0.8% -> -3.4%, the cost), 11-09 1.03 -> 0.94, every other stored squat within 0.03. 1.55 is the next step if the " +
-    "peak still reads high. Range: LiDAR led with its learned version and the row reads -2.61% live; no scale number moved. " +
-    "Also, shared: a rep whose end a hold cut is reported to where a creep into the hold began (creepStartBeforeRest), which " +
-    "moves only the held last rep of the 11-23 set 4 and 11-30 set 4 squats (0.62 -> 0.74 and 0.52 -> 0.73 m/s). " +
+    "reps 1, 3 and 5 peaked 1.37/1.47/1.25 against the sensor's 1.14/1.17/1.02. The cause: the reported speed differences a " +
+    "moving average of positions, and on the live path the samples arrive 25-50ms apart (33ms on every file-read squat), so " +
+    "the average leans to whichever side has more samples and the difference swings; the position noise itself is the same " +
+    "0.6-1.0cm on live and file reads. speedLineFit 1 on this lift: the speed is the slope of a line fitted through the " +
+    "window's positions against their own times. Replayed with no cap: 1.11 (+3.7%), reps 1.15/1.14/1.24/0.95/1.05 against " +
+    "1.14/1.13/1.17/0.92/1.02; every file-read squat on record within 0.02 of before (12-07 1.20 -> 1.19 against 1.19). A " +
+    "peak cap of 1.6 was tried first and removed: it trimmed the number and left the cause. Not turned on for other lifts: " +
+    "the bench's stored peaks rise 0.05-0.10 under it (they already read high, and the bench's fault is its trace) and the " +
+    "rows move both ways; each wants its own take. Range: LiDAR led with its learned version, the row reads -2.61% live, no " +
+    "scale number moved. Also, shared: a rep whose end a hold cut is reported to where a creep into the hold began " +
+    "(creepStartBeforeRest), which moves only the held last rep of the 11-23 set 4 and 11-30 set 4 squats. " +
     "2026-12-07, round thirty-four (RULE #7), build 920, file path, 0.5x, in pants on purpose, OVR 30.12in / 0.79 / 1.19. " +
     "5 of 5, range -6.1% (71.8 against 76.5cm), mean -7.6%, peak +0.8%. No number in this record moved. LiDAR led and read " +
     "8.7% under the scale the sensor requires, the same as on 11-30 set 4 (8.7%), so this lift's step is LiDAR's first " +

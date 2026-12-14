@@ -26,7 +26,7 @@ the set). The RDL is "Deadlift" on the OVR.
 
 | take | OVR range / mean / peak | phone as filmed | after this round |
 |---|---|---|---|
-| Back Squat | 74.78cm / 0.73 / 1.07 | 72.3cm (-3.3%), 0.73 (0.0%), 1.25 (+17%) | peak 1.15 (+7.5%) replayed; range -2.61% (ledger) |
+| Back Squat | 74.78cm / 0.73 / 1.07 | 72.3cm (-3.3%), 0.73 (0.0%), 1.25 (+17%) | peak 1.11 (+3.7%) replayed, no cap; range -2.61% (ledger) |
 | RDL | 51.72cm / 0.70 / 1.20 | 44.2cm (-14.5%), 0.49 (-30%), 0.89 (-26%) | 51.9cm (+0.3%), 0.70 (0.0%), 1.16 (-3.3%) SIMULATED |
 | Box Jump (reps 2-6) | 70.8cm rise / 1.418 / 2.776 | best 70.7cm, mean 1.61 (+13.6%), hip peak 2.84 (+2.3%) | mean about 1.46 (+3%), from the stored hip record |
 
@@ -55,7 +55,13 @@ WHAT WORKS NOW (do not undo):
   11-30 set 4 squats' fifth reps.
 - **A jump's apex needs two samples in a row under it** (`APEX_DESCENT_SAMPLES`, shared). One misread hip sample
   ended the search on jumps 5 and 6 (rises 0.32s and 0.43s against about 0.50s).
-- **The squat has its own peak cap, 1.6** (the sensor's squat peak/mean is 1.37-1.56 since 11-05).
+- **The squat reads its speed as a fitted slope** (`speedLineFit` 1, `slopeSpeeds` in bar-tracking.ts). WHY THE PEAK
+  WAS HIGH: the reported speed differenced a moving average of positions; live frames arrive 25-50ms apart (33ms on
+  a file read), the average leans to the side with more samples, and the difference swings. Position noise is the
+  same 0.6-1.0cm on live and file reads. The slope of a line fitted through the window's positions against their own
+  times reads today's reps 1.15/1.14/1.24/0.95/1.05 against the OVR's 1.14/1.13/1.17/0.92/1.02, with no cap, and
+  every file-read squat within 0.02 of before. Per lift: the bench's stored peaks rise 0.05-0.10 under it (its fault
+  is its trace) and the rows move both ways, so each is turned on from its own take.
 - **RDL scale**: its first learned LiDAR version (`lidar-romanian-deadlift-v1`, bias 0.0759) and the learned ruler
   trust the camera memory adopted for it (3D pose 0.09, shoulder floor 0.17, depth 0.3). 19 rows: 7.89% -> 6.53%.
 
@@ -65,6 +71,7 @@ KNOWN NOT TO WORK (do not retry):
   because the lock was on a rack plate for a third of the take.
 - **The arm check at a 0.10 line**: fires on 258 of 335 frames (the arms' ratio wanders 8% in a normal pull).
 - **Cutting a creep with a 10% line**: the creep has bursts to 18% and the walk-back stops inside it.
+- **A peak cap on the squat (1.6)**: tried first this round; it trims the number (+7.5%) and leaves the cause. Removed.
 - **Moving the box jump's height ruler again on one take**: it has gone 0.055, 0.05, 0.055, 0.05 over four rounds.
 
 OPEN, WITH WHAT WAS TRIED AND WHAT THE NEXT TAKE MUST RECORD:
@@ -74,7 +81,8 @@ OPEN, WITH WHAT WAS TRIED AND WHAT THE NEXT TAKE MUST RECORD:
 - **Bench, press and rows are counted only.** The same simulation on the 12-11 bench was not usable (the stored
   record has one shoulder height, and a lying athlete's arms do not hang), so the bench was not turned on. Its
   next take's `handChecks` counts decide.
-- **Squat peak +7.5% after the cap.** The cause is spikes in the shoulder point (35 frames repaired). 1.55 is next.
+- **Squat peak +3.7%, rep 3 +6%.** What is left is the 0.6-1.0cm of position noise at 0.5x; a wider window lowers it
+  (165ms: 1.09) but was not taken on one take. Read the next live squat's rep peaks at 130 before moving it.
 - **Box jump rise scatters**: 81cm on jumps 2-3, 73-74cm on 4-6, OVR 69-72 on all five. Hip landmark noise of about
   3cm at each end. No number reaches it. The apex fix cannot be replayed (the stored hip record is every other
   frame and rises smoothly); the next take's `riseToApexSeconds` should all sit near 0.5.

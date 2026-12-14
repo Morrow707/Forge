@@ -19,6 +19,7 @@ import { join } from "node:path";
 
 import {
   MAX_PLAUSIBLE_LIFT_VELOCITY_MPS,
+  SPEED_LINE_FIT_OFF,
   MAX_PLAUSIBLE_VELOCITY_CHANGE_PCT,
   MIN_TRACKING_CONFIDENCE,
   DEFAULT_MAX_DEVIATION_FRACTION,
@@ -157,6 +158,7 @@ describe("the per-lift numbers are a copy of today's numbers", () => {
     // The two checks on the hands (2026-12-14): recorded only on the shared record.
     expect(SHARED_CAMERA_TUNABLES.maxArmLengthMismatch).toBe(ARM_LENGTH_RECORD_ONLY);
     expect(SHARED_CAMERA_TUNABLES.plateOverHandsDisputeGrips).toBe(PLATE_DISPUTE_RECORD_ONLY);
+    expect(SHARED_CAMERA_TUNABLES.speedLineFit).toBe(SPEED_LINE_FIT_OFF);
   });
 
   it("copies the box ruler's uncertainty from the literal av-jump-tracker-dialog used to carry", () => {
@@ -363,9 +365,9 @@ describe("the records are separate", () => {
   it("says where each number came from", () => {
     const squat = cameraTunablesFor("Back Squat", "squat");
     expect(squat.sources.minRomFractionOfHeight).toBe("rom_bucket");
-    // The squat has had its own peak cap since round thirty-eight (2026-12-14).
-    expect(squat.sources.maxPeakToMeanRatio).toBe("fitted");
-    expect(squat.sources.maxCountTrimPerEdge).toBe("shared");
+    expect(squat.sources.maxPeakToMeanRatio).toBe("shared");
+    // The squat reads its speed as a fitted slope since round thirty-eight (2026-12-14).
+    expect(squat.sources.speedLineFit).toBe("fitted");
     expect(squat.identity).toBe("Back Squat");
   });
 });

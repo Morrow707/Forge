@@ -68,7 +68,8 @@ describe("the 2026-11-05 export replays through each lift's own record", () => {
     const shipped = byId(SQUAT).shipped;
     // within a hundredth since round twenty-five read the drive window's ends between frames
     expect(Math.abs(replay(byId(SQUAT), { driveOnsetFraction: 0.02, velocitySmoothingMs: 165 }).meanVelocityMps! - shipped.meanVelocityMps!)).toBeLessThanOrEqual(0.011);
-    expect(replay(byId(SQUAT), { driveOnsetFraction: 0.02, velocitySmoothingMs: 165 }).peakVelocityMps).toBe(shipped.peakVelocityMps);
+    // within 0.02 since round thirty-eight reads the squat's speed as a fitted slope (1.22 against the shipped 1.20)
+    expect(Math.abs(replay(byId(SQUAT), { driveOnsetFraction: 0.02, velocitySmoothingMs: 165 }).peakVelocityMps! - shipped.peakVelocityMps!)).toBeLessThanOrEqual(0.021);
     expect(byId(SQUAT).trackingDiagnostics.recording.analysisPath).toBe("file");
     expect(byId(RDL).trackingDiagnostics.recording.analysisPath).toBe("live");
   });
@@ -116,8 +117,9 @@ describe("the 2026-11-05 export replays through each lift's own record", () => {
     for (const onset of [0.015, 0.01, 0.005]) expect(replay(byId(SQUAT), { driveOnsetFraction: onset, velocitySmoothingMs: 165 }).meanVelocityMps, `onset ${onset}`).toBe(0.86); // 0.87 before round twenty-five
     expect(replay(byId(SQUAT), { driveOnsetFraction: 0, velocitySmoothingMs: 165 }).meanVelocityMps).toBe(0.84); // 0.85 before round twenty-five
     // and the smoothing is a time window over 33ms samples: 140 and 150 read as 165, 100 as 130
-    for (const sm of [140, 150]) expect(replay(byId(SQUAT), { velocitySmoothingMs: sm }).peakVelocityMps, `smoothing ${sm}`).toBe(1.20);
-    expect(replay(byId(SQUAT), { velocitySmoothingMs: 100 }).peakVelocityMps).toBe(1.22);
+    // (as a fitted slope since round thirty-eight the peak holds 1.22 from 100 to 165: the estimate no longer depends on where the window's edges fall)
+    for (const sm of [140, 150]) expect(replay(byId(SQUAT), { velocitySmoothingMs: sm }).peakVelocityMps, `smoothing ${sm}`).toBe(1.22);
+    expect(replay(byId(SQUAT), { velocitySmoothingMs: 100 }).peakVelocityMps).toBe(1.25); // a 100ms window holds three samples and reads higher
     // and the squat's two numbers reach no other lift's record (the RDL's own 0 is its own, held
     // on its own record and its own evidence)
     for (const name of ["Front Squat", "Bench Press", "Conventional Deadlift"]) {
@@ -261,10 +263,10 @@ describe("the 2026-11-05 export replays through each lift's own record", () => {
     expect(m.romCm).toBe(71.9);
     // 0.84 / +2.4% at round nine's 0 window; 0.85 / +3.7% at round twelve's 0.02.
     expect(m.meanVelocityMps).toBe(0.85);
-    expect(m.peakVelocityMps).toBe(1.26);
+    expect(m.peakVelocityMps).toBe(1.25); // 1.26 before round thirty-eight's fitted slope
     expect(m.romCm! / sensorRomCm(s.reported.romIn) - 1).toBeCloseTo(-0.027, 2);
     expect(m.meanVelocityMps! / s.reported.meanVelocityMps - 1).toBeCloseTo(0.037, 2);
-    expect(m.peakVelocityMps! / s.reported.peakVelocityMps - 1).toBeCloseTo(0.016, 2);
+    expect(m.peakVelocityMps! / s.reported.peakVelocityMps - 1).toBeCloseTo(0.008, 2); // +1.6% before round thirty-eight
     m.repBreakdown.forEach((r: any, i: number) => {
       expect(Math.abs(r.meanVelocityMps - s.reps[i].meanVelocityMps), `rep ${i + 1} mean`).toBeLessThan(0.055);
       // ROUND TWELVE: the drive window is the phase or ONE 33ms sample shorter, where at round

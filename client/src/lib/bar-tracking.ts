@@ -1009,6 +1009,45 @@ function smoothForSpeed(
   return out;
 }
 
+/** The shared record's value for `speedLineFit`: the reported speed is the moving-average
+ *  difference it has always been. */
+export const SPEED_LINE_FIT_OFF = 0;
+
+/**
+ * THE REPORTED SPEED AS A FITTED SLOPE (2026-12-14, the squat's peak).
+ *
+ * The reported series averaged positions over a time window and differenced the result. On a
+ * file read the samples are 33ms apart and that is sound. On the live path they arrive 25-50ms
+ * apart, the average weighs whichever side has more samples, and the difference of two such
+ * averages swings: the 12-14 squat (live) peaked 1.37/1.47/1.25 on three reps where the OVR read
+ * 1.14/1.17/1.02, with the same 0.6-1.0cm of position noise the file-read squats carry, and its
+ * peak went 1.25, 1.18, 1.22, 1.16 as the window went 130, 165, 200, 240ms.
+ *
+ * The slope of the least-squares line through every position within half the window either side
+ * of a sample, against the samples' OWN times, does not care how they are spaced. That take
+ * reads 1.15/1.14/1.24/0.95/1.05 against 1.14/1.13/1.17/0.92/1.02, and every file-read squat on
+ * record reads within 0.02 of what it read before.
+ */
+function slopeSpeeds(points: TrackedPoint[], positions: number[], windowMs: number): number[] {
+  const half = (windowMs + MIN_VELOCITY_BASELINE_MS) / 2;
+  const speeds: number[] = new Array(points.length).fill(0);
+  for (let i = 1; i < points.length - 1; i++) {
+    let lo = i;
+    let hi = i;
+    while (lo > 0 && points[i].t - points[lo - 1].t <= half) lo--;
+    while (hi < points.length - 1 && points[hi + 1].t - points[i].t <= half) hi++;
+    if (hi - lo < 2) { lo = Math.max(0, i - 1); hi = Math.min(points.length - 1, i + 1); }
+    let st = 0, sy = 0;
+    const n = hi - lo + 1;
+    for (let j = lo; j <= hi; j++) { st += points[j].t; sy += positions[j]; }
+    const mt = st / n, my = sy / n;
+    let num = 0, den = 0;
+    for (let j = lo; j <= hi; j++) { const dt = (points[j].t - mt) / 1000; num += dt * (positions[j] - my); den += dt * dt; }
+    speeds[i] = den > 0 ? Math.abs(num / den) : 0;
+  }
+  return speeds;
+}
+
 function computeSpeeds(
   points: TrackedPoint[],
   rawPositions: number[],
@@ -1028,7 +1067,10 @@ function computeSpeeds(
   // reach: smoothForSpeed runs ONLY on the reported series, never the one trimPhaseToMovement
   // reads, so this moves the peak and the mean and can never move a rep count.
   windowMs: number = VELOCITY_SMOOTHING_MS,
+  // This lift reads its reported speed as a fitted slope -- see slopeSpeeds. Reported series only.
+  lineFit = false,
 ): number[] {
+  if (smoothed && lineFit) return slopeSpeeds(points, rawPositions, windowMs);
   const positions = smoothed ? smoothForSpeed(points, rawPositions, windowMs) : rawPositions;
   const speeds: number[] = new Array(points.length).fill(0);
   for (let i = 1; i < points.length - 1; i++) {
@@ -2187,7 +2229,7 @@ export function summarizeTrackedSet(
   const speedsMps = computeSpeeds(points, ySmoothed);
   // The same trace differenced over a smoothed position -- see computeSpeeds. Read ONLY where a
   // velocity is reported, never where one is used to decide something.
-  const speedsReportedMps = computeSpeeds(points, ySmoothed, true, tune.velocitySmoothingMs);
+  const speedsReportedMps = computeSpeeds(points, ySmoothed, true, tune.velocitySmoothingMs, tune.speedLineFit > 0);
   // Same array robustPeakSpeed/plausibleMean already read for the physical-
   // ceiling filter, indexed identically to speedsMps/points -- lets both
   // also exclude a frame the implement tracker itself barely trusted, not

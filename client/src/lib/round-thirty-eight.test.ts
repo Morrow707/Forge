@@ -34,7 +34,10 @@ const SQUAT_ROW = "2026-12-14-back-squat";
 const ROUND_HEAD = "2026-12-14, round thirty-eight";
 const RDL_ARM_LINE = 0.15;
 const RDL_PLATE_LINE = 0.08;
-const SQUAT_PEAK_CAP = 1.6;
+const SQUAT_PEAK_WITHIN_PCT = 5;
+const OVR_SQUAT_MEAN = 0.73;
+/** The five squat peaks replayed with the fitted slope (OVR 1.14, 1.13, 1.17, 0.92, 1.02). */
+const SQUAT_REP_PEAKS = Object.freeze([1.15, 1.14, 1.24, 0.95, 1.05]);
 const OVR_SQUAT_PEAK = 1.07;
 const PHONE_SQUAT_PEAK = 1.25;
 const PHONE_RDL_ROM_CM = 44.2;
@@ -255,14 +258,17 @@ describe("each lift's step is its own", () => {
     });
   });
 
-  it("the squat's own peak cap brings today's peak from +17% toward the OVR and reaches no other lift", () => {
-    expect(FITTED_OVERRIDES[SQUAT].maxPeakToMeanRatio).toBe(SQUAT_PEAK_CAP);
-    expect(cameraTunablesFor("Front Squat", "squat").values.maxPeakToMeanRatio).toBe(SHARED_CAMERA_TUNABLES.maxPeakToMeanRatio);
+  it("the squat reads its speed as a fitted slope: today's peak comes from +17% to within 5% of the OVR, with no cap", () => {
+    expect(FITTED_OVERRIDES[SQUAT].speedLineFit).toBe(1);
+    expect(FITTED_OVERRIDES[SQUAT].maxPeakToMeanRatio).toBeUndefined();
+    expect(SHARED_CAMERA_TUNABLES.speedLineFit).toBe(0);
+    ["Front Squat", "Bench Press", RDL].forEach((lift) => expect(cameraTunablesFor(lift).values.speedLineFit, lift).toBe(0));
     const squat = capture(SQUAT_SET);
     expect(squat.reported.peakVelocityMps).toBe(PHONE_SQUAT_PEAK);
-    const peak = replayCapture(squat).metrics?.peakVelocityMps ?? 0;
-    expect(peak).toBeLessThan(PHONE_SQUAT_PEAK);
-    expect(Math.abs(peak / OVR_SQUAT_PEAK - 1)).toBeLessThan(Math.abs(PHONE_SQUAT_PEAK / OVR_SQUAT_PEAK - 1));
+    const metrics = replayCapture(squat).metrics;
+    expect(Math.abs((metrics?.peakVelocityMps ?? 0) / OVR_SQUAT_PEAK - 1) * PERCENT).toBeLessThan(SQUAT_PEAK_WITHIN_PCT);
+    expect(metrics?.repBreakdown.map((r) => r.peakVelocityMps)).toEqual([...SQUAT_REP_PEAKS]);
+    expect(metrics?.meanVelocityMps).toBe(OVR_SQUAT_MEAN);
   });
 
   it("every lift filmed today has this round written in its evidence", () => {
