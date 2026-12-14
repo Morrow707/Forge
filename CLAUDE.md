@@ -4157,7 +4157,10 @@ halves before splitting anything else:
   it into account"; `LIFTS_WHERE_THE_SKELETON_VOTES` empty, `SKELETON_UNEARNED_UNCERTAINTY` 0.3; earned per-lift bones
   vote first): RDL set 2 -21.65% -> -16.81%. Steps: squat depth 0.21, RDL shoulder floor 0.16, box jump 3D 0.2. **Scott's
   standard for the cameras: pure unison, every camera votes with trust it has earned, only overwatch above them.** The
-  next build: overwatch trusting the ruler of known size against a group that shares one source. Queued, no upload.
+  same day: **an earned plate is not outvoted** (`client/src/lib/plate-earns-its-vote.ts`): a plate that rode with the
+  hands and whose box is a believable size joins the agreeing group (never alone); recorded on every bar lift as
+  `calibration.plateEarnedVote`, acting only where `earnedPlateJoins` is 1 (the RDL). RDL set 2 -> -10.69%, no other
+  row moves. Shipped to TestFlight with the queued multi-month billing and COACH90 work.
 - **ROUND THIRTY-SIX, 2026-12-08: SET 2 OF BENCH AND PRESS, SETS 3-4 OF THE ROW, THE FIRST TAKES ON BUILD 929.**
   OVR rules (Scott): row 18 reps, the two near 0.4 m/s are set-ups, right arm reps 2-9 then left 11-18; press 13 reps,
   skip the first 3 and the last. As filmed: bench -10.6% range, +23% mean; press +10.7%; row right +93% and 7 of 8;

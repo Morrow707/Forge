@@ -1,3 +1,4 @@
+import { joinEarnedPlate } from "./plate-earns-its-vote";
 import { LIFTS_WHERE_THE_BODY_MODEL_VOTES, LIFTS_WHERE_THE_SKELETON_VOTES, SKELETON_UNEARNED_UNCERTAINTY } from "@shared/athlete-body-model";
 import {
   candidatesAsFilmedWithBodyModel,
@@ -9,6 +10,7 @@ import {
   coreMlBoxUncertaintyForConfidence,
   CALIBRATION_REFERENCES,
   PLATE_TO_GRIP_RATIO_LOW,
+  type ScaleEstimate,
 } from "./pose-tracking";
 import { postureForExercise, postureAllowsHeightCalibration, romBucketForExercise } from "./exercise-camera-profile";
 import { cameraTunablesFor } from "@shared/camera-tunables-by-lift";
@@ -174,7 +176,22 @@ export function liveX1000(row: LedgerRow, patch: LedgerSettingsPatch = {}, opts:
   const skeletonInRow = voting.some((c) => c.source === "body_model");
   const bodyModel = row.bodyModel && !skeletonInRow && bonesEarned ? row.bodyModel : null;
   const withBodyModel = bodyModel ? [...voting, { source: "body_model", scaleX1000: bodyModel.scaleX1000 }] : voting;
-  const blend = blendX1000(withBodyModel, (s) => (s === "body_model" && bodyModel ? bodyModel.uncertaintyFraction : liveUncertainty(s, row.exercise, row, patch)));
+  const uncertaintyOf = (s: string) => (s === "body_model" && bodyModel ? bodyModel.uncertaintyFraction : liveUncertainty(s, row.exercise, row, patch));
+  const blendBefore = blendX1000(withBodyModel, uncertaintyOf);
+  // AN EARNED PLATE IS NOT OUTVOTED (round thirty-nine): see plate-earns-its-vote.ts, which the bar
+  // tracker calls with the same inputs. A row records whether its plate rode with the hands.
+  const voters = withBodyModel.map((c) => ({ source: c.source, scale: c.scaleX1000 / 1000, uncertaintyFraction: uncertaintyOf(c.source) }));
+  const verdict = reconcileScaleEstimates(voters as ScaleEstimate[]);
+  const plateFree = voters.some((v) => v.source === "plate") ? reconcileScaleEstimates(voters.filter((v) => v.source !== "plate") as ScaleEstimate[]).scale : null;
+  const joined = joinEarnedPlate({
+    voters,
+    agreedSources: verdict.agreedSources,
+    scale: blendBefore / 1000,
+    plateFreeScale: plateFree,
+    rodeWithHands: row.plateRodeWithHands === true,
+  });
+  const plateJoinsHere = cameraTunablesFor(row.exercise, romBucketForExercise(row.exercise)).values.earnedPlateJoins > 0;
+  const blend = plateJoinsHere ? (joined.scaleAfter ?? blendBefore / 1000) * 1000 : blendBefore;
   // The scale is taken at the working hand on a bent-over one-arm lift (round thirty-seven).
   return row.workingHandScaleRatio != null ? blend * row.workingHandScaleRatio : blend;
 }

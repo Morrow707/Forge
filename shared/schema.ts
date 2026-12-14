@@ -11236,6 +11236,20 @@ export const trackingDiagnosticsSchema = z.object({
         .nullable(),
       plateMeasuredPx: z.number().optional().nullable(),
       plateToGripRatio: z.number().optional().nullable(),
+      // An earned plate is not outvoted (client/src/lib/plate-earns-its-vote.ts, 2026-12-14).
+      plateEarnedVote: z
+        .object({
+          ridingFrames: z.number(),
+          ridingSpreadGrips: z.number().nullable(),
+          rodeWithHands: z.boolean(),
+          boxRatio: z.number().nullable(),
+          earned: z.boolean(),
+          joined: z.boolean(),
+          scaleBefore: z.number().nullable(),
+          scaleAfter: z.number().nullable(),
+        })
+        .optional()
+        .nullable(),
       // See plateRejectedReasons in client/src/lib/tracking-diagnostics.ts. A loose string array
       // rather than an enum on purpose: a new rejection reason must never be the thing that
       // makes an insert fail, and the report renders whatever arrives. The client side is where

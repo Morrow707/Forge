@@ -599,6 +599,19 @@ export type TrackingDiagnostics = {
      *  squats, when a real bench grip is the WIDER of the two. */
     plateMeasuredPx?: number | null;
     plateToGripRatio?: number | null;
+    /** AN EARNED PLATE IS NOT OUTVOTED (plate-earns-its-vote.ts, round thirty-nine): how steadily the
+     *  plate rode with the hands before the scale was set, its box against the size the other rulers
+     *  expect, and whether it joined the agreeing group and moved the scale. */
+    plateEarnedVote?: {
+      ridingFrames: number;
+      ridingSpreadGrips: number | null;
+      rodeWithHands: boolean;
+      boxRatio: number | null;
+      earned: boolean;
+      joined: boolean;
+      scaleBefore: number | null;
+      scaleAfter: number | null;
+    } | null;
     // EVERY reason the reference-object scale was refused, not just whether it was.
     //
     // "size_vs_grip" is the old size-ratio check. "aspect_ratio" is a box that is not a disc --

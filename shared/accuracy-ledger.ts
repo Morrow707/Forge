@@ -121,6 +121,12 @@ export type LedgerRow = {
    *  them as of the bench's 205 frames at 0.93. Set on every row whose candidates include a
    *  plate; absent means no plate was in the vote and the field decides nothing. */
   readonly plateMeanCoreMlConfidence?: number;
+  /** WHETHER THE PLATE RODE WITH THE HANDS on this take (round thirty-nine): at least
+   *  MIN_EQUIPMENT_AGREEMENT_FRAMES frames with its offset from the hands steady to
+   *  MAX_EQUIPMENT_OFFSET_SPREAD_GRIPS, read off the export's trace.equipmentAgreementFrames and
+   *  equipmentOffsetSpreadGrips. With a believable box it earns a vote no group can outvote
+   *  (client/src/lib/plate-earns-its-vote.ts). Absent where the take recorded neither. */
+  readonly plateRodeWithHands?: boolean;
 
   /** The scale the phone really used, x1000. The replay must reproduce this -- unless
    *  `shippedUnderDefect` names the rule that produced it and has since been fixed. */
@@ -1027,6 +1033,7 @@ export const ACCURACY_LEDGER: readonly LedgerRow[] = [
     heightRulerVotedAsFilmed: false,
     shoulderSpanSpreadFraction: 0.087,
     plateMeanCoreMlConfidence: 0.77,
+    plateRodeWithHands: true,
     shippedScaleX1000: 3.958541816426069,
     // 66.6 over the EIGHT pulls under round ten's rules; the phone printed 67.8 over seven, the
     // eighth deleted as a re-rack behind its 2.2s stand at lockout (restArrivalAfterPeak).
@@ -1525,6 +1532,7 @@ liveErrorPct: 0.06,
     uncertaintiesAsFilmed: { plate: 0.08408828195392086, body_3d: 0.2, depth: 0.6, shoulder_width: 0.3 },
     plateMeanCoreMlConfidence: 0.82,
     heightRulerVotedAsFilmed: false,
+    plateRodeWithHands: true,
     shippedScaleX1000: 4.1921454606503395,
     reportedRomCm: 59.5,
     sensorRomCm: 59.69,
@@ -1576,6 +1584,7 @@ liveErrorPct: 0.06,
     uncertaintiesAsFilmed: { plate: 0.08408828195392086, body_3d: 0.2, depth: 0.6, shoulder_width: 0.3 },
     plateMeanCoreMlConfidence: 0.82,
     heightRulerVotedAsFilmed: false,
+    plateRodeWithHands: true,
     shippedScaleX1000: 4.290861142132063,
     reportedRomCm: 57.2,
     sensorRomCm: 60.96,
@@ -2099,6 +2108,7 @@ liveErrorPct: 0.06,
     uncertaintiesAsFilmed: { plate: 0.08408828195392086, body_3d: 0.35, depth: 0.1, shoulder_width: 0.2 },
     heightRulerVotedAsFilmed: false,
     plateMeanCoreMlConfidence: 0.89,
+    plateRodeWithHands: false,
     shippedScaleX1000: 4.693553518019948,
     reportedRomCm: 35.4,
     sensorRomCm: 36.07,
@@ -2425,6 +2435,7 @@ liveErrorPct: 0.06,
     plateMeanCoreMlConfidence: 0.86,
     plateToGripRatio: 0.67,
     bodyModel: { scaleX1000: 5.5990879401059766, uncertaintyFraction: 0.10609652564953219 },
+    plateRodeWithHands: false,
     shippedScaleX1000: 4.868864675063161,
     reportedRomCm: 35.8,
     sensorRomCm: 38.61,
@@ -2708,6 +2719,7 @@ liveErrorPct: 0.06,
     shoulderSpanSpreadFraction: 0.109,
     plateMeanCoreMlConfidence: 0.86,
     plateToGripRatio: 0.516,
+    plateRodeWithHands: false,
     shippedScaleX1000: 6.153371071944211,
     reportedRomCm: 72.5,
     sensorRomCm: 58.13,
@@ -2769,6 +2781,7 @@ liveErrorPct: 0.06,
     plateToGripRatio: 0.615,
     plateMeanCoreMlConfidence: 0.82,
     lidarReadAt: "pose_depth",
+    plateRodeWithHands: false,
     shippedScaleX1000: 4.479707111884489,
     reportedRomCm: 32.7,
     sensorRomCm: 36.58,
@@ -2980,6 +2993,7 @@ liveErrorPct: 0.06,
     plateToGripRatio: 0.59,
     plateMeanCoreMlConfidence: 0.89,
     lidarReadAt: "pose_depth",
+    plateRodeWithHands: false,
     shippedScaleX1000: 5.453953751246971,
     reportedRomCm: 36.9,
     sensorRomCm: 37.59,
@@ -3047,6 +3061,7 @@ liveErrorPct: 0.06,
     plateMeanCoreMlConfidence: 0.86,
     lidarReadAt: "pose_depth",
     bodyModel: { scaleX1000: 5.189163194633424, uncertaintyFraction: 0.08 },
+    plateRodeWithHands: true,
     shippedScaleX1000: 4.961128722806143,
     reportedRomCm: 51.9,
     sensorRomCm: 51.72,
@@ -3111,10 +3126,11 @@ liveErrorPct: 0.06,
     lidarReadAt: "pose_depth",
     lidarVersionAsFilmed: "lidar-romanian-deadlift-v1",
     bodyModel: { scaleX1000: 4.908332166067176, uncertaintyFraction: 0.08 },
+    plateRodeWithHands: true,
     shippedScaleX1000: 4.467512236179743,
     reportedRomCm: 44.2,
     sensorRomCm: 56.52,
-    liveErrorPct: -16.81,
+    liveErrorPct: -10.69,
     notes:
       "Round thirty-nine (the second round of 12-14), set 2, 135x8, live path, 0.5x, 8 of 8, on build 951 with the arm-length " +
       "check and the riding plate on. OVR 21.6, 21.7, 21.3, 21.8, 22.4, 23.4, 22.6, 23.2in = 56.52cm, mean 0.83, peak 1.42. " +

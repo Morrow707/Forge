@@ -228,6 +228,11 @@ export type CameraTunables = {
    *  puts the bar before the plate places it for that frame (equipment-bar-point.ts). 0 = the
    *  disagreement is recorded on the take, and the hands keep the point. */
   plateOverHandsDisputeGrips: number;
+  /** 1 = a plate that rode with the hands and whose box is a believable size joins the agreeing
+   *  group at its own uncertainty and cannot be outvoted (client/src/lib/plate-earns-its-vote.ts,
+   *  2026-12-14). 0 = it is measured and recorded on the take (calibration.plateEarnedVote) and
+   *  changes nothing. Turned on per lift from that lift's own takes. */
+  earnedPlateJoins: number;
   /** 1 = this lift's reported speed is the slope of a line fitted through the positions in the
    *  smoothing window (bar-tracking.ts slopeSpeeds); 0 = the moving-average difference. */
   speedLineFit: number;
@@ -271,6 +276,7 @@ export const SHARED_CAMERA_TUNABLES: Readonly<CameraTunables> = Object.freeze({
   maxYardstickDeviationRatio: 2.0, // MAX_YARDSTICK_DEVIATION_RATIO
   maxArmLengthMismatch: 0, // recorded only until a lift's own take earns it (ARM_LENGTH_RECORD_ONLY)
   plateOverHandsDisputeGrips: 0, // recorded only until a lift's own take earns it (PLATE_DISPUTE_RECORD_ONLY)
+  earnedPlateJoins: 0, // recorded only until a lift's own takes earn it
   speedLineFit: 0, // SPEED_LINE_FIT_OFF
 });
 
@@ -413,7 +419,7 @@ export const FITTED_OVERRIDES: Record<string, Partial<CameraTunables>> = {
   // SCALE numbers (ruler uncertainties) survive 2026-11-05; every VELOCITY number fitted before
   // it was fitted on the lowering and is gone -- see VELOCITY_OVERRIDES_REMOVED_2026_11_05 and
   // the-concentric-is-the-way-up.test.ts.
-  "Romanian Deadlift": { depthRulerUncertainty: 0.3, driveOnsetFraction: 0, maxPeakToMeanRatio: 1.66, biacromialToleranceFraction: 0.16, body3DCorrectedUncertainty: 0.09, maxArmLengthMismatch: 0.15, plateOverHandsDisputeGrips: 0.08 },
+  "Romanian Deadlift": { depthRulerUncertainty: 0.3, driveOnsetFraction: 0, maxPeakToMeanRatio: 1.66, biacromialToleranceFraction: 0.16, body3DCorrectedUncertainty: 0.09, maxArmLengthMismatch: 0.15, plateOverHandsDisputeGrips: 0.08, earnedPlateJoins: 1 },
   "Back Squat": { heightRulerUncertainty: 0.18, depthRulerUncertainty: 0.21, driveOnsetFraction: 0.01, velocitySmoothingMs: 130, speedLineFit: 1 },
   "Box Jump": { boxRulerUncertainty: 0.07, heightRulerUncertainty: 0.05, body3DCorrectedUncertainty: 0.2 },
   "Pendlay Row": { depthRulerUncertainty: 0.6 },
@@ -691,7 +697,10 @@ export const FITTED_OVERRIDE_EVIDENCE: Record<string, string> = {
     "1.42. Phone 44.2cm (-21.8%), 0.67, 1.13. The arm check acted (40 wrists refused) and the two arms read equal (0.98), so this is " +
     "not set 1's fault. Step: biacromialToleranceFraction 0.17 -> 0.16. With the skeleton out of the vote (shared, this round: " +
     "set 2 -21.65% -> -16.88%), the step takes set 2 to -16.81% and the 20 RDL sets 7.07% -> 7.04%. The rest of the gap is open: " +
-    "LiDAR reads the RDL about 10% low on both 12-14 sets and 22% high on 12-07; see the status board, round thirty-nine. " +
+    "LiDAR reads the RDL about 10% low on both 12-14 sets and 22% high on 12-07. Then earnedPlateJoins 1 (Scott: \"Build " +
+    "plate rule\"): a plate that rode with the hands and whose box is a believable size joins the agreeing group and cannot be " +
+    "outvoted (plate-earns-its-vote.ts). Set 2 -16.81% -> -10.69%; no other row on record moves (the old detector\'s -50% " +
+    "plates are boxed 2x, the 12-07 plate wandered 0.48 grips). It rests on the two 12-14 takes; the next RDLs are its test. " +
     "2026-12-14, round thirty-eight (RULE #7), build 947, live path, 0.5x, OVR 20.36in = 51.72cm / 0.70 / 1.20. 8 of 8, range " +
     "-14.5% (44.2cm), mean -30% (0.49), peak -26% (0.89). The cause is the wrists, not the scale: at the bottom of the pulls " +
     "the right wrist was seen at 0.14-0.3 and read 15-20cm up the arm (shoulder to wrist 42-50cm against the left arm's " +

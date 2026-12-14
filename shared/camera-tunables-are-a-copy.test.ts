@@ -159,6 +159,7 @@ describe("the per-lift numbers are a copy of today's numbers", () => {
     expect(SHARED_CAMERA_TUNABLES.maxArmLengthMismatch).toBe(ARM_LENGTH_RECORD_ONLY);
     expect(SHARED_CAMERA_TUNABLES.plateOverHandsDisputeGrips).toBe(PLATE_DISPUTE_RECORD_ONLY);
     expect(SHARED_CAMERA_TUNABLES.speedLineFit).toBe(SPEED_LINE_FIT_OFF);
+    expect(SHARED_CAMERA_TUNABLES.earnedPlateJoins).toBe(0);
   });
 
   it("copies the box ruler's uncertainty from the literal av-jump-tracker-dialog used to carry", () => {

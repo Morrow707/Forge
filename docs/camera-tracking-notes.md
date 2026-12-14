@@ -24,7 +24,7 @@ OVR rules (Scott): box jump reps 2-6 only; the RDL is "Deadlift" on the OVR.
 | take | OVR range / mean / peak | phone as filmed | after this round (ledger, live) |
 |---|---|---|---|
 | Back Squat | 75.54cm / 0.74 / 1.082 | 72.0cm (-4.7%), 0.74 (0.0%), 1.07 (-1.1%) | range -3.60% |
-| RDL | 56.52cm / 0.83 / 1.42 | 44.2cm (-21.8%), 0.67, 1.13 | range -16.81% |
+| RDL | 56.52cm / 0.83 / 1.42 | 44.2cm (-21.8%), 0.67, 1.13 | range -10.69% (plate rule, below) |
 | Box Jump (reps 2-6) | 67.0cm / 1.40 / 2.776 | rise 71.4 (+6.5%), mean 1.54 (+10.1%), peak 2.95 (+6.3%) | blend -0.05% (step below) |
 
 WHAT ROUND THIRTY-EIGHT DID ON THE PHONE: the squat's fitted-slope speed HELD (rep peaks within 0.11 of the OVR, no
@@ -51,6 +51,15 @@ WHAT WORKS NOW (do not undo):
   3.18%, the cost); RDL `biacromialToleranceFraction` 0.17 -> 0.16 (set 2 -16.88 -> -16.81; 20 sets 7.07% -> 7.04%);
   box jump `body3DCorrectedUncertainty` 0.19 -> 0.20 (both 12-14 blends down 0.04-0.05%, 12-07 -0.09%).
 - MediaPipe's first learned versions (`ss-box-jump-v1`, `ss-romanian-deadlift-v1`), adopted by teach-the-cameras.
+- **An earned plate is not outvoted** (Scott: "Build plate rule"; `client/src/lib/plate-earns-its-vote.ts`). A plate
+  that RODE WITH THE HANDS (15+ frames, offset steady to 0.25 grips, measured in pixels before the scale vote) and
+  whose box is a BELIEVABLE SIZE (0.67-1.5 of what the other rulers expect) joins the agreeing group at its own
+  uncertainty; it is never the only voter. Confidence was NOT used: 0.86 was both the 12-07 plate at +39% and the
+  12-14 set 1 plate at +5%. Measured and recorded on every bar lift (`calibration.plateEarnedVote`), acts only where
+  `earnedPlateJoins` is 1: the RDL. RDL set 2 -16.81% -> -10.69%; no other row moves; 20 RDL sets 7.04% -> 6.74%.
+  It rests on the two 12-14 RDLs. The phone's early riding measure and the in-loop one can differ (the 12-11 bench:
+  0.08 from its stored trace, 0.40 in the loop), which is why it is switched on per lift. Both are in the export:
+  read `plateEarnedVote.ridingSpreadGrips` beside `trace.equipmentOffsetSpreadGrips` on the next RDL.
 
 KNOWN NOT TO WORK (do not retry):
 - **LiDAR's direct scene depth as the distance** (`sceneDistanceM`): it reads the wall behind the athlete on most
@@ -63,12 +72,10 @@ KNOWN NOT TO WORK (do not retry):
 - **Moving the box jump's height ruler** (it has flipped four times).
 
 OPEN, WITH WHAT WAS TRIED AND WHAT THE NEXT TAKE MUST RECORD:
-- **RDL -16.8%.** Tried: every RDL ruler step (each moves set 2 by 0.3 points or less), removing the LiDAR version
-  (above), the scene depth (above). Next: overwatch trusting the ruler of KNOWN size against a group that shares one
-  source -- the plate was right on average today (5.70 against 5.75 needed) but read 43% low on average on older RDL
-  takes (pre-retrain detector), so the rule needs the plate's recorded box quality (`plateMeanCoreMlConfidence`,
-  `plateToGripRatio`, the lock frames) and costing on every RDL row before it ships. The next RDL take's
-  `objectLock.frames` and `calibration.referenceObject` decide whether the plate's box is trustworthy at 0.5x.
+- **RDL -10.7% after the plate rule.** What is left is LiDAR: about 10% low on both 12-14 sets and 22% high on 12-07
+  (its hand distance comes through the 3D pose). Tried: every RDL ruler step, removing the LiDAR version, LiDAR's
+  scene depth (all above). Next take records: `calibration.plateEarnedVote` (did the plate earn and join on the phone),
+  `lidarFloor.poseDepthRatioToFeet` beside `distanceM`, and the facing.
 - **Round thirty-eight's simulated set-1 RDL row** (reportedRomCm 51.9) is what LiDAR v1 and the RDL's learned ruler
   trust were partly learned on. Left as written this round, flagged here; re-learn when the next RDL row is in.
 - **Box jump mean +10% beyond the scale** on jump 2 (rise 0.42s against the OVR's ~0.47s): one hip sample early;

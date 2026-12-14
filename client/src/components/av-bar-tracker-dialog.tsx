@@ -59,6 +59,7 @@ import { referenceObjectVerdict, MIN_YARDSTICK_PX } from "@shared/tracker-arbite
 import { workingHandDepth, type WorkingHandDepth } from "@/lib/working-hand-depth";
 import { EquipmentOffsetLearner, PLATE_DISPUTE_RECORD_LINE_GRIPS, PlateRiding, chooseBarPoint, equipmentBoxForBarPath } from "@/lib/equipment-bar-point";
 import { ARM_LENGTH_RECORD_LINE, ArmLengthWatch } from "@/lib/arm-length-watch";
+import { joinEarnedPlate, measurePlateRiding } from "@/lib/plate-earns-its-vote";
 import { ImplementOffsetLearner, oneArmYardstickMetres, workingHandPoint } from "@/lib/working-hand-point";
 import { barRidesOnShoulders } from "@/lib/bar-on-back";
 import {
@@ -1685,6 +1686,45 @@ export function AvBarTrackerDialog({
       plausibleScales,
       scaleTunables.maxScaleAgreementTolerance,
     );
+    // AN EARNED PLATE IS NOT OUTVOTED (plate-earns-its-vote.ts, round thirty-nine). How steadily the
+    // plate rode with the hands is measured here, before the scale, in pixels against the grip
+    // span in pixels: scale-free, so nothing below it changes what it reads. A plate that rode
+    // with the hands and whose box is a believable size joins the agreeing group at its own
+    // uncertainty; it never becomes the only voter, and nothing is refused.
+    const plateRidingBeforeScale = measurePlateRiding(
+      rawFrames.map((f) => {
+        const box = equipmentBoxForBarPath(f, coreMlTrackingMode, COREML_MIN_CONFIDENCE_TO_PENALIZE);
+        const platePoint = box?.label === "plate" ? visionCoreMlBoxToPoint(box.box, f) : null;
+        const wl = visionJointsToWorldLandmarks(f);
+        const l = wl[POSE_LANDMARKS.LEFT_WRIST];
+        const r = wl[POSE_LANDMARKS.RIGHT_WRIST];
+        const bothSeen = wristConfidence(wl, "left") > 0 && wristConfidence(wl, "right") > 0 && l && r;
+        return { handsY: bothSeen ? (l.y + r.y) / 2 : null, plateY: platePoint ? platePoint.y : null };
+      }),
+      gripForRulers,
+    );
+    const plateVote = joinEarnedPlate({
+      voters: plausibleScales,
+      agreedSources: scaleVerdict.agreedSources,
+      scale: scaleVerdict.scale,
+      plateFreeScale: plausibleScales.some((c) => c.source === "plate")
+        ? reconcileScaleEstimates(plausibleScales.filter((c) => c.source !== "plate"), scaleTunables.maxScaleAgreementTolerance).scale
+        : null,
+      rodeWithHands: plateRidingBeforeScale.rode,
+    });
+    // Measured and recorded on every bar lift; it moves the scale only where this lift's own takes
+    // turned it on (earnedPlateJoins, the Romanian Deadlift from 2026-12-14).
+    const plateJoinsHere = scaleTunables.earnedPlateJoins > 0;
+    const plateEarnedVoteDiagnostics = {
+      ridingFrames: plateRidingBeforeScale.frames,
+      ridingSpreadGrips: plateRidingBeforeScale.spreadGrips == null ? null : Math.round(plateRidingBeforeScale.spreadGrips * 1000) / 1000,
+      rodeWithHands: plateRidingBeforeScale.rode,
+      boxRatio: plateVote.boxRatio == null ? null : Math.round(plateVote.boxRatio * 1000) / 1000,
+      earned: plateVote.earned,
+      joined: plateVote.joined && plateJoinsHere,
+      scaleBefore: plateVote.scaleBefore,
+      scaleAfter: plateVote.scaleAfter,
+    };
 
     // NO RULER AT ALL STILL GETS METRES (Rule #1, 2026-11-29). With every real ruler absent the
     // take used to keep its reps and tempo and lose every distance. Now the body is read against
@@ -1697,7 +1737,7 @@ export function AvBarTrackerDialog({
         : ((canUseHeight ? calibrateFromFrames(calibrationInput, ASSUMED_STATURE_IN) : null) ??
           shoulderWidthScaleFromFrames(calibrationInput, ASSUMED_STATURE_IN, posture, scaleTunables.maxShoulderSpanSpread).scale ??
           null);
-    const scaleAtBody = scaleVerdict.scale ?? assumedScale;
+    const scaleAtBody = (plateJoinsHere ? plateVote.scaleAfter : null) ?? scaleVerdict.scale ?? assumedScale;
     // ON A BENT-OVER ONE-ARM LIFT THE SCALE IS TAKEN AT THE WORKING HAND (2026-12-11, round
     // thirty-seven). Every ruler measures the body: LiDAR at the feet, the shoulder span, the 3D
     // bones. The hand hangs under its own shoulder, half a shoulder breadth nearer the phone or
@@ -1857,6 +1897,7 @@ export function AvBarTrackerDialog({
       plateMeasuredPx?: number | null;
       plateToGripRatio?: number | null;
       plateRejectedReasons?: string[];
+      plateEarnedVote?: NonNullable<TrackingDiagnostics["calibration"]>["plateEarnedVote"];
     } = {
       scaleSource,
       // The posture the exercise's own profile claims, and what the body actually looked like.
@@ -1882,6 +1923,7 @@ export function AvBarTrackerDialog({
       plateMeasuredPx: plateScaleRaw?.measured ?? null,
       plateToGripRatio: plateToGripRatio == null ? null : Math.round(plateToGripRatio * 1000) / 1000,
       plateRejectedReasons,
+      plateEarnedVote: plateEarnedVoteDiagnostics,
     };
 
     // No scale used to end the take here, with nothing saved but the video. It no longer does.
