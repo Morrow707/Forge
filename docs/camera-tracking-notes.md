@@ -14,7 +14,75 @@ check that withholds a number the pipeline already computed is wrong as written:
 
 See the RULE #1 section at the top of CLAUDE.md for the full statement.
 
-## STATUS BOARD -- READ THIS FIRST ON ANY CALIBRATION DAY (updated 2026-12-11, round thirty-seven: bench, dumbbell press, single-arm row right then left)
+## STATUS BOARD -- READ THIS FIRST ON ANY CALIBRATION DAY (updated 2026-12-14, round thirty-eight: back squat, RDL, box jump)
+
+**2026-12-14, ROUND THIRTY-EIGHT: BACK SQUAT 135x5, ROMANIAN DEADLIFT 135x8, BOX JUMP x5, ALL AT 0.5x, ON BUILD 947.**
+Fixture `ovr-2026-12-14-export.json`, test `round-thirty-eight.test.ts`, ledger rows `2026-12-14-back-squat` and
+`2026-12-14-romanian-deadlift`. These are the first takes on 947: MediaPipe found a body on all three (451-516
+samples; it found nobody on three of four takes on 12-11), and the takes carry `secondSkeleton.reads`.
+
+OVR rules this round (Scott): the box jump is "Jump Squat" on the OVR and its rep 1 is a set-up jump (reps 2-6 are
+the set). The RDL is "Deadlift" on the OVR.
+
+| take | OVR range / mean / peak | phone as filmed | after this round |
+|---|---|---|---|
+| Back Squat | 74.78cm / 0.73 / 1.07 | 72.3cm (-3.3%), 0.73 (0.0%), 1.25 (+17%) | peak 1.15 (+7.5%) replayed; range -2.61% (ledger) |
+| RDL | 51.72cm / 0.70 / 1.20 | 44.2cm (-14.5%), 0.49 (-30%), 0.89 (-26%) | 51.9cm (+0.3%), 0.70 (0.0%), 1.16 (-3.3%) SIMULATED |
+| Box Jump (reps 2-6) | 70.8cm rise / 1.418 / 2.776 | best 70.7cm, mean 1.61 (+13.6%), hip peak 2.84 (+2.3%) | mean about 1.46 (+3%), from the stored hip record |
+
+WHY THE RDL READ LOW (Scott asked: "why didn't overwatch catch this"). The bar point on a two-handed lift is the
+middle of the two wrists. At the bottom of the pulls the right wrist was seen at 0.14-0.3 and read 15-20cm up the
+arm: its shoulder-to-wrist length was 42-50cm while the left arm, seen at 0.8-0.9, kept 62-68cm. Nothing compared
+the two arms. The plate was tracked on 658 of 711 frames and travelled the full 53cm, but a plate only filled frames
+with no hands or faint hands, so it was never asked. Overwatch had no check of the hands against the arms or
+against the plate. It has both now.
+
+WHAT WORKS NOW (do not undo):
+- **An arm does not change length** (`client/src/lib/arm-length-watch.ts`). Both hands on one bar: the ratio of the
+  right arm's length to the left's is steady, and the take learns its own. A frame whose ratio is off by more than
+  the lift's line has one misread wrist (the one whose own arm changed); that wrist is dropped for the frame and the
+  other hand is carried to the middle of the bar. A refused frame never joins the history.
+- **A riding plate settles a dispute with the hands** (`PlateRiding`, `chooseBarPoint`'s `dispute`). The plate must
+  have earned its offset, be continuous (a hop to a plate on the rack ends it), have agreed with the hands 3 frames
+  in a row and then travelled a quarter grip with them. Then, when strongly seen hands sit further from it than the
+  lift's line, the plate places the bar, for at most 1s per dispute.
+- **Both are per-lift numbers** (`maxArmLengthMismatch`, `plateOverHandsDisputeGrips`): the RDL acts at 0.15 and
+  0.08; every other bar lift has 0, which means the check runs and is COUNTED in `trace.handChecks` and changes
+  nothing. Turn a lift on only from its own take's counts. Not on a one-arm lift or a bar-on-back lift.
+- **A creep into a hold is not part of the pull** (`creepStartBeforeRest`, shared): a rep whose end a hold already
+  cut is reported to where a tail slower than 20% of its peak, 0.4s or longer, began. It moves only held last reps:
+  today's RDL rep 8 (1.58s at 0.32 -> 0.76s at 0.73; OVR 0.78s at 0.62), the 12-07 RDL's, and the 11-23 set 4 and
+  11-30 set 4 squats' fifth reps.
+- **A jump's apex needs two samples in a row under it** (`APEX_DESCENT_SAMPLES`, shared). One misread hip sample
+  ended the search on jumps 5 and 6 (rises 0.32s and 0.43s against about 0.50s).
+- **The squat has its own peak cap, 1.6** (the sensor's squat peak/mean is 1.37-1.56 since 11-05).
+- **RDL scale**: its first learned LiDAR version (`lidar-romanian-deadlift-v1`, bias 0.0759) and the learned ruler
+  trust the camera memory adopted for it (3D pose 0.09, shoulder floor 0.17, depth 0.3). 19 rows: 7.89% -> 6.53%.
+
+KNOWN NOT TO WORK (do not retry):
+- **Any `driveOnsetFraction` above 0 on the RDL**: 0.05 raises every RDL mean on record by 10-37%.
+- **The plate alone at the earned offset, with no arm check**: fixes reps 1 and 7 only; reps 2-6 stay 43-47cm,
+  because the lock was on a rack plate for a third of the take.
+- **The arm check at a 0.10 line**: fires on 258 of 335 frames (the arms' ratio wanders 8% in a normal pull).
+- **Cutting a creep with a 10% line**: the creep has bursts to 18% and the walk-back stops inside it.
+- **Moving the box jump's height ruler again on one take**: it has gone 0.055, 0.05, 0.055, 0.05 over four rounds.
+
+OPEN, WITH WHAT WAS TRIED AND WHAT THE NEXT TAKE MUST RECORD:
+- **The two hand checks have not run on a phone.** The RDL result is a simulation from the stored wrists (every
+  other frame) and plate centres. Read `trace.handChecks` and `barPointFromEquipmentOverDisputedHands` on the next
+  RDL: expect the right wrist refused on roughly 50-60 frames and the range within 3% of the OVR.
+- **Bench, press and rows are counted only.** The same simulation on the 12-11 bench was not usable (the stored
+  record has one shoulder height, and a lying athlete's arms do not hang), so the bench was not turned on. Its
+  next take's `handChecks` counts decide.
+- **Squat peak +7.5% after the cap.** The cause is spikes in the shoulder point (35 frames repaired). 1.55 is next.
+- **Box jump rise scatters**: 81cm on jumps 2-3, 73-74cm on 4-6, OVR 69-72 on all five. Hip landmark noise of about
+  3cm at each end. No number reaches it. The apex fix cannot be replayed (the stored hip record is every other
+  frame and rises smoothly); the next take's `riseToApexSeconds` should all sit near 0.5.
+- **The replay of today's RDL fixture counts a phantom first rep** (25.9cm at 1.75 m/s) that the phone did not; the
+  phone's eight are the eight pulls. Replay only.
+- **The plate lock hopped to a rack plate** for about a third of the RDL (the box sat still at one height while the
+  hands moved). The riding rule ignores it; the hop itself is a detector lock problem and is not fixed.
+
 
 **2026-12-11, ROUND THIRTY-SEVEN: BENCH 135x8, DUMBBELL PRESS 30lb, SINGLE-ARM ROW 70lb RIGHT THEN LEFT, ALL AT 0.5x.**
 Fixture `ovr-2026-12-11-export.json`, test `round-thirty-seven.test.ts`, four ledger rows `2026-12-11-*`. The build

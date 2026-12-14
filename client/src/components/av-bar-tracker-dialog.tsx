@@ -55,7 +55,8 @@ import {
 } from "@/lib/native-av-preview";
 import { referenceObjectVerdict, MIN_YARDSTICK_PX } from "@shared/tracker-arbiter";
 import { workingHandDepth, type WorkingHandDepth } from "@/lib/working-hand-depth";
-import { EquipmentOffsetLearner, chooseBarPoint, equipmentBoxForBarPath } from "@/lib/equipment-bar-point";
+import { EquipmentOffsetLearner, PLATE_DISPUTE_RECORD_LINE_GRIPS, PlateRiding, chooseBarPoint, equipmentBoxForBarPath } from "@/lib/equipment-bar-point";
+import { ARM_LENGTH_RECORD_LINE, ArmLengthWatch } from "@/lib/arm-length-watch";
 import { ImplementOffsetLearner, oneArmYardstickMetres, workingHandPoint } from "@/lib/working-hand-point";
 import { barRidesOnShoulders } from "@/lib/bar-on-back";
 import {
@@ -1939,6 +1940,17 @@ export function AvBarTrackerDialog({
     let barPointFromEquipment = 0;
     let barPointFromEquipmentRejected = 0;
     let barPointFromEquipmentOverWeakHands = 0;
+    // THE TWO CHECKS ON THE HANDS OF A TWO-HANDED BAR LIFT (2026-12-14): arm-length-watch.ts and
+    // PlateRiding in equipment-bar-point.ts. Each acts only at this lift's own line and is counted
+    // on every take either way, so a lift that has not earned one still says what it would have done.
+    const handChecks = cameraTunablesFor(exerciseName, romBucketForExercise(exerciseName)).values;
+    const armWatch = new ArmLengthWatch();
+    const plateRiding = new PlateRiding();
+    let prevEquipment: { x: number; y: number; t: number }[] = [];
+    const wristsSuspectByArmLength = { left: 0, right: 0 };
+    let wristsRefusedByArmLength = 0;
+    let barPointFromEquipmentOverDisputedHands = 0;
+    let framesHandsDisputedByRidingPlate = 0;
     const equipmentOffsets = new EquipmentOffsetLearner();
     // See bar-on-back.ts. On these lifts the shoulder midpoint IS the bar; the hands are
     // behind the head and, filmed from the front, never see it.
@@ -2182,10 +2194,32 @@ export function AvBarTrackerDialog({
         : null;
 
       const rejectionsBefore = rejectionEvents.length;
-      const { fused: fusedLeft, nextPrev: nextPrevLeft } = fuseSide(worldLm, "left", leftImplement, prevFusedLeft, leftVelocitySamples, t, coreMlPoint, f);
-      prevFusedLeft = nextPrevLeft;
-      const { fused: fusedRight, nextPrev: nextPrevRight } = fuseSide(worldLm, "right", rightImplement, prevFusedRight, rightVelocitySamples, t, coreMlPoint, f);
-      prevFusedRight = nextPrevRight;
+      const leftSide = fuseSide(worldLm, "left", leftImplement, prevFusedLeft, leftVelocitySamples, t, coreMlPoint, f);
+      prevFusedLeft = leftSide.nextPrev;
+      const rightSide = fuseSide(worldLm, "right", rightImplement, prevFusedRight, rightVelocitySamples, t, coreMlPoint, f);
+      prevFusedRight = rightSide.nextPrev;
+      let fusedLeft = leftSide.fused;
+      let fusedRight = rightSide.fused;
+      // AN ARM DOES NOT CHANGE LENGTH -- arm-length-watch.ts. Both hands on one bar, both wrists
+      // read this frame: the wrist whose shoulder-to-wrist length left the take's own right/left
+      // ratio is the misread one. At this lift's line it is dropped for the frame and the other
+      // hand is carried to the middle of the bar; at 0 it is only counted.
+      if (fusedLeft && fusedRight && !unilateralWorkingHand && !barOnBack) {
+        const armOf = (shoulder: Landmark | undefined, wrist: Landmark | undefined) =>
+          shoulder && wrist ? Math.hypot(wrist.x - shoulder.x, wrist.y - shoulder.y) : 0;
+        const leftArm = armOf(worldLm[POSE_LANDMARKS.LEFT_SHOULDER], worldLm[POSE_LANDMARKS.LEFT_WRIST]);
+        const rightArm = armOf(worldLm[POSE_LANDMARKS.RIGHT_SHOULDER], worldLm[POSE_LANDMARKS.RIGHT_WRIST]);
+        const armLine = handChecks.maxArmLengthMismatch > 0 ? handChecks.maxArmLengthMismatch : ARM_LENGTH_RECORD_LINE;
+        const verdict = armWatch.judge(leftArm, rightArm, armLine);
+        if (verdict.suspect) {
+          wristsSuspectByArmLength[verdict.suspect]++;
+          if (handChecks.maxArmLengthMismatch > 0) {
+            wristsRefusedByArmLength++;
+            if (verdict.suspect === "left") fusedLeft = null;
+            else fusedRight = null;
+          }
+        }
+      }
       // A side that existed and was thrown out for moving impossibly fast, as opposed to one that
       // was never seen at all -- the two look identical in an empty trace and mean opposite things.
       const rejectedThisFrame = rejectionEvents.length > rejectionsBefore;
@@ -2326,6 +2360,12 @@ export function AvBarTrackerDialog({
           (fusedLeft != null || fusedRight != null) &&
           (fusedLeft == null || weakWristThisFrame.left) &&
           (fusedRight == null || weakWristThisFrame.right);
+        // The box's own track: a hop (the lock jumping to a plate on the rack) ends its ride.
+        if (!isPlausibleVelocity(prevEquipment, { x: equipmentPoint.x, y: equipmentPoint.y, t })) {
+          plateRiding.lost();
+          prevEquipment = [];
+        }
+        prevEquipment = [...prevEquipment, { x: equipmentPoint.x, y: equipmentPoint.y, t }].slice(-PLAUSIBILITY_HISTORY);
         const choice = chooseBarPoint({
           hands: combined,
           handsWeak,
@@ -2334,14 +2374,22 @@ export function AvBarTrackerDialog({
           learner: equipmentOffsets,
           gripWidthUnits,
           plausible: (point) => isPlausibleVelocity(prevCombined, { x: point.x, y: point.y, t }),
+          ...(unilateralWorkingHand || barOnBack
+            ? {}
+            : { dispute: { riding: plateRiding, disputeGrips: handChecks.plateOverHandsDisputeGrips, recordLineGrips: PLATE_DISPUTE_RECORD_LINE_GRIPS, t } }),
         });
+        if (choice.disputed) framesHandsDisputedByRidingPlate++;
         if (choice.impliedByEquipment) equipmentImpliedY = choice.impliedByEquipment.y;
         if (choice.equipmentRefused) barPointFromEquipmentRejected++;
-        if (choice.from === "equipment" || choice.from === "equipment_over_weak_hands") {
+        if (choice.from === "equipment" || choice.from === "equipment_over_weak_hands" || choice.from === "equipment_over_disputed_hands") {
           combined = choice.point;
           combinedFromEquipment = true;
           if (choice.from === "equipment_over_weak_hands") barPointFromEquipmentOverWeakHands++;
+          if (choice.from === "equipment_over_disputed_hands") barPointFromEquipmentOverDisputedHands++;
         }
+      } else {
+        plateRiding.lost();
+        prevEquipment = [];
       }
       if (combined) {
         prevCombined = [...prevCombined, { x: combined.x, y: combined.y, t }].slice(-PLAUSIBILITY_HISTORY);
@@ -2501,6 +2549,15 @@ export function AvBarTrackerDialog({
         barPointFromEquipment,
         barPointFromEquipmentRejected,
         barPointFromEquipmentOverWeakHands,
+        barPointFromEquipmentOverDisputedHands,
+        handChecks: {
+          armLengthLine: handChecks.maxArmLengthMismatch,
+          armLengthUsualRatio: armWatch.usualRatio,
+          wristsSuspectByArmLength,
+          wristsRefusedByArmLength,
+          plateDisputeLineGrips: handChecks.plateOverHandsDisputeGrips,
+          framesHandsDisputedByRidingPlate,
+        },
         barPointFromShoulders,
         barWitness: (barOnBack ? "shoulders" : "hands") as "shoulders" | "hands",
         ...(laterality === "unilateral"

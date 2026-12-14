@@ -27,7 +27,7 @@ describe("round twenty-three", () => {
 
   it("each lift's step is its own", () => {
     expect(cameraTunablesFor("Back Squat", "squat").values.driveOnsetFraction).toBe(0.01);
-    expect(cameraTunablesFor("Romanian Deadlift", "deadlift").values.biacromialToleranceFraction).toBe(0.28);
+    expect(cameraTunablesFor("Romanian Deadlift", "deadlift").values.biacromialToleranceFraction).toBe(0.17); // 0.28 until round thirty-eight
     expect(cameraTunablesFor("Box Jump").values.boxRulerUncertainty).toBe(0.07);
     expect(cameraTunablesFor("Front Squat", "squat").values.driveOnsetFraction).not.toBe(0.01);
     expect(cameraTunablesFor("Conventional Deadlift", "deadlift").values.biacromialToleranceFraction).not.toBe(0.28);

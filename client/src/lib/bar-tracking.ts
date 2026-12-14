@@ -1583,6 +1583,38 @@ export const REST_AT_TOP_SECONDS = 1.0;
  *  Fitted on the corpus, never on the one take that prompted it -- see the sweep in
  *  docs/camera-tracking-notes.md, "Round twelve". */
 export const REST_AT_TOP_MIN_SECONDS = 0.4;
+/** A tail slower than this share of the rep's own peak speed is a creep, not the lift. An
+ *  admitted guess (the 2026-12-14 RDL crept at 5-9% of its peak, with bursts to 18%; a rep that
+ *  reverses out of its top spends about 0.1s under this share). */
+export const CREEP_FRACTION_OF_PEAK = 0.2;
+/** A creep shorter than this is the ordinary deceleration into the top and is left alone. */
+export const CREEP_MIN_SECONDS = 0.4;
+
+/**
+ * WHERE THE PULL ENDED WHEN THE BAR CREPT INTO ITS HOLD (2026-12-14).
+ *
+ * restArrivalAfterPeak finds the hold as the first second in which the bar moves under four
+ * margins. A bar that arrives and then creeps a few centimetres a second (the athlete standing
+ * taller before the hold) is not at rest by that test, so the rep's clock ran through the creep.
+ * Called only for a rep whose end a rest already cut: walking back from that end, a run of
+ * samples all slower than CREEP_FRACTION_OF_PEAK of the rep's peak, lasting CREEP_MIN_SECONDS or
+ * more, is the creep, and the rep is reported to where it began. A rep with no rest is not
+ * touched, so a slow grind in the middle of a rep cannot be cut here.
+ */
+export function creepStartBeforeRest(
+  speeds: number[],
+  times: number[],
+  peakIdx: number,
+  endIdx: number,
+  peakSpeed: number,
+): number {
+  if (!(peakSpeed > 0) || !(endIdx > peakIdx)) return endIdx;
+  let start = endIdx;
+  while (start - 1 > peakIdx && Math.abs(speeds[start - 1]) < CREEP_FRACTION_OF_PEAK * peakSpeed) start--;
+  if (start === endIdx) return endIdx;
+  return (times[endIdx] - times[start]) / 1000 >= CREEP_MIN_SECONDS ? start : endIdx;
+}
+
 /** How far the bar may creep inside that second and still be at rest, in travel margins: four
  *  (4cm on a 1cm margin, 3cm on the bench's 0.75). The 2026-11-05 hold crept 2cm in its second,
  *  the 2026-10-19 hold 3cm; a bar moving 4cm in a second is at a tenth of the slowest rep mean
@@ -2257,7 +2289,14 @@ export function summarizeTrackedSet(
     // of the lift, and the reported mean is the number that says so.
     const restIdx = restArrivalAfterPeak(rawY, rawT, restPeak.peakIdx, phase.endIdx, travelOnsetMarginM, REST_AT_TOP_SECONDS, REST_AT_TOP_SECONDS);
     const repEndIdx = restIdx ?? phase.endIdx;
-    const reportEndIdx = restArrivalAfterPeak(rawY, rawT, restPeak.peakIdx, phase.endIdx, travelOnsetMarginM, REST_AT_TOP_SECONDS, REST_AT_TOP_MIN_SECONDS, true) ?? repEndIdx;
+    const restReportEndIdx = restArrivalAfterPeak(rawY, rawT, restPeak.peakIdx, phase.endIdx, travelOnsetMarginM, REST_AT_TOP_SECONDS, REST_AT_TOP_MIN_SECONDS, true) ?? repEndIdx;
+    // A CREEP INTO THE HOLD IS NOT PART OF THE PULL (2026-12-14, the RDL's eighth rep: at lockout
+    // 0.75s after the bottom, then 7cm of creep over 1.2s before the bar was still, so the rep
+    // read 1.58s and 0.32 m/s against the OVR's 0.78s and 0.62). Reporting end only.
+    const reportEndIdx =
+      restReportEndIdx === phase.endIdx
+        ? restReportEndIdx
+        : creepStartBeforeRest(speedsReportedMps, rawT, restPeak.peakIdx, restReportEndIdx, restPeak.peak);
     const heldAtTopSeconds = restIdx == null ? 0 : (points[phase.endIdx].t - points[restIdx].t) / 1000;
     /** Seconds the REPORTED window would otherwise have spent standing at the top -- the short
      *  rest above, which `heldAtTopSeconds` cannot show because it only ever counts the confirmed

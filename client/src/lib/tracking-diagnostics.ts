@@ -107,6 +107,19 @@ export type TraceDiagnostics = {
   /** Frames where an earned plate or bar placed the point in place of wrists seen under the
    *  shared visibility floor -- equipment-bar-point.ts chooseBarPoint. */
   barPointFromEquipmentOverWeakHands?: number;
+  /** Frames where an earned plate that was riding the bar placed the point over strongly seen
+   *  hands that disagreed with it by more than this lift's line (2026-12-14). */
+  barPointFromEquipmentOverDisputedHands?: number;
+  /** The two checks on the hands of a two-handed bar lift, counted on every take whether or not
+   *  this lift acts on them (a line of 0 = counted only). arm-length-watch.ts and PlateRiding. */
+  handChecks?: {
+    armLengthLine: number;
+    armLengthUsualRatio: number | null;
+    wristsSuspectByArmLength: { left: number; right: number };
+    wristsRefusedByArmLength: number;
+    plateDisputeLineGrips: number;
+    framesHandsDisputedByRidingPlate: number;
+  };
   /** Bar-on-back lifts take their position from the shoulder midpoint -- see bar-on-back.ts. */
   barPointFromShoulders?: number;
   barWitness?: "shoulders" | "hands";

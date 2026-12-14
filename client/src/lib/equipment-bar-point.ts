@@ -15,8 +15,9 @@
  * says where the equipment is, the body tracker says where the athlete is, and neither is
  * believed on its own. The rules:
  *
- * - THE EQUIPMENT ONLY FILLS A HOLE. On a frame where the hands produced a point that passed
- *   the plausibility gate, the hands win and the equipment is used to LEARN, not to vote.
+ * - THE EQUIPMENT FILLS A HOLE, AND SINCE 2026-12-14 SETTLES A DISPUTE ON A LIFT THAT HAS EARNED
+ *   IT (PlateRiding, chooseBarPoint's `dispute`). On a frame where the hands produced a point
+ *   that passed the plausibility gate and the plate agrees, the hands win and the equipment LEARNS.
  *   Blending would change the number on every calibrated take to fix the frames on a few.
  * - IT EARNS THE VOTE BY AGREEING WITH THE HANDS. The offset from the equipment's box centre
  *   to the hands' bar point is recorded on every frame that has both. Only once there are
@@ -172,9 +173,85 @@ export class EquipmentOffsetLearner {
  * on their own frames. Neither leads by rule: the plate has to earn the vote from frames where
  * both were seen well, and its point still goes through the caller's speed gate.
  */
+/** The shared record's value: a dispute is counted, and the hands keep the point. */
+export const PLATE_DISPUTE_RECORD_ONLY = 0;
+
+/** The dispute line, in grip widths, a lift that has not earned the rule is COUNTED against. */
+export const PLATE_DISPUTE_RECORD_LINE_GRIPS = 0.08;
+
+/** Frames in a row the plate must agree with strongly seen hands before it counts as riding
+ *  the bar. */
+export const PLATE_RIDING_AGREEMENT_FRAMES = 3;
+/** How far, in grip widths, the plate must have travelled WITH the hands since it was last
+ *  found riding the bar. A plate on a rack never travels with them. */
+export const PLATE_RIDING_COMOVE_GRIPS = 0.25;
+/** The longest one dispute may be given to the plate. Past it the plate has to earn the bar
+ *  again, so a box that slid off the bar slowly cannot keep the point. */
+export const PLATE_DISPUTE_MAX_MS = 1000;
+
+/**
+ * IS THE PLATE RIDING THE BAR RIGHT NOW (2026-12-14).
+ *
+ * The earned offset says the plate has agreed with the hands over the take. It does not say the
+ * box is on the bar on THIS frame: on the 12-14 RDL the lock hopped to a plate on the rack for a
+ * third of the take. The plate is riding the bar when its own track has been continuous (the
+ * caller's speed gate), it agreed with strongly seen hands for a few frames in a row, and it has
+ * since travelled with them. A hop, a missing box or a dispute that outlasts
+ * PLATE_DISPUTE_MAX_MS ends it.
+ */
+export class PlateRiding {
+  private agreeRun = 0;
+  private riding = false;
+  private attachedAtY: number | null = null;
+  private comoved = false;
+  private disputeSinceT: number | null = null;
+
+  /** The box was missing, or its own track jumped. */
+  lost(): void {
+    this.agreeRun = 0;
+    this.riding = false;
+    this.attachedAtY = null;
+    this.comoved = false;
+    this.disputeSinceT = null;
+  }
+
+  /** A frame where the plate's implied bar point agreed with the hands. */
+  agreed(equipmentY: number, gripWidthUnits: number): void {
+    this.disputeSinceT = null;
+    this.agreeRun++;
+    if (!this.riding && this.agreeRun >= PLATE_RIDING_AGREEMENT_FRAMES) {
+      this.riding = true;
+      this.attachedAtY = equipmentY;
+      this.comoved = false;
+    }
+    this.noteTravel(equipmentY, gripWidthUnits);
+  }
+
+  /** A frame where they disagreed. True when the plate may place the bar on it. */
+  disputed(equipmentY: number, gripWidthUnits: number, t: number): boolean {
+    this.agreeRun = 0;
+    if (!this.riding) return false;
+    this.noteTravel(equipmentY, gripWidthUnits);
+    if (this.disputeSinceT == null) this.disputeSinceT = t;
+    if (t - this.disputeSinceT > PLATE_DISPUTE_MAX_MS) {
+      this.lost();
+      return false;
+    }
+    return this.comoved;
+  }
+
+  private noteTravel(equipmentY: number, gripWidthUnits: number): void {
+    if (this.attachedAtY == null) return;
+    if (Math.abs(equipmentY - this.attachedAtY) >= PLATE_RIDING_COMOVE_GRIPS * gripWidthUnits) this.comoved = true;
+  }
+}
+
 export type BarPointChoice = {
   point: EquipmentPoint | { x: number; y: number; confidence: number } | null;
-  from: "hands" | "equipment" | "equipment_over_weak_hands" | "none";
+  from: "hands" | "equipment" | "equipment_over_weak_hands" | "equipment_over_disputed_hands" | "none";
+  /** Strong hands and a riding plate disagreed by more than the dispute line on this frame,
+   *  whether or not the plate was given the point. For the record. */
+  disputed?: boolean;
   /** What the earned equipment says beside a hands frame, for the record. */
   impliedByEquipment: { x: number; y: number } | null;
   /** The equipment had a point for a hands-less or weak frame and the speed gate refused it. */
@@ -189,13 +266,36 @@ export function chooseBarPoint(input: {
   learner: EquipmentOffsetLearner;
   gripWidthUnits: number | null;
   plausible: (point: { x: number; y: number }) => boolean;
+  /** THE PLATE AGAINST STRONGLY SEEN HANDS (2026-12-14). `riding` says whether the box is on the
+   *  bar right now; `disputeGrips` is this lift's own line (0 = record the disagreement, hands
+   *  keep the point); `recordLineGrips` is the line a record-only lift is measured against. */
+  dispute?: { riding: PlateRiding; disputeGrips: number; recordLineGrips: number; t: number };
 }): BarPointChoice {
-  const { hands, handsWeak, equipment, label, learner, gripWidthUnits, plausible } = input;
+  const { hands, handsWeak, equipment, label, learner, gripWidthUnits, plausible, dispute } = input;
   if (!equipment || !label) {
     return { point: hands, from: hands ? "hands" : "none", impliedByEquipment: null, equipmentRefused: false };
   }
   if (hands && !handsWeak) {
     const impliedByEquipment = learner.implied(equipment, gripWidthUnits);
+    if (dispute && impliedByEquipment && gripWidthUnits != null && gripWidthUnits > 0) {
+      const line = dispute.disputeGrips > 0 ? dispute.disputeGrips : dispute.recordLineGrips;
+      const apartGrips = Math.abs(hands.y - impliedByEquipment.y) / gripWidthUnits;
+      if (apartGrips <= line) {
+        dispute.riding.agreed(equipment.y, gripWidthUnits);
+      } else {
+        // On a lift that acts on it, a disputed frame does not teach the offset: one of the two
+        // is wrong on it.
+        const plateMay = dispute.riding.disputed(equipment.y, gripWidthUnits, dispute.t);
+        if (plateMay && dispute.disputeGrips > 0 && plausible(impliedByEquipment)) {
+          const point = { ...impliedByEquipment, confidence: equipment.confidence * EQUIPMENT_POINT_CONFIDENCE_FACTOR };
+          return { point, from: "equipment_over_disputed_hands", impliedByEquipment, equipmentRefused: false, disputed: true };
+        }
+        // Record only: the hands keep the point and the frame teaches as it always has, so a lift
+        // that has not earned the rule reads exactly as before.
+        if (!(dispute.disputeGrips > 0)) learner.observe(equipment, hands, label);
+        return { point: hands, from: "hands", impliedByEquipment, equipmentRefused: false, disputed: plateMay };
+      }
+    }
     learner.observe(equipment, hands, label);
     return { point: hands, from: "hands", impliedByEquipment, equipmentRefused: false };
   }

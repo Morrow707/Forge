@@ -181,6 +181,8 @@ export type JumpCountermovement = {
 /** The apex is looked for this long after takeoff at most: a jump's flight to its apex is under
  *  half a second, and a hip that is still "rising" past this is the tracker, not the athlete. */
 export const APEX_MAX_SECONDS_AFTER_TAKEOFF = 1.0;
+/** Samples in a row the hip must sit under its best before that best is called the apex. */
+export const APEX_DESCENT_SAMPLES = 2;
 
 /** How much the hip has to move before a direction change counts, so a jittering standing hip
  *  does not read as a dip. 1cm on a scaled trace. */
@@ -275,11 +277,25 @@ export function measureCountermovement(
   // the apex. A trace that ends while still rising has no apex and the fields stay absent.
   let apexIdx = takeoffIdx;
   let apexFound = false;
+  // THE DESCENT HAS TO LAST (2026-12-14). One sample more than the hysteresis under the best ended
+  // the search, so a single misread hip in the flight was taken for the apex: jumps 5 and 6 of
+  // the 12-14 box set read their apex 0.06s and 0.25s after takeoff (0.32s and 0.43s rises, means
+  // 1.92 and 1.74 against the OVR's 1.43 and 1.45) where the stored hip record goes on rising to
+  // an apex 0.17s and 0.08s later. A hip in the air cannot fall and rise again, so the apex is
+  // called only when APEX_DESCENT_SAMPLES samples in a row sit under it by more than the hysteresis.
+  let descending = 0;
   for (let i = takeoffIdx + 1; i < hipPoints.length && hipPoints[i].t - takeoffT <= APEX_MAX_SECONDS_AFTER_TAKEOFF * 1000; i++) {
-    if (hipYSmoothed[i] < hipYSmoothed[apexIdx]) apexIdx = i;
-    else if (hipYSmoothed[i] - hipYSmoothed[apexIdx] > h) {
-      apexFound = true;
-      break;
+    if (hipYSmoothed[i] < hipYSmoothed[apexIdx]) {
+      apexIdx = i;
+      descending = 0;
+    } else if (hipYSmoothed[i] - hipYSmoothed[apexIdx] > h) {
+      descending++;
+      if (descending >= APEX_DESCENT_SAMPLES) {
+        apexFound = true;
+        break;
+      }
+    } else {
+      descending = 0;
     }
   }
   const riseToApexM = apexFound ? hipYSmoothed[bottomIdx] - hipYSmoothed[apexIdx] : null;

@@ -9308,6 +9308,18 @@ knows Smith Machine, Safety Squat Bar, Flywheel, GHD, Stability Ball, Slider, Hu
   Info.plist had two dashes in a row inside three comments, which is not valid XML. Fixed in the file;
   `shared/the-ios-plists-are-well-formed-xml.test.ts` keeps it. Never write "--" inside a plist comment. A lane
   that dies in step 12 within a minute has compiled nothing: read the job log before blaming the code.
+- **ROUND THIRTY-EIGHT, 2026-12-14: SQUAT, RDL, BOX JUMP ON BUILD 947. READ THE STATUS BOARD ENTRY FIRST.** OVR rules
+  (Scott): the box jump is "Jump Squat" on the OVR and its rep 1 is a set-up (reps 2-6); the RDL is "Deadlift". As
+  filmed: squat -3.3% range, 0.0% mean, +17% peak; RDL -14.5% range, -30% mean; box jump mean +13.6%, hip peak +2.3%.
+  The RDL's cause: the bar point is the middle of two wrists and the right wrist was misread up the arm at the bottom of
+  the pulls (its arm 42-50cm against the left's 62-68cm); the plate travelled the full range and was never asked. Two
+  new overwatch checks, per-lift lines, counted on every bar lift in `trace.handChecks` and acted on only by the RDL:
+  `maxArmLengthMismatch` 0.15 (`arm-length-watch.ts`) and `plateOverHandsDisputeGrips` 0.08 (`PlateRiding` in
+  `equipment-bar-point.ts`). Simulated on the stored take: +0.3% range, 0.0% mean, -3.3% peak; NOT run on a phone.
+  Shared rules: a creep into a hold ends the rep (`creepStartBeforeRest`), a jump's apex needs two samples under it
+  (`APEX_DESCENT_SAMPLES`). Squat: its own peak cap 1.6. RDL scale: first learned LiDAR version and the learned ruler
+  trust (3D 0.09, shoulder 0.17, depth 0.3). Box jump: no number moved. Standings: squat 3.15% over 21 sets, RDL 6.53%
+  over 19 (was 7.89%).
 - **2026-12-11: THE BUILD TO FILM ON IS 947** (`a94d7c1`, version 1.0.3: round thirty-seven, every tracker on its own
   record, and filming the next take while the last is read). 945 was its pre-flight; 943 failed on the plist, 944 and
   946 were cancelled duplicates. Not run on a phone. Read the run list for anything newer.

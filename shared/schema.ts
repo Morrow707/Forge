@@ -10847,6 +10847,17 @@ export const trackingDiagnosticsSchema = z.object({
       barPointFromEquipment: z.number().optional(),
       barPointFromEquipmentRejected: z.number().optional(),
       barPointFromEquipmentOverWeakHands: z.number().optional(),
+      barPointFromEquipmentOverDisputedHands: z.number().optional(),
+      handChecks: z
+        .object({
+          armLengthLine: z.number(),
+          armLengthUsualRatio: z.number().nullable(),
+          wristsSuspectByArmLength: z.object({ left: z.number(), right: z.number() }),
+          wristsRefusedByArmLength: z.number(),
+          plateDisputeLineGrips: z.number(),
+          framesHandsDisputedByRidingPlate: z.number(),
+        })
+        .optional(),
       barPointFromShoulders: z.number().optional(),
       barWitness: z.enum(["shoulders", "hands"]).optional(),
       unilateralWorkingHand: z.enum(["left", "right"]).nullable().optional(),

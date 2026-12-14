@@ -219,6 +219,15 @@ export type CameraTunables = {
   maxPlateAspectRatio: number;
   maxPlateSizeInYardsticks: number;
   maxYardstickDeviationRatio: number;
+  // --- overwatch's two checks on the HANDS of a two-handed bar lift (2026-12-14) ---------------
+  /** How far one frame's right-arm/left-arm length ratio may sit from the take's own before the
+   *  wrist whose arm changed is refused for that frame (arm-length-watch.ts). 0 = the check runs
+   *  and is recorded on the take, and refuses nothing. */
+  maxArmLengthMismatch: number;
+  /** How far, in grip widths, the hands' bar point may sit from where an earned, riding plate
+   *  puts the bar before the plate places it for that frame (equipment-bar-point.ts). 0 = the
+   *  disagreement is recorded on the take, and the hands keep the point. */
+  plateOverHandsDisputeGrips: number;
 };
 
 /** TODAY'S VALUES, and the only place they are written down. Read off the constants they came
@@ -257,6 +266,8 @@ export const SHARED_CAMERA_TUNABLES: Readonly<CameraTunables> = Object.freeze({
   maxPlateAspectRatio: 1.7, // MAX_PLATE_ASPECT_RATIO
   maxPlateSizeInYardsticks: 2.0, // MAX_PLATE_SIZE_IN_YARDSTICKS
   maxYardstickDeviationRatio: 2.0, // MAX_YARDSTICK_DEVIATION_RATIO
+  maxArmLengthMismatch: 0, // recorded only until a lift's own take earns it (ARM_LENGTH_RECORD_ONLY)
+  plateOverHandsDisputeGrips: 0, // recorded only until a lift's own take earns it (PLATE_DISPUTE_RECORD_ONLY)
 });
 
 /** Which tracker films an identity. The caller knows it -- every tracker dialog names its own
@@ -398,8 +409,8 @@ export const FITTED_OVERRIDES: Record<string, Partial<CameraTunables>> = {
   // SCALE numbers (ruler uncertainties) survive 2026-11-05; every VELOCITY number fitted before
   // it was fitted on the lowering and is gone -- see VELOCITY_OVERRIDES_REMOVED_2026_11_05 and
   // the-concentric-is-the-way-up.test.ts.
-  "Romanian Deadlift": { depthRulerUncertainty: 0.6, driveOnsetFraction: 0, maxPeakToMeanRatio: 1.66, biacromialToleranceFraction: 0.28, body3DCorrectedUncertainty: 0.13 },
-  "Back Squat": { heightRulerUncertainty: 0.18, depthRulerUncertainty: 0.22, driveOnsetFraction: 0.01, velocitySmoothingMs: 130 },
+  "Romanian Deadlift": { depthRulerUncertainty: 0.3, driveOnsetFraction: 0, maxPeakToMeanRatio: 1.66, biacromialToleranceFraction: 0.17, body3DCorrectedUncertainty: 0.09, maxArmLengthMismatch: 0.15, plateOverHandsDisputeGrips: 0.08 },
+  "Back Squat": { heightRulerUncertainty: 0.18, depthRulerUncertainty: 0.22, driveOnsetFraction: 0.01, velocitySmoothingMs: 130, maxPeakToMeanRatio: 1.6 },
   "Box Jump": { boxRulerUncertainty: 0.07, heightRulerUncertainty: 0.05, body3DCorrectedUncertainty: 0.19 },
   "Pendlay Row": { depthRulerUncertainty: 0.6 },
   "Dumbbell Shoulder Press": {
@@ -444,6 +455,16 @@ export const VELOCITY_OVERRIDES_REMOVED_2026_11_05: Record<string, string[]> = {
  *  an override with no evidence here is a number somebody guessed, and the test refuses it. */
 export const FITTED_OVERRIDE_EVIDENCE: Record<string, string> = {
   "Box Jump":
+    "2026-12-14, round thirty-eight (RULE #7), build 947, live path, 0.5x, OVR reps 2-6 (rep 1 a set-up jump, Scott): 70.8cm, " +
+    "mean 1.418, peak 2.776. The phone counted 6 jumps for 5 logged; its jump 1 is the set-up, flagged and left out of the " +
+    "averages, so jumps 2-6 are the OVR's reps 2-6. Hip peak 2.84 (+2.3%), best height 70.7cm, mean 1.61 (+13.6%). A bug, fixed " +
+    "as a shared rule: the hip's apex was called at the first single sample under its best, and jumps 5 and 6 read their rise " +
+    "as 0.32s and 0.43s (means 1.92 and 1.74 against the OVR's 1.43 and 1.45) where the stored hip record rises to an apex 0.47s " +
+    "and 0.50s after the dip. The apex now needs two samples in a row under it (APEX_DESCENT_SAMPLES). From the stored hip " +
+    "record the five means then read about 1.46 (+3%). No number in this record moved: the height ruler has gone 0.055 -> 0.05 " +
+    "-> 0.055 -> 0.05 over four rounds on single takes, and a fifth move on one take is not a cause (RULE #6). Open, measured: " +
+    "the hip's rise reads 81cm on jumps 2-3 and 73-74cm on 4-6 where the OVR reads 69-72 on all five (hip landmark noise of " +
+    "about 3cm at each end at 0.5x); the next take's bodyWitnessTrace says whether that repeats. " +
     "2026-12-07, round thirty-four (RULE #7), build 920, live path, 0.5x, in pants on purpose, OVR reps 2-6 (28.46in = " +
     "72.3cm, 1.436, 2.88). 5 of 5, height -4.3% (69.2cm), mean -2.5% (1.40), peak -12.5% (2.52). No number in this record " +
     "moved. The floor scan put the lens at 1.757m on 12% floor; held against the athlete's standing height (the shared " +
@@ -507,6 +528,16 @@ export const FITTED_OVERRIDE_EVIDENCE: Record<string, string> = {
     "about -0.1%, peak -7.3%. Set 1 is unchanged (its box ruler stepped out of the cluster). 0.08 is " +
     "the next step. No box-jump ledger row exists yet; the next filmed box jump is its test.",
   "Back Squat":
+    "2026-12-14, round thirty-eight (RULE #7), build 947, live path, 0.5x, OVR 29.44in = 74.78cm / 0.73 / 1.07. 5 of 5, range " +
+    "-3.3% (72.3cm), mean 0.0% (0.73; rep for rep 0.71/0.72/0.79/0.67/0.76 against 0.73/0.75/0.78/0.67/0.72), peak +17% (1.25): " +
+    "reps 1, 3 and 5 peaked 1.37/1.47/1.25 against the sensor's 1.14/1.17/1.02 on spikes in the shoulder point. The sensor's " +
+    "own peak over mean on a squat is 1.37-1.56 on every take since 11-05 (1.56-1.71 on the two fast 10-01 sets, which a 1.6 cap " +
+    "would read up to 6% low: the cost), so this lift gets its own maxPeakToMeanRatio 2 -> 1.6 " +
+    "(the bench, press and RDL already have one). Replayed: today 1.25 -> 1.15 (+7.5%), the 12-07 take 1.20 -> 1.15 against " +
+    "1.19 (+0.8% -> -3.4%, the cost), 11-09 1.03 -> 0.94, every other stored squat within 0.03. 1.55 is the next step if the " +
+    "peak still reads high. Range: LiDAR led with its learned version and the row reads -2.61% live; no scale number moved. " +
+    "Also, shared: a rep whose end a hold cut is reported to where a creep into the hold began (creepStartBeforeRest), which " +
+    "moves only the held last rep of the 11-23 set 4 and 11-30 set 4 squats (0.62 -> 0.74 and 0.52 -> 0.73 m/s). " +
     "2026-12-07, round thirty-four (RULE #7), build 920, file path, 0.5x, in pants on purpose, OVR 30.12in / 0.79 / 1.19. " +
     "5 of 5, range -6.1% (71.8 against 76.5cm), mean -7.6%, peak +0.8%. No number in this record moved. LiDAR led and read " +
     "8.7% under the scale the sensor requires, the same as on 11-30 set 4 (8.7%), so this lift's step is LiDAR's first " +
@@ -639,6 +670,21 @@ export const FITTED_OVERRIDE_EVIDENCE: Record<string, string> = {
     "high ones, about +0.8% on the blend, replayed on all six squat ledger rows and no other lift's. " +
     "Not a refit of HEIGHT_RULER_UNCERTAINTY, which is shared and was fitted on a squat AND an RDL.",
   "Romanian Deadlift":
+    "2026-12-14, round thirty-eight (RULE #7), build 947, live path, 0.5x, OVR 20.36in = 51.72cm / 0.70 / 1.20. 8 of 8, range " +
+    "-14.5% (44.2cm), mean -30% (0.49), peak -26% (0.89). The cause is the wrists, not the scale: at the bottom of the pulls " +
+    "the right wrist was seen at 0.14-0.3 and read 15-20cm up the arm (shoulder to wrist 42-50cm against the left arm's " +
+    "62-68cm), and the bar point is the middle of the two wrists; the plate, tracked on 658 of 711 frames, travelled the full " +
+    "53cm and was not asked. Two checks, each at this lift's own line and counted on every other bar lift without acting: " +
+    "maxArmLengthMismatch 0.15 (the wrist whose arm left the take's right/left ratio is dropped for the frame) and " +
+    "plateOverHandsDisputeGrips 0.08 (an earned plate that is riding the bar places it when the hands sit further than that " +
+    "from it). Simulated on the stored wrists and plate centres: 51.9cm (+0.3%), mean 0.70 (0.0%), peak 1.16 (-3.3%), reps " +
+    "52.8/50.9/46.6/53.5/50.9/53.4/48.7 against 54.6/53.1/50.0/49.0/50.3/53.3/55.1. Not run on a phone. Shared: the eighth " +
+    "rep crept 7cm for 1.2s into its hold and read 1.58s at 0.32 m/s against the OVR's 0.78s at 0.62; a rep cut by a hold " +
+    "is now reported to where the creep began (0.76s, 0.73). Scale: LiDAR's first learned version for this lift " +
+    "(lidar-romanian-deadlift-v1, bias 0.0759) and the learned ruler trust the camera memory adopted (3D pose 0.13 -> 0.09, " +
+    "shoulder floor 0.28 -> 0.17, depth 0.6 -> 0.3): 19 rows average 7.89% -> 6.53%, the 12-07 row +24.2 -> +8.1, 11-30 " +
+    "+1.9 -> -1.5, today -1.55; rows that pay: 10-19 set 1 +3.5 -> +5.1, 10-29 +19.5 -> +20.9, 11-16 set 2 +14.5 -> +16.4, " +
+    "11-23 set 2 +5.2 -> +7.7. " +
     "2026-12-07, round thirty-four (RULE #7), build 920, live path, 0.5x, in pants on purpose, OVR 22.89in / 0.78 / 1.31. " +
     "8 of 8, range +24.7% (72.5 against 58.13cm), mean +20%, peak +29%. A bug first: LiDAR led 22% over the scale the " +
     "sensor requires, because its floor scan put the lens at 1.786m on 7% floor; a thin scan is now held against the " +

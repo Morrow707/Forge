@@ -38,6 +38,8 @@ import {
   OCCLUSION_MAX_GAP_MS,
 } from "../client/src/lib/bar-tracking";
 import { ANKLE_3D_RULER_UNCERTAINTY } from "../client/src/lib/ankle-3d-ruler";
+import { ARM_LENGTH_RECORD_ONLY } from "../client/src/lib/arm-length-watch";
+import { PLATE_DISPUTE_RECORD_ONLY } from "../client/src/lib/equipment-bar-point";
 import {
   DEPTH_RULER_BIAS,
   DEPTH_RULER_UNCERTAINTY,
@@ -152,6 +154,9 @@ describe("the per-lift numbers are a copy of today's numbers", () => {
     expect(SHARED_CAMERA_TUNABLES.maxPlateAspectRatio).toBe(MAX_PLATE_ASPECT_RATIO);
     expect(SHARED_CAMERA_TUNABLES.maxPlateSizeInYardsticks).toBe(MAX_PLATE_SIZE_IN_YARDSTICKS);
     expect(SHARED_CAMERA_TUNABLES.maxYardstickDeviationRatio).toBe(MAX_YARDSTICK_DEVIATION_RATIO);
+    // The two checks on the hands (2026-12-14): recorded only on the shared record.
+    expect(SHARED_CAMERA_TUNABLES.maxArmLengthMismatch).toBe(ARM_LENGTH_RECORD_ONLY);
+    expect(SHARED_CAMERA_TUNABLES.plateOverHandsDisputeGrips).toBe(PLATE_DISPUTE_RECORD_ONLY);
   });
 
   it("copies the box ruler's uncertainty from the literal av-jump-tracker-dialog used to carry", () => {
@@ -358,7 +363,9 @@ describe("the records are separate", () => {
   it("says where each number came from", () => {
     const squat = cameraTunablesFor("Back Squat", "squat");
     expect(squat.sources.minRomFractionOfHeight).toBe("rom_bucket");
-    expect(squat.sources.maxPeakToMeanRatio).toBe("shared");
+    // The squat has had its own peak cap since round thirty-eight (2026-12-14).
+    expect(squat.sources.maxPeakToMeanRatio).toBe("fitted");
+    expect(squat.sources.maxCountTrimPerEdge).toBe("shared");
     expect(squat.identity).toBe("Back Squat");
   });
 });

@@ -55,6 +55,20 @@
         "heldOutMeanAbsErrorPct": 3.65,
         "allInMeanAbsErrorPct": 3.44
       }
+    },
+    {
+      "id": "lidar-romanian-deadlift-v1",
+      "exercise": "Romanian Deadlift",
+      "date": "2026-12-14",
+      "readAt": "pose_depth",
+      "biasFraction": 0.0759,
+      "uncertaintyFloor": 0.0836,
+      "evidence": {
+        "takes": 3,
+        "meanAbsErrorPctBefore": 8.81,
+        "heldOutMeanAbsErrorPct": 8.4,
+        "allInMeanAbsErrorPct": 3.94
+      }
     }
   ]
 }
