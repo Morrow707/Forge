@@ -9322,6 +9322,9 @@ knows Smith Machine, Safety Squat Bar, Flywheel, GHD, Stability Ball, Slider, Hu
   +3.7% with no cap; a 1.6 cap was tried and removed). RDL scale: first learned LiDAR version and the learned ruler
   trust (3D 0.09, shoulder 0.17, depth 0.3). Box jump: no number moved. Standings: squat 3.15% over 21 sets, RDL 6.53%
   over 19 (was 7.89%).
+- **2026-12-14: THE BUILD TO FILM ON IS 951** (`c7f05da`, round thirty-eight with the squat's fitted-slope speed; built on
+  the Intel Mac pool). 949 (`da3952d`) is the same round with a squat peak cap instead, superseded within the hour; 948
+  was its pre-flight; 950 was never given a runner and built nothing. Not run on a phone. Read the run list for anything newer.
 - **2026-12-11: THE BUILD TO FILM ON IS 947** (`a94d7c1`, version 1.0.3: round thirty-seven, every tracker on its own
   record, and filming the next take while the last is read). 945 was its pre-flight; 943 failed on the plist, 944 and
   946 were cancelled duplicates. Not run on a phone. Read the run list for anything newer.

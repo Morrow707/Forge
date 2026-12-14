@@ -21,6 +21,9 @@ Fixture `ovr-2026-12-14-export.json`, test `round-thirty-eight.test.ts`, ledger 
 `2026-12-14-romanian-deadlift`. These are the first takes on 947: MediaPipe found a body on all three (451-516
 samples; it found nobody on three of four takes on 12-11), and the takes carry `secondSkeleton.reads`.
 
+SHIPPED AS BUILD 951 (`c7f05da`, 2026-12-14). 949 is the same round with a squat peak cap instead of the fitted
+slope and is superseded; 950 built nothing. Film the next round on 951 or newer.
+
 OVR rules this round (Scott): the box jump is "Jump Squat" on the OVR and its rep 1 is a set-up jump (reps 2-6 are
 the set). The RDL is "Deadlift" on the OVR.
 
