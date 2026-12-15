@@ -146,7 +146,6 @@ import {
   heightCalibrationUnreliable,
   postureAllowsHeightCalibration,
   inferMovementType,
-  filmGuidanceForExercise,
   barPathAssumptionInvalid,
   expectedCameraView,
   calibrationRefusalReasonForScale,
@@ -715,18 +714,6 @@ export function AvBarTrackerDialog({
   // A crash in the numbers step still saves the set -- see metrics-step-salvage.ts.
   const { onCapture, handedUpFor } = useCountedCapture(onCaptureFromParent, 2);
   const t = useT();
-  const filmGuidance = filmGuidanceForExercise(exerciseName);
-  // Where to film from is the one instruction that decides whether the take is measurable at
-  // all, so it opens as a card in the middle of the screen that has to be dismissed, not a
-  // strip pinned to the top. Pinned to the top it landed under the status bar and behind the
-  // zoom control, which is how a bench press got filmed from the foot of the bench -- the view
-  // the text itself rules out, on the take where the tracker then found two reps out of ten.
-  // Dismissal is per-open rather than remembered: the right camera position is a different
-  // sentence for every lift, and the cost of reading it again is a tap.
-  const [guidanceDismissed, setGuidanceDismissed] = useState(false);
-  useEffect(() => {
-    if (open) setGuidanceDismissed(false);
-  }, [open]);
   const [saving, setSaving] = useState(false);
   const [uploadProgress, setUploadProgress] = useState(0);
 
@@ -3465,37 +3452,6 @@ export function AvBarTrackerDialog({
               <div className="absolute left-1/2 top-[max(0.75rem,env(safe-area-inset-top))] z-10 flex max-w-[80%] -translate-x-1/2 items-center gap-2 rounded-full bg-black/60 px-3 py-1.5 text-xs text-white">
                 <div className="h-3 w-3 shrink-0 animate-spin rounded-full border-2 border-teal-400 border-t-transparent" />
                 {t("Your last take is still being read. You can film the next one now.")}
-              </div>
-            )}
-
-            {/* Shown before recording, not after. Camera angle decides which axis is even
-                measurable (docs/camera-tracking-notes.md), so an athlete filming a squat from the
-                front has not taken a slightly worse video -- they have taken one where bar drift,
-                the fault that matters most on that lift, points straight at the lens and cannot
-                be seen at all. Telling them afterwards costs them the set. */}
-            {!recording && !guidanceDismissed && filmGuidance && (
-              <div className="absolute inset-0 z-20 flex items-center justify-center bg-black/70 p-6">
-                <div className="relative w-full max-w-sm rounded-lg bg-neutral-900 p-5 text-sm text-white shadow-xl">
-                  <button
-                    type="button"
-                    onClick={() => setGuidanceDismissed(true)}
-                    aria-label={t("Close filming instructions")}
-                    className="absolute right-2 top-2 rounded-full p-2 text-white/70 hover:text-white"
-                  >
-                    <X className="h-5 w-5" />
-                  </button>
-                  <p className="pr-8 font-semibold uppercase tracking-wide text-white/60">
-                    {t("Where to film from")}
-                  </p>
-                  <p className="mt-1 leading-snug">{filmGuidance.view}</p>
-                  <p className="mt-4 font-semibold uppercase tracking-wide text-white/60">
-                    {t("Keep in frame")}
-                  </p>
-                  <p className="mt-1 leading-snug">{filmGuidance.inFrame}</p>
-                  <Button className="mt-5 w-full" onClick={() => setGuidanceDismissed(true)}>
-                    {t("Got it")}
-                  </Button>
-                </div>
               </div>
             )}
 

@@ -63,8 +63,14 @@ flag and a caveat instead, and let the number through.
   the camera angle for it. A plausibility finding goes into `trackingDiagnostics` for the report
   and nowhere else; the athlete sees the accuracy caveat every camera number already carries,
   and never a sentence about where the phone was. Trust-score notes state the angle as a fact
-  ("Filmed from an angle"), never as a fault. `exercise-camera-profile.ts` may still DESCRIBE a
-  view before recording; nothing after a take may prescribe one.
+  ("Filmed from an angle"), never as a fault. **AND NOTHING BEFORE A TAKE EITHER** (Scott,
+  2026-12-15, on the "Where to film from / Keep in frame" card: "Take them all out, no
+  warnings"). That card was added 2026-09-05 (`b65f0201`) and made a must-dismiss centre card
+  2026-09-08 (`298954d3`); this file's 09-29 line still allowed it ("may still DESCRIBE a view
+  before recording"), and the 12-11 change that lets the next take be filmed while the last is
+  read made it reappear between every set. It is gone. `exercise-camera-profile.ts` keeps its
+  view text for diagnostics and tests only; no screen draws it
+  (`no-surface-tells-the-athlete-where-to-film.test.ts`).
 
 # **RULE #2: FIX EVERY FINDING. AN UNFIXED FINDING IS A USELESS FILMING.**
 
