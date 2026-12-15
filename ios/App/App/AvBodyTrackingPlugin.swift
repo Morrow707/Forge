@@ -1706,6 +1706,14 @@ public class AvBodyTrackingPlugin: CAPPlugin, CAPBridgedPlugin, AVCaptureFileOut
                     // The dialog may have closed during the scan: never restart a session that
                     // stop() has already torn down.
                     let stillCurrent = DispatchQueue.main.sync { self.session === session }
+                    // The 0.5x-with-LiDAR test, once per app launch, while the main session is
+                    // already paused for the scan (see AvMultiCamProbe). Never stops the take.
+                    if stillCurrent, AvMultiCamProbe.liveResult == nil {
+                        let live = AvMultiCamProbe().runLiveTry()
+                        AvMultiCamProbe.liveResult = live
+                        let note = live["note"] as? String ?? ""
+                        DispatchQueue.main.async { self.logDiag("multicam test: \(note) \(live)") }
+                    }
                     if stillCurrent { session.startRunning() }
                     DispatchQueue.main.async {
                         self.activeLidarScan = nil
@@ -2025,6 +2033,11 @@ public class AvBodyTrackingPlugin: CAPPlugin, CAPBridgedPlugin, AVCaptureFileOut
                     "frames": scene.frames,
                 ]
             }
+            // The 0.5x-with-LiDAR test: what this phone says it can do, and the live try once a
+            // launch has run one (AvMultiCamProbe). Records only.
+            var multiCam = AvMultiCamProbe.capabilities()
+            if let live = AvMultiCamProbe.liveResult { multiCam["live"] = live }
+            result["multiCam"] = multiCam
             call.resolve(result)
         }
     }
@@ -6870,5 +6883,212 @@ private final class AvLidarFloorScan: NSObject, AVCaptureDepthDataOutputDelegate
         let done = completion
         completion = nil
         done?(result, note)
+    }
+}
+
+// THE 0.5x-WITH-LiDAR TEST (2026-12-15). Scott: "Apple has two cameras already and the 1x is
+// already off, so why couldn't when I hit record we film in 1x and .5x simultaneously" /
+// "technically 3" / "Yes build the test but queue it". LiDAR pairs with the 1x sensor only, so a
+// 0.5x take gets no LiDAR during the lift. AVCaptureMultiCamSession can run two cameras at once on
+// some iPhones, and whether THIS phone can run the ultra-wide beside the LiDAR camera is a fact of
+// the hardware nobody here can read without the phone. This answers it on the phone:
+//   1. what the phone says it supports (no session needed), every take;
+//   2. once per app launch, a one-second live try of ultra-wide video plus LiDAR depth together,
+//      run inside the pause the floor scan already makes at Record, counting the frames each one
+//      delivered.
+// It measures and decides nothing (Rule #1, Rule #3): every path ends with the recording started
+// exactly as before, and every AVFoundation call is behind its canAdd check, so a refusal is a
+// recorded sentence and never a crash.
+private final class AvMultiCamProbe: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate, AVCaptureDepthDataOutputDelegate {
+    /// The live try runs once per app launch; every later take carries the same answer.
+    static var liveResult: [String: Any]?
+    private static var cachedCapabilities: [String: Any]?
+
+    private static let liveSeconds: TimeInterval = 1.0
+    private static let startupWaitSeconds: TimeInterval = 1.5
+
+    private let queue = DispatchQueue(label: "forge.multiCamProbe")
+    private let lock = NSLock()
+    private var videoFrames = 0
+    private var depthFrames = 0
+    private var firstVideoT: Double?
+    private var lastVideoT: Double?
+    private var firstDepthT: Double?
+    private var lastDepthT: Double?
+    private var depthWidth = 0
+    private var depthHeight = 0
+
+    private static func shortName(_ type: AVCaptureDevice.DeviceType) -> String {
+        if type == .builtInUltraWideCamera { return "ultraWide" }
+        if type == .builtInWideAngleCamera { return "wide" }
+        if type == .builtInTelephotoCamera { return "telephoto" }
+        if #available(iOS 15.4, *), type == .builtInLiDARDepthCamera { return "lidar" }
+        return type.rawValue
+    }
+
+    private static var deviceTypes: [AVCaptureDevice.DeviceType] {
+        var types: [AVCaptureDevice.DeviceType] = [.builtInUltraWideCamera, .builtInWideAngleCamera, .builtInTelephotoCamera]
+        if #available(iOS 15.4, *) { types.append(.builtInLiDARDepthCamera) }
+        return types
+    }
+
+    /// What the phone says it can do. Cheap, no session; computed once per launch.
+    static func capabilities() -> [String: Any] {
+        if let c = cachedCapabilities { return c }
+        var out: [String: Any] = ["multiCamSupported": AVCaptureMultiCamSession.isMultiCamSupported]
+        let discovery = AVCaptureDevice.DiscoverySession(deviceTypes: deviceTypes, mediaType: .video, position: .back)
+        let sets = discovery.supportedMultiCamDeviceSets.map { set in set.map { shortName($0.deviceType) }.sorted() }
+        out["deviceSets"] = sets
+        out["ultraWideWithLidar"] = sets.contains { $0.contains("ultraWide") && $0.contains("lidar") }
+        out["ultraWideWithWide"] = sets.contains { $0.contains("ultraWide") && $0.contains("wide") }
+        var perDevice: [String: Any] = [:]
+        for device in discovery.devices {
+            let multi = device.formats.filter { $0.isMultiCamSupported }
+            let maxFps = multi.flatMap { $0.videoSupportedFrameRateRanges.map { $0.maxFrameRate } }.max() ?? 0
+            var entry: [String: Any] = ["multiCamFormats": multi.count, "maxMultiCamFps": maxFps]
+            if shortName(device.deviceType) == "lidar" {
+                entry["multiCamFormatsWithDepth"] = multi.filter { !$0.supportedDepthDataFormats.isEmpty }.count
+            }
+            perDevice[shortName(device.deviceType)] = entry
+        }
+        out["devices"] = perDevice
+        cachedCapabilities = out
+        return out
+    }
+
+    /// The one-second live try. Blocks the calling queue for at most about 3 seconds and never
+    /// throws; the main session must already be stopped. Call only from the session queue.
+    func runLiveTry() -> [String: Any] {
+        var out: [String: Any] = ["ran": false]
+        guard #available(iOS 15.4, *) else { out["note"] = "needs iOS 15.4"; return out }
+        guard AVCaptureMultiCamSession.isMultiCamSupported else { out["note"] = "this phone cannot run two cameras at once"; return out }
+        guard let ultraWide = AVCaptureDevice.default(.builtInUltraWideCamera, for: .video, position: .back) else {
+            out["note"] = "no 0.5x camera"; return out
+        }
+        guard let lidar = AVCaptureDevice.default(.builtInLiDARDepthCamera, for: .video, position: .back) else {
+            out["note"] = "no LiDAR"; return out
+        }
+        guard (Self.capabilities()["ultraWideWithLidar"] as? Bool) == true else {
+            out["note"] = "the phone does not list 0.5x with LiDAR as a pair it can run together"; return out
+        }
+        guard let uwFormat = ultraWide.formats.filter({ $0.isMultiCamSupported })
+                .max(by: { a, b in
+                    (a.videoSupportedFrameRateRanges.map { $0.maxFrameRate }.max() ?? 0)
+                        < (b.videoSupportedFrameRateRanges.map { $0.maxFrameRate }.max() ?? 0)
+                }) else {
+            out["note"] = "no 0.5x format that runs beside another camera"; return out
+        }
+        let lidarFormats = lidar.formats.filter { $0.isMultiCamSupported && !$0.supportedDepthDataFormats.isEmpty }
+        guard let lidarFormat = lidarFormats.last else {
+            out["note"] = "no LiDAR format with depth that runs beside another camera"; return out
+        }
+        let depthFormat = lidarFormat.supportedDepthDataFormats.first(where: {
+            CMFormatDescriptionGetMediaSubType($0.formatDescription) == kCVPixelFormatType_DepthFloat32
+        }) ?? lidarFormat.supportedDepthDataFormats.first!
+
+        let session = AVCaptureMultiCamSession()
+        let videoOutput = AVCaptureVideoDataOutput()
+        let depthOutput = AVCaptureDepthDataOutput()
+        session.beginConfiguration()
+        do {
+            let uwInput = try AVCaptureDeviceInput(device: ultraWide)
+            let lidarInput = try AVCaptureDeviceInput(device: lidar)
+            guard session.canAddInput(uwInput) else { session.commitConfiguration(); out["note"] = "cannot add the 0.5x camera"; return out }
+            session.addInputWithNoConnections(uwInput)
+            guard session.canAddInput(lidarInput) else { session.commitConfiguration(); out["note"] = "cannot add the LiDAR camera beside the 0.5x"; return out }
+            session.addInputWithNoConnections(lidarInput)
+            guard session.canAddOutput(videoOutput) else { session.commitConfiguration(); out["note"] = "cannot add a video output"; return out }
+            session.addOutputWithNoConnections(videoOutput)
+            guard session.canAddOutput(depthOutput) else { session.commitConfiguration(); out["note"] = "cannot add a depth output"; return out }
+            session.addOutputWithNoConnections(depthOutput)
+            guard let videoPort = uwInput.ports(for: .video, sourceDeviceType: ultraWide.deviceType, sourceDevicePosition: .back).first else {
+                session.commitConfiguration(); out["note"] = "no 0.5x video port"; return out
+            }
+            let videoConnection = AVCaptureConnection(inputPorts: [videoPort], output: videoOutput)
+            guard session.canAddConnection(videoConnection) else { session.commitConfiguration(); out["note"] = "cannot connect the 0.5x camera"; return out }
+            session.addConnection(videoConnection)
+            guard let depthPort = lidarInput.ports(for: .depthData, sourceDeviceType: lidar.deviceType, sourceDevicePosition: .back).first else {
+                session.commitConfiguration(); out["note"] = "no LiDAR depth port"; return out
+            }
+            let depthConnection = AVCaptureConnection(inputPorts: [depthPort], output: depthOutput)
+            guard session.canAddConnection(depthConnection) else { session.commitConfiguration(); out["note"] = "cannot connect LiDAR depth beside the 0.5x"; return out }
+            session.addConnection(depthConnection)
+            try ultraWide.lockForConfiguration()
+            ultraWide.activeFormat = uwFormat
+            ultraWide.unlockForConfiguration()
+            try lidar.lockForConfiguration()
+            lidar.activeFormat = lidarFormat
+            lidar.activeDepthDataFormat = depthFormat
+            lidar.unlockForConfiguration()
+        } catch {
+            session.commitConfiguration()
+            out["note"] = "setup failed: \(error.localizedDescription)"
+            return out
+        }
+        session.commitConfiguration()
+        out["hardwareCost"] = (Double(session.hardwareCost) * 1000).rounded() / 1000
+        out["systemPressureCost"] = (Double(session.systemPressureCost) * 1000).rounded() / 1000
+        out["ultraWideFormat"] = "\(CMVideoFormatDescriptionGetDimensions(uwFormat.formatDescription).width)x\(CMVideoFormatDescriptionGetDimensions(uwFormat.formatDescription).height)"
+        out["ultraWideMaxFps"] = uwFormat.videoSupportedFrameRateRanges.map { $0.maxFrameRate }.max() ?? 0
+        if session.hardwareCost > 1.0 {
+            out["note"] = "the phone says this pair costs more than its camera hardware allows"
+            return out
+        }
+        videoOutput.setSampleBufferDelegate(self, queue: queue)
+        depthOutput.isFilteringEnabled = false
+        depthOutput.setDelegate(self, callbackQueue: queue)
+
+        let started = Date()
+        session.startRunning()
+        out["ran"] = true
+        // Wait for the first frames, then count for liveSeconds.
+        let deadline = Date().addingTimeInterval(Self.startupWaitSeconds)
+        while Date() < deadline {
+            lock.lock(); let any = videoFrames > 0 || depthFrames > 0; lock.unlock()
+            if any { break }
+            Thread.sleep(forTimeInterval: 0.02)
+        }
+        Thread.sleep(forTimeInterval: Self.liveSeconds)
+        session.stopRunning()
+        lock.lock()
+        out["videoFrames"] = videoFrames
+        out["depthFrames"] = depthFrames
+        if let a = firstVideoT, let b = lastVideoT, b > a, videoFrames > 1 {
+            out["videoFps"] = (Double(videoFrames - 1) / (b - a) * 10).rounded() / 10
+        }
+        if let a = firstDepthT, let b = lastDepthT, b > a, depthFrames > 1 {
+            out["depthFps"] = (Double(depthFrames - 1) / (b - a) * 10).rounded() / 10
+        }
+        if depthWidth > 0 { out["depthMap"] = "\(depthWidth)x\(depthHeight)" }
+        lock.unlock()
+        out["seconds"] = (Date().timeIntervalSince(started) * 100).rounded() / 100
+        if (out["videoFrames"] as? Int ?? 0) == 0 {
+            out["note"] = "the session started but no 0.5x frame arrived"
+        } else if (out["depthFrames"] as? Int ?? 0) == 0 {
+            out["note"] = "0.5x frames arrived and no LiDAR depth did"
+        } else {
+            out["note"] = "0.5x video and LiDAR depth ran together"
+        }
+        return out
+    }
+
+    func captureOutput(_ output: AVCaptureOutput, didOutput sampleBuffer: CMSampleBuffer, from connection: AVCaptureConnection) {
+        let t = CMSampleBufferGetPresentationTimeStamp(sampleBuffer).seconds
+        lock.lock()
+        videoFrames += 1
+        if firstVideoT == nil { firstVideoT = t }
+        lastVideoT = t
+        lock.unlock()
+    }
+
+    func depthDataOutput(_ output: AVCaptureDepthDataOutput, didOutput depthData: AVDepthData, timestamp: CMTime, connection: AVCaptureConnection) {
+        let map = depthData.depthDataMap
+        lock.lock()
+        depthFrames += 1
+        if firstDepthT == nil { firstDepthT = timestamp.seconds }
+        lastDepthT = timestamp.seconds
+        depthWidth = CVPixelBufferGetWidth(map)
+        depthHeight = CVPixelBufferGetHeight(map)
+        lock.unlock()
     }
 }

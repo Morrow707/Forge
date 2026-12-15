@@ -621,7 +621,7 @@ export function useAvBodyTracking(active: boolean, orientation?: "portrait" | "l
       salvagedFrames = salvaged.rawFrames;
     }
     // The recorder's own facts about the take, carried beside the analysis pass's.
-    if (tilt.cameraTiltSamples || tilt.lidarFloor || tilt.lidarFloorUnavailableBecause || tilt.lidarScene) recordingStats = { ...recordingStats, ...tilt };
+    if (tilt.cameraTiltSamples || tilt.lidarFloor || tilt.lidarFloorUnavailableBecause || tilt.lidarScene || tilt.multiCam) recordingStats = { ...recordingStats, ...tilt };
     unsubscribe();
     liveTake?.unsubscribe();
     // THE TAKE IS WHICHEVER FEEDER THE NATIVE SIDE SAYS PRODUCED IT. A live trace the gate

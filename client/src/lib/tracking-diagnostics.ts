@@ -1,7 +1,7 @@
 import type { DetectorTeaching } from "./detector-teaching";
 import type { SecondSkeletonRunReport } from "./second-skeleton-runner";
 import { measureFrameSampling, measureTraceSampling, type TraceSampling } from "./trace-sampling";
-import type { PoseFrame as NativePoseFrame } from "@/lib/native-av-preview";
+import type { PoseFrame as NativePoseFrame, AvMultiCamReport } from "@/lib/native-av-preview";
 import { estimateImplementDiameterM, isPlausibleMedBallSize } from "@/lib/pose-tracking";
 import type { CaptureObjectSystem } from "@shared/capture-object-system";
 import type { OverwatchFrameLog } from "@shared/overwatch-learning";
@@ -252,6 +252,8 @@ export type TrackingDiagnostics = {
     /** The file read was interrupted (the app left the screen) and picked up again this many times. */
     readerResumes?: number;
     readerSecondsWaitingForForeground?: number;
+    /** The 0.5x-with-LiDAR test (AvMultiCamProbe). Records only. */
+    multiCam?: AvMultiCamReport;
     // See shared/schema.ts's trackingDiagnosticsSchema comment on this pair -- which of the
     // two feeders produced the trace, and what the live one dropped to stay out of the
     // recording's way.
@@ -1139,6 +1141,8 @@ export function buildTrackingDiagnostics(args: {
     /** The file read was interrupted (the app left the screen) and picked up again this many times. */
     readerResumes?: number;
     readerSecondsWaitingForForeground?: number;
+    /** The 0.5x-with-LiDAR test (AvMultiCamProbe). Records only. */
+    multiCam?: AvMultiCamReport;
     // See shared/schema.ts's trackingDiagnosticsSchema comment on this pair -- which of the
     // two feeders produced the trace, and what the live one dropped to stay out of the
     // recording's way.

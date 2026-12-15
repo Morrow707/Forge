@@ -16,6 +16,16 @@ See the RULE #1 section at the top of CLAUDE.md for the full statement.
 
 ## STATUS BOARD -- READ THIS FIRST ON ANY CALIBRATION DAY (updated 2026-12-15, round forty: bench, dumbbell press, single-arm row)
 
+**2026-12-15, THE 0.5x-WITH-LiDAR TEST (queued, not uploaded).** LiDAR pairs with the 1x sensor only, so a 0.5x take
+gets LiDAR once, before Record, and never at the wrist during the lift. `AvMultiCamProbe` (AvBodyTrackingPlugin.swift)
+asks the phone which camera pairs it can run at once (every take), and once per app launch, inside the floor scan's
+existing pause, runs 0.5x video beside LiDAR depth for one second and counts the frames of each. It is in the export as
+`trackingDiagnostics.recording.multiCam` (`ultraWideWithLidar`, `devices`, `live.videoFrames` / `live.depthFrames` /
+`live.note`). Records only; the take starts as before on every path. Read it on the first take after the build
+carrying it: `live.depthFrames` above zero with `live.videoFrames` above zero means filming 0.5x with LiDAR during the
+lift can be built; `ultraWideWithLidar: false` means this phone cannot, and the 0.5x take keeps the scan at Record.
+Test: `client/src/lib/the-multicam-test-reaches-the-export.test.ts`.
+
 **2026-12-15, ROUND FORTY: BENCH 135x8, DUMBBELL PRESS 30lb, SINGLE-ARM ROW 70lb RIGHT THEN LEFT, ALL AT 0.5x, ON
 BUILD 947 OR NEWER.** Fixture `ovr-2026-12-15-export.json`, test `round-forty.test.ts`, ledger rows `2026-12-15-*`.
 OVR rules (Scott): the press is "Push Press" on the OVR, skip its first 3 reps (set-up markers); the row is "Pendlay

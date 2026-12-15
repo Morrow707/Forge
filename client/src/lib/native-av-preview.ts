@@ -201,6 +201,8 @@ export type AvAnalysisResult = {
   lidarFloor?: { cameraHeightM: number; floorShare: number; spreadM: number; frames: number };
   lidarFloorUnavailableBecause?: string;
   lidarScene?: AvLidarScene;
+  /** The 0.5x-with-LiDAR test (AvMultiCamProbe in AvBodyTrackingPlugin.swift). Records only. */
+  multiCam?: AvMultiCamReport;
   liveFallbackReason?: string;
   liveCoverage?: number;
   liveDropRate?: number;
@@ -398,6 +400,7 @@ interface AvBodyTrackingPlugin {
     lidarFloor?: { cameraHeightM: number; floorShare: number; spreadM: number; frames: number };
     lidarFloorUnavailableBecause?: string;
     lidarScene?: AvLidarScene;
+    multiCam?: AvMultiCamReport;
   }>;
   /** A smaller copy for upload -- see stopAvRecording. Resolves the ORIGINAL path with
    *  compressed:false when it could not run, so a caller never has to branch on failure. */
@@ -574,12 +577,38 @@ export type AvCameraTilt = {
   lidarFloorUnavailableBecause?: string;
   /** LiDAR's depth picture of the scene from the same scan. */
   lidarScene?: AvLidarScene;
+  /** The 0.5x-with-LiDAR test: what the phone says it can run together, and one live try. */
+  multiCam?: AvMultiCamReport;
+};
+
+/** What AvMultiCamProbe answered: the phone's own list of camera pairs it can run at once, and
+ *  (once per app launch) a one-second live try of 0.5x video beside LiDAR depth. */
+export type AvMultiCamReport = {
+  multiCamSupported?: boolean;
+  deviceSets?: string[][];
+  ultraWideWithLidar?: boolean;
+  ultraWideWithWide?: boolean;
+  devices?: Record<string, { multiCamFormats?: number; maxMultiCamFps?: number; multiCamFormatsWithDepth?: number }>;
+  live?: {
+    ran?: boolean;
+    note?: string;
+    hardwareCost?: number;
+    systemPressureCost?: number;
+    ultraWideFormat?: string;
+    ultraWideMaxFps?: number;
+    videoFrames?: number;
+    depthFrames?: number;
+    videoFps?: number;
+    depthFps?: number;
+    depthMap?: string;
+    seconds?: number;
+  };
 };
 
 export async function stopAvRecordingToPath(): Promise<{ path: string; uploadPath?: string; tilt: AvCameraTilt }> {
-  const { path, uploadPath, cameraPitchDeg, cameraRollDeg, cameraTiltSamples, lidarFloor, lidarFloorUnavailableBecause, lidarScene } =
+  const { path, uploadPath, cameraPitchDeg, cameraRollDeg, cameraTiltSamples, lidarFloor, lidarFloorUnavailableBecause, lidarScene, multiCam } =
     await AvBodyTracking.stopRecording();
-  return { path, uploadPath, tilt: { cameraPitchDeg, cameraRollDeg, cameraTiltSamples, lidarFloor, lidarFloorUnavailableBecause, lidarScene } };
+  return { path, uploadPath, tilt: { cameraPitchDeg, cameraRollDeg, cameraTiltSamples, lidarFloor, lidarFloorUnavailableBecause, lidarScene, multiCam } };
 }
 
 /** Turns a stopped recording's path into the Blob a coach watches.

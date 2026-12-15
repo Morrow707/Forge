@@ -10398,6 +10398,42 @@ export const trackingDiagnosticsSchema = z.object({
       // The file read was interrupted (the app left the screen mid-analysis) and resumed.
       readerResumes: z.number().optional(),
       readerSecondsWaitingForForeground: z.number().optional(),
+      // The 0.5x-with-LiDAR test, 2026-12-15 (AvMultiCamProbe in AvBodyTrackingPlugin.swift):
+      // which camera pairs the phone can run at once and one live try. Records only.
+      multiCam: z
+        .object({
+          multiCamSupported: z.boolean().optional(),
+          deviceSets: z.array(z.array(z.string())).optional(),
+          ultraWideWithLidar: z.boolean().optional(),
+          ultraWideWithWide: z.boolean().optional(),
+          devices: z
+            .record(
+              z.string(),
+              z.object({
+                multiCamFormats: z.number().optional(),
+                maxMultiCamFps: z.number().optional(),
+                multiCamFormatsWithDepth: z.number().optional(),
+              }),
+            )
+            .optional(),
+          live: z
+            .object({
+              ran: z.boolean().optional(),
+              note: z.string().max(300).optional(),
+              hardwareCost: z.number().optional(),
+              systemPressureCost: z.number().optional(),
+              ultraWideFormat: z.string().max(40).optional(),
+              ultraWideMaxFps: z.number().optional(),
+              videoFrames: z.number().optional(),
+              depthFrames: z.number().optional(),
+              videoFps: z.number().optional(),
+              depthFps: z.number().optional(),
+              depthMap: z.string().max(40).optional(),
+              seconds: z.number().optional(),
+            })
+            .optional(),
+        })
+        .optional(),
       // WHICH IMPLEMENTATION PRODUCED THIS TAKE. "live" means the trace was built from the
       // capture buffers while the athlete was still lifting; "file" is the post-capture
       // re-read, which is also the fallback whenever the live trace cannot be shown to be

@@ -9367,6 +9367,11 @@ knows Smith Machine, Safety Squat Bar, Flywheel, GHD, Stability Ball, Slider, Hu
   bench shoulder floor 0.18 and plate bias 1.05 (`plateScaleBias`, the near plate reads low), press peak cap 1.58, row peak
   cap 1.6. Standings: bench 6.22% over 13 sets, press 8.54% over
   16, row 11.76% over 29. The filming-guidance card is gone (Rule #1). Not run on a phone.
+- **2026-12-15: THE 0.5x-WITH-LiDAR TEST IS BUILT AND QUEUED (no beta; Scott: "build the test but queue it").**
+  `AvMultiCamProbe` in AvBodyTrackingPlugin.swift: the phone's own list of camera pairs it can run at once, and once per
+  app launch a one-second live try of 0.5x video beside LiDAR depth inside the floor scan's pause. Export field
+  `trackingDiagnostics.recording.multiCam`. Records only. It ships in the next beta; until then it is on main and
+  passed `verify_build`.
 - **RULE #2 IS ENFORCED BY A STOP HOOK (2026-12-15).** Scott, after round forty was handed over with an "OPEN" list: "I
   told you twice leave nothing open." `.claude/settings.json` runs `scripts/hooks/no-open-findings.mjs` whenever a session
   tries to end a turn: a last message that reports something as open, unfixed or waiting on another take is refused unless
