@@ -431,12 +431,12 @@ export const FITTED_OVERRIDES: Record<string, Partial<CameraTunables>> = {
   "Dumbbell Shoulder Press": {
     biacromialToleranceFraction: 0.4,
     heightRulerUncertainty: 0.4,
-    depthRulerUncertainty: 0.6,
+    depthRulerUncertainty: 0.8,
     body3DCorrectedUncertainty: 0.07,
     driveOnsetFraction: 0,
     maxPeakToMeanRatio: 1.58,
   },
-  "Bench Press": { body3DCorrectedUncertainty: 0.29, depthRulerUncertainty: 0.11, driveOnsetFraction: 0.01, lowVisibilityWristFloor: 0.1, maxPeakToMeanRatio: 1.45, biacromialToleranceFraction: 0.18, plateScaleBias: 1.05 },
+  "Bench Press": { body3DCorrectedUncertainty: 0.29, depthRulerUncertainty: 0.11, driveOnsetFraction: 0.01, lowVisibilityWristFloor: 0.1, maxPeakToMeanRatio: 1.45, biacromialToleranceFraction: 0.18, plateScaleBias: 1.06 },
   "Single-Arm Dumbbell Row": { depthRulerUncertainty: 0.65, driveOnsetFraction: 0, biacromialToleranceFraction: 0.25, body3DCorrectedUncertainty: 0.198, velocitySmoothingMs: 240, maxPeakToMeanRatio: 1.6 },
 };
 
@@ -822,6 +822,14 @@ export const FITTED_OVERRIDE_EVIDENCE: Record<string, string> = {
     "correction. Replayed through reconcileScaleEstimates on all four; no squat, RDL or bench row " +
     "moves, since each reads its own record.",
   "Dumbbell Shoulder Press":
+    "2026-12-15, round forty-one (RULE #7), set 2, build 959, 30lb. OVR (Push Press) reps 4-11 (the first 3 set-ups): 53.34cm, " +
+    "0.925, 1.441. As filmed 7 of 8 at 64-68cm each, 66.1cm (+23.9%), 1.17, 1.85: press 1 rose glued to the clean and the " +
+    "set-down read as two more reps; the count-met rescue refused the candidate that cut both (8, nearer the count) because it " +
+    "only took one exactly as near (BUG, fixed as a shared rule: a candidate nearer the count wins outright). 8 of 8 now. The " +
+    "range is scale: LiDAR (2.64 after its version) sat 4% over the 2.54 the sensor requires and the 3D bone at 3.21 pulled " +
+    "the blend to 3.14. STEP: depthRulerUncertainty 0.6 -> 0.8. This take +23.92% -> +23.72%; the 17 press sets average " +
+    "9.44% -> 9.35%. The 3D bone 0.08-0.12 (this take to +21.00%) costs the 17 sets 9.59-10.71%; the LiDAR learner holds " +
+    "(8.5% now, 8.56% held out). " +
     "2026-12-15, round forty (RULE #7), set 1, 0.5x, 30lb. OVR (Push Press) reps 4-11 (Scott: the first 3 are set-up " +
     "markers): 54.36cm, 0.869, 1.341. As filmed 49.1cm, 0.77, 1.22: the set-down after the set was counted as rep 8 and the " +
     "first press, glued to the set-up, was missing (BUG, fixed as a shared rule: trimDisplacedTrailingPhases). Replayed 50.9cm " +
@@ -941,6 +949,12 @@ export const FITTED_OVERRIDE_EVIDENCE: Record<string, string> = {
   // ROUND FOURTEEN, 2026-11-10, build 728 beside the OVR. Costed by
   // client/src/lib/ovr-2026-11-10-every-lift-reads-only-its-own-record.test.ts.
   "Bench Press":
+    "2026-12-15, round forty-one (RULE #7), set 2, build 959, 135x8. OVR 36.83cm, 0.776, 1.109. As filmed 7 of 8 at 17-36cm " +
+    "each, 25.2cm (-31.6%), 0.67: the wrists were lost or misread at the chest on every press while the plate rode the bar " +
+    "(BUG, fixed as a shared rule: chooseBarTrack reads the set from the plate's own track when the hands miss the count and " +
+    "the plate meets it with reps more alike). 8 of 8, 33.3cm (-9.6%), 0.75 (-3.4%), 1.04 (-6.2%). The plate boxed small " +
+    "again (0.916). STEP: plateScaleBias 1.05 -> 1.06. This take -9.58% -> -9.07%, set 1 -6.30% -> -5.83%; the 14 bench " +
+    "sets average 6.46% -> 6.49% (the four that read high move further). 1.07 tips this take into another cluster (-16.5%). " +
     "2026-12-15, round forty (RULE #7), set 1, 0.5x, 135x8. OVR 38.1cm, 0.695, 0.954. Forge 34.7cm (-8.9%), 0.59 (-15%), " +
     "0.92 (-3.6%). Rep 1 left the chest twice and read 0.29 m/s (BUG, fixed as a shared rule: lastDepartureFromBottom); the set " +
     "reads 0.68 (-2.2%) and 0.97 (+1.7%). STEP: biacromialToleranceFraction 0.18 (shared 0.2). This take -8.92% -> -8.67%; " +

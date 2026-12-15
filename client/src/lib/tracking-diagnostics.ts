@@ -110,6 +110,8 @@ export type TraceDiagnostics = {
   /** Frames where an earned plate that was riding the bar placed the point over strongly seen
    *  hands that disagreed with it by more than this lift's line (2026-12-14). */
   barPointFromEquipmentOverDisputedHands?: number;
+  /** Which track overwatch read the set from (chooseBarTrack in bar-tracking.ts). */
+  barTrack?: import("./bar-tracking").BarTrackChoice;
   /** The two checks on the hands of a two-handed bar lift, counted on every take whether or not
    *  this lift acts on them (a line of 0 = counted only). arm-length-watch.ts and PlateRiding. */
   handChecks?: {
@@ -489,6 +491,11 @@ export type TrackingDiagnostics = {
       method?: string | null;
       // Median wrist depth from the lens, metres, for the depth ruler the next comparison can fit.
       medianWristDepthM?: number | null;
+      // The wrists' distance with the hands above and below the shoulders (body-3d-ruler.ts).
+      wristDepthAboveShouldersM?: number | null;
+      wristDepthBelowShouldersM?: number | null;
+      wristDepthFramesAbove?: number;
+      wristDepthFramesBelow?: number;
       // The pose frame's upright dimensions in the tracker's units, so the depth ruler can be
       // computed from the export (depthRulerScale in body-3d-ruler.ts).
       frameWidth?: number | null;

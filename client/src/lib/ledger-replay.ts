@@ -130,7 +130,11 @@ export function asFilmedX1000(row: LedgerRow): number {
   const version = row.lidarVersionAsFilmed ? LIDAR_VERSIONS.find((v) => v.id === row.lidarVersionAsFilmed) : null;
   if (row.lidarVersionAsFilmed && !version) throw new Error(`${row.id}: LiDAR version "${row.lidarVersionAsFilmed}" is not on record`);
   if (version) row = learnedLidarRow(row, version);
-  const blend = blendX1000(candidatesAsFilmedWithBodyModel(row), (s) => {
+  const plateBias = row.plateScaleBiasAsFilmed ?? 1;
+  const asFilmed = candidatesAsFilmedWithBodyModel(row).map((c) =>
+    c.source === "plate" ? { ...c, scaleX1000: c.scaleX1000 * plateBias } : c,
+  );
+  const blend = blendX1000(asFilmed, (s) => {
     // row.bodyModel is the per-lift bones; it states its own uncertainty only where IT voted as filmed.
     // A body_model candidate the skeleton supplied (2026-12-07 to 12-14) keeps its row uncertainty.
     if (s === "body_model" && row.bodyModel && row.bodyModelVotedAsFilmed) return row.bodyModel.uncertaintyFraction;

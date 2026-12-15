@@ -16,8 +16,10 @@
 // and pretending otherwise would produce a harness that tests a reimplementation rather than the
 // thing that shipped.
 import {
+  chooseBarTrack,
   summarizeTrackedSet,
   toScaleFreeMetrics,
+  type BarTrackChoice,
   normalizeTraceScale,
   type FirstPhaseHint,
   type PathTracePoint,
@@ -90,6 +92,8 @@ export type ReplayResult = {
    *  the device writes on every point since 2026-09-29. Null for an older trace with no tags.
    *  This is the number the per-rep spread against the sensor is to be read beside. */
   repSources: { repNumber: number; inferredFraction: number; sideFlips: number; points: number }[] | null;
+  /** Which track overwatch read the set from (chooseBarTrack). Absent on a jump. */
+  barTrack?: BarTrackChoice;
 };
 
 function repSourcesFor(trace: PathTracePoint[], reps: { repNumber: number; startT: number; endT: number }[]) {
@@ -154,6 +158,11 @@ function toTrackedPoints(trace: PathTracePoint[]): TrackedPoint[] {
     // older traces, which is what the harness always assumed and why it could not match the
     // device on a take whose low-confidence samples the device had filtered.
     confidence: p.c ?? 1,
+    // Which branch built the point and the plate's own centre, so the replay can read the set
+    // from the plate's track exactly as the phone does (chooseBarTrack). summarizeTrackedSet
+    // reads neither.
+    ...(p.s ? { source: p.s } : {}),
+    ...(p.py != null ? { equipmentRawY: p.py / TRACE_CM_PER_METRE } : {}),
   }));
 }
 
@@ -212,8 +221,8 @@ export function replayCapture(capture: StoredCapture): ReplayResult {
 
   const hint: FirstPhaseHint = firstMoveForExercise(capture.exerciseName);
   const calibration = capture.trackingDiagnostics?.calibration ?? null;
-  const metrics = summarizeTrackedSet(
-    points,
+  const summarize = (pts: TrackedPoint[]) => summarizeTrackedSet(
+    pts,
     capture.loadKg ?? undefined,
     capture.heightIn ?? undefined,
     hint,
@@ -257,6 +266,9 @@ export function replayCapture(capture: StoredCapture): ReplayResult {
     // reproduces the device has to hand the summariser what the device hands it.
     cameraTunablesFor(capture.exerciseName, romBucketForExercise(capture.exerciseName)),
   );
+  // Overwatch reads the set from the plate's own track when the hands' track missed the logged
+  // count and the plate's met it with reps more alike -- the phone's own rule (chooseBarTrack).
+  const { metrics, choice: barTrack } = chooseBarTrack(points, capture.loggedReps ?? null, summarize);
   const repCount = metrics?.repBreakdown.length ?? 0;
   const loggedReps = capture.loggedReps ?? null;
   return {
@@ -268,6 +280,7 @@ export function replayCapture(capture: StoredCapture): ReplayResult {
     loggedReps,
     repCountError: loggedReps != null ? repCount - loggedReps : null,
     repSources: metrics ? repSourcesFor(capture.barPathTrace, metrics.repBreakdown) : null,
+    barTrack,
     // Either way of showing the same wrong scale. Reported under one field because the caller's
     // question is "can this take's numbers be trusted", not "which check objected".
     romProblem: metrics

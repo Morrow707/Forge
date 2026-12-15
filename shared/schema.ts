@@ -10911,6 +10911,17 @@ export const trackingDiagnosticsSchema = z.object({
       barPointFromEquipmentRejected: z.number().optional(),
       barPointFromEquipmentOverWeakHands: z.number().optional(),
       barPointFromEquipmentOverDisputedHands: z.number().optional(),
+      // Which track overwatch read the set from, 2026-12-15 (chooseBarTrack in bar-tracking.ts).
+      barTrack: z
+        .object({
+          chosen: z.enum(["hands", "plate"]),
+          handsReps: z.number(),
+          plateReps: z.number().nullable(),
+          handsRepSpread: z.number().nullable(),
+          plateRepSpread: z.number().nullable(),
+          plateOffsetFrames: z.number(),
+        })
+        .optional(),
       handChecks: z
         .object({
           armLengthLine: z.number(),
@@ -11121,6 +11132,10 @@ export const trackingDiagnosticsSchema = z.object({
           rejectedBecause: z.string().max(40).nullable(),
           method: z.string().max(40).nullable().optional(),
           medianWristDepthM: z.number().nullable().optional(),
+          wristDepthAboveShouldersM: z.number().nullable().optional(),
+          wristDepthBelowShouldersM: z.number().nullable().optional(),
+          wristDepthFramesAbove: z.number().optional(),
+          wristDepthFramesBelow: z.number().optional(),
           frameWidth: z.number().nullable().optional(),
           frameHeight: z.number().nullable().optional(),
           depthRulerScale: z.number().nullable().optional(),

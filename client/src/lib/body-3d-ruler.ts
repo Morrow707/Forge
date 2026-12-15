@@ -92,6 +92,14 @@ export type Body3DScaleReading = {
   /** How far the wrists sat from the lens, metres, median over the 3D frames (after the
    *  height correction). Null without camera-space joints. Recorded for the depth ruler. */
   medianWristDepthM: number | null;
+  /** THE WRISTS' DISTANCE WITH THE HANDS ABOVE AND BELOW THE SHOULDERS (round forty-one, 2026-12-15).
+   *  Dumbbell press set 2 was filmed from 1.4m: the torso and the wrists' depth said the body was 1.35x
+   *  nearer than on set 1, and the hands' travel in pixels was 1.68x. A press whose hands come toward
+   *  the lens as they go up reads long in the picture, and no scale corrects that. Records only. */
+  wristDepthAboveShouldersM?: number | null;
+  wristDepthBelowShouldersM?: number | null;
+  wristDepthFramesAbove?: number;
+  wristDepthFramesBelow?: number;
   /** How the 3D skeleton's scale was arrived at: measured by a depth sensor, scaled to a
    *  reference stature and then corrected by the athlete's height, or reference alone. */
   heightSource: "measured" | "reference_corrected" | "reference_uncorrected" | null;
@@ -225,9 +233,17 @@ export function framesCarryCameraSpace(frames: NativePoseFrame[]): boolean {
 function inPlaneSamples(
   frames: NativePoseFrame[],
   correction: number,
-): { perBone: Map<LimbKey, { scales: number[]; metres: number[]; spans: number[] }>; framesUsed: number; wristDepths: number[] } {
+): {
+  perBone: Map<LimbKey, { scales: number[]; metres: number[]; spans: number[] }>;
+  framesUsed: number;
+  wristDepths: number[];
+  wristDepthsAbove: number[];
+  wristDepthsBelow: number[];
+} {
   const perBone = new Map<LimbKey, { scales: number[]; metres: number[]; spans: number[] }>();
   const wristDepths: number[] = [];
+  const wristDepthsAbove: number[] = [];
+  const wristDepthsBelow: number[] = [];
   let framesUsed = 0;
   for (const f of frames) {
     const joints = f.body3DJoints;
@@ -261,10 +277,30 @@ function inPlaneSamples(
     const rw = byName.get("rightWrist");
     const depths: number[] = [];
     for (const wrist of [lw, rw]) if (hasCameraSpace(wrist)) depths.push(Math.abs(wrist.cz) * correction);
-    if (depths.length > 0) wristDepths.push(depths.reduce((s, v) => s + v, 0) / depths.length);
+    if (depths.length > 0) {
+      const depth = depths.reduce((s, v) => s + v, 0) / depths.length;
+      wristDepths.push(depth);
+      // Hands above or below the shoulders on this frame, judged in the skeleton's own space: above
+      // is the far side of the shoulders from the hips. Sign-agnostic, so the camera's axes do not matter.
+      const meanCy = (names: string[]) => {
+        const ys: number[] = [];
+        for (const n of names) {
+          const j = byName.get(n);
+          if (hasCameraSpace(j)) ys.push(j.cy);
+        }
+        return ys.length > 0 ? ys.reduce((a, v) => a + v, 0) / ys.length : null;
+      };
+      const wristY = meanCy(["leftWrist", "rightWrist"]);
+      const shoulderY = meanCy(["leftShoulder", "rightShoulder"]);
+      const hipY = meanCy(["leftHip", "rightHip"]);
+      if (wristY != null && shoulderY != null && hipY != null && hipY !== shoulderY && wristY !== shoulderY) {
+        const above = Math.sign(wristY - shoulderY) !== Math.sign(hipY - shoulderY);
+        (above ? wristDepthsAbove : wristDepthsBelow).push(depth);
+      }
+    }
     if (usedThisFrame) framesUsed++;
   }
-  return { perBone, framesUsed, wristDepths };
+  return { perBone, framesUsed, wristDepths, wristDepthsAbove, wristDepthsBelow };
 }
 
 function median(values: number[]): number {
@@ -372,7 +408,14 @@ export function body3DScaleFromFrames(
 
   // THE IN-PLANE METHOD, WHEN THE FRAMES CARRY CAMERA-SPACE JOINTS -- see the file comment.
   if (framesCarryCameraSpace(frames)) {
-    const { perBone, framesUsed, wristDepths } = inPlaneSamples(frames, correction);
+    const { perBone, framesUsed, wristDepths, wristDepthsAbove, wristDepthsBelow } = inPlaneSamples(frames, correction);
+    const depthAt = (values: number[]) => (values.length > 0 ? Math.round(median(values) * 1000) / 1000 : null);
+    const byHeight = {
+      wristDepthAboveShouldersM: depthAt(wristDepthsAbove),
+      wristDepthBelowShouldersM: depthAt(wristDepthsBelow),
+      wristDepthFramesAbove: wristDepthsAbove.length,
+      wristDepthFramesBelow: wristDepthsBelow.length,
+    };
     const limbs: Body3DScaleReading["limbs"] = [];
     for (const bone of BONES) {
       const row = perBone.get(bone.key);
@@ -387,7 +430,7 @@ export function body3DScaleFromFrames(
     }
     const medianWristDepthM = wristDepths.length > 0 ? Math.round(median(wristDepths) * 1000) / 1000 : null;
     if (limbs.length === 0 || framesUsed < MIN_BODY_3D_FRAMES) {
-      return { ...empty, method: "in_plane", medianWristDepthM, framesUsed, referenceHeightM, heightSource, rejectedBecause: "no_2d_span" };
+      return { ...empty, method: "in_plane", medianWristDepthM, ...byHeight, framesUsed, referenceHeightM, heightSource, rejectedBecause: "no_2d_span" };
     }
     const byScale = [...limbs].sort((a, b) => a.scale - b.scale);
     const chosen = byScale[Math.floor(byScale.length / 2)];
@@ -400,6 +443,7 @@ export function body3DScaleFromFrames(
       limbs,
       method: "in_plane",
       medianWristDepthM,
+      ...byHeight,
       heightSource,
       referenceHeightM,
       rejectedBecause,

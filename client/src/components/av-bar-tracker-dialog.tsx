@@ -109,6 +109,8 @@ import {
 } from "@/lib/tracking-diagnostics";
 import {
   summarizeTrackedSet,
+  chooseBarTrack,
+  type BarTrackChoice,
   interpolateOcclusionGap,
   barPointFromSides,
   medianHalfSpan,
@@ -1513,6 +1515,11 @@ export function AvBarTrackerDialog({
       rejectedBecause: body3DScale.rejectedBecause,
       method: body3DScale.method,
       medianWristDepthM: body3DScale.medianWristDepthM,
+      // With the hands above and below the shoulders (round forty-one): perspective on a press.
+      wristDepthAboveShouldersM: body3DScale.wristDepthAboveShouldersM ?? null,
+      wristDepthBelowShouldersM: body3DScale.wristDepthBelowShouldersM ?? null,
+      wristDepthFramesAbove: body3DScale.wristDepthFramesAbove ?? 0,
+      wristDepthFramesBelow: body3DScale.wristDepthFramesBelow ?? 0,
       // The depth ruler, recorded beside the bones -- see depthRulerScale. The field of view is
       // the plugin's own "activeFormat set:" line; the long axis is the frame's larger side.
       frameWidth: bodyRef.frameWidth || null,
@@ -2554,6 +2561,8 @@ export function AvBarTrackerDialog({
     // trimmed count and a caller before it gets the raw one. Every save path below is handed one
     // of these -- the REFUSED paths need it more than the successful one does, and those were
     // the ones reporting nothing at all about why.
+    // Which track overwatch read the set from (chooseBarTrack in bar-tracking.ts); set below.
+    let barTrackChoice: BarTrackChoice | null = null;
     const traceDiagnostics = (
       repsFound: number | null,
       peakBounds?: {
@@ -2627,6 +2636,7 @@ export function AvBarTrackerDialog({
           return spread == null ? null : Math.round(spread * 1000) / 1000;
         })(),
         largestGapSeconds: largestGapSeconds == null ? null : Math.round(largestGapSeconds * 1000) / 1000,
+        ...(barTrackChoice ? { barTrack: barTrackChoice } : {}),
       };
     };
 
@@ -2982,8 +2992,8 @@ export function AvBarTrackerDialog({
 
     const liftTunables = cameraTunablesFor(exerciseName, romBucketForExercise(exerciseName));
     const faultEvidence: FormFaultEvidence[] = [];
-    const metrics = summarizeTrackedSet(
-      trace,
+    const summarizeSet = (points: TrackedPoint[]) => summarizeTrackedSet(
+      points,
       loadKg,
       heightIn,
       // Was undefined: this native path -- the one that actually runs on the phone -- passed no
@@ -3013,6 +3023,11 @@ export function AvBarTrackerDialog({
       // before today, by construction (camera-tunables-are-a-copy.test.ts).
       liftTunables,
     );
+    // OVERWATCH READS THE SET FROM THE PLATE'S OWN TRACK when the hands' track missed the logged
+    // count and the plate's met it with reps more alike (chooseBarTrack). Nothing is refused.
+    const barTrackRead = chooseBarTrack(trace, targetReps ?? null, summarizeSet);
+    const metrics = barTrackRead.metrics;
+    barTrackChoice = barTrackRead.choice;
     if (!metrics) {
       // "MAKE SURE THE BAR STAYS IN FRAME" WAS A GUESS, AND ON A REAL TAKE IT WAS WRONG.
       //

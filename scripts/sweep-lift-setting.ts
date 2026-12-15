@@ -9,7 +9,7 @@
  * (Scott: "every week we start high, get it dialed in, then the next week they are high again").
  *
  * Fields: heightRulerUncertainty, biacromialToleranceFraction, depthRulerUncertainty,
- * body3DCorrectedUncertainty -- the four the ledger replay reads. Window settings
+ * body3DCorrectedUncertainty, plateScaleBias -- the five the ledger replay reads. Window settings
  * (driveOnsetFraction) move velocity, which the ledger does not hold yet. */
 import { ACCURACY_LEDGER } from "../shared/accuracy-ledger";
 import { standingOf, stepVerdict } from "../shared/lift-standing";
@@ -20,6 +20,7 @@ const FIELDS = [
   "biacromialToleranceFraction",
   "depthRulerUncertainty",
   "body3DCorrectedUncertainty",
+  "plateScaleBias",
 ] as const;
 type Field = (typeof FIELDS)[number];
 const FIRST_VALUE_ARG = 2;

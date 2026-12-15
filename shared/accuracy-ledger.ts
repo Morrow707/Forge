@@ -127,6 +127,9 @@ export type LedgerRow = {
    *  equipmentOffsetSpreadGrips. With a believable box it earns a vote no group can outvote
    *  (client/src/lib/plate-earns-its-vote.ts). Absent where the take recorded neither. */
   readonly plateRodeWithHands?: boolean;
+  /** The plateScaleBias the filming build multiplied the plate candidate by (the Bench Press 1.05 from
+   *  round forty, 2026-12-15). The candidate above is the plate's own reading before it. Absent = 1. */
+  readonly plateScaleBiasAsFilmed?: number;
 
   /** The scale the phone really used, x1000. The replay must reproduce this -- unless
    *  `shippedUnderDefect` names the rule that produced it and has since been fixed. */
@@ -590,7 +593,7 @@ export const ACCURACY_LEDGER: readonly LedgerRow[] = [
     shippedScaleX1000: 4.388368159185664,
     reportedRomCm: 36.7,
     sensorRomCm: 35.56,
-    liveErrorPct: 0.33,
+    liveErrorPct: 0.91,
     notes:
       "Read +3.2% as filmed (36.7 against 14.0in), the first bench on record whose range of motion " +
       "lands, and the first real take where the PLATE was the ruler: locked on 251 of 994 frames, " +
@@ -771,7 +774,7 @@ export const ACCURACY_LEDGER: readonly LedgerRow[] = [
     shippedScaleX1000: 4.15751295357763,
     reportedRomCm: 39.4,
     sensorRomCm: 37.338,
-    liveErrorPct: 6.31,
+    liveErrorPct: 6.91,
     notes:
       "Read +5.5% as filmed (39.4 against 14.7in), up from set 1's +3.2% on the same lift two " +
       "builds earlier. THE PLATE CARRIES 86% OF THIS BLEND and that is arithmetic rather than a " +
@@ -1127,7 +1130,7 @@ export const ACCURACY_LEDGER: readonly LedgerRow[] = [
     shippedScaleX1000: 2.979875841056815,
     reportedRomCm: 85.6,
     sensorRomCm: 58.24,
-    liveErrorPct: 16.53,
+    liveErrorPct: 16.45,
     notes:
       "35lb x8 beside the OVR (its \"Push Press\" x10, reps 1-2 the set-up and ignored on Scott's word), " +
       "live path, 7 of 8, the first dumbbell press ever paired. Range of motion +47.0% as filmed and " +
@@ -1190,7 +1193,7 @@ export const ACCURACY_LEDGER: readonly LedgerRow[] = [
     shippedScaleX1000: 3.011823293512697,
     reportedRomCm: 80,
     sensorRomCm: 54.61,
-    liveErrorPct: 21.79,
+    liveErrorPct: 21.61,
     notes:
       "30lb beside the OVR (its \"Push Press\" x12, reps 1-4 the set-up and ignored on Scott's word: \"the .91 " +
       "seems like the start\"), live path, 8 of 8. Range of motion +46.5% as filmed -- the same +47% as 11-06, " +
@@ -1291,7 +1294,7 @@ export const ACCURACY_LEDGER: readonly LedgerRow[] = [
     shippedScaleX1000: 3.5634683803538096,
     reportedRomCm: 59.1,
     sensorRomCm: 53.7,
-    liveErrorPct: 1.25,
+    liveErrorPct: 1.06,
     notes:
       "30lb beside the OVR (its \"Push Press\" x11; the first rows are set-up and the set starts at the 0.92 rep " +
       "on Scott's word, which leaves eight, the eight logged), the first press on round fourteen's record " +
@@ -1317,7 +1320,7 @@ export const ACCURACY_LEDGER: readonly LedgerRow[] = [
     shippedScaleX1000: 2.92842384910565,
     reportedRomCm: 60.8,
     sensorRomCm: 53.91,
-    liveErrorPct: 6.63,
+    liveErrorPct: 6.42,
     notes:
       "30lb beside the OVR (its \"Push Press\" x11; the first three set-up on Scott's word, the eight from the 1.07 rep " +
       "read), build 732, live path, 7 of 8. Range of motion +12.8% as filmed. The 3D pair again the lowest " +
@@ -1685,7 +1688,7 @@ liveErrorPct: 0.06,
     shippedScaleX1000: 3.078943028685303,
     reportedRomCm: 62.5,
     sensorRomCm: 57.28,
-    liveErrorPct: 6.4,
+    liveErrorPct: 6.21,
     notes:
       "30lb x 8; the OVR (labelled Push Press) counted 11 and its first 3 are setup reps (Scott), so reps 4-11: range 22.55in, mean 1.02, peak 1.59. Forge found 7 of 8 reps; range 62.5cm against 57.28cm (+9.1% as filmed), " +
       "mean 1.11, peak 2. Round nineteen.",
@@ -1771,7 +1774,7 @@ liveErrorPct: 0.06,
     shippedScaleX1000: 2.9794615836207343,
     reportedRomCm: 59.2,
     sensorRomCm: 54.04,
-    liveErrorPct: 9.31,
+    liveErrorPct: 9.14,
     notes:
       "30lb x 8, set 2; the OVR (labelled Push Press) counted its first 3 as setup reps (Scott), so reps 4-11: range 54.04cm, mean 1.0075, peak 1.514. " +
       "Forge counted 8 of 8 (the press out of the clean returned and left out of the set's numbers); range 59.2cm (+9.5% as filmed), mean 1.2, peak 1.92. Round twenty.",
@@ -1835,7 +1838,7 @@ liveErrorPct: 0.06,
     shippedScaleX1000: 3.071391219161906,
     reportedRomCm: 51.1,
     sensorRomCm: 51.16,
-    liveErrorPct: -0.45,
+    liveErrorPct: -0.65,
     notes:
       "30lb x 8, set 3; the OVR counted 11 and its first 3 are warm-up reps (Scott), so reps 4-11: 20.14in = 51.16cm, mean 0.94, peak 1.40. " +
       "Forge counted 8 of 8; range 51.1cm (-0.1% as filmed), mean 1.00, peak 1.54. Round twenty-one.",
@@ -2112,7 +2115,7 @@ liveErrorPct: 0.06,
     shippedScaleX1000: 4.693553518019948,
     reportedRomCm: 35.4,
     sensorRomCm: 36.07,
-    liveErrorPct: 3.52,
+    liveErrorPct: 4.19,
     notes:
       "135lb x 8, the OVR's 8 reps: 14.2in = 36.07cm, mean 0.74, peak 1.07. Forge found 7 of 8; range 35.4cm (-1.9% as filmed), mean 0.55, " +
       "peak 1.29. Wrists under the visibility floor on 229 of 409 frames (a jacket, on purpose) and 29 dropouts losing 7.2s, so the reps " +
@@ -2259,7 +2262,7 @@ liveErrorPct: 0.06,
     shippedScaleX1000: 3.71340390851876,
     reportedRomCm: 60.1,
     sensorRomCm: 53.76,
-    liveErrorPct: 12.38,
+    liveErrorPct: 12.10,
     notes:
       "Set 3 at 0.5x on build 838, 30lb x 10 with 2 set-up reps: OVR reps 3-10, 21.16in = 53.76cm, mean 1.01, peak 1.53. Range 60.1cm " +
       "(+11.8% as filmed), mean 1.16, peak 1.73, 7 of 8, file path, 8 dropouts. The depth ruler read 1.59x the bones after the lens fix " +
@@ -2331,7 +2334,7 @@ liveErrorPct: 0.06,
     shippedScaleX1000: 3.2405300578468898,
     reportedRomCm: 65.6,
     sensorRomCm: 53.47,
-    liveErrorPct: 24.01,
+    liveErrorPct: 23.63,
     notes:
       "Set 4 at 0.5x on build 840, 30lb x12 with 4 set-up reps: OVR reps 5-12, 21.05in = 53.47cm, mean 1.03, peak 1.57. Range 65.6cm " +
       "(+22.7% as filmed), mean 1.32, peak 1.96, 8 of 8, file path. Every ruler read above the scale the sensor needs. " +
@@ -2439,7 +2442,7 @@ liveErrorPct: 0.06,
     shippedScaleX1000: 4.868864675063161,
     reportedRomCm: 35.8,
     sensorRomCm: 38.61,
-    liveErrorPct: -1.57,
+    liveErrorPct: -1.11,
     notes:
       "135x8, the OVR's 8 reps: 15.2in = 38.61cm, mean 0.74, peak 1.03. Forge 35.8cm (-7.3% as filmed), mean 0.87, peak 1.14, " +
       "8 of 8, file path, three people in view (the athlete chosen throughout). LiDAR led with the plate (boxed 1.19x its size) " +
@@ -2490,7 +2493,7 @@ liveErrorPct: 0.06,
     shippedScaleX1000: 4.359145066928978,
     reportedRomCm: 52.2,
     sensorRomCm: 57.4,
-    liveErrorPct: -5.22,
+    liveErrorPct: -5.38,
     notes:
       "Set 1, 30lb dumbbells x 8 at 0.5x. Scott's screen shows the set's last nine OVR rows; the first visible (0.40, 15.8in) is the " +
       "second set-up rep (skip the first two), so the truth is the eight after it: 22.6in = 57.40cm, mean 0.91, peak 1.46. Forge 52.2cm " +
@@ -2515,7 +2518,7 @@ liveErrorPct: 0.06,
     shippedScaleX1000: 4.47179764603897,
     reportedRomCm: 55.7,
     sensorRomCm: 55.18,
-    liveErrorPct: 0.94,
+    liveErrorPct: 0.77,
     notes:
       "Set 2, 30lb dumbbells x 11 on the OVR, the first 3 the set-ups (Scott): reps 4-11, 21.73in = 55.18cm, mean 0.89, peak 1.35. " +
       "Forge 55.7cm (+0.9% as filmed), mean 0.92 (+2.9%), peak 1.38 (+2.1%), 8 of 8. Overwatch stepped LiDAR out again. Round thirty-two.",
@@ -2564,7 +2567,7 @@ liveErrorPct: 0.06,
     shippedScaleX1000: 4.0300951534343625,
     reportedRomCm: 59.7,
     sensorRomCm: 56.32,
-    liveErrorPct: 6.41,
+    liveErrorPct: 6.32,
     notes:
       "Round thirty-three, 30lb dumbbells, OVR 10 reps with the first 2 set-ups (Scott): reps 3-10, 22.18in = 56.32cm, mean 0.871, " +
       "peak 1.40. Forge 59.7cm (+6.0%), mean 0.95 (+9.1%), peak 1.44 (+2.7%), 8 of 8, file path, no dropouts. Every ruler but " +
@@ -2785,7 +2788,7 @@ liveErrorPct: 0.06,
     shippedScaleX1000: 4.479707111884489,
     reportedRomCm: 32.7,
     sensorRomCm: 36.58,
-    liveErrorPct: -5.61,
+    liveErrorPct: -5.15,
     notes:
       "Round thirty-six, 135x8, set 2, build 929, 8 of 8. OVR 14.4in = 36.58cm, mean 0.73, peak 1.06. Forge 32.7cm (-10.6%), mean " +
       "0.90 (+23%), peak 1.27 (+20%). The object lock held 733 of 1002 frames (0 on every earlier bench) and the plate was boxed " +
@@ -2965,7 +2968,7 @@ liveErrorPct: 0.06,
     shippedScaleX1000: 4.016908315956324,
     reportedRomCm: 48.7,
     sensorRomCm: 53.57,
-    liveErrorPct: -7.72,
+    liveErrorPct: -7.86,
     notes:
       "Round thirty-seven, 30lb dumbbells, set 1. OVR 11 reps, the first 3 are set-ups (Scott): reps 4-11, 21.09in = 53.57cm, mean " +
       "0.9025, peak 1.4275. Forge 48.7cm (-9.1%), mean 0.86 (-4.7%), peak 1.34 (-6.1%), 8 of 8; Forge's first rep (59.4cm at 0.60 " +
@@ -2997,7 +3000,7 @@ liveErrorPct: 0.06,
     shippedScaleX1000: 5.453953751246971,
     reportedRomCm: 36.9,
     sensorRomCm: 37.59,
-    liveErrorPct: 1.77,
+    liveErrorPct: 2.26,
     notes:
       "Round thirty-seven, 135x8, set 1, 8 of 8, three people in view (the lifter kept). OVR 14.8in = 37.59cm, mean 0.69, peak " +
       "0.99. Forge 36.9cm (-1.8%), mean 0.84 (+22%), peak 1.29 (+30%). The range landed by rulers cancelling: plate -13.8% (boxed " +
@@ -3222,7 +3225,7 @@ liveErrorPct: 0.06,
     shippedScaleX1000: 4.078471174168645,
     reportedRomCm: 50.9,
     sensorRomCm: 54.36,
-    liveErrorPct: -6.36,
+    liveErrorPct: -6.49,
     notes:
       "Round forty, 30lb, 8 logged. OVR (Push Press) reps 4-11: 22.7, 21.3, 20.6, 21.0, 21.6, 20.9, 21.5, 21.6in = 54.36cm, mean " +
       "0.869, peak 1.341. As filmed 49.1cm with the dumbbells' set-down after the set as rep 8 (36cm at 0.43) and the first press, " +
@@ -3253,12 +3256,74 @@ liveErrorPct: 0.06,
     shippedScaleX1000: 4.885454331455959,
     reportedRomCm: 34.7,
     sensorRomCm: 38.1,
-    liveErrorPct: -6.30,
+    liveErrorPct: -5.83,
     notes:
       "Round forty, 135x8, set 1, 0.5x, 8 of 8. OVR 14.5, 14.2, 15.0, 14.4, 14.6, 15.4, 15.1, 16.8in = 38.1cm, mean 0.695, peak " +
       "0.954. Forge 34.7cm (-8.9%), mean 0.59 (-15%), peak 0.92 (-3.6%). Rep 1 left the chest twice (hands lost 0.33s at the " +
       "bottom) and read 0.29 m/s; with round forty's rep-start rule 0.71 and the set 0.68 (-2.2%), peak 0.97 (+1.7%). The plate " +
       "rode with the hands (543 frames, box 1.03 of its size) and read 4.81, 10% under the 5.36 the sensor requires.",
+  },
+  {
+    id: "2026-12-15-dumbbell-shoulder-press-set-2",
+    date: "2026-12-15",
+    build: 959,
+    exercise: "Dumbbell Shoulder Press",
+    filmedOnCommit: "4ba01c6",
+    candidates: [
+      { source: "lidar", scaleX1000: 1.9741570783761873 },
+      { source: "body_3d", scaleX1000: 3.19996 },
+      { source: "depth", scaleX1000: 4.40721 },
+      { source: "body_model", scaleX1000: 2.9115 },
+      { source: "height", scaleX1000: 4.04947 },
+      { source: "shoulder_width", scaleX1000: 3.81069 },
+    ],
+    uncertaintiesAsFilmed: { lidar: 0.20639021945797845, body_3d: 0.07, depth: 0.6, body_model: 0.3036939787947044, height: 0.4, shoulder_width: 0.4 },
+    heightRulerVotedAsFilmed: true,
+    shoulderSpanSpreadFraction: 0.059,
+    lidarReadAt: "over_the_feet",
+    lidarVersionAsFilmed: "lidar-dumbbell-shoulder-press-v1",
+    shippedScaleX1000: 3.1432172615459813,
+    reportedRomCm: 66.1,
+    sensorRomCm: 53.34,
+    liveErrorPct: 23.72,
+    notes:
+      "Round forty-one, 30lb x 11 on the OVR (Push Press), its first 3 reps set-ups: reps 4-11 22.1, 20.0, 20.1, 20.4, 20.7, " +
+      "22.0, 21.5, 21.2in = 53.34cm, mean 0.925, peak 1.441. Forge 7 of 8 at 64-68cm each, 66.1cm (+23.9%), mean 1.17, peak " +
+      "1.85: a scale error, every rep alike. The athlete stood nearer the phone than on set 1 (LiDAR 1.375m against 1.648m). " +
+      "LiDAR read 2.64 after its learned version, 4% over the 2.54 the sensor requires; the 3D bone at 3.21 (stated 0.07) " +
+      "pulled the blend to 3.14.",
+  },
+  {
+    id: "2026-12-15-bench-press-set-2",
+    date: "2026-12-15",
+    build: 959,
+    exercise: "Bench Press",
+    filmedOnCommit: "4ba01c6",
+    candidates: [
+      { source: "plate", scaleX1000: 4.75039 },
+      { source: "lidar", scaleX1000: 2.808473011020804 },
+      { source: "body_3d", scaleX1000: 3.26988 },
+      { source: "depth", scaleX1000: 4.71243 },
+      { source: "body_model", scaleX1000: 1.75352 },
+      { source: "shoulder_width", scaleX1000: 4.21075 },
+    ],
+    uncertaintiesAsFilmed: { plate: 0.08408828195392086, lidar: 0.25637120197598107, body_3d: 0.29, depth: 0.11, body_model: 0.3, shoulder_width: 0.32 },
+    heightRulerVotedAsFilmed: false,
+    shoulderSpanSpreadFraction: 0.32,
+    lidarReadAt: "pose_depth",
+    lidarVersionAsFilmed: "lidar-bench-press-v1",
+    plateMeanCoreMlConfidence: 0.93,
+    plateRodeWithHands: false,
+    plateScaleBiasAsFilmed: 1.05,
+    shippedScaleX1000: 4.7127251067608155,
+    reportedRomCm: 33.3,
+    sensorRomCm: 36.83,
+    liveErrorPct: -9.07,
+    notes:
+      "Round forty-one, 135x8, set 2, 0.5x. OVR 13.6, 14.7, 15.1, 14.4, 14.4, 13.2, 14.8, 16.3in = 36.83cm, mean 0.776, peak " +
+      "1.109. As filmed 7 of 8 at 17-36cm each, 25.2cm (-31.6%), mean 0.67: the wrists were lost or misread at the chest on " +
+      "every press. Read from the plate's own track (chooseBarTrack: the hands missed the count, the plate met it with reps " +
+      "more alike) 8 of 8, 33.3cm (-9.6%), mean 0.75 (-3.4%), peak 1.04 (-6.2%). The range here is that replay's.",
   },
 ];
 

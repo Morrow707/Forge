@@ -23,7 +23,7 @@ const PRESS_3D_STEP = 0.07; // 0.07 after round thirty-seven (2026-12-11); 0.06 
  *  still read closer than as filmed. */
 const ROW_RIGHT_LIVE = -1.59; // -1.71 before round thirty-three's depth 0.65; -1.87 before round thirty-two's depth 0.6; -1.53 before round thirty-one's 3D 0.198
 const ROW_LEFT_LIVE = -18.07; // -18.61 before round thirty-three; -19.26 before round thirty-two; -19.07 before round thirty-one
-const PRESS_LIVE = 12.38; // 12.38 after round thirty-seven (press 3D 0.07); 11.79 after round thirty-six (press 3D 0.06); 11.05 before; 11.28 before round thirty-three's 3D 0.045
+const PRESS_LIVE = 12.1; // 12.10 after round forty-one (press depth 0.8); 12.38 after round thirty-seven (press 3D 0.07); 11.79 after round thirty-six (press 3D 0.06); 11.05 before; 11.28 before round thirty-three's 3D 0.045
 /** As filmed on build 838. */
 const ROW_RIGHT_AS_FILMED = -1.53;
 const ROW_LEFT_AS_FILMED = -19.07;

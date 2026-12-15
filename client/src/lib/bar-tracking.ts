@@ -1951,6 +1951,74 @@ export function repDistanceSpread(metrics: { repBreakdown: { romCm: number }[] }
   return roms.length > 1 && median > 0 ? (roms[roms.length - 1] - roms[0]) / median : 0;
 }
 
+/** THE PLATE'S OWN TRACK, WHEN THE HANDS' TRACK MISSED THE COUNT (2026-12-15, round forty-one).
+ *
+ *  Every bar-lift trace point carries the plate's centre (`equipmentRawY`) beside the bar point the
+ *  hands built. On the 12-15 bench set 2 the wrists were lost or misread at the chest on every
+ *  press, the hands' track read 7 reps of 17-36cm (21.7cm, -41% of the OVR's 36.8) and the plate's
+ *  own track read all 8 at 33.3cm and a mean of 0.75 against the OVR's 0.776. Overwatch reads the
+ *  set from both and keeps the hands unless they missed the athlete's logged count AND the plate's
+ *  track met it with reps more alike (repDistanceSpread). Neither leads by rule (Rule #3): the plate
+ *  wins only by agreeing better, and on every stored take where the hands met the count nothing
+ *  changes. The plate's track is moved onto the bar by the median offset between the two on frames
+ *  where both hands were seen. Records which track was used (Rule #1: nothing is refused). */
+export const PLATE_TRACK_MIN_SHARE = 0.5;
+export const PLATE_TRACK_MIN_OFFSET_FRAMES = 15;
+
+export type BarTrackChoice = {
+  chosen: "hands" | "plate";
+  handsReps: number;
+  plateReps: number | null;
+  handsRepSpread: number | null;
+  plateRepSpread: number | null;
+  plateOffsetFrames: number;
+};
+
+export function plateTrackPoints(points: TrackedPoint[]): { points: TrackedPoint[]; offsetFrames: number } | null {
+  const offsets = points
+    .filter((p) => p.source === "b" && p.equipmentRawY != null)
+    .map((p) => p.y - (p.equipmentRawY as number))
+    .sort((a, b) => a - b);
+  const withPlate = points.filter((p) => p.equipmentRawY != null);
+  if (offsets.length < PLATE_TRACK_MIN_OFFSET_FRAMES || withPlate.length < points.length * PLATE_TRACK_MIN_SHARE) return null;
+  const offset = offsets[Math.floor(offsets.length / 2)];
+  return {
+    points: withPlate.map((p) => ({ ...p, y: (p.equipmentRawY as number) + offset, source: "e" as BarPointSource })),
+    offsetFrames: offsets.length,
+  };
+}
+
+export function chooseBarTrack(
+  points: TrackedPoint[],
+  loggedReps: number | null | undefined,
+  summarize: (pts: TrackedPoint[]) => RepMetrics | null,
+): { metrics: RepMetrics | null; points: TrackedPoint[]; choice: BarTrackChoice } {
+  const hands = summarize(points);
+  const handsReps = hands?.repBreakdown.length ?? 0;
+  const base: BarTrackChoice = {
+    chosen: "hands",
+    handsReps,
+    plateReps: null,
+    handsRepSpread: hands ? repDistanceSpread(hands) : null,
+    plateRepSpread: null,
+    plateOffsetFrames: 0,
+  };
+  if (loggedReps == null || loggedReps <= 0 || handsReps === loggedReps) return { metrics: hands, points, choice: base };
+  const plate = plateTrackPoints(points);
+  if (!plate) return { metrics: hands, points, choice: base };
+  const plateMetrics = summarize(plate.points);
+  const plateReps = plateMetrics?.repBreakdown.length ?? 0;
+  const plateRepSpread = plateMetrics ? repDistanceSpread(plateMetrics) : null;
+  const choice = { ...base, plateReps, plateRepSpread, plateOffsetFrames: plate.offsetFrames };
+  const plateWins =
+    plateMetrics != null &&
+    plateReps === loggedReps &&
+    (hands == null || (plateRepSpread != null && base.handsRepSpread != null && plateRepSpread < base.handsRepSpread));
+  return plateWins
+    ? { metrics: plateMetrics, points: plate.points, choice: { ...choice, chosen: "plate" } }
+    : { metrics: hands, points, choice };
+}
+
 /** How many times the set's median phase duration a leading phase must run to be glued in time:
  *  the rack-move test's own 2.5 (EDGE_PHANTOM_DURATION_RATIO inside summarizeTrackedSet), since it
  *  is that test whose deletion this rescues the first rep from. */
@@ -3521,7 +3589,15 @@ export function summarizeTrackedSet(
         for (const trimmed of candidates) {
           const metrics = summarizePhases(trimmed);
           const error = metrics ? Math.abs(metrics.repBreakdown.length - expectedReps) : Infinity;
-          if (metrics && error === best.error && repDistanceSpread(metrics) < repDistanceSpread(best.metrics as RepMetrics) * bar) {
+          // NEARER THE COUNT WINS OUTRIGHT (round forty-one, 2026-12-15). Dumbbell press set 2: every
+          // gate found 9 (the 7 presses after the first, and the set-down in two pieces), the first
+          // press sat glued to the clean, and the lead-in cut with the set-down cut together gave
+          // exactly 8 -- refused, because only a candidate exactly as near as the 9 was looked at, so
+          // the set-down cut alone (7, as near) was taken and press 1 was lost. A candidate strictly
+          // nearer the athlete's count is the rescue's whole purpose, as in the short-count branch.
+          const nearer = error < best.error;
+          const asNearAndMoreAlike = error === best.error && repDistanceSpread(metrics as RepMetrics) < repDistanceSpread(best.metrics as RepMetrics) * bar;
+          if (metrics && (nearer || asNearAndMoreAlike)) {
             best = { metrics, error };
             taken = true;
             break;

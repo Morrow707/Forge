@@ -85,6 +85,51 @@
         "heldOutGapBefore": 0.043,
         "heldOutGapAfter": 0.0404
       }
+    },
+    {
+      "id": "ss-dumbbell-shoulder-press-v1",
+      "exercise": "Dumbbell Shoulder Press",
+      "date": "2026-12-15",
+      "jointOffsets": {
+        "leftEye": {
+          "dx": -0.001,
+          "dy": 0.0311
+        },
+        "rightEye": {
+          "dx": -0.0091,
+          "dy": 0.0276
+        },
+        "nose": {
+          "dx": -0.0058,
+          "dy": 0.0181
+        },
+        "rightEar": {
+          "dx": -0.061,
+          "dy": 0.0438
+        },
+        "leftWrist": {
+          "dx": -0.0226,
+          "dy": 0.0403
+        },
+        "rightElbow": {
+          "dx": -0.0247,
+          "dy": 0.0662
+        },
+        "leftElbow": {
+          "dx": -0.0376,
+          "dy": 0.0339
+        },
+        "rightWrist": {
+          "dx": -0.0607,
+          "dy": 0.0397
+        }
+      },
+      "agreementMaxErrorTorso": 0.1049,
+      "evidence": {
+        "takes": 3,
+        "heldOutGapBefore": 0.0476,
+        "heldOutGapAfter": 0.0348
+      }
     }
   ]
 }

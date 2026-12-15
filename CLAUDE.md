@@ -9367,6 +9367,13 @@ knows Smith Machine, Safety Squat Bar, Flywheel, GHD, Stability Ball, Slider, Hu
   bench shoulder floor 0.18 and plate bias 1.05 (`plateScaleBias`, the near plate reads low), press peak cap 1.58, row peak
   cap 1.6. Standings: bench 6.22% over 13 sets, press 8.54% over
   16, row 11.76% over 29. The filming-guidance card is gone (Rule #1). Not run on a phone.
+- **ROUND FORTY-ONE, 2026-12-15: SET 2 OF BENCH AND PRESS ON BUILD 959. READ THE STATUS BOARD ENTRY FIRST.** Bench: the
+  wrists were lost at the chest, 7 of 8 at -31.6%; overwatch now reads the set from the plate's own track when the hands
+  miss the count and the plate meets it with reps more alike (`chooseBarTrack`, shared); 8 of 8, -9.6%; step plate bias
+  1.06. Press: press 1 glued to the clean and the set-down counted; the count-met rescue now takes a candidate nearer the
+  count outright; 8 of 8; step depth 0.8; the remaining +23.7% is perspective (hand travel 1.68x set 1, body 1.35x), now
+  recorded as `body3DRuler.wristDepthAbove/BelowShouldersM`. Row set 2 never reached the server. **My push of the
+  multicam test redeployed the server 20:05-20:07 UTC while Scott filmed: do not push to main during a filming session.**
 - **2026-12-15: THE 0.5x-WITH-LiDAR TEST IS BUILT AND QUEUED (no beta; Scott: "build the test but queue it").**
   `AvMultiCamProbe` in AvBodyTrackingPlugin.swift: the phone's own list of camera pairs it can run at once, and once per
   app launch a one-second live try of 0.5x video beside LiDAR depth inside the floor scan's pause. Export field
