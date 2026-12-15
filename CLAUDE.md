@@ -9345,7 +9345,10 @@ knows Smith Machine, Safety Squat Bar, Flywheel, GHD, Stability Ball, Slider, Hu
   be scrolled to the end (`useReadToEnd`, which takes a callback ref and a `textIsReady` flag so a
   scroller that mounts late or a "Loading..." line can never count as read) and two to five typed
   initials (`termsInitialsField` in shared/schema.ts, the same rule as the re-acceptance dialog).
-  The server refuses a signup without them (400, no account) and stores them in
+  The server refuses a website signup without them (400, no account); the App Store build that
+  predates the box (origin capacitor://localhost) is still let through with signed_initials null
+  (`requireTermsInitials` in server/auth.ts) -- REMOVE that allowance once a build with the box is
+  the live App Store version. Initials are stored in
   `consent_records.signed_initials` on the terms_of_service row; documentText stays the exact text.
   A Tier 1 claim row is the coach's attestation and carries no initials. Also: "organisation" is
   "organization" in every UI string and server refusal (US spelling; the reviewed legal documents

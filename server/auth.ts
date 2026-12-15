@@ -8,7 +8,7 @@ import connectPgSimple from "connect-pg-simple";
 import rateLimit from "express-rate-limit";
 import crypto from "crypto";
 import { z } from "zod";
-import type { Express, RequestHandler } from "express";
+import type { Express, Request, RequestHandler } from "express";
 import { freeAgentPlanRequired } from "./free-agent-plan";
 import { storage } from "./storage";
 import { redeemPromoCode } from "./promo-codes";
@@ -565,6 +565,24 @@ export const attachNativeTokenAuth: RequestHandler = async (req, res, next) => {
   }
 };
 
+/** THE TERMS ARE SIGNED WITH TYPED INITIALS (2026-12-15), AND ONE OLD CLIENT CANNOT SEND THEM.
+ *
+ * Every signup surface asks for initials from this commit on, and the server refuses a website
+ * signup without them. The iPhone app already in the App Store (1.0.2 / 1.0.3, build 953 and
+ * earlier) has no initials box, so refusing it would turn the in-app signup into a dead end until
+ * App Review approves the next version. Its requests carry the app's own origin, so for those
+ * alone the account is still created and the consent record says honestly that no initials
+ * were typed (signed_initials null). REMOVE THE ALLOWANCE once a build with the box is the
+ * live App Store version. Returns the initials to record, or null when refused. */
+function requireTermsInitials(
+  req: Request,
+  initials: string | undefined,
+): { ok: true; initials: string | null } | { ok: false; message: string } {
+  if (initials) return { ok: true, initials: initials.toUpperCase() };
+  if (isNativeAppRequest(req)) return { ok: true, initials: null };
+  return { ok: false, message: "Type your initials to sign the terms." };
+}
+
 export function setupAuth(app: Express) {
   app.set("trust proxy", 1);
   app.use(
@@ -675,6 +693,8 @@ export function setupAuth(app: Express) {
       if (!parsed.success) {
         return res.status(400).json({ message: parsed.error.issues[0]?.message });
       }
+      const termsSignature = requireTermsInitials(req, parsed.data.termsInitials);
+      if (!termsSignature.ok) return res.status(400).json({ message: termsSignature.message });
       // The site is visible, sign-up is closed (server/signup-availability.ts). The button on
       // every page says "Coming soon"; this is the gate.
       if (!signupAllowed(parsed.data.inviteCode)) {
@@ -699,7 +719,6 @@ export function setupAuth(app: Express) {
         staffInviteCode,
         staffKind,
         promoCode,
-        termsInitials,
       } = parsed.data;
       const existing = await storage.getUserByEmail(email);
       if (existing) {
@@ -929,7 +948,7 @@ export function setupAuth(app: Express) {
         consentType: "terms_of_service",
         documentText: agreedToTermsText,
         // What they typed to sign, in its own column (documentText stays the exact document).
-        signedInitials: termsInitials.toUpperCase(),
+        signedInitials: termsSignature.initials,
         ipAddress: req.ip,
         userAgent: req.get("user-agent") ?? undefined,
       });
@@ -1136,6 +1155,8 @@ export function setupAuth(app: Express) {
       if (!parsed.success) {
         return res.status(400).json({ message: parsed.error.issues[0]?.message });
       }
+      const termsSignature = requireTermsInitials(req, parsed.data.termsInitials);
+      if (!termsSignature.ok) return res.status(400).json({ message: termsSignature.message });
       const agreedToTermsText = await storage.getLegalAgreement();
       const result = await storage.claimProvisionalAthlete(
         String(req.params.code),
@@ -1144,7 +1165,7 @@ export function setupAuth(app: Express) {
         {
           ipAddress: req.ip,
           userAgent: req.get("user-agent") ?? undefined,
-          signedInitials: parsed.data.termsInitials.toUpperCase(),
+          signedInitials: termsSignature.initials ?? undefined,
         },
       );
       if ("error" in result) return res.status(400).json({ message: result.error });
@@ -1229,6 +1250,8 @@ export function setupAuth(app: Express) {
       if (!parsed.success) {
         return res.status(400).json({ message: parsed.error.issues[0]?.message });
       }
+      const termsSignature = requireTermsInitials(req, parsed.data.termsInitials);
+      if (!termsSignature.ok) return res.status(400).json({ message: termsSignature.message });
       const agreedToTermsText = await storage.getLegalAgreement();
       const result = await storage.claimGuardianInvite(
         String(req.params.token),
@@ -1237,7 +1260,7 @@ export function setupAuth(app: Express) {
         {
           ipAddress: req.ip,
           userAgent: req.get("user-agent") ?? undefined,
-          signedInitials: parsed.data.termsInitials.toUpperCase(),
+          signedInitials: termsSignature.initials ?? undefined,
         },
       );
       if ("error" in result) return res.status(400).json({ message: result.error });

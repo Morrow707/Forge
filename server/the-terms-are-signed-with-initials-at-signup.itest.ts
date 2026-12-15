@@ -77,4 +77,20 @@ describe("signing the terms at signup", () => {
     expect(records[0].documentText).toBe(user.agreedToTermsText);
     expect(records[0].documentText).not.toContain("SM");
   });
+
+  it("lets the App Store build that has no initials box still sign up, and records no initials", async () => {
+    // TEMPORARY (requireTermsInitials in auth.ts): the live iPhone app predates the field.
+    const body = coachSignupBody();
+    delete (body as Record<string, unknown>).termsInitials;
+    const res = await new TestClient(server.baseUrl).post("/api/auth/signup", body, {
+      origin: "capacitor://localhost",
+    });
+    expect(res.status).toBe(HTTP_CREATED);
+    const [user] = await db.select().from(users).where(eq(users.email, body.email));
+    const [record] = await db
+      .select()
+      .from(consentRecords)
+      .where(and(eq(consentRecords.userId, user.id), eq(consentRecords.consentType, "terms_of_service")));
+    expect(record.signedInitials).toBeNull();
+  });
 });

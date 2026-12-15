@@ -1177,7 +1177,9 @@ export const claimGuardianInviteSchema = z.object({
   agreedToTerms: z.literal(true, {
     message: "You must agree to the terms to create an account",
   }),
-  termsInitials: termsInitialsField,
+  // Optional in the shape only: the route requires it (requireTermsInitials in server/auth.ts),
+  // with one temporary allowance for the App Store build that predates the field.
+  termsInitials: termsInitialsField.optional(),
   agreedToPrivacyPolicy: z.literal(true, {
     message: "You must agree to the privacy policy to create an account",
   }),
@@ -4700,7 +4702,9 @@ export const claimProvisionalAthleteSchema = z.object({
   agreedToTerms: z.literal(true, {
     message: "You must agree to the terms to create an account",
   }),
-  termsInitials: termsInitialsField,
+  // Optional in the shape only: the route requires it (requireTermsInitials in server/auth.ts),
+  // with one temporary allowance for the App Store build that predates the field.
+  termsInitials: termsInitialsField.optional(),
 });
 export type ClaimProvisionalAthleteInput = z.infer<typeof claimProvisionalAthleteSchema>;
 
@@ -9109,7 +9113,9 @@ export const signupSchema = z.object({
   agreedToTerms: z.literal(true, {
     message: "You must agree to the terms to create an account",
   }),
-  termsInitials: termsInitialsField,
+  // Optional in the shape only: the route requires it (requireTermsInitials in server/auth.ts),
+  // with one temporary allowance for the App Store build that predates the field.
+  termsInitials: termsInitialsField.optional(),
   // Optional, and z.boolean() rather than z.literal(true) precisely because
   // refusing has to be a real option. Consent bundled into the same
   // must-tick box as the terms is not consent -- it is a condition of using
