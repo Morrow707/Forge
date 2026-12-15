@@ -3054,7 +3054,7 @@ export function WorkoutPage({
                                     )}
                                   </button>
                                   <p className="text-xs font-semibold text-muted-foreground">
-                                    {item.prescribedSets} × {item.prescribedReps}{t(eachSideSuffix(item.laterality))}
+                                    {item.prescribedSets} × {item.prescribedReps}{t(eachSideSuffix(item.laterality, item.prescribedReps))}
                                     {item.prescribedWeight ? ` @ ${item.prescribedWeight}` : ""}
                                   </p>
                                   {/* The set pager -- its own tap target (jumpToSet),
@@ -3843,7 +3843,7 @@ function ExerciseLogContent({
           {t("Prescribed: {sets} × {reps}{side}", {
             sets: item.prescribedSets,
             reps: item.prescribedReps,
-            side: t(eachSideSuffix(item.laterality)),
+            side: t(eachSideSuffix(item.laterality, item.prescribedReps)),
           })}
           {item.prescribedWeight ? ` @ ${item.prescribedWeight}` : ""}
           {suggestedFromOneRm != null ? ` (≈ ${suggestedFromOneRm} ${unit})` : ""}

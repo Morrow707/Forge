@@ -11,6 +11,11 @@
  * nothing here decides how many reps a tracker expects to find: a unilateral set filmed in
  * one take still hands the segmenter whatever it filmed (Rule #1).
  */
-export function eachSideSuffix(laterality: string | null | undefined): string {
-  return laterality === "unilateral" ? " each side" : "";
+export function eachSideSuffix(laterality: string | null | undefined, reps?: string | null): string {
+  if (laterality !== "unilateral") return "";
+  // A coach who already typed "10 each side" (or "each leg", "per arm") gets no second copy.
+  if (reps && REPS_ALREADY_NAME_A_SIDE.test(reps)) return "";
+  return " each side";
 }
+
+const REPS_ALREADY_NAME_A_SIDE = /\b(each|per|a)\s+(side|leg|arm|way|hand)\b|\b(?:l\/r|r\/l)\b/i;

@@ -11,6 +11,22 @@ describe("a unilateral prescription says each side", () => {
     expect(eachSideSuffix(undefined)).toBe("");
   });
 
+  it("does not say it twice when the coach already typed a side into the reps", () => {
+    for (const reps of ["10 each side", "8 each leg", "12 per arm", "10 Each Way", "6 L/R"]) {
+      expect(eachSideSuffix("unilateral", reps)).toBe("");
+    }
+    expect(eachSideSuffix("unilateral", "10")).toBe(" each side");
+    expect(eachSideSuffix("unilateral", "8-10")).toBe(" each side");
+    expect(eachSideSuffix("bilateral", "10 each side")).toBe("");
+  });
+
+  it("hands the reps to the suffix on every prescription line", () => {
+    const src = readFileSync(join(process.cwd(), "client/src/pages/workout.tsx"), "utf8");
+    const calls = src.match(/eachSideSuffix\([^)]*\)/g) ?? [];
+    expect(calls.length).toBeGreaterThanOrEqual(2);
+    for (const c of calls) expect(c).toContain("prescribedReps");
+  });
+
   it("is used on EVERY prescription line the athlete reads, not one of them", () => {
     // The workout screen prints the prescription twice -- the collapsed exercise row and the
     // open card's "Prescribed:" line -- and a fix applied to one of them is the bug still
