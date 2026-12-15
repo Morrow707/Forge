@@ -17,7 +17,7 @@ const BENCH_SET_2 = "2026-11-24-bench-press-set-2";
 /** Range of motion as filmed, against the sensor: the bench read 64cm for a 36.58cm press. */
 const BENCH_AS_FILMED_PCT = 75;
 /** Through the live pipeline once the undersized plate is refused and the 3D step is taken. */
-const BENCH_LIVE_PCT = 17.39; // 17.39 after round thirty-three
+const BENCH_LIVE_PCT = 18.75; // 17.39 after round thirty-three, 18.75 after round forty (shoulder floor 0.18)
 const WHOLE_POINTS = 0;
 const ONE_DECIMAL = 1;
 const PERCENT = 100;

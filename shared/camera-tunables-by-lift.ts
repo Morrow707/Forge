@@ -429,10 +429,10 @@ export const FITTED_OVERRIDES: Record<string, Partial<CameraTunables>> = {
     depthRulerUncertainty: 0.6,
     body3DCorrectedUncertainty: 0.07,
     driveOnsetFraction: 0,
-    maxPeakToMeanRatio: 1.55,
+    maxPeakToMeanRatio: 1.58,
   },
-  "Bench Press": { body3DCorrectedUncertainty: 0.29, depthRulerUncertainty: 0.11, driveOnsetFraction: 0.01, lowVisibilityWristFloor: 0.1, maxPeakToMeanRatio: 1.45 },
-  "Single-Arm Dumbbell Row": { depthRulerUncertainty: 0.65, driveOnsetFraction: 0, biacromialToleranceFraction: 0.25, body3DCorrectedUncertainty: 0.198, velocitySmoothingMs: 240 },
+  "Bench Press": { body3DCorrectedUncertainty: 0.29, depthRulerUncertainty: 0.11, driveOnsetFraction: 0.01, lowVisibilityWristFloor: 0.1, maxPeakToMeanRatio: 1.45, biacromialToleranceFraction: 0.18 },
+  "Single-Arm Dumbbell Row": { depthRulerUncertainty: 0.65, driveOnsetFraction: 0, biacromialToleranceFraction: 0.25, body3DCorrectedUncertainty: 0.198, velocitySmoothingMs: 240, maxPeakToMeanRatio: 1.6 },
 };
 
 /** THE VELOCITY OVERRIDES REMOVED ON 2026-11-05, AND WHY -- kept as data so the next reader does
@@ -817,6 +817,13 @@ export const FITTED_OVERRIDE_EVIDENCE: Record<string, string> = {
     "correction. Replayed through reconcileScaleEstimates on all four; no squat, RDL or bench row " +
     "moves, since each reads its own record.",
   "Dumbbell Shoulder Press":
+    "2026-12-15, round forty (RULE #7), set 1, 0.5x, 30lb. OVR (Push Press) reps 4-11 (Scott: the first 3 are set-up " +
+    "markers): 54.36cm, 0.869, 1.341. As filmed 49.1cm, 0.77, 1.22: the set-down after the set was counted as rep 8 and the " +
+    "first press, glued to the set-up, was missing (BUG, fixed as a shared rule: trimDisplacedTrailingPhases). Replayed 50.9cm " +
+    "(-6.4%), 0.85 (-2.2%), 1.32 (-1.6%). No ruler step brings this take closer without moving the other fifteen press sets " +
+    "further (body 3D 0.075/0.08, height 0.37/0.35, shoulder 0.37/0.35, depth 0.55/0.5: each -6.36% -> -6.18..-6.36% at an " +
+    "average cost of 0.03-0.19 points). STEP: maxPeakToMeanRatio 1.55 -> 1.58. Every rep's peak was capped; this take 1.32 -> " +
+    "1.34 (-1.6% -> about 0%), the 12-11 press 1.33 -> 1.35 (-6.8% -> about -5%). " +
     "2026-12-11, round thirty-seven (RULE #7), set 1, 0.5x, 30lb. OVR 11 reps, the first 3 set-ups (Scott): reps 4-11, 53.57cm, " +
     "0.9025, 1.4275. Forge 48.7cm (-9.1%), 0.86 (-4.7%), 1.34 (-6.1%); 7 presses measured and the first cut from the clean and " +
     "left out of the set's numbers, as built. LiDAR with its learned version was the closest ruler (-4.4%); the 3D bone at 0.06 " +
@@ -929,6 +936,10 @@ export const FITTED_OVERRIDE_EVIDENCE: Record<string, string> = {
   // ROUND FOURTEEN, 2026-11-10, build 728 beside the OVR. Costed by
   // client/src/lib/ovr-2026-11-10-every-lift-reads-only-its-own-record.test.ts.
   "Bench Press":
+    "2026-12-15, round forty (RULE #7), set 1, 0.5x, 135x8. OVR 38.1cm, 0.695, 0.954. Forge 34.7cm (-8.9%), 0.59 (-15%), " +
+    "0.92 (-3.6%). Rep 1 left the chest twice and read 0.29 m/s (BUG, fixed as a shared rule: lastDepartureFromBottom); the set " +
+    "reads 0.68 (-2.2%) and 0.97 (+1.7%). STEP: biacromialToleranceFraction 0.18 (shared 0.2). This take -8.92% -> -8.67%; " +
+    "the 13 bench sets average 6.39% -> 6.35%. Depth 0.12 (6.39% -> 6.69%) and the 3D bone 0.32 (-> 6.46%) were swept and cost more. " +
     "2026-12-11, round thirty-seven (RULE #7), set 1, 0.5x, 135x8, three people in view. OVR 37.59cm, 0.69, 0.99. Forge 36.9cm " +
     "(-1.8%), 0.84 (+22%), 1.29 (+30%), 8 of 8. PEAK: this lift's own maxPeakToMeanRatio 1.45, the sensor's own peak over mean " +
     "(1.435 on this set, 1.41 on the 10-30 sets); the shared 2.0 let single-frame spikes through a trace with 115 redrawn points. " +
@@ -1022,6 +1033,13 @@ export const FITTED_OVERRIDE_EVIDENCE: Record<string, string> = {
     "0.04, and +33.1% and +4.6% at 0.03; both takes move toward the sensor, no rep count moves, and " +
     "the peak does not move. 0.02 is the next step.",
   "Single-Arm Dumbbell Row":
+    "2026-12-15, round forty (RULE #7), right then left, 0.5x, 70lb, 8 a side. OVR (Pendlay Row) 17 reps, rep 9 a set-up " +
+    "(Scott): right reps 1-8 45.37cm, 0.899, 1.448; left reps 10-17 43.34cm, 0.8725, 1.391. Forge right 47.8cm (+5.4%), " +
+    "0.94 (+4.6%), 1.45 (0.0%); left 42.3cm (-2.4%), 0.93 (+6.6%), 1.59 (+14.3%). The left's rep 1 sat at the hang inside its " +
+    "phase (0.49 m/s; fixed by lastDepartureFromBottom, 1.08). STEP: this lift's own maxPeakToMeanRatio 1.6, the sensor's own " +
+    "peak over mean (1.61 right, 1.59 left). Left 1.59 -> 1.48 (+14.3% -> +6.4%), right 1.45 -> 1.41 (+0.2% -> -2.6%), the 12-11 " +
+    "left 27% -> 11.5% over its replay. The two sides need scales 5% apart in opposite directions (LiDAR at the feet leads " +
+    "both), so no ruler step can serve both. " +
     "2026-12-11, round thirty-seven, right (set 2) then left (set 1), 0.5x, 70lb, the first row takes on the wrist-placed point " +
     "with LiDAR read at the feet. OVR 18 reps, the two near 0.5 m/s the set-ups (Scott): right reps 2-9 (45.70cm, 0.9275, 1.445), " +
     "left reps 11-18 (41.53cm, 0.8375, 1.3275). The phone saved the right as 2 reps of 272.7cm and the left as 45.4cm (+9.3%). " +

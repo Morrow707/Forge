@@ -72,7 +72,7 @@ const PRESS_OWN = {
   depthRulerUncertainty: PRESS_DEPTH_UNCERTAINTY,
 };
 /** liveErrorPct on each ledger row at the lift's own record (as filmed in the comment). */
-const BENCH_11_10_LIVE = 0.27; // 0.27 after round thirty-six (bench depth 0.11); 1.35 before
+const BENCH_11_10_LIVE = -0.41; // -0.41 after round forty (bench shoulder floor 0.18); 0.27 after round thirty-six (bench depth 0.11); 1.35 before
 const PRESS_11_10_LIVE = 21.79; // 21.79 after round thirty-seven (press 3D 0.07); 21.27 after round thirty-six (press 3D 0.06); 20.63 before
 const PRESS_11_06_LIVE = 16.53; // 16.53 after round thirty-seven (press 3D 0.07); 15.74 after round thirty-six (press 3D 0.06); 14.76 before
 const ROW_LEFT_11_10_LIVE = -10.58; // -10.58 after round thirty-three; -10.87 after thirty-two's depth 0.6; -11.23 after thirty-one's 3D 0.198; -10.93 after twenty-nine's shoulder floor 0.25; -9.5 after twenty-eight's shoulder floor 0.24; -10.93 after twenty-seven's depth 0.55; -10.57 after twenty-six's 0.25; -9.0; -4.38 after round fourteen, -2.65 after sixteen, -6.08 after nineteen's shoulder floor 0.22, -7.66 after twenty's 0.23, -9.15 after twenty-one's 0.24

@@ -228,6 +228,8 @@ export type RepBreakdown = {
      *  0 on every rep that reversed out of its top. The 2026-11-05 Romanian deadlift set 2's eighth
      *  rep held 2.1s at lockout with the recording running and was deleted as a re-rack for it. */
     heldAtTopSeconds?: number;
+    /** Seconds inside the phase before the bar last left the bottom (lastDepartureFromBottom). */
+    heldAtBottomSeconds?: number;
   };
 };
 
@@ -1657,6 +1659,39 @@ export function creepStartBeforeRest(
   return (times[endIdx] - times[start]) / 1000 >= CREEP_MIN_SECONDS ? start : endIdx;
 }
 
+/**
+ * A REP STARTS THE LAST TIME THE BAR LEAVES THE BOTTOM (round forty, 2026-12-15).
+ *
+ * Bench rep 1 read 0.29 m/s against the OVR's 0.61: the bar reached the chest at 10.17s, the hands
+ * were lost for a third of a second (a lone-hand point then a 10cm jump), and the bar was back at
+ * the chest at 10.87s before the press. The phase began at the first bottom, so the press's clock
+ * ran 1.15s. The single-arm row's left rep 1 read 0.49 against 0.99 the same way: the dumbbell sat
+ * at the hang for half a second inside its phase before the pull.
+ *
+ * Mirror of the rest-at-top rule, with its numbers: "the bottom" is within REST_AT_TOP_EXTENT_MARGINS
+ * travel margins of where the phase starts, and the drive starts at the last sample there before
+ * the peak only when that is REST_AT_TOP_MIN_SECONDS or more after the phase began. On a rep that
+ * leaves the bottom straight away the bar is past those few centimetres in about a tenth of a
+ * second, so nothing moves. Reporting only: which reps exist is decided before this is read.
+ */
+export function lastDepartureFromBottom(
+  positions: number[],
+  times: number[],
+  startIdx: number,
+  peakIdx: number,
+  margin: number,
+  minSeconds: number = REST_AT_TOP_MIN_SECONDS,
+): number {
+  if (!(margin > 0) || !(peakIdx > startIdx)) return startIdx;
+  const bottom = positions[startIdx];
+  for (let i = peakIdx - 1; i > startIdx; i--) {
+    if (Math.abs(positions[i] - bottom) <= REST_AT_TOP_EXTENT_MARGINS * margin) {
+      return (times[i] - times[startIdx]) / 1000 >= minSeconds ? i : startIdx;
+    }
+  }
+  return startIdx;
+}
+
 /** How far the bar may creep inside that second and still be at rest, in travel margins: four
  *  (4cm on a 1cm margin, 3cm on the bench's 0.75). The 2026-11-05 hold crept 2cm in its second,
  *  the 2026-10-19 hold 3cm; a bar moving 4cm in a second is at a tenth of the slowest rep mean
@@ -1856,6 +1891,54 @@ export function trimOversizedLeadIn(
   // it is neither a rep nor the descent of one.
   return [{ startIdx: start, endIdx: p.endIdx, leadInTrimmed: true } as { startIdx: number; endIdx: number }, ...phases.slice(k + 1)];
 }
+
+/**
+ * A LAST PHASE THAT STARTS SOMEWHERE ELSE IS NOT A REP (round forty, 2026-12-15).
+ *
+ * Dumbbell press, 8 logged, 8 found: the eighth was the dumbbells lowered from lockout to the
+ * hips and lifted a third of the way back (36cm at 0.43 m/s), while the first press, glued to the
+ * set-up before it, was not counted. The count was met, so the lead-in rescue never ran.
+ *
+ * Every rep of a set starts where the others start (the shoulders, the chest, the hang). A trailing
+ * phase whose start is more than DISPLACED_START_RATIO median rep distances from the median start of the phases
+ * moving its way is the implement somewhere else, and it goes, with the phase before it when that
+ * one is oversized (the trip there). Only the last few phases are looked at, and only after a run
+ * of at least four phases of the set.
+ */
+export function trimDisplacedTrailingPhases(
+  phases: { startIdx: number; endIdx: number }[],
+  positions: number[],
+  ratio: number,
+): { startIdx: number; endIdx: number }[] {
+  if (phases.length < 6) return phases;
+  const amplitude = (p: { startIdx: number; endIdx: number }) => Math.abs(positions[p.endIdx] - positions[p.startIdx]);
+  const dir = (p: { startIdx: number; endIdx: number }) => Math.sign(positions[p.endIdx] - positions[p.startIdx]);
+  const sortedAmps = phases.map(amplitude).sort((a, b) => a - b);
+  const median = sortedAmps[Math.floor(sortedAmps.length / 2)];
+  if (!(median > 0)) return phases;
+  const medianStartOf = (d: number) => {
+    const starts = phases.filter((p) => dir(p) === d).map((p) => positions[p.startIdx]).sort((a, b) => a - b);
+    return starts.length ? starts[Math.floor(starts.length / 2)] : NaN;
+  };
+  const displaced = (p: { startIdx: number; endIdx: number }) =>
+    Math.abs(positions[p.startIdx] - medianStartOf(dir(p))) > median * DISPLACED_START_RATIO;
+  let cut = phases.length;
+  for (let i = phases.length - 1; i >= Math.max(4, phases.length - MAX_TRAILING_PHASES); i--) {
+    if (displaced(phases[i])) cut = i;
+  }
+  if (cut === phases.length) return phases;
+  if (cut > 4 && amplitude(phases[cut - 1]) > median * ratio) cut--;
+  return phases.slice(0, cut);
+}
+
+/** How far, in median rep distances, a trailing phase must start from where the set's reps start
+ *  to be the implement somewhere else. The 2026-12-15 press's set-down started 1.85 away; the
+ *  2026-10-02 bench, whose wrists were lost for half the take, has trailing reps 1.02 away that
+ *  are reps of the set (its mean 0.71 against the sensor's 0.76 with them, 0.59 without). */
+export const DISPLACED_START_RATIO = 1.5;
+
+/** How many phases at the end of a take may be looked at for trimDisplacedTrailingPhases. */
+const MAX_TRAILING_PHASES = 4;
 
 /** A set cut from the lead-in replaces one that met the count only when its reps' distances are
  *  spread under this share of the other set's spread: "clearly more alike", not a coin toss. */
@@ -2387,7 +2470,18 @@ export function summarizeTrackedSet(
     const movingReport = reportEndIdx === repEndIdx
       ? moving
       : trimPhaseToTravel(ySmoothed, phase.startIdx, reportEndIdx, reportPeak.peakIdx, travelOnsetMarginM);
-    const drive = trimPhaseToDrive(speedsMps, phase.startIdx, reportEndIdx, reportPeak.peakIdx, tune.driveOnsetFraction) ?? movingReport;
+    // The drive starts where the bar last left the bottom -- see lastDepartureFromBottom.
+    // The concentric only: the lowering is not read against any sensor, and which half is the
+    // concentric is known here only where the direction is (the same test isConcentric uses below).
+    const liftsTheConcentricWay =
+      movementAxis != null && romKind != null && (ySmoothed[phase.endIdx] < ySmoothed[phase.startIdx]) === concentricIsUpward(romKind);
+    const departIdx = liftsTheConcentricWay
+      ? lastDepartureFromBottom(rawY, rawT, phase.startIdx, reportPeak.peakIdx, travelOnsetMarginM)
+      : phase.startIdx;
+    const heldAtBottomSeconds = (points[departIdx].t - points[phase.startIdx].t) / 1000;
+    const drive =
+      trimPhaseToDrive(speedsMps, departIdx, reportEndIdx, reportPeak.peakIdx, tune.driveOnsetFraction) ??
+      (departIdx === phase.startIdx ? movingReport : { startIdx: departIdx, endIdx: movingReport.endIdx });
     // Where an edge of the drive window IS a turning point of the bar (the phase's own start, or
     // its own end when no rest cut it), its time is read between frames -- turning-point.ts.
     // Timing only, and only the reported window: which reps exist does not move.
@@ -2482,6 +2576,9 @@ export function summarizeTrackedSet(
         /** Time the segmenter's phase ran on past the rep's rest at the top -- see
          *  restArrivalAfterPeak. 0 on every rep that reversed out of its top. */
         heldAtTopSeconds: Math.round(heldAtTopSeconds * 1000) / 1000,
+        /** Time inside the phase before the bar last left the bottom -- see lastDepartureFromBottom.
+         *  0 on every rep that drove straight out of its bottom. */
+        heldAtBottomSeconds: Math.round(heldAtBottomSeconds * 1000) / 1000,
         travelSeconds: Math.round(duration * 1000) / 1000,
         driveSeconds: Math.round(driveDuration * 1000) / 1000,
         phaseRomCm: Math.round(romM * 1000) / 10,
@@ -3408,14 +3505,29 @@ export function summarizeTrackedSet(
     if (best && best.metrics && best.metrics.repBreakdown.length >= expectedReps) {
       for (const gate of relativeGateCandidates(ySmoothed, relativeRepFloorM)) {
         const phases = segmentPhases(ySmoothed, gate);
-        const trimmed = trimOversizedLeadIn(phases, ySmoothed, tune.edgeOversizedAmplitudeRatio, points.map((p) => p.t));
-        if (trimmed === phases) continue;
-        const metrics = summarizePhases(trimmed);
-        const error = metrics ? Math.abs(metrics.repBreakdown.length - expectedReps) : Infinity;
-        if (metrics && error === best.error && repDistanceSpread(metrics) < repDistanceSpread(best.metrics as RepMetrics) * LEAD_IN_MORE_ALIKE) {
-          best = { metrics, error };
-          break;
+        const leadTrimmed = trimOversizedLeadIn(phases, ySmoothed, tune.edgeOversizedAmplitudeRatio, points.map((p) => p.t));
+        // ROUND FORTY: a take that ENDS in a phase that starts somewhere else (the implement put
+        // down -- see trimDisplacedTrailingPhases) is tried without it too, and there the set is
+        // taken when it is simply more alike: the phase it gives up was not a rep of the set, so
+        // there is nothing for "clearly" to protect.
+        const displacedTail = trimDisplacedTrailingPhases(phases, ySmoothed, tune.edgeOversizedAmplitudeRatio) !== phases;
+        const bar = displacedTail ? 1 : LEAD_IN_MORE_ALIKE;
+        const candidates = [
+          leadTrimmed,
+          trimDisplacedTrailingPhases(leadTrimmed, ySmoothed, tune.edgeOversizedAmplitudeRatio),
+          trimDisplacedTrailingPhases(phases, ySmoothed, tune.edgeOversizedAmplitudeRatio),
+        ].filter((c) => c !== phases);
+        let taken = false;
+        for (const trimmed of candidates) {
+          const metrics = summarizePhases(trimmed);
+          const error = metrics ? Math.abs(metrics.repBreakdown.length - expectedReps) : Infinity;
+          if (metrics && error === best.error && repDistanceSpread(metrics) < repDistanceSpread(best.metrics as RepMetrics) * bar) {
+            best = { metrics, error };
+            taken = true;
+            break;
+          }
         }
+        if (taken) break;
       }
     }
     if (best && best.metrics) return best.metrics;

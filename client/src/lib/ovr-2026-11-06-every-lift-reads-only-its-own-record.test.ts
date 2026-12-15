@@ -127,8 +127,9 @@ describe("the 2026-11-06 export: three systems on three lifts", () => {
     const own = cameraTunablesFor("Dumbbell Shoulder Press", "overhead_press");
     expect(own.values.biacromialToleranceFraction).toBe(0.4);
     expect(own.sources.biacromialToleranceFraction).toBe("fitted");
-    for (const [name, bucket] of [["Barbell Shoulder Press", "overhead_press"], ["Bench Press", "horizontal_press_or_row"], ["Back Squat", "squat"]] as const) {
-      expect(cameraTunablesFor(name, bucket).values.biacromialToleranceFraction, name).toBe(0.2);
+    // The bench has its own 0.18 since round forty (2026-12-15); the press's 0.4 still reaches none of them.
+    for (const [name, bucket, own] of [["Barbell Shoulder Press", "overhead_press", 0.2], ["Bench Press", "horizontal_press_or_row", 0.18], ["Back Squat", "squat", 0.2]] as const) {
+      expect(cameraTunablesFor(name, bucket).values.biacromialToleranceFraction, name).toBe(own);
     }
     // The export says the day: every ruler high, the record at 0.2, the blend +47%.
     const cal = f.trackingDiagnostics.calibration;

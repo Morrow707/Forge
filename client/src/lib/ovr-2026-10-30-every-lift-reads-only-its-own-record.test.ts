@@ -54,20 +54,23 @@ const byId = (id: string) => fixtures.find((f) => f.id === id)!;
  *  copy on all three lifts since 2026-11-05). Range of motion is a magnitude and is the phone's. */
 const S = (o: any) => ({ mean: o.sensor.reported.meanVelocityMps as number, peak: o.sensor.reported.peakVelocityMps as number });
 const CORRECTED: Record<string, { reps: number; romCm: number; mean: number; peak: number; sensor: { mean: number; peak: number } }> = {
-  "2026-10-30 Pendlay Row set 1": { reps: 8, romCm: 51.1, mean: 0.75, peak: 1.33, sensor: S(OVR_PENDLAY_ROW_2026_10_30) },
+  // Round forty (2026-12-15): six of the row's reps sat at the hang before the pull (lastDepartureFromBottom);
+  // set 1 0.75 -> 0.97 against the sensor's 0.89 (-16% -> +9%), peak 1.33 -> 1.40; set 3 0.91 -> 0.92, 1.62 -> 1.66.
+  "2026-10-30 Pendlay Row set 1": { reps: 8, romCm: 51.1, mean: 0.97, peak: 1.40, sensor: S(OVR_PENDLAY_ROW_2026_10_30) },
   "2026-10-30 Barbell Shoulder Press set 1": { reps: 7, romCm: 63.9, mean: 0.85, peak: 1.66, sensor: S(OVR_BARBELL_SHOULDER_PRESS_2026_10_30) },
   // The bench's means moved 0.90 -> 0.86 and 0.97 -> 0.95 on 2026-11-10 (round fourteen, its own
   // driveOnsetFraction 0.03, fitted on the DRIVES); its peaks and ranges did not move.
   // Set 1's mean moved 0.86 -> 0.83 on 2026-12-08 (round thirty-five, the bench's window 0.01).
   // Set 1's peak moved 1.32 -> 1.18 on 2026-12-11 (round thirty-seven, the bench's own peak cap
   // 1.45): against the sensor's 1.15 that is +15% -> +3%.
-  "2026-10-30 Bench Press set 1": { reps: 8, romCm: 37.1, mean: 0.83, peak: 1.18, sensor: S(OVR_BENCH_2026_10_30) },
+  // Round forty: one rep left the chest late; 0.83 -> 0.84 (+22% -> +24% against 0.68).
+  "2026-10-30 Bench Press set 1": { reps: 8, romCm: 37.1, mean: 0.84, peak: 1.18, sensor: S(OVR_BENCH_2026_10_30) },
   // Round thirty-six (2026-12-08): the lead-in trim reads time as well as distance, so the row's
   // set 2 and the press's set 2 each count the eighth rep the athlete logged (78.4, 1.18, 1.91 at
   // seven on the row; the press's first rep is cut out of its lead-in and left out of the numbers).
   "2026-10-30 Pendlay Row set 2": { reps: 8, romCm: 79.1, mean: 1.26, peak: 1.94, sensor: S(OVR_PENDLAY_ROW_SET2_2026_10_30) },
   "2026-10-30 Barbell Shoulder Press set 2": { reps: 8, romCm: 56.2, mean: 0.71, peak: 1.29, sensor: S(OVR_BARBELL_SHOULDER_PRESS_SET2_2026_10_30) },
-  "2026-10-30 Pendlay Row set 3": { reps: 8, romCm: 67.6, mean: 0.90, peak: 1.62, sensor: S(OVR_PENDLAY_ROW_SET3_2026_10_30) },
+  "2026-10-30 Pendlay Row set 3": { reps: 8, romCm: 67.6, mean: 0.92, peak: 1.66, sensor: S(OVR_PENDLAY_ROW_SET3_2026_10_30) },
   "2026-10-30 Barbell Shoulder Press set 3": { reps: 8, romCm: 62.2, mean: 0.84, peak: 1.59, sensor: S(OVR_BARBELL_SHOULDER_PRESS_SET3_2026_10_30) },
   // Set 3: 0.95 -> 0.93 the same day.
   // Set 3's peak 1.51 -> 1.38 the same way (sensor 1.14).
@@ -103,8 +106,8 @@ describe("the 2026-10-30 export replays through each lift's own record", () => {
     // Round fourteen (2026-11-10) gave the bench a window again, fitted on the corrected labels and
     // dated after the fix; the smoothing and the cap stay gone.
     // A peak cap is back from round thirty-seven (2026-12-11), fitted on the drives: the sensor's own peak over mean.
-    expect(FITTED_OVERRIDES["Bench Press"]).toEqual({ body3DCorrectedUncertainty: 0.29, depthRulerUncertainty: 0.11, driveOnsetFraction: 0.01, lowVisibilityWristFloor: 0.1, maxPeakToMeanRatio: 1.45 }); // window 0.03 until round thirty-five; depth 0.1 until round thirty-six (2026-12-08)
-    expect(FITTED_OVERRIDE_EVIDENCE["Bench Press"]).toMatch(/^2026-12-11, round thirty-seven[\s\S]*2026-12-08, round thirty-six[\s\S]*2026-12-08, round thirty-five[\s\S]*2026-12-04, round thirty-three[\s\S]*2026-12-01, round thirty-two[\s\S]*2026-12-01, round thirty-one[\s\S]*2026-11-24, round twenty-seven[\s\S]*2026-11-24, round twenty-six[\s\S]*2026-11-17, round twenty-one[\s\S]*2026-11-17, round nineteen[\s\S]*2026-11-10, round sixteen[\s\S]*2026-11-10, round fifteen[\s\S]*2026-11-10, round fourteen/);
+    expect(FITTED_OVERRIDES["Bench Press"]).toEqual({ body3DCorrectedUncertainty: 0.29, depthRulerUncertainty: 0.11, driveOnsetFraction: 0.01, lowVisibilityWristFloor: 0.1, maxPeakToMeanRatio: 1.45, biacromialToleranceFraction: 0.18 }); // shoulder floor 0.18 from round forty (2026-12-15) // window 0.03 until round thirty-five; depth 0.1 until round thirty-six (2026-12-08)
+    expect(FITTED_OVERRIDE_EVIDENCE["Bench Press"]).toMatch(/^2026-12-15, round forty[\s\S]*2026-12-11, round thirty-seven[\s\S]*2026-12-08, round thirty-six[\s\S]*2026-12-08, round thirty-five[\s\S]*2026-12-04, round thirty-three[\s\S]*2026-12-01, round thirty-two[\s\S]*2026-12-01, round thirty-one[\s\S]*2026-11-24, round twenty-seven[\s\S]*2026-11-24, round twenty-six[\s\S]*2026-11-17, round twenty-one[\s\S]*2026-11-17, round nineteen[\s\S]*2026-11-10, round sixteen[\s\S]*2026-11-10, round fifteen[\s\S]*2026-11-10, round fourteen/);
     expect(FITTED_OVERRIDES["Barbell Shoulder Press"]).toBeUndefined();
     expect(Object.keys(FITTED_OVERRIDES["Pendlay Row"])).toEqual(["depthRulerUncertainty"]);
     for (const [name, bucket] of [["Pendlay Row", "horizontal_press_or_row"], ["Barbell Shoulder Press", "overhead_press"]]) {
@@ -138,7 +141,8 @@ describe("the 2026-10-30 export replays through each lift's own record", () => {
     // since round thirty-six (the trim reads time too, 2026-12-08)
     expect(errs.map((e) => e.reps)).toEqual([7, 8, 8]);
     expect(errs[0].capped).toBe(5);
-    expect(errs[2].capped).toBe(5);
+    // 5 until round forty (2026-12-15): one drive now starts where the bar left the bottom.
+    expect(errs[2].capped).toBe(4);
     for (const e of errs) { expect(e.peak).toBeGreaterThan(0.08); expect(e.peak).toBeLessThan(0.3); }
     // at the removed 0.08 every set reads higher than at 0.04, and two of three past +15%
     const at08 = ["set 1", "set 2", "set 3"].map((s) => {
@@ -173,7 +177,9 @@ describe("the 2026-10-30 export replays through each lift's own record", () => {
     // whatever the phase and the rest rule leave it, which is why the squat's 0 was put back to
     // 0.02. The bench ships at the shared 0.04 and does not move (see the corpus diff in
     // docs/camera-tracking-notes.md, "Round twelve": only Back Squat takes moved).
-    expect(Math.abs(replay(s1, { driveOnsetFraction: 0 }).meanVelocityMps! / CORRECTED[s1.id].sensor.mean - 1)).toBeLessThan(0.12);
+    // Under 12% until round forty (2026-12-15); at a 0 window the rep that left the chest late now
+    // starts where it left, and set 1 reads +20.6% there (the shipped 0.01 window: +24%).
+    expect(Math.abs(replay(s1, { driveOnsetFraction: 0 }).meanVelocityMps! / CORRECTED[s1.id].sensor.mean - 1)).toBeLessThan(0.22);
   });
 
   it("the row's scale reads its own depth uncertainty: -10.8% as filmed, inside 1% at the row's own record, and the bench's blend does not move", () => {
@@ -295,8 +301,8 @@ describe("the 2026-10-30 export replays through each lift's own record", () => {
     // +3.77% after round fifteen's bench depth uncertainty 0.18 and +3.56% after round sixteen's 0.15 (same day);
     // +3.80% after round nineteen's depth 0.10 and 3D pose 0.35 (2026-11-17); +3.60% after round
     // twenty-seven's 3D pose 0.3 (2026-11-24); +3.51% after round thirty-three's 3D pose 0.29 (2026-12-04)
-    // +3.57% after round thirty-six's bench depth 0.11 (2026-12-08)
-    expect(row.liveErrorPct).toBeCloseTo(3.57, 1);
+    // +3.57% after round thirty-six's bench depth 0.11 (2026-12-08); +3.32% after round forty's shoulder floor 0.18 (2026-12-15)
+    expect(row.liveErrorPct).toBeCloseTo(3.32, 1);
     expect(f.shipped.reps).toBe(8);
     const m = replay(f);
     expect(m.repBreakdown.length).toBe(7);

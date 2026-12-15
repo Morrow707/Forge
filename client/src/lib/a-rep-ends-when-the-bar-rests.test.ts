@@ -250,7 +250,8 @@ describe("the source states the three rules where they are applied", () => {
   it("the deciding end and the reporting end are two, and only the drive window reads the second", () => {
     for (const needle of [
       "trimPhaseToTravel(ySmoothed, phase.startIdx, repEndIdx,",
-      "trimPhaseToDrive(speedsMps, phase.startIdx, reportEndIdx,",
+      // the drive starts where the bar last left the bottom (round forty, lastDepartureFromBottom)
+      "trimPhaseToDrive(speedsMps, departIdx, reportEndIdx,",
       "Math.abs(ySmoothed[repEndIdx] - ySmoothed[phase.startIdx])",
       "Math.abs(points[phase.repEndIdx].y - points[phase.startIdx].y)",
       "seconds(ecc ? ecc.startIdx : phase.startIdx, phase.repEndIdx)",
@@ -259,6 +260,7 @@ describe("the source states the three rules where they are applied", () => {
     // and the drive window must NOT go back to the deciding end -- that is the form that put the
     // stand inside the rep, and it is also the form that would let a short rest change a count
     expect(bar).not.toContain("trimPhaseToDrive(speedsMps, phase.startIdx, repEndIdx,");
+    expect(bar).not.toContain("trimPhaseToDrive(speedsMps, departIdx, repEndIdx,");
     // the deciding end takes the FULL second on both arguments, so a short rest cannot reach it
     expect(bar).toContain("travelOnsetMarginM, REST_AT_TOP_SECONDS, REST_AT_TOP_SECONDS);");
     // the rest is found on the RAW series, never the smoothed one (the Kalman overshoot at lockout

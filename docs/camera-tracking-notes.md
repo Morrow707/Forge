@@ -14,7 +14,59 @@ check that withholds a number the pipeline already computed is wrong as written:
 
 See the RULE #1 section at the top of CLAUDE.md for the full statement.
 
-## STATUS BOARD -- READ THIS FIRST ON ANY CALIBRATION DAY (updated 2026-12-14, round thirty-nine: set 2 of squat, RDL, box jump)
+## STATUS BOARD -- READ THIS FIRST ON ANY CALIBRATION DAY (updated 2026-12-15, round forty: bench, dumbbell press, single-arm row)
+
+**2026-12-15, ROUND FORTY: BENCH 135x8, DUMBBELL PRESS 30lb, SINGLE-ARM ROW 70lb RIGHT THEN LEFT, ALL AT 0.5x, ON
+BUILD 947 OR NEWER.** Fixture `ovr-2026-12-15-export.json`, test `round-forty.test.ts`, ledger rows `2026-12-15-*`.
+OVR rules (Scott): the press is "Push Press" on the OVR, skip its first 3 reps (set-up markers); the row is "Pendlay
+Row", 17 reps, rep 9 a set-up, right is reps 1-8 and left 10-17 (right filmed first).
+
+| take | OVR range / mean / peak | phone as filmed | after this round (replayed) |
+|---|---|---|---|
+| Bench | 38.1cm / 0.695 / 0.954 | 34.7 (-8.9%), 0.59 (-15%), 0.92 (-3.6%) | range -8.67% (ledger), 0.68 (-2.2%), 0.97 (+1.7%) |
+| Press | 54.36cm / 0.869 / 1.341 | 49.1 (-9.7%), 0.77 (-11%), 1.22 (-9%) | 50.9 (-6.4%), 0.85 (-2.2%), 1.34 (about 0%) |
+| Row right | 45.37cm / 0.899 / 1.448 | 47.8 (+5.4%), 0.94 (+4.6%), 1.45 (0%) | range +5.36%, peak 1.41 (-2.6%) |
+| Row left | 43.34cm / 0.8725 / 1.391 | 42.3 (-2.4%), 0.93 (+6.6%), 1.59 (+14.3%) | range -2.39%, peak 1.48 (+6.4%) |
+
+BUGS FIXED (shared rules, `bar-tracking.ts`):
+- **A rep starts the last time the bar leaves the bottom** (`lastDepartureFromBottom`, reporting only, concentric
+  only). Bench rep 1 reached the chest, the hands were lost 0.33s, and it was back at the chest 0.7s later before the
+  press: 0.29 m/s against the OVR's 0.61; now 0.71. The left row's rep 1 sat at the hang 0.55s inside its phase:
+  0.49 -> 1.08. "The bottom" is within four travel margins of the phase start, and it moves only when the bar was
+  there 0.4s or more (the rest-at-top rule's own numbers), so a rep that drives straight out is untouched.
+  `windows.heldAtBottomSeconds` records it (schema declared). Corpus, every changed take against its sensor: row 10-30
+  set 1 -16% -> +9%, bench 11-10 set 3 -30% -> -15%, RDL 12-14 -31% -> -27%, today's bench -15% -> -2%; bench 10-30
+  set 1 +22% -> +24%, row 10-30 set 3 +11% -> +12%, bench 12-04 (5 of 8 reps found) -8% -> +14%. The lowering is not
+  touched (it was, in the first draft; nothing measures it against a sensor).
+- **A last phase that starts somewhere else is not a rep** (`trimDisplacedTrailingPhases`, `DISPLACED_START_RATIO`
+  1.5). The press counted the dumbbells' set-down after the set as rep 8 (36cm at 0.43) and missed the first press,
+  glued to the set-up. When a take ends in a phase starting 1.5+ median rep distances from where the set's reps
+  start, the set without it (and with the lead-in rescued) is taken when it is more alike, not "clearly" more alike.
+  The 10-02 bench whose wrists were lost has trailing reps 1.02 away that ARE reps: at a 1.0 line it lost them
+  (mean 0.71 -> 0.59 against 0.76), which is why the line is 1.5.
+- A scratch test (`zz-plate-scratch.test.ts`) had been committed in round thirty-nine; removed.
+
+STEPS (RULE #7), each in its own record:
+- Bench: `biacromialToleranceFraction` 0.18 (shared 0.2). Today -8.92% -> -8.67%; 13 bench sets 6.39% -> 6.36%.
+  Swept and costlier: depth 0.12 (6.69%), the 3D bone 0.32 (6.46%).
+- Press: `maxPeakToMeanRatio` 1.55 -> 1.58 (every rep was capped). Today 1.32 -> 1.34, 12-11 -6.8% -> about -5%.
+  No ruler step moves today's -6.36% without costing the other fifteen sets (all swept, in the evidence).
+- Row: its own `maxPeakToMeanRatio` 1.6, the sensor's own peak over mean (1.61 right, 1.59 left).
+
+OPEN, WITH WHAT WAS TRIED AND WHAT THE NEXT TAKE MUST RECORD:
+- Row scale: the right side needs the scale 5% lower and the left 2.4% higher; LiDAR at the feet leads both, at the
+  working-hand ratio (0.865 / 0.880). A shared row ruler step cannot move both toward the sensor. LiDAR's learned
+  version holds (17.82% held out). Next row take: compare `workingHandDepth.bodyDistanceM` side to side.
+- Bench range -8.7%: the plate rode with the hands (543 frames, box 1.03 of its size) and read 4.81 against the 5.36
+  the sensor requires; LiDAR's learned version read 5.70 (+6%). The bench's earned plate does not join the blend (RDL
+  only). Next bench: if the plate again reads 10% low with a box at 1.03, the plate's own size assumption is the
+  question, not its detection.
+- The press's first press is counted and, as built, left out of the set's numbers (7 measured against 8).
+- The row's right rep 1 reads 0.80 against the OVR's 0.98 (no hold in its phase; the pickup is in its lead-in).
+
+NO WARNINGS (Scott, same day): the "Where to film from / Keep in frame" card on the bar camera is gone; see CLAUDE.md
+Rule #1.
+
 
 **2026-12-14, ROUND THIRTY-NINE (the second round of the day): SET 2 OF BACK SQUAT 135x5, RDL 135x8, BOX JUMP x5, AT 0.5x,
 ON BUILD 951 -- THE FIRST TAKES WITH ROUND THIRTY-EIGHT ON THE PHONE.** Fixture `ovr-2026-12-14-set-2-export.json`,

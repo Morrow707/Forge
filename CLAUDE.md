@@ -9359,3 +9359,10 @@ knows Smith Machine, Safety Squat Bar, Flywheel, GHD, Stability Ball, Slider, Hu
   A Tier 1 claim row is the coach's attestation and carries no initials. Also: "organisation" is
   "organization" in every UI string and server refusal (US spelling; the reviewed legal documents
   are untouched). `the-terms-are-signed-with-initials-at-signup.itest.ts`. Client: `verify_build`.
+- **ROUND FORTY, 2026-12-15: BENCH, DUMBBELL PRESS, SINGLE-ARM ROW RIGHT THEN LEFT. READ THE STATUS BOARD ENTRY FIRST.**
+  OVR rules (Scott): the press is "Push Press" on the OVR, skip its first 3 reps; the row is "Pendlay Row", 17 reps, rep 9
+  a set-up, right reps 1-8, left 10-17. Two shared rules: a rep starts the last time the bar leaves the bottom
+  (`lastDepartureFromBottom`, bench rep 1 0.29 -> 0.71, the set 0.59 -> 0.68 against 0.695) and a last phase that starts
+  1.5 rep-lengths from where the reps start is not a rep (`trimDisplacedTrailingPhases`, the press's set-down). Steps:
+  bench shoulder floor 0.18, press peak cap 1.58, row peak cap 1.6. Standings: bench 6.36% over 13 sets, press 8.54% over
+  16, row 11.76% over 29. The filming-guidance card is gone (Rule #1). Not run on a phone.

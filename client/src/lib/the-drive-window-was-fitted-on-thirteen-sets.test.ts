@@ -27,7 +27,9 @@ const STORED = { x: 0, y: 1 };
 const VERTICAL = { x: 0, y: 1 };
 /** Median |drive duration - sensor concentric| / sensor over the seven sets, ON THE DRIVES,
  *  measured 2026-11-05 with the direction rule corrected. */
-const DRIVE_TABLE_ON_THE_DRIVES: Record<number, number> = { 0: 0.059, 0.04: 0.168 };
+/*  At 0 it was 0.059 until round forty (2026-12-15): a drive now starts where the bar last left
+ *  the bottom (lastDepartureFromBottom), which brings the whole-window median to 0.036. */
+const DRIVE_TABLE_ON_THE_DRIVES: Record<number, number> = { 0: 0.036, 0.04: 0.168 };
 
 type Fixture = { capture: any; ovr: any; tag: string };
 const SETS: Fixture[] = [

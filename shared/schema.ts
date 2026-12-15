@@ -9963,6 +9963,9 @@ export const repBreakdownEntrySchema = z.object({
       // How long the segmenter's phase ran on past the rep's rest at the top (bar-tracking.ts,
       // restArrivalAfterPeak, round ten 2026-11-05).
       heldAtTopSeconds: z.number().nullable().optional(),
+      // How long the phase sat at the bottom before the bar last left it (bar-tracking.ts,
+      // lastDepartureFromBottom, round forty 2026-12-15).
+      heldAtBottomSeconds: z.number().nullable().optional(),
     })
     .optional()
     .nullable(),

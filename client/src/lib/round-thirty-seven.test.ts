@@ -186,7 +186,8 @@ describe("each lift's step is in its own record", () => {
     expect(FITTED_OVERRIDES[PRESS]?.body3DCorrectedUncertainty).toBe(PRESS_3D);
     expect(FITTED_OVERRIDES[BENCH]?.maxPeakToMeanRatio).toBe(BENCH_PEAK_CAP);
     expect(cameraTunablesFor("Incline Bench Press", "horizontal_press_or_row").values.maxPeakToMeanRatio).toBe(SHARED_PEAK_CAP);
-    expect(FITTED_OVERRIDES[ROW]?.maxPeakToMeanRatio).toBeUndefined();
+    // The row has its own peak cap since round forty (2026-12-15), the sensor's peak over mean.
+    expect(FITTED_OVERRIDES[ROW]?.maxPeakToMeanRatio).toBe(1.6);
   });
 
   it("the bench's peak moves toward the sensor and its range and count do not move", () => {
@@ -207,6 +208,7 @@ describe("each lift's step is in its own record", () => {
     [ROW_RIGHT_ROW, ROW_LEFT_ROW, PRESS_ROW, BENCH_ROW].forEach((id) =>
       expect(errorPctFor(row(id)), id).toBeCloseTo(row(id).liveErrorPct, ONE_DECIMAL),
     );
-    [ROW, PRESS, BENCH].forEach((lift) => expect(FITTED_OVERRIDE_EVIDENCE[lift]?.startsWith(ROUND_HEAD), lift).toBe(true));
+    // Round forty (2026-12-15) added a newer entry to each; this round's follows it.
+    [ROW, PRESS, BENCH].forEach((lift) => expect(FITTED_OVERRIDE_EVIDENCE[lift]?.includes(ROUND_HEAD), lift).toBe(true));
   });
 });
