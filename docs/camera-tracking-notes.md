@@ -54,6 +54,15 @@ correction to fit.
   `body3DCorrectedUncertainty` 0.198 -> 0.196 (right +0.21% -> +0.18%, left +3.90% -> +3.88%; 31 row sets 11.13% ->
   11.16%). The held save is the proof that a save failing through a redeploy is kept and sent.
 
+NO FIX: the left row's scale. Tried: shoulder 0.24/0.26, depth 0.6/0.7, height 0.1/0.12, the 3D bone 0.19-0.21, the plate
+bias, and round forty's rep-start rule switched off (no change on any row take). Measured: per rep the left's lift times
+are within 0.94-1.05 of the OVR's while its distances are 1.02-1.10 long, so the error is scale; reps 2-8 read +5.6% on the
+left and +3.7% on the right (rep 1, glued to the pickup, is counted and left out of the set's numbers by design); the two
+left takes on the same settings read -2.41% and +3.88%, so it is take-to-take scatter in the LiDAR-at-the-feet reading
+carried to the hand (ratio 0.879), which no per-lift constant can remove. The next row take must record
+`recording.multiCam.live` (build 962 on): videoFrames and depthFrames above zero mean LiDAR can be read at the working
+hand during the 0.5x take, which replaces the carried reading.
+
 **2026-12-15, THE 0.5x-WITH-LiDAR TEST (queued, not uploaded).** LiDAR pairs with the 1x sensor only, so a 0.5x take
 gets LiDAR once, before Record, and never at the wrist during the lift. `AvMultiCamProbe` (AvBodyTrackingPlugin.swift)
 asks the phone which camera pairs it can run at once (every take), and once per app launch, inside the floor scan's
