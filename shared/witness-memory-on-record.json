@@ -518,84 +518,84 @@
     }
   },
   "Single-Arm Dumbbell Row": {
-    "takes": 29,
+    "takes": 31,
     "rulers": {
       "body_3d": {
-        "takes": 28,
-        "leanPct": -28.9,
-        "rmsPct": 28.3,
+        "takes": 30,
+        "leanPct": -28.8,
+        "rmsPct": 27.4,
         "timesWorst": 0
       },
       "body_model": {
-        "takes": 4,
-        "leanPct": -6.4,
-        "rmsPct": 9.7,
+        "takes": 6,
+        "leanPct": -4.9,
+        "rmsPct": 8.4,
         "timesWorst": 0
       },
       "depth": {
-        "takes": 28,
-        "leanPct": -47.1,
-        "rmsPct": 52.1,
+        "takes": 30,
+        "leanPct": -46.3,
+        "rmsPct": 51.1,
         "timesWorst": 11
       },
       "lidar": {
-        "takes": 11,
-        "leanPct": -14.9,
-        "rmsPct": 33.4,
+        "takes": 13,
+        "leanPct": 13.3,
+        "rmsPct": 31.6,
         "timesWorst": 0
       },
       "shoulder_width": {
-        "takes": 28,
-        "leanPct": 55.4,
-        "rmsPct": 65.1,
-        "timesWorst": 18
+        "takes": 30,
+        "leanPct": 56.3,
+        "rmsPct": 66.1,
+        "timesWorst": 20
       }
     },
     "bones": {
       "femur": {
-        "takes": 14,
-        "leanPct": -20,
-        "rmsPct": 25.7,
+        "takes": 16,
+        "leanPct": -10.5,
+        "rmsPct": 24.3,
         "timesWorst": 0
       },
       "forearm": {
-        "takes": 18,
-        "leanPct": -32.4,
-        "rmsPct": 33.7,
+        "takes": 20,
+        "leanPct": -30.1,
+        "rmsPct": 32,
         "timesWorst": 7
       },
       "shin": {
-        "takes": 17,
-        "leanPct": -9,
-        "rmsPct": 25.2,
-        "timesWorst": 2
+        "takes": 19,
+        "leanPct": -5.5,
+        "rmsPct": 25.6,
+        "timesWorst": 3
       },
       "shoulderWidth": {
-        "takes": 12,
+        "takes": 14,
         "leanPct": 2.2,
-        "rmsPct": 28.3,
-        "timesWorst": 1
+        "rmsPct": 27.5,
+        "timesWorst": 2
       },
       "torso": {
-        "takes": 14,
-        "leanPct": -33.8,
-        "rmsPct": 34.1,
+        "takes": 16,
+        "leanPct": -31,
+        "rmsPct": 32.1,
         "timesWorst": 5
       },
       "upperArm": {
-        "takes": 18,
-        "leanPct": -30.2,
-        "rmsPct": 31.5,
+        "takes": 20,
+        "leanPct": -28.9,
+        "rmsPct": 30,
         "timesWorst": 3
       }
     },
     "object": {
-      "takesWithTelemetry": 19,
+      "takesWithTelemetry": 21,
       "asked": [
         "dumbbell"
       ],
-      "takesSeen": 19,
-      "takesLocked": 7,
+      "takesSeen": 21,
+      "takesLocked": 9,
       "takesVoted": 0,
       "medianLockShare": 0
     }

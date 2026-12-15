@@ -48,8 +48,11 @@ hand travel 1.68x set 1, so about a quarter of the travel is not in any ruler. T
 `body3DRuler.wristDepthAboveShouldersM` and `wristDepthBelowShouldersM` (in this build); their ratio is the perspective
 correction to fit.
 
-NO FIX: row set 2. No capture on the server. Scott opens the workout day on the phone so the held save sends, then
-downloads the export again; the row is then calibrated from it.
+- **Row set 2 arrived** once the held save sent (export 21:37 UTC): right 48.2cm (+0.2%), mean 0.93 (+1.6%), peak 1.47
+  (-1.1%) against 48.10 / 0.915 / 1.486 (OVR reps 1-8); left 47.7cm (+3.9%), 0.97 (+6.5%), 1.55 (+6.2%) against 45.91 /
+  0.911 / 1.460 (reps 10-17), 8 of 8 each. The best row takes yet. LiDAR led both at the feet. Step:
+  `body3DCorrectedUncertainty` 0.198 -> 0.196 (right +0.21% -> +0.18%, left +3.90% -> +3.88%; 31 row sets 11.13% ->
+  11.16%). The held save is the proof that a save failing through a redeploy is kept and sent.
 
 **2026-12-15, THE 0.5x-WITH-LiDAR TEST (queued, not uploaded).** LiDAR pairs with the 1x sensor only, so a 0.5x take
 gets LiDAR once, before Record, and never at the wrist during the lift. `AvMultiCamProbe` (AvBodyTrackingPlugin.swift)

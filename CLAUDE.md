@@ -9372,7 +9372,7 @@ knows Smith Machine, Safety Squat Bar, Flywheel, GHD, Stability Ball, Slider, Hu
   miss the count and the plate meets it with reps more alike (`chooseBarTrack`, shared); 8 of 8, -9.6%; step plate bias
   1.06. Press: press 1 glued to the clean and the set-down counted; the count-met rescue now takes a candidate nearer the
   count outright; 8 of 8; step depth 0.8; the remaining +23.7% is perspective (hand travel 1.68x set 1, body 1.35x), now
-  recorded as `body3DRuler.wristDepthAbove/BelowShouldersM`. Row set 2 never reached the server. **My push of the
+  recorded as `body3DRuler.wristDepthAbove/BelowShouldersM`. Row set 2 was held on the phone through the redeploy and arrived later: right +0.2%, left +3.9%, 8 of 8 each; step 3D 0.196. **My push of the
   multicam test redeployed the server 20:05-20:07 UTC while Scott filmed: do not push to main during a filming session.**
 - **2026-12-15: THE 0.5x-WITH-LiDAR TEST IS BUILT AND QUEUED (no beta; Scott: "build the test but queue it").**
   `AvMultiCamProbe` in AvBodyTrackingPlugin.swift: the phone's own list of camera pairs it can run at once, and once per

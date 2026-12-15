@@ -57,7 +57,7 @@ const REPS_PER_SIDE = 8;
 /** 10.25 at round sixteen's record; 7.25 at round nineteen's press 3D 0.08. */
 const PRESS_SET3_LIVE = 6.42; // 6.42 after round forty-one (press depth 0.8); 6.63 after round thirty-seven (press 3D 0.07); 6.06 after round thirty-six; 5.36 before
 const ROW_LEFT_LIVE = -34.98; // -34.98 after round thirty-three; -35.35 after round thirty-two; -35.81 after round thirty-one; -35.4 before round twenty-seven; unmoved by twenty-eight
-const ROW_RIGHT_LIVE = -28.21; // -28.21 after round thirty-three; -28.51 after round thirty-two; -28.87 after round thirty-one; -28.31 before round twenty-seven
+const ROW_RIGHT_LIVE = -28.41; // -28.41 after round forty-one's 3D 0.196; -28.21 after round thirty-three; -28.51 after round thirty-two; -28.87 after round thirty-one; -28.31 before round twenty-seven
 /** A bench rep on this take is cut off at the chest: the shortest the phone wrote, against the
  *  sensor's shortest press. */
 const BENCH_SHORT_REP_CEILING_CM = 15;

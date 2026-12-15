@@ -130,6 +130,39 @@
         "heldOutGapBefore": 0.0476,
         "heldOutGapAfter": 0.0348
       }
+    },
+    {
+      "id": "ss-single-arm-dumbbell-row-v1",
+      "exercise": "Single-Arm Dumbbell Row",
+      "date": "2026-12-15",
+      "jointOffsets": {
+        "rightEar": {
+          "dx": -0.0167,
+          "dy": 0.0468
+        },
+        "rightEye": {
+          "dx": -0.0223,
+          "dy": 0
+        },
+        "leftEye": {
+          "dx": -0.0168,
+          "dy": 0
+        },
+        "leftEar": {
+          "dx": -0.0247,
+          "dy": 0.0726
+        },
+        "rightWrist": {
+          "dx": 0.0162,
+          "dy": 0.03
+        }
+      },
+      "agreementMaxErrorTorso": 0.1,
+      "evidence": {
+        "takes": 4,
+        "heldOutGapBefore": 0.0341,
+        "heldOutGapAfter": 0.0328
+      }
     }
   ]
 }

@@ -437,7 +437,7 @@ export const FITTED_OVERRIDES: Record<string, Partial<CameraTunables>> = {
     maxPeakToMeanRatio: 1.58,
   },
   "Bench Press": { body3DCorrectedUncertainty: 0.29, depthRulerUncertainty: 0.11, driveOnsetFraction: 0.01, lowVisibilityWristFloor: 0.1, maxPeakToMeanRatio: 1.45, biacromialToleranceFraction: 0.18, plateScaleBias: 1.06 },
-  "Single-Arm Dumbbell Row": { depthRulerUncertainty: 0.65, driveOnsetFraction: 0, biacromialToleranceFraction: 0.25, body3DCorrectedUncertainty: 0.198, velocitySmoothingMs: 240, maxPeakToMeanRatio: 1.6 },
+  "Single-Arm Dumbbell Row": { depthRulerUncertainty: 0.65, driveOnsetFraction: 0, biacromialToleranceFraction: 0.25, body3DCorrectedUncertainty: 0.196, velocitySmoothingMs: 240, maxPeakToMeanRatio: 1.6 },
 };
 
 /** THE VELOCITY OVERRIDES REMOVED ON 2026-11-05, AND WHY -- kept as data so the next reader does
@@ -1057,6 +1057,12 @@ export const FITTED_OVERRIDE_EVIDENCE: Record<string, string> = {
     "0.04, and +33.1% and +4.6% at 0.03; both takes move toward the sensor, no rep count moves, and " +
     "the peak does not move. 0.02 is the next step.",
   "Single-Arm Dumbbell Row":
+    "2026-12-15, round forty-one (RULE #7), set 2 right then left, build 959, 70lb, 8 a side. OVR (Pendlay Row) 17 reps, " +
+    "the 0.27 rep 9 a set-up: right reps 1-8 48.10cm, 0.915, 1.486; left reps 10-17 45.91cm, 0.911, 1.460. Forge right " +
+    "48.2cm (+0.2%), 0.93, 1.47; left 47.7cm (+3.9%), 0.97, 1.55. LiDAR led both at the feet and carries the scale, so the " +
+    "body rulers reach these takes by hundredths. STEP: body3DCorrectedUncertainty 0.198 -> 0.196. Right +0.21% -> +0.18%, " +
+    "left +3.90% -> +3.88%; the 31 row sets average 11.13% -> 11.16%. Shoulder 0.24/0.26, depth 0.6/0.7, height 0.1/0.12 and " +
+    "the 3D bone 0.19-0.21 were swept: each either moves one of these takes away or costs the 31 sets more. " +
     "2026-12-15, round forty (RULE #7), right then left, 0.5x, 70lb, 8 a side. OVR (Pendlay Row) 17 reps, rep 9 a set-up " +
     "(Scott): right reps 1-8 45.37cm, 0.899, 1.448; left reps 10-17 43.34cm, 0.8725, 1.391. Forge right 47.8cm (+5.4%), " +
     "0.94 (+4.6%), 1.45 (0.0%); left 42.3cm (-2.4%), 0.93 (+6.6%), 1.59 (+14.3%). The left's rep 1 sat at the hang inside its " +

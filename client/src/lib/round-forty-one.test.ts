@@ -27,6 +27,10 @@ const PRESS_DEPTH = 0.8;
 const BENCH_PLATE_BIAS = 1.06;
 const PERCENT = 100;
 const ROUND_HEAD = "2026-12-15, round forty-one";
+const ROW_3D = 0.196;
+const OVR_ROW_RIGHT_ROM = 48.1;
+const OVR_ROW_LEFT_ROM = 45.91;
+const ROW_WITHIN_PCT = 4;
 
 const all = [...(fixture as unknown[]), ...(squats as unknown[]), ...(squats2 as unknown[]), ...(benches as unknown[])] as (StoredCapture & {
   setId: string;
@@ -114,6 +118,22 @@ describe("the press: press 1 rose out of the clean, and a candidate nearer the c
 
   it("the range is still a scale error the record does not reach this round", () => {
     expect(off(replayCapture(press).metrics?.romCm ?? 0, OVR_PRESS_ROM)).toBeGreaterThan(BENCH_ROM_WITHIN_PCT);
+  });
+});
+
+describe("the row: set 2 reached the server after the redeploy and reads near the sensor", () => {
+  it("both sides count 8 and read within 4% of the OVR's range", () => {
+    for (const [id, want] of [["2026-12-15-row-right-set-4", OVR_ROW_RIGHT_ROM], ["2026-12-15-row-left-set-3", OVR_ROW_LEFT_ROM]] as const) {
+      const r = replayCapture(capture(id));
+      expect(r.repCount, id).toBe(LOGGED);
+      expect(off(r.metrics?.romCm ?? 0, want), id).toBeLessThan(ROW_WITHIN_PCT);
+    }
+  });
+
+  it("the row's step is in its own record", () => {
+    expect(FITTED_OVERRIDES["Single-Arm Dumbbell Row"]?.body3DCorrectedUncertainty).toBe(ROW_3D);
+    expect(cameraTunablesFor("Pendlay Row").values.body3DCorrectedUncertainty).not.toBe(ROW_3D);
+    expect(FITTED_OVERRIDE_EVIDENCE["Single-Arm Dumbbell Row"]).toContain(ROUND_HEAD);
   });
 });
 
