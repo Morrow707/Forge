@@ -125,7 +125,7 @@ describe("the 2026-11-06 export: three systems on three lifts", () => {
   it("the press: its own shoulder floor reaches the press and no other lift", () => {
     const f = byId(PRESS);
     const own = cameraTunablesFor("Dumbbell Shoulder Press", "overhead_press");
-    expect(own.values.biacromialToleranceFraction).toBe(0.4);
+    expect(own.values.biacromialToleranceFraction).toBe(0.8); // 0.8 from the step gate (2026-12-15); 0.4 round eleven
     expect(own.sources.biacromialToleranceFraction).toBe("fitted");
     // The bench has its own 0.18 since round forty (2026-12-15); the press's 0.4 still reaches none of them.
     for (const [name, bucket, own] of [["Barbell Shoulder Press", "overhead_press", 0.2], ["Bench Press", "horizontal_press_or_row", 0.18], ["Back Squat", "squat", 0.2]] as const) {
@@ -140,7 +140,7 @@ describe("the 2026-11-06 export: three systems on three lifts", () => {
       candidatesOf(f).map((c: any) => (c.source === "shoulder_width" ? { ...c, uncertaintyFraction: own.values.biacromialToleranceFraction } : c)),
       own.values.maxScaleAgreementTolerance,
     ).scale!;
-    expect((atOwn / required - 1) * 100).toBeCloseTo(41.76, 1);
+    expect((atOwn / required - 1) * 100).toBeCloseTo(40.2, 1); // 40.2 after the step gate (press shoulder floor 0.8, 2026-12-15); 41.76 before
     // Loosening the HEIGHT ruler instead makes it worse: the weight lands on the shoulder.
     const heightLoosened = reconcileScaleEstimates(
       candidatesOf(f).map((c: any) => (c.source === "height" ? { ...c, uncertaintyFraction: 0.2 } : c)),

@@ -28,9 +28,9 @@ const ROW_RIGHT_AS_FILMED = 0.13;
 const ROW_LEFT_AS_FILMED = 2.64;
 const PRESS_AS_FILMED = 22.68;
 /** Through the live pipeline after this round's steps. */
-const ROW_RIGHT_LIVE = -1.24; // -0.9 before round forty-one's 3D 0.196; -1.3 before round thirty-three's depth 0.65; -1.78 before round thirty-two's depth 0.6; -1.45 before round thirty-one's 3D 0.198
-const ROW_LEFT_LIVE = 0.28; // +0.7 before round forty-one; +0.57 before round thirty-three; +0.41 before round thirty-two; +0.83 before round thirty-one
-const PRESS_LIVE = 23.63; // 23.63 after round forty-one (press depth 0.8); 24.01 after round thirty-seven (press 3D 0.07); 23.1 after round thirty-six (press 3D 0.06); 21.95 before; 22.3 before round thirty-three's 3D 0.045
+const ROW_RIGHT_LIVE = -0.43; // -1.24 before the step gate (row depth 0.8); -0.9 before round forty-one's 3D 0.196; -1.3 before round thirty-three's depth 0.65; -1.78 before round thirty-two's depth 0.6; -1.45 before round thirty-one's 3D 0.198
+const ROW_LEFT_LIVE = 0.54; // 0.28 before the step gate; +0.7 before round forty-one; +0.57 before round thirty-three; +0.41 before round thirty-two; +0.83 before round thirty-one
+const PRESS_LIVE = 22.7; // 23.63 before the step gate (press shoulder floor 0.8); 23.63 after round forty-one (press depth 0.8); 24.01 after round thirty-seven (press 3D 0.07); 23.1 after round thirty-six (press 3D 0.06); 21.95 before; 22.3 before round thirty-three's 3D 0.045
 const AS_FILMED: Record<string, number> = { [ROW_RIGHT]: ROW_RIGHT_AS_FILMED, [ROW_LEFT]: ROW_LEFT_AS_FILMED, [PRESS]: PRESS_AS_FILMED };
 const LIVE_AFTER: Record<string, number> = { [ROW_RIGHT]: ROW_RIGHT_LIVE, [ROW_LEFT]: ROW_LEFT_LIVE, [PRESS]: PRESS_LIVE };
 const ROUND_29_EVIDENCE_HEAD = "2026-11-24, round twenty-nine";

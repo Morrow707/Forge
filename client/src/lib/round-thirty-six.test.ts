@@ -54,7 +54,7 @@ const OVERSIZED_RATIO = 1.6;
 const PICKUP_ABOVE_HANG = 0.2;
 const BENCH_DEPTH = 0.11;
 const PRESS_3D = 0.07; // round thirty-seven (2026-12-11) stepped it from this round's 0.06
-const ROW_DEPTH = 0.65;
+const ROW_DEPTH = 0.8; // 0.8 from the step gate (2026-12-15)
 const REPLAY_UNDER_SHIPPED = 0.75;
 const COMMENT_STARTS = ["//", "/*", "*"];
 

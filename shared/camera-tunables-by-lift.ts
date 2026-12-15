@@ -425,11 +425,11 @@ export const FITTED_OVERRIDES: Record<string, Partial<CameraTunables>> = {
   // it was fitted on the lowering and is gone -- see VELOCITY_OVERRIDES_REMOVED_2026_11_05 and
   // the-concentric-is-the-way-up.test.ts.
   "Romanian Deadlift": { depthRulerUncertainty: 0.3, driveOnsetFraction: 0, maxPeakToMeanRatio: 1.66, biacromialToleranceFraction: 0.16, body3DCorrectedUncertainty: 0.09, maxArmLengthMismatch: 0.15, plateOverHandsDisputeGrips: 0.08, earnedPlateJoins: 1 },
-  "Back Squat": { heightRulerUncertainty: 0.18, depthRulerUncertainty: 0.21, driveOnsetFraction: 0.01, velocitySmoothingMs: 130, speedLineFit: 1 },
+  "Back Squat": { heightRulerUncertainty: 0.18, depthRulerUncertainty: 0.8, driveOnsetFraction: 0.01, velocitySmoothingMs: 130, speedLineFit: 1 },
   "Box Jump": { boxRulerUncertainty: 0.07, heightRulerUncertainty: 0.05, body3DCorrectedUncertainty: 0.2 },
   "Pendlay Row": { depthRulerUncertainty: 0.6 },
   "Dumbbell Shoulder Press": {
-    biacromialToleranceFraction: 0.4,
+    biacromialToleranceFraction: 0.8,
     heightRulerUncertainty: 0.4,
     depthRulerUncertainty: 0.8,
     body3DCorrectedUncertainty: 0.07,
@@ -437,7 +437,7 @@ export const FITTED_OVERRIDES: Record<string, Partial<CameraTunables>> = {
     maxPeakToMeanRatio: 1.58,
   },
   "Bench Press": { body3DCorrectedUncertainty: 0.29, depthRulerUncertainty: 0.11, driveOnsetFraction: 0.01, lowVisibilityWristFloor: 0.1, maxPeakToMeanRatio: 1.45, biacromialToleranceFraction: 0.18, plateScaleBias: 1.06 },
-  "Single-Arm Dumbbell Row": { depthRulerUncertainty: 0.65, driveOnsetFraction: 0, biacromialToleranceFraction: 0.25, body3DCorrectedUncertainty: 0.196, velocitySmoothingMs: 240, maxPeakToMeanRatio: 1.6 },
+  "Single-Arm Dumbbell Row": { depthRulerUncertainty: 0.8, driveOnsetFraction: 0, biacromialToleranceFraction: 0.25, body3DCorrectedUncertainty: 0.196, velocitySmoothingMs: 240, maxPeakToMeanRatio: 1.6 },
 };
 
 /** THE VELOCITY OVERRIDES REMOVED ON 2026-11-05, AND WHY -- kept as data so the next reader does
@@ -548,7 +548,7 @@ export const FITTED_OVERRIDE_EVIDENCE: Record<string, string> = {
     "about -0.1%, peak -7.3%. Set 1 is unchanged (its box ruler stepped out of the cluster). 0.08 is " +
     "the next step. No box-jump ledger row exists yet; the next filmed box jump is its test.",
   "Back Squat":
-    "2026-12-14, round thirty-nine (the second round of the day, RULE #7), set 2, build 951 (round thirty-eight on the phone), live, 0.5x: " +
+    "2026-12-15, the step gate (client/src/lib/setting-step-gate.ts): depthRulerUncertainty 0.21 -> 0.8, chosen across every squat set on record, not one take. Average 3.19% -> 2.15%, wobble 3.64% -> 2.63%, held out 2.15%, over 22 sets; 15 sets closer, 7 a little further. 2026-12-14, round thirty-nine (the second round of the day, RULE #7), set 2, build 951 (round thirty-eight on the phone), live, 0.5x: " +
     "OVR 75.54cm / 0.74 / 1.082. Phone 72.0cm (-4.7%), 0.74 (0.0%), 1.07 (-1.1%): the fitted-slope speed held, rep peaks within 0.11. " +
     "Step: depthRulerUncertainty 0.22 -> 0.21. With the shared skeleton rule of this round in (the athlete's skeleton no longer " +
     "votes), set 2 -3.62% -> -3.60% and set 1 -1.34% -> -1.33%; the 22 squat sets average 3.11% -> 3.18% (the cost, named). Every " +
@@ -822,7 +822,7 @@ export const FITTED_OVERRIDE_EVIDENCE: Record<string, string> = {
     "correction. Replayed through reconcileScaleEstimates on all four; no squat, RDL or bench row " +
     "moves, since each reads its own record.",
   "Dumbbell Shoulder Press":
-    "2026-12-15, round forty-one (RULE #7), set 2, build 959, 30lb. OVR (Push Press) reps 4-11 (the first 3 set-ups): 53.34cm, " +
+    "2026-12-15, the step gate: biacromialToleranceFraction 0.4 -> 0.8 across every press set on record. Average 9.35% -> 9.06%, wobble 10.02% -> 9.98%, held out 9.06%, over 17 sets. 2026-12-15, round forty-one (RULE #7), set 2, build 959, 30lb. OVR (Push Press) reps 4-11 (the first 3 set-ups): 53.34cm, " +
     "0.925, 1.441. As filmed 7 of 8 at 64-68cm each, 66.1cm (+23.9%), 1.17, 1.85: press 1 rose glued to the clean and the " +
     "set-down read as two more reps; the count-met rescue refused the candidate that cut both (8, nearer the count) because it " +
     "only took one exactly as near (BUG, fixed as a shared rule: a candidate nearer the count wins outright). 8 of 8 now. The " +
@@ -1057,7 +1057,7 @@ export const FITTED_OVERRIDE_EVIDENCE: Record<string, string> = {
     "0.04, and +33.1% and +4.6% at 0.03; both takes move toward the sensor, no rep count moves, and " +
     "the peak does not move. 0.02 is the next step.",
   "Single-Arm Dumbbell Row":
-    "2026-12-15, round forty-one (RULE #7), set 2 right then left, build 959, 70lb, 8 a side. OVR (Pendlay Row) 17 reps, " +
+    "2026-12-15, the step gate: depthRulerUncertainty 0.65 -> 0.8 across every row set on record. Average 11.16% -> 11.04%, wobble 15.61% -> 15.56%, held out 11.04%, over 31 sets. 2026-12-15, round forty-one (RULE #7), set 2 right then left, build 959, 70lb, 8 a side. OVR (Pendlay Row) 17 reps, " +
     "the 0.27 rep 9 a set-up: right reps 1-8 48.10cm, 0.915, 1.486; left reps 10-17 45.91cm, 0.911, 1.460. Forge right " +
     "48.2cm (+0.2%), 0.93, 1.47; left 47.7cm (+3.9%), 0.97, 1.55. LiDAR led both at the feet and carries the scale, so the " +
     "body rulers reach these takes by hundredths. STEP: body3DCorrectedUncertainty 0.198 -> 0.196. Right +0.21% -> +0.18%, " +

@@ -12,7 +12,10 @@
  * body3DCorrectedUncertainty, plateScaleBias -- the five the ledger replay reads. Window settings
  * (driveOnsetFraction) move velocity, which the ledger does not hold yet. */
 import { ACCURACY_LEDGER } from "../shared/accuracy-ledger";
-import { standingOf, stepVerdict } from "../shared/lift-standing";
+import { standingOf } from "../shared/lift-standing";
+import { stepEarns, type StepField } from "../client/src/lib/setting-step-gate";
+import { cameraTunablesFor } from "../shared/camera-tunables-by-lift";
+import { romBucketForExercise } from "../client/src/lib/exercise-camera-profile";
 import { errorPctFor, type LedgerSettingsPatch } from "../client/src/lib/ledger-replay";
 
 const FIELDS = [
@@ -48,5 +51,7 @@ raw.map(Number).forEach((value) => {
   rows.forEach((r, i) => console.log(`  ${r.id.padEnd(COLUMN)} ${pct(today[i])}% -> ${pct(errs[i])}%`));
   const s = standingOf(errs);
   console.log(`  lean ${s.biasPct}%  average ${s.meanAbsPct}%  wobble ${s.spreadPct}%  worst ${s.worstPct}%`);
-  console.log(`  ${stepVerdict(today, errs).allowed ? "MAY SHIP" : "does not ship"}: ${stepVerdict(today, errs).why}\n`);
+  const from = (cameraTunablesFor(lift, romBucketForExercise(lift)).values as unknown as Record<string, number>)[field];
+  const gate = stepEarns(rows, field as StepField, from, value);
+  console.log(`  ${gate.earns ? "MAY SHIP" : "does not ship"} (the step gate): ${gate.why}\n`);
 });

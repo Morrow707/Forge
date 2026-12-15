@@ -178,7 +178,7 @@ describe("each lift's step is in its own record", () => {
       "2026-12-15-dumbbell-shoulder-press-set-1",
       "2026-12-15-bench-press-set-1",
     ].forEach((id) => expect(errorPctFor(row(id)), id).toBeCloseTo(row(id).liveErrorPct, ONE_DECIMAL));
-    [ROW, PRESS, BENCH].forEach((lift) => expect(FITTED_OVERRIDE_EVIDENCE[lift]?.startsWith(ROUND_HEAD), lift).toBe(true));
+    [ROW, PRESS, BENCH].forEach((lift) => expect(FITTED_OVERRIDE_EVIDENCE[lift]?.includes(ROUND_HEAD), lift).toBe(true));
   });
 
   it("the bench's steps bring today's row closer than the shared floor or the plate as measured would", () => {

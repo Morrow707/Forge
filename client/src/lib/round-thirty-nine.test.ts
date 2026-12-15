@@ -25,7 +25,7 @@ const OVR_SQUAT_PEAK = 1.082;
 const SQUAT_PEAK_WITHIN_PCT = 2;
 const PERCENT = 100;
 const RDL_WRISTS_REFUSED = 40;
-const SQUAT_DEPTH_STEP = 0.21;
+const SQUAT_DEPTH_STEP = 0.8; // 0.8 from the step gate (2026-12-15); round thirty-nine stepped it to 0.21
 const RDL_SHOULDER_STEP = 0.16;
 const JUMP_3D_STEP = 0.2;
 const FILMED_ON_BUILD = 951;
@@ -119,7 +119,7 @@ describe("each lift's step is its own", () => {
   });
 
   it("every lift filmed today has this round written in its evidence", () => {
-    [SQUAT, RDL, JUMP].forEach((lift) => expect(FITTED_OVERRIDE_EVIDENCE[lift].startsWith(ROUND_HEAD), lift).toBe(true));
+    [SQUAT, RDL, JUMP].forEach((lift) => expect(FITTED_OVERRIDE_EVIDENCE[lift].includes(ROUND_HEAD), lift).toBe(true));
   });
 
   it("both bar takes are ledger rows filmed on 951", () => {

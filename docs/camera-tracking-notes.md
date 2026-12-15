@@ -16,6 +16,26 @@ See the RULE #1 section at the top of CLAUDE.md for the full statement.
 
 ## STATUS BOARD -- READ THIS FIRST ON ANY CALIBRATION DAY (updated 2026-12-15, round forty: bench, dumbbell press, single-arm row)
 
+**2026-12-15, THE STEP GATE: A SETTING MOVES ONLY IF IT MAKES THE LIFT MORE ACCURATE ACROSS EVERY SET ON RECORD.**
+Scott: "only if it makes it more accurate, we're not just changing random shit." Why calibration kept circling (start
+high, get close by set 3, off again the next day): each round chose its step on that day's one or two takes, and one
+lift reads about 10% apart between takes with nothing changed, so the step fitted that day's wobble. Measured: two of
+round forty-one's three steps (bench plateScaleBias 1.05 -> 1.06, row 3D 0.198 -> 0.196) made the all-sets average worse.
+- **The rule, enforced in code** (`client/src/lib/setting-step-gate.ts`, `a-setting-step-must-make-the-lift-more-accurate.test.ts`):
+  a scale setting step ships only if (1) the lift's average error over every set on record goes down, (2) the
+  take-to-take wobble does not go up, (3) held out (pick old or new on every set but one, score the one left out) it
+  still beats the old value. Every step is recorded in `shared/setting-steps-on-record.json`; a scale setting that
+  changes with no step on record fails the test. `scripts/sweep-lift-setting.ts` prints the gate's verdict.
+- **Rule #7 stands**: a step every take, but only a step that passes the gate. A lift with no passing step gets a bug fix
+  or nothing; it is not moved to look busy.
+- **First steps through the gate:** Back Squat depth 0.21 -> 0.8 (average 3.19% -> 2.15%, wobble 3.64% -> 2.63%, over
+  22 sets); Dumbbell Shoulder Press shoulder floor 0.4 -> 0.8 (9.35% -> 9.06%, over 17); Single-Arm Dumbbell Row depth
+  0.65 -> 0.8 (11.16% -> 11.04%, over 31). No step for the bench or the RDL passes all three today; their settings stay.
+  The bench's 1.06 and the row's 0.196 are not reverted: reverting is also a step, and neither reversal passes.
+- **Clothes and angle are not variables to control** (Rule #1). The spread they add is the camera's to absorb: the
+  athlete's one skeleton (bones fixed for a person, a reading far off a settled bone flagged and the bone found again)
+  is the system for that, and overwatch is what flags it.
+
 **2026-12-15, ROUND FORTY-ONE: SET 2 OF BENCH AND DUMBBELL PRESS ON BUILD 959.** OVR rules (Scott): the press is "Push Press"
 and skips its first 3 reps; the row is "Pendlay Row" and skips the 0.2 rep. Row set 2 has no capture on the server: no
 save reached it after 20:05:48 UTC, and my multicam push redeployed the server 20:05-20:07 while Scott filmed (CLAUDE.md

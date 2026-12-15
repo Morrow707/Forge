@@ -1,0 +1,80 @@
+{
+  "_note": "Every scale setting the ledger replays, per lift, as of 2026-12-15 (baseline), and every step since. A step is listed here and must earn its place across every set on record: client/src/lib/setting-step-gate.ts. Scott, 2026-12-15: 'only if it makes it more accurate'.",
+  "baseline": {
+    "Back Squat": {
+      "heightRulerUncertainty": 0.18,
+      "biacromialToleranceFraction": 0.2,
+      "depthRulerUncertainty": 0.21,
+      "body3DCorrectedUncertainty": 0.2,
+      "plateScaleBias": 1
+    },
+    "Romanian Deadlift": {
+      "heightRulerUncertainty": 0.1,
+      "biacromialToleranceFraction": 0.16,
+      "depthRulerUncertainty": 0.3,
+      "body3DCorrectedUncertainty": 0.09,
+      "plateScaleBias": 1
+    },
+    "Bench Press": {
+      "heightRulerUncertainty": 0.1,
+      "biacromialToleranceFraction": 0.18,
+      "depthRulerUncertainty": 0.11,
+      "body3DCorrectedUncertainty": 0.29,
+      "plateScaleBias": 1.06
+    },
+    "Pendlay Row": {
+      "heightRulerUncertainty": 0.1,
+      "biacromialToleranceFraction": 0.2,
+      "depthRulerUncertainty": 0.6,
+      "body3DCorrectedUncertainty": 0.2,
+      "plateScaleBias": 1
+    },
+    "Barbell Shoulder Press": {
+      "heightRulerUncertainty": 0.1,
+      "biacromialToleranceFraction": 0.2,
+      "depthRulerUncertainty": 0.2,
+      "body3DCorrectedUncertainty": 0.2,
+      "plateScaleBias": 1
+    },
+    "Dumbbell Shoulder Press": {
+      "heightRulerUncertainty": 0.4,
+      "biacromialToleranceFraction": 0.4,
+      "depthRulerUncertainty": 0.8,
+      "body3DCorrectedUncertainty": 0.07,
+      "plateScaleBias": 1
+    },
+    "Single-Arm Dumbbell Row": {
+      "heightRulerUncertainty": 0.1,
+      "biacromialToleranceFraction": 0.25,
+      "depthRulerUncertainty": 0.65,
+      "body3DCorrectedUncertainty": 0.196,
+      "plateScaleBias": 1
+    }
+  },
+  "steps": [
+    {
+      "date": "2026-12-15",
+      "lift": "Back Squat",
+      "field": "depthRulerUncertainty",
+      "from": 0.21,
+      "to": 0.8,
+      "why": "First step through the gate. Average 3.19% -> 2.15%, wobble 3.64% -> 2.63%, held out 2.15%, over 22 sets."
+    },
+    {
+      "date": "2026-12-15",
+      "lift": "Dumbbell Shoulder Press",
+      "field": "biacromialToleranceFraction",
+      "from": 0.4,
+      "to": 0.8,
+      "why": "First step through the gate. Average 9.35% -> 9.06%, wobble 10.02% -> 9.98%, held out 9.06%, over 17 sets."
+    },
+    {
+      "date": "2026-12-15",
+      "lift": "Single-Arm Dumbbell Row",
+      "field": "depthRulerUncertainty",
+      "from": 0.65,
+      "to": 0.8,
+      "why": "First step through the gate. Average 11.16% -> 11.04%, wobble 15.61% -> 15.56%, held out 11.04%, over 31 sets."
+    }
+  ]
+}

@@ -9345,6 +9345,14 @@ knows Smith Machine, Safety Squat Bar, Flywheel, GHD, Stability Ball, Slider, Hu
   record, and filming the next take while the last is read). 945 was its pre-flight; 943 failed on the plist, 944 and
   946 were cancelled duplicates. Not run on a phone. Read the run list for anything newer.
 
+- **2026-12-15: THE STEP GATE. A SETTINGS STEP SHIPS ONLY IF IT MAKES THE LIFT MORE ACCURATE ACROSS EVERY SET ON RECORD.**
+  Scott: "only if it makes it more accurate, we're not just changing random shit." Rule #7 still means a step every take,
+  but `client/src/lib/setting-step-gate.ts` decides which: average over all the lift's sets down, wobble not up, and held
+  out still better. Every scale step is recorded in `shared/setting-steps-on-record.json`, and
+  `a-setting-step-must-make-the-lift-more-accurate.test.ts` fails on a scale setting that changed with no step, or a
+  latest step that no longer earns its place. Run `scripts/sweep-lift-setting.ts` to find a step; if none passes, the
+  lift gets bug fixes only that round. Window and speed settings (velocity) are not in the ledger yet, so the gate covers
+  the five scale settings. See the STATUS BOARD.
 - **2026-12-15: THE TERMS ARE SIGNED WITH TYPED INITIALS WHEN AN ACCOUNT IS CREATED.** Scott, after
   signing up a coach: "it auto accepted terms of use? I never had to click through ... Make them put
   their initials." Signup, a coach's claim link and a guardian's invite each now require the Terms to
