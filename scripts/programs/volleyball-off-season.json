@@ -1,0 +1,345 @@
+{
+  "name": "Volleyball Off-Season",
+  "description": "3 days a week: Monday lateral lower and shoulders, Wednesday deadlift day, Friday squat day. Every block is a 2-exercise superset; in Blocks A and B, lift first and jump after the rest.",
+  "sport": "Volleyball",
+  "seasonPhase": "off_season",
+  "ownExercises": [
+    {
+      "name": "Volleyball Side Jump to Block Jump (Wall)",
+      "muscleGroup": "Legs",
+      "equipment": "None",
+      "usesBodyweight": true,
+      "usesBand": false
+    },
+    {
+      "name": "Knee-to-Wall Ankle Rocks",
+      "muscleGroup": "Calves",
+      "equipment": "None",
+      "usesBodyweight": true,
+      "usesBand": false
+    },
+    {
+      "name": "Scap Push-Up",
+      "muscleGroup": "Shoulders",
+      "equipment": "None",
+      "usesBodyweight": true,
+      "usesBand": false
+    },
+    {
+      "name": "Push-Up Plus",
+      "muscleGroup": "Chest",
+      "equipment": "None",
+      "usesBodyweight": true,
+      "usesBand": false
+    },
+    {
+      "name": "Banded Shoulder Abduction Hold (Table)",
+      "muscleGroup": "Shoulders",
+      "equipment": "Band",
+      "usesBodyweight": false,
+      "usesBand": true
+    }
+  ],
+  "days": [
+    {
+      "dayNumber": 1,
+      "title": "Monday: Lateral Lower + Shoulders",
+      "exercises": [
+        {
+          "name": "Walking Lunge",
+          "sets": 4,
+          "reps": "8 each leg",
+          "group": "A",
+          "notes": "Hold a 30 lb tidal tank overhead.",
+          "restSeconds": null
+        },
+        {
+          "name": "Lateral Hurdle Hop",
+          "sets": 4,
+          "reps": "4 each leg",
+          "group": "A",
+          "notes": "Single-leg medial-lateral hops over hurdles.",
+          "restSeconds": null
+        },
+        {
+          "name": "Lateral Lunge",
+          "sets": 4,
+          "reps": "6 each side",
+          "group": "B",
+          "notes": "Step to side lunge.",
+          "restSeconds": null
+        },
+        {
+          "name": "Volleyball Side Jump to Block Jump (Wall)",
+          "sets": 4,
+          "reps": "4",
+          "group": "B",
+          "notes": "Side jump to block jump against the wall.",
+          "restSeconds": null
+        },
+        {
+          "name": "Slider Hamstring Curl",
+          "sets": 3,
+          "reps": "10",
+          "group": "C",
+          "notes": "Banded hamstring sliders.",
+          "restSeconds": null
+        },
+        {
+          "name": "Single-Leg Glute Bridge",
+          "sets": 3,
+          "reps": "10 each leg",
+          "group": "C",
+          "notes": "To a ball. 2-second hold at the top. Then a shoulder warmup before Block D.",
+          "restSeconds": null
+        },
+        {
+          "name": "Banded Shoulder Abduction Hold (Table)",
+          "sets": 3,
+          "reps": "20 s each arm",
+          "group": "D",
+          "notes": null,
+          "restSeconds": null
+        },
+        {
+          "name": "Band External Rotation",
+          "sets": 3,
+          "reps": "12 each side",
+          "group": "D",
+          "notes": "Standing.",
+          "restSeconds": null
+        },
+        {
+          "name": "Dumbbell Bench Press",
+          "sets": 3,
+          "reps": "8-10",
+          "group": "E",
+          "notes": "2 reps left in the tank.",
+          "restSeconds": null
+        },
+        {
+          "name": "Pull-Up (Isometric Hold)",
+          "sets": 3,
+          "reps": "3",
+          "group": "E",
+          "notes": "Jump up into it. Hold 5 s at the top, then lower in 3 to 5 s.",
+          "restSeconds": null
+        }
+      ]
+    },
+    {
+      "dayNumber": 3,
+      "title": "Wednesday: Deadlift Day",
+      "warmup": {
+        "note": "Warmup (10 min).",
+        "items": [
+          {
+            "name": "Stationary Bike Intervals",
+            "durationSeconds": 180,
+            "note": "Bike or jump rope."
+          },
+          {
+            "name": "Tibialis Raise",
+            "reps": "15",
+            "note": "Against a wall."
+          },
+          {
+            "name": "Knee-to-Wall Ankle Rocks",
+            "reps": "10 each side"
+          },
+          {
+            "name": "Pogo Jump",
+            "sets": 2,
+            "reps": "10",
+            "note": "20 contacts, low and quick."
+          },
+          {
+            "name": "World's Greatest Stretch",
+            "reps": "3 each side"
+          },
+          {
+            "name": "Band Pull-Apart",
+            "reps": "15"
+          },
+          {
+            "name": "Scap Push-Up",
+            "reps": "10"
+          }
+        ]
+      },
+      "exercises": [
+        {
+          "name": "Deadlift",
+          "sets": 4,
+          "reps": "6",
+          "group": "A",
+          "notes": "Week 3: 5 reps at about 80%. Trap bar or conventional. Lower in about 2 s, no bouncing. Load about 70-75% (2-3 reps left) weeks 1-2. In the rest (about 3 min of work): side-lying DB external rotation 10 each side, 3 s down, then dead bug 8 each side. Walk easy until about 5 min after the last rep.",
+          "restSeconds": 300
+        },
+        {
+          "name": "Box Jump",
+          "sets": 4,
+          "reps": "3",
+          "group": "A",
+          "notes": "Step down, reset each rep. Box height where she lands in an athletic quarter squat.",
+          "restSeconds": 60
+        },
+        {
+          "name": "Romanian Deadlift",
+          "sets": 3,
+          "reps": "8",
+          "group": "B",
+          "notes": "DB or barbell. 3 s down, 2 reps left in the tank. In the rest (about 2 min of work): Copenhagen side plank 20 s each side, then knee-to-wall ankle rocks 10 each side. Walk easy until 4-5 min after the last rep.",
+          "restSeconds": 270
+        },
+        {
+          "name": "Broad Jump",
+          "sets": 3,
+          "reps": "3",
+          "group": "B",
+          "notes": "Hold the landing 2 s, knees over toes. Swap for med ball slams x 5 if knees or shins are sore.",
+          "restSeconds": 60
+        },
+        {
+          "name": "Single-Arm Dumbbell Row",
+          "sets": 3,
+          "reps": "10 each side",
+          "group": "C",
+          "notes": "1-second squeeze at the top.",
+          "restSeconds": null
+        },
+        {
+          "name": "Landmine Half-Kneeling Press",
+          "sets": 3,
+          "reps": "8 each side",
+          "group": "C",
+          "notes": "Shoulder-friendly press for tired hitting shoulders.",
+          "restSeconds": 60
+        },
+        {
+          "name": "Single-Leg Calf Raise",
+          "sets": 3,
+          "reps": "12 each side",
+          "group": "D",
+          "notes": "Off a step, straight knee, 3 s down.",
+          "restSeconds": null
+        },
+        {
+          "name": "Suitcase Carry",
+          "sets": 3,
+          "reps": "30 m each side",
+          "group": "D",
+          "notes": "Heavy dumbbell, standing tall. Finish: cross-body shoulder stretch, 30 s each side.",
+          "restSeconds": null
+        }
+      ]
+    },
+    {
+      "dayNumber": 5,
+      "title": "Friday: Squat Day",
+      "warmup": {
+        "note": "Warmup (10 min).",
+        "items": [
+          {
+            "name": "Stationary Bike Intervals",
+            "durationSeconds": 180
+          },
+          {
+            "name": "Lateral Band Walk",
+            "reps": "10 steps each way"
+          },
+          {
+            "name": "Tibialis Raise",
+            "reps": "15"
+          },
+          {
+            "name": "Knee-to-Wall Ankle Rocks",
+            "reps": "10 each side"
+          },
+          {
+            "name": "Lateral Line Jumps (In-Out)",
+            "sets": 2,
+            "reps": "10",
+            "note": "Side-to-side, 20 contacts."
+          },
+          {
+            "name": "Scapular Wall Slide",
+            "reps": "8",
+            "note": "With lift-off."
+          },
+          {
+            "name": "Goblet Squat",
+            "durationSeconds": 30,
+            "note": "Hold at the bottom."
+          }
+        ]
+      },
+      "exercises": [
+        {
+          "name": "Front Squat",
+          "sets": 4,
+          "reps": "6",
+          "group": "A",
+          "notes": "Week 3: 5 reps at about 80%. Front squat or safety bar preferred; back squat is fine if holding the bar feels good. Lower in 3 s, drive up fast. Load same as Wednesday. In the rest (about 3 min of work): prone Y and T on an incline bench 8 each, 2-s hold, then Pallof press 10 each side, 2-s hold. Walk easy until about 5 min after the last rep.",
+          "restSeconds": 300
+        },
+        {
+          "name": "Approach Jump",
+          "sets": 4,
+          "reps": "3",
+          "group": "A",
+          "notes": "To a reach target, full reset between. Middle: quick 2-step or slide approach. Outside: full 4-step approach.",
+          "restSeconds": 60
+        },
+        {
+          "name": "Bulgarian Split Squat",
+          "sets": 3,
+          "reps": "8 each side",
+          "group": "B",
+          "notes": "2 reps left in the tank. In the rest (about 2 min of work): single-leg balance on a pad with partner ball tosses 30 s each side, then side plank 30 s each side. Walk easy until 4-5 min after the last rep.",
+          "restSeconds": 270
+        },
+        {
+          "name": "Lateral Bound",
+          "sets": 3,
+          "reps": "3 each side",
+          "group": "B",
+          "notes": "Hold 2 s, knee stays over toes.",
+          "restSeconds": 60
+        },
+        {
+          "name": "Push-Up Plus",
+          "sets": 3,
+          "reps": "10",
+          "group": "C",
+          "notes": "Push the floor away at the top to round the upper back slightly.",
+          "restSeconds": null
+        },
+        {
+          "name": "Face Pull",
+          "sets": 3,
+          "reps": "15",
+          "group": "C",
+          "notes": "Face pull to external rotation, 1-second hold.",
+          "restSeconds": 60
+        },
+        {
+          "name": "Seated Calf Raise",
+          "sets": 3,
+          "reps": "15",
+          "group": "D",
+          "notes": "Seated, DB on knee, 3 s down.",
+          "restSeconds": null
+        },
+        {
+          "name": "Cable Half-Kneeling Chop (Cross Body)",
+          "sets": 3,
+          "reps": "8 each side",
+          "group": "D",
+          "notes": "Half-kneeling cable or band chop.",
+          "restSeconds": null
+        }
+      ]
+    }
+  ]
+}
