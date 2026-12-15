@@ -106,7 +106,7 @@ describe("the 2026-10-30 export replays through each lift's own record", () => {
     // Round fourteen (2026-11-10) gave the bench a window again, fitted on the corrected labels and
     // dated after the fix; the smoothing and the cap stay gone.
     // A peak cap is back from round thirty-seven (2026-12-11), fitted on the drives: the sensor's own peak over mean.
-    expect(FITTED_OVERRIDES["Bench Press"]).toEqual({ body3DCorrectedUncertainty: 0.29, depthRulerUncertainty: 0.11, driveOnsetFraction: 0.01, lowVisibilityWristFloor: 0.1, maxPeakToMeanRatio: 1.45, biacromialToleranceFraction: 0.18 }); // shoulder floor 0.18 from round forty (2026-12-15) // window 0.03 until round thirty-five; depth 0.1 until round thirty-six (2026-12-08)
+    expect(FITTED_OVERRIDES["Bench Press"]).toEqual({ body3DCorrectedUncertainty: 0.29, depthRulerUncertainty: 0.11, driveOnsetFraction: 0.01, lowVisibilityWristFloor: 0.1, maxPeakToMeanRatio: 1.45, biacromialToleranceFraction: 0.18, plateScaleBias: 1.05 }); // shoulder floor 0.18 and plate bias 1.05 from round forty (2026-12-15) // window 0.03 until round thirty-five; depth 0.1 until round thirty-six (2026-12-08)
     expect(FITTED_OVERRIDE_EVIDENCE["Bench Press"]).toMatch(/^2026-12-15, round forty[\s\S]*2026-12-11, round thirty-seven[\s\S]*2026-12-08, round thirty-six[\s\S]*2026-12-08, round thirty-five[\s\S]*2026-12-04, round thirty-three[\s\S]*2026-12-01, round thirty-two[\s\S]*2026-12-01, round thirty-one[\s\S]*2026-11-24, round twenty-seven[\s\S]*2026-11-24, round twenty-six[\s\S]*2026-11-17, round twenty-one[\s\S]*2026-11-17, round nineteen[\s\S]*2026-11-10, round sixteen[\s\S]*2026-11-10, round fifteen[\s\S]*2026-11-10, round fourteen/);
     expect(FITTED_OVERRIDES["Barbell Shoulder Press"]).toBeUndefined();
     expect(Object.keys(FITTED_OVERRIDES["Pendlay Row"])).toEqual(["depthRulerUncertainty"]);
@@ -301,8 +301,8 @@ describe("the 2026-10-30 export replays through each lift's own record", () => {
     // +3.77% after round fifteen's bench depth uncertainty 0.18 and +3.56% after round sixteen's 0.15 (same day);
     // +3.80% after round nineteen's depth 0.10 and 3D pose 0.35 (2026-11-17); +3.60% after round
     // twenty-seven's 3D pose 0.3 (2026-11-24); +3.51% after round thirty-three's 3D pose 0.29 (2026-12-04)
-    // +3.57% after round thirty-six's bench depth 0.11 (2026-12-08); +3.32% after round forty's shoulder floor 0.18 (2026-12-15)
-    expect(row.liveErrorPct).toBeCloseTo(3.32, 1);
+    // +3.57% after round thirty-six's bench depth 0.11 (2026-12-08); +3.32% after round forty's shoulder floor 0.18, +6.31% after its plate bias 1.05 (2026-12-15)
+    expect(row.liveErrorPct).toBeCloseTo(6.31, 1);
     expect(f.shipped.reps).toBe(8);
     const m = replay(f);
     expect(m.repBreakdown.length).toBe(7);

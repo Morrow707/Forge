@@ -160,6 +160,8 @@ describe("the per-lift numbers are a copy of today's numbers", () => {
     expect(SHARED_CAMERA_TUNABLES.plateOverHandsDisputeGrips).toBe(PLATE_DISPUTE_RECORD_ONLY);
     expect(SHARED_CAMERA_TUNABLES.speedLineFit).toBe(SPEED_LINE_FIT_OFF);
     expect(SHARED_CAMERA_TUNABLES.earnedPlateJoins).toBe(0);
+    // The plate's reading as measured on every lift without a fit of its own (round forty, 2026-12-15).
+    expect(SHARED_CAMERA_TUNABLES.plateScaleBias).toBe(1);
   });
 
   it("copies the box ruler's uncertainty from the literal av-jump-tracker-dialog used to carry", () => {

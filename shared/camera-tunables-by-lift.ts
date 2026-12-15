@@ -233,6 +233,10 @@ export type CameraTunables = {
    *  2026-12-14). 0 = it is measured and recorded on the take (calibration.plateEarnedVote) and
    *  changes nothing. Turned on per lift from that lift's own takes. */
   earnedPlateJoins: number;
+  /** The plate's reading is multiplied by this before it votes (round forty, 2026-12-15). On a
+   *  bench filmed from the side the near plate sits nearer the phone than the hands the scale is
+   *  for, so the plate reads the scale low there. 1 = the plate's reading as measured. */
+  plateScaleBias: number;
   /** 1 = this lift's reported speed is the slope of a line fitted through the positions in the
    *  smoothing window (bar-tracking.ts slopeSpeeds); 0 = the moving-average difference. */
   speedLineFit: number;
@@ -277,6 +281,7 @@ export const SHARED_CAMERA_TUNABLES: Readonly<CameraTunables> = Object.freeze({
   maxArmLengthMismatch: 0, // recorded only until a lift's own take earns it (ARM_LENGTH_RECORD_ONLY)
   plateOverHandsDisputeGrips: 0, // recorded only until a lift's own take earns it (PLATE_DISPUTE_RECORD_ONLY)
   earnedPlateJoins: 0, // recorded only until a lift's own takes earn it
+  plateScaleBias: 1, // the plate's reading as measured
   speedLineFit: 0, // SPEED_LINE_FIT_OFF
 });
 
@@ -431,7 +436,7 @@ export const FITTED_OVERRIDES: Record<string, Partial<CameraTunables>> = {
     driveOnsetFraction: 0,
     maxPeakToMeanRatio: 1.58,
   },
-  "Bench Press": { body3DCorrectedUncertainty: 0.29, depthRulerUncertainty: 0.11, driveOnsetFraction: 0.01, lowVisibilityWristFloor: 0.1, maxPeakToMeanRatio: 1.45, biacromialToleranceFraction: 0.18 },
+  "Bench Press": { body3DCorrectedUncertainty: 0.29, depthRulerUncertainty: 0.11, driveOnsetFraction: 0.01, lowVisibilityWristFloor: 0.1, maxPeakToMeanRatio: 1.45, biacromialToleranceFraction: 0.18, plateScaleBias: 1.05 },
   "Single-Arm Dumbbell Row": { depthRulerUncertainty: 0.65, driveOnsetFraction: 0, biacromialToleranceFraction: 0.25, body3DCorrectedUncertainty: 0.198, velocitySmoothingMs: 240, maxPeakToMeanRatio: 1.6 },
 };
 
@@ -940,6 +945,11 @@ export const FITTED_OVERRIDE_EVIDENCE: Record<string, string> = {
     "0.92 (-3.6%). Rep 1 left the chest twice and read 0.29 m/s (BUG, fixed as a shared rule: lastDepartureFromBottom); the set " +
     "reads 0.68 (-2.2%) and 0.97 (+1.7%). STEP: biacromialToleranceFraction 0.18 (shared 0.2). This take -8.92% -> -8.67%; " +
     "the 13 bench sets average 6.39% -> 6.35%. Depth 0.12 (6.39% -> 6.69%) and the 3D bone 0.32 (-> 6.46%) were swept and cost more. " +
+    "AND plateScaleBias 1.05 (a new per-lift field, 1 everywhere else): the plate read the scale low on four of the five bench " +
+    "takes since 12-01 (0.86, 0.90, 0.86, 0.90 of what the sensor needs; 1.20 on 11-24) because the near plate sits nearer " +
+    "the phone than the hands the scale is for. Swept 1.0-1.15 over the 13 bench sets: 1.05 is the best average (6.36% -> " +
+    "6.22%), today -8.67% -> -6.3%; 1.10 and up flip the 11-24 take from +0.2% to +26%. Loosening depth with it (0.12-0.15) " +
+    "brings today to -5.5% and the average to 6.5-7.6%: not taken. " +
     "2026-12-11, round thirty-seven (RULE #7), set 1, 0.5x, 135x8, three people in view. OVR 37.59cm, 0.69, 0.99. Forge 36.9cm " +
     "(-1.8%), 0.84 (+22%), 1.29 (+30%), 8 of 8. PEAK: this lift's own maxPeakToMeanRatio 1.45, the sensor's own peak over mean " +
     "(1.435 on this set, 1.41 on the 10-30 sets); the shared 2.0 let single-frame spikes through a trace with 115 redrawn points. " +

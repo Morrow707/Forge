@@ -9364,5 +9364,10 @@ knows Smith Machine, Safety Squat Bar, Flywheel, GHD, Stability Ball, Slider, Hu
   a set-up, right reps 1-8, left 10-17. Two shared rules: a rep starts the last time the bar leaves the bottom
   (`lastDepartureFromBottom`, bench rep 1 0.29 -> 0.71, the set 0.59 -> 0.68 against 0.695) and a last phase that starts
   1.5 rep-lengths from where the reps start is not a rep (`trimDisplacedTrailingPhases`, the press's set-down). Steps:
-  bench shoulder floor 0.18, press peak cap 1.58, row peak cap 1.6. Standings: bench 6.36% over 13 sets, press 8.54% over
+  bench shoulder floor 0.18 and plate bias 1.05 (`plateScaleBias`, the near plate reads low), press peak cap 1.58, row peak
+  cap 1.6. Standings: bench 6.22% over 13 sets, press 8.54% over
   16, row 11.76% over 29. The filming-guidance card is gone (Rule #1). Not run on a phone.
+- **RULE #2 IS ENFORCED BY A STOP HOOK (2026-12-15).** Scott, after round forty was handed over with an "OPEN" list: "I
+  told you twice leave nothing open." `.claude/settings.json` runs `scripts/hooks/no-open-findings.mjs` whenever a session
+  tries to end a turn: a last message that reports something as open, unfixed or waiting on another take is refused unless
+  each such item is a line starting "NO FIX:" with what was tried, the measurement, and what the next take must record.

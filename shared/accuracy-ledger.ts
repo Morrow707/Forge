@@ -590,7 +590,7 @@ export const ACCURACY_LEDGER: readonly LedgerRow[] = [
     shippedScaleX1000: 4.388368159185664,
     reportedRomCm: 36.7,
     sensorRomCm: 35.56,
-    liveErrorPct: -2.57,
+    liveErrorPct: 0.33,
     notes:
       "Read +3.2% as filmed (36.7 against 14.0in), the first bench on record whose range of motion " +
       "lands, and the first real take where the PLATE was the ruler: locked on 251 of 994 frames, " +
@@ -771,7 +771,7 @@ export const ACCURACY_LEDGER: readonly LedgerRow[] = [
     shippedScaleX1000: 4.15751295357763,
     reportedRomCm: 39.4,
     sensorRomCm: 37.338,
-    liveErrorPct: 3.32,
+    liveErrorPct: 6.31,
     notes:
       "Read +5.5% as filmed (39.4 against 14.7in), up from set 1's +3.2% on the same lift two " +
       "builds earlier. THE PLATE CARRIES 86% OF THIS BLEND and that is arithmetic rather than a " +
@@ -2112,7 +2112,7 @@ liveErrorPct: 0.06,
     shippedScaleX1000: 4.693553518019948,
     reportedRomCm: 35.4,
     sensorRomCm: 36.07,
-    liveErrorPct: 0.18,
+    liveErrorPct: 3.52,
     notes:
       "135lb x 8, the OVR's 8 reps: 14.2in = 36.07cm, mean 0.74, peak 1.07. Forge found 7 of 8; range 35.4cm (-1.9% as filmed), mean 0.55, " +
       "peak 1.29. Wrists under the visibility floor on 229 of 409 frames (a jacket, on purpose) and 29 dropouts losing 7.2s, so the reps " +
@@ -2439,7 +2439,7 @@ liveErrorPct: 0.06,
     shippedScaleX1000: 4.868864675063161,
     reportedRomCm: 35.8,
     sensorRomCm: 38.61,
-    liveErrorPct: -3.89,
+    liveErrorPct: -1.57,
     notes:
       "135x8, the OVR's 8 reps: 15.2in = 38.61cm, mean 0.74, peak 1.03. Forge 35.8cm (-7.3% as filmed), mean 0.87, peak 1.14, " +
       "8 of 8, file path, three people in view (the athlete chosen throughout). LiDAR led with the plate (boxed 1.19x its size) " +
@@ -2785,7 +2785,7 @@ liveErrorPct: 0.06,
     shippedScaleX1000: 4.479707111884489,
     reportedRomCm: 32.7,
     sensorRomCm: 36.58,
-    liveErrorPct: -7.91,
+    liveErrorPct: -5.61,
     notes:
       "Round thirty-six, 135x8, set 2, build 929, 8 of 8. OVR 14.4in = 36.58cm, mean 0.73, peak 1.06. Forge 32.7cm (-10.6%), mean " +
       "0.90 (+23%), peak 1.27 (+20%). The object lock held 733 of 1002 frames (0 on every earlier bench) and the plate was boxed " +
@@ -2997,7 +2997,7 @@ liveErrorPct: 0.06,
     shippedScaleX1000: 5.453953751246971,
     reportedRomCm: 36.9,
     sensorRomCm: 37.59,
-    liveErrorPct: -0.68,
+    liveErrorPct: 1.77,
     notes:
       "Round thirty-seven, 135x8, set 1, 8 of 8, three people in view (the lifter kept). OVR 14.8in = 37.59cm, mean 0.69, peak " +
       "0.99. Forge 36.9cm (-1.8%), mean 0.84 (+22%), peak 1.29 (+30%). The range landed by rulers cancelling: plate -13.8% (boxed " +
@@ -3253,7 +3253,7 @@ liveErrorPct: 0.06,
     shippedScaleX1000: 4.885454331455959,
     reportedRomCm: 34.7,
     sensorRomCm: 38.1,
-    liveErrorPct: -8.67,
+    liveErrorPct: -6.30,
     notes:
       "Round forty, 135x8, set 1, 0.5x, 8 of 8. OVR 14.5, 14.2, 15.0, 14.4, 14.6, 15.4, 15.1, 16.8in = 38.1cm, mean 0.695, peak " +
       "0.954. Forge 34.7cm (-8.9%), mean 0.59 (-15%), peak 0.92 (-3.6%). Rep 1 left the chest twice (hands lost 0.33s at the " +

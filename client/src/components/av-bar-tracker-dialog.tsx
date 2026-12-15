@@ -1637,7 +1637,8 @@ export function AvBarTrackerDialog({
         ? [
             {
               source: "plate" as const,
-              scale: plateScale.scale,
+              // The lift's own plate bias (round forty, plateScaleBias; 1 on every lift without one).
+              scale: plateScale.scale * scaleTunables.plateScaleBias,
               uncertaintyFraction: plateScale.uncertaintyFraction,
             },
           ]

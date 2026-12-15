@@ -45,6 +45,7 @@ export function learnedLidarRow(row: LedgerRow, v: { biasFraction: number; uncer
 
 /** A proposed change to one lift's scale settings: the four the replay reads. */
 export type LedgerSettingsPatch = Partial<{
+  plateScaleBias: number;
   heightRulerUncertainty: number;
   biacromialToleranceFraction: number;
   depthRulerUncertainty: number;
@@ -163,7 +164,9 @@ export function liveX1000(row: LedgerRow, patch: LedgerSettingsPatch = {}, opts:
   ).filter((c) => !stillRefused.has(c.source))
     // A disc under the grip floor is refused today (round twenty-seven); a row that recorded its
     // plate-to-grip ratio is re-judged against it. See LedgerRow.plateToGripRatio.
-    .filter((c) => !(c.source === "plate" && row.plateToGripRatio != null && row.plateToGripRatio < PLATE_TO_GRIP_RATIO_LOW));
+    .filter((c) => !(c.source === "plate" && row.plateToGripRatio != null && row.plateToGripRatio < PLATE_TO_GRIP_RATIO_LOW))
+    // The lift's own plate bias (round forty), as the bar tracker applies it.
+    .map((c) => (c.source === "plate" ? { ...c, scaleX1000: c.scaleX1000 * plateBiasFor(row.exercise, patch) } : c));
   // The remembered bones vote where the phone lets them (LIFTS_WHERE_THE_BODY_MODEL_VOTES), at
   // the uncertainty they stated on the take.
   // On the phone the skeleton's vote replaces the per-lift bones' (bodyModelScale in the bar tracker),
@@ -194,6 +197,10 @@ export function liveX1000(row: LedgerRow, patch: LedgerSettingsPatch = {}, opts:
   const blend = plateJoinsHere ? (joined.scaleAfter ?? blendBefore / 1000) * 1000 : blendBefore;
   // The scale is taken at the working hand on a bent-over one-arm lift (round thirty-seven).
   return row.workingHandScaleRatio != null ? blend * row.workingHandScaleRatio : blend;
+}
+
+function plateBiasFor(exercise: string, patch: LedgerSettingsPatch): number {
+  return patch.plateScaleBias ?? cameraTunablesFor(exercise, romBucketForExercise(exercise)).values.plateScaleBias;
 }
 
 /** The take's error against its sensor, in per cent, through the live pipeline with an optional

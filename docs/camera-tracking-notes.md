@@ -53,16 +53,25 @@ STEPS (RULE #7), each in its own record:
   No ruler step moves today's -6.36% without costing the other fifteen sets (all swept, in the evidence).
 - Row: its own `maxPeakToMeanRatio` 1.6, the sensor's own peak over mean (1.61 right, 1.59 left).
 
-OPEN, WITH WHAT WAS TRIED AND WHAT THE NEXT TAKE MUST RECORD:
-- Row scale: the right side needs the scale 5% lower and the left 2.4% higher; LiDAR at the feet leads both, at the
-  working-hand ratio (0.865 / 0.880). A shared row ruler step cannot move both toward the sensor. LiDAR's learned
-  version holds (17.82% held out). Next row take: compare `workingHandDepth.bodyDistanceM` side to side.
-- Bench range -8.7%: the plate rode with the hands (543 frames, box 1.03 of its size) and read 4.81 against the 5.36
-  the sensor requires; LiDAR's learned version read 5.70 (+6%). The bench's earned plate does not join the blend (RDL
-  only). Next bench: if the plate again reads 10% low with a box at 1.03, the plate's own size assumption is the
-  question, not its detection.
-- The press's first press is counted and, as built, left out of the set's numbers (7 measured against 8).
-- The row's right rep 1 reads 0.80 against the OVR's 0.98 (no hold in its phase; the pickup is in its lead-in).
+BENCH PLATE, FIXED THE SAME DAY (after Scott: "leave nothing open"): the plate read the scale low on four of the five
+bench takes since 12-01 (0.86, 0.90, 0.86, 0.90 of what the sensor needs) because the near plate sits nearer the phone
+than the hands. New per-lift field `plateScaleBias` (1 everywhere), the bench's 1.05: today -8.67% -> -6.30%, the 13 bench
+sets 6.36% -> 6.22%. 1.10 and up flip the 11-24 take from +0.2% to +26%; depth 0.12-0.15 with it costs the average. The
+bench's learned LiDAR version still lowers its five LiDAR takes (3.20% against 4.45% without), though the 12-11 take alone
+now reads +1.77% with it and +0.61% without.
+
+WHAT IS LEFT, EACH WITH WHY IT HAS NO FIX IN THIS BUILD:
+- NO FIX: row scale scatter. Tried: every ruler on each side, LiDAR at the feet, the 3D-pose wrist depth (1.60m right,
+  0.80m left: not believable), the 3D-pose hand-to-feet ratio (round thirty-one: wrong for the row), the LiDAR scene
+  snapshot (taken once at Record, before the athlete is set). Measured: across the four row takes on the working-hand step
+  (12-11 right -0.77%, left -2.96%; 12-15 right +5.36%, left -2.39%) the bias is -0.2% and the scatter about 4%, and nothing
+  on record predicts it, so no setting can move it. Needs: LiDAR depth sampled at the working wrist DURING the take (the
+  phone captures none today); a native change that has to be proven on the phone.
+- NO FIX: bench take-to-take scatter (-18% to +19% across 13 sets, today -6.3%). Tried: plate bias 1.0-1.15, depth
+  0.11-0.15, shoulder 0.16-0.2, the 3D bone 0.29-0.35: each further push on today costs the others more.
+- The press's first press is counted and left out of the set's numbers, as built for a lead-in rep (its window still holds
+  part of the 0.8s set-up hold: 0.67 against the OVR rep's 0.80). Same for the row right's rep 1 (0.80 against 0.98). The
+  set numbers do not use either.
 
 NO WARNINGS (Scott, same day): the "Where to film from / Keep in frame" card on the bar camera is gone; see CLAUDE.md
 Rule #1.

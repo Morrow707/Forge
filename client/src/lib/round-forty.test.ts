@@ -32,6 +32,8 @@ const LEFT_REP1_AT_LEAST = 0.9;
 const WITHIN_PCT = 3;
 const SHORTEST_PRESS_CM = 45;
 const BENCH_SHOULDER_FLOOR = 0.18;
+const BENCH_PLATE_BIAS = 1.05;
+const MEASURED_AS_IS = 1;
 const SHARED_SHOULDER_FLOOR = 0.2;
 const PRESS_PEAK_CAP = 1.58;
 const ROW_PEAK_CAP = 1.6;
@@ -161,6 +163,8 @@ describe("the two rules on synthetic input", () => {
 describe("each lift's step is in its own record", () => {
   it("the bench's shoulder floor, the press's and the row's peak caps, and no other lift's", () => {
     expect(FITTED_OVERRIDES[BENCH]?.biacromialToleranceFraction).toBe(BENCH_SHOULDER_FLOOR);
+    expect(FITTED_OVERRIDES[BENCH]?.plateScaleBias).toBe(BENCH_PLATE_BIAS);
+    expect(cameraTunablesFor("Romanian Deadlift", "deadlift").values.plateScaleBias).toBe(MEASURED_AS_IS);
     expect(FITTED_OVERRIDES[PRESS]?.maxPeakToMeanRatio).toBe(PRESS_PEAK_CAP);
     expect(FITTED_OVERRIDES[ROW]?.maxPeakToMeanRatio).toBe(ROW_PEAK_CAP);
     expect(cameraTunablesFor("Incline Bench Press", "horizontal_press_or_row").values.biacromialToleranceFraction).toBe(SHARED_SHOULDER_FLOOR);
@@ -177,8 +181,9 @@ describe("each lift's step is in its own record", () => {
     [ROW, PRESS, BENCH].forEach((lift) => expect(FITTED_OVERRIDE_EVIDENCE[lift]?.startsWith(ROUND_HEAD), lift).toBe(true));
   });
 
-  it("the bench's step brings today's row closer than the shared floor would", () => {
+  it("the bench's steps bring today's row closer than the shared floor or the plate as measured would", () => {
     const r = row("2026-12-15-bench-press-set-1");
     expect(Math.abs(errorPctFor(r))).toBeLessThan(Math.abs(errorPctFor(r, { biacromialToleranceFraction: SHARED_SHOULDER_FLOOR })));
+    expect(Math.abs(errorPctFor(r))).toBeLessThan(Math.abs(errorPctFor(r, { plateScaleBias: MEASURED_AS_IS })));
   });
 });
