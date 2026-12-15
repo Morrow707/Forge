@@ -245,7 +245,7 @@ export function registerInstitutionalAgreementRoutes(app: Express): void {
       if (!status.required) {
         return res.status(403).json({
           message:
-            "The Institutional Service Agreement applies to organisational plans. Your account is not on one.",
+            "The Institutional Service Agreement applies to organizational plans. Your account is not on one.",
         });
       }
       const forge = forgeSide(new Date());
@@ -274,13 +274,13 @@ export function registerInstitutionalAgreementRoutes(app: Express): void {
       const user = currentUser(req);
 
       // Asked of the server, not inferred from the form being on screen. A coach with no
-      // organisational plan has no institution to sign for, and handing them a contract naming
+      // organizational plan has no institution to sign for, and handing them a contract naming
       // one would be worse than refusing.
       const status = await storage.getInstitutionalAgreementStatus(user.id);
       if (!status.required) {
         return res.status(403).json({
           message:
-            "The Institutional Service Agreement applies to organisational plans. Your account is not on one, so there is nothing to sign.",
+            "The Institutional Service Agreement applies to organizational plans. Your account is not on one, so there is nothing to sign.",
         });
       }
 
@@ -328,12 +328,12 @@ export function registerInstitutionalAgreementRoutes(app: Express): void {
         const user = currentUser(req);
 
         // Asked of the server, exactly as the download route asks it. A coach with no
-        // organisational plan has no institution to bind.
+        // organizational plan has no institution to bind.
         const status = await storage.getInstitutionalAgreementStatus(user.id);
         if (!status.required) {
           return res.status(403).json({
             message:
-              "The Institutional Service Agreement applies to organisational plans. Your account is not on one, so there is nothing to sign.",
+              "The Institutional Service Agreement applies to organizational plans. Your account is not on one, so there is nothing to sign.",
           });
         }
         if (status.onFile) {

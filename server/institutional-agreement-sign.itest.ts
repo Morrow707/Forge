@@ -58,7 +58,7 @@ describe("signing the Institutional Service Agreement in the app", () => {
     const client = await loginAs(server.baseUrl, await makeLoginableUser({ role: "coach" }));
     const res = await client.post("/api/coach/institutional-agreement/sign", GOOD);
     expect(res.status).toBe(403);
-    expect(String(res.body.message)).toMatch(/organisational plan/i);
+    expect(String(res.body.message)).toMatch(/organizational plan/i);
   });
 
   it("names the typed signature when it is not the signer's name", async () => {

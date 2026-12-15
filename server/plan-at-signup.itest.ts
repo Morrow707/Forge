@@ -30,6 +30,7 @@ function coachSignupBody(over: Record<string, unknown> = {}) {
     role: "coach",
     dateOfBirth: "1985-04-02",
     agreedToTerms: true,
+    termsInitials: "TA",
     expectedAthletes: 34,
     ...over,
   };
@@ -47,6 +48,7 @@ function athleteSignupBody(over: Record<string, unknown> = {}) {
     heightIn: 72,
     bodyWeightLbs: 190,
     agreedToTerms: true,
+    termsInitials: "TA",
     ...over,
   };
 }

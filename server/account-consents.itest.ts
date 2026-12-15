@@ -51,6 +51,7 @@ describe("GET /api/account/consents", () => {
       heightIn: 70,
       bodyWeightLbs: 170,
       agreedToTerms: true,
+      termsInitials: "TA",
     });
     expect(signup.status).toBe(201);
     const [row] = await db.select().from(users).where(eq(users.email, email));

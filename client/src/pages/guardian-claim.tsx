@@ -12,6 +12,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { apiRequest, ApiError, getJson, setNativeToken } from "@/lib/queryClient";
 import { ForgeMark } from "@/components/forge-mark";
 import { LegalDocumentReader } from "@/components/legal-document-reader";
+import { InitialsField, initialsLookValid } from "@/components/read-and-initial";
 import { toast } from "sonner";
 import type { PublicUser } from "@shared/schema";
 import { useT } from "@/i18n";
@@ -45,8 +46,16 @@ export default function GuardianClaimPage() {
   const [agreedToPrivacyPolicy, setAgreedToPrivacyPolicy] = useState(false);
   const [agreedToMinorMediaRelease, setAgreedToMinorMediaRelease] = useState(false);
   const [agreedToAssumptionOfRisk, setAgreedToAssumptionOfRisk] = useState(false);
+  // The terms are read to the end and signed with typed initials, as at signup (2026-12-15).
+  const [termsRead, setTermsRead] = useState(false);
+  const [termsInitials, setTermsInitials] = useState("");
   const allAgreed =
-    agreedToTerms && agreedToPrivacyPolicy && agreedToMinorMediaRelease && agreedToAssumptionOfRisk;
+    agreedToTerms &&
+    termsRead &&
+    initialsLookValid(termsInitials) &&
+    agreedToPrivacyPolicy &&
+    agreedToMinorMediaRelease &&
+    agreedToAssumptionOfRisk;
 
   const { data: preview, isLoading: previewLoading, isError: previewError } = useQuery<InvitePreview>({
     queryKey: [`/api/guardian-invites/${token}`],
@@ -63,6 +72,7 @@ export default function GuardianClaimPage() {
       const res = await apiRequest("POST", `/api/guardian-invites/${encodeURIComponent(token)}/claim`, {
         password,
         agreedToTerms,
+        termsInitials: termsInitials.trim().toUpperCase(),
         agreedToPrivacyPolicy,
         agreedToMinorMediaRelease,
         agreedToAssumptionOfRisk,
@@ -225,7 +235,22 @@ export default function GuardianClaimPage() {
                 docType="signup_agreement"
                 label={t("Read the Terms of Use")}
                 className="pl-6 text-xs"
+                onReadToEnd={() => setTermsRead(true)}
               />
+              {termsRead ? (
+                <div className="pl-6">
+                  <InitialsField
+                    id="guardian-terms-initials"
+                    value={termsInitials}
+                    onChange={setTermsInitials}
+                    label={t("Type your initials to sign the terms")}
+                  />
+                </div>
+              ) : (
+                <p className="pl-6 text-xs text-muted-foreground">
+                  {t("Open the Terms of Use and scroll to the end, then type your initials to sign.")}
+                </p>
+              )}
             </div>
             <div className="space-y-1">
               <label className="flex items-start gap-2 text-xs text-muted-foreground">

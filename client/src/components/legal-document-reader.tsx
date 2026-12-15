@@ -52,18 +52,18 @@ export function LegalDocumentReader({
 }) {
   const t = useT();
   const [open, setOpen] = useState(false);
-  const { ref: scrollRef, reachedEnd, onScroll } = useReadToEnd();
-  useEffect(() => {
-    // Only once the document is actually on screen. An unopened reader has a zero-height
-    // scroller, which the "nothing to scroll" branch would otherwise read as fully read.
-    if (open && reachedEnd) onReadToEnd?.();
-  }, [open, reachedEnd, onReadToEnd]);
   const { data, isLoading, isError } = useQuery<{ content: string; updatedAt?: string | null }>({
     queryKey: [
       docType === "signup_agreement" ? "/api/legal-agreement" : `/api/legal-documents/${docType}`,
     ],
     enabled: open,
   });
+  const { ref: scrollRef, reachedEnd, onScroll } = useReadToEnd(Boolean(data?.content));
+  useEffect(() => {
+    // Only once the document is actually on screen. An unopened reader has a zero-height
+    // scroller, which the "nothing to scroll" branch would otherwise read as fully read.
+    if (open && reachedEnd) onReadToEnd?.();
+  }, [open, reachedEnd, onReadToEnd]);
 
   return (
     <div className={className}>

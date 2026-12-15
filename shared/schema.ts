@@ -1136,6 +1136,21 @@ export type GuardianInvite = typeof guardianInvites.$inferSelect;
  * superRefine rather than a chain of .refine() calls so a password missing two things is
  * told about both at once instead of fixing one and being refused again.
  */
+/** THE TERMS ARE SIGNED BY TYPED INITIALS AT EVERY SIGNUP, NOT ONLY WHEN THEY CHANGE.
+ *
+ * Scott, 2026-12-15, after signing up a coach: "it auto accepted terms of use? I never had to
+ * click through, I never had to read it ... Make them put their initials." The re-acceptance
+ * dialog has asked for initials since 2026-09-22; the three ways an account is CREATED (signup,
+ * a coach's claim link, a guardian's invite) took a tick alone. Same shape the re-acceptance
+ * route checks, and the same rule as `initialsLookValid` on the client: two to five letters,
+ * never checked against the account's name. */
+export const termsInitialsField = z
+  .string({ message: "Type your initials to sign the terms." })
+  .trim()
+  .min(2, "Type your initials to sign the terms.")
+  .max(5, "Initials only, two to five letters.")
+  .regex(/^[A-Za-z](\.?\s?[A-Za-z]){1,4}\.?$/, "Initials only, two to five letters.");
+
 export const passwordField = z.string().superRefine((value, ctx) => {
   for (const rule of PASSWORD_RULES) {
     if (!rule.test(value)) {
@@ -1162,6 +1177,7 @@ export const claimGuardianInviteSchema = z.object({
   agreedToTerms: z.literal(true, {
     message: "You must agree to the terms to create an account",
   }),
+  termsInitials: termsInitialsField,
   agreedToPrivacyPolicy: z.literal(true, {
     message: "You must agree to the privacy policy to create an account",
   }),
@@ -4684,6 +4700,7 @@ export const claimProvisionalAthleteSchema = z.object({
   agreedToTerms: z.literal(true, {
     message: "You must agree to the terms to create an account",
   }),
+  termsInitials: termsInitialsField,
 });
 export type ClaimProvisionalAthleteInput = z.infer<typeof claimProvisionalAthleteSchema>;
 
@@ -9092,6 +9109,7 @@ export const signupSchema = z.object({
   agreedToTerms: z.literal(true, {
     message: "You must agree to the terms to create an account",
   }),
+  termsInitials: termsInitialsField,
   // Optional, and z.boolean() rather than z.literal(true) precisely because
   // refusing has to be a real option. Consent bundled into the same
   // must-tick box as the terms is not consent -- it is a condition of using

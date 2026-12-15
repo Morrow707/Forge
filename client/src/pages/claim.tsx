@@ -14,6 +14,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { apiRequest, ApiError, setNativeToken } from "@/lib/queryClient";
 import { ForgeMark } from "@/components/forge-mark";
 import { LegalDocumentReader } from "@/components/legal-document-reader";
+import { InitialsField, initialsLookValid } from "@/components/read-and-initial";
 import { toast } from "sonner";
 import type { PublicUser } from "@shared/schema";
 import {
@@ -60,6 +61,10 @@ export default function ClaimPage() {
   const [heightIn, setHeightIn] = useState("");
   const [bodyWeightLbs, setBodyWeightLbs] = useState("");
   const [agreedToTerms, setAgreedToTerms] = useState(false);
+  // The terms are read to the end and signed with typed initials, as at signup (2026-12-15).
+  const [termsRead, setTermsRead] = useState(false);
+  const [termsInitials, setTermsInitials] = useState("");
+  const termsSigned = agreedToTerms && termsRead && initialsLookValid(termsInitials);
 
   const { data: preview, isLoading: previewLoading, isError: previewError } = useQuery<ProvisionalPreview>({
     queryKey: [`/api/claim/${code}`],
@@ -78,6 +83,7 @@ export default function ClaimPage() {
         heightIn: heightIn ? Number(heightIn) : undefined,
         bodyWeightLbs: bodyWeightLbs ? Number(bodyWeightLbs) : undefined,
         agreedToTerms: true,
+        termsInitials: termsInitials.trim().toUpperCase(),
       });
       return (await res.json()) as PublicUser & { nativeToken?: string };
     },
@@ -121,7 +127,7 @@ export default function ClaimPage() {
 
   function handleSubmit(e: FormEvent) {
     e.preventDefault();
-    if (!agreedToTerms) return;
+    if (!termsSigned) return;
     claimMutation.mutate();
   }
 
@@ -263,12 +269,25 @@ export default function ClaimPage() {
               docType="signup_agreement"
               label={t("Read the Terms of Use")}
               className="pl-6 text-xs"
+              onReadToEnd={() => setTermsRead(true)}
             />
+            {termsRead ? (
+              <InitialsField
+                id="claim-terms-initials"
+                value={termsInitials}
+                onChange={setTermsInitials}
+                label={t("Type your initials to sign the terms")}
+              />
+            ) : (
+              <p className="pl-6 text-xs text-muted-foreground">
+                {t("Open the Terms of Use and scroll to the end, then type your initials to sign.")}
+              </p>
+            )}
             <Button
               type="submit"
               className="w-full"
               disabled={
-                !agreedToTerms ||
+                !termsSigned ||
                 claimMutation.isPending ||
                 !passwordIsAcceptable(password) ||
                 (!!preview?.needsSport && !sport) ||

@@ -32,6 +32,8 @@ type SignupPayload = {
   /** With staffInviteCode: "coach" or "athletic_trainer" (shared/staff-kinds.ts). */
   staffKind?: "coach" | "athletic_trainer";
   agreedToTerms: true;
+  // Typed to sign the terms (shared termsInitialsField).
+  termsInitials: string;
   // Optional and unticked by default -- see the signup page's own comment
   // for why this is a separate box from the terms, and why the server
   // ignores it for a minor.

@@ -202,7 +202,7 @@ export default function DocumentsPage() {
   });
   const offerInstitutional = institutional?.required === true;
   // A staff coach is never OFFERED the agreement (no upload kind, no form) but is SHOWN the
-  // organisation's signed one: the status carries the primary's record for them, and the
+  // organization's signed one: the status carries the primary's record for them, and the
   // component renders its read-only branch.
   const showInstitutional = offerInstitutional || institutional?.onFile === true;
 

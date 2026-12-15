@@ -85,7 +85,7 @@ describe("downloading a filled-in Institutional Service Agreement", () => {
     const client = await loginAs(server.baseUrl, coach);
     const res = await client.post("/api/coach/institutional-agreement/download", GOOD);
     expect(res.status).toBe(403);
-    expect(String(res.body.message)).toMatch(/organisational plan/i);
+    expect(String(res.body.message)).toMatch(/organizational plan/i);
   });
 
   it("names the field that is wrong rather than refusing in general", async () => {

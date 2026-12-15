@@ -9339,3 +9339,14 @@ knows Smith Machine, Safety Squat Bar, Flywheel, GHD, Stability Ball, Slider, Hu
   record, and filming the next take while the last is read). 945 was its pre-flight; 943 failed on the plist, 944 and
   946 were cancelled duplicates. Not run on a phone. Read the run list for anything newer.
 
+- **2026-12-15: THE TERMS ARE SIGNED WITH TYPED INITIALS WHEN AN ACCOUNT IS CREATED.** Scott, after
+  signing up a coach: "it auto accepted terms of use? I never had to click through ... Make them put
+  their initials." Signup, a coach's claim link and a guardian's invite each now require the Terms to
+  be scrolled to the end (`useReadToEnd`, which takes a callback ref and a `textIsReady` flag so a
+  scroller that mounts late or a "Loading..." line can never count as read) and two to five typed
+  initials (`termsInitialsField` in shared/schema.ts, the same rule as the re-acceptance dialog).
+  The server refuses a signup without them (400, no account) and stores them in
+  `consent_records.signed_initials` on the terms_of_service row; documentText stays the exact text.
+  A Tier 1 claim row is the coach's attestation and carries no initials. Also: "organisation" is
+  "organization" in every UI string and server refusal (US spelling; the reviewed legal documents
+  are untouched). `the-terms-are-signed-with-initials-at-signup.itest.ts`. Client: `verify_build`.

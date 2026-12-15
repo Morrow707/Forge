@@ -24,13 +24,17 @@ import { useT } from "@/i18n";
  * Latched on purpose: scrolling back up to re-read a clause is not un-reading it, and a
  * requirement that flickers off while somebody is being careful punishes the careful reader.
  */
-export function useReadToEnd() {
-  const ref = React.useRef<HTMLDivElement | null>(null);
+export function useReadToEnd(textIsReady = true) {
+  // A CALLBACK REF, not a ref object: the scroller is often not on screen when the hook first
+  // runs (the signup form appears only after the invite gate; a dialog's content mounts on
+  // open). An effect keyed on a ref object runs once against null and never observes the
+  // element that arrives later, so the reader could scroll to the end and stay locked out.
+  const [element, setElement] = React.useState<HTMLDivElement | null>(null);
   const [reachedEnd, setReachedEnd] = React.useState(false);
 
   const check = React.useCallback(() => {
-    const el = ref.current;
-    if (!el) return;
+    const el = element;
+    if (!el || !textIsReady) return;
     // A DOCUMENT THAT DOES NOT SCROLL IS ALREADY ON SCREEN. Demanding a scroll that cannot
     // happen is a dead end with no way out of the dialog -- and the short case is real, on a
     // tall phone or once a reader has bumped their text size down.
@@ -39,22 +43,32 @@ export function useReadToEnd() {
     // never quite adds up to scrollHeight, so an exact comparison can never be satisfied.
     const atBottom = el.scrollTop + el.clientHeight >= el.scrollHeight - 8;
     if (nothingToScroll || atBottom) setReachedEnd(true);
-  }, []);
+  }, [element, textIsReady]);
 
-  // Re-checked on resize as well as on scroll: the text arrives from a query, the keyboard
-  // opens over the dialog, the phone rotates. Each changes whether the end is in view, and a
-  // scroll handler alone would miss all three.
+  // Re-checked on resize and when the text inside changes, as well as on scroll: the text
+  // arrives from a query, the keyboard opens over the dialog, the phone rotates. Each changes
+  // whether the end is in view, and a scroll handler alone would miss all three. A short
+  // "Loading..." line does not scroll, so a caller whose text arrives later passes
+  // `textIsReady` and nothing counts as read until it is true.
   React.useEffect(() => {
-    const el = ref.current;
+    const el = element;
     if (!el) return;
     check();
-    if (typeof ResizeObserver === "undefined") return;
-    const observer = new ResizeObserver(check);
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, [check]);
+    const observers: Array<{ disconnect: () => void }> = [];
+    if (typeof ResizeObserver !== "undefined") {
+      const r = new ResizeObserver(check);
+      r.observe(el);
+      observers.push(r);
+    }
+    if (typeof MutationObserver !== "undefined") {
+      const m = new MutationObserver(check);
+      m.observe(el, { childList: true, subtree: true, characterData: true });
+      observers.push(m);
+    }
+    return () => observers.forEach((o) => o.disconnect());
+  }, [element, check]);
 
-  return { ref, reachedEnd, onScroll: check };
+  return { ref: setElement, reachedEnd, onScroll: check };
 }
 
 /** Two to five letters, and initials are the only thing this accepts.

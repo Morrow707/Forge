@@ -71,6 +71,7 @@ describe("a filming role's height survives signup", () => {
       role: "coach",
       dateOfBirth: "1985-04-02",
       agreedToTerms: true,
+      termsInitials: "TA",
       expectedAthletes: 34,
       ...over,
     };
@@ -109,6 +110,7 @@ describe("a filming role's height survives signup", () => {
       sport: "Football",
       position: "WR",
       agreedToTerms: true,
+      termsInitials: "TA",
     });
     expect(res.status).toBe(400);
     expect(res.body.message).toBe("Height and weight are required.");

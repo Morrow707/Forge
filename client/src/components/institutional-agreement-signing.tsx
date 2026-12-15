@@ -152,7 +152,7 @@ function StaffAgreementView({ status }: { status: InstitutionalAgreementStatus }
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-base">
           <FileCheck2 className="h-4 w-4 text-success" />
-          {t("Your organisation's Service Agreement")}
+          {t("Your organization's Service Agreement")}
         </CardTitle>
         <CardDescription>
           {signature ? (
@@ -360,7 +360,7 @@ export function InstitutionalAgreementSigning() {
             {t("Your Service Agreement")}
           </CardTitle>
           <CardDescription>
-            {t("Your organisation needs a signed Institutional Service Agreement on file. Your program's primary coach can sign it in the app.")}
+            {t("Your organization needs a signed Institutional Service Agreement on file. Your program's primary coach can sign it in the app.")}
           </CardDescription>
         </CardHeader>
       </Card>
@@ -381,7 +381,7 @@ export function InstitutionalAgreementSigning() {
           {t("Sign your Service Agreement")}
         </CardTitle>
         <CardDescription>
-          {t("Your organisation needs a signed Institutional Service Agreement on file. Fill in your details, read it through, and sign it here, there is nothing to request, nothing to print and nothing to wait for.")}
+          {t("Your organization needs a signed Institutional Service Agreement on file. Fill in your details, read it through, and sign it here, there is nothing to request, nothing to print and nothing to wait for.")}
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">

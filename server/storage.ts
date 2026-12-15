@@ -32413,7 +32413,7 @@ These are heuristic biomechanics flags (knee angle, valgus knee-vs-ankle ratio, 
     claimCode: string,
     input: ClaimProvisionalAthleteInput,
     agreedToTermsText: string,
-    consentContext?: { ipAddress?: string; userAgent?: string },
+    consentContext?: { ipAddress?: string; userAgent?: string; signedInitials?: string },
   ) {
     const provisional = await this.getProvisionalAthleteByClaimCode(claimCode);
     if (!provisional) return { error: "This claim link isn't valid -- ask your coach for a new one." as const };
@@ -32523,6 +32523,9 @@ These are heuristic biomechanics flags (knee angle, valgus knee-vs-ankle ratio, 
       // claimed via a coach's link, the athlete/parent typing their own
       // password into the claim form is still the one accepting the terms.
       givenByUserId: tier === "tier1_under13" ? provisional.coachId : undefined,
+      // The person claiming typed these to sign the terms; the Tier 1 row records the coach's
+      // attestation, so it carries none.
+      signedInitials: tier === "tier1_under13" ? null : consentContext?.signedInitials ?? null,
       ipAddress: consentContext?.ipAddress,
       userAgent: consentContext?.userAgent,
     });
@@ -32662,7 +32665,7 @@ These are heuristic biomechanics flags (knee angle, valgus knee-vs-ankle ratio, 
     rawToken: string,
     password: string,
     agreedToTermsText: string,
-    consentContext?: { ipAddress?: string; userAgent?: string },
+    consentContext?: { ipAddress?: string; userAgent?: string; signedInitials?: string },
   ) {
     const invite = await db.query.guardianInvites.findFirst({
       where: and(
@@ -32843,6 +32846,7 @@ These are heuristic biomechanics flags (knee angle, valgus knee-vs-ankle ratio, 
       userId: guardian.id,
       consentType: "terms_of_service",
       documentText: agreedToTermsText,
+      signedInitials: consentContext?.signedInitials ?? null,
       ipAddress: consentContext?.ipAddress,
       userAgent: consentContext?.userAgent,
     });

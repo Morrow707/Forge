@@ -192,7 +192,7 @@ export function ResearchExportsContent() {
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-2">
-            {/* This log is the record of what athlete data has left the organisation.
+            {/* This log is the record of what athlete data has left the organization.
                 "No extracts have been generated yet" off a failed read is the one wrong
                 answer it can give. */}
             {logFailed ? (

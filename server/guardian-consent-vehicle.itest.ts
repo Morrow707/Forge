@@ -82,6 +82,7 @@ describe("the guardian claim as the consent vehicle", () => {
       {
         password: "a-perfectly-fine-password-1",
         agreedToTerms: true,
+        termsInitials: "TA",
         agreedToPrivacyPolicy: true,
       },
     );
@@ -97,6 +98,7 @@ describe("the guardian claim as the consent vehicle", () => {
       {
         password: "a-perfectly-fine-password-1",
         agreedToTerms: true,
+        termsInitials: "TA",
         agreedToPrivacyPolicy: true,
         agreedToMinorMediaRelease: true,
         agreedToAssumptionOfRisk: true,
@@ -126,6 +128,7 @@ describe("the guardian claim as the consent vehicle", () => {
     await new TestClient(server.baseUrl).post(`/api/guardian-invites/${token}/claim`, {
       password: "a-perfectly-fine-password-1",
       agreedToTerms: true,
+      termsInitials: "TA",
       agreedToPrivacyPolicy: true,
       agreedToMinorMediaRelease: true,
         agreedToAssumptionOfRisk: true,
@@ -140,6 +143,7 @@ describe("the guardian claim as the consent vehicle", () => {
     await new TestClient(server.baseUrl).post(`/api/guardian-invites/${young.token}/claim`, {
       password: "a-perfectly-fine-password-1",
       agreedToTerms: true,
+      termsInitials: "TA",
       agreedToPrivacyPolicy: true,
       agreedToMinorMediaRelease: true,
         agreedToAssumptionOfRisk: true,
@@ -150,6 +154,7 @@ describe("the guardian claim as the consent vehicle", () => {
     await new TestClient(server.baseUrl).post(`/api/guardian-invites/${teen.token}/claim`, {
       password: "a-perfectly-fine-password-1",
       agreedToTerms: true,
+      termsInitials: "TA",
       agreedToPrivacyPolicy: true,
       agreedToMinorMediaRelease: true,
         agreedToAssumptionOfRisk: true,
@@ -164,6 +169,7 @@ describe("the guardian claim as the consent vehicle", () => {
     await new TestClient(server.baseUrl).post(`/api/guardian-invites/${token}/claim`, {
       password: "a-perfectly-fine-password-1",
       agreedToTerms: true,
+      termsInitials: "TA",
       agreedToPrivacyPolicy: true,
       agreedToMinorMediaRelease: true,
         agreedToAssumptionOfRisk: true,

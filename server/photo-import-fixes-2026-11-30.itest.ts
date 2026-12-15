@@ -174,6 +174,7 @@ describe("photo import fixes, 2026-11-30", () => {
         heightIn: 73,
         bodyWeightLbs: 185,
         agreedToTerms: true,
+        termsInitials: "TA",
       }),
     });
     expect(res.status, await res.text().catch(() => "")).toBe(201);
@@ -202,6 +203,7 @@ describe("photo import fixes, 2026-11-30", () => {
         heightIn: 73,
         bodyWeightLbs: 185,
         agreedToTerms: true,
+        termsInitials: "TA",
       },
       "terms",
     );

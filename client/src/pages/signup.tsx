@@ -44,6 +44,7 @@ import { todayIso } from "@/lib/local-date";
 import { bandForAthleteCount, coachMonthlyCents, formatCents, ORG_PER_ATHLETE_CENTS } from "@shared/billing-tiers";
 import { Capacitor } from "@capacitor/core";
 import { forgeCodeEntryIsAllowed } from "@/lib/forge-code-entry";
+import { InitialsField, ScrollToEndHint, initialsLookValid, useReadToEnd } from "@/components/read-and-initial";
 
 /** The signup form only accepts a whole number of athletes in this range --
  * the upper bound is the server's own (MAX_EXPECTED_ATHLETES on signupSchema)
@@ -160,6 +161,9 @@ export default function SignupPage() {
   // feature.
   const [welcomeDismissed, setWelcomeDismissed] = useState(false);
   const [agreedToTerms, setAgreedToTerms] = useState(false);
+  // The terms are signed by typed initials, after the whole text has been on screen
+  // (components/read-and-initial.tsx). A tick alone was the whole signature until 2026-12-15.
+  const [termsInitials, setTermsInitials] = useState("");
   // Starts unticked and stays optional. Consent that is a condition of
   // signing up is not consent, and the text itself promises that declining
   // changes nothing about the app or what you pay -- pre-ticking it, or
@@ -181,6 +185,8 @@ export default function SignupPage() {
   } = useQuery<{ content: string }>({
     queryKey: ["/api/legal-agreement"],
   });
+  const termsReader = useReadToEnd(Boolean(agreement?.content));
+  const termsSigned = agreedToTerms && termsReader.reachedEnd && initialsLookValid(termsInitials);
 
   if (!isLoading && user) {
     if (isFreeAgentAttemptRef.current && !welcomeDismissed) {
@@ -234,7 +240,7 @@ export default function SignupPage() {
 
   function handleSubmit(e: FormEvent) {
     e.preventDefault();
-    if (!agreedToTerms) return;
+    if (!termsSigned) return;
     if (role === "coach" && joiningStaff && !staffInviteCode.trim()) {
       setFormError(t("Enter the staff invite code your head coach gave you."));
       return;
@@ -273,6 +279,7 @@ export default function SignupPage() {
       bodyWeightLbs: role === "athlete" && bodyWeightLbs ? Number(bodyWeightLbs) : undefined,
       expectedAthletes: role === "coach" && !joiningStaff ? expectedAthletesNum : undefined,
       agreedToTerms: true,
+      termsInitials: termsInitials.trim().toUpperCase(),
       researchDataConsent: researchConsent,
       // A COACH's code is redeemed with the signup, as before (it moves the program's trial).
       // A FREE AGENT's is NOT: Scott, 2026-11-13, "We need the credit card info still, but you
@@ -658,7 +665,12 @@ export default function SignupPage() {
               )}
               <div className="space-y-2">
                 <Label>{t("Terms")}</Label>
-                <div className="max-h-32 overflow-y-auto whitespace-pre-line rounded-md border border-border bg-surface p-3 text-xs text-muted-foreground">
+                <div
+                  ref={termsReader.ref}
+                  onScroll={termsReader.onScroll}
+                  className="max-h-64 overflow-y-auto whitespace-pre-line rounded-md border border-border bg-surface p-3 text-xs text-muted-foreground"
+                  data-testid="signup-terms-text"
+                >
                   {agreementFailed ? (
                     <ReadFailed
                       what={t("the terms")}
@@ -669,15 +681,23 @@ export default function SignupPage() {
                     (agreement?.content ?? t("Loading…"))
                   )}
                 </div>
+                {!termsReader.reachedEnd && <ScrollToEndHint />}
                 <label className="flex items-start gap-2 text-sm">
                   <Checkbox
                     checked={agreedToTerms}
-                    disabled={agreementFailed}
+                    disabled={agreementFailed || !termsReader.reachedEnd}
                     onCheckedChange={(c) => setAgreedToTerms(c === true)}
                     className="mt-0.5"
                   />
                   {t("I've read and agree to the terms above.")}
                 </label>
+                <InitialsField
+                  id="signup-terms-initials"
+                  value={termsInitials}
+                  onChange={setTermsInitials}
+                  disabled={agreementFailed || !termsReader.reachedEnd}
+                  label={t("Type your initials to sign the terms")}
+                />
               </div>
 
               {/* Separate from the terms box above, deliberately. Bundling
@@ -722,7 +742,7 @@ export default function SignupPage() {
                 className="w-full"
                 disabled={
                   signupMutation.isPending ||
-                  !agreedToTerms ||
+                  !termsSigned ||
                   !passwordIsAcceptable(password) ||
                   (isMinorAthlete && !guardianEmail.trim()) ||
                   (role === "athlete" && (!sport || !position.trim())) ||

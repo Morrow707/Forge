@@ -5618,7 +5618,7 @@
   "What is this skill program for?": "¿Para qué es este programa de habilidades?",
   "What it gives": "Qué da",
   "What it knows ({count})": "Lo que sabe ({count})",
-  "What leaves the organisation when a research extract is sent, the documents that describe it, and the rules every extract is built under.": "Lo que sale de la organización cuando se envía un extracto para investigación, los documentos que lo describen y las reglas con las que se arma cada extracto.",
+  "What leaves the organization when a research extract is sent, the documents that describe it, and the rules every extract is built under.": "Lo que sale de la organización cuando se envía un extracto para investigación, los documentos que lo describen y las reglas con las que se arma cada extracto.",
   "What may Forge do with this? (optional)": "¿Qué puede hacer Forge con esto? (opcional)",
   "What people ask Hardy": "Lo que la gente le pregunta a Hardy",
   "What people use": "Lo que usa la gente",
@@ -5866,9 +5866,9 @@
   "Your normal band is {low}–{high} ms.": "Tu rango normal es de {low} a {high} ms.",
   "Your note (optional)": "Tu nota (opcional)",
   "Your order": "Tu orden",
-  "Your organisation needs a signed Institutional Service Agreement on file. Fill in your details, read it through, and sign it here, there is nothing to request, nothing to print and nothing to wait for.": "Tu organización necesita tener un Acuerdo de Servicio Institucional firmado en el archivo. Completa tus datos, léelo completo y fírmalo aquí. No hay nada que pedir, nada que imprimir y nada que esperar.",
-  "Your organisation needs a signed Institutional Service Agreement on file. Your program's primary coach can sign it in the app.": "Tu organización necesita tener un Acuerdo de Servicio Institucional firmado en el archivo. El entrenador principal de tu programa puede firmarlo en la app.",
-  "Your organisation's Service Agreement": "El Acuerdo de Servicio de tu organización",
+  "Your organization needs a signed Institutional Service Agreement on file. Fill in your details, read it through, and sign it here, there is nothing to request, nothing to print and nothing to wait for.": "Tu organización necesita tener un Acuerdo de Servicio Institucional firmado en el archivo. Completa tus datos, léelo completo y fírmalo aquí. No hay nada que pedir, nada que imprimir y nada que esperar.",
+  "Your organization needs a signed Institutional Service Agreement on file. Your program's primary coach can sign it in the app.": "Tu organización necesita tener un Acuerdo de Servicio Institucional firmado en el archivo. El entrenador principal de tu programa puede firmarlo en la app.",
+  "Your organization's Service Agreement": "El Acuerdo de Servicio de tu organización",
   "Your organization's signed Service Agreement isn't on file yet.": "El Acuerdo de Servicio firmado de tu organización todavía no está en el archivo.",
   "Your own color": "Tu propio color",
   "Your own column": "Tu propia columna",
@@ -7502,5 +7502,7 @@
   "Scan the code": "Escanear el código",
   "The clip could not be saved.": "No se pudo guardar el video.",
   "{weight} lb": "{weight} lb",
-  "Your last take is still being read. You can film the next one now.": "Tu última toma todavía se está leyendo. Ya puedes grabar la siguiente."
+  "Your last take is still being read. You can film the next one now.": "Tu última toma todavía se está leyendo. Ya puedes grabar la siguiente.",
+  "Type your initials to sign the terms": "Escribe tus iniciales para firmar los términos",
+  "Open the Terms of Use and scroll to the end, then type your initials to sign.": "Abre los Términos de uso y desplázate hasta el final; luego escribe tus iniciales para firmar."
 }

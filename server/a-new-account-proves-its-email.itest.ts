@@ -56,6 +56,7 @@ function signupBody(email: string) {
     heightIn: HEIGHT_IN,
     bodyWeightLbs: WEIGHT_LBS,
     agreedToTerms: true,
+    termsInitials: "TA",
   };
 }
 

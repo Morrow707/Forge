@@ -29,6 +29,7 @@ describe("collecting the assumption-of-risk release", () => {
       // password, so the fixture just has to be a valid one.
       password: "correct horse 7",
       agreedToTerms: true as const,
+      termsInitials: "TA",
       agreedToPrivacyPolicy: true as const,
       agreedToMinorMediaRelease: true as const,
     };
@@ -68,9 +69,22 @@ describe("collecting the assumption-of-risk release", () => {
     expect(claim).toMatch(/nobody at\s+Forge\s+supervises my child's training/);
   });
 
-  it("blocks the claim button until all four are ticked", () => {
-    expect(read("client/src/pages/guardian-claim.tsx")).toMatch(
-      /agreedToTerms && agreedToPrivacyPolicy && agreedToMinorMediaRelease && agreedToAssumptionOfRisk/,
-    );
+  it("blocks the claim button until all four are ticked and the terms are signed", () => {
+    // Bounded by the declaration's own semicolon: `allAgreed` is one boolean expression.
+    const src = read("client/src/pages/guardian-claim.tsx");
+    const start = src.indexOf("const allAgreed =");
+    expect(start).toBeGreaterThan(-1);
+    const expr = src.slice(start, src.indexOf(";", start));
+    for (const part of [
+      "agreedToTerms",
+      "termsRead",
+      "initialsLookValid(termsInitials)",
+      "agreedToPrivacyPolicy",
+      "agreedToMinorMediaRelease",
+      "agreedToAssumptionOfRisk",
+    ]) {
+      expect(expr).toContain(part);
+    }
+    expect(expr).not.toContain("||");
   });
 });

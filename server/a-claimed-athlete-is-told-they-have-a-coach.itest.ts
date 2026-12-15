@@ -66,6 +66,7 @@ describe("the welcome email a coach-provisioned athlete receives", () => {
         heightIn: 73,
         bodyWeightLbs: 185,
         agreedToTerms: true,
+        termsInitials: "TA",
       }),
     });
     expect(res.status, await res.text().catch(() => "")).toBe(201);

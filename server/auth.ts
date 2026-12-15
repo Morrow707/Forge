@@ -699,6 +699,7 @@ export function setupAuth(app: Express) {
         staffInviteCode,
         staffKind,
         promoCode,
+        termsInitials,
       } = parsed.data;
       const existing = await storage.getUserByEmail(email);
       if (existing) {
@@ -927,6 +928,8 @@ export function setupAuth(app: Express) {
         userId: user.id,
         consentType: "terms_of_service",
         documentText: agreedToTermsText,
+        // What they typed to sign, in its own column (documentText stays the exact document).
+        signedInitials: termsInitials.toUpperCase(),
         ipAddress: req.ip,
         userAgent: req.get("user-agent") ?? undefined,
       });
@@ -1138,7 +1141,11 @@ export function setupAuth(app: Express) {
         String(req.params.code),
         parsed.data,
         agreedToTermsText,
-        { ipAddress: req.ip, userAgent: req.get("user-agent") ?? undefined },
+        {
+          ipAddress: req.ip,
+          userAgent: req.get("user-agent") ?? undefined,
+          signedInitials: parsed.data.termsInitials.toUpperCase(),
+        },
       );
       if ("error" in result) return res.status(400).json({ message: result.error });
       const { user, coachId, tier } = result;
@@ -1227,7 +1234,11 @@ export function setupAuth(app: Express) {
         String(req.params.token),
         parsed.data.password,
         agreedToTermsText,
-        { ipAddress: req.ip, userAgent: req.get("user-agent") ?? undefined },
+        {
+          ipAddress: req.ip,
+          userAgent: req.get("user-agent") ?? undefined,
+          signedInitials: parsed.data.termsInitials.toUpperCase(),
+        },
       );
       if ("error" in result) return res.status(400).json({ message: result.error });
       const { user } = result;

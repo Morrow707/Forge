@@ -67,6 +67,7 @@ describe("every schema that SETS a password enforces it", () => {
       role: "coach" as const,
       expectedAthletes: 34,
       agreedToTerms: true,
+      termsInitials: "TA",
     };
     expect(signupSchema.safeParse({ ...base, password: weak }).success).toBe(false);
     expect(signupSchema.safeParse({ ...base, password: strong }).success).toBe(true);
@@ -92,6 +93,7 @@ describe("every schema that SETS a password enforces it", () => {
       role: "athlete" as const,
       password: "abc",
       agreedToTerms: true,
+      termsInitials: "TA",
     });
     expect(result.success).toBe(false);
     if (result.success) return;

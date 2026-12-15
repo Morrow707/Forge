@@ -17,6 +17,7 @@ function coachSignup(expectedAthletes: unknown) {
     role: "coach",
     dateOfBirth: "1985-04-02",
     agreedToTerms: true,
+    termsInitials: "TA",
     expectedAthletes,
   });
 }

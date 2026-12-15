@@ -31,6 +31,7 @@ const signupBody = (over: Record<string, unknown> = {}) => ({
   heightIn: 70,
   bodyWeightLbs: 170,
   agreedToTerms: true,
+  termsInitials: "TA",
   ...over,
 });
 

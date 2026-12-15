@@ -121,7 +121,7 @@ function ResearchDataReviewCard() {
           </Badge>
         </CardTitle>
         <CardDescription>
-          {t("What leaves the organisation when a research extract is sent, the documents that describe it, and the rules every extract is built under.")}
+          {t("What leaves the organization when a research extract is sent, the documents that describe it, and the rules every extract is built under.")}
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
