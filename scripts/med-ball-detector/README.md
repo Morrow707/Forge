@@ -243,3 +243,24 @@ anything with it. No bundled model -- it silently falls through to the existing
 model never blocks, delays, or fails a recording or its analysis; it's a
 strictly additive signal to seed `VNTrackObjectRequest` more reliably than
 motion-diff can. See that file's own comments for the exact fallback logic.
+
+### Synthetic plates (`synth_plates.py`, 2026-12-16)
+
+Real plates cut from our own photos along their cleaned outlines, pasted into our own training
+photos at random size, turn, rotation, brightness and motion blur, with the box computed from
+the pasted pixels, so it is exactly tight by construction. Added because the public gym datasets
+on Roboflow Universe held 15 plate boxes in 22,685 photos, all boxing whole stacks on machines,
+on images stretched to a square.
+
+* **Only whole plates are cut:** one outline, convex (solidity 0.96 or more), within 6% of the
+  area of its fitted ellipse, and with its box's long edge within 3% of the ellipse's. The first
+  preview without the last two rules pasted half-discs and plates with a bite out of the rim;
+  the long-edge rule also drops plates whose outline includes a bar sleeve poking past the rim.
+  31 plates pass, from about ten videos.
+* **Held-out data stays held out:** plates are cut only from videos with no frame in val, and
+  synthetic images go to train only.
+* Run after `prepare_dataset.py` and `degrade_for_phones.py`, before `train.py`:
+  `python3 synth_plates.py --count 600`, then `python3 train.py --name synth`.
+  `--preview` writes a contact sheet and touches nothing.
+* **It ships only if it wins** on box size on the real val photos (`validate_box_size.py`),
+  against a model trained the same way without it.

@@ -35,6 +35,9 @@ BATCH_SIZE = 8
 
 
 def main() -> None:
+    # --name picks the run folder under runs/, so a second recipe (2026-12-16: the cleaned labels
+    # plus synthetic plates) trains beside the first instead of over it.
+    run_name = sys.argv[sys.argv.index("--name") + 1] if "--name" in sys.argv else "detect"
     if not DATASET_YAML.exists():
         print(f"{DATASET_YAML} doesn't exist -- run prepare_dataset.py first.")
         sys.exit(1)
@@ -67,10 +70,10 @@ def main() -> None:
         # of stopping early on an easy run -- cheap at this dataset's size.
         patience=0,
         project=str(DETECTOR_DIR / "runs"),
-        name="detect",
+        name=run_name,
         exist_ok=True,
     )
-    best_weights = DETECTOR_DIR / "runs" / "detect" / "weights" / "best.pt"
+    best_weights = DETECTOR_DIR / "runs" / run_name / "weights" / "best.pt"
     print(f"\nTraining done. Best weights: {best_weights}")
     print("Next: python3 convert_to_coreml.py")
 
