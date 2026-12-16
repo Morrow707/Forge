@@ -62,6 +62,7 @@ import {
 import { derivePrivacyTier, GUARDIAN_NOTICE_LIVE, type PrivacyTier } from "@shared/privacy-tiers";
 import { ROLES_THAT_FILM_THEIR_OWN_TRAINING } from "@shared/roles-that-film-their-own-training";
 import { notifyUser } from "./notify";
+import { guardianHoldNotice } from "@shared/guardian-hold-notice";
 
 const PgStore = connectPgSimple(session);
 
@@ -1040,12 +1041,13 @@ export function setupAuth(app: Express) {
         // Gated off for now -- see GUARDIAN_NOTICE_LIVE's own comment.
         // Flip that one constant when this is ready to actually reach a
         // coach's inbox; nothing else in this route needs to change.
-        if (GUARDIAN_NOTICE_LIVE && user.requiresGuardianNotice) {
+        const holdNotice = guardianHoldNotice(user.name, tier);
+        if (GUARDIAN_NOTICE_LIVE && user.requiresGuardianNotice && holdNotice) {
           await notifyUser(
             coach.id,
             "guardian_notice_needed",
-            `${user.name} may need a guardian waiver on file`,
-            `${user.name} signed up as a minor (under 18). We'd recommend getting a parent/guardian waiver or consent on file for them, outside of Forge -- you can mark it done from their profile once you have.`,
+            holdNotice.title,
+            holdNotice.body,
             `/coach/roster/${user.id}`,
           );
         }
@@ -1172,12 +1174,13 @@ export function setupAuth(app: Express) {
       const { user, coachId, tier } = result;
       // Same gate as the direct-signup route above -- see
       // GUARDIAN_NOTICE_LIVE's own comment.
-      if (GUARDIAN_NOTICE_LIVE && user.requiresGuardianNotice) {
+      const holdNotice = guardianHoldNotice(user.name, tier);
+      if (GUARDIAN_NOTICE_LIVE && user.requiresGuardianNotice && holdNotice) {
         await notifyUser(
           coachId,
           "guardian_notice_needed",
-          `${user.name} may need a guardian waiver on file`,
-          `${user.name} signed up as a minor (under 18). We'd recommend getting a parent/guardian waiver or consent on file for them, outside of Forge -- you can mark it done from their profile once you have.`,
+          holdNotice.title,
+          holdNotice.body,
           `/coach/roster/${user.id}`,
         );
       }

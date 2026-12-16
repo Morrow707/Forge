@@ -189,6 +189,7 @@ import { anvilEligibility } from "@shared/anvil-eligibility";
 import { ANVIL_AGREEMENT, ANVIL_AGREEMENT_VERSION } from "@shared/anvil-agreement";
 import { DEMO_ACCOUNT_EMAILS_SQL_LIST } from "./demo-accounts";
 import { ageFromDateOfBirth } from "@shared/privacy-tiers";
+import type { GuardianHoldState } from "@shared/guardian-hold-notice";
 import { bodyFatIsHiddenFor } from "@shared/body-metrics-rules";
 import {
   BROADEST_COHORT,
@@ -34896,18 +34897,32 @@ These are heuristic biomechanics flags (knee angle, valgus knee-vs-ankle ratio, 
   // authoritative regardless of the underlying requiresGuardianNotice
   // column -- see that flag's own comment for why the gate lives in the
   // route layer, not here.
+  // THE BADGE READS THE LOCK, NOT A COACH'S CHECKBOX (2026-12-16). `hold` is the guardian gate's
+  // own answer (athleteGateStatus), so the coach sees exactly what the athlete is held by. The
+  // coach's old "waiver on file" acknowledgment is still read for the records it left behind, and
+  // never clears the lock: only the parent finishing their linked account does.
   async getGuardianNoticeStatus(
     athleteId: number,
-  ): Promise<{ flagged: boolean; acknowledgedAt: Date | null }> {
+  ): Promise<{ flagged: boolean; acknowledgedAt: Date | null; hold: GuardianHoldState }> {
     const user = await this.getUser(athleteId);
-    if (!user?.requiresGuardianNotice) return { flagged: false, acknowledgedAt: null };
+    if (!user || user.role !== "athlete") return { flagged: false, acknowledgedAt: null, hold: "clear" };
+    const gate = await this.athleteGateStatus(athleteId);
+    const hold: GuardianHoldState =
+      gate === "needs_guardian"
+        ? "waiting_on_guardian"
+        : gate === "needs_guardian_verification"
+          ? "waiting_on_card_check"
+          : gate === "needs_date_of_birth"
+            ? "needs_date_of_birth"
+            : "clear";
+    if (!user.requiresGuardianNotice) return { flagged: false, acknowledgedAt: null, hold };
     const [ack] = await db
       .select({ createdAt: consentRecords.createdAt })
       .from(consentRecords)
       .where(and(eq(consentRecords.userId, athleteId), eq(consentRecords.consentType, "parental_notice_ack")))
       .orderBy(desc(consentRecords.createdAt))
       .limit(1);
-    return { flagged: true, acknowledgedAt: ack?.createdAt ?? null };
+    return { flagged: true, acknowledgedAt: ack?.createdAt ?? null, hold };
   },
 
   // Logged by the COACH confirming they've obtained (or seen) a signed

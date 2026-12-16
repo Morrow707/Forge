@@ -21,7 +21,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
-import { useT } from "@/i18n";
+import { useT, msg } from "@/i18n";
+import type { GuardianHoldState } from "@shared/guardian-hold-notice";
 
 export type HealthStatus = "healthy" | "hurt";
 
@@ -113,35 +114,33 @@ export function AcwrBadge({
   );
 }
 
-// Recommendation, not an enforced gate -- an athlete flagged as a minor at
-// signup, until the coach marks a waiver/consent on file. Built in full but
-// dormant until GUARDIAN_NOTICE_LIVE (shared/privacy-tiers.ts) is flipped
-// on: the query it reads always comes back { flagged: false } until then,
-// so this renders nothing (see the early return below) in the meantime --
-// no separate check needed here.
+// THE LOCK, AS THE ATHLETE IS HELD BY IT (2026-12-16). Every athlete under 18 is held out of Forge
+// until a parent or guardian finishes their own linked account, and an under-13 until that parent's
+// card is checked (storage.athleteGateStatus). This badge used to call that a "recommended" waiver a
+// coach could mark done, which never unlocked anything. It now shows the gate's own answer and
+// offers no action, because the only thing that clears it is the parent.
+type LockedHold = Exclude<GuardianHoldState, "clear">;
+const HOLD_LABEL: Record<LockedHold, string> = {
+  waiting_on_guardian: msg("Waiting on parent"),
+  waiting_on_card_check: msg("Waiting on parent's card check"),
+  needs_date_of_birth: msg("Date of birth missing"),
+};
+const HOLD_TITLE: Record<LockedHold, string> = {
+  waiting_on_guardian: msg("Under 18: locked until a parent or guardian sets up their linked account from the email we sent"),
+  waiting_on_card_check: msg("Under 13: the parent has linked, and the account opens once their card check is done"),
+  needs_date_of_birth: msg("Locked until the athlete adds their date of birth on their account page"),
+};
+
 export function GuardianNoticeBadge({ athleteId }: { athleteId: number }) {
   const t = useT();
-  const qc = useQueryClient();
-  const { data, isError, refetch } = useQuery<{ flagged: boolean; acknowledgedAt: string | null }>({
+  const { data, isError, refetch } = useQuery<{ flagged: boolean; acknowledgedAt: string | null; hold?: GuardianHoldState }>({
     queryKey: [`/api/coach/roster/${athleteId}/guardian-notice`],
   });
 
-  const ackMutation = useMutation({
-    mutationFn: async () => {
-      await apiRequest("POST", `/api/coach/roster/${athleteId}/guardian-notice/acknowledge`);
-    },
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: [`/api/coach/roster/${athleteId}/guardian-notice`] });
-      toast.success(t("Marked, waiver/consent on file"));
-    },
-    onError: (err: ApiError) => toast.error(err.message || t("Could not update")),
-  });
-
   // ABSENCE IS THE SIGNAL HERE, which is what makes a failed read dangerous. This badge appears
-  // only when a minor needs a guardian waiver, so rendering nothing says "this athlete is fine"
-  // -- and on a roster of thirty rows, nobody notices a badge that did not draw. A muted,
-  // retryable marker says the check did not happen, without claiming the waiver is missing
-  // either: we do not know, and the honest badge says so.
+  // only while an athlete is locked, so rendering nothing says "this athlete is fine" -- and on a
+  // roster of thirty rows, nobody notices a badge that did not draw. A muted, retryable marker
+  // says the check did not happen, without claiming the athlete is locked either.
   if (isError) {
     return (
       <button
@@ -160,22 +159,17 @@ export function GuardianNoticeBadge({ athleteId }: { athleteId: number }) {
     );
   }
 
-  if (!data?.flagged || data.acknowledgedAt) return null;
+  if (!data?.hold || data.hold === "clear") return null;
   return (
-    <button
-      type="button"
-      onClick={(e) => {
-        e.stopPropagation();
-        ackMutation.mutate();
-      }}
-      disabled={ackMutation.isPending}
-      aria-label={t("This athlete signed up as a minor, recommend a parent/guardian waiver, click once one is on file")}
-      title={t("Signed up as a minor, recommend getting a parent/guardian waiver or consent on file, then click to mark it done")}
-      className="flex shrink-0 items-center gap-1 rounded-full bg-amber-500/15 px-2 py-0.5 text-[10px] font-semibold text-amber-500 transition-opacity hover:opacity-80"
+    <span
+      role="status"
+      title={t(HOLD_TITLE[data.hold])}
+      aria-label={t(HOLD_TITLE[data.hold])}
+      className="flex shrink-0 items-center gap-1 rounded-full bg-amber-500/15 px-2 py-0.5 text-[10px] font-semibold text-amber-500"
     >
       <ShieldAlert className="h-3 w-3" />
-      {ackMutation.isPending ? t("Marking…") : t("Guardian waiver needed")}
-    </button>
+      {t(HOLD_LABEL[data.hold])}
+    </span>
   );
 }
 

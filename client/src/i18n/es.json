@@ -7504,5 +7504,11 @@
   "{weight} lb": "{weight} lb",
   "Your last take is still being read. You can film the next one now.": "Tu última toma todavía se está leyendo. Ya puedes grabar la siguiente.",
   "Type your initials to sign the terms": "Escribe tus iniciales para firmar los términos",
-  "Open the Terms of Use and scroll to the end, then type your initials to sign.": "Abre los Términos de uso y desplázate hasta el final; luego escribe tus iniciales para firmar."
+  "Open the Terms of Use and scroll to the end, then type your initials to sign.": "Abre los Términos de uso y desplázate hasta el final; luego escribe tus iniciales para firmar.",
+  "Waiting on parent": "Esperando al padre o tutor",
+  "Under 18: locked until a parent or guardian sets up their linked account from the email we sent": "Menor de 18: bloqueada hasta que un padre o tutor cree su cuenta vinculada desde el correo que enviamos",
+  "Waiting on parent's card check": "Esperando la verificación con tarjeta del padre o tutor",
+  "Under 13: the parent has linked, and the account opens once their card check is done": "Menor de 13: el padre o tutor ya se vinculó, y la cuenta se abre cuando termine la verificación con tarjeta",
+  "Date of birth missing": "Falta la fecha de nacimiento",
+  "Locked until the athlete adds their date of birth on their account page": "Bloqueada hasta que el atleta agregue su fecha de nacimiento en su página de cuenta"
 }

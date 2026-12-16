@@ -9019,6 +9019,20 @@ All on main, not yet in a TestFlight build (Scott is holding the upload).
   own swap already does. `season-programs.test.ts` (every name in every file against the visible
   library), `season-programs.itest.ts`. Client: `verify_build`.
 
+## 2026-12-16: A MINOR IS LOCKED UNTIL A PARENT LINKS, AND THE COACH IS NOW TOLD SO
+
+Scott, on a coach email reading "Gabi Gilbert may need a guardian waiver on file" about a
+17-year-old: "Should be gabi gilbert needs a guardian ... it should be mandatory." It already was:
+every athlete under 18 is held out of every /api path until a parent or guardian finishes their own
+linked account (`storage.athleteGateStatus`, the gate in routes.ts; under 13 also the card check).
+The coach-facing text was the August "recommend a waiver, mark it done" nudge, written before the
+gate. Now `shared/guardian-hold-notice.ts` is the one notice both signup paths send ("needs a parent
+or guardian before training on Forge"), the profile badge reads the gate itself (`hold`:
+waiting_on_guardian, waiting_on_card_check, needs_date_of_birth, clear) and has no button, and the
+coach "acknowledge" route is gone (it never unlocked anything). Old `parental_notice_ack` records
+stay. `shared/guardian-hold-notice.test.ts`, `server/a-minor-is-locked-and-the-coach-is-told-so.itest.ts`.
+Client half (the badge): `verify_build`, batches.
+
 ## 2026-11-22: THE ATHLETIC TRAINER IS A KIND OF STAFF MEMBER, NOT A FIFTH ROLE
 
 Scott approved it: a school's athletic trainer joins the program like an assistant coach (the head
