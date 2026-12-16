@@ -1,0 +1,37 @@
+{
+ "slug": "single-leg-hip-thrust",
+ "videoId": "BIuWZ_uJS6g",
+ "uses": [],
+ "swaps": [
+  {
+   "sportSlug": "cheer-and-dance",
+   "program": "Cheer and Dance Off-Season",
+   "position": "dancer",
+   "replace": "Kettlebell Swing",
+   "with": "Single-Leg Hip Thrust",
+   "reason": "Hip strength one leg at a time, the way dance uses it.",
+   "replaceSlug": "kettlebell-swing",
+   "withSlug": "single-leg-hip-thrust"
+  },
+  {
+   "sportSlug": "cheer-and-dance",
+   "program": "Cheer and Dance Pre-Season",
+   "position": "dancer",
+   "replace": "Kettlebell Swing",
+   "with": "Single-Leg Hip Thrust",
+   "reason": "Hip strength one leg at a time, the way dance uses it.",
+   "replaceSlug": "kettlebell-swing",
+   "withSlug": "single-leg-hip-thrust"
+  },
+  {
+   "sportSlug": "cheer-and-dance",
+   "program": "Cheer and Dance In-Season",
+   "position": "dancer",
+   "replace": "Kettlebell Swing",
+   "with": "Single-Leg Hip Thrust",
+   "reason": "Hip strength one leg at a time, the way dance uses it.",
+   "replaceSlug": "kettlebell-swing",
+   "withSlug": "single-leg-hip-thrust"
+  }
+ ]
+}

@@ -1,0 +1,40 @@
+{
+ "slug": "single-leg-balance-reach",
+ "videoId": null,
+ "uses": [
+  {
+   "sportSlug": "baseball",
+   "program": "Baseball Game-Day Warm-Up",
+   "seasonPhase": null,
+   "part": "warmup",
+   "sets": 1,
+   "reps": "4 each side",
+   "seconds": null,
+   "load": null,
+   "rest": null
+  },
+  {
+   "sportSlug": "softball",
+   "program": "Softball Game-Day Warm-Up",
+   "seasonPhase": null,
+   "part": "warmup",
+   "sets": 1,
+   "reps": "4 each side",
+   "seconds": null,
+   "load": null,
+   "rest": null
+  },
+  {
+   "sportSlug": "cheer-and-dance",
+   "program": "Cheer and Dance Game-Day Warm-Up",
+   "seasonPhase": null,
+   "part": "warmup",
+   "sets": 1,
+   "reps": "4 each side",
+   "seconds": null,
+   "load": null,
+   "rest": null
+  }
+ ],
+ "swaps": []
+}

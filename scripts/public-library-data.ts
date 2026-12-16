@@ -21,12 +21,16 @@ import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { HIDDEN_EXERCISE_NAMES } from "../shared/library-review-2026-11-22";
 import { EXISTING_EXERCISE_TAGS, LIBRARY_REVIEW_EXERCISES } from "../server/seed-data/library-review-2026-11-22";
+import { EXLIB_VIDEOS_FOR_EXISTING } from "../server/seed-data/exlib-2026-11-23";
 import { MOVEMENTS } from "../shared/movement-library";
 import { PUBLIC_SPORT_DEFS } from "../shared/public-sport-defs";
 import {
   PUBLIC_SPORTS,
   slugForExercise,
   type PublicExercise,
+  type PublicExerciseDetail,
+  type PublicExerciseSwap,
+  type PublicExerciseUse,
   type PublicFaqItem,
   type PublicProgramDay,
   type PublicProgramItem,
@@ -165,6 +169,13 @@ function researchSources(): Map<string, PublicResearchSource> {
   );
 }
 
+/** The video id of a YouTube link in either form the library holds. */
+function youTubeId(url: string): string | null {
+  const u = new URL(url);
+  if (u.hostname === "youtu.be") return u.pathname.slice(1) || null;
+  return u.searchParams.get("v");
+}
+
 /** The whole public library, built from the seed and the season programs. Pure apart from reading
  * the repo's own files, so the test can run it and compare with the committed JSON. */
 export function buildPublicLibrary(): {
@@ -172,6 +183,7 @@ export function buildPublicLibrary(): {
   sportSummaries: PublicSportSummary[];
   sports: PublicSport[];
   faqs: Record<string, PublicFaqItem[]>;
+  exerciseDetails: PublicExerciseDetail[];
 } {
   const hidden = new Set<string>(HIDDEN_EXERCISE_NAMES);
   const filmable = filmableNames();
@@ -216,6 +228,8 @@ export function buildPublicLibrary(): {
     .flatMap((f) => JSON.parse(readFileSync(join(PROGRAM_DIR, f), "utf8")).programs);
 
   const usedBy = new Map<string, Set<string>>();
+  const usesBySlug = new Map<string, PublicExerciseUse[]>();
+  const swapsBySlug = new Map<string, PublicExerciseSwap[]>();
   const sports: PublicSport[] = PUBLIC_SPORT_DEFS.map((s) => {
     const own = programs.filter((p) => p.sport != null && s.seasonProgramSports.includes(p.sport));
     const full: PublicSportProgram[] = own.map((p) => ({
@@ -249,6 +263,35 @@ export function buildPublicLibrary(): {
         ? { guidance: (p.postSeason.guidance ?? []).map(tidy), optionalSessions: (p.postSeason.optionalSessions ?? []).map(day) }
         : null,
     }));
+    // How each program prescribes each exercise, for that exercise's page.
+    full.forEach((p) => {
+      const days = [...p.blocks.flatMap((b) => b.days), ...(p.postSeason?.optionalSessions ?? [])];
+      const parts: [PublicExerciseUse["part"], (d: PublicProgramDay) => PublicProgramItem[]][] = [
+        ["warmup", (d) => d.warmup],
+        ["main", (d) => d.exercises],
+        ["care", (d) => d.care],
+      ];
+      parts.forEach(([part, list]) =>
+        days.flatMap(list).forEach((x) => {
+          if (!x.slug) return;
+          const use: PublicExerciseUse = {
+            sportSlug: s.slug, program: p.name, seasonPhase: p.seasonPhase, part,
+            sets: x.sets, reps: x.reps, seconds: x.seconds, load: x.load, rest: x.rest,
+          };
+          const list2 = usesBySlug.get(x.slug) ?? [];
+          if (!list2.some((u) => JSON.stringify(u) === JSON.stringify(use))) list2.push(use);
+          usesBySlug.set(x.slug, list2);
+        }),
+      );
+      p.positionLayers.forEach((l) =>
+        l.swaps.forEach((w) => {
+          const swap: PublicExerciseSwap = { sportSlug: s.slug, program: p.name, position: l.position, ...w };
+          [w.replaceSlug, w.withSlug].forEach((slug) => {
+            if (slug) swapsBySlug.set(slug, [...(swapsBySlug.get(slug) ?? []), swap]);
+          });
+        }),
+      );
+    });
     // Which exercise pages this sport's programs use, for the "in Forge's programs" links.
     const items = full.flatMap((p) => [
       ...p.blocks.flatMap((b) => b.days),
@@ -297,7 +340,22 @@ export function buildPublicLibrary(): {
     versionsBy,
     competition,
     programs: ps.map((p) => ({ name: p.name, seasonPhase: p.seasonPhase, weeks: p.weeks, daysPerWeek: p.daysPerWeek })),
+    // In the order the programs first name them; only a version that changes something.
+    positions: [...new Set(ps.flatMap((p) => p.positionLayers.map((l) => l.position)))]
+      .filter((position) =>
+        ps.some((p) => p.positionLayers.some((l) => l.position === position && (l.swaps.length > 0 || l.addCare.length > 0))),
+      )
+      .map((name) => ({ slug: slugForExercise(name), name })),
   }));
   const faqs = Object.fromEntries(sports.map((s) => [s.slug, s.faq]));
-  return { exercises, sportSummaries, sports, faqs };
+  const videos = new Map(
+    EXLIB_VIDEOS_FOR_EXISTING.filter((v) => v.kind === "exercise").map((v) => [v.name, youTubeId(v.url)]),
+  );
+  const exerciseDetails: PublicExerciseDetail[] = exercises.map((e) => ({
+    slug: e.slug,
+    videoId: videos.get(e.name) ?? null,
+    uses: usesBySlug.get(e.slug) ?? [],
+    swaps: swapsBySlug.get(e.slug) ?? [],
+  }));
+  return { exercises, sportSummaries, sports, faqs, exerciseDetails };
 }

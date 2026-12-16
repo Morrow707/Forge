@@ -1,0 +1,51 @@
+{
+ "slug": "open-book-stretch",
+ "videoId": "RKcUKREbRNk",
+ "uses": [
+  {
+   "sportSlug": "golf",
+   "program": "Golf Off-Season",
+   "seasonPhase": "off_season",
+   "part": "warmup",
+   "sets": 1,
+   "reps": "6 each side",
+   "seconds": null,
+   "load": null,
+   "rest": null
+  },
+  {
+   "sportSlug": "golf",
+   "program": "Golf Pre-Season",
+   "seasonPhase": "pre_season",
+   "part": "warmup",
+   "sets": 1,
+   "reps": "6 each side",
+   "seconds": null,
+   "load": null,
+   "rest": null
+  },
+  {
+   "sportSlug": "golf",
+   "program": "Golf In-Season",
+   "seasonPhase": "in_season",
+   "part": "warmup",
+   "sets": 1,
+   "reps": "6 each side",
+   "seconds": null,
+   "load": null,
+   "rest": null
+  },
+  {
+   "sportSlug": "golf",
+   "program": "Golf Game-Day Warm-Up",
+   "seasonPhase": null,
+   "part": "warmup",
+   "sets": 1,
+   "reps": "6 each side",
+   "seconds": null,
+   "load": null,
+   "rest": null
+  }
+ ],
+ "swaps": []
+}

@@ -28,3 +28,8 @@ export const FORGE_SAME_AS: string[] = [FORGE_APP_STORE_URL, FORGE_INSTAGRAM_URL
  * (INSTITUTIONAL_AGREEMENT_SIGNER_NAME / _TITLE defaults in server/institutional-agreement-routes.ts). */
 export const FORGE_FOUNDER_NAME = "Scott Morrow";
 export const FORGE_FOUNDER_TITLE = "Founder and CEO";
+
+/** The home page's one-paragraph summary (client/src/pages/landing.tsx, "hero-summary"), word for
+ * word, so llms.txt says what the page says. shared/seo-files.test.ts holds the two equal. */
+export const FORGE_SUMMARY =
+  "Forge Performance Systems is strength and conditioning software for coaches and athletes. A coach describes the training goal and Forge's AI drafts the full program: exercises, sets, reps, supersets and rest. Athletes log sets, meals and wellness check-ins on their phone, and the coach sees workload, compliance and injury-risk flags for the whole roster.";

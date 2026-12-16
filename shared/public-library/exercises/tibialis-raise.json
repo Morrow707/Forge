@@ -1,0 +1,106 @@
+{
+ "slug": "tibialis-raise",
+ "videoId": "D7C_aSqrlkg",
+ "uses": [
+  {
+   "sportSlug": "basketball",
+   "program": "Basketball Off-Season",
+   "seasonPhase": "off_season",
+   "part": "main",
+   "sets": 2,
+   "reps": "15",
+   "seconds": null,
+   "load": "Bodyweight",
+   "rest": "45 s"
+  },
+  {
+   "sportSlug": "basketball",
+   "program": "Basketball Pre-Season",
+   "seasonPhase": "pre_season",
+   "part": "main",
+   "sets": 2,
+   "reps": "15",
+   "seconds": null,
+   "load": "Bodyweight",
+   "rest": "45 s"
+  },
+  {
+   "sportSlug": "soccer",
+   "program": "Soccer Off-Season",
+   "seasonPhase": "off_season",
+   "part": "main",
+   "sets": 2,
+   "reps": "15",
+   "seconds": null,
+   "load": "Bodyweight",
+   "rest": "45 s"
+  },
+  {
+   "sportSlug": "track-sprints",
+   "program": "Track Sprints and Hurdles Off-Season",
+   "seasonPhase": "off_season",
+   "part": "care",
+   "sets": 2,
+   "reps": "15",
+   "seconds": null,
+   "load": "Bodyweight",
+   "rest": "60 s"
+  },
+  {
+   "sportSlug": "track-sprints",
+   "program": "Track Sprints and Hurdles Pre-Season",
+   "seasonPhase": "pre_season",
+   "part": "care",
+   "sets": 2,
+   "reps": "15",
+   "seconds": null,
+   "load": "Bodyweight",
+   "rest": "60 s"
+  },
+  {
+   "sportSlug": "track-sprints",
+   "program": "Track Sprints and Hurdles In-Season",
+   "seasonPhase": "in_season",
+   "part": "care",
+   "sets": 2,
+   "reps": "15",
+   "seconds": null,
+   "load": "Bodyweight",
+   "rest": "60 s"
+  },
+  {
+   "sportSlug": "cross-country",
+   "program": "Cross Country and Distance Off-Season",
+   "seasonPhase": "off_season",
+   "part": "care",
+   "sets": 2,
+   "reps": "15",
+   "seconds": null,
+   "load": "Bodyweight",
+   "rest": "60 s"
+  },
+  {
+   "sportSlug": "cross-country",
+   "program": "Cross Country and Distance Pre-Season",
+   "seasonPhase": "pre_season",
+   "part": "care",
+   "sets": 2,
+   "reps": "15",
+   "seconds": null,
+   "load": "Bodyweight",
+   "rest": "60 s"
+  },
+  {
+   "sportSlug": "cross-country",
+   "program": "Cross Country and Distance In-Season",
+   "seasonPhase": "in_season",
+   "part": "care",
+   "sets": 2,
+   "reps": "15",
+   "seconds": null,
+   "load": "Bodyweight",
+   "rest": "60 s"
+  }
+ ],
+ "swaps": []
+}

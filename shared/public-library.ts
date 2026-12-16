@@ -37,6 +37,42 @@ export type PublicExercise = {
   inSportPrograms: string[];
 };
 
+/** How one season program prescribes an exercise (one line per distinct prescription). */
+export type PublicExerciseUse = {
+  sportSlug: string;
+  program: string;
+  seasonPhase: string | null;
+  /** Where in the session it sits. */
+  part: "warmup" | "main" | "care";
+  sets: number | null;
+  reps: string | null;
+  seconds: number | null;
+  load: string | null;
+  rest: string | null;
+};
+
+/** A position version of a program that swaps this exercise in or out, with the program's reason. */
+export type PublicExerciseSwap = {
+  sportSlug: string;
+  program: string;
+  position: string;
+  replace: string;
+  with: string;
+  reason: string;
+  replaceSlug: string | null;
+  withSlug: string | null;
+};
+
+/** What an exercise page shows beyond the list entry, one file per exercise
+ * (shared/public-library/exercises/<slug>.json), fetched only on that page. */
+export type PublicExerciseDetail = {
+  slug: string;
+  /** The library's demo video (the 2026-11-23 ExLib match), as a YouTube id. */
+  videoId: string | null;
+  uses: PublicExerciseUse[];
+  swaps: PublicExerciseSwap[];
+};
+
 /** One line of a session: an exercise with whatever the program prescribes for it. */
 export type PublicProgramItem = {
   name: string;
@@ -118,7 +154,14 @@ export type PublicSportDef = PublicSportLink & {
  * index page does not carry every session of every sport. */
 export type PublicSportSummary = PublicSportDef & {
   programs: { name: string; seasonPhase: string | null; weeks: number; daysPerWeek: number | null }[];
+  /** The position (or event, weight class, boat) versions that change the program, each with a
+   * page of its own. A version that swaps nothing and adds nothing would repeat the sport page, so
+   * it has none. */
+  positions: PublicSportPosition[];
 };
+
+/** A position version with its own page: the name the programs use, and its address part. */
+export type PublicSportPosition = { slug: string; name: string };
 
 /** One sport page's whole data, in its own file (shared/public-library/sports/<slug>.json), so a
  * sport page loads only its own sport. */
@@ -181,10 +224,23 @@ export const SEASON_PHASE_LABEL: Record<string, string> = {
   return_to_training: "Return to training",
 };
 
+/** The anchor of a program's section on its sport page ("#off-season"), so other pages can link
+ * straight to it. The game-day warm-up has no season phase. */
+const PHASE_ANCHOR: Record<string, string> = {
+  off_season: "off-season",
+  pre_season: "pre-season",
+  in_season: "in-season",
+  post_season: "post-season",
+  return_to_training: "return-to-training",
+};
+export const phaseAnchor = (seasonPhase: string | null) =>
+  seasonPhase ? PHASE_ANCHOR[seasonPhase] ?? seasonPhase : "game-day";
+
 /** The page addresses. The sport page path carries the search phrase coaches type. */
 export const EXERCISE_INDEX_PATH = "/exercises";
 export const exercisePath = (slug: string) => `${EXERCISE_INDEX_PATH}/${slug}`;
 export const SPORT_INDEX_PATH = "/sports";
 export const sportPath = (slug: string) => `${SPORT_INDEX_PATH}/${slug}-strength-and-conditioning`;
+export const sportPositionPath = (sportSlug: string, positionSlug: string) => `${sportPath(sportSlug)}/${positionSlug}`;
 export const CARA_PATH = "/ncaa-cara-hour-tracking";
 export const ABOUT_PATH = "/about";

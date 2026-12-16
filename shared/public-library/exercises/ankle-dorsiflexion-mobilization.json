@@ -1,0 +1,29 @@
+{
+ "slug": "ankle-dorsiflexion-mobilization",
+ "videoId": "XJPur9D0gps",
+ "uses": [
+  {
+   "sportSlug": "basketball",
+   "program": "Basketball Game-Day Warm-Up",
+   "seasonPhase": null,
+   "part": "warmup",
+   "sets": 1,
+   "reps": "6 each side",
+   "seconds": null,
+   "load": null,
+   "rest": null
+  },
+  {
+   "sportSlug": "track-jumps",
+   "program": "Track Jumps Game-Day Warm-Up",
+   "seasonPhase": null,
+   "part": "warmup",
+   "sets": 1,
+   "reps": "6 each side",
+   "seconds": null,
+   "load": null,
+   "rest": null
+  }
+ ],
+ "swaps": []
+}

@@ -29,17 +29,24 @@ import CameraValidationPage from "@/pages/camera-validation";
 import MovementPage, { MovementIndexPage } from "@/pages/movement";
 import { MOVEMENTS } from "@shared/movement-library";
 import ExercisePage, { ExerciseIndexPage } from "@/pages/exercise-library";
-import SportPage, { SportIndexPage } from "@/pages/sport-programs";
+import SportPage, { SportIndexPage, SportPositionPage } from "@/pages/sport-programs";
 import CaraTrackingPage from "@/pages/cara-tracking";
 import AboutPage from "@/pages/about";
 import { LIBRARY_ROUTES } from "@shared/public-library-routes";
 import { provideSportData } from "@/lib/sport-program-data";
-import type { PublicSport } from "@shared/public-library";
+import { provideExerciseDetails } from "@/lib/exercise-detail-data";
+import type { PublicExerciseDetail, PublicSport } from "@shared/public-library";
 
-// The sport pages read their programs through a loader that suspends in the browser; here every
-// sport is handed in first so the page renders in one pass (client/src/lib/sport-program-data.ts).
+// The sport and exercise pages read their data through a loader that suspends in the browser;
+// here every file is handed in first so the page renders in one pass
+// (client/src/lib/page-data-loader.ts).
 provideSportData(
   Object.values(import.meta.glob<PublicSport>("@shared/public-library/sports/*.json", { eager: true, import: "default" })),
+);
+provideExerciseDetails(
+  Object.values(
+    import.meta.glob<PublicExerciseDetail>("@shared/public-library/exercises/*.json", { eager: true, import: "default" }),
+  ),
 );
 
 /** The route PATTERNS whose bodies are prerendered. A concrete path (/movements/back-squat)
@@ -58,6 +65,7 @@ export const PRERENDERED_BODY_PATTERNS = [
   "/exercises/:slug",
   "/sports",
   "/sports/:slug",
+  "/sports/:slug/:position",
   "/ncaa-cara-hour-tracking",
   "/about",
 ] as const;
@@ -101,6 +109,7 @@ export function renderPublicPage(path: string): string {
           <Route path="/exercises/:slug" component={ExercisePage} />
           <Route path="/sports" component={SportIndexPage} />
           <Route path="/sports/:slug" component={SportPage} />
+          <Route path="/sports/:slug/:position" component={SportPositionPage} />
           <Route path="/ncaa-cara-hour-tracking" component={CaraTrackingPage} />
           <Route path="/about" component={AboutPage} />
         </Switch>

@@ -1,0 +1,144 @@
+{
+ "slug": "barbell-shoulder-press",
+ "videoId": "SghcupXGdHA",
+ "uses": [
+  {
+   "sportSlug": "baseball",
+   "program": "Baseball Off-Season",
+   "seasonPhase": "off_season",
+   "part": "main",
+   "sets": 3,
+   "reps": "8",
+   "seconds": null,
+   "load": "65-70% 1RM",
+   "rest": "90 s"
+  },
+  {
+   "sportSlug": "baseball",
+   "program": "Baseball Off-Season",
+   "seasonPhase": "off_season",
+   "part": "main",
+   "sets": 3,
+   "reps": "5",
+   "seconds": null,
+   "load": "80-85% 1RM",
+   "rest": "3 min"
+  },
+  {
+   "sportSlug": "softball",
+   "program": "Softball Off-Season",
+   "seasonPhase": "off_season",
+   "part": "main",
+   "sets": 3,
+   "reps": "8",
+   "seconds": null,
+   "load": "65-70% 1RM",
+   "rest": "90 s"
+  },
+  {
+   "sportSlug": "softball",
+   "program": "Softball Off-Season",
+   "seasonPhase": "off_season",
+   "part": "main",
+   "sets": 3,
+   "reps": "5",
+   "seconds": null,
+   "load": "80-85% 1RM",
+   "rest": "3 min"
+  },
+  {
+   "sportSlug": "rugby",
+   "program": "Rugby Off-Season",
+   "seasonPhase": "off_season",
+   "part": "main",
+   "sets": 3,
+   "reps": "10",
+   "seconds": null,
+   "load": "60-65% 1RM",
+   "rest": "75 s"
+  },
+  {
+   "sportSlug": "rugby",
+   "program": "Rugby Off-Season",
+   "seasonPhase": "off_season",
+   "part": "main",
+   "sets": 3,
+   "reps": "6",
+   "seconds": null,
+   "load": "75-80% 1RM",
+   "rest": "2 min"
+  }
+ ],
+ "swaps": [
+  {
+   "sportSlug": "baseball",
+   "program": "Baseball Off-Season",
+   "position": "pitcher",
+   "replace": "Barbell Shoulder Press",
+   "with": "Landmine Press",
+   "reason": "The angled press keeps pitching shoulders out of a heavy overhead position.",
+   "replaceSlug": "barbell-shoulder-press",
+   "withSlug": "landmine-press"
+  },
+  {
+   "sportSlug": "baseball",
+   "program": "Baseball Off-Season",
+   "position": "catcher",
+   "replace": "Barbell Shoulder Press",
+   "with": "Single-Arm Landmine Press",
+   "reason": "Catchers throw a lot too; the angled press is easier on the arm.",
+   "replaceSlug": "barbell-shoulder-press",
+   "withSlug": "single-arm-landmine-press"
+  },
+  {
+   "sportSlug": "softball",
+   "program": "Softball Off-Season",
+   "position": "pitcher",
+   "replace": "Barbell Shoulder Press",
+   "with": "Landmine Press",
+   "reason": "The angled press keeps pitching shoulders out of a heavy overhead position.",
+   "replaceSlug": "barbell-shoulder-press",
+   "withSlug": "landmine-press"
+  },
+  {
+   "sportSlug": "softball",
+   "program": "Softball Off-Season",
+   "position": "catcher",
+   "replace": "Barbell Shoulder Press",
+   "with": "Single-Arm Landmine Press",
+   "reason": "Catchers throw a lot too; the angled press is easier on the arm.",
+   "replaceSlug": "barbell-shoulder-press",
+   "withSlug": "single-arm-landmine-press"
+  },
+  {
+   "sportSlug": "rugby",
+   "program": "Rugby Off-Season",
+   "position": "forwards",
+   "replace": "Landmine Press",
+   "with": "Barbell Shoulder Press",
+   "reason": "More overhead strength for lineout lifting.",
+   "replaceSlug": "landmine-press",
+   "withSlug": "barbell-shoulder-press"
+  },
+  {
+   "sportSlug": "rugby",
+   "program": "Rugby Pre-Season",
+   "position": "forwards",
+   "replace": "Landmine Press",
+   "with": "Barbell Shoulder Press",
+   "reason": "More overhead strength for lineout lifting.",
+   "replaceSlug": "landmine-press",
+   "withSlug": "barbell-shoulder-press"
+  },
+  {
+   "sportSlug": "rugby",
+   "program": "Rugby In-Season",
+   "position": "forwards",
+   "replace": "Landmine Press",
+   "with": "Barbell Shoulder Press",
+   "reason": "More overhead strength for lineout lifting.",
+   "replaceSlug": "landmine-press",
+   "withSlug": "barbell-shoulder-press"
+  }
+ ]
+}

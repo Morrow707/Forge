@@ -1,0 +1,29 @@
+{
+ "slug": "reverse-lunge-with-torso-rotation",
+ "videoId": null,
+ "uses": [
+  {
+   "sportSlug": "golf",
+   "program": "Golf Game-Day Warm-Up",
+   "seasonPhase": null,
+   "part": "warmup",
+   "sets": 1,
+   "reps": "4 each side",
+   "seconds": null,
+   "load": null,
+   "rest": null
+  },
+  {
+   "sportSlug": "golf",
+   "program": "Golf Game-Day Warm-Up",
+   "seasonPhase": null,
+   "part": "warmup",
+   "sets": 1,
+   "reps": "3 each side",
+   "seconds": null,
+   "load": null,
+   "rest": null
+  }
+ ],
+ "swaps": []
+}

@@ -1,0 +1,150 @@
+{
+ "slug": "dumbbell-box-step-up",
+ "videoId": "UOCx7g9YGGw",
+ "uses": [
+  {
+   "sportSlug": "baseball",
+   "program": "Baseball Off-Season",
+   "seasonPhase": "off_season",
+   "part": "main",
+   "sets": 3,
+   "reps": "8 each side",
+   "seconds": null,
+   "load": "RPE 7",
+   "rest": "90 s"
+  },
+  {
+   "sportSlug": "softball",
+   "program": "Softball Off-Season",
+   "seasonPhase": "off_season",
+   "part": "main",
+   "sets": 3,
+   "reps": "8 each side",
+   "seconds": null,
+   "load": "RPE 7",
+   "rest": "90 s"
+  },
+  {
+   "sportSlug": "basketball",
+   "program": "Basketball Off-Season",
+   "seasonPhase": "off_season",
+   "part": "main",
+   "sets": 3,
+   "reps": "6 each side",
+   "seconds": null,
+   "load": "RPE 8",
+   "rest": "2 min"
+  },
+  {
+   "sportSlug": "volleyball",
+   "program": "Volleyball Off-Season",
+   "seasonPhase": "off_season",
+   "part": "main",
+   "sets": 3,
+   "reps": "6 each side",
+   "seconds": null,
+   "load": "RPE 8",
+   "rest": "2 min"
+  },
+  {
+   "sportSlug": "soccer",
+   "program": "Soccer Off-Season",
+   "seasonPhase": "off_season",
+   "part": "main",
+   "sets": 3,
+   "reps": "6 each side",
+   "seconds": null,
+   "load": "RPE 8",
+   "rest": "2 min"
+  },
+  {
+   "sportSlug": "swimming",
+   "program": "Swimming Off-Season",
+   "seasonPhase": "off_season",
+   "part": "main",
+   "sets": 3,
+   "reps": "10 each side",
+   "seconds": null,
+   "load": "RPE 7",
+   "rest": "75 s"
+  },
+  {
+   "sportSlug": "swimming",
+   "program": "Swimming Off-Season",
+   "seasonPhase": "off_season",
+   "part": "main",
+   "sets": 3,
+   "reps": "6 each side",
+   "seconds": null,
+   "load": "RPE 8",
+   "rest": "2 min"
+  },
+  {
+   "sportSlug": "swimming",
+   "program": "Swimming Pre-Season",
+   "seasonPhase": "pre_season",
+   "part": "main",
+   "sets": 3,
+   "reps": "5 each side",
+   "seconds": null,
+   "load": "RPE 8",
+   "rest": "2 min"
+  },
+  {
+   "sportSlug": "tennis",
+   "program": "Tennis Off-Season",
+   "seasonPhase": "off_season",
+   "part": "main",
+   "sets": 3,
+   "reps": "8 each side",
+   "seconds": null,
+   "load": "RPE 7",
+   "rest": "90 s"
+  },
+  {
+   "sportSlug": "tennis",
+   "program": "Tennis Pre-Season",
+   "seasonPhase": "pre_season",
+   "part": "main",
+   "sets": 3,
+   "reps": "5 each side",
+   "seconds": null,
+   "load": "RPE 8",
+   "rest": "2 min"
+  },
+  {
+   "sportSlug": "cheer-and-dance",
+   "program": "Cheer and Dance Off-Season",
+   "seasonPhase": "off_season",
+   "part": "main",
+   "sets": 3,
+   "reps": "10 each",
+   "seconds": null,
+   "load": "RPE 7",
+   "rest": "75 s"
+  },
+  {
+   "sportSlug": "cheer-and-dance",
+   "program": "Cheer and Dance Off-Season",
+   "seasonPhase": "off_season",
+   "part": "main",
+   "sets": 3,
+   "reps": "6 each",
+   "seconds": null,
+   "load": "RPE 8",
+   "rest": "2 min"
+  },
+  {
+   "sportSlug": "cheer-and-dance",
+   "program": "Cheer and Dance Pre-Season",
+   "seasonPhase": "pre_season",
+   "part": "main",
+   "sets": 3,
+   "reps": "6 each",
+   "seconds": null,
+   "load": "RPE 7-8",
+   "rest": "90 s"
+  }
+ ],
+ "swaps": []
+}

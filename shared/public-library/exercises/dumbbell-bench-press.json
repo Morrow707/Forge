@@ -1,0 +1,325 @@
+{
+ "slug": "dumbbell-bench-press",
+ "videoId": "jyK7yFL9-z8",
+ "uses": [
+  {
+   "sportSlug": "baseball",
+   "program": "Baseball Off-Season",
+   "seasonPhase": "off_season",
+   "part": "main",
+   "sets": 3,
+   "reps": "6",
+   "seconds": null,
+   "load": "RPE 8",
+   "rest": "2 min"
+  },
+  {
+   "sportSlug": "softball",
+   "program": "Softball Off-Season",
+   "seasonPhase": "off_season",
+   "part": "main",
+   "sets": 3,
+   "reps": "6",
+   "seconds": null,
+   "load": "RPE 8",
+   "rest": "2 min"
+  },
+  {
+   "sportSlug": "basketball",
+   "program": "Basketball Off-Season",
+   "seasonPhase": "off_season",
+   "part": "main",
+   "sets": 3,
+   "reps": "10",
+   "seconds": null,
+   "load": "RPE 7",
+   "rest": "90 s"
+  },
+  {
+   "sportSlug": "volleyball",
+   "program": "Volleyball Off-Season",
+   "seasonPhase": "off_season",
+   "part": "main",
+   "sets": 3,
+   "reps": "10",
+   "seconds": null,
+   "load": "RPE 7",
+   "rest": "90 s"
+  },
+  {
+   "sportSlug": "volleyball",
+   "program": "Volleyball Off-Season",
+   "seasonPhase": "off_season",
+   "part": "main",
+   "sets": 4,
+   "reps": "6",
+   "seconds": null,
+   "load": "RPE 8",
+   "rest": "2 min"
+  },
+  {
+   "sportSlug": "volleyball",
+   "program": "Volleyball Pre-Season",
+   "seasonPhase": "pre_season",
+   "part": "main",
+   "sets": 3,
+   "reps": "5",
+   "seconds": null,
+   "load": "RPE 8",
+   "rest": "2 min"
+  },
+  {
+   "sportSlug": "soccer",
+   "program": "Soccer Off-Season",
+   "seasonPhase": "off_season",
+   "part": "main",
+   "sets": 4,
+   "reps": "6",
+   "seconds": null,
+   "load": "RPE 8",
+   "rest": "2 min"
+  },
+  {
+   "sportSlug": "soccer",
+   "program": "Soccer In-Season",
+   "seasonPhase": "in_season",
+   "part": "main",
+   "sets": 2,
+   "reps": "5",
+   "seconds": null,
+   "load": "RPE 7",
+   "rest": "2 min"
+  },
+  {
+   "sportSlug": "field-hockey",
+   "program": "Field Hockey Off-Season",
+   "seasonPhase": "off_season",
+   "part": "main",
+   "sets": 3,
+   "reps": "10",
+   "seconds": null,
+   "load": "RPE 7",
+   "rest": "75 s"
+  },
+  {
+   "sportSlug": "field-hockey",
+   "program": "Field Hockey Off-Season",
+   "seasonPhase": "off_season",
+   "part": "main",
+   "sets": 3,
+   "reps": "6",
+   "seconds": null,
+   "load": "RPE 8",
+   "rest": "2 min"
+  },
+  {
+   "sportSlug": "field-hockey",
+   "program": "Field Hockey Pre-Season",
+   "seasonPhase": "pre_season",
+   "part": "main",
+   "sets": 3,
+   "reps": "6",
+   "seconds": null,
+   "load": "RPE 7-8",
+   "rest": "90 s"
+  },
+  {
+   "sportSlug": "track-sprints",
+   "program": "Track Sprints and Hurdles In-Season",
+   "seasonPhase": "in_season",
+   "part": "main",
+   "sets": 2,
+   "reps": "5",
+   "seconds": null,
+   "load": "RPE 7",
+   "rest": "2 min"
+  },
+  {
+   "sportSlug": "track-throws",
+   "program": "Track Throws Off-Season",
+   "seasonPhase": "off_season",
+   "part": "main",
+   "sets": 3,
+   "reps": "10",
+   "seconds": null,
+   "load": "RPE 7",
+   "rest": "75 s"
+  },
+  {
+   "sportSlug": "swimming",
+   "program": "Swimming Off-Season",
+   "seasonPhase": "off_season",
+   "part": "main",
+   "sets": 3,
+   "reps": "10",
+   "seconds": null,
+   "load": "RPE 7",
+   "rest": "75 s"
+  },
+  {
+   "sportSlug": "swimming",
+   "program": "Swimming Off-Season",
+   "seasonPhase": "off_season",
+   "part": "main",
+   "sets": 3,
+   "reps": "6",
+   "seconds": null,
+   "load": "RPE 8",
+   "rest": "2 min"
+  },
+  {
+   "sportSlug": "tennis",
+   "program": "Tennis Off-Season",
+   "seasonPhase": "off_season",
+   "part": "main",
+   "sets": 3,
+   "reps": "6",
+   "seconds": null,
+   "load": "RPE 8",
+   "rest": "2 min"
+  },
+  {
+   "sportSlug": "golf",
+   "program": "Golf Off-Season",
+   "seasonPhase": "off_season",
+   "part": "main",
+   "sets": 4,
+   "reps": "6",
+   "seconds": null,
+   "load": "RPE 8",
+   "rest": "2 min"
+  }
+ ],
+ "swaps": [
+  {
+   "sportSlug": "baseball",
+   "program": "Baseball Off-Season",
+   "position": "pitcher",
+   "replace": "Dumbbell Bench Press",
+   "with": "Push-Up",
+   "reason": "A free shoulder blade suits the throwing shoulder better than a heavy bench.",
+   "replaceSlug": "dumbbell-bench-press",
+   "withSlug": "push-up"
+  },
+  {
+   "sportSlug": "softball",
+   "program": "Softball Off-Season",
+   "position": "pitcher",
+   "replace": "Dumbbell Bench Press",
+   "with": "Push-Up",
+   "reason": "A free shoulder blade suits the throwing shoulder better than a heavy bench.",
+   "replaceSlug": "dumbbell-bench-press",
+   "withSlug": "push-up"
+  },
+  {
+   "sportSlug": "football",
+   "program": "American Football Off-Season",
+   "position": "quarterback",
+   "replace": "Bench Press",
+   "with": "Dumbbell Bench Press",
+   "reason": "Lets the throwing shoulder find its own path under load.",
+   "replaceSlug": "bench-press",
+   "withSlug": "dumbbell-bench-press"
+  },
+  {
+   "sportSlug": "football",
+   "program": "American Football Off-Season",
+   "position": "specialists",
+   "replace": "Bench Press",
+   "with": "Dumbbell Bench Press",
+   "reason": "Upper-body strength without chasing a max.",
+   "replaceSlug": "bench-press",
+   "withSlug": "dumbbell-bench-press"
+  },
+  {
+   "sportSlug": "football",
+   "program": "American Football Pre-Season",
+   "position": "quarterback",
+   "replace": "Bench Press",
+   "with": "Dumbbell Bench Press",
+   "reason": "Lets the throwing shoulder find its own path under load.",
+   "replaceSlug": "bench-press",
+   "withSlug": "dumbbell-bench-press"
+  },
+  {
+   "sportSlug": "football",
+   "program": "American Football Pre-Season",
+   "position": "specialists",
+   "replace": "Bench Press",
+   "with": "Dumbbell Bench Press",
+   "reason": "Upper-body strength without chasing a max.",
+   "replaceSlug": "bench-press",
+   "withSlug": "dumbbell-bench-press"
+  },
+  {
+   "sportSlug": "football",
+   "program": "American Football In-Season",
+   "position": "quarterback",
+   "replace": "Bench Press",
+   "with": "Dumbbell Bench Press",
+   "reason": "Lets the throwing shoulder find its own path under load.",
+   "replaceSlug": "bench-press",
+   "withSlug": "dumbbell-bench-press"
+  },
+  {
+   "sportSlug": "football",
+   "program": "American Football In-Season",
+   "position": "specialists",
+   "replace": "Bench Press",
+   "with": "Dumbbell Bench Press",
+   "reason": "Upper-body strength without chasing a max.",
+   "replaceSlug": "bench-press",
+   "withSlug": "dumbbell-bench-press"
+  },
+  {
+   "sportSlug": "basketball",
+   "program": "Basketball Off-Season",
+   "position": "post",
+   "replace": "Push-Up",
+   "with": "Dumbbell Bench Press",
+   "reason": "More pressing strength for contact in the paint.",
+   "replaceSlug": "push-up",
+   "withSlug": "dumbbell-bench-press"
+  },
+  {
+   "sportSlug": "soccer",
+   "program": "Soccer Off-Season",
+   "position": "goalkeeper",
+   "replace": "Push-Up",
+   "with": "Dumbbell Bench Press",
+   "reason": "More pressing strength for landing on the arms and distributing the ball.",
+   "replaceSlug": "push-up",
+   "withSlug": "dumbbell-bench-press"
+  },
+  {
+   "sportSlug": "track-throws",
+   "program": "Track Throws Off-Season",
+   "position": "Javelin",
+   "replace": "Bench Press",
+   "with": "Dumbbell Bench Press",
+   "reason": "Lets the shoulder find its own path; the javelin needs a healthy shoulder more than a big bench.",
+   "replaceSlug": "bench-press",
+   "withSlug": "dumbbell-bench-press"
+  },
+  {
+   "sportSlug": "track-throws",
+   "program": "Track Throws Pre-Season",
+   "position": "Javelin",
+   "replace": "Bench Press",
+   "with": "Dumbbell Bench Press",
+   "reason": "Lets the shoulder find its own path; the javelin needs a healthy shoulder more than a big bench.",
+   "replaceSlug": "bench-press",
+   "withSlug": "dumbbell-bench-press"
+  },
+  {
+   "sportSlug": "track-throws",
+   "program": "Track Throws In-Season",
+   "position": "Javelin",
+   "replace": "Bench Press",
+   "with": "Dumbbell Bench Press",
+   "reason": "Lets the shoulder find its own path; the javelin needs a healthy shoulder more than a big bench.",
+   "replaceSlug": "bench-press",
+   "withSlug": "dumbbell-bench-press"
+  }
+ ]
+}

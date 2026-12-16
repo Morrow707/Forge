@@ -1,0 +1,37 @@
+{
+ "slug": "dip",
+ "videoId": "-hzIadBRnqQ",
+ "uses": [],
+ "swaps": [
+  {
+   "sportSlug": "wrestling",
+   "program": "Wrestling Off-Season",
+   "position": "lighter weight classes",
+   "replace": "Push-Up",
+   "with": "Dip",
+   "reason": "Bodyweight pressing is light work for a lighter wrestler; a dip keeps it near the rep target.",
+   "replaceSlug": "push-up",
+   "withSlug": "dip"
+  },
+  {
+   "sportSlug": "wrestling",
+   "program": "Wrestling Pre-Season",
+   "position": "lighter weight classes",
+   "replace": "Push-Up",
+   "with": "Dip",
+   "reason": "Bodyweight pressing is light work for a lighter wrestler; a dip keeps it near the rep target.",
+   "replaceSlug": "push-up",
+   "withSlug": "dip"
+  },
+  {
+   "sportSlug": "wrestling",
+   "program": "Wrestling In-Season",
+   "position": "lighter weight classes",
+   "replace": "Push-Up",
+   "with": "Dip",
+   "reason": "Bodyweight pressing is light work for a lighter wrestler; a dip keeps it near the rep target.",
+   "replaceSlug": "push-up",
+   "withSlug": "dip"
+  }
+ ]
+}

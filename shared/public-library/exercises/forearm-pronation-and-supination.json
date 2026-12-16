@@ -1,0 +1,73 @@
+{
+ "slug": "forearm-pronation-and-supination",
+ "videoId": null,
+ "uses": [
+  {
+   "sportSlug": "golf",
+   "program": "Golf Off-Season",
+   "seasonPhase": "off_season",
+   "part": "care",
+   "sets": 2,
+   "reps": "12 each side",
+   "seconds": null,
+   "load": "Light dumbbell",
+   "rest": "30 s"
+  },
+  {
+   "sportSlug": "golf",
+   "program": "Golf Pre-Season",
+   "seasonPhase": "pre_season",
+   "part": "care",
+   "sets": 2,
+   "reps": "12 each side",
+   "seconds": null,
+   "load": "Light dumbbell",
+   "rest": "30 s"
+  },
+  {
+   "sportSlug": "golf",
+   "program": "Golf In-Season",
+   "seasonPhase": "in_season",
+   "part": "care",
+   "sets": 2,
+   "reps": "12 each side",
+   "seconds": null,
+   "load": "Light dumbbell",
+   "rest": "30 s"
+  },
+  {
+   "sportSlug": "cheer-and-dance",
+   "program": "Cheer and Dance Off-Season",
+   "seasonPhase": "off_season",
+   "part": "care",
+   "sets": 2,
+   "reps": "10 each",
+   "seconds": null,
+   "load": "Light dumbbell (RPE 5)",
+   "rest": "45 s"
+  },
+  {
+   "sportSlug": "cheer-and-dance",
+   "program": "Cheer and Dance Pre-Season",
+   "seasonPhase": "pre_season",
+   "part": "care",
+   "sets": 2,
+   "reps": "10 each",
+   "seconds": null,
+   "load": "Light dumbbell (RPE 5)",
+   "rest": "45 s"
+  },
+  {
+   "sportSlug": "cheer-and-dance",
+   "program": "Cheer and Dance In-Season",
+   "seasonPhase": "in_season",
+   "part": "care",
+   "sets": 2,
+   "reps": "10 each",
+   "seconds": null,
+   "load": "Light dumbbell (RPE 5)",
+   "rest": "45 s"
+  }
+ ],
+ "swaps": []
+}

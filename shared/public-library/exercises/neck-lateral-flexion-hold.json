@@ -1,0 +1,150 @@
+{
+ "slug": "neck-lateral-flexion-hold",
+ "videoId": null,
+ "uses": [
+  {
+   "sportSlug": "football",
+   "program": "American Football Off-Season",
+   "seasonPhase": "off_season",
+   "part": "care",
+   "sets": 3,
+   "reps": "10 s each side",
+   "seconds": null,
+   "load": "Self-resisted, firm",
+   "rest": "30 s"
+  },
+  {
+   "sportSlug": "football",
+   "program": "American Football Pre-Season",
+   "seasonPhase": "pre_season",
+   "part": "care",
+   "sets": 3,
+   "reps": "10 s each side",
+   "seconds": null,
+   "load": "Self-resisted, firm",
+   "rest": "30 s"
+  },
+  {
+   "sportSlug": "football",
+   "program": "American Football In-Season",
+   "seasonPhase": "in_season",
+   "part": "care",
+   "sets": 3,
+   "reps": "10 s each side",
+   "seconds": null,
+   "load": "Self-resisted, firm",
+   "rest": "30 s"
+  },
+  {
+   "sportSlug": "wrestling",
+   "program": "Wrestling Off-Season",
+   "seasonPhase": "off_season",
+   "part": "care",
+   "sets": 3,
+   "reps": "10 s each side",
+   "seconds": null,
+   "load": "Self-resisted, firm",
+   "rest": "30 s"
+  },
+  {
+   "sportSlug": "wrestling",
+   "program": "Wrestling Pre-Season",
+   "seasonPhase": "pre_season",
+   "part": "care",
+   "sets": 3,
+   "reps": "10 s each side",
+   "seconds": null,
+   "load": "Self-resisted, firm",
+   "rest": "30 s"
+  },
+  {
+   "sportSlug": "wrestling",
+   "program": "Wrestling In-Season",
+   "seasonPhase": "in_season",
+   "part": "care",
+   "sets": 3,
+   "reps": "10 s each side",
+   "seconds": null,
+   "load": "Self-resisted, firm",
+   "rest": "30 s"
+  },
+  {
+   "sportSlug": "wrestling",
+   "program": "Wrestling Post-Season",
+   "seasonPhase": "post_season",
+   "part": "care",
+   "sets": 3,
+   "reps": "10 s each side",
+   "seconds": null,
+   "load": "Self-resisted, firm",
+   "rest": "30 s"
+  },
+  {
+   "sportSlug": "wrestling",
+   "program": "Wrestling Game-Day Warm-Up",
+   "seasonPhase": null,
+   "part": "warmup",
+   "sets": 1,
+   "reps": null,
+   "seconds": 10,
+   "load": null,
+   "rest": null
+  },
+  {
+   "sportSlug": "rugby",
+   "program": "Rugby Off-Season",
+   "seasonPhase": "off_season",
+   "part": "care",
+   "sets": 3,
+   "reps": "10 s each side",
+   "seconds": null,
+   "load": "Self-resisted, firm",
+   "rest": "30 s"
+  },
+  {
+   "sportSlug": "rugby",
+   "program": "Rugby Pre-Season",
+   "seasonPhase": "pre_season",
+   "part": "care",
+   "sets": 3,
+   "reps": "10 s each side",
+   "seconds": null,
+   "load": "Self-resisted, firm",
+   "rest": "30 s"
+  },
+  {
+   "sportSlug": "rugby",
+   "program": "Rugby In-Season",
+   "seasonPhase": "in_season",
+   "part": "care",
+   "sets": 3,
+   "reps": "10 s each side",
+   "seconds": null,
+   "load": "Self-resisted, firm",
+   "rest": "30 s"
+  },
+  {
+   "sportSlug": "rugby",
+   "program": "Rugby Post-Season",
+   "seasonPhase": "post_season",
+   "part": "care",
+   "sets": 3,
+   "reps": "10 s each side",
+   "seconds": null,
+   "load": "Self-resisted, firm",
+   "rest": "30 s"
+  },
+  {
+   "sportSlug": "rugby",
+   "program": "Rugby Game-Day Warm-Up",
+   "seasonPhase": null,
+   "part": "warmup",
+   "sets": 1,
+   "reps": null,
+   "seconds": 10,
+   "load": null,
+   "rest": null
+  }
+ ],
+ "swaps": []
+}

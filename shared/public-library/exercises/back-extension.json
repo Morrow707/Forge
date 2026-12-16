@@ -1,0 +1,17 @@
+{
+ "slug": "back-extension",
+ "videoId": "C4bMFMKK8iM",
+ "uses": [],
+ "swaps": [
+  {
+   "sportSlug": "swimming",
+   "program": "Swimming Off-Season",
+   "position": "Butterfly",
+   "replace": "Romanian Deadlift",
+   "with": "Back Extension",
+   "reason": "Trains the low back through range with a lighter load; the dolphin kick already asks for repeated arching.",
+   "replaceSlug": "romanian-deadlift",
+   "withSlug": "back-extension"
+  }
+ ]
+}

@@ -1,0 +1,51 @@
+{
+ "slug": "wall-sprint-drill",
+ "videoId": null,
+ "uses": [
+  {
+   "sportSlug": "track-sprints",
+   "program": "Track Sprints and Hurdles Off-Season",
+   "seasonPhase": "off_season",
+   "part": "warmup",
+   "sets": 2,
+   "reps": null,
+   "seconds": 10,
+   "load": null,
+   "rest": null
+  },
+  {
+   "sportSlug": "track-sprints",
+   "program": "Track Sprints and Hurdles Pre-Season",
+   "seasonPhase": "pre_season",
+   "part": "warmup",
+   "sets": 2,
+   "reps": null,
+   "seconds": 10,
+   "load": null,
+   "rest": null
+  },
+  {
+   "sportSlug": "track-sprints",
+   "program": "Track Sprints and Hurdles In-Season",
+   "seasonPhase": "in_season",
+   "part": "warmup",
+   "sets": 2,
+   "reps": null,
+   "seconds": 10,
+   "load": null,
+   "rest": null
+  },
+  {
+   "sportSlug": "track-sprints",
+   "program": "Track Sprints and Hurdles Game-Day Warm-Up",
+   "seasonPhase": null,
+   "part": "warmup",
+   "sets": 2,
+   "reps": null,
+   "seconds": 10,
+   "load": null,
+   "rest": null
+  }
+ ],
+ "swaps": []
+}

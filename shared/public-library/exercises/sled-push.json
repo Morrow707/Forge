@@ -1,0 +1,120 @@
+{
+ "slug": "sled-push",
+ "videoId": null,
+ "uses": [
+  {
+   "sportSlug": "football",
+   "program": "American Football Off-Season",
+   "seasonPhase": "off_season",
+   "part": "main",
+   "sets": 6,
+   "reps": "15 m",
+   "seconds": null,
+   "load": "Moderate sled, fast steps",
+   "rest": "60 s"
+  },
+  {
+   "sportSlug": "ice-hockey",
+   "program": "Ice Hockey Off-Season",
+   "seasonPhase": "off_season",
+   "part": "main",
+   "sets": 6,
+   "reps": "15 m",
+   "seconds": null,
+   "load": "Moderate sled",
+   "rest": "60 s"
+  }
+ ],
+ "swaps": [
+  {
+   "sportSlug": "football",
+   "program": "American Football Off-Season",
+   "position": "linemen",
+   "replace": "Lateral Bound",
+   "with": "Sled Push",
+   "reason": "Short, heavy drives match line play; keeps the conditioning to line-play work-to-rest ratios.",
+   "replaceSlug": "lateral-bound",
+   "withSlug": "sled-push"
+  },
+  {
+   "sportSlug": "football",
+   "program": "American Football Off-Season",
+   "position": "skill players",
+   "replace": "Sled Push",
+   "with": "Repeated Broad Jump",
+   "reason": "For receivers, backs and defensive backs, jump power is the link between strength and change of direction.",
+   "replaceSlug": "sled-push",
+   "withSlug": "repeated-broad-jump"
+  },
+  {
+   "sportSlug": "football",
+   "program": "American Football Pre-Season",
+   "position": "linemen",
+   "replace": "Lateral Bound",
+   "with": "Sled Push",
+   "reason": "Short, heavy drives match line play; keeps the conditioning to line-play work-to-rest ratios.",
+   "replaceSlug": "lateral-bound",
+   "withSlug": "sled-push"
+  },
+  {
+   "sportSlug": "football",
+   "program": "American Football Pre-Season",
+   "position": "skill players",
+   "replace": "Sled Push",
+   "with": "Repeated Broad Jump",
+   "reason": "For receivers, backs and defensive backs, jump power is the link between strength and change of direction.",
+   "replaceSlug": "sled-push",
+   "withSlug": "repeated-broad-jump"
+  },
+  {
+   "sportSlug": "football",
+   "program": "American Football In-Season",
+   "position": "linemen",
+   "replace": "Lateral Bound",
+   "with": "Sled Push",
+   "reason": "Short, heavy drives match line play; keeps the conditioning to line-play work-to-rest ratios.",
+   "replaceSlug": "lateral-bound",
+   "withSlug": "sled-push"
+  },
+  {
+   "sportSlug": "football",
+   "program": "American Football In-Season",
+   "position": "skill players",
+   "replace": "Sled Push",
+   "with": "Repeated Broad Jump",
+   "reason": "For receivers, backs and defensive backs, jump power is the link between strength and change of direction.",
+   "replaceSlug": "sled-push",
+   "withSlug": "repeated-broad-jump"
+  },
+  {
+   "sportSlug": "rugby",
+   "program": "Rugby Off-Season",
+   "position": "forwards",
+   "replace": "Lateral Bound",
+   "with": "Sled Push",
+   "reason": "Forwards make far more collisions and scrum and maul efforts; a heavy drive fits the job.",
+   "replaceSlug": "lateral-bound",
+   "withSlug": "sled-push"
+  },
+  {
+   "sportSlug": "rugby",
+   "program": "Rugby Pre-Season",
+   "position": "forwards",
+   "replace": "Lateral Bound",
+   "with": "Sled Push",
+   "reason": "Forwards make far more collisions and scrum and maul efforts; a heavy drive fits the job.",
+   "replaceSlug": "lateral-bound",
+   "withSlug": "sled-push"
+  },
+  {
+   "sportSlug": "rugby",
+   "program": "Rugby In-Season",
+   "position": "forwards",
+   "replace": "Lateral Bound",
+   "with": "Sled Push",
+   "reason": "Forwards make far more collisions and scrum and maul efforts; a heavy drive fits the job.",
+   "replaceSlug": "lateral-bound",
+   "withSlug": "sled-push"
+  }
+ ]
+}

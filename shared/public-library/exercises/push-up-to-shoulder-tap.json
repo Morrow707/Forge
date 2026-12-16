@@ -1,0 +1,29 @@
+{
+ "slug": "push-up-to-shoulder-tap",
+ "videoId": null,
+ "uses": [
+  {
+   "sportSlug": "rugby",
+   "program": "Rugby Off-Season",
+   "seasonPhase": "off_season",
+   "part": "care",
+   "sets": 2,
+   "reps": "8 each",
+   "seconds": null,
+   "load": "Bodyweight",
+   "rest": "45 s"
+  },
+  {
+   "sportSlug": "rugby",
+   "program": "Rugby Pre-Season",
+   "seasonPhase": "pre_season",
+   "part": "care",
+   "sets": 2,
+   "reps": "8 each",
+   "seconds": null,
+   "load": "Bodyweight",
+   "rest": "45 s"
+  }
+ ],
+ "swaps": []
+}

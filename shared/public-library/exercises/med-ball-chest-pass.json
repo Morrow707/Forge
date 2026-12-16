@@ -1,0 +1,358 @@
+{
+ "slug": "med-ball-chest-pass",
+ "videoId": "fYfeSf4e6nE",
+ "uses": [
+  {
+   "sportSlug": "baseball",
+   "program": "Baseball Off-Season",
+   "seasonPhase": "off_season",
+   "part": "main",
+   "sets": 3,
+   "reps": "6",
+   "seconds": null,
+   "load": "Bodyweight",
+   "rest": "2 min"
+  },
+  {
+   "sportSlug": "baseball",
+   "program": "Baseball Off-Season",
+   "seasonPhase": "off_season",
+   "part": "main",
+   "sets": 3,
+   "reps": "5",
+   "seconds": null,
+   "load": "Bodyweight",
+   "rest": "2 min"
+  },
+  {
+   "sportSlug": "baseball",
+   "program": "Baseball In-Season",
+   "seasonPhase": "in_season",
+   "part": "main",
+   "sets": 2,
+   "reps": "4",
+   "seconds": null,
+   "load": "Bodyweight",
+   "rest": "2 min"
+  },
+  {
+   "sportSlug": "softball",
+   "program": "Softball Off-Season",
+   "seasonPhase": "off_season",
+   "part": "main",
+   "sets": 3,
+   "reps": "6",
+   "seconds": null,
+   "load": "Bodyweight",
+   "rest": "2 min"
+  },
+  {
+   "sportSlug": "softball",
+   "program": "Softball Off-Season",
+   "seasonPhase": "off_season",
+   "part": "main",
+   "sets": 3,
+   "reps": "5",
+   "seconds": null,
+   "load": "Bodyweight",
+   "rest": "2 min"
+  },
+  {
+   "sportSlug": "softball",
+   "program": "Softball In-Season",
+   "seasonPhase": "in_season",
+   "part": "main",
+   "sets": 2,
+   "reps": "4",
+   "seconds": null,
+   "load": "Bodyweight",
+   "rest": "2 min"
+  },
+  {
+   "sportSlug": "football",
+   "program": "American Football Off-Season",
+   "seasonPhase": "off_season",
+   "part": "warmup",
+   "sets": 2,
+   "reps": "3",
+   "seconds": null,
+   "load": null,
+   "rest": null
+  },
+  {
+   "sportSlug": "football",
+   "program": "American Football Off-Season",
+   "seasonPhase": "off_season",
+   "part": "main",
+   "sets": 3,
+   "reps": "5",
+   "seconds": null,
+   "load": "RPE 7 (light ball, 2-4 kg)",
+   "rest": "60 s"
+  },
+  {
+   "sportSlug": "football",
+   "program": "American Football Pre-Season",
+   "seasonPhase": "pre_season",
+   "part": "main",
+   "sets": 3,
+   "reps": "4",
+   "seconds": null,
+   "load": "RPE 7 (light ball, 2-4 kg)",
+   "rest": "60 s"
+  },
+  {
+   "sportSlug": "basketball",
+   "program": "Basketball Off-Season",
+   "seasonPhase": "off_season",
+   "part": "main",
+   "sets": 3,
+   "reps": "6",
+   "seconds": null,
+   "load": "Bodyweight",
+   "rest": "2 min"
+  },
+  {
+   "sportSlug": "basketball",
+   "program": "Basketball Off-Season",
+   "seasonPhase": "off_season",
+   "part": "main",
+   "sets": 3,
+   "reps": "5",
+   "seconds": null,
+   "load": "Bodyweight",
+   "rest": "2 min"
+  },
+  {
+   "sportSlug": "basketball",
+   "program": "Basketball Pre-Season",
+   "seasonPhase": "pre_season",
+   "part": "main",
+   "sets": 4,
+   "reps": "4",
+   "seconds": null,
+   "load": "Bodyweight",
+   "rest": "2 min"
+  },
+  {
+   "sportSlug": "basketball",
+   "program": "Basketball In-Season",
+   "seasonPhase": "in_season",
+   "part": "main",
+   "sets": 3,
+   "reps": "4",
+   "seconds": null,
+   "load": "Bodyweight",
+   "rest": "2 min"
+  },
+  {
+   "sportSlug": "ice-hockey",
+   "program": "Ice Hockey Off-Season",
+   "seasonPhase": "off_season",
+   "part": "warmup",
+   "sets": 2,
+   "reps": "3",
+   "seconds": null,
+   "load": null,
+   "rest": null
+  },
+  {
+   "sportSlug": "ice-hockey",
+   "program": "Ice Hockey Off-Season",
+   "seasonPhase": "off_season",
+   "part": "main",
+   "sets": 3,
+   "reps": "5",
+   "seconds": null,
+   "load": "RPE 7 (light ball, 2-4 kg)",
+   "rest": "60 s"
+  },
+  {
+   "sportSlug": "lacrosse",
+   "program": "Lacrosse Off-Season",
+   "seasonPhase": "off_season",
+   "part": "warmup",
+   "sets": 2,
+   "reps": "3",
+   "seconds": null,
+   "load": null,
+   "rest": null
+  },
+  {
+   "sportSlug": "lacrosse",
+   "program": "Lacrosse Pre-Season",
+   "seasonPhase": "pre_season",
+   "part": "warmup",
+   "sets": 2,
+   "reps": "3",
+   "seconds": null,
+   "load": null,
+   "rest": null
+  },
+  {
+   "sportSlug": "field-hockey",
+   "program": "Field Hockey Off-Season",
+   "seasonPhase": "off_season",
+   "part": "warmup",
+   "sets": 2,
+   "reps": "3",
+   "seconds": null,
+   "load": null,
+   "rest": null
+  },
+  {
+   "sportSlug": "field-hockey",
+   "program": "Field Hockey Pre-Season",
+   "seasonPhase": "pre_season",
+   "part": "warmup",
+   "sets": 2,
+   "reps": "3",
+   "seconds": null,
+   "load": null,
+   "rest": null
+  },
+  {
+   "sportSlug": "rugby",
+   "program": "Rugby Off-Season",
+   "seasonPhase": "off_season",
+   "part": "warmup",
+   "sets": 2,
+   "reps": "3",
+   "seconds": null,
+   "load": null,
+   "rest": null
+  },
+  {
+   "sportSlug": "rugby",
+   "program": "Rugby Off-Season",
+   "seasonPhase": "off_season",
+   "part": "main",
+   "sets": 3,
+   "reps": "5",
+   "seconds": null,
+   "load": "RPE 7 (light ball, 2-4 kg)",
+   "rest": "60 s"
+  },
+  {
+   "sportSlug": "track-throws",
+   "program": "Track Throws Off-Season",
+   "seasonPhase": "off_season",
+   "part": "warmup",
+   "sets": 2,
+   "reps": "5",
+   "seconds": null,
+   "load": null,
+   "rest": null
+  },
+  {
+   "sportSlug": "track-throws",
+   "program": "Track Throws Pre-Season",
+   "seasonPhase": "pre_season",
+   "part": "warmup",
+   "sets": 2,
+   "reps": "5",
+   "seconds": null,
+   "load": null,
+   "rest": null
+  },
+  {
+   "sportSlug": "track-throws",
+   "program": "Track Throws In-Season",
+   "seasonPhase": "in_season",
+   "part": "warmup",
+   "sets": 2,
+   "reps": "5",
+   "seconds": null,
+   "load": null,
+   "rest": null
+  },
+  {
+   "sportSlug": "swimming",
+   "program": "Swimming Off-Season",
+   "seasonPhase": "off_season",
+   "part": "main",
+   "sets": 3,
+   "reps": "6",
+   "seconds": null,
+   "load": "3-4 kg ball",
+   "rest": "90 s"
+  },
+  {
+   "sportSlug": "swimming",
+   "program": "Swimming Pre-Season",
+   "seasonPhase": "pre_season",
+   "part": "main",
+   "sets": 3,
+   "reps": "5",
+   "seconds": null,
+   "load": "3-4 kg ball",
+   "rest": "2 min"
+  },
+  {
+   "sportSlug": "golf",
+   "program": "Golf Off-Season",
+   "seasonPhase": "off_season",
+   "part": "main",
+   "sets": 3,
+   "reps": "6",
+   "seconds": null,
+   "load": "Bodyweight",
+   "rest": "2 min"
+  },
+  {
+   "sportSlug": "golf",
+   "program": "Golf Off-Season",
+   "seasonPhase": "off_season",
+   "part": "main",
+   "sets": 3,
+   "reps": "5",
+   "seconds": null,
+   "load": "Bodyweight",
+   "rest": "2 min"
+  },
+  {
+   "sportSlug": "golf",
+   "program": "Golf Pre-Season",
+   "seasonPhase": "pre_season",
+   "part": "main",
+   "sets": 4,
+   "reps": "4",
+   "seconds": null,
+   "load": "Bodyweight",
+   "rest": "2 min"
+  },
+  {
+   "sportSlug": "golf",
+   "program": "Golf In-Season",
+   "seasonPhase": "in_season",
+   "part": "main",
+   "sets": 3,
+   "reps": "4",
+   "seconds": null,
+   "load": "Bodyweight",
+   "rest": "2 min"
+  }
+ ],
+ "swaps": [
+  {
+   "sportSlug": "swimming",
+   "program": "Swimming Off-Season",
+   "position": "Distance",
+   "replace": "Med Ball Chest Pass",
+   "with": "Band Pull-Apart",
+   "reason": "Distance swimmers carry the most yardage; trade a pressing throw for upper-back endurance.",
+   "replaceSlug": "med-ball-chest-pass",
+   "withSlug": "band-pull-apart"
+  },
+  {
+   "sportSlug": "swimming",
+   "program": "Swimming Pre-Season",
+   "position": "Distance",
+   "replace": "Med Ball Chest Pass",
+   "with": "Band Pull-Apart",
+   "reason": "Distance swimmers carry the most yardage; trade a pressing throw for upper-back endurance.",
+   "replaceSlug": "med-ball-chest-pass",
+   "withSlug": "band-pull-apart"
+  }
+ ]
+}

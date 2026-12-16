@@ -1,0 +1,51 @@
+{
+ "slug": "serratus-wall-slide",
+ "videoId": "q7he4q2hqF0",
+ "uses": [
+  {
+   "sportSlug": "swimming",
+   "program": "Swimming Off-Season",
+   "seasonPhase": "off_season",
+   "part": "care",
+   "sets": 2,
+   "reps": "12",
+   "seconds": null,
+   "load": "Bodyweight",
+   "rest": "60 s"
+  },
+  {
+   "sportSlug": "swimming",
+   "program": "Swimming Pre-Season",
+   "seasonPhase": "pre_season",
+   "part": "care",
+   "sets": 2,
+   "reps": "12",
+   "seconds": null,
+   "load": "Bodyweight",
+   "rest": "60 s"
+  },
+  {
+   "sportSlug": "rowing",
+   "program": "Rowing Off-Season",
+   "seasonPhase": "off_season",
+   "part": "care",
+   "sets": 2,
+   "reps": "12",
+   "seconds": null,
+   "load": "Bodyweight",
+   "rest": "60 s"
+  },
+  {
+   "sportSlug": "rowing",
+   "program": "Rowing Pre-Season",
+   "seasonPhase": "pre_season",
+   "part": "care",
+   "sets": 2,
+   "reps": "12",
+   "seconds": null,
+   "load": "Bodyweight",
+   "rest": "60 s"
+  }
+ ],
+ "swaps": []
+}

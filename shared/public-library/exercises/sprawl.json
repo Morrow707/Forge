@@ -1,0 +1,62 @@
+{
+ "slug": "sprawl",
+ "videoId": null,
+ "uses": [
+  {
+   "sportSlug": "wrestling",
+   "program": "Wrestling Off-Season",
+   "seasonPhase": "off_season",
+   "part": "warmup",
+   "sets": 2,
+   "reps": "4",
+   "seconds": null,
+   "load": null,
+   "rest": null
+  },
+  {
+   "sportSlug": "wrestling",
+   "program": "Wrestling Pre-Season",
+   "seasonPhase": "pre_season",
+   "part": "warmup",
+   "sets": 2,
+   "reps": "4",
+   "seconds": null,
+   "load": null,
+   "rest": null
+  },
+  {
+   "sportSlug": "wrestling",
+   "program": "Wrestling In-Season",
+   "seasonPhase": "in_season",
+   "part": "warmup",
+   "sets": 2,
+   "reps": "4",
+   "seconds": null,
+   "load": null,
+   "rest": null
+  },
+  {
+   "sportSlug": "wrestling",
+   "program": "Wrestling Game-Day Warm-Up",
+   "seasonPhase": null,
+   "part": "warmup",
+   "sets": 2,
+   "reps": "4",
+   "seconds": null,
+   "load": null,
+   "rest": null
+  },
+  {
+   "sportSlug": "wrestling",
+   "program": "Wrestling Game-Day Warm-Up",
+   "seasonPhase": null,
+   "part": "warmup",
+   "sets": 1,
+   "reps": "3",
+   "seconds": null,
+   "load": null,
+   "rest": null
+  }
+ ],
+ "swaps": []
+}

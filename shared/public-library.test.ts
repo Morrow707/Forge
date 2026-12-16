@@ -6,6 +6,7 @@ import exercisesData from "./public-library/exercises.json";
 import sportsJson from "./public-library/sports.json";
 import sportFaqsJson from "./public-library/sport-faqs.json";
 import { LIBRARY_REVIEW_EXERCISES, RETURN_TO_TRAINING_CAUTION } from "../server/seed-data/library-review-2026-11-22";
+import { EXLIB_VIDEOS_FOR_EXISTING } from "../server/seed-data/exlib-2026-11-23";
 import { HIDDEN_EXERCISE_NAMES } from "./library-review-2026-11-22";
 import { HOME_FAQ, homeFaqJsonLd } from "./home-faq";
 import { ORG_PER_ATHLETE_CENTS, formatCents } from "./billing-tiers";
@@ -13,7 +14,7 @@ import { FREE_AGENT_TIERS, FREE_AGENT_TIER_ORDER } from "./free-agent-tiers";
 import { LIBRARY_ROUTES, isLibraryPath } from "./public-library-routes";
 import { exerciseMeta, SHORT_BRAND, SHORT_BRAND_TITLE_MAX, TITLE_PAGE_PART_MAX } from "./public-library-meta";
 import { SITE_PROOF } from "./site-proof";
-import { PUBLIC_SPORTS, SPORT_INDEX_PATH, type PublicExercise, type PublicSport } from "./public-library";
+import { PUBLIC_SPORTS, SPORT_INDEX_PATH, sportPath, sportPositionPath, type PublicExercise, type PublicExerciseDetail, type PublicSport, type PublicSportSummary } from "./public-library";
 import { PUBLIC_SPORT_DEFS } from "./public-sport-defs";
 import { jsonLdForRoute } from "./structured-data";
 import { MARKETING_IMAGES } from "./marketing-images";
@@ -45,6 +46,11 @@ const SPORT_DIR = join(ROOT, "shared", "public-library", "sports");
 const SPORT_FILES: PublicSport[] = readdirSync(SPORT_DIR)
   .filter((f) => f.endsWith(".json"))
   .map((f) => JSON.parse(readFileSync(join(SPORT_DIR, f), "utf8")));
+const DETAIL_DIR = join(ROOT, "shared", "public-library", "exercises");
+/** Every exercise page's detail file, as committed. */
+const DETAIL_FILES: PublicExerciseDetail[] = readdirSync(DETAIL_DIR)
+  .filter((f) => f.endsWith(".json"))
+  .map((f) => JSON.parse(readFileSync(join(DETAIL_DIR, f), "utf8")));
 const SEASON_PROGRAMS: { name: string; sport: string | null; blocks: { days: unknown[] }[] }[] = readdirSync(
   join(ROOT, "server", "seed-data", "season-programs"),
 )
@@ -60,6 +66,41 @@ describe("the generated library data", () => {
     // One file per sport with a page, and none left behind for a sport taken off the list.
     expect(SPORT_FILES.map((f) => f.slug).sort()).toEqual(fresh.sports.map((f) => f.slug).sort());
     fresh.sports.forEach((f) => expect(SPORT_FILES.find((c) => c.slug === f.slug), f.slug).toEqual(f));
+    // One detail file per exercise page, and none left behind for an exercise taken off the list.
+    expect(DETAIL_FILES.map((f) => f.slug).sort()).toEqual(fresh.exerciseDetails.map((d) => d.slug).sort());
+    fresh.exerciseDetails.forEach((d) => expect(DETAIL_FILES.find((c) => c.slug === d.slug), d.slug).toEqual(d));
+  });
+
+  it("gives a position version a page only when it changes the program, and lists it in the sitemap", () => {
+    const paths = new Set(LIBRARY_ROUTES.map((r) => r.path));
+    (sportsJson as PublicSportSummary[]).forEach((summary) => {
+      const file = SPORT_FILES.find((f) => f.slug === summary.slug);
+      const layers = file?.programs.flatMap((p) => p.positionLayers) ?? [];
+      const changing = new Set(layers.filter((l) => l.swaps.length > 0 || l.addCare.length > 0).map((l) => l.position));
+      expect(summary.positions.map((p) => p.name).sort(), summary.slug).toEqual([...changing].sort());
+      summary.positions.forEach((p) => expect(paths.has(sportPositionPath(summary.slug, p.slug)), p.name).toBe(true));
+    });
+    // A version that changes nothing (field hockey's field players) would repeat the sport page.
+    const fieldHockey = (sportsJson as PublicSportSummary[]).find((x) => x.slug === "field-hockey");
+    expect(fieldHockey?.positions.map((p) => p.name)).toEqual(["goalkeeper"]);
+  });
+
+  it("shows on an exercise page only how the programs really use it, and the library's own video", () => {
+    const videos = new Map(EXLIB_VIDEOS_FOR_EXISTING.filter((v) => v.kind === "exercise").map((v) => [v.name, v.url]));
+    const byName = new Map(exercisesJson.map((e) => [e.slug, e.name]));
+    DETAIL_FILES.forEach((d) => {
+      const name = byName.get(d.slug) ?? "";
+      if (d.videoId) expect(videos.get(name), d.slug).toContain(d.videoId);
+      else expect(videos.has(name), d.slug).toBe(false);
+      d.uses.forEach((u) => {
+        const sport = SPORT_FILES.find((f) => f.slug === u.sportSlug);
+        const program = sport?.programs.find((p) => p.name === u.program);
+        const items = (program ? [...program.blocks.flatMap((b) => b.days), ...(program.postSeason?.optionalSessions ?? [])] : [])
+          .flatMap((day) => [...day.warmup, ...day.exercises, ...day.care]);
+        const match = items.find((x) => x.slug === d.slug && x.sets === u.sets && x.reps === u.reps && x.load === u.load && x.rest === u.rest);
+        expect(match, `${d.slug} in ${u.program}`).toBeDefined();
+      });
+    });
   });
 
   it("holds only visible library exercises, each cue a sentence the seed already says", () => {
@@ -134,14 +175,20 @@ describe("the generated library data", () => {
   });
 
   it("puts each sport's questions in that page's FAQPage markup and nowhere else", () => {
-    const sportRoutes = LIBRARY_ROUTES.filter((r) => r.path.startsWith(`${SPORT_INDEX_PATH}/`));
+    const underSports = LIBRARY_ROUTES.filter((r) => r.path.startsWith(`${SPORT_INDEX_PATH}/`));
+    const graphOf = (r: (typeof LIBRARY_ROUTES)[number]) =>
+      jsonLdForRoute("https://example.com", r, "https://example.com/i.png")["@graph"] as { "@type": string; mainEntity?: { name: string }[] }[];
+    const sportRoutes = underSports.filter((r) => SPORT_FILES.some((s) => r.path === sportPath(s.slug)));
     expect(sportRoutes).toHaveLength(SPORT_FILES.length);
     sportRoutes.forEach((r) => {
-      const sport = SPORT_FILES.find((s) => r.path.includes(`/${s.slug}-`));
-      const graph = jsonLdForRoute("https://example.com", r, "https://example.com/i.png")["@graph"] as { "@type": string; mainEntity?: { name: string }[] }[];
-      const faq = graph.find((n) => n["@type"] === "FAQPage");
+      const sport = SPORT_FILES.find((s) => r.path === sportPath(s.slug));
+      const faq = graphOf(r).find((n) => n["@type"] === "FAQPage");
       expect(faq?.mainEntity?.map((q) => q.name), r.path).toEqual(sport?.faq.map((q) => q.question));
     });
+    // A position page shows no questions, so its markup carries none.
+    underSports
+      .filter((r) => !sportRoutes.includes(r))
+      .forEach((r) => expect(graphOf(r).some((n) => n["@type"] === "FAQPage"), r.path).toBe(false));
   });
 
   it("cites only papers the research review fetched, each linked to its PubMed page", () => {

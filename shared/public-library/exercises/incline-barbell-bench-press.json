@@ -1,0 +1,29 @@
+{
+ "slug": "incline-barbell-bench-press",
+ "videoId": "xBnhQCog7Kk",
+ "uses": [
+  {
+   "sportSlug": "football",
+   "program": "American Football Off-Season",
+   "seasonPhase": "off_season",
+   "part": "main",
+   "sets": 4,
+   "reps": "8",
+   "seconds": null,
+   "load": "65-70% 1RM",
+   "rest": "90 s"
+  },
+  {
+   "sportSlug": "football",
+   "program": "American Football Off-Season",
+   "seasonPhase": "off_season",
+   "part": "main",
+   "sets": 4,
+   "reps": "5",
+   "seconds": null,
+   "load": "80-85% 1RM",
+   "rest": "3 min"
+  }
+ ],
+ "swaps": []
+}

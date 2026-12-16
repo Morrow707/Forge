@@ -1,0 +1,37 @@
+{
+ "slug": "medicine-ball-slam",
+ "videoId": "NYl5cKoc4es",
+ "uses": [],
+ "swaps": [
+  {
+   "sportSlug": "volleyball",
+   "program": "Volleyball Off-Season",
+   "position": "attacker",
+   "replace": "Med Ball Overhead Throw",
+   "with": "Medicine Ball Slam",
+   "reason": "Hitters swing hard all practice; a slam trains the same trunk drive with less shoulder load.",
+   "replaceSlug": "med-ball-overhead-throw",
+   "withSlug": "medicine-ball-slam"
+  },
+  {
+   "sportSlug": "volleyball",
+   "program": "Volleyball Pre-Season",
+   "position": "attacker",
+   "replace": "Med Ball Overhead Throw",
+   "with": "Medicine Ball Slam",
+   "reason": "Hitters swing hard all practice; a slam trains the same trunk drive with less shoulder load.",
+   "replaceSlug": "med-ball-overhead-throw",
+   "withSlug": "medicine-ball-slam"
+  },
+  {
+   "sportSlug": "volleyball",
+   "program": "Volleyball In-Season",
+   "position": "attacker",
+   "replace": "Med Ball Overhead Throw",
+   "with": "Medicine Ball Slam",
+   "reason": "Hitters swing hard all practice; a slam trains the same trunk drive with less shoulder load.",
+   "replaceSlug": "med-ball-overhead-throw",
+   "withSlug": "medicine-ball-slam"
+  }
+ ]
+}

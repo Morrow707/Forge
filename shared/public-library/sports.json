@@ -39,6 +39,20 @@
     "weeks": 1,
     "daysPerWeek": null
    }
+  ],
+  "positions": [
+   {
+    "slug": "pitcher",
+    "name": "pitcher"
+   },
+   {
+    "slug": "catcher",
+    "name": "catcher"
+   },
+   {
+    "slug": "position-players",
+    "name": "position players"
+   }
   ]
  },
  {
@@ -80,6 +94,20 @@
     "seasonPhase": null,
     "weeks": 1,
     "daysPerWeek": null
+   }
+  ],
+  "positions": [
+   {
+    "slug": "pitcher",
+    "name": "pitcher"
+   },
+   {
+    "slug": "catcher",
+    "name": "catcher"
+   },
+   {
+    "slug": "position-players",
+    "name": "position players"
    }
   ]
  },
@@ -124,6 +152,24 @@
     "weeks": 1,
     "daysPerWeek": null
    }
+  ],
+  "positions": [
+   {
+    "slug": "linemen",
+    "name": "linemen"
+   },
+   {
+    "slug": "skill-players",
+    "name": "skill players"
+   },
+   {
+    "slug": "quarterback",
+    "name": "quarterback"
+   },
+   {
+    "slug": "specialists",
+    "name": "specialists"
+   }
   ]
  },
  {
@@ -165,6 +211,16 @@
     "seasonPhase": null,
     "weeks": 1,
     "daysPerWeek": null
+   }
+  ],
+  "positions": [
+   {
+    "slug": "guard",
+    "name": "guard"
+   },
+   {
+    "slug": "post",
+    "name": "post"
    }
   ]
  },
@@ -208,6 +264,20 @@
     "weeks": 1,
     "daysPerWeek": null
    }
+  ],
+  "positions": [
+   {
+    "slug": "setter",
+    "name": "setter"
+   },
+   {
+    "slug": "attacker",
+    "name": "attacker"
+   },
+   {
+    "slug": "libero",
+    "name": "libero"
+   }
   ]
  },
  {
@@ -249,6 +319,16 @@
     "seasonPhase": null,
     "weeks": 1,
     "daysPerWeek": null
+   }
+  ],
+  "positions": [
+   {
+    "slug": "lighter-weight-classes",
+    "name": "lighter weight classes"
+   },
+   {
+    "slug": "heavier-weight-classes",
+    "name": "heavier weight classes"
    }
   ]
  },
@@ -292,6 +372,16 @@
     "weeks": 1,
     "daysPerWeek": null
    }
+  ],
+  "positions": [
+   {
+    "slug": "goalkeeper",
+    "name": "goalkeeper"
+   },
+   {
+    "slug": "field-players",
+    "name": "field players"
+   }
   ]
  },
  {
@@ -333,6 +423,12 @@
     "seasonPhase": null,
     "weeks": 1,
     "daysPerWeek": null
+   }
+  ],
+  "positions": [
+   {
+    "slug": "goalie",
+    "name": "goalie"
    }
   ]
  },
@@ -376,6 +472,12 @@
     "weeks": 1,
     "daysPerWeek": null
    }
+  ],
+  "positions": [
+   {
+    "slug": "goalie",
+    "name": "goalie"
+   }
   ]
  },
  {
@@ -417,6 +519,12 @@
     "seasonPhase": null,
     "weeks": 1,
     "daysPerWeek": null
+   }
+  ],
+  "positions": [
+   {
+    "slug": "goalkeeper",
+    "name": "goalkeeper"
    }
   ]
  },
@@ -460,6 +568,16 @@
     "weeks": 1,
     "daysPerWeek": null
    }
+  ],
+  "positions": [
+   {
+    "slug": "forwards",
+    "name": "forwards"
+   },
+   {
+    "slug": "backs",
+    "name": "backs"
+   }
   ]
  },
  {
@@ -501,6 +619,16 @@
     "seasonPhase": null,
     "weeks": 1,
     "daysPerWeek": null
+   }
+  ],
+  "positions": [
+   {
+    "slug": "400-m",
+    "name": "400 m"
+   },
+   {
+    "slug": "hurdles",
+    "name": "Hurdles"
    }
   ]
  },
@@ -544,6 +672,20 @@
     "weeks": 1,
     "daysPerWeek": null
    }
+  ],
+  "positions": [
+   {
+    "slug": "long-and-triple-jump",
+    "name": "Long and Triple Jump"
+   },
+   {
+    "slug": "high-jump",
+    "name": "High Jump"
+   },
+   {
+    "slug": "pole-vault",
+    "name": "Pole Vault"
+   }
   ]
  },
  {
@@ -585,6 +727,16 @@
     "seasonPhase": null,
     "weeks": 1,
     "daysPerWeek": null
+   }
+  ],
+  "positions": [
+   {
+    "slug": "shot-put-and-discus",
+    "name": "Shot Put and Discus"
+   },
+   {
+    "slug": "javelin",
+    "name": "Javelin"
    }
   ]
  },
@@ -628,6 +780,16 @@
     "weeks": 1,
     "daysPerWeek": null
    }
+  ],
+  "positions": [
+   {
+    "slug": "middle-distance-800-1600-m",
+    "name": "Middle Distance (800-1600 m)"
+   },
+   {
+    "slug": "long-distance-and-cross-country",
+    "name": "Long Distance and Cross Country"
+   }
   ]
  },
  {
@@ -669,6 +831,20 @@
     "seasonPhase": null,
     "weeks": 1,
     "daysPerWeek": null
+   }
+  ],
+  "positions": [
+   {
+    "slug": "distance",
+    "name": "Distance"
+   },
+   {
+    "slug": "breaststroke",
+    "name": "Breaststroke"
+   },
+   {
+    "slug": "butterfly",
+    "name": "Butterfly"
    }
   ]
  },
@@ -712,6 +888,12 @@
     "weeks": 1,
     "daysPerWeek": null
    }
+  ],
+  "positions": [
+   {
+    "slug": "sweep",
+    "name": "Sweep"
+   }
   ]
  },
  {
@@ -754,7 +936,8 @@
     "weeks": 1,
     "daysPerWeek": null
    }
-  ]
+  ],
+  "positions": []
  },
  {
   "slug": "golf",
@@ -796,7 +979,8 @@
     "weeks": 1,
     "daysPerWeek": null
    }
-  ]
+  ],
+  "positions": []
  },
  {
   "slug": "cheer-and-dance",
@@ -837,6 +1021,24 @@
     "seasonPhase": null,
     "weeks": 1,
     "daysPerWeek": null
+   }
+  ],
+  "positions": [
+   {
+    "slug": "flyer",
+    "name": "flyer"
+   },
+   {
+    "slug": "base",
+    "name": "base"
+   },
+   {
+    "slug": "back-spot",
+    "name": "back spot"
+   },
+   {
+    "slug": "dancer",
+    "name": "dancer"
    }
   ]
  }

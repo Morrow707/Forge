@@ -1,0 +1,18 @@
+{
+ "slug": "hollow-body-hold",
+ "videoId": "kWn_VnlDteQ",
+ "uses": [
+  {
+   "sportSlug": "cheer-and-dance",
+   "program": "Cheer and Dance Off-Season",
+   "seasonPhase": "off_season",
+   "part": "main",
+   "sets": 3,
+   "reps": "20 s",
+   "seconds": null,
+   "load": "Bodyweight",
+   "rest": "45 s"
+  }
+ ],
+ "swaps": []
+}

@@ -6,7 +6,7 @@
  * " | Forge Performance Systems" fits in a search result (shared/seo-head.test.ts); descriptions
  * are 51-160 characters and unique per page.
  */
-import { SEASON_PHASE_LABEL, type PublicExercise, type PublicSportSummary } from "./public-library";
+import { SEASON_PHASE_LABEL, type PublicExercise, type PublicSportPosition, type PublicSportSummary } from "./public-library";
 
 export type PageHead = { title: string; description: string };
 
@@ -99,3 +99,38 @@ export const ABOUT_META: PageHead = {
   description:
     "Who builds Forge Performance Systems, where the company is, and how the app is built for coaches and for athletes under 18.",
 };
+
+/** Title words for a position name as the programs write it ("position players" -> "Position
+ * Players", "Middle Distance (800-1600 m)" unchanged). */
+const SMALL_WORDS = new Set(["and", "of"]);
+/** A word this short is a unit ("m", "m)") and stays as written. */
+const UNIT_MAX_LENGTH = 2;
+const titleWords = (name: string) =>
+  name
+    .split(" ")
+    .map((w) => (SMALL_WORDS.has(w) || w.length <= UNIT_MAX_LENGTH ? w : w.charAt(0).toUpperCase() + w.slice(1)))
+    .join(" ");
+
+/** A position version's page. A track event already names its sport ("High Jump"), so its title
+ * leaves the sport out; a position or a swimming event keeps it ("Baseball Pitcher", "Swimming
+ * Distance"). */
+const TRACK_SPORT_PREFIX = "track-";
+export function positionMeta(s: PublicSportSummary, position: PublicSportPosition): PageHead {
+  const pos = titleWords(position.name);
+  const named = s.slug.startsWith(TRACK_SPORT_PREFIX) ? pos : `${s.name} ${pos}`;
+  const sport = lower(s.name);
+  const phases = listWords(
+    [...new Set(s.programs.flatMap((p) => (p.seasonPhase ? [lower(SEASON_PHASE_LABEL[p.seasonPhase] ?? p.seasonPhase)] : [])))],
+  );
+  return {
+    title:
+      [`${named} Strength Program${SHORT_BRAND}`, `${pos} Strength Program${SHORT_BRAND}`].find(
+        (t) => t.length <= SHORT_BRAND_TITLE_MAX,
+      ) ?? `${pos}${SHORT_BRAND}`,
+    description: firstThatFits([
+      `The ${position.name} version of Forge's free ${sport} strength program: ${phases} sessions with every set and rep, and the exercises it swaps.`,
+      `The ${position.name} version of Forge's free ${sport} strength program: every session, set and rep, and the exercises it swaps.`,
+      `The ${position.name} version of Forge's ${sport} strength program, with every session, set and rep.`,
+    ]),
+  };
+}

@@ -1,0 +1,29 @@
+{
+ "slug": "step-down",
+ "videoId": "5m8kcuia6Pg",
+ "uses": [
+  {
+   "sportSlug": "cheer-and-dance",
+   "program": "Cheer and Dance Off-Season",
+   "seasonPhase": "off_season",
+   "part": "care",
+   "sets": 2,
+   "reps": "8 each",
+   "seconds": null,
+   "load": "Bodyweight",
+   "rest": "45 s"
+  },
+  {
+   "sportSlug": "cheer-and-dance",
+   "program": "Cheer and Dance Pre-Season",
+   "seasonPhase": "pre_season",
+   "part": "care",
+   "sets": 2,
+   "reps": "8 each",
+   "seconds": null,
+   "load": "Bodyweight",
+   "rest": "45 s"
+  }
+ ],
+ "swaps": []
+}

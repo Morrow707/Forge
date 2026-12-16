@@ -1,0 +1,128 @@
+{
+ "slug": "deadlift",
+ "videoId": "dG8c1mJkpV8",
+ "uses": [
+  {
+   "sportSlug": "wrestling",
+   "program": "Wrestling Off-Season",
+   "seasonPhase": "off_season",
+   "part": "main",
+   "sets": 4,
+   "reps": "8",
+   "seconds": null,
+   "load": "65-70% 1RM",
+   "rest": "90 s"
+  },
+  {
+   "sportSlug": "wrestling",
+   "program": "Wrestling Off-Season",
+   "seasonPhase": "off_season",
+   "part": "main",
+   "sets": 4,
+   "reps": "5",
+   "seconds": null,
+   "load": "80-85% 1RM",
+   "rest": "3 min"
+  },
+  {
+   "sportSlug": "wrestling",
+   "program": "Wrestling Pre-Season",
+   "seasonPhase": "pre_season",
+   "part": "main",
+   "sets": 4,
+   "reps": "3",
+   "seconds": null,
+   "load": "85-90% 1RM",
+   "rest": "3 min"
+  },
+  {
+   "sportSlug": "wrestling",
+   "program": "Wrestling In-Season",
+   "seasonPhase": "in_season",
+   "part": "main",
+   "sets": 2,
+   "reps": "5",
+   "seconds": null,
+   "load": "85% 1RM",
+   "rest": "2-3 min"
+  },
+  {
+   "sportSlug": "rowing",
+   "program": "Rowing Off-Season",
+   "seasonPhase": "off_season",
+   "part": "warmup",
+   "sets": 3,
+   "reps": "3",
+   "seconds": null,
+   "load": null,
+   "rest": null
+  },
+  {
+   "sportSlug": "rowing",
+   "program": "Rowing Off-Season",
+   "seasonPhase": "off_season",
+   "part": "main",
+   "sets": 4,
+   "reps": "8",
+   "seconds": null,
+   "load": "65-72% 1RM",
+   "rest": "90 s"
+  },
+  {
+   "sportSlug": "rowing",
+   "program": "Rowing Off-Season",
+   "seasonPhase": "off_season",
+   "part": "main",
+   "sets": 4,
+   "reps": "5",
+   "seconds": null,
+   "load": "80-87% 1RM",
+   "rest": "3 min"
+  },
+  {
+   "sportSlug": "rowing",
+   "program": "Rowing Pre-Season",
+   "seasonPhase": "pre_season",
+   "part": "warmup",
+   "sets": 3,
+   "reps": "3",
+   "seconds": null,
+   "load": null,
+   "rest": null
+  },
+  {
+   "sportSlug": "rowing",
+   "program": "Rowing Pre-Season",
+   "seasonPhase": "pre_season",
+   "part": "main",
+   "sets": 3,
+   "reps": "3",
+   "seconds": null,
+   "load": "85-90% 1RM",
+   "rest": "3 min"
+  },
+  {
+   "sportSlug": "rowing",
+   "program": "Rowing In-Season",
+   "seasonPhase": "in_season",
+   "part": "warmup",
+   "sets": 3,
+   "reps": "3",
+   "seconds": null,
+   "load": null,
+   "rest": null
+  },
+  {
+   "sportSlug": "rowing",
+   "program": "Rowing In-Season",
+   "seasonPhase": "in_season",
+   "part": "main",
+   "sets": 2,
+   "reps": "3",
+   "seconds": null,
+   "load": "85% 1RM",
+   "rest": "3 min"
+  }
+ ],
+ "swaps": []
+}

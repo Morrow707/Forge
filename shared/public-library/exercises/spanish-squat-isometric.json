@@ -1,0 +1,51 @@
+{
+ "slug": "spanish-squat-isometric",
+ "videoId": null,
+ "uses": [
+  {
+   "sportSlug": "track-jumps",
+   "program": "Track Jumps Off-Season",
+   "seasonPhase": "off_season",
+   "part": "care",
+   "sets": 3,
+   "reps": "30 s",
+   "seconds": null,
+   "load": "Bodyweight",
+   "rest": "60 s"
+  },
+  {
+   "sportSlug": "track-jumps",
+   "program": "Track Jumps Pre-Season",
+   "seasonPhase": "pre_season",
+   "part": "care",
+   "sets": 3,
+   "reps": "30 s",
+   "seconds": null,
+   "load": "Bodyweight",
+   "rest": "60 s"
+  },
+  {
+   "sportSlug": "track-jumps",
+   "program": "Track Jumps In-Season",
+   "seasonPhase": "in_season",
+   "part": "care",
+   "sets": 3,
+   "reps": "30 s",
+   "seconds": null,
+   "load": "Bodyweight",
+   "rest": "60 s"
+  },
+  {
+   "sportSlug": "track-jumps",
+   "program": "Track Jumps Post-Season",
+   "seasonPhase": "post_season",
+   "part": "care",
+   "sets": 2,
+   "reps": "30 s",
+   "seconds": null,
+   "load": "Bodyweight",
+   "rest": "60 s"
+  }
+ ],
+ "swaps": []
+}

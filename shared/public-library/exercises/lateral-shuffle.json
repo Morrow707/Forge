@@ -1,0 +1,236 @@
+{
+ "slug": "lateral-shuffle",
+ "videoId": "BB7TNtWQx88",
+ "uses": [
+  {
+   "sportSlug": "football",
+   "program": "Football Game-Day Warm-Up",
+   "seasonPhase": null,
+   "part": "warmup",
+   "sets": 2,
+   "reps": null,
+   "seconds": 15,
+   "load": null,
+   "rest": null
+  },
+  {
+   "sportSlug": "football",
+   "program": "Football Game-Day Warm-Up",
+   "seasonPhase": null,
+   "part": "warmup",
+   "sets": 1,
+   "reps": null,
+   "seconds": 10,
+   "load": null,
+   "rest": null
+  },
+  {
+   "sportSlug": "basketball",
+   "program": "Basketball Game-Day Warm-Up",
+   "seasonPhase": null,
+   "part": "warmup",
+   "sets": 2,
+   "reps": null,
+   "seconds": 15,
+   "load": null,
+   "rest": null
+  },
+  {
+   "sportSlug": "basketball",
+   "program": "Basketball Game-Day Warm-Up",
+   "seasonPhase": null,
+   "part": "warmup",
+   "sets": 1,
+   "reps": null,
+   "seconds": 15,
+   "load": null,
+   "rest": null
+  },
+  {
+   "sportSlug": "volleyball",
+   "program": "Volleyball Game-Day Warm-Up",
+   "seasonPhase": null,
+   "part": "warmup",
+   "sets": 2,
+   "reps": null,
+   "seconds": 15,
+   "load": null,
+   "rest": null
+  },
+  {
+   "sportSlug": "volleyball",
+   "program": "Volleyball Game-Day Warm-Up",
+   "seasonPhase": null,
+   "part": "warmup",
+   "sets": 1,
+   "reps": null,
+   "seconds": 15,
+   "load": null,
+   "rest": null
+  },
+  {
+   "sportSlug": "soccer",
+   "program": "Soccer Game-Day Warm-Up",
+   "seasonPhase": null,
+   "part": "warmup",
+   "sets": 1,
+   "reps": null,
+   "seconds": 15,
+   "load": null,
+   "rest": null
+  },
+  {
+   "sportSlug": "ice-hockey",
+   "program": "Ice Hockey Off-Season",
+   "seasonPhase": "off_season",
+   "part": "warmup",
+   "sets": 2,
+   "reps": "10 m",
+   "seconds": null,
+   "load": null,
+   "rest": null
+  },
+  {
+   "sportSlug": "ice-hockey",
+   "program": "Ice Hockey Pre-Season",
+   "seasonPhase": "pre_season",
+   "part": "warmup",
+   "sets": 2,
+   "reps": "10 m",
+   "seconds": null,
+   "load": null,
+   "rest": null
+  },
+  {
+   "sportSlug": "ice-hockey",
+   "program": "Ice Hockey In-Season",
+   "seasonPhase": "in_season",
+   "part": "warmup",
+   "sets": 2,
+   "reps": "10 m",
+   "seconds": null,
+   "load": null,
+   "rest": null
+  },
+  {
+   "sportSlug": "field-hockey",
+   "program": "Field Hockey Game-Day Warm-Up",
+   "seasonPhase": null,
+   "part": "warmup",
+   "sets": 2,
+   "reps": null,
+   "seconds": 15,
+   "load": null,
+   "rest": null
+  },
+  {
+   "sportSlug": "track-throws",
+   "program": "Track Throws Off-Season",
+   "seasonPhase": "off_season",
+   "part": "warmup",
+   "sets": 2,
+   "reps": "10 m each way",
+   "seconds": null,
+   "load": null,
+   "rest": null
+  },
+  {
+   "sportSlug": "track-throws",
+   "program": "Track Throws Pre-Season",
+   "seasonPhase": "pre_season",
+   "part": "warmup",
+   "sets": 2,
+   "reps": "10 m each way",
+   "seconds": null,
+   "load": null,
+   "rest": null
+  },
+  {
+   "sportSlug": "track-throws",
+   "program": "Track Throws In-Season",
+   "seasonPhase": "in_season",
+   "part": "warmup",
+   "sets": 2,
+   "reps": "10 m each way",
+   "seconds": null,
+   "load": null,
+   "rest": null
+  },
+  {
+   "sportSlug": "tennis",
+   "program": "Tennis Off-Season",
+   "seasonPhase": "off_season",
+   "part": "warmup",
+   "sets": 2,
+   "reps": null,
+   "seconds": 20,
+   "load": null,
+   "rest": null
+  },
+  {
+   "sportSlug": "tennis",
+   "program": "Tennis Pre-Season",
+   "seasonPhase": "pre_season",
+   "part": "warmup",
+   "sets": 2,
+   "reps": null,
+   "seconds": 20,
+   "load": null,
+   "rest": null
+  },
+  {
+   "sportSlug": "tennis",
+   "program": "Tennis In-Season",
+   "seasonPhase": "in_season",
+   "part": "warmup",
+   "sets": 2,
+   "reps": null,
+   "seconds": 20,
+   "load": null,
+   "rest": null
+  },
+  {
+   "sportSlug": "tennis",
+   "program": "Tennis Game-Day Warm-Up",
+   "seasonPhase": null,
+   "part": "warmup",
+   "sets": 2,
+   "reps": null,
+   "seconds": 15,
+   "load": null,
+   "rest": null
+  }
+ ],
+ "swaps": [
+  {
+   "sportSlug": "ice-hockey",
+   "program": "Ice Hockey Off-Season",
+   "position": "goalie",
+   "replace": "Lateral Bound",
+   "with": "Lateral Shuffle",
+   "reason": "Quick lateral steps with less end-range hip loading.",
+   "replaceSlug": "lateral-bound",
+   "withSlug": "lateral-shuffle"
+  },
+  {
+   "sportSlug": "ice-hockey",
+   "program": "Ice Hockey Pre-Season",
+   "position": "goalie",
+   "replace": "Lateral Bound",
+   "with": "Lateral Shuffle",
+   "reason": "Quick lateral steps with less end-range hip loading.",
+   "replaceSlug": "lateral-bound",
+   "withSlug": "lateral-shuffle"
+  },
+  {
+   "sportSlug": "ice-hockey",
+   "program": "Ice Hockey In-Season",
+   "position": "goalie",
+   "replace": "Lateral Bound",
+   "with": "Lateral Shuffle",
+   "reason": "Quick lateral steps with less end-range hip loading.",
+   "replaceSlug": "lateral-bound",
+   "withSlug": "lateral-shuffle"
+  }
+ ]
+}

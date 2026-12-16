@@ -1,0 +1,51 @@
+{
+ "slug": "barbell-bulgarian-split-squat",
+ "videoId": "24chxgChn7E",
+ "uses": [
+  {
+   "sportSlug": "ice-hockey",
+   "program": "Ice Hockey Off-Season",
+   "seasonPhase": "off_season",
+   "part": "main",
+   "sets": 3,
+   "reps": "8 each",
+   "seconds": null,
+   "load": "60-65% 1RM",
+   "rest": "75 s"
+  },
+  {
+   "sportSlug": "ice-hockey",
+   "program": "Ice Hockey Off-Season",
+   "seasonPhase": "off_season",
+   "part": "main",
+   "sets": 3,
+   "reps": "5 each",
+   "seconds": null,
+   "load": "75-80% 1RM",
+   "rest": "2 min"
+  },
+  {
+   "sportSlug": "ice-hockey",
+   "program": "Ice Hockey Pre-Season",
+   "seasonPhase": "pre_season",
+   "part": "main",
+   "sets": 3,
+   "reps": "5 each",
+   "seconds": null,
+   "load": "80-85% 1RM",
+   "rest": "2-3 min"
+  },
+  {
+   "sportSlug": "ice-hockey",
+   "program": "Ice Hockey In-Season",
+   "seasonPhase": "in_season",
+   "part": "main",
+   "sets": 2,
+   "reps": "5 each",
+   "seconds": null,
+   "load": "85% 1RM",
+   "rest": "2-3 min"
+  }
+ ],
+ "swaps": []
+}

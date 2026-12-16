@@ -4,7 +4,7 @@ import path from "node:path";
 import { PRERENDERED_BODY_PATHS, PRERENDERED_ATTR, prerendersBody, renderPublicPage } from "../entry-prerender";
 import { PUBLIC_ROUTES } from "@shared/public-routes";
 import { ALL_SEO_ROUTES, PUBLIC_EXERCISES, PUBLIC_SPORT_PAGES } from "@shared/public-library-routes";
-import { exercisePath, sportPath } from "@shared/public-library";
+import { exercisePath, sportPath, sportPositionPath } from "@shared/public-library";
 
 const root = path.resolve(__dirname, "..", "..", "..");
 const read = (p: string) => fs.readFileSync(path.join(root, p), "utf8");
@@ -39,6 +39,15 @@ describe("the public pages prerender their bodies", () => {
       "/about": /About Forge Performance Systems/,
       ...Object.fromEntries(PUBLIC_EXERCISES.map((e) => [exercisePath(e.slug), new RegExp(`^${e.name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/&/g, "&amp;")}$`)])),
       ...Object.fromEntries(PUBLIC_SPORT_PAGES.map((x) => [sportPath(x.slug), new RegExp(`^${x.name} strength and conditioning program$`)])),
+      // A position version's heading names its sport and the version (the 41 that change the program).
+      ...Object.fromEntries(
+        PUBLIC_SPORT_PAGES.flatMap((x) =>
+          x.positions.map((pos) => [
+            sportPositionPath(x.slug, pos.slug),
+            new RegExp(`^${x.name} strength and conditioning program: ${pos.name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")} version$`),
+          ]),
+        ),
+      ),
     };
     expect(Object.keys(expectedH1).sort()).toEqual([...PRERENDERED_BODY_PATHS].sort());
     for (const p of PRERENDERED_BODY_PATHS) {

@@ -1,0 +1,205 @@
+{
+ "slug": "full-can-scaption-raise",
+ "videoId": null,
+ "uses": [
+  {
+   "sportSlug": "baseball",
+   "program": "Baseball Off-Season",
+   "seasonPhase": "off_season",
+   "part": "care",
+   "sets": 2,
+   "reps": "12",
+   "seconds": null,
+   "load": "Light dumbbells",
+   "rest": "45 s"
+  },
+  {
+   "sportSlug": "baseball",
+   "program": "Baseball Pre-Season",
+   "seasonPhase": "pre_season",
+   "part": "care",
+   "sets": 2,
+   "reps": "12",
+   "seconds": null,
+   "load": "Light dumbbells",
+   "rest": "45 s"
+  },
+  {
+   "sportSlug": "baseball",
+   "program": "Baseball In-Season",
+   "seasonPhase": "in_season",
+   "part": "care",
+   "sets": 2,
+   "reps": "12",
+   "seconds": null,
+   "load": "Light dumbbells",
+   "rest": "45 s"
+  },
+  {
+   "sportSlug": "baseball",
+   "program": "Baseball Post-Season",
+   "seasonPhase": "post_season",
+   "part": "care",
+   "sets": 2,
+   "reps": "12",
+   "seconds": null,
+   "load": "Light dumbbells",
+   "rest": "45 s"
+  },
+  {
+   "sportSlug": "softball",
+   "program": "Softball Off-Season",
+   "seasonPhase": "off_season",
+   "part": "care",
+   "sets": 2,
+   "reps": "12",
+   "seconds": null,
+   "load": "Light dumbbells",
+   "rest": "45 s"
+  },
+  {
+   "sportSlug": "softball",
+   "program": "Softball Pre-Season",
+   "seasonPhase": "pre_season",
+   "part": "care",
+   "sets": 2,
+   "reps": "12",
+   "seconds": null,
+   "load": "Light dumbbells",
+   "rest": "45 s"
+  },
+  {
+   "sportSlug": "softball",
+   "program": "Softball In-Season",
+   "seasonPhase": "in_season",
+   "part": "care",
+   "sets": 2,
+   "reps": "12",
+   "seconds": null,
+   "load": "Light dumbbells",
+   "rest": "45 s"
+  },
+  {
+   "sportSlug": "softball",
+   "program": "Softball Post-Season",
+   "seasonPhase": "post_season",
+   "part": "care",
+   "sets": 2,
+   "reps": "12",
+   "seconds": null,
+   "load": "Light dumbbells",
+   "rest": "45 s"
+  },
+  {
+   "sportSlug": "volleyball",
+   "program": "Volleyball Off-Season",
+   "seasonPhase": "off_season",
+   "part": "care",
+   "sets": 2,
+   "reps": "12",
+   "seconds": null,
+   "load": "Light dumbbells",
+   "rest": "45 s"
+  },
+  {
+   "sportSlug": "volleyball",
+   "program": "Volleyball Pre-Season",
+   "seasonPhase": "pre_season",
+   "part": "care",
+   "sets": 2,
+   "reps": "12",
+   "seconds": null,
+   "load": "Light dumbbells",
+   "rest": "45 s"
+  },
+  {
+   "sportSlug": "volleyball",
+   "program": "Volleyball In-Season",
+   "seasonPhase": "in_season",
+   "part": "care",
+   "sets": 2,
+   "reps": "12",
+   "seconds": null,
+   "load": "Light dumbbells",
+   "rest": "45 s"
+  },
+  {
+   "sportSlug": "volleyball",
+   "program": "Volleyball Post-Season",
+   "seasonPhase": "post_season",
+   "part": "care",
+   "sets": 2,
+   "reps": "12",
+   "seconds": null,
+   "load": "Light dumbbells",
+   "rest": "45 s"
+  },
+  {
+   "sportSlug": "lacrosse",
+   "program": "Lacrosse Off-Season",
+   "seasonPhase": "off_season",
+   "part": "care",
+   "sets": 2,
+   "reps": "10",
+   "seconds": null,
+   "load": "Light dumbbells (RPE 5)",
+   "rest": "45 s"
+  },
+  {
+   "sportSlug": "lacrosse",
+   "program": "Lacrosse Pre-Season",
+   "seasonPhase": "pre_season",
+   "part": "care",
+   "sets": 2,
+   "reps": "10",
+   "seconds": null,
+   "load": "Light dumbbells (RPE 5)",
+   "rest": "45 s"
+  },
+  {
+   "sportSlug": "lacrosse",
+   "program": "Lacrosse In-Season",
+   "seasonPhase": "in_season",
+   "part": "care",
+   "sets": 2,
+   "reps": "10",
+   "seconds": null,
+   "load": "Light dumbbells (RPE 5)",
+   "rest": "45 s"
+  },
+  {
+   "sportSlug": "track-throws",
+   "program": "Track Throws Off-Season",
+   "seasonPhase": "off_season",
+   "part": "care",
+   "sets": 2,
+   "reps": "12",
+   "seconds": null,
+   "load": "RPE 6",
+   "rest": "60 s"
+  },
+  {
+   "sportSlug": "track-throws",
+   "program": "Track Throws Pre-Season",
+   "seasonPhase": "pre_season",
+   "part": "care",
+   "sets": 2,
+   "reps": "12",
+   "seconds": null,
+   "load": "RPE 6",
+   "rest": "60 s"
+  },
+  {
+   "sportSlug": "track-throws",
+   "program": "Track Throws In-Season",
+   "seasonPhase": "in_season",
+   "part": "care",
+   "sets": 2,
+   "reps": "12",
+   "seconds": null,
+   "load": "RPE 6",
+   "rest": "60 s"
+  }
+ ],
+ "swaps": []
+}

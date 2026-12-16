@@ -1,0 +1,82 @@
+{
+ "slug": "barbell-reverse-lunge",
+ "videoId": "UhuJXhB-r5g",
+ "uses": [
+  {
+   "sportSlug": "football",
+   "program": "American Football Off-Season",
+   "seasonPhase": "off_season",
+   "part": "main",
+   "sets": 3,
+   "reps": "10 each",
+   "seconds": null,
+   "load": "RPE 7",
+   "rest": "75 s"
+  },
+  {
+   "sportSlug": "football",
+   "program": "American Football Off-Season",
+   "seasonPhase": "off_season",
+   "part": "main",
+   "sets": 3,
+   "reps": "6 each",
+   "seconds": null,
+   "load": "RPE 8",
+   "rest": "2 min"
+  },
+  {
+   "sportSlug": "wrestling",
+   "program": "Wrestling Off-Season",
+   "seasonPhase": "off_season",
+   "part": "main",
+   "sets": 3,
+   "reps": "10 each",
+   "seconds": null,
+   "load": "RPE 7",
+   "rest": "75 s"
+  },
+  {
+   "sportSlug": "wrestling",
+   "program": "Wrestling Off-Season",
+   "seasonPhase": "off_season",
+   "part": "main",
+   "sets": 3,
+   "reps": "6 each",
+   "seconds": null,
+   "load": "RPE 8",
+   "rest": "2 min"
+  }
+ ],
+ "swaps": [
+  {
+   "sportSlug": "football",
+   "program": "American Football Off-Season",
+   "position": "skill players",
+   "replace": "Barbell Reverse Lunge",
+   "with": "Lateral Lunge",
+   "reason": "More side-to-side strength for cutting.",
+   "replaceSlug": "barbell-reverse-lunge",
+   "withSlug": "lateral-lunge"
+  },
+  {
+   "sportSlug": "football",
+   "program": "American Football Pre-Season",
+   "position": "skill players",
+   "replace": "Barbell Reverse Lunge",
+   "with": "Lateral Lunge",
+   "reason": "More side-to-side strength for cutting.",
+   "replaceSlug": "barbell-reverse-lunge",
+   "withSlug": "lateral-lunge"
+  },
+  {
+   "sportSlug": "football",
+   "program": "American Football In-Season",
+   "position": "skill players",
+   "replace": "Barbell Reverse Lunge",
+   "with": "Lateral Lunge",
+   "reason": "More side-to-side strength for cutting.",
+   "replaceSlug": "barbell-reverse-lunge",
+   "withSlug": "lateral-lunge"
+  }
+ ]
+}

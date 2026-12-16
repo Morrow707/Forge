@@ -1,0 +1,18 @@
+{
+ "slug": "turkish-get-up",
+ "videoId": null,
+ "uses": [
+  {
+   "sportSlug": "rugby",
+   "program": "Rugby Off-Season",
+   "seasonPhase": "off_season",
+   "part": "main",
+   "sets": 2,
+   "reps": "2 each",
+   "seconds": null,
+   "load": "RPE 6",
+   "rest": "60 s"
+  }
+ ],
+ "swaps": []
+}

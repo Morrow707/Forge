@@ -1,0 +1,111 @@
+{
+ "slug": "trap-bar-squat",
+ "videoId": "GHWbYAqu_Ak",
+ "uses": [
+  {
+   "sportSlug": "rugby",
+   "program": "Rugby Off-Season",
+   "seasonPhase": "off_season",
+   "part": "main",
+   "sets": 4,
+   "reps": "8",
+   "seconds": null,
+   "load": "65-70% 1RM",
+   "rest": "90 s"
+  },
+  {
+   "sportSlug": "rugby",
+   "program": "Rugby Off-Season",
+   "seasonPhase": "off_season",
+   "part": "main",
+   "sets": 4,
+   "reps": "5",
+   "seconds": null,
+   "load": "80-85% 1RM",
+   "rest": "3 min"
+  },
+  {
+   "sportSlug": "rugby",
+   "program": "Rugby In-Season",
+   "seasonPhase": "in_season",
+   "part": "main",
+   "sets": 2,
+   "reps": "5",
+   "seconds": null,
+   "load": "85% 1RM",
+   "rest": "2-3 min"
+  }
+ ],
+ "swaps": [
+  {
+   "sportSlug": "basketball",
+   "program": "Basketball Off-Season",
+   "position": "guard",
+   "replace": "Front Squat",
+   "with": "Trap Bar Squat",
+   "reason": "Same squat pattern with an easier set-up for a high-volume running role.",
+   "replaceSlug": "front-squat",
+   "withSlug": "trap-bar-squat"
+  },
+  {
+   "sportSlug": "ice-hockey",
+   "program": "Ice Hockey Off-Season",
+   "position": "goalie",
+   "replace": "Back Squat",
+   "with": "Trap Bar Squat",
+   "reason": "A more upright squat that asks less of hip flexion under load.",
+   "replaceSlug": "back-squat",
+   "withSlug": "trap-bar-squat"
+  },
+  {
+   "sportSlug": "ice-hockey",
+   "program": "Ice Hockey Pre-Season",
+   "position": "goalie",
+   "replace": "Back Squat",
+   "with": "Trap Bar Squat",
+   "reason": "A more upright squat that asks less of hip flexion under load.",
+   "replaceSlug": "back-squat",
+   "withSlug": "trap-bar-squat"
+  },
+  {
+   "sportSlug": "ice-hockey",
+   "program": "Ice Hockey In-Season",
+   "position": "goalie",
+   "replace": "Back Squat",
+   "with": "Trap Bar Squat",
+   "reason": "A more upright squat that asks less of hip flexion under load.",
+   "replaceSlug": "back-squat",
+   "withSlug": "trap-bar-squat"
+  },
+  {
+   "sportSlug": "lacrosse",
+   "program": "Lacrosse Off-Season",
+   "position": "goalie",
+   "replace": "Hex Bar Deadlift",
+   "with": "Trap Bar Squat",
+   "reason": "Upright leg strength for the ready stance.",
+   "replaceSlug": "hex-bar-deadlift",
+   "withSlug": "trap-bar-squat"
+  },
+  {
+   "sportSlug": "lacrosse",
+   "program": "Lacrosse Pre-Season",
+   "position": "goalie",
+   "replace": "Hex Bar Deadlift",
+   "with": "Trap Bar Squat",
+   "reason": "Upright leg strength for the ready stance.",
+   "replaceSlug": "hex-bar-deadlift",
+   "withSlug": "trap-bar-squat"
+  },
+  {
+   "sportSlug": "lacrosse",
+   "program": "Lacrosse In-Season",
+   "position": "goalie",
+   "replace": "Hex Bar Deadlift",
+   "with": "Trap Bar Squat",
+   "reason": "Upright leg strength for the ready stance.",
+   "replaceSlug": "hex-bar-deadlift",
+   "withSlug": "trap-bar-squat"
+  }
+ ]
+}

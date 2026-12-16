@@ -1,0 +1,29 @@
+{
+ "slug": "power-snatch",
+ "videoId": null,
+ "uses": [
+  {
+   "sportSlug": "track-throws",
+   "program": "Track Throws Pre-Season",
+   "seasonPhase": "pre_season",
+   "part": "warmup",
+   "sets": 3,
+   "reps": "3",
+   "seconds": null,
+   "load": null,
+   "rest": null
+  },
+  {
+   "sportSlug": "track-throws",
+   "program": "Track Throws Pre-Season",
+   "seasonPhase": "pre_season",
+   "part": "main",
+   "sets": 4,
+   "reps": "3",
+   "seconds": null,
+   "load": "75-85% 1RM",
+   "rest": "3 min"
+  }
+ ],
+ "swaps": []
+}

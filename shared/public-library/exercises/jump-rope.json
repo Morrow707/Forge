@@ -1,0 +1,205 @@
+{
+ "slug": "jump-rope",
+ "videoId": null,
+ "uses": [
+  {
+   "sportSlug": "wrestling",
+   "program": "Wrestling Game-Day Warm-Up",
+   "seasonPhase": null,
+   "part": "warmup",
+   "sets": 1,
+   "reps": null,
+   "seconds": 240,
+   "load": null,
+   "rest": null
+  },
+  {
+   "sportSlug": "wrestling",
+   "program": "Wrestling Game-Day Warm-Up",
+   "seasonPhase": null,
+   "part": "warmup",
+   "sets": 1,
+   "reps": null,
+   "seconds": 60,
+   "load": null,
+   "rest": null
+  },
+  {
+   "sportSlug": "track-sprints",
+   "program": "Track Sprints and Hurdles Off-Season",
+   "seasonPhase": "off_season",
+   "part": "warmup",
+   "sets": 1,
+   "reps": null,
+   "seconds": 180,
+   "load": null,
+   "rest": null
+  },
+  {
+   "sportSlug": "track-jumps",
+   "program": "Track Jumps Off-Season",
+   "seasonPhase": "off_season",
+   "part": "warmup",
+   "sets": 1,
+   "reps": null,
+   "seconds": 180,
+   "load": null,
+   "rest": null
+  },
+  {
+   "sportSlug": "track-jumps",
+   "program": "Track Jumps Pre-Season",
+   "seasonPhase": "pre_season",
+   "part": "warmup",
+   "sets": 1,
+   "reps": null,
+   "seconds": 180,
+   "load": null,
+   "rest": null
+  },
+  {
+   "sportSlug": "track-jumps",
+   "program": "Track Jumps In-Season",
+   "seasonPhase": "in_season",
+   "part": "warmup",
+   "sets": 1,
+   "reps": null,
+   "seconds": 180,
+   "load": null,
+   "rest": null
+  },
+  {
+   "sportSlug": "track-throws",
+   "program": "Track Throws Off-Season",
+   "seasonPhase": "off_season",
+   "part": "warmup",
+   "sets": 1,
+   "reps": null,
+   "seconds": 180,
+   "load": null,
+   "rest": null
+  },
+  {
+   "sportSlug": "track-throws",
+   "program": "Track Throws Pre-Season",
+   "seasonPhase": "pre_season",
+   "part": "warmup",
+   "sets": 1,
+   "reps": null,
+   "seconds": 180,
+   "load": null,
+   "rest": null
+  },
+  {
+   "sportSlug": "track-throws",
+   "program": "Track Throws In-Season",
+   "seasonPhase": "in_season",
+   "part": "warmup",
+   "sets": 1,
+   "reps": null,
+   "seconds": 180,
+   "load": null,
+   "rest": null
+  },
+  {
+   "sportSlug": "track-throws",
+   "program": "Track Throws Post-Season",
+   "seasonPhase": "post_season",
+   "part": "warmup",
+   "sets": 1,
+   "reps": null,
+   "seconds": 180,
+   "load": null,
+   "rest": null
+  },
+  {
+   "sportSlug": "swimming",
+   "program": "Swimming Off-Season",
+   "seasonPhase": "off_season",
+   "part": "warmup",
+   "sets": 1,
+   "reps": null,
+   "seconds": 180,
+   "load": null,
+   "rest": null
+  },
+  {
+   "sportSlug": "swimming",
+   "program": "Swimming Pre-Season",
+   "seasonPhase": "pre_season",
+   "part": "warmup",
+   "sets": 1,
+   "reps": null,
+   "seconds": 180,
+   "load": null,
+   "rest": null
+  },
+  {
+   "sportSlug": "swimming",
+   "program": "Swimming In-Season",
+   "seasonPhase": "in_season",
+   "part": "warmup",
+   "sets": 1,
+   "reps": null,
+   "seconds": 180,
+   "load": null,
+   "rest": null
+  },
+  {
+   "sportSlug": "swimming",
+   "program": "Swimming Post-Season",
+   "seasonPhase": "post_season",
+   "part": "warmup",
+   "sets": 1,
+   "reps": null,
+   "seconds": 180,
+   "load": null,
+   "rest": null
+  },
+  {
+   "sportSlug": "swimming",
+   "program": "Swimming Game-Day Warm-Up",
+   "seasonPhase": null,
+   "part": "warmup",
+   "sets": 1,
+   "reps": null,
+   "seconds": 240,
+   "load": null,
+   "rest": null
+  },
+  {
+   "sportSlug": "tennis",
+   "program": "Tennis Game-Day Warm-Up",
+   "seasonPhase": null,
+   "part": "warmup",
+   "sets": 1,
+   "reps": null,
+   "seconds": 240,
+   "load": null,
+   "rest": null
+  },
+  {
+   "sportSlug": "cheer-and-dance",
+   "program": "Cheer and Dance Game-Day Warm-Up",
+   "seasonPhase": null,
+   "part": "warmup",
+   "sets": 1,
+   "reps": null,
+   "seconds": 240,
+   "load": null,
+   "rest": null
+  },
+  {
+   "sportSlug": "cheer-and-dance",
+   "program": "Cheer and Dance Game-Day Warm-Up",
+   "seasonPhase": null,
+   "part": "warmup",
+   "sets": 1,
+   "reps": null,
+   "seconds": 45,
+   "load": null,
+   "rest": null
+  }
+ ],
+ "swaps": []
+}

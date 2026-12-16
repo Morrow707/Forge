@@ -85,6 +85,7 @@ const ExerciseIndexPage = lazy(withLoadTimeout(() => import("@/pages/exercise-li
 const ExercisePage = lazy(withLoadTimeout(() => import("@/pages/exercise-library")));
 const SportIndexPage = lazy(withLoadTimeout(() => import("@/pages/sport-programs").then((m) => ({ default: m.SportIndexPage }))));
 const SportPage = lazy(withLoadTimeout(() => import("@/pages/sport-programs")));
+const SportPositionPage = lazy(withLoadTimeout(() => import("@/pages/sport-programs").then((m) => ({ default: m.SportPositionPage }))));
 const CaraTrackingPage = lazy(withLoadTimeout(() => import("@/pages/cara-tracking")));
 const AboutPage = lazy(withLoadTimeout(() => import("@/pages/about")));
 // Only a brand-new account that has not confirmed its address ever sees this, so it is not on
@@ -551,6 +552,7 @@ function Router() {
         <Route path="/exercises/:slug" component={WebOnlyPage(ExercisePage)} />
         <Route path="/sports" component={WebOnlyPage(SportIndexPage)} />
         <Route path="/sports/:slug" component={WebOnlyPage(SportPage)} />
+        <Route path="/sports/:slug/:position" component={WebOnlyPage(SportPositionPage)} />
         <Route path="/ncaa-cara-hour-tracking" component={WebOnlyPage(CaraTrackingPage)} />
         <Route path="/about" component={WebOnlyPage(AboutPage)} />
         {/* Public, no account -- the link a coach can put on a flyer. See

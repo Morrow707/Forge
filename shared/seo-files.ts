@@ -7,7 +7,9 @@
  */
 import { PUBLIC_ROUTES, NOINDEX_PREFIXES, AUTHED_PREFIXES } from "./public-routes";
 // The hand-written routes plus the generated exercise, sport, CARA and About pages (2026-12-16).
-import { ALL_SEO_ROUTES } from "./public-library-routes";
+import { ALL_SEO_ROUTES, PUBLIC_SPORT_PAGES } from "./public-library-routes";
+import { EXERCISE_INDEX_PATH, SPORT_INDEX_PATH, sportPath } from "./public-library";
+import { FORGE_SUMMARY } from "./site-facts";
 
 export const DEFAULT_ORIGIN = "https://forgeperformancesystems.com";
 
@@ -52,10 +54,42 @@ ${authed}
 # Public but one-shot: token landings and per-athlete invite links.
 ${disallow}
 
-# Public, but nothing to rank: the sign-in form, and signup while the beta cannot serve
-# the traffic a search result would send it.
+# Public, but nothing to rank: the sign-in, sign-up and password forms, and the unsubscribe page.
 ${explicitlyExcluded}
 
 Sitemap: ${base}/sitemap.xml
+`;
+}
+
+/** The paths llms.txt names in its main list, in this order: what Forge is, what it costs, who it
+ * is for, and the free material. The exercise and sport pages get sections of their own. */
+const LLMS_MAIN_PATHS = ["/", "/pricing", "/for-high-schools", "/for-athletes", "/camera-validation", "/in-season-template", "/ncaa-cara-hour-tracking", "/about"];
+const LLMS_LEGAL_PATHS = ["/terms", "/privacy", "/eula"];
+
+/** llms.txt (https://llmstxt.org): a short map of the site for AI answer engines. Every line is a
+ * page's own title and description, the same words its head carries; nothing is written here. */
+export function llmsTxt(origin: string): string {
+  const base = origin.replace(/\/$/, "");
+  const byPath = new Map(ALL_SEO_ROUTES.map((r) => [r.path, r]));
+  const line = (path: string) => {
+    const r = byPath.get(path);
+    if (!r) throw new Error(`llms.txt names ${path}, which is not a public route`);
+    return `- [${r.title}](${base}${r.path}): ${r.description}`;
+  };
+  return `# Forge Performance Systems
+
+> ${FORGE_SUMMARY}
+
+## Main pages
+${LLMS_MAIN_PATHS.map(line).join("\n")}
+
+## Strength and conditioning programs by sport
+${[SPORT_INDEX_PATH, ...PUBLIC_SPORT_PAGES.map((s) => sportPath(s.slug))].map(line).join("\n")}
+
+## Exercise library
+${line(EXERCISE_INDEX_PATH)}
+
+## Optional
+${LLMS_LEGAL_PATHS.map(line).join("\n")}
 `;
 }

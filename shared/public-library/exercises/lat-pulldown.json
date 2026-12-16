@@ -1,0 +1,60 @@
+{
+ "slug": "lat-pulldown",
+ "videoId": "l3Zo-81YAa8",
+ "uses": [
+  {
+   "sportSlug": "volleyball",
+   "program": "Volleyball Off-Season",
+   "seasonPhase": "off_season",
+   "part": "main",
+   "sets": 3,
+   "reps": "10",
+   "seconds": null,
+   "load": "RPE 7",
+   "rest": "90 s"
+  },
+  {
+   "sportSlug": "golf",
+   "program": "Golf Off-Season",
+   "seasonPhase": "off_season",
+   "part": "main",
+   "sets": 3,
+   "reps": "10",
+   "seconds": null,
+   "load": "RPE 7",
+   "rest": "90 s"
+  }
+ ],
+ "swaps": [
+  {
+   "sportSlug": "wrestling",
+   "program": "Wrestling Off-Season",
+   "position": "heavier weight classes",
+   "replace": "Pull-Up",
+   "with": "Lat Pulldown",
+   "reason": "A load can be set to the rep target instead of being stuck with bodyweight.",
+   "replaceSlug": "pull-up",
+   "withSlug": "lat-pulldown"
+  },
+  {
+   "sportSlug": "wrestling",
+   "program": "Wrestling Pre-Season",
+   "position": "heavier weight classes",
+   "replace": "Pull-Up",
+   "with": "Lat Pulldown",
+   "reason": "A load can be set to the rep target instead of being stuck with bodyweight.",
+   "replaceSlug": "pull-up",
+   "withSlug": "lat-pulldown"
+  },
+  {
+   "sportSlug": "wrestling",
+   "program": "Wrestling In-Season",
+   "position": "heavier weight classes",
+   "replace": "Pull-Up",
+   "with": "Lat Pulldown",
+   "reason": "A load can be set to the rep target instead of being stuck with bodyweight.",
+   "replaceSlug": "pull-up",
+   "withSlug": "lat-pulldown"
+  }
+ ]
+}

@@ -3,9 +3,9 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { PUBLIC_ROUTES, NOINDEX_PREFIXES, AUTHED_PREFIXES } from "./public-routes";
 import { ALL_SEO_ROUTES } from "./public-library-routes";
-import { FORGE_SAME_AS } from "./site-facts";
+import { FORGE_SAME_AS, FORGE_SUMMARY } from "./site-facts";
 import { renderRouteHtml, renderAppShell, fullTitle, pngSize, SITE_NAME } from "./prerender-head";
-import { sitemapXml, robotsTxt, DEFAULT_ORIGIN } from "./seo-files";
+import { sitemapXml, robotsTxt, llmsTxt, DEFAULT_ORIGIN } from "./seo-files";
 import { FREE_AGENT_TIERS, FREE_AGENT_TIER_ORDER } from "./free-agent-tiers";
 
 /** WHAT EVERY PUBLIC PAGE'S HEAD SAYS, checked without a build.
@@ -207,6 +207,9 @@ describe("the structured data", () => {
 });
 
 describe("robots.txt", () => {
+  it("no longer says Forge is in beta", () => {
+    expect(robotsTxt(DEFAULT_ORIGIN).toLowerCase()).not.toContain("beta");
+  });
   const robots = robotsTxt(DEFAULT_ORIGIN);
 
   it("disallows the signed-in app, the API and the token landings, and allows the rest", () => {
@@ -222,6 +225,28 @@ describe("robots.txt", () => {
 
   it("names the sitemap by its full URL", () => {
     expect(robots).toContain(`Sitemap: ${DEFAULT_ORIGIN}/sitemap.xml`);
+  });
+});
+
+describe("llms.txt", () => {
+  const llms = llmsTxt(DEFAULT_ORIGIN);
+  it("opens with the home page's own summary, word for word", () => {
+    const landing = readFileSync(join(__dirname, "..", "client", "src", "pages", "landing.tsx"), "utf8");
+    expect(landing).toContain(FORGE_SUMMARY);
+    expect(llms).toContain(`> ${FORGE_SUMMARY}`);
+  });
+  it("names only indexable public pages, each with the title and description its head carries", () => {
+    // One link line: "- [title](url): description". Matches "- [Pricing](https://x/pricing): What".
+    // https://regex101.com/?regex=%5E-%20%5C%5B(.%2B%3F)%5C%5D%5C((%5B%5E)%5D%2B)%5C)%3A%20(.%2B)%24&testString=-%20%5BPricing%5D(https%3A%2F%2Fx%2Fpricing)%3A%20What
+    const links = Array.from(llms.matchAll(/^- \[(.+?)\]\(([^)]+)\): (.+)$/gm));
+    expect(links.length).toBeGreaterThan(20);
+    links.forEach(([, title, url, description]) => {
+      const route = ALL_SEO_ROUTES.find((r) => `${DEFAULT_ORIGIN}${r.path}` === url);
+      expect(route, url).toBeDefined();
+      expect(route?.index, url).toBe(true);
+      expect(title).toBe(route?.title);
+      expect(description).toBe(route?.description);
+    });
   });
 });
 

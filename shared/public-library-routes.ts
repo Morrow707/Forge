@@ -1,7 +1,7 @@
 /** THE ROUTES FOR THE GENERATED PUBLIC PAGES, for the build and the server only (2026-12-16).
  *
  * Kept out of shared/public-routes.ts on purpose: that file is in the client's first paint
- * (App.tsx reads it for every route's head), and these routes carry 276 exercise names. The
+ * (App.tsx reads it for every route's head), and these routes carry every exercise name. The
  * pages set their own head with usePageMeta, so the client never needs this list; the sitemap,
  * the prerenderer and the server's 404 check (server/public-static.ts) do, and they read
  * ALL_SEO_ROUTES, which is PUBLIC_ROUTES plus these.
@@ -14,6 +14,7 @@ import {
   SPORT_INDEX_PATH,
   exercisePath,
   sportPath,
+  sportPositionPath,
   type PublicExercise,
   type PublicFaqItem,
   type PublicSportSummary,
@@ -21,7 +22,7 @@ import {
 import exercisesJson from "./public-library/exercises.json";
 import sportsJson from "./public-library/sports.json";
 import sportFaqsJson from "./public-library/sport-faqs.json";
-import { exerciseMeta, sportMeta, EXERCISE_INDEX_META, SPORT_INDEX_META, CARA_META, ABOUT_META } from "./public-library-meta";
+import { exerciseMeta, positionMeta, sportMeta, EXERCISE_INDEX_META, SPORT_INDEX_META, CARA_META, ABOUT_META } from "./public-library-meta";
 
 export const PUBLIC_EXERCISES = exercisesJson as PublicExercise[];
 export const PUBLIC_SPORT_PAGES = sportsJson as PublicSportSummary[];
@@ -40,6 +41,9 @@ export const LIBRARY_ROUTES: PublicRoute[] = [
   ...PUBLIC_EXERCISES.map((e) => ({ path: exercisePath(e.slug), ...exerciseMeta(e), index: true, priority: EXERCISE_PRIORITY, image: SHARE_IMAGE })),
   { path: SPORT_INDEX_PATH, ...SPORT_INDEX_META, index: true, priority: HUB_PRIORITY, image: SHARE_IMAGE },
   ...PUBLIC_SPORT_PAGES.map((s) => ({ path: sportPath(s.slug), ...sportMeta(s), index: true, priority: HUB_PRIORITY, image: SHARE_IMAGE })),
+  ...PUBLIC_SPORT_PAGES.flatMap((s) =>
+    s.positions.map((p) => ({ path: sportPositionPath(s.slug, p.slug), ...positionMeta(s, p), index: true, priority: EXERCISE_PRIORITY, image: SHARE_IMAGE })),
+  ),
   { path: CARA_PATH, ...CARA_META, index: true, priority: HUB_PRIORITY, image: "/marketing/shot-dashboard.png" },
   { path: ABOUT_PATH, ...ABOUT_META, index: true, priority: ABOUT_PRIORITY },
 ];

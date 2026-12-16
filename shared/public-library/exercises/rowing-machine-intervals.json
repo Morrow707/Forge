@@ -1,0 +1,51 @@
+{
+ "slug": "rowing-machine-intervals",
+ "videoId": "hKCHPd09WAk",
+ "uses": [
+  {
+   "sportSlug": "rowing",
+   "program": "Rowing Off-Season",
+   "seasonPhase": "off_season",
+   "part": "warmup",
+   "sets": 1,
+   "reps": null,
+   "seconds": 240,
+   "load": null,
+   "rest": null
+  },
+  {
+   "sportSlug": "rowing",
+   "program": "Rowing Pre-Season",
+   "seasonPhase": "pre_season",
+   "part": "warmup",
+   "sets": 1,
+   "reps": null,
+   "seconds": 240,
+   "load": null,
+   "rest": null
+  },
+  {
+   "sportSlug": "rowing",
+   "program": "Rowing In-Season",
+   "seasonPhase": "in_season",
+   "part": "warmup",
+   "sets": 1,
+   "reps": null,
+   "seconds": 240,
+   "load": null,
+   "rest": null
+  },
+  {
+   "sportSlug": "rowing",
+   "program": "Rowing Game-Day Warm-Up",
+   "seasonPhase": null,
+   "part": "warmup",
+   "sets": 1,
+   "reps": null,
+   "seconds": 480,
+   "load": null,
+   "rest": null
+  }
+ ],
+ "swaps": []
+}

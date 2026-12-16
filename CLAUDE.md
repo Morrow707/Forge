@@ -9075,6 +9075,15 @@ search, "do not invent facts, numbers, testimonials or features".
   FAQPage markup word for word (sport-faqs.json). Titles are "<Sport> Strength & Conditioning
   Program | Forge" (60 characters or fewer). Print opens every day and prints dark on white.
   Exercise pages link to the sport programs that use them (`inSportPrograms`).
+- **Third pass, same day:** each exercise page loads its own detail file
+  (shared/public-library/exercises/<slug>.json, `client/src/lib/page-data-loader.ts`): how every
+  season program prescribes it, the position swaps that use it, and the library's ExLib demo video
+  (a picture until tapped, then youtube-nocookie). **Position pages:** `/sports/<sport>-strength-and-conditioning/<position>`
+  for the 41 position or event versions that swap or add something (a version that changes nothing
+  would repeat the sport page); the swaps are applied to the main work and the care drills added
+  after it, as `shared/season-program-layers.ts` does in the app. `llms.txt` is generated with
+  robots.txt and the sitemap (`llmsTxt` in shared/seo-files.ts): each line is a page's own title and
+  description, opening with the home page summary (`FORGE_SUMMARY`, held equal to landing.tsx).
 - **Not code:** http://www takes two hops because Render redirects at its edge before the server sees
   the request; one hop needs Cloudflare (or similar) in front of the domain.
 
