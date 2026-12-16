@@ -18,7 +18,8 @@
 import fs from "node:fs";
 import path from "node:path";
 import { execSync } from "node:child_process";
-import { PUBLIC_ROUTES, NOINDEX_PREFIXES } from "../shared/public-routes";
+import { NOINDEX_PREFIXES } from "../shared/public-routes";
+import { ALL_SEO_ROUTES } from "../shared/public-library-routes";
 import { sitemapXml, robotsTxt, DEFAULT_ORIGIN } from "../shared/seo-files";
 
 const outDir = path.resolve(import.meta.dirname, "..", "client", "public");
@@ -38,5 +39,5 @@ fs.writeFileSync(path.join(outDir, "sitemap.xml"), sitemapXml(origin, commitDate
 fs.writeFileSync(path.join(outDir, "robots.txt"), robotsTxt(origin));
 
 console.log(
-  `SEO files written: ${PUBLIC_ROUTES.filter((r) => r.index).length} indexable routes, ${NOINDEX_PREFIXES.length} disallowed prefixes.`,
+  `SEO files written: ${ALL_SEO_ROUTES.filter((r) => r.index).length} indexable routes, ${NOINDEX_PREFIXES.length} disallowed prefixes.`,
 );

@@ -18,6 +18,7 @@
  */
 
 import { MOVEMENTS } from "./movement-library";
+import { HERO_SIZES, webpSrcSet } from "./marketing-images";
 
 export type PublicRoute = {
   path: string;
@@ -35,6 +36,10 @@ export type PublicRoute = {
    * the head so the browser starts fetching it before the JavaScript has even parsed. Only the
    * home page's hero qualifies; a preload for a below-the-fold image is pure cost. */
   preload?: string;
+  /** srcset and sizes for that preload, so the browser fetches the same responsive file the
+   * <picture> will pick (2026-12-16); without them a phone preloads the 3200px file. */
+  preloadSrcset?: string;
+  preloadSizes?: string;
 };
 
 export const PUBLIC_ROUTES: PublicRoute[] = [
@@ -43,12 +48,17 @@ export const PUBLIC_ROUTES: PublicRoute[] = [
     // The brand term is the whole title on the home page (fullTitle in page-meta.ts does not
     // append it again), so this is the one title that has to carry what Forge IS as well as
     // what it is called: "Forge Performance Systems" alone tells a search result nothing.
-    title: "Forge Performance Systems: Strength & Conditioning Software",
+    //
+    // 2026-12-16 (the SEO pass): led by the search term coaches type, with the brand after it.
+    // fullTitle leaves a title ending in "| Forge" alone (client/src/lib/page-meta.ts).
+    title: "Strength & Conditioning Software for Coaches | Forge",
     description:
-      "Coaching software for strength and conditioning: build exercise libraries, program training blocks, and keep a whole roster's calendar in one place.",
+      "Strength and conditioning software for high school and club coaches. AI builds the program, the phone camera checks form. Coaches start free.",
     index: true,
     priority: 1.0,
     preload: "/marketing/shot-dashboard.webp",
+    preloadSrcset: webpSrcSet("/marketing/shot-dashboard.png"),
+    preloadSizes: HERO_SIZES,
   },
   {
     path: "/pricing",

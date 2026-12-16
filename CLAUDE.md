@@ -9033,6 +9033,40 @@ coach "acknowledge" route is gone (it never unlocked anything). Old `parental_no
 stay. `shared/guardian-hold-notice.test.ts`, `server/a-minor-is-locked-and-the-coach-is-told-so.itest.ts`.
 Client half (the badge): `verify_build`, batches.
 
+## 2026-12-16: THE SEO PASS -- 298 PAGES WITH THEIR WORDS IN THE HTML, AND NOTHING INVENTED
+
+Scott's brief: index the marketing pages correctly, rank for coach search terms, be quotable by AI
+search, "do not invent facts, numbers, testimonials or features".
+- **Home page:** title "Strength & Conditioning Software for Coaches | Forge" (`fullTitle` leaves a
+  title ending "| Forge" alone; seo-head.test.ts allows it for "/" only), a keyword H1 with the old
+  slogan as a tagline, one quotable summary paragraph, a VISIBLE pricing table (rows stack on a
+  phone; the camera plan's row keeps the purchase warning), a five-question FAQ with FAQPage JSON-LD
+  from the same list (`shared/home-faq.ts`), links to every hub. The analytics section no longer sells
+  a camera number; `/camera-validation` carries a status line. Web pages allow zoom; `index.html`
+  (the native app's entry) keeps the locked viewport (`renderRouteHtml(..., allowZoom)`).
+- **New pages, generated from the app's own data, never written for the web:** `/exercises` and 276
+  `/exercises/:slug` (the visible library in server/seed.ts; cues are its instruction text), `/sports`
+  and 7 `/sports/<sport>-strength-and-conditioning` (Forge's season programs), `/ncaa-cara-hour-tracking`
+  (the CARA code as it stands), `/about`. Run `npx tsx scripts/generate-public-library.ts` after editing
+  the library or the season programs; `shared/public-library.test.ts` fails while the committed JSON and
+  a fresh build differ, and refuses a cue the seed does not say. These routes live in
+  `shared/public-library-routes.ts` (ALL_SEO_ROUTES), NOT in PUBLIC_ROUTES, which is on the first paint.
+- **They are lazy chunks.** `PrerenderedOrSpinner` (App.tsx) redraws the server's markup until the
+  chunk lands, so a visitor never sees a spinner over a page they are reading
+  (`prerenderedHtmlFor` in lib/prerendered-boot.ts).
+- **Proof is Scott's:** `shared/site-proof.ts` starts empty; an empty slot draws "[ADD PROOF]" only in
+  development or with `?proof` in the address, never in the prerendered HTML. Never fill it with
+  anything but real words given with permission.
+- `sameAs` (App Store, Instagram) and `SITE_SUPPORT_EMAIL` are in `shared/site-facts.ts`;
+  `FORGE_CONTACT_EMAIL` (the legal documents' address) is unchanged.
+- **Speed:** screenshots carry width/height and 800w/1600w WebP srcset
+  (`scripts/make-responsive-marketing-images.py`, sizes in `shared/marketing-images.json`), the hero
+  preload has imagesrcset; a metric-matched "Barlow Condensed Fallback" face (size-adjust 67.46%, from
+  fontTools); the signup chunk is fetched on "/" only when a pointer, finger or focus reaches a signup
+  link. Eager budget 588 kB / 179 kB gzipped, cause in bundle-budget.test.ts.
+- **Not code:** http://www takes two hops because Render redirects at its edge before the server sees
+  the request; one hop needs Cloudflare (or similar) in front of the domain.
+
 ## 2026-11-22: THE ATHLETIC TRAINER IS A KIND OF STAFF MEMBER, NOT A FIFTH ROLE
 
 Scott approved it: a school's athletic trainer joins the program like an assistant coach (the head

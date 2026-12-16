@@ -6,12 +6,14 @@
  * not answer at. The script is the one place that does the writing.
  */
 import { PUBLIC_ROUTES, NOINDEX_PREFIXES, AUTHED_PREFIXES } from "./public-routes";
+// The hand-written routes plus the generated exercise, sport, CARA and About pages (2026-12-16).
+import { ALL_SEO_ROUTES } from "./public-library-routes";
 
 export const DEFAULT_ORIGIN = "https://forgeperformancesystems.com";
 
 export function sitemapXml(origin: string, lastmod: string): string {
   const base = origin.replace(/\/$/, "");
-  const indexable = PUBLIC_ROUTES.filter((r) => r.index);
+  const indexable = ALL_SEO_ROUTES.filter((r) => r.index);
   if (indexable.length === 0) throw new Error("Refusing to write an empty sitemap");
   // One date for the whole build rather than a per-route timestamp: these pages are all generated
   // from the same commit, so per-page modification dates would be invented precision.

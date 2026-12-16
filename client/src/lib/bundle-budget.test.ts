@@ -48,14 +48,22 @@ import { join } from "node:path";
  * Main read 585,772 bytes with a fresh build (44 over, unnoticed because this runs only after a build);
  * this change 586,282 (+510).
  *
+ * RAISED 2026-12-16, raw 573 -> 588 kB and gzip 175 -> 179 kB (measured 182,301 bytes gzipped), for the SEO pass's home page:
+ * the visible pricing table, the five-question FAQ (shared/home-faq.ts, 1.7 kB), the programs-by-
+ * sport and free-template links, the testimonial slot, and the route code for the new lazy pages
+ * in App.tsx. Measured off the source map: landing.tsx 22.9 kB in the entry, the shared modules it
+ * reads under 1 kB each (public-library 0.8, site-proof 0.4, marketing-images 0.3, site-facts 0.1).
+ * Main read 600,633 bytes against 586,752. The landing page is eager because its body is
+ * prerendered; the 276-exercise library and the sport pages are NOT (their own lazy chunks).
+ *
  * Runs only when dist/public exists (CI builds after `npm test`; a developer who has not built
  * sees it skipped, not failed). scripts/check-first-paint.mjs is the build-time twin that always
  * runs; this one carries the byte budget. */
 const DIST = join(__dirname, "..", "..", "..", "dist", "public");
 const built = existsSync(join(DIST, "index.html"));
 
-const EAGER_BUDGET_BYTES = 573 * 1024;
-const EAGER_BUDGET_GZIP_BYTES = 175 * 1024;
+const EAGER_BUDGET_BYTES = 588 * 1024;
+const EAGER_BUDGET_GZIP_BYTES = 179 * 1024;
 
 /** Chunks that must never be on the first paint, and what each one is. */
 const MUST_BE_LAZY: Array<[string, string]> = [

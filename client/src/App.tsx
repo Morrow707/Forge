@@ -30,7 +30,7 @@ import { withLoadTimeout } from "@/lib/lazy-load-recovery";
 // program builder, analytics charts, or the CV bar-tracking pipeline just
 // to see their calendar.
 import LandingPage from "@/pages/landing";
-import { bootedFromPrerender } from "@/lib/prerendered-boot";
+import { bootedFromPrerender, prerenderedHtmlFor } from "@/lib/prerendered-boot";
 // THE PUBLIC PAGES ARE EAGER, AND THAT IS WHAT MAKES THEIR PRERENDERED BODIES HOLD STILL. Each
 // is prerendered into its HTML at build time (client/src/entry-prerender.tsx), so a visitor is
 // reading the page before the bundle has arrived. A lazy page would then be replaced by the
@@ -77,6 +77,16 @@ import { homeRouteForRole } from "@shared/home-route-by-role";
 const signupLoader = () => import("@/pages/signup");
 const SignupPage = lazy(withLoadTimeout(signupLoader));
 const ClaimPage = lazy(withLoadTimeout(() => import("@/pages/claim")));
+// THE GENERATED PUBLIC PAGES ARE LAZY (2026-12-16, the SEO pass). The exercise library carries 276
+// exercises and the sport pages Forge's season programs; neither belongs in the first paint the
+// native app pays for (bundle-budget.test.ts). Their bodies are prerendered, and
+// PrerenderedOrSpinner keeps that markup on screen until the chunk lands.
+const ExerciseIndexPage = lazy(withLoadTimeout(() => import("@/pages/exercise-library").then((m) => ({ default: m.ExerciseIndexPage }))));
+const ExercisePage = lazy(withLoadTimeout(() => import("@/pages/exercise-library")));
+const SportIndexPage = lazy(withLoadTimeout(() => import("@/pages/sport-programs").then((m) => ({ default: m.SportIndexPage }))));
+const SportPage = lazy(withLoadTimeout(() => import("@/pages/sport-programs")));
+const CaraTrackingPage = lazy(withLoadTimeout(() => import("@/pages/cara-tracking")));
+const AboutPage = lazy(withLoadTimeout(() => import("@/pages/about")));
 // Only a brand-new account that has not confirmed its address ever sees this, so it is not on
 // every visitor's first paint (bundle-budget.test.ts).
 const CheckYourEmailPage = lazy(withLoadTimeout(() => import("@/pages/check-your-email")));
@@ -201,6 +211,15 @@ const AdminClassBuilder = lazy(withLoadTimeout(() => import("@/pages/admin/class
 const AdminCoachesCorner = lazy(withLoadTimeout(() => import("@/pages/admin/coaches-corner")));
 const AdminCoachesCornerAnalytics = lazy(withLoadTimeout(() => import("@/pages/admin/coaches-corner-analytics")));
 const AdminAcademyTrackBuilder = lazy(withLoadTimeout(() => import("@/pages/admin/academy-track-builder")));
+
+/** The Suspense fallback for the whole route table. On the first load of a prerendered page whose
+ * component is lazy (the public exercise library, the sport pages, the CARA and About pages) it
+ * draws the server's markup again, so the visitor keeps reading while the chunk arrives; anywhere
+ * else it is the spinner it always was. */
+function PrerenderedOrSpinner() {
+  const html = typeof window === "undefined" ? null : prerenderedHtmlFor(window.location.pathname);
+  return html ? <div dangerouslySetInnerHTML={{ __html: html }} /> : <FullScreenSpinner />;
+}
 
 function FullScreenSpinner() {
   return (
@@ -407,21 +426,36 @@ function WebOnlyPage(Page: ComponentType): ComponentType {
   };
 }
 
-/** Warms the chunk for the page a visitor on / or /login is most likely to open next (signup),
- * once the browser is idle -- so making it lazy costs the visitor nothing on the click. The
- * other public pages are eager since 2026-10-16 (see their imports above) and need no warming. */
+/** Warms the signup chunk before the click that needs it, so making it lazy costs nothing.
+ *
+ * ON THE HOME PAGE, ONLY ON INTENT (2026-12-16, the SEO pass). It used to be fetched at idle on
+ * "/" too, and Lighthouse lists that chunk and everything it imports (the height input, the
+ * privacy tiers, the Forge-code entry, the skill-session sync) as requests the marketing page
+ * makes for a page most visitors never open. On "/" it now waits for a pointer, a finger or the
+ * keyboard to reach a link to /signup, which is still well before the click lands. /login keeps
+ * the idle warm-up: somebody on the sign-in page is one tap from "Create an account". */
 function PrefetchLikelyNextPages() {
   const [location] = useLocation();
   useEffect(() => {
-    if (location !== "/" && location !== "/login") return;
-    const run = () => {
-      void signupLoader().catch(() => {});
-    };
+    const warm = () => void signupLoader().catch(() => {});
+    if (location === "/") {
+      const onIntent = (e: Event) => {
+        const link = (e.target as Element | null)?.closest?.('a[href^="/signup"]');
+        if (!link) return;
+        warm();
+        stop();
+      };
+      const events = ["pointerover", "touchstart", "focusin"] as const;
+      const stop = () => events.forEach((name) => document.removeEventListener(name, onIntent, true));
+      events.forEach((name) => document.addEventListener(name, onIntent, { capture: true, passive: true }));
+      return stop;
+    }
+    if (location !== "/login") return;
     if (typeof window.requestIdleCallback === "function") {
-      const id = window.requestIdleCallback(run, { timeout: 4000 });
+      const id = window.requestIdleCallback(warm, { timeout: 4000 });
       return () => window.cancelIdleCallback(id);
     }
-    const id = setTimeout(run, 2000);
+    const id = setTimeout(warm, 2000);
     return () => clearTimeout(id);
   }, [location]);
   return null;
@@ -476,7 +510,7 @@ function Router() {
   }, []);
 
   return (
-    <Suspense fallback={<FullScreenSpinner />}>
+    <Suspense fallback={<PrerenderedOrSpinner />}>
       {/* OUTSIDE the location-keyed wrapper below, so it is not torn down and remounted on every
           navigation -- it reads the location itself and rewrites the head in place. */}
       <RouteMeta />
@@ -511,6 +545,14 @@ function Router() {
             the validated set on purpose -- see shared/movement-library.ts. */}
         <Route path="/movements" component={MovementIndexPage} />
         <Route path="/movements/:slug" component={MovementPage} />
+        {/* Generated from the app's own library and season programs (shared/public-library.ts).
+            Web pages, like the sales pages: inside the native app they go to login. */}
+        <Route path="/exercises" component={WebOnlyPage(ExerciseIndexPage)} />
+        <Route path="/exercises/:slug" component={WebOnlyPage(ExercisePage)} />
+        <Route path="/sports" component={WebOnlyPage(SportIndexPage)} />
+        <Route path="/sports/:slug" component={WebOnlyPage(SportPage)} />
+        <Route path="/ncaa-cara-hour-tracking" component={WebOnlyPage(CaraTrackingPage)} />
+        <Route path="/about" component={WebOnlyPage(AboutPage)} />
         {/* Public, no account -- the link a coach can put on a flyer. See
             PublicTeamPage: Team Identity sells a public About page and contact email,
             and the only About page Forge had was behind a login. */}

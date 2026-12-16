@@ -4,6 +4,7 @@ import type { RequestHandler } from "express";
 import rateLimit from "express-rate-limit";
 import type { ServeStaticOptions } from "serve-static";
 import { isKnownAppPath } from "../shared/public-routes";
+import { isLibraryPath } from "../shared/public-library-routes";
 
 /** How the built client is served, and how the prerenderer has to name its files to match.
  *
@@ -143,7 +144,8 @@ export function spaFallback(distPath: string): RequestHandler {
     } catch {
       /* leave it; an undecodable path is not a known one either */
     }
-    if (!isKnownAppPath(decoded)) res.status(404);
+    // The generated exercise and sport pages are matched exactly, so a mistyped slug is a 404.
+    if (!isKnownAppPath(decoded) && !isLibraryPath(decoded)) res.status(404);
     res.sendFile(body);
   };
 }

@@ -105,7 +105,8 @@ describe("the two lists stay distinct and keep their separate jobs", () => {
   it("sizes the tier-card grid to however many tiers are on sale", () => {
     for (const parts of [
       ["client", "src", "pages", "pricing.tsx"],
-      ["client", "src", "pages", "landing.tsx"],
+      // landing.tsx is not here since 2026-12-16: its tiers are rows of one pricing table, one
+      // row per tier on sale, so there is no grid to size.
       ["client", "src", "pages", "athlete", "upgrade.tsx"],
     ]) {
       expect(read(...parts)).toContain("FREE_AGENT_TIER_GRID_COLS");

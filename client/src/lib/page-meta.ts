@@ -54,7 +54,9 @@ export function fullTitle(title: string): string {
   // The landing page's title already carries the site name (with what Forge IS after it, since
   // the brand alone tells a search result nothing); everything else gets it appended, so the
   // brand term appears in every tab and every search result without being doubled on the home page.
-  return title.includes(SITE_NAME) ? title : `${title} | ${SITE_NAME}`;
+  // A title that already ends in the short brand ("... | Forge", the home page since 2026-12-16)
+  // keeps it: appending the long name would push the search term out of the visible snippet.
+  return title.includes(SITE_NAME) || title.endsWith("| Forge") ? title : `${title} | ${SITE_NAME}`;
 }
 
 function setTag(selector: string, attr: "name" | "property", key: string, content: string) {

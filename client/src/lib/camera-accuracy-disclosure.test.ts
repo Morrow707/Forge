@@ -41,18 +41,17 @@ describe("the camera-accuracy disclosure reaches every surface that needs it", (
     });
   }
 
-  it("the landing banner sits in a section that actually renders", () => {
-    // It was first placed in the pricing section, which reads like the obvious
-    // home for it and is gated behind PRICING_SECTION_LIVE -- currently false.
-    // The warning was in the file, this suite's "carries it" check passed, and
-    // no visitor could see it while the page went on promising bar speed and
-    // jump height straight from the camera. Source presence is not visibility.
+  it("the landing page sells no camera number and warns where the camera plan is priced", () => {
+    // 2026-12-16 (the SEO pass, Scott's call): the analytics section promised bar speed and jump
+    // height from the camera and then said in a red banner that those numbers are not accurate.
+    // The promise is gone and so is the banner; the full statement lives on /camera-validation.
+    // The camera plan's row in the now-visible pricing table carries the purchase warning, and
+    // that section is not gated behind a dead flag (the bug the test below this one recorded).
     const src = read("client/src/pages/landing.tsx");
-    const banner = src.indexOf("{t(CAMERA_ACCURACY_LONG)}</p>");
-    const deadSectionGate = src.indexOf("{PRICING_SECTION_LIVE && (");
-    expect(banner).toBeGreaterThan(-1);
-    expect(deadSectionGate).toBeGreaterThan(-1);
-    expect(banner).toBeLessThan(deadSectionGate);
+    expect(src).not.toContain("come straight from the camera");
+    expect(src).not.toContain("{PRICING_SECTION_LIVE &&");
+    expect(src).toContain('<CameraMetricCaveat variant="purchase"');
+    expect(src).toContain('href="/camera-validation"');
   });
 
   it("the one-time dialog is mounted app-wide, so it cannot be reached only from one page", () => {

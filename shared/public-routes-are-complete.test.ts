@@ -2,6 +2,7 @@ import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { PUBLIC_ROUTES, NOINDEX_PREFIXES, isIndexable, isKnownAppPath } from "./public-routes";
+import { ALL_SEO_ROUTES, isLibraryPath } from "./public-library-routes";
 
 // A PUBLIC PAGE NOBODY CLASSIFIED IS A PAGE GOOGLE DECIDES ABOUT ON ITS OWN.
 //
@@ -72,13 +73,14 @@ describe("every route a logged-out visitor can reach is classified", () => {
   });
 
   it("leaves no public route without metadata", () => {
-    const known = new Set(PUBLIC_ROUTES.map((r) => r.path));
+    // The generated exercise, sport, CARA and About pages (2026-12-16) live in ALL_SEO_ROUTES.
+    const known = new Set(ALL_SEO_ROUTES.map((r) => r.path));
     const unclassified = paths
       .filter((p) => !p.protected)
       .map((p) => p.path)
       .filter((path) => !known.has(path))
       // A parameterised route is covered when the list carries concrete paths under it.
-      .filter((path) => !PUBLIC_ROUTES.some((r) => patternMatches(path, r.path)))
+      .filter((path) => !ALL_SEO_ROUTES.some((r) => patternMatches(path, r.path)))
       .filter((path) => !(path in HANDLED_AT_RUNTIME))
       .filter((path) => !NOINDEX_PREFIXES.some((n) => path === n || path.startsWith(`${n}/`)))
       .sort();
@@ -137,9 +139,12 @@ describe("every route a logged-out visitor can reach is classified", () => {
       // and an unknown slug there really is a not-found page, so a 404 for it is right. Elsewhere
       // any value stands in for the parameter.
       const concrete =
-        PUBLIC_ROUTES.find((r) => patternMatches(p.path, r.path))?.path ?? p.path.replace(/:[^/]+/g, "x");
-      expect(isKnownAppPath(concrete), `${p.path} would be served with a 404`).toBe(true);
+        ALL_SEO_ROUTES.find((r) => patternMatches(p.path, r.path))?.path ?? p.path.replace(/:[^/]+/g, "x");
+      // The server asks isKnownAppPath OR isLibraryPath (server/public-static.ts, spaFallback).
+      expect(isKnownAppPath(concrete) || isLibraryPath(concrete), `${p.path} would be served with a 404`).toBe(true);
     }
+    expect(isLibraryPath("/exercises/back-squat")).toBe(true);
+    expect(isLibraryPath("/exercises/not-an-exercise")).toBe(false);
     expect(isKnownAppPath("/movements/not-a-movement")).toBe(false);
     expect(isKnownAppPath("/pricng")).toBe(false);
     expect(isKnownAppPath("/movement/back-squat")).toBe(false);

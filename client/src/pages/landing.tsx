@@ -1,10 +1,8 @@
 import { Link } from "wouter";
-import { cn } from "@/lib/utils";
 import { CameraMetricCaveat } from "@/components/camera-metric-caveat";
 import { Button } from "@/components/ui/button";
 import { SignupCta } from "@/components/signup-cta";
 import {
-  AlertTriangle,
   Sparkles,
   Video,
   LineChart,
@@ -21,18 +19,20 @@ import {
   Activity,
   Mail,
   Check,
-  Snowflake,
   DollarSign,
 } from "lucide-react";
 import { ForgeMark } from "@/components/forge-mark";
 import { AppStoreButton, MarketingNav, MarketingFooter } from "@/components/marketing-shell";
-import { bandForAthleteCount, coachMonthlyCents, formatCents } from "@shared/billing-tiers";
+import { formatCents, ORG_PER_ATHLETE_CENTS } from "@shared/billing-tiers";
+import { HOME_FAQ } from "@shared/home-faq";
+import { FEATURE_SIZES, HERO_SIZES, MARKETING_IMAGES, webpSrcSet } from "@shared/marketing-images";
+import { CARA_PATH, EXERCISE_INDEX_PATH, PUBLIC_SPORTS, sportPath } from "@shared/public-library";
+import { PROOF_PLACEHOLDER, PROOF_SLOT_ASKS, SITE_PROOF } from "@shared/site-proof";
+import { useShowProofPlaceholders } from "@/lib/proof-placeholders";
 import {
   FREE_AGENT_TIERS,
   FREE_AGENT_TIER_ORDER,
-  FREE_AGENT_TIER_GRID_COLS,
 } from "@shared/free-agent-tiers";
-import { CAMERA_ACCURACY_LONG } from "@shared/camera-accuracy-copy";
 import { msg, useT } from "@/i18n";
 
 /** A screenshot dressed up as a little browser window -- same treatment on
@@ -75,12 +75,18 @@ function BrowserFrame({
 
           loading/decoding are set for the same reason: all but the hero sit below the fold, so
           blocking first paint on them is pure cost. */}
+      {/* SIZED AND RESPONSIVE (2026-12-16). width/height are the PNG's own, so the browser keeps
+          the box before the file arrives (no layout shift); h-auto keeps the attribute from
+          fixing the height. srcset offers 800w, 1600w and full width, so a phone downloads a
+          fraction of the 3200px screenshot. */}
       <picture>
-        <source srcSet={src.replace(/\.png$/, ".webp")} type="image/webp" />
+        <source srcSet={webpSrcSet(src)} sizes={eager ? HERO_SIZES : FEATURE_SIZES} type="image/webp" />
         <img
           src={src}
           alt={alt}
-          className="block w-full"
+          width={MARKETING_IMAGES[src]?.width}
+          height={MARKETING_IMAGES[src]?.height}
+          className="block h-auto w-full"
           loading={eager ? "eager" : "lazy"}
           decoding="async"
           // Lowercase on purpose: React 18 does not know `fetchPriority` and warns on it (seen
@@ -216,24 +222,42 @@ const FREE_AGENT_CARDS = FREE_AGENT_TIER_ORDER.map((id) => {
   };
 });
 
-// The real org model is a flat base fee plus a flat per-athlete rate with no
-// volume discount and no feature tiers; the 25-athlete bands are a
-// presentation of that formula. These four roster sizes are just sample
-// points on it, priced by the same function /pricing uses.
-const COACH_SAMPLE_ROSTERS = [15, 50, 100, 250].map((n) => ({
-  seats: n,
-  price: formatCents(coachMonthlyCents(n)),
-}));
+/** THE PRICING TABLE ON THE HOME PAGE (2026-12-16, the SEO pass). It had been built and hidden
+ * behind PRICING_SECTION_LIVE since before billing went live (2026-10-11), with a sample-roster
+ * table and an "off-season is free" line /pricing never says. It is visible now and says only
+ * what /pricing says: every price is read from the constants that charge it, and the camera
+ * plan's row carries the purchase warning. */
+const PRICE_ROWS = [
+  {
+    name: msg("Coach"),
+    price: msg("Free"),
+    unit: null,
+    includes: msg("A coach account, the program builder, the exercise library and your roster. The camera and the AI tools come with a program plan."),
+    warnsAboutCamera: false,
+  },
+  {
+    name: msg("School or club"),
+    price: formatCents(ORG_PER_ATHLETE_CENTS),
+    unit: msg("per athlete / month"),
+    includes: msg("The athletes on your roster at one rate, with no account fee, no minimum and no roster limit. The coach gets the AI tools, and every athlete gets the camera, skills, their coach's programs, video review, nutrition targets and photo food logging."),
+    warnsAboutCamera: false,
+  },
+  ...FREE_AGENT_CARDS.map((tier) => ({
+    name: tier.name,
+    price: tier.price,
+    unit: msg("/ month"),
+    includes: null as string | null,
+    features: tier.features,
+    warnsAboutCamera: tier.warnsAboutCamera,
+  })),
+];
 
-// Off by default -- the app is still in testing, so the pricing section
-// stays out of the public landing page even though it's fully built (same
-// "framework's there, hold it off" posture as server/billing.ts's own
-// BILLING_LIVE, which this should flip alongside once billing actually
-// goes live, not before).
-const PRICING_SECTION_LIVE = false;
+/** Testimonial boxes shown as "[ADD PROOF]" placeholders when ?proof is on (shared/site-proof.ts). */
+const TESTIMONIAL_SLOTS = 3;
 
 export default function LandingPage() {
   const t = useT();
+  const showProof = useShowProofPlaceholders();
   return (
     <div className="min-h-screen overflow-x-clip bg-background text-foreground">
       {/* Nav and footer are shared with the audience and validation pages -- see
@@ -251,15 +275,19 @@ export default function LandingPage() {
             <Sparkles className="h-3.5 w-3.5" />
             {t("AI-powered strength & conditioning")}
           </span>
-          <h1 className="mt-6 font-display text-5xl font-extrabold uppercase leading-[1.05] tracking-wide md:text-7xl">
-            {t("Coach smarter.")}
-            <br />
-            <span className="text-primary">{t("Train harder.")}</span>
-            <br />
-            {t("Perform better.")}
+          {/* THE H1 CARRIES THE SEARCH TERM (2026-12-16, the SEO pass). The old three-line slogan
+              stays as the tagline above it, smaller, so the page still opens on the brand voice. */}
+          <p className="mt-6 font-display text-xl font-bold uppercase tracking-wide md:text-2xl">
+            {t("Coach smarter.")} <span className="text-primary">{t("Train harder.")}</span> {t("Perform better.")}
+          </p>
+          <h1 className="mt-4 font-display text-4xl font-extrabold uppercase leading-[1.05] tracking-wide md:text-6xl">
+            {t("Strength & conditioning software that builds the program for you")}
           </h1>
-          <p className="mx-auto mt-6 max-w-2xl text-lg text-muted-foreground">
-            {t("Forge is the training platform that builds programs with you, can film your reps through the camera already in your pocket, and turns raw sets and reps into answers a coach can actually act on.")}
+          {/* One plain paragraph a search engine or an AI answer can quote whole. Every clause is a
+              feature the code has: the AI builder, set/meal/check-in logging, and the coach's
+              workload (ACWR), CARA compliance and risk flags. */}
+          <p className="mx-auto mt-6 max-w-2xl text-lg text-muted-foreground" data-testid="hero-summary">
+            {t("Forge Performance Systems is strength and conditioning software for coaches and athletes. A coach describes the training goal and Forge's AI drafts the full program: exercises, sets, reps, supersets and rest. Athletes log sets, meals and wellness check-ins on their phone, and the coach sees workload, compliance and injury-risk flags for the whole roster.")}
           </p>
           <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
             <SignupCta size="lg" className="w-full sm:w-auto">
@@ -376,22 +404,18 @@ export default function LandingPage() {
               {t("the load is going.")}
             </h2>
             <p className="mt-4 text-muted-foreground">
-              {t("Every logged set rolls up into a muscle load map, weekly volume and intensity trends, and an acute:chronic workload ratio, automatically, with zero extra data entry. Bar speed, jump height, and rep-by-rep velocity decay come straight from the camera your athletes are already using.")}
+              {t("Every logged set rolls up into a muscle load map, weekly volume and intensity trends, and an acute:chronic workload ratio, automatically, with zero extra data entry.")}
             </p>
-            <div className="mt-6 flex items-center gap-2 text-sm text-muted-foreground">
-              <Video className="h-4 w-4 shrink-0 text-primary" />
-              {t("No wearables, no extra hardware, just a phone camera.")}
-            </div>
-            {/* Directly under the claim it qualifies. It first went in the pricing
-                section below, which reads like the right place and is not: that whole
-                section sits behind PRICING_SECTION_LIVE, currently false, so the
-                warning rendered nowhere while the paragraph above -- "bar speed, jump
-                height, and rep-by-rep velocity decay come straight from the camera" --
-                went out unqualified to every visitor. Keep these together. */}
-            <div className="mt-4 flex items-start gap-2 rounded-md border-2 border-destructive bg-destructive/10 p-3">
-              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-destructive" />
-              <p className="text-sm font-bold text-destructive">{t(CAMERA_ACCURACY_LONG)}</p>
-            </div>
+            {/* NO CAMERA NUMBER IS SOLD HERE (2026-12-16). This section used to promise bar speed and
+                jump height from the camera and then, in a red box under it, say those numbers are
+                not accurate. The selling line is gone; the full statement of what the camera has
+                been tested on lives on /camera-validation, and the camera plan's price card below
+                still carries the purchase warning (video-tier-warns-before-purchase.test.ts). */}
+            <Link href="/camera-validation" className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-primary hover:underline">
+              <Video className="h-4 w-4 shrink-0" />
+              {t("What the camera has been tested on")}
+              <ArrowRight className="h-4 w-4" />
+            </Link>
           </div>
         </div>
       </section>
@@ -495,105 +519,153 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* ---------------- Pricing (hidden until PRICING_SECTION_LIVE) ---------------- */}
-      {PRICING_SECTION_LIVE && (
-      <section className="bg-surface px-4 py-20 md:px-8 md:py-28">
-        <div className="mx-auto max-w-6xl">
+      {/* ---------------- Pricing ---------------- */}
+      <section className="bg-surface px-4 py-20 md:px-8 md:py-28" id="pricing" aria-labelledby="home-pricing">
+        <div className="mx-auto max-w-5xl">
           <div className="mx-auto max-w-2xl text-center">
             <span className="inline-flex items-center gap-1.5 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-primary">
               <DollarSign className="h-3.5 w-3.5" />
               {t("Pricing")}
             </span>
-            <h2 className="mt-4 font-display text-4xl font-bold uppercase tracking-wide md:text-5xl">
-              {t("No hidden fees. Ever.")}
+            <h2 id="home-pricing" className="mt-4 font-display text-4xl font-bold uppercase tracking-wide md:text-5xl">
+              {t("What Forge costs")}
             </h2>
-            <p className="mt-4 text-muted-foreground">
-              {t("One price, shown up front, for exactly what's included, whether you're training on your own or running a whole program.")}
-            </p>
           </div>
-
-          <div className="mt-12 grid gap-6 lg:grid-cols-2">
-            {/* Free Agent */}
-            <div className="rounded-xl border border-border bg-background p-6 md:p-8">
-              <div className="flex items-center gap-2">
-                <Sparkles className="h-5 w-5 text-primary" />
-                <h3 className="font-display text-xl font-bold uppercase tracking-wide">
-                  {t("Free Agent")}
-                </h3>
-              </div>
-              <p className="mt-2 text-sm text-muted-foreground">{t("Training on your own.")}</p>
-              <div className={cn("mt-6 grid gap-4 sm:grid-cols-2", FREE_AGENT_TIER_GRID_COLS)}>
-                {FREE_AGENT_CARDS.map((tier) => (
-                  <div key={tier.name} className="rounded-lg border border-border p-5">
-                    <p className="text-xs font-semibold uppercase tracking-wide text-primary">
-                      {tier.name}
-                    </p>
-                    <p className="mt-1 font-display text-3xl font-extrabold">
-                      {tier.price}
-                      <span className="text-sm font-normal text-muted-foreground">{t("/mo")}</span>
-                    </p>
-                    <ul className="mt-4 space-y-2">
-                      {tier.features.map((f) => (
-                        <li key={f} className="flex items-start gap-2 text-sm">
-                          <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary" />
-                          <span className="text-muted-foreground">{t(f)}</span>
-                        </li>
-                      ))}
-                    </ul>
-                    {tier.warnsAboutCamera && <CameraMetricCaveat variant="purchase" className="mt-4" />}
-                  </div>
+          {/* A table from 640px up; below it each row stacks into a card (plan and price, then what it
+              includes), so a phone never scrolls the table sideways. */}
+          <div className="mt-10 rounded-xl border border-border bg-background">
+            <table className="block w-full text-left text-sm sm:table" data-testid="home-pricing-table">
+              <thead className="hidden border-b border-border text-xs uppercase tracking-wide text-muted-foreground sm:table-header-group">
+                <tr>
+                  <th scope="col" className="px-4 py-3 font-semibold">{t("Plan")}</th>
+                  <th scope="col" className="px-4 py-3 font-semibold">{t("Price")}</th>
+                  <th scope="col" className="px-4 py-3 font-semibold">{t("What it includes")}</th>
+                </tr>
+              </thead>
+              <tbody className="block sm:table-row-group">
+                {PRICE_ROWS.map((row) => (
+                  <tr key={row.name} className="block border-b border-border/60 px-4 py-4 align-top last:border-0 sm:table-row sm:p-0">
+                    <th scope="row" className="inline font-semibold text-foreground sm:table-cell sm:px-4 sm:py-4">{t(row.name)}</th>
+                    <td className="ml-2 inline whitespace-nowrap font-display text-lg font-bold text-foreground sm:ml-0 sm:table-cell sm:px-4 sm:py-4">
+                      {t(row.price)}
+                      {row.unit && <span className="ml-1 text-xs font-normal text-muted-foreground sm:ml-0 sm:block">{t(row.unit)}</span>}
+                    </td>
+                    <td className="mt-3 block text-muted-foreground sm:mt-0 sm:table-cell sm:px-4 sm:py-4">
+                      {row.includes && <p>{t(row.includes)}</p>}
+                      {"features" in row && row.features && (
+                        <ul className="space-y-1">
+                          {row.features.map((f) => (
+                            <li key={f} className="flex items-start gap-2">
+                              <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary" />
+                              <span>{t(f)}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                      {row.warnsAboutCamera && <CameraMetricCaveat variant="purchase" className="mt-3" />}
+                    </td>
+                  </tr>
                 ))}
-              </div>
-            </div>
-
-            {/* Coach / Team */}
-            <div className="rounded-xl border border-border bg-background p-6 md:p-8">
-              <div className="flex items-center gap-2">
-                <Dumbbell className="h-5 w-5 text-primary" />
-                <h3 className="font-display text-xl font-bold uppercase tracking-wide">
-                  {t("Coach / Team")}
-                </h3>
-              </div>
-              <p className="mt-2 text-sm text-muted-foreground">
-                {t("Priced by roster size, pay for the athletes you actually coach.")}
-              </p>
-              <div className="mt-6 overflow-x-auto">
-                <table className="w-full text-sm">
-                  <thead>
-                    <tr className="border-b border-border text-left text-xs uppercase tracking-wide text-muted-foreground">
-                      <th className="pb-2 font-semibold">{t("Roster")}</th>
-                      <th className="pb-2 font-semibold">{t("Price")}</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {COACH_SAMPLE_ROSTERS.map((row) => (
-                      <tr key={row.seats} className="border-b border-border last:border-0">
-                        <td className="py-3 text-muted-foreground">{t("Up to {count}", { count: row.seats })}</td>
-                        <td className="py-3 font-display font-bold">{row.price}<span className="text-xs font-normal text-muted-foreground">{t("/mo")}</span></td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-              <p className="mt-4 text-xs text-muted-foreground">
-                {t("Every roster size gets the same thing: the AI program builder, camera tracking, Health sync, recovery trends, and the full analytics suite. The rate per athlete never changes, so the price only moves when your roster does.")}
-              </p>
-            </div>
+              </tbody>
+            </table>
           </div>
-
-          <div className="mx-auto mt-6 flex max-w-3xl items-start gap-3 rounded-xl border border-primary/20 bg-primary/5 p-5">
-            <Snowflake className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
-            <p className="text-sm text-muted-foreground">
-              <span className="font-semibold text-foreground">{t("Off-season is free.")}</span> {t("Pause any plan and your dashboards, videos, and history stay exactly as you left them, no charge while you're not actively training or coaching. Resume whenever you're back.")}
-            </p>
-          </div>
-
-          <p className="mx-auto mt-6 max-w-3xl text-center text-xs text-muted-foreground">
-            {t("Optional add-ons (branding, extra video storage) are listed in full on the pricing page, and no charge appears that isn't shown there first.")}
+          <p className="mt-4 text-center text-sm text-muted-foreground">
+            <Link href="/pricing" className="font-semibold text-primary hover:underline">
+              {t("Full pricing, add-ons and examples by roster size")}
+            </Link>
           </p>
         </div>
       </section>
+
+      {/* ---------------- Programs, tools and free template ---------------- */}
+      {/* THE HOME PAGE LINKS EVERY HUB (2026-12-16): a page nothing links to is found only through
+          the sitemap. /in-season-template was one of those until now. */}
+      <section className="bg-surface px-4 py-20 md:px-8" aria-labelledby="home-by-sport">
+        <div className="mx-auto max-w-5xl">
+          <h2 id="home-by-sport" className="text-center font-display text-4xl font-bold uppercase tracking-wide md:text-5xl">
+            {t("Programs by sport")}
+          </h2>
+          <ul className="mt-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {PUBLIC_SPORTS.map((sport) => (
+              <li key={sport.slug}>
+                <Link
+                  href={sportPath(sport.slug)}
+                  className="flex h-full items-center justify-between rounded-lg border border-border bg-background p-4 font-semibold text-foreground hover:border-primary"
+                >
+                  {t("{sport} strength and conditioning", { sport: t(sport.name) })}
+                  <ArrowRight className="h-4 w-4 shrink-0 text-primary" />
+                </Link>
+              </li>
+            ))}
+          </ul>
+          <div className="mt-6 grid gap-3 sm:grid-cols-3">
+            <Link href="/in-season-template" className="rounded-lg border border-primary/40 bg-primary/5 p-4 hover:border-primary">
+              <p className="font-semibold text-foreground">{t("Free in-season lifting template")}</p>
+              <p className="mt-1 text-sm text-muted-foreground">{t("A printable 2-day in-season lift for a high school team.")}</p>
+            </Link>
+            <Link href={EXERCISE_INDEX_PATH} className="rounded-lg border border-border bg-background p-4 hover:border-primary">
+              <p className="font-semibold text-foreground">{t("Exercise library")}</p>
+              <p className="mt-1 text-sm text-muted-foreground">{t("What each exercise trains, with its coaching cues.")}</p>
+            </Link>
+            <Link href={CARA_PATH} className="rounded-lg border border-border bg-background p-4 hover:border-primary">
+              <p className="font-semibold text-foreground">{t("NCAA CARA hour tracking")}</p>
+              <p className="mt-1 text-sm text-muted-foreground">{t("How Forge times training and reports hours against the cap.")}</p>
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* ---------------- What coaches say (only real words, see shared/site-proof.ts) ---------------- */}
+      {(SITE_PROOF.testimonials.length > 0 || SITE_PROOF.result || showProof) && (
+        <section className="px-4 py-20 md:px-8" aria-labelledby="home-proof">
+          <div className="mx-auto max-w-5xl">
+            <h2 id="home-proof" className="text-center font-display text-4xl font-bold uppercase tracking-wide md:text-5xl">
+              {t("What coaches say")}
+            </h2>
+            <div className="mt-10 grid gap-6 md:grid-cols-3">
+              {SITE_PROOF.testimonials.map((q) => (
+                <figure key={q.name} className="rounded-xl border border-border bg-surface p-6">
+                  <blockquote className="text-foreground">{`\u201C${q.quote}\u201D`}</blockquote>
+                  <figcaption className="mt-4 text-sm text-muted-foreground">
+                    <span className="font-semibold text-foreground">{q.name}</span>, {q.role}, {q.organization}
+                  </figcaption>
+                </figure>
+              ))}
+              {showProof &&
+                Array.from({ length: Math.max(0, TESTIMONIAL_SLOTS - SITE_PROOF.testimonials.length) }, (_, i) => (
+                  <p key={i} className="rounded-xl border-2 border-dashed border-amber-500 bg-amber-500/10 p-6 text-sm font-semibold text-amber-600" data-testid="proof-placeholder">
+                    {PROOF_PLACEHOLDER} {PROOF_SLOT_ASKS.testimonial}
+                  </p>
+                ))}
+            </div>
+            {SITE_PROOF.result && <p className="mx-auto mt-8 max-w-3xl text-center text-lg text-foreground">{SITE_PROOF.result}</p>}
+            {showProof && !SITE_PROOF.result && (
+              <p className="mx-auto mt-8 max-w-3xl rounded-xl border-2 border-dashed border-amber-500 bg-amber-500/10 p-6 text-center text-sm font-semibold text-amber-600" data-testid="proof-placeholder">
+                {PROOF_PLACEHOLDER} {PROOF_SLOT_ASKS.result}
+              </p>
+            )}
+          </div>
+        </section>
       )}
+
+      {/* ---------------- FAQ ---------------- */}
+      {/* The FAQPage JSON-LD for "/" is built from this same list (shared/home-faq.ts), so the
+          markup can only ever describe questions a visitor can read here. */}
+      <section className="px-4 py-20 md:px-8 md:py-28" aria-labelledby="home-faq">
+        <div className="mx-auto max-w-3xl">
+          <h2 id="home-faq" className="text-center font-display text-4xl font-bold uppercase tracking-wide md:text-5xl">
+            {t("Questions coaches ask")}
+          </h2>
+          <div className="mt-10 divide-y divide-border">
+            {HOME_FAQ.map((f) => (
+              <div key={f.question} className="py-5">
+                <h3 className="font-semibold text-foreground">{t(f.question)}</h3>
+                <p className="mt-2 text-sm text-muted-foreground">{t(f.answer)}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
 
       {/* ---------------- Final CTA ---------------- */}
       <section className="relative isolate overflow-hidden px-4 py-24 text-center md:px-8">

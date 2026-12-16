@@ -2,6 +2,8 @@ import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { PUBLIC_ROUTES, NOINDEX_PREFIXES, AUTHED_PREFIXES } from "./public-routes";
+import { ALL_SEO_ROUTES } from "./public-library-routes";
+import { FORGE_SAME_AS } from "./site-facts";
 import { renderRouteHtml, renderAppShell, fullTitle, pngSize, SITE_NAME } from "./prerender-head";
 import { sitemapXml, robotsTxt, DEFAULT_ORIGIN } from "./seo-files";
 import { FREE_AGENT_TIERS, FREE_AGENT_TIER_ORDER } from "./free-agent-tiers";
@@ -17,7 +19,8 @@ import { FREE_AGENT_TIERS, FREE_AGENT_TIER_ORDER } from "./free-agent-tiers";
  */
 const ROOT = join(__dirname, "..");
 const TEMPLATE = readFileSync(join(ROOT, "client", "index.html"), "utf8");
-const routes = PUBLIC_ROUTES.filter((r) => r.index);
+// Every crawlable page, the generated exercise, sport, CARA and About pages included (2026-12-16).
+const routes = ALL_SEO_ROUTES.filter((r) => r.index);
 
 function imageSizeOf(imagePath: string) {
   try {
@@ -50,8 +53,10 @@ describe("every prerendered public page", () => {
   it("has a title nothing else on the site shares", () => {
     const titles = pages.map((p) => title(p.html));
     expect(new Set(titles).size).toBe(titles.length);
+    // The home page carries the short brand after the search term (Scott's title, 2026-12-16:
+    // "Strength & Conditioning Software for Coaches | Forge"); every other page the full name.
     for (const p of pages) {
-      expect(title(p.html), p.route.path).toContain("Forge Performance Systems");
+      expect(title(p.html), p.route.path).toContain(p.route.path === "/" ? "| Forge" : "Forge Performance Systems");
     }
   });
 
@@ -65,8 +70,13 @@ describe("every prerendered public page", () => {
     // so the brand is what gets truncated, never the words that say which page this is. 35 for
     // the page part keeps at least "| Forge Perf" visible; the home page carries the brand itself.
     for (const r of routes) {
-      const page = r.path === "/" ? r.title.replace(/^Forge Performance Systems:?\s*/, "") : r.title;
-      expect(page.length, `${r.path} title "${r.title}"`).toBeLessThanOrEqual(35);
+      if (r.path === "/") {
+        // The home page is its own whole title, search term first, inside Google's ~60 characters.
+        expect(fullTitle(r.title), "/ title is left as written").toBe(r.title);
+        expect(r.title.length, "/ title").toBeLessThanOrEqual(60);
+        continue;
+      }
+      expect(r.title.length, `${r.path} title "${r.title}"`).toBeLessThanOrEqual(35);
       expect(fullTitle(r.title).length, `${r.path} full title`).toBeLessThanOrEqual(70);
       expect(fullTitle(r.title).split("Forge Performance Systems").length, `${r.path} brand doubled`).toBe(2);
     }
@@ -178,7 +188,10 @@ describe("the structured data", () => {
     // that implies otherwise is worse than none.
     for (const p of pages) {
       const text = JSON.stringify(jsonLd(p.html)).toLowerCase();
-      expect(text, p.route.path).not.toMatch(/aggregaterating|reviewcount|ratingvalue|"review"|sameas|accura/);
+      expect(text, p.route.path).not.toMatch(/aggregaterating|reviewcount|ratingvalue|"review"|accura/);
+      // sameAs names only profiles that exist (shared/site-facts.ts, 2026-12-16), never a guess.
+      const org = jsonLd(p.html)["@graph"].find((n: { "@type": string }) => n["@type"] === "Organization");
+      expect(org.sameAs, p.route.path).toEqual(FORGE_SAME_AS);
     }
   });
 

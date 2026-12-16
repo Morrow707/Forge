@@ -8,5 +8,7 @@ import { cn } from "@/lib/utils";
  * its own background gradient, so callers size it directly (h-8 w-8, etc.)
  * rather than nesting it inside a separate colored badge box. */
 export function ForgeMark({ className }: { className?: string }) {
-  return <img src="/icon-192.png" alt="Forge" className={cn("object-cover", className)} />;
+  // width/height are the file's own (192px): the class sets the drawn size, and the attributes let
+  // the browser reserve the square before the file arrives (2026-12-16, layout shift).
+  return <img src="/icon-192.png" alt="Forge" width={192} height={192} className={cn("object-cover", className)} />;
 }

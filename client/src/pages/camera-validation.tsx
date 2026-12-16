@@ -92,7 +92,12 @@ export default function CameraValidationPage() {
             <CardContent className="flex gap-3 p-5">
               <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-amber-500" />
               <div>
-                <p className="font-semibold text-foreground">{t("Right now, the numbers are not accurate.")}</p>
+                {/* The status in one line, first (2026-12-16): the home page no longer sells a camera
+                    number, so this is where a reader is sent to learn where the camera stands. */}
+                <p className="text-xs font-bold uppercase tracking-wide text-amber-500" data-testid="camera-status-line">
+                  {t("Status: in calibration. Video records and plays back; the numbers are not yet accurate.")}
+                </p>
+                <p className="mt-2 font-semibold text-foreground">{t("Right now, the numbers are not accurate.")}</p>
                 <p className="mt-2 text-sm text-muted-foreground">{t(CAMERA_ACCURACY_LONG)}</p>
               </div>
             </CardContent>

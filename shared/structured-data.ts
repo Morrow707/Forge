@@ -7,20 +7,24 @@
  * drift the first time somebody changed one and not the other.
  *
  * WHAT IS DELIBERATELY ABSENT. No aggregateRating or review: Forge has none, and an invented one
- * is a manual action from Google as well as a lie. No sameAs: there are no social profiles to
- * point at (shared/contact.ts is the whole of what Forge publishes). No claim about measurement
+ * is a manual action from Google as well as a lie. sameAs names only profiles that exist
+ * (shared/site-facts.ts: the App Store listing and Instagram, 2026-12-16). No claim about measurement
  * accuracy anywhere -- schema.org has no field for it and the honest statement lives in
  * shared/camera-accuracy-copy.ts, on the page, where a buyer reads it. The one FAQPage is on
  * /for-high-schools, emitted from the same list the page renders (shared/high-schools-faq.ts),
  * because a FAQPage without the visible questions is exactly the kind of markup Google
  * penalises.
  */
-import { PUBLIC_ROUTES, type PublicRoute } from "./public-routes";
+import { type PublicRoute } from "./public-routes";
+import { ALL_SEO_ROUTES, PUBLIC_EXERCISES } from "./public-library-routes";
+import { exercisePath } from "./public-library";
 import { FREE_AGENT_TIERS, FREE_AGENT_TIER_ORDER } from "./free-agent-tiers";
 import { ORG_PER_ATHLETE_CENTS } from "./billing-tiers";
-import { FORGE_CONTACT_EMAIL, FORGE_LEGAL_ENTITY, FORGE_POSTAL_ADDRESS } from "./contact";
+import { FORGE_LEGAL_ENTITY, FORGE_POSTAL_ADDRESS } from "./contact";
+import { FORGE_APP_STORE_URL, FORGE_SAME_AS, SITE_SUPPORT_EMAIL } from "./site-facts";
 import { MOVEMENTS } from "./movement-library";
 import { highSchoolsFaqJsonLd } from "./high-schools-faq";
+import { homeFaqJsonLd } from "./home-faq";
 
 export const SITE_NAME = "Forge Performance Systems";
 export const LOGO_PATH = "/icon-512.png";
@@ -42,7 +46,10 @@ export function organizationJsonLd(origin: string) {
     legalName: FORGE_LEGAL_ENTITY,
     url: `${base}/`,
     logo: `${base}${LOGO_PATH}`,
-    email: FORGE_CONTACT_EMAIL,
+    // The site's address, not the one in the legal documents (shared/site-facts.ts says why).
+    email: SITE_SUPPORT_EMAIL,
+    contactPoint: { "@type": "ContactPoint", contactType: "customer support", email: SITE_SUPPORT_EMAIL },
+    sameAs: FORGE_SAME_AS,
     address: {
       "@type": "PostalAddress",
       streetAddress: `${street}, ${unit}`,
@@ -53,6 +60,26 @@ export function organizationJsonLd(origin: string) {
     },
   };
 }
+
+/** The home page's screenshots (client/src/pages/landing.tsx). */
+export const APP_SCREENSHOTS = [
+  "/marketing/shot-dashboard.png",
+  "/marketing/shot-program-builder.png",
+  "/marketing/shot-analytics.png",
+  "/marketing/shot-trophies.png",
+  "/marketing/shot-nutrition.png",
+];
+
+/** What the app does, each line a feature the code has today. No measurement-accuracy claim. */
+export const APP_FEATURES = [
+  "AI program builder that drafts exercises, sets, reps, supersets and rest",
+  "Roster, team and assistant-coach management",
+  "Workout, nutrition and wellness check-in logging on the phone",
+  "Acute:chronic workload ratio and risk flags from logged sets",
+  "NCAA CARA countable-hours tracking with CSV and PDF reports",
+  "Form-check video recorded with the phone camera",
+  "Guardian consent for athletes under 18",
+];
 
 export function softwareApplicationJsonLd(origin: string) {
   const base = origin.replace(/\/$/, "");
@@ -98,6 +125,10 @@ export function softwareApplicationJsonLd(origin: string) {
     applicationCategory: "SportsApplication",
     applicationSubCategory: "Strength and conditioning coaching",
     operatingSystem: "iOS, Web",
+    downloadUrl: FORGE_APP_STORE_URL,
+    // The same five screenshots the home page shows, as the PNGs every reader can decode.
+    screenshot: APP_SCREENSHOTS.map((s) => `${base}${s}`),
+    featureList: APP_FEATURES,
     publisher: { "@id": `${base}/#organization` },
     offers,
   };
@@ -122,7 +153,7 @@ function breadcrumbJsonLd(origin: string, route: PublicRoute) {
   let acc = "";
   for (const seg of segments) {
     acc += `/${seg}`;
-    const known = PUBLIC_ROUTES.find((r) => r.path === acc);
+    const known = ALL_SEO_ROUTES.find((r) => r.path === acc);
     items.push({ name: known?.title ?? seg, path: acc });
   }
   return {
@@ -179,6 +210,21 @@ export function jsonLdForRoute(origin: string, route: PublicRoute, imageAbsolute
       inLanguage: "en",
     });
   }
+  // An exercise page is an article about one exercise, like a movement page (2026-12-16).
+  const exercise = PUBLIC_EXERCISES.find((e) => exercisePath(e.slug) === route.path);
+  if (exercise) {
+    graph.push({
+      "@type": "Article",
+      headline: route.title,
+      about: { "@type": "Thing", name: exercise.name },
+      description: route.description,
+      mainEntityOfPage: `${base}${route.path}`,
+      publisher: { "@id": `${base}/#organization` },
+      image: imageAbsolute,
+      inLanguage: "en",
+    });
+  }
   if (route.path === "/for-high-schools") graph.push(highSchoolsFaqJsonLd());
+  if (route.path === "/") graph.push(homeFaqJsonLd());
   return { "@context": "https://schema.org", "@graph": graph };
 }
