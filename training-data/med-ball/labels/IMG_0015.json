@@ -45,20 +45,6 @@
     },
     {
       "class": "plate",
-      "x_center": 0.7898,
-      "y_center": 0.2102,
-      "width": 0.1155,
-      "height": 0.1392
-    },
-    {
-      "class": "plate",
-      "x_center": 0.8594,
-      "y_center": 0.0987,
-      "width": 0.1272,
-      "height": 0.0581
-    },
-    {
-      "class": "plate",
       "x_center": 0.6377,
       "y_center": 0.1559,
       "width": 0.0401,

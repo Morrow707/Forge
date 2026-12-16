@@ -91,13 +91,6 @@
       "y_center": 0.2745,
       "width": 0.1576,
       "height": 0.0375
-    },
-    {
-      "class": "med_ball",
-      "x_center": 0.5142,
-      "y_center": 0.6958,
-      "width": 0.0535,
-      "height": 0.0219
     }
   ]
 }

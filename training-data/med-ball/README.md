@@ -56,3 +56,18 @@ ball-row photos are weighted baseballs and labelled `baseball`, objects the
 hand boxes missed (balls in the blurry rows, the IMG_0005 plate cut by the tape
 measure, 14 photos the hand labels left empty) are labelled, and 8 photos stay
 true negatives. Objects cut off at the photo's edge are deliberately left out.
+
+**Cleaned 2026-12-16: 249 outlines removed, 3,673 -> 3,424.** A check of every
+outline smaller than a quarter of the largest of its class in the same photo
+(352 of them, each viewed in context on a contact sheet) found most were not
+objects: 126 scraps lying inside a bigger outline (lettering, shadow, a plate's
+own face), 44 rack J-hooks and bar fragments labelled `barbell`, 12 gaps between
+med balls, 57 other `plate` scraps (bar-sleeve tops, tape-measure patches, the
+plate tree's arms, blur on a dark floor), the plate tree's own frame labelled
+`barbell` in the IMG_0007 and IMG_0008 clips (8 outlines), and two objects cut
+off at the photo edge in IMG_0062_frame1. Every scrap became its own box in
+training, teaching the detector that a patch of lettering is a whole plate.
+Real plates partly hidden behind a rack upright or a bar were kept. The
+Roboflow project "Forge Equipment Outlines" still holds the old outlines; this
+file is the training source, so a fresh Roboflow export must not be copied over
+it without removing the same scraps first.

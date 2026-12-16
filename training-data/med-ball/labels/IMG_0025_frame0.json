@@ -28,20 +28,6 @@
       "y_center": 0.5151,
       "width": 0.3389,
       "height": 0.2604
-    },
-    {
-      "class": "plate",
-      "x_center": 0.4083,
-      "y_center": 0.8917,
-      "width": 0.0167,
-      "height": 0.0177
-    },
-    {
-      "class": "plate",
-      "x_center": 0.3378,
-      "y_center": 0.9227,
-      "width": 0.0174,
-      "height": 0.013
     }
   ]
 }

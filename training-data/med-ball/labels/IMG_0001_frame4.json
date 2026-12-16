@@ -170,32 +170,11 @@
       "height": 0.0344
     },
     {
-      "class": "plate",
-      "x_center": 0.2931,
-      "y_center": 0.5417,
-      "width": 0.0264,
-      "height": 0.0167
-    },
-    {
       "class": "barbell",
       "x_center": 0.926,
       "y_center": 0.5815,
       "width": 0.016,
       "height": 0.0234
-    },
-    {
-      "class": "plate",
-      "x_center": 0.4819,
-      "y_center": 0.3628,
-      "width": 0.0153,
-      "height": 0.0151
-    },
-    {
-      "class": "plate",
-      "x_center": 0.533,
-      "y_center": 0.5948,
-      "width": 0.0118,
-      "height": 0.0187
     }
   ]
 }

@@ -115,13 +115,6 @@
     },
     {
       "class": "plate",
-      "x_center": 0.193,
-      "y_center": 0.2178,
-      "width": 0.0486,
-      "height": 0.035
-    },
-    {
-      "class": "plate",
       "x_center": 0.707,
       "y_center": 0.1411,
       "width": 0.0864,
@@ -147,27 +140,6 @@
       "y_center": 0.1516,
       "width": 0.0224,
       "height": 0.014
-    },
-    {
-      "class": "plate",
-      "x_center": 0.72,
-      "y_center": 0.4225,
-      "width": 0.0222,
-      "height": 0.0121
-    },
-    {
-      "class": "plate",
-      "x_center": 0.5923,
-      "y_center": 0.412,
-      "width": 0.0175,
-      "height": 0.0128
-    },
-    {
-      "class": "plate",
-      "x_center": 0.4646,
-      "y_center": 0.451,
-      "width": 0.0124,
-      "height": 0.0165
     }
   ]
 }

@@ -91,13 +91,6 @@
       "y_center": 0.368,
       "width": 0.0632,
       "height": 0.0109
-    },
-    {
-      "class": "plate",
-      "x_center": 0.4344,
-      "y_center": 0.3745,
-      "width": 0.0535,
-      "height": 0.0094
     }
   ]
 }

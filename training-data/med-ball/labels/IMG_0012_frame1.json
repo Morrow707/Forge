@@ -72,13 +72,6 @@
       "height": 0.1083
     },
     {
-      "class": "plate",
-      "x_center": 0.5531,
-      "y_center": 0.3234,
-      "width": 0.0799,
-      "height": 0.0479
-    },
-    {
       "class": "med_ball",
       "x_center": 0.6896,
       "y_center": 0.268,
@@ -91,41 +84,6 @@
       "y_center": 0.3068,
       "width": 0.0597,
       "height": 0.0437
-    },
-    {
-      "class": "plate",
-      "x_center": 0.6847,
-      "y_center": 0.3073,
-      "width": 0.0292,
-      "height": 0.0281
-    },
-    {
-      "class": "plate",
-      "x_center": 0.7139,
-      "y_center": 0.3469,
-      "width": 0.0194,
-      "height": 0.0354
-    },
-    {
-      "class": "plate",
-      "x_center": 0.4267,
-      "y_center": 0.3784,
-      "width": 0.0174,
-      "height": 0.0318
-    },
-    {
-      "class": "plate",
-      "x_center": 0.6899,
-      "y_center": 0.2987,
-      "width": 0.0271,
-      "height": 0.0193
-    },
-    {
-      "class": "plate",
-      "x_center": 0.6562,
-      "y_center": 0.2896,
-      "width": 0.0208,
-      "height": 0.0208
     }
   ]
 }

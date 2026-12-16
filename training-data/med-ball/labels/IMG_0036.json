@@ -261,20 +261,6 @@
       "height": 0.0558
     },
     {
-      "class": "kettlebell",
-      "x_center": 0.1052,
-      "y_center": 0.4803,
-      "width": 0.0212,
-      "height": 0.0159
-    },
-    {
-      "class": "kettlebell",
-      "x_center": 0.1325,
-      "y_center": 0.4826,
-      "width": 0.0231,
-      "height": 0.0114
-    },
-    {
       "class": "dumbbell",
       "x_center": 0.962,
       "y_center": 0.6058,

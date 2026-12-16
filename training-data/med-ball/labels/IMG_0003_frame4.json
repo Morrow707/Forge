@@ -84,13 +84,6 @@
       "y_center": 0.5622,
       "width": 0.0868,
       "height": 0.0182
-    },
-    {
-      "class": "barbell",
-      "x_center": 0.884,
-      "y_center": 0.2109,
-      "width": 0.0278,
-      "height": 0.026
     }
   ]
 }

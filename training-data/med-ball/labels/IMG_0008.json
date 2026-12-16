@@ -2,13 +2,6 @@
   "image": "IMG_0008.jpg",
   "boxes": [
     {
-      "class": "barbell",
-      "x_center": 0.7198,
-      "y_center": 0.387,
-      "width": 0.1436,
-      "height": 0.4371
-    },
-    {
       "class": "plate",
       "x_center": 0.8394,
       "y_center": 0.3798,
@@ -119,13 +112,6 @@
       "y_center": 0.4809,
       "width": 0.0437,
       "height": 0.0154
-    },
-    {
-      "class": "plate",
-      "x_center": 0.782,
-      "y_center": 0.3417,
-      "width": 0.0303,
-      "height": 0.0147
     },
     {
       "class": "plate",

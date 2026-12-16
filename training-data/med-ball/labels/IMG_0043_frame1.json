@@ -79,13 +79,6 @@
       "height": 0.1453
     },
     {
-      "class": "plate",
-      "x_center": 0.4698,
-      "y_center": 0.5557,
-      "width": 0.0285,
-      "height": 0.0396
-    },
-    {
       "class": "tennis_ball",
       "x_center": 0.1635,
       "y_center": 0.7331,

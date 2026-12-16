@@ -63,34 +63,6 @@
       "y_center": 0.9737,
       "width": 0.1042,
       "height": 0.0516
-    },
-    {
-      "class": "med_ball",
-      "x_center": 0.2476,
-      "y_center": 0.9089,
-      "width": 0.0507,
-      "height": 0.0646
-    },
-    {
-      "class": "med_ball",
-      "x_center": 0.026,
-      "y_center": 0.975,
-      "width": 0.0521,
-      "height": 0.049
-    },
-    {
-      "class": "med_ball",
-      "x_center": 0.3118,
-      "y_center": 0.924,
-      "width": 0.0236,
-      "height": 0.0312
-    },
-    {
-      "class": "med_ball",
-      "x_center": 0.3059,
-      "y_center": 0.9047,
-      "width": 0.0368,
-      "height": 0.0156
     }
   ]
 }

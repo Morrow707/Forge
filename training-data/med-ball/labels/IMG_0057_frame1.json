@@ -86,13 +86,6 @@
       "height": 0.0182
     },
     {
-      "class": "barbell",
-      "x_center": 0.8215,
-      "y_center": 0.2383,
-      "width": 0.0083,
-      "height": 0.0297
-    },
-    {
       "class": "golf_ball",
       "x_center": 0.5813,
       "y_center": 0.4924,

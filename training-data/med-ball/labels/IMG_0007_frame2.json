@@ -3,13 +3,6 @@
   "boxes": [
     {
       "class": "barbell",
-      "x_center": 0.7424,
-      "y_center": 0.3586,
-      "width": 0.1875,
-      "height": 0.5599
-    },
-    {
-      "class": "barbell",
       "x_center": 0.4618,
       "y_center": 0.4536,
       "width": 0.2194,
@@ -154,13 +147,6 @@
       "y_center": 0.4724,
       "width": 0.0271,
       "height": 0.0292
-    },
-    {
-      "class": "plate",
-      "x_center": 0.8219,
-      "y_center": 0.3034,
-      "width": 0.0312,
-      "height": 0.0151
     },
     {
       "class": "plate",

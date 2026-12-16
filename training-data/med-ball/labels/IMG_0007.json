@@ -2,13 +2,6 @@
   "image": "IMG_0007.jpg",
   "boxes": [
     {
-      "class": "barbell",
-      "x_center": 0.8112,
-      "y_center": 0.3416,
-      "width": 0.26,
-      "height": 0.6833
-    },
-    {
       "class": "plate",
       "x_center": 0.7236,
       "y_center": 0.7153,
@@ -98,13 +91,6 @@
       "y_center": 0.3329,
       "width": 0.0791,
       "height": 0.1094
-    },
-    {
-      "class": "barbell",
-      "x_center": 0.3736,
-      "y_center": 0.4164,
-      "width": 0.1095,
-      "height": 0.066
     },
     {
       "class": "plate",
@@ -220,27 +206,6 @@
     },
     {
       "class": "plate",
-      "x_center": 0.8241,
-      "y_center": 0.4975,
-      "width": 0.0483,
-      "height": 0.0131
-    },
-    {
-      "class": "plate",
-      "x_center": 0.8416,
-      "y_center": 0.2591,
-      "width": 0.0324,
-      "height": 0.014
-    },
-    {
-      "class": "plate",
-      "x_center": 0.9144,
-      "y_center": 0.2558,
-      "width": 0.0301,
-      "height": 0.0151
-    },
-    {
-      "class": "plate",
       "x_center": 0.8189,
       "y_center": 0.4744,
       "width": 0.0514,
@@ -248,45 +213,10 @@
     },
     {
       "class": "plate",
-      "x_center": 0.7956,
-      "y_center": 0.4708,
-      "width": 0.046,
-      "height": 0.0091
-    },
-    {
-      "class": "plate",
-      "x_center": 0.8522,
-      "y_center": 0.5175,
-      "width": 0.0219,
-      "height": 0.0186
-    },
-    {
-      "class": "plate",
       "x_center": 0.3988,
       "y_center": 0.4071,
       "width": 0.0128,
       "height": 0.0278
-    },
-    {
-      "class": "plate",
-      "x_center": 0.8508,
-      "y_center": 0.2581,
-      "width": 0.0131,
-      "height": 0.0093
-    },
-    {
-      "class": "plate",
-      "x_center": 0.3979,
-      "y_center": 0.4312,
-      "width": 0.0063,
-      "height": 0.0077
-    },
-    {
-      "class": "plate",
-      "x_center": 0.8517,
-      "y_center": 0.4752,
-      "width": 0.0082,
-      "height": 0.0044
     }
   ]
 }

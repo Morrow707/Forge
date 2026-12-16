@@ -7,20 +7,6 @@
       "y_center": 0.4831,
       "width": 0.1736,
       "height": 0.1339
-    },
-    {
-      "class": "plate",
-      "x_center": 0.0361,
-      "y_center": 0.4193,
-      "width": 0.0722,
-      "height": 0.1604
-    },
-    {
-      "class": "plate",
-      "x_center": 0.974,
-      "y_center": 0.4667,
-      "width": 0.0507,
-      "height": 0.1302
     }
   ]
 }

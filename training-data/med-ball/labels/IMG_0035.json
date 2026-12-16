@@ -70,27 +70,6 @@
       "y_center": 0.9656,
       "width": 0.099,
       "height": 0.0681
-    },
-    {
-      "class": "med_ball",
-      "x_center": 0.288,
-      "y_center": 0.8951,
-      "width": 0.0453,
-      "height": 0.0606
-    },
-    {
-      "class": "med_ball",
-      "x_center": 0.334,
-      "y_center": 0.8908,
-      "width": 0.0308,
-      "height": 0.021
-    },
-    {
-      "class": "med_ball",
-      "x_center": 0.4247,
-      "y_center": 0.5229,
-      "width": 0.0058,
-      "height": 0.0049
     }
   ]
 }

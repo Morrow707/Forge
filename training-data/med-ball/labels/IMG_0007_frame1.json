@@ -3,13 +3,6 @@
   "boxes": [
     {
       "class": "barbell",
-      "x_center": 0.7906,
-      "y_center": 0.3456,
-      "width": 0.2368,
-      "height": 0.6839
-    },
-    {
-      "class": "barbell",
       "x_center": 0.451,
       "y_center": 0.4534,
       "width": 0.2451,
@@ -206,66 +199,10 @@
     },
     {
       "class": "plate",
-      "x_center": 0.8872,
-      "y_center": 0.2914,
-      "width": 0.0326,
-      "height": 0.0266
-    },
-    {
-      "class": "plate",
-      "x_center": 0.7927,
-      "y_center": 0.5065,
-      "width": 0.0368,
-      "height": 0.0172
-    },
-    {
-      "class": "plate",
-      "x_center": 0.9229,
-      "y_center": 0.4016,
-      "width": 0.0264,
-      "height": 0.0208
-    },
-    {
-      "class": "plate",
       "x_center": 0.4052,
       "y_center": 0.426,
       "width": 0.0104,
       "height": 0.0302
-    },
-    {
-      "class": "plate",
-      "x_center": 0.8847,
-      "y_center": 0.2857,
-      "width": 0.0236,
-      "height": 0.013
-    },
-    {
-      "class": "plate",
-      "x_center": 0.8191,
-      "y_center": 0.2867,
-      "width": 0.0243,
-      "height": 0.012
-    },
-    {
-      "class": "plate",
-      "x_center": 0.8236,
-      "y_center": 0.5263,
-      "width": 0.0194,
-      "height": 0.013
-    },
-    {
-      "class": "plate",
-      "x_center": 0.8031,
-      "y_center": 0.5073,
-      "width": 0.0215,
-      "height": 0.0115
-    },
-    {
-      "class": "plate",
-      "x_center": 0.8201,
-      "y_center": 0.2867,
-      "width": 0.0222,
-      "height": 0.0089
     }
   ]
 }

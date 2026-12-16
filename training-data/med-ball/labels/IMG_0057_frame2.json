@@ -86,13 +86,6 @@
       "height": 0.0203
     },
     {
-      "class": "plate",
-      "x_center": 0.076,
-      "y_center": 0.2982,
-      "width": 0.0243,
-      "height": 0.0234
-    },
-    {
       "class": "baseball",
       "x_center": 0.4333,
       "y_center": 0.5034,
@@ -111,13 +104,6 @@
       "x_center": 0.4948,
       "y_center": 0.5016,
       "width": 0.0257,
-      "height": 0.0187
-    },
-    {
-      "class": "plate",
-      "x_center": 0.1517,
-      "y_center": 0.3047,
-      "width": 0.0174,
       "height": 0.0187
     },
     {

@@ -2,13 +2,6 @@
   "image": "IMG_0008_frame0.jpg",
   "boxes": [
     {
-      "class": "barbell",
-      "x_center": 0.725,
-      "y_center": 0.3154,
-      "width": 0.1694,
-      "height": 0.3974
-    },
-    {
       "class": "plate",
       "x_center": 0.859,
       "y_center": 0.3664,
@@ -100,13 +93,6 @@
       "height": 0.038
     },
     {
-      "class": "barbell",
-      "x_center": 0.7476,
-      "y_center": 0.4747,
-      "width": 0.0368,
-      "height": 0.0234
-    },
-    {
       "class": "plate",
       "x_center": 0.7997,
       "y_center": 0.324,
@@ -119,13 +105,6 @@
       "y_center": 0.437,
       "width": 0.0097,
       "height": 0.0229
-    },
-    {
-      "class": "plate",
-      "x_center": 0.7177,
-      "y_center": 0.4839,
-      "width": 0.0174,
-      "height": 0.0104
     }
   ]
 }
