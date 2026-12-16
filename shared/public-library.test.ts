@@ -5,6 +5,7 @@ import { buildPublicLibrary } from "../scripts/public-library-data";
 import exercisesData from "./public-library/exercises.json";
 import sportsJson from "./public-library/sports.json";
 import sportFaqsJson from "./public-library/sport-faqs.json";
+import { LIBRARY_REVIEW_EXERCISES, RETURN_TO_TRAINING_CAUTION } from "../server/seed-data/library-review-2026-11-22";
 import { HIDDEN_EXERCISE_NAMES } from "./library-review-2026-11-22";
 import { HOME_FAQ, homeFaqJsonLd } from "./home-faq";
 import { ORG_PER_ATHLETE_CENTS, formatCents } from "./billing-tiers";
@@ -25,7 +26,11 @@ import { MARKETING_IMAGES } from "./marketing-images";
 
 const exercisesJson = exercisesData as PublicExercise[];
 const ROOT = join(__dirname, "..");
-const SEED = readFileSync(join(ROOT, "server", "seed.ts"), "utf8");
+/** The library's two sources: the seed's arrays and the 2026-11-22 review's additions and tags. */
+const SEED = [
+  readFileSync(join(ROOT, "server", "seed.ts"), "utf8"),
+  readFileSync(join(ROOT, "server", "seed-data", "library-review-2026-11-22.ts"), "utf8"),
+].join("\n");
 /** The seed with the one punctuation change the generator makes, so a cue can be found in it. */
 const SEED_TIDY = SEED.replaceAll(" -- ", ", ").replaceAll("--", ", ");
 /** Scott's floor for the exercise pages ("toward the 150+ in the library"). */
@@ -64,7 +69,23 @@ describe("the generated library data", () => {
       expect(SEED, e.name).toContain(`name: "${e.name}"`);
       expect(hidden.has(e.name), `${e.name} is hidden`).toBe(false);
       e.cues.forEach((cue) => expect(SEED_TIDY, `${e.name}: "${cue}"`).toContain(cue));
+      if (e.caution) expect(SEED, `${e.name}: caution`).toContain(`cautionNote: "${e.caution}"`);
     });
+  });
+
+  it("gives every drill a sport page names its own exercise page, with the app's caution where it has one", () => {
+    const slugs = new Set(exercisesJson.map((e) => e.slug));
+    SPORT_FILES.forEach((f) => {
+      const items = f.programs.flatMap((p) => [...p.blocks.flatMap((b) => b.days), ...(p.postSeason?.optionalSessions ?? [])])
+        .flatMap((d) => [...d.warmup, ...d.exercises, ...d.care]);
+      items.forEach((x) => expect(x.slug, `${f.slug}: ${x.name}`).not.toBeNull());
+      items.forEach((x) => expect(slugs.has(x.slug ?? ""), `${f.slug}: ${x.name}`).toBe(true));
+    });
+    // Every return-to-training addition carries the clinician sentence on its page.
+    const caution = new Map(exercisesJson.map((e) => [e.name, e.caution]));
+    LIBRARY_REVIEW_EXERCISES.filter((e) => "cautionNote" in e).forEach((e) =>
+      expect(caution.get(e.name), e.name).toBe(RETURN_TO_TRAINING_CAUTION),
+    );
   });
 
   it("films exactly the lifts the seed marks filmable", () => {

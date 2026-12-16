@@ -9044,8 +9044,8 @@ search, "do not invent facts, numbers, testimonials or features".
   from the same list (`shared/home-faq.ts`), links to every hub. The analytics section no longer sells
   a camera number; `/camera-validation` carries a status line. Web pages allow zoom; `index.html`
   (the native app's entry) keeps the locked viewport (`renderRouteHtml(..., allowZoom)`).
-- **New pages, generated from the app's own data, never written for the web:** `/exercises` and 276
-  `/exercises/:slug` (the visible library in server/seed.ts; cues are its instruction text), `/sports`
+- **New pages, generated from the app's own data, never written for the web:** `/exercises` and
+  `/exercises/:slug` (the visible library in server/seed.ts plus the 32 drills of server/seed-data/library-review-2026-11-22.ts, 308 pages; cues are its instruction text, and a return-to-training drill shows the app's clinician caution word for word), `/sports`
   and 7 `/sports/<sport>-strength-and-conditioning` (Forge's season programs), `/ncaa-cara-hour-tracking`
   (the CARA code as it stands), `/about`. Run `npx tsx scripts/generate-public-library.ts` after editing
   the library or the season programs; `shared/public-library.test.ts` fails while the committed JSON and

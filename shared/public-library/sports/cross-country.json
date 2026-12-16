@@ -37,7 +37,7 @@
        "warmup": [
         {
          "name": "Warm-Up Jog with Direction Changes",
-         "slug": null,
+         "slug": "warm-up-jog-with-direction-changes",
          "sets": 1,
          "reps": null,
          "seconds": 180,
@@ -47,7 +47,7 @@
         },
         {
          "name": "Leg Swings (Front-Back and Side)",
-         "slug": null,
+         "slug": "leg-swings-front-back-and-side",
          "sets": 1,
          "reps": "10 each side",
          "seconds": null,
@@ -57,7 +57,7 @@
         },
         {
          "name": "Walking Knee Hug to Lunge",
-         "slug": null,
+         "slug": "walking-knee-hug-to-lunge",
          "sets": 1,
          "reps": "6 each side",
          "seconds": null,
@@ -97,7 +97,7 @@
         },
         {
          "name": "Single-Leg Forward Hop and Stick",
-         "slug": null,
+         "slug": "single-leg-forward-hop-and-stick",
          "sets": 1,
          "reps": "4 each side",
          "seconds": null,
@@ -107,7 +107,7 @@
         },
         {
          "name": "Lateral Hop and Stick",
-         "slug": null,
+         "slug": "lateral-hop-and-stick",
          "sets": 1,
          "reps": "4 each side",
          "seconds": null,
@@ -211,7 +211,7 @@
         },
         {
          "name": "Single-Leg Balance on Foam or Wobble Board",
-         "slug": null,
+         "slug": "single-leg-balance-on-foam-or-wobble-board",
          "sets": 2,
          "reps": "30 s each side",
          "seconds": null,
@@ -228,7 +228,7 @@
        "warmup": [
         {
          "name": "Warm-Up Jog with Direction Changes",
-         "slug": null,
+         "slug": "warm-up-jog-with-direction-changes",
          "sets": 1,
          "reps": null,
          "seconds": 180,
@@ -238,7 +238,7 @@
         },
         {
          "name": "Leg Swings (Front-Back and Side)",
-         "slug": null,
+         "slug": "leg-swings-front-back-and-side",
          "sets": 1,
          "reps": "10 each side",
          "seconds": null,
@@ -248,7 +248,7 @@
         },
         {
          "name": "Walking Knee Hug to Lunge",
-         "slug": null,
+         "slug": "walking-knee-hug-to-lunge",
          "sets": 1,
          "reps": "6 each side",
          "seconds": null,
@@ -288,7 +288,7 @@
         },
         {
          "name": "Single-Leg Forward Hop and Stick",
-         "slug": null,
+         "slug": "single-leg-forward-hop-and-stick",
          "sets": 1,
          "reps": "4 each side",
          "seconds": null,
@@ -298,7 +298,7 @@
         },
         {
          "name": "Lateral Hop and Stick",
-         "slug": null,
+         "slug": "lateral-hop-and-stick",
          "sets": 1,
          "reps": "4 each side",
          "seconds": null,
@@ -372,7 +372,7 @@
        "care": [
         {
          "name": "Side-Lying Hip Abduction",
-         "slug": null,
+         "slug": "side-lying-hip-abduction",
          "sets": 2,
          "reps": "12 each side",
          "seconds": null,
@@ -382,7 +382,7 @@
         },
         {
          "name": "Copenhagen Adduction (Short Lever)",
-         "slug": null,
+         "slug": "copenhagen-adduction-short-lever",
          "sets": 2,
          "reps": "6 each side",
          "seconds": null,
@@ -422,7 +422,7 @@
        "warmup": [
         {
          "name": "Warm-Up Jog with Direction Changes",
-         "slug": null,
+         "slug": "warm-up-jog-with-direction-changes",
          "sets": 1,
          "reps": null,
          "seconds": 180,
@@ -432,7 +432,7 @@
         },
         {
          "name": "Leg Swings (Front-Back and Side)",
-         "slug": null,
+         "slug": "leg-swings-front-back-and-side",
          "sets": 1,
          "reps": "10 each side",
          "seconds": null,
@@ -442,7 +442,7 @@
         },
         {
          "name": "Walking Knee Hug to Lunge",
-         "slug": null,
+         "slug": "walking-knee-hug-to-lunge",
          "sets": 1,
          "reps": "6 each side",
          "seconds": null,
@@ -482,7 +482,7 @@
         },
         {
          "name": "Single-Leg Forward Hop and Stick",
-         "slug": null,
+         "slug": "single-leg-forward-hop-and-stick",
          "sets": 1,
          "reps": "4 each side",
          "seconds": null,
@@ -492,7 +492,7 @@
         },
         {
          "name": "Lateral Hop and Stick",
-         "slug": null,
+         "slug": "lateral-hop-and-stick",
          "sets": 1,
          "reps": "4 each side",
          "seconds": null,
@@ -596,7 +596,7 @@
         },
         {
          "name": "Single-Leg Balance on Foam or Wobble Board",
-         "slug": null,
+         "slug": "single-leg-balance-on-foam-or-wobble-board",
          "sets": 2,
          "reps": "30 s each side",
          "seconds": null,
@@ -613,7 +613,7 @@
        "warmup": [
         {
          "name": "Warm-Up Jog with Direction Changes",
-         "slug": null,
+         "slug": "warm-up-jog-with-direction-changes",
          "sets": 1,
          "reps": null,
          "seconds": 180,
@@ -623,7 +623,7 @@
         },
         {
          "name": "Leg Swings (Front-Back and Side)",
-         "slug": null,
+         "slug": "leg-swings-front-back-and-side",
          "sets": 1,
          "reps": "10 each side",
          "seconds": null,
@@ -633,7 +633,7 @@
         },
         {
          "name": "Walking Knee Hug to Lunge",
-         "slug": null,
+         "slug": "walking-knee-hug-to-lunge",
          "sets": 1,
          "reps": "6 each side",
          "seconds": null,
@@ -673,7 +673,7 @@
         },
         {
          "name": "Single-Leg Forward Hop and Stick",
-         "slug": null,
+         "slug": "single-leg-forward-hop-and-stick",
          "sets": 1,
          "reps": "4 each side",
          "seconds": null,
@@ -683,7 +683,7 @@
         },
         {
          "name": "Lateral Hop and Stick",
-         "slug": null,
+         "slug": "lateral-hop-and-stick",
          "sets": 1,
          "reps": "4 each side",
          "seconds": null,
@@ -767,7 +767,7 @@
        "care": [
         {
          "name": "Side-Lying Hip Abduction",
-         "slug": null,
+         "slug": "side-lying-hip-abduction",
          "sets": 2,
          "reps": "12 each side",
          "seconds": null,
@@ -777,7 +777,7 @@
         },
         {
          "name": "Copenhagen Adduction (Short Lever)",
-         "slug": null,
+         "slug": "copenhagen-adduction-short-lever",
          "sets": 2,
          "reps": "6 each side",
          "seconds": null,
@@ -840,7 +840,7 @@
      "addCare": [
       {
        "name": "Single-Leg Balance with Ball Catch",
-       "slug": null,
+       "slug": "single-leg-balance-with-ball-catch",
        "sets": 2,
        "reps": "8 each side",
        "seconds": null,
@@ -856,7 +856,7 @@
     "addWarmup": [
      {
       "name": "Single-Leg Balance on Foam or Wobble Board",
-      "slug": null,
+      "slug": "single-leg-balance-on-foam-or-wobble-board",
       "sets": 1,
       "reps": null,
       "seconds": 30,
@@ -866,7 +866,7 @@
      },
      {
       "name": "Drop Landing and Stick (Two-Foot)",
-      "slug": null,
+      "slug": "drop-landing-and-stick-two-foot",
       "sets": 1,
       "reps": "5",
       "seconds": null,
@@ -917,7 +917,7 @@
        "warmup": [
         {
          "name": "Warm-Up Jog with Direction Changes",
-         "slug": null,
+         "slug": "warm-up-jog-with-direction-changes",
          "sets": 1,
          "reps": null,
          "seconds": 180,
@@ -927,7 +927,7 @@
         },
         {
          "name": "Leg Swings (Front-Back and Side)",
-         "slug": null,
+         "slug": "leg-swings-front-back-and-side",
          "sets": 1,
          "reps": "10 each side",
          "seconds": null,
@@ -937,7 +937,7 @@
         },
         {
          "name": "Walking Knee Hug to Lunge",
-         "slug": null,
+         "slug": "walking-knee-hug-to-lunge",
          "sets": 1,
          "reps": "6 each side",
          "seconds": null,
@@ -977,7 +977,7 @@
         },
         {
          "name": "Single-Leg Forward Hop and Stick",
-         "slug": null,
+         "slug": "single-leg-forward-hop-and-stick",
          "sets": 1,
          "reps": "4 each side",
          "seconds": null,
@@ -987,7 +987,7 @@
         },
         {
          "name": "Lateral Hop and Stick",
-         "slug": null,
+         "slug": "lateral-hop-and-stick",
          "sets": 1,
          "reps": "4 each side",
          "seconds": null,
@@ -1071,7 +1071,7 @@
         },
         {
          "name": "Single-Leg Balance on Foam or Wobble Board",
-         "slug": null,
+         "slug": "single-leg-balance-on-foam-or-wobble-board",
          "sets": 2,
          "reps": "30 s each side",
          "seconds": null,
@@ -1088,7 +1088,7 @@
        "warmup": [
         {
          "name": "Warm-Up Jog with Direction Changes",
-         "slug": null,
+         "slug": "warm-up-jog-with-direction-changes",
          "sets": 1,
          "reps": null,
          "seconds": 180,
@@ -1098,7 +1098,7 @@
         },
         {
          "name": "Leg Swings (Front-Back and Side)",
-         "slug": null,
+         "slug": "leg-swings-front-back-and-side",
          "sets": 1,
          "reps": "10 each side",
          "seconds": null,
@@ -1108,7 +1108,7 @@
         },
         {
          "name": "Walking Knee Hug to Lunge",
-         "slug": null,
+         "slug": "walking-knee-hug-to-lunge",
          "sets": 1,
          "reps": "6 each side",
          "seconds": null,
@@ -1148,7 +1148,7 @@
         },
         {
          "name": "Single-Leg Forward Hop and Stick",
-         "slug": null,
+         "slug": "single-leg-forward-hop-and-stick",
          "sets": 1,
          "reps": "4 each side",
          "seconds": null,
@@ -1158,7 +1158,7 @@
         },
         {
          "name": "Lateral Hop and Stick",
-         "slug": null,
+         "slug": "lateral-hop-and-stick",
          "sets": 1,
          "reps": "4 each side",
          "seconds": null,
@@ -1232,7 +1232,7 @@
        "care": [
         {
          "name": "Side-Lying Hip Abduction",
-         "slug": null,
+         "slug": "side-lying-hip-abduction",
          "sets": 2,
          "reps": "12 each side",
          "seconds": null,
@@ -1242,7 +1242,7 @@
         },
         {
          "name": "Copenhagen Adduction (Short Lever)",
-         "slug": null,
+         "slug": "copenhagen-adduction-short-lever",
          "sets": 2,
          "reps": "6 each side",
          "seconds": null,
@@ -1269,7 +1269,7 @@
        "warmup": [
         {
          "name": "Warm-Up Jog with Direction Changes",
-         "slug": null,
+         "slug": "warm-up-jog-with-direction-changes",
          "sets": 1,
          "reps": null,
          "seconds": 180,
@@ -1279,7 +1279,7 @@
         },
         {
          "name": "Leg Swings (Front-Back and Side)",
-         "slug": null,
+         "slug": "leg-swings-front-back-and-side",
          "sets": 1,
          "reps": "10 each side",
          "seconds": null,
@@ -1289,7 +1289,7 @@
         },
         {
          "name": "Walking Knee Hug to Lunge",
-         "slug": null,
+         "slug": "walking-knee-hug-to-lunge",
          "sets": 1,
          "reps": "6 each side",
          "seconds": null,
@@ -1329,7 +1329,7 @@
         },
         {
          "name": "Single-Leg Forward Hop and Stick",
-         "slug": null,
+         "slug": "single-leg-forward-hop-and-stick",
          "sets": 1,
          "reps": "4 each side",
          "seconds": null,
@@ -1339,7 +1339,7 @@
         },
         {
          "name": "Lateral Hop and Stick",
-         "slug": null,
+         "slug": "lateral-hop-and-stick",
          "sets": 1,
          "reps": "4 each side",
          "seconds": null,
@@ -1403,7 +1403,7 @@
        "care": [
         {
          "name": "Side-Lying Hip Abduction",
-         "slug": null,
+         "slug": "side-lying-hip-abduction",
          "sets": 2,
          "reps": "12 each side",
          "seconds": null,
@@ -1413,7 +1413,7 @@
         },
         {
          "name": "Copenhagen Adduction (Short Lever)",
-         "slug": null,
+         "slug": "copenhagen-adduction-short-lever",
          "sets": 2,
          "reps": "6 each side",
          "seconds": null,
@@ -1476,7 +1476,7 @@
      "addCare": [
       {
        "name": "Single-Leg Balance with Ball Catch",
-       "slug": null,
+       "slug": "single-leg-balance-with-ball-catch",
        "sets": 2,
        "reps": "8 each side",
        "seconds": null,
@@ -1492,7 +1492,7 @@
     "addWarmup": [
      {
       "name": "Single-Leg Balance on Foam or Wobble Board",
-      "slug": null,
+      "slug": "single-leg-balance-on-foam-or-wobble-board",
       "sets": 1,
       "reps": null,
       "seconds": 30,
@@ -1502,7 +1502,7 @@
      },
      {
       "name": "Drop Landing and Stick (Two-Foot)",
-      "slug": null,
+      "slug": "drop-landing-and-stick-two-foot",
       "sets": 1,
       "reps": "5",
       "seconds": null,
@@ -1553,7 +1553,7 @@
        "warmup": [
         {
          "name": "Warm-Up Jog with Direction Changes",
-         "slug": null,
+         "slug": "warm-up-jog-with-direction-changes",
          "sets": 1,
          "reps": null,
          "seconds": 180,
@@ -1563,7 +1563,7 @@
         },
         {
          "name": "Leg Swings (Front-Back and Side)",
-         "slug": null,
+         "slug": "leg-swings-front-back-and-side",
          "sets": 1,
          "reps": "10 each side",
          "seconds": null,
@@ -1573,7 +1573,7 @@
         },
         {
          "name": "Walking Knee Hug to Lunge",
-         "slug": null,
+         "slug": "walking-knee-hug-to-lunge",
          "sets": 1,
          "reps": "6 each side",
          "seconds": null,
@@ -1613,7 +1613,7 @@
         },
         {
          "name": "Single-Leg Forward Hop and Stick",
-         "slug": null,
+         "slug": "single-leg-forward-hop-and-stick",
          "sets": 1,
          "reps": "4 each side",
          "seconds": null,
@@ -1623,7 +1623,7 @@
         },
         {
          "name": "Lateral Hop and Stick",
-         "slug": null,
+         "slug": "lateral-hop-and-stick",
          "sets": 1,
          "reps": "4 each side",
          "seconds": null,
@@ -1707,7 +1707,7 @@
         },
         {
          "name": "Single-Leg Balance on Foam or Wobble Board",
-         "slug": null,
+         "slug": "single-leg-balance-on-foam-or-wobble-board",
          "sets": 2,
          "reps": "30 s each side",
          "seconds": null,
@@ -1724,7 +1724,7 @@
        "warmup": [
         {
          "name": "Warm-Up Jog with Direction Changes",
-         "slug": null,
+         "slug": "warm-up-jog-with-direction-changes",
          "sets": 1,
          "reps": null,
          "seconds": 180,
@@ -1734,7 +1734,7 @@
         },
         {
          "name": "Leg Swings (Front-Back and Side)",
-         "slug": null,
+         "slug": "leg-swings-front-back-and-side",
          "sets": 1,
          "reps": "10 each side",
          "seconds": null,
@@ -1744,7 +1744,7 @@
         },
         {
          "name": "Walking Knee Hug to Lunge",
-         "slug": null,
+         "slug": "walking-knee-hug-to-lunge",
          "sets": 1,
          "reps": "6 each side",
          "seconds": null,
@@ -1784,7 +1784,7 @@
         },
         {
          "name": "Single-Leg Forward Hop and Stick",
-         "slug": null,
+         "slug": "single-leg-forward-hop-and-stick",
          "sets": 1,
          "reps": "4 each side",
          "seconds": null,
@@ -1794,7 +1794,7 @@
         },
         {
          "name": "Lateral Hop and Stick",
-         "slug": null,
+         "slug": "lateral-hop-and-stick",
          "sets": 1,
          "reps": "4 each side",
          "seconds": null,
@@ -1858,7 +1858,7 @@
        "care": [
         {
          "name": "Side-Lying Hip Abduction",
-         "slug": null,
+         "slug": "side-lying-hip-abduction",
          "sets": 2,
          "reps": "12 each side",
          "seconds": null,
@@ -1868,7 +1868,7 @@
         },
         {
          "name": "Copenhagen Adduction (Short Lever)",
-         "slug": null,
+         "slug": "copenhagen-adduction-short-lever",
          "sets": 2,
          "reps": "6 each side",
          "seconds": null,
@@ -1923,7 +1923,7 @@
      "addCare": [
       {
        "name": "Single-Leg Balance with Ball Catch",
-       "slug": null,
+       "slug": "single-leg-balance-with-ball-catch",
        "sets": 2,
        "reps": "8 each side",
        "seconds": null,
@@ -1939,7 +1939,7 @@
     "addWarmup": [
      {
       "name": "Single-Leg Balance on Foam or Wobble Board",
-      "slug": null,
+      "slug": "single-leg-balance-on-foam-or-wobble-board",
       "sets": 1,
       "reps": null,
       "seconds": 30,
@@ -1949,7 +1949,7 @@
      },
      {
       "name": "Drop Landing and Stick (Two-Foot)",
-      "slug": null,
+      "slug": "drop-landing-and-stick-two-foot",
       "sets": 1,
       "reps": "5",
       "seconds": null,
@@ -1999,7 +1999,7 @@
       "warmup": [
        {
         "name": "Warm-Up Jog with Direction Changes",
-        "slug": null,
+        "slug": "warm-up-jog-with-direction-changes",
         "sets": 1,
         "reps": null,
         "seconds": 180,
@@ -2009,7 +2009,7 @@
        },
        {
         "name": "Leg Swings (Front-Back and Side)",
-        "slug": null,
+        "slug": "leg-swings-front-back-and-side",
         "sets": 1,
         "reps": "10 each side",
         "seconds": null,
@@ -2019,7 +2019,7 @@
        },
        {
         "name": "Walking Knee Hug to Lunge",
-        "slug": null,
+        "slug": "walking-knee-hug-to-lunge",
         "sets": 1,
         "reps": "6 each side",
         "seconds": null,
@@ -2059,7 +2059,7 @@
        },
        {
         "name": "Inchworm",
-        "slug": null,
+        "slug": "inchworm",
         "sets": 1,
         "reps": "5",
         "seconds": null,
@@ -2133,7 +2133,7 @@
        },
        {
         "name": "Single-Leg Balance on Foam or Wobble Board",
-        "slug": null,
+        "slug": "single-leg-balance-on-foam-or-wobble-board",
         "sets": 2,
         "reps": "30 s each side",
         "seconds": null,
@@ -2170,7 +2170,7 @@
        "warmup": [
         {
          "name": "Warm-Up Jog with Direction Changes",
-         "slug": null,
+         "slug": "warm-up-jog-with-direction-changes",
          "sets": 1,
          "reps": null,
          "seconds": 660,
@@ -2180,7 +2180,7 @@
         },
         {
          "name": "Leg Swings (Front-Back and Side)",
-         "slug": null,
+         "slug": "leg-swings-front-back-and-side",
          "sets": 1,
          "reps": "10 each way, each leg",
          "seconds": null,
@@ -2190,7 +2190,7 @@
         },
         {
          "name": "Walking Knee Hug to Lunge",
-         "slug": null,
+         "slug": "walking-knee-hug-to-lunge",
          "sets": 1,
          "reps": "4 each side",
          "seconds": null,
@@ -2200,7 +2200,7 @@
         },
         {
          "name": "High Knees",
-         "slug": null,
+         "slug": "high-knees",
          "sets": 2,
          "reps": null,
          "seconds": 15,
@@ -2210,7 +2210,7 @@
         },
         {
          "name": "Butt Kicks",
-         "slug": null,
+         "slug": "butt-kicks",
          "sets": 2,
          "reps": null,
          "seconds": 15,
@@ -2230,7 +2230,7 @@
         },
         {
          "name": "Carioca",
-         "slug": null,
+         "slug": "carioca",
          "sets": 1,
          "reps": null,
          "seconds": 15,
@@ -2249,7 +2249,7 @@
        "warmup": [
         {
          "name": "Warm-Up Jog with Direction Changes",
-         "slug": null,
+         "slug": "warm-up-jog-with-direction-changes",
          "sets": 1,
          "reps": null,
          "seconds": 75,
@@ -2259,7 +2259,7 @@
         },
         {
          "name": "High Knees",
-         "slug": null,
+         "slug": "high-knees",
          "sets": 1,
          "reps": null,
          "seconds": 15,
@@ -2269,7 +2269,7 @@
         },
         {
          "name": "Butt Kicks",
-         "slug": null,
+         "slug": "butt-kicks",
          "sets": 1,
          "reps": null,
          "seconds": 15,
@@ -2289,7 +2289,7 @@
         },
         {
          "name": "Leg Swings (Front-Back and Side)",
-         "slug": null,
+         "slug": "leg-swings-front-back-and-side",
          "sets": 1,
          "reps": "5 each way, each leg",
          "seconds": null,

@@ -37,7 +37,7 @@
        "warmup": [
         {
          "name": "Warm-Up Jog with Direction Changes",
-         "slug": null,
+         "slug": "warm-up-jog-with-direction-changes",
          "sets": 1,
          "reps": null,
          "seconds": 150,
@@ -47,7 +47,7 @@
         },
         {
          "name": "High Knees",
-         "slug": null,
+         "slug": "high-knees",
          "sets": 2,
          "reps": "15 m",
          "seconds": null,
@@ -57,7 +57,7 @@
         },
         {
          "name": "Butt Kicks",
-         "slug": null,
+         "slug": "butt-kicks",
          "sets": 2,
          "reps": "15 m",
          "seconds": null,
@@ -67,7 +67,7 @@
         },
         {
          "name": "Leg Swings (Front-Back and Side)",
-         "slug": null,
+         "slug": "leg-swings-front-back-and-side",
          "sets": 1,
          "reps": "10 each",
          "seconds": null,
@@ -77,7 +77,7 @@
         },
         {
          "name": "Walking Knee Hug to Lunge",
-         "slug": null,
+         "slug": "walking-knee-hug-to-lunge",
          "sets": 1,
          "reps": "5 each",
          "seconds": null,
@@ -107,7 +107,7 @@
         },
         {
          "name": "Drop Landing and Stick (Two-Foot)",
-         "slug": null,
+         "slug": "drop-landing-and-stick-two-foot",
          "sets": 2,
          "reps": "4",
          "seconds": null,
@@ -117,7 +117,7 @@
         },
         {
          "name": "Lateral Hop and Stick",
-         "slug": null,
+         "slug": "lateral-hop-and-stick",
          "sets": 2,
          "reps": "3 each",
          "seconds": null,
@@ -127,7 +127,7 @@
         },
         {
          "name": "Sprint-to-Stop Deceleration Drill",
-         "slug": null,
+         "slug": "sprint-to-stop-deceleration-drill",
          "sets": 2,
          "reps": "3",
          "seconds": null,
@@ -137,7 +137,7 @@
         },
         {
          "name": "Planned 45-Degree Cut",
-         "slug": null,
+         "slug": "planned-45-degree-cut",
          "sets": 2,
          "reps": "3 each",
          "seconds": null,
@@ -251,7 +251,7 @@
         },
         {
          "name": "Single-Leg Balance on Foam or Wobble Board",
-         "slug": null,
+         "slug": "single-leg-balance-on-foam-or-wobble-board",
          "sets": 2,
          "reps": "30 s each",
          "seconds": null,
@@ -261,7 +261,7 @@
         },
         {
          "name": "Biering-Sorensen Hold",
-         "slug": null,
+         "slug": "biering-sorensen-hold",
          "sets": 2,
          "reps": "30 s",
          "seconds": null,
@@ -278,7 +278,7 @@
        "warmup": [
         {
          "name": "Warm-Up Jog with Direction Changes",
-         "slug": null,
+         "slug": "warm-up-jog-with-direction-changes",
          "sets": 1,
          "reps": null,
          "seconds": 180,
@@ -288,7 +288,7 @@
         },
         {
          "name": "Inchworm",
-         "slug": null,
+         "slug": "inchworm",
          "sets": 1,
          "reps": "5",
          "seconds": null,
@@ -298,7 +298,7 @@
         },
         {
          "name": "Arm Circles and Band Throwing Prep",
-         "slug": null,
+         "slug": "arm-circles-and-band-throwing-prep",
          "sets": 1,
          "reps": "10 each direction",
          "seconds": null,
@@ -459,7 +459,7 @@
        "warmup": [
         {
          "name": "Warm-Up Jog with Direction Changes",
-         "slug": null,
+         "slug": "warm-up-jog-with-direction-changes",
          "sets": 1,
          "reps": null,
          "seconds": 150,
@@ -469,7 +469,7 @@
         },
         {
          "name": "High Knees",
-         "slug": null,
+         "slug": "high-knees",
          "sets": 2,
          "reps": "15 m",
          "seconds": null,
@@ -479,7 +479,7 @@
         },
         {
          "name": "Butt Kicks",
-         "slug": null,
+         "slug": "butt-kicks",
          "sets": 2,
          "reps": "15 m",
          "seconds": null,
@@ -489,7 +489,7 @@
         },
         {
          "name": "Leg Swings (Front-Back and Side)",
-         "slug": null,
+         "slug": "leg-swings-front-back-and-side",
          "sets": 1,
          "reps": "10 each",
          "seconds": null,
@@ -499,7 +499,7 @@
         },
         {
          "name": "Walking Knee Hug to Lunge",
-         "slug": null,
+         "slug": "walking-knee-hug-to-lunge",
          "sets": 1,
          "reps": "5 each",
          "seconds": null,
@@ -529,7 +529,7 @@
         },
         {
          "name": "Drop Landing and Stick (Two-Foot)",
-         "slug": null,
+         "slug": "drop-landing-and-stick-two-foot",
          "sets": 2,
          "reps": "4",
          "seconds": null,
@@ -539,7 +539,7 @@
         },
         {
          "name": "Lateral Hop and Stick",
-         "slug": null,
+         "slug": "lateral-hop-and-stick",
          "sets": 2,
          "reps": "3 each",
          "seconds": null,
@@ -549,7 +549,7 @@
         },
         {
          "name": "Sprint-to-Stop Deceleration Drill",
-         "slug": null,
+         "slug": "sprint-to-stop-deceleration-drill",
          "sets": 2,
          "reps": "3",
          "seconds": null,
@@ -559,7 +559,7 @@
         },
         {
          "name": "Planned 45-Degree Cut",
-         "slug": null,
+         "slug": "planned-45-degree-cut",
          "sets": 2,
          "reps": "3 each",
          "seconds": null,
@@ -673,7 +673,7 @@
        "care": [
         {
          "name": "Single-Leg Balance with Ball Catch",
-         "slug": null,
+         "slug": "single-leg-balance-with-ball-catch",
          "sets": 2,
          "reps": "10 catches each",
          "seconds": null,
@@ -683,7 +683,7 @@
         },
         {
          "name": "Copenhagen Adduction (Short Lever)",
-         "slug": null,
+         "slug": "copenhagen-adduction-short-lever",
          "sets": 2,
          "reps": "6 each",
          "seconds": null,
@@ -693,7 +693,7 @@
         },
         {
          "name": "Biering-Sorensen Hold",
-         "slug": null,
+         "slug": "biering-sorensen-hold",
          "sets": 2,
          "reps": "30 s",
          "seconds": null,
@@ -723,7 +723,7 @@
        "warmup": [
         {
          "name": "Warm-Up Jog with Direction Changes",
-         "slug": null,
+         "slug": "warm-up-jog-with-direction-changes",
          "sets": 1,
          "reps": null,
          "seconds": 150,
@@ -733,7 +733,7 @@
         },
         {
          "name": "High Knees",
-         "slug": null,
+         "slug": "high-knees",
          "sets": 2,
          "reps": "15 m",
          "seconds": null,
@@ -743,7 +743,7 @@
         },
         {
          "name": "Butt Kicks",
-         "slug": null,
+         "slug": "butt-kicks",
          "sets": 2,
          "reps": "15 m",
          "seconds": null,
@@ -753,7 +753,7 @@
         },
         {
          "name": "Leg Swings (Front-Back and Side)",
-         "slug": null,
+         "slug": "leg-swings-front-back-and-side",
          "sets": 1,
          "reps": "10 each",
          "seconds": null,
@@ -763,7 +763,7 @@
         },
         {
          "name": "Walking Knee Hug to Lunge",
-         "slug": null,
+         "slug": "walking-knee-hug-to-lunge",
          "sets": 1,
          "reps": "5 each",
          "seconds": null,
@@ -793,7 +793,7 @@
         },
         {
          "name": "Drop Landing and Stick (Two-Foot)",
-         "slug": null,
+         "slug": "drop-landing-and-stick-two-foot",
          "sets": 2,
          "reps": "4",
          "seconds": null,
@@ -803,7 +803,7 @@
         },
         {
          "name": "Lateral Hop and Stick",
-         "slug": null,
+         "slug": "lateral-hop-and-stick",
          "sets": 2,
          "reps": "3 each",
          "seconds": null,
@@ -813,7 +813,7 @@
         },
         {
          "name": "Sprint-to-Stop Deceleration Drill",
-         "slug": null,
+         "slug": "sprint-to-stop-deceleration-drill",
          "sets": 2,
          "reps": "3",
          "seconds": null,
@@ -823,7 +823,7 @@
         },
         {
          "name": "Planned 45-Degree Cut",
-         "slug": null,
+         "slug": "planned-45-degree-cut",
          "sets": 2,
          "reps": "3 each",
          "seconds": null,
@@ -937,7 +937,7 @@
         },
         {
          "name": "Single-Leg Balance on Foam or Wobble Board",
-         "slug": null,
+         "slug": "single-leg-balance-on-foam-or-wobble-board",
          "sets": 2,
          "reps": "30 s each",
          "seconds": null,
@@ -947,7 +947,7 @@
         },
         {
          "name": "Biering-Sorensen Hold",
-         "slug": null,
+         "slug": "biering-sorensen-hold",
          "sets": 2,
          "reps": "30 s",
          "seconds": null,
@@ -964,7 +964,7 @@
        "warmup": [
         {
          "name": "Warm-Up Jog with Direction Changes",
-         "slug": null,
+         "slug": "warm-up-jog-with-direction-changes",
          "sets": 1,
          "reps": null,
          "seconds": 180,
@@ -974,7 +974,7 @@
         },
         {
          "name": "Inchworm",
-         "slug": null,
+         "slug": "inchworm",
          "sets": 1,
          "reps": "5",
          "seconds": null,
@@ -984,7 +984,7 @@
         },
         {
          "name": "Arm Circles and Band Throwing Prep",
-         "slug": null,
+         "slug": "arm-circles-and-band-throwing-prep",
          "sets": 1,
          "reps": "10 each direction",
          "seconds": null,
@@ -1145,7 +1145,7 @@
        "warmup": [
         {
          "name": "Warm-Up Jog with Direction Changes",
-         "slug": null,
+         "slug": "warm-up-jog-with-direction-changes",
          "sets": 1,
          "reps": null,
          "seconds": 150,
@@ -1155,7 +1155,7 @@
         },
         {
          "name": "High Knees",
-         "slug": null,
+         "slug": "high-knees",
          "sets": 2,
          "reps": "15 m",
          "seconds": null,
@@ -1165,7 +1165,7 @@
         },
         {
          "name": "Butt Kicks",
-         "slug": null,
+         "slug": "butt-kicks",
          "sets": 2,
          "reps": "15 m",
          "seconds": null,
@@ -1175,7 +1175,7 @@
         },
         {
          "name": "Leg Swings (Front-Back and Side)",
-         "slug": null,
+         "slug": "leg-swings-front-back-and-side",
          "sets": 1,
          "reps": "10 each",
          "seconds": null,
@@ -1185,7 +1185,7 @@
         },
         {
          "name": "Walking Knee Hug to Lunge",
-         "slug": null,
+         "slug": "walking-knee-hug-to-lunge",
          "sets": 1,
          "reps": "5 each",
          "seconds": null,
@@ -1215,7 +1215,7 @@
         },
         {
          "name": "Drop Landing and Stick (Two-Foot)",
-         "slug": null,
+         "slug": "drop-landing-and-stick-two-foot",
          "sets": 2,
          "reps": "4",
          "seconds": null,
@@ -1225,7 +1225,7 @@
         },
         {
          "name": "Lateral Hop and Stick",
-         "slug": null,
+         "slug": "lateral-hop-and-stick",
          "sets": 2,
          "reps": "3 each",
          "seconds": null,
@@ -1235,7 +1235,7 @@
         },
         {
          "name": "Sprint-to-Stop Deceleration Drill",
-         "slug": null,
+         "slug": "sprint-to-stop-deceleration-drill",
          "sets": 2,
          "reps": "3",
          "seconds": null,
@@ -1245,7 +1245,7 @@
         },
         {
          "name": "Planned 45-Degree Cut",
-         "slug": null,
+         "slug": "planned-45-degree-cut",
          "sets": 2,
          "reps": "3 each",
          "seconds": null,
@@ -1359,7 +1359,7 @@
        "care": [
         {
          "name": "Single-Leg Balance with Ball Catch",
-         "slug": null,
+         "slug": "single-leg-balance-with-ball-catch",
          "sets": 2,
          "reps": "10 catches each",
          "seconds": null,
@@ -1369,7 +1369,7 @@
         },
         {
          "name": "Copenhagen Adduction (Short Lever)",
-         "slug": null,
+         "slug": "copenhagen-adduction-short-lever",
          "sets": 2,
          "reps": "6 each",
          "seconds": null,
@@ -1379,7 +1379,7 @@
         },
         {
          "name": "Biering-Sorensen Hold",
-         "slug": null,
+         "slug": "biering-sorensen-hold",
          "sets": 2,
          "reps": "30 s",
          "seconds": null,
@@ -1436,7 +1436,7 @@
     "addWarmup": [
      {
       "name": "Single-Leg Forward Hop and Stick",
-      "slug": null,
+      "slug": "single-leg-forward-hop-and-stick",
       "sets": 2,
       "reps": "3 each",
       "seconds": null,
@@ -1456,7 +1456,7 @@
      },
      {
       "name": "Planned 45-Degree Cut",
-      "slug": null,
+      "slug": "planned-45-degree-cut",
       "sets": 2,
       "reps": "3 each",
       "seconds": null,
@@ -1466,7 +1466,7 @@
      },
      {
       "name": "Single-Leg Balance with Ball Catch",
-      "slug": null,
+      "slug": "single-leg-balance-with-ball-catch",
       "sets": 1,
       "reps": "8 catches each",
       "seconds": null,
@@ -1476,7 +1476,7 @@
      },
      {
       "name": "Sprint-to-Stop Deceleration Drill",
-      "slug": null,
+      "slug": "sprint-to-stop-deceleration-drill",
       "sets": 1,
       "reps": "3",
       "seconds": null,
@@ -1517,7 +1517,7 @@
        "warmup": [
         {
          "name": "Warm-Up Jog with Direction Changes",
-         "slug": null,
+         "slug": "warm-up-jog-with-direction-changes",
          "sets": 1,
          "reps": null,
          "seconds": 150,
@@ -1527,7 +1527,7 @@
         },
         {
          "name": "High Knees",
-         "slug": null,
+         "slug": "high-knees",
          "sets": 2,
          "reps": "15 m",
          "seconds": null,
@@ -1537,7 +1537,7 @@
         },
         {
          "name": "Butt Kicks",
-         "slug": null,
+         "slug": "butt-kicks",
          "sets": 2,
          "reps": "15 m",
          "seconds": null,
@@ -1547,7 +1547,7 @@
         },
         {
          "name": "Leg Swings (Front-Back and Side)",
-         "slug": null,
+         "slug": "leg-swings-front-back-and-side",
          "sets": 1,
          "reps": "10 each",
          "seconds": null,
@@ -1557,7 +1557,7 @@
         },
         {
          "name": "Walking Knee Hug to Lunge",
-         "slug": null,
+         "slug": "walking-knee-hug-to-lunge",
          "sets": 1,
          "reps": "5 each",
          "seconds": null,
@@ -1587,7 +1587,7 @@
         },
         {
          "name": "Drop Landing and Stick (Two-Foot)",
-         "slug": null,
+         "slug": "drop-landing-and-stick-two-foot",
          "sets": 2,
          "reps": "4",
          "seconds": null,
@@ -1597,7 +1597,7 @@
         },
         {
          "name": "Lateral Hop and Stick",
-         "slug": null,
+         "slug": "lateral-hop-and-stick",
          "sets": 2,
          "reps": "3 each",
          "seconds": null,
@@ -1607,7 +1607,7 @@
         },
         {
          "name": "Sprint-to-Stop Deceleration Drill",
-         "slug": null,
+         "slug": "sprint-to-stop-deceleration-drill",
          "sets": 2,
          "reps": "3",
          "seconds": null,
@@ -1617,7 +1617,7 @@
         },
         {
          "name": "Planned 45-Degree Cut",
-         "slug": null,
+         "slug": "planned-45-degree-cut",
          "sets": 2,
          "reps": "3 each",
          "seconds": null,
@@ -1721,7 +1721,7 @@
         },
         {
          "name": "Single-Leg Balance on Foam or Wobble Board",
-         "slug": null,
+         "slug": "single-leg-balance-on-foam-or-wobble-board",
          "sets": 2,
          "reps": "30 s each",
          "seconds": null,
@@ -1731,7 +1731,7 @@
         },
         {
          "name": "Biering-Sorensen Hold",
-         "slug": null,
+         "slug": "biering-sorensen-hold",
          "sets": 2,
          "reps": "30 s",
          "seconds": null,
@@ -1748,7 +1748,7 @@
        "warmup": [
         {
          "name": "Warm-Up Jog with Direction Changes",
-         "slug": null,
+         "slug": "warm-up-jog-with-direction-changes",
          "sets": 1,
          "reps": null,
          "seconds": 180,
@@ -1758,7 +1758,7 @@
         },
         {
          "name": "Inchworm",
-         "slug": null,
+         "slug": "inchworm",
          "sets": 1,
          "reps": "5",
          "seconds": null,
@@ -1768,7 +1768,7 @@
         },
         {
          "name": "Arm Circles and Band Throwing Prep",
-         "slug": null,
+         "slug": "arm-circles-and-band-throwing-prep",
          "sets": 1,
          "reps": "10 each direction",
          "seconds": null,
@@ -1899,7 +1899,7 @@
        "warmup": [
         {
          "name": "Warm-Up Jog with Direction Changes",
-         "slug": null,
+         "slug": "warm-up-jog-with-direction-changes",
          "sets": 1,
          "reps": null,
          "seconds": 150,
@@ -1909,7 +1909,7 @@
         },
         {
          "name": "High Knees",
-         "slug": null,
+         "slug": "high-knees",
          "sets": 2,
          "reps": "15 m",
          "seconds": null,
@@ -1919,7 +1919,7 @@
         },
         {
          "name": "Butt Kicks",
-         "slug": null,
+         "slug": "butt-kicks",
          "sets": 2,
          "reps": "15 m",
          "seconds": null,
@@ -1929,7 +1929,7 @@
         },
         {
          "name": "Leg Swings (Front-Back and Side)",
-         "slug": null,
+         "slug": "leg-swings-front-back-and-side",
          "sets": 1,
          "reps": "10 each",
          "seconds": null,
@@ -1939,7 +1939,7 @@
         },
         {
          "name": "Walking Knee Hug to Lunge",
-         "slug": null,
+         "slug": "walking-knee-hug-to-lunge",
          "sets": 1,
          "reps": "5 each",
          "seconds": null,
@@ -1969,7 +1969,7 @@
         },
         {
          "name": "Drop Landing and Stick (Two-Foot)",
-         "slug": null,
+         "slug": "drop-landing-and-stick-two-foot",
          "sets": 2,
          "reps": "4",
          "seconds": null,
@@ -1979,7 +1979,7 @@
         },
         {
          "name": "Lateral Hop and Stick",
-         "slug": null,
+         "slug": "lateral-hop-and-stick",
          "sets": 2,
          "reps": "3 each",
          "seconds": null,
@@ -1989,7 +1989,7 @@
         },
         {
          "name": "Sprint-to-Stop Deceleration Drill",
-         "slug": null,
+         "slug": "sprint-to-stop-deceleration-drill",
          "sets": 2,
          "reps": "3",
          "seconds": null,
@@ -1999,7 +1999,7 @@
         },
         {
          "name": "Planned 45-Degree Cut",
-         "slug": null,
+         "slug": "planned-45-degree-cut",
          "sets": 2,
          "reps": "3 each",
          "seconds": null,
@@ -2093,7 +2093,7 @@
        "care": [
         {
          "name": "Single-Leg Balance with Ball Catch",
-         "slug": null,
+         "slug": "single-leg-balance-with-ball-catch",
          "sets": 2,
          "reps": "10 catches each",
          "seconds": null,
@@ -2103,7 +2103,7 @@
         },
         {
          "name": "Copenhagen Adduction (Short Lever)",
-         "slug": null,
+         "slug": "copenhagen-adduction-short-lever",
          "sets": 2,
          "reps": "6 each",
          "seconds": null,
@@ -2113,7 +2113,7 @@
         },
         {
          "name": "Biering-Sorensen Hold",
-         "slug": null,
+         "slug": "biering-sorensen-hold",
          "sets": 2,
          "reps": "30 s",
          "seconds": null,
@@ -2170,7 +2170,7 @@
     "addWarmup": [
      {
       "name": "Single-Leg Forward Hop and Stick",
-      "slug": null,
+      "slug": "single-leg-forward-hop-and-stick",
       "sets": 2,
       "reps": "3 each",
       "seconds": null,
@@ -2190,7 +2190,7 @@
      },
      {
       "name": "Planned 45-Degree Cut",
-      "slug": null,
+      "slug": "planned-45-degree-cut",
       "sets": 2,
       "reps": "3 each",
       "seconds": null,
@@ -2200,7 +2200,7 @@
      },
      {
       "name": "Single-Leg Balance with Ball Catch",
-      "slug": null,
+      "slug": "single-leg-balance-with-ball-catch",
       "sets": 1,
       "reps": "8 catches each",
       "seconds": null,
@@ -2210,7 +2210,7 @@
      },
      {
       "name": "Sprint-to-Stop Deceleration Drill",
-      "slug": null,
+      "slug": "sprint-to-stop-deceleration-drill",
       "sets": 1,
       "reps": "3",
       "seconds": null,
@@ -2251,7 +2251,7 @@
        "warmup": [
         {
          "name": "Warm-Up Jog with Direction Changes",
-         "slug": null,
+         "slug": "warm-up-jog-with-direction-changes",
          "sets": 1,
          "reps": null,
          "seconds": 150,
@@ -2261,7 +2261,7 @@
         },
         {
          "name": "High Knees",
-         "slug": null,
+         "slug": "high-knees",
          "sets": 2,
          "reps": "15 m",
          "seconds": null,
@@ -2271,7 +2271,7 @@
         },
         {
          "name": "Butt Kicks",
-         "slug": null,
+         "slug": "butt-kicks",
          "sets": 2,
          "reps": "15 m",
          "seconds": null,
@@ -2281,7 +2281,7 @@
         },
         {
          "name": "Leg Swings (Front-Back and Side)",
-         "slug": null,
+         "slug": "leg-swings-front-back-and-side",
          "sets": 1,
          "reps": "10 each",
          "seconds": null,
@@ -2291,7 +2291,7 @@
         },
         {
          "name": "Walking Knee Hug to Lunge",
-         "slug": null,
+         "slug": "walking-knee-hug-to-lunge",
          "sets": 1,
          "reps": "5 each",
          "seconds": null,
@@ -2321,7 +2321,7 @@
         },
         {
          "name": "Drop Landing and Stick (Two-Foot)",
-         "slug": null,
+         "slug": "drop-landing-and-stick-two-foot",
          "sets": 2,
          "reps": "4",
          "seconds": null,
@@ -2331,7 +2331,7 @@
         },
         {
          "name": "Lateral Hop and Stick",
-         "slug": null,
+         "slug": "lateral-hop-and-stick",
          "sets": 2,
          "reps": "3 each",
          "seconds": null,
@@ -2341,7 +2341,7 @@
         },
         {
          "name": "Sprint-to-Stop Deceleration Drill",
-         "slug": null,
+         "slug": "sprint-to-stop-deceleration-drill",
          "sets": 2,
          "reps": "3",
          "seconds": null,
@@ -2351,7 +2351,7 @@
         },
         {
          "name": "Planned 45-Degree Cut",
-         "slug": null,
+         "slug": "planned-45-degree-cut",
          "sets": 2,
          "reps": "3 each",
          "seconds": null,
@@ -2425,7 +2425,7 @@
         },
         {
          "name": "Single-Leg Balance on Foam or Wobble Board",
-         "slug": null,
+         "slug": "single-leg-balance-on-foam-or-wobble-board",
          "sets": 2,
          "reps": "30 s each",
          "seconds": null,
@@ -2435,7 +2435,7 @@
         },
         {
          "name": "Biering-Sorensen Hold",
-         "slug": null,
+         "slug": "biering-sorensen-hold",
          "sets": 2,
          "reps": "30 s",
          "seconds": null,
@@ -2452,7 +2452,7 @@
        "warmup": [
         {
          "name": "Warm-Up Jog with Direction Changes",
-         "slug": null,
+         "slug": "warm-up-jog-with-direction-changes",
          "sets": 1,
          "reps": null,
          "seconds": 150,
@@ -2462,7 +2462,7 @@
         },
         {
          "name": "High Knees",
-         "slug": null,
+         "slug": "high-knees",
          "sets": 2,
          "reps": "15 m",
          "seconds": null,
@@ -2472,7 +2472,7 @@
         },
         {
          "name": "Butt Kicks",
-         "slug": null,
+         "slug": "butt-kicks",
          "sets": 2,
          "reps": "15 m",
          "seconds": null,
@@ -2482,7 +2482,7 @@
         },
         {
          "name": "Leg Swings (Front-Back and Side)",
-         "slug": null,
+         "slug": "leg-swings-front-back-and-side",
          "sets": 1,
          "reps": "10 each",
          "seconds": null,
@@ -2492,7 +2492,7 @@
         },
         {
          "name": "Walking Knee Hug to Lunge",
-         "slug": null,
+         "slug": "walking-knee-hug-to-lunge",
          "sets": 1,
          "reps": "5 each",
          "seconds": null,
@@ -2522,7 +2522,7 @@
         },
         {
          "name": "Drop Landing and Stick (Two-Foot)",
-         "slug": null,
+         "slug": "drop-landing-and-stick-two-foot",
          "sets": 2,
          "reps": "4",
          "seconds": null,
@@ -2532,7 +2532,7 @@
         },
         {
          "name": "Lateral Hop and Stick",
-         "slug": null,
+         "slug": "lateral-hop-and-stick",
          "sets": 2,
          "reps": "3 each",
          "seconds": null,
@@ -2542,7 +2542,7 @@
         },
         {
          "name": "Sprint-to-Stop Deceleration Drill",
-         "slug": null,
+         "slug": "sprint-to-stop-deceleration-drill",
          "sets": 2,
          "reps": "3",
          "seconds": null,
@@ -2552,7 +2552,7 @@
         },
         {
          "name": "Planned 45-Degree Cut",
-         "slug": null,
+         "slug": "planned-45-degree-cut",
          "sets": 2,
          "reps": "3 each",
          "seconds": null,
@@ -2636,7 +2636,7 @@
        "care": [
         {
          "name": "Copenhagen Adduction (Short Lever)",
-         "slug": null,
+         "slug": "copenhagen-adduction-short-lever",
          "sets": 2,
          "reps": "5 each",
          "seconds": null,
@@ -2646,7 +2646,7 @@
         },
         {
          "name": "Single-Leg Balance with Ball Catch",
-         "slug": null,
+         "slug": "single-leg-balance-with-ball-catch",
          "sets": 2,
          "reps": "10 catches each",
          "seconds": null,
@@ -2713,7 +2713,7 @@
     "addWarmup": [
      {
       "name": "Single-Leg Forward Hop and Stick",
-      "slug": null,
+      "slug": "single-leg-forward-hop-and-stick",
       "sets": 2,
       "reps": "3 each",
       "seconds": null,
@@ -2733,7 +2733,7 @@
      },
      {
       "name": "Planned 45-Degree Cut",
-      "slug": null,
+      "slug": "planned-45-degree-cut",
       "sets": 2,
       "reps": "3 each",
       "seconds": null,
@@ -2743,7 +2743,7 @@
      },
      {
       "name": "Single-Leg Balance with Ball Catch",
-      "slug": null,
+      "slug": "single-leg-balance-with-ball-catch",
       "sets": 1,
       "reps": "8 catches each",
       "seconds": null,
@@ -2753,7 +2753,7 @@
      },
      {
       "name": "Sprint-to-Stop Deceleration Drill",
-      "slug": null,
+      "slug": "sprint-to-stop-deceleration-drill",
       "sets": 1,
       "reps": "3",
       "seconds": null,
@@ -2792,7 +2792,7 @@
       "warmup": [
        {
         "name": "Warm-Up Jog with Direction Changes",
-        "slug": null,
+        "slug": "warm-up-jog-with-direction-changes",
         "sets": 1,
         "reps": null,
         "seconds": 150,
@@ -2802,7 +2802,7 @@
        },
        {
         "name": "Inchworm",
-        "slug": null,
+        "slug": "inchworm",
         "sets": 1,
         "reps": "5",
         "seconds": null,
@@ -2822,7 +2822,7 @@
        },
        {
         "name": "Leg Swings (Front-Back and Side)",
-        "slug": null,
+        "slug": "leg-swings-front-back-and-side",
         "sets": 1,
         "reps": "10 each",
         "seconds": null,
@@ -2852,7 +2852,7 @@
        },
        {
         "name": "Walking Knee Hug to Lunge",
-        "slug": null,
+        "slug": "walking-knee-hug-to-lunge",
         "sets": 1,
         "reps": "5 each",
         "seconds": null,
@@ -2872,7 +2872,7 @@
        },
        {
         "name": "Single-Leg Forward Hop and Stick",
-        "slug": null,
+        "slug": "single-leg-forward-hop-and-stick",
         "sets": 1,
         "reps": "3 each",
         "seconds": null,
@@ -2946,7 +2946,7 @@
       "care": [
        {
         "name": "Single-Leg Balance on Foam or Wobble Board",
-        "slug": null,
+        "slug": "single-leg-balance-on-foam-or-wobble-board",
         "sets": 2,
         "reps": "30 s each",
         "seconds": null,
@@ -2956,7 +2956,7 @@
        },
        {
         "name": "Biering-Sorensen Hold",
-        "slug": null,
+        "slug": "biering-sorensen-hold",
         "sets": 2,
         "reps": "30 s",
         "seconds": null,
@@ -2973,7 +2973,7 @@
       "warmup": [
        {
         "name": "Warm-Up Jog with Direction Changes",
-        "slug": null,
+        "slug": "warm-up-jog-with-direction-changes",
         "sets": 1,
         "reps": null,
         "seconds": 150,
@@ -2983,7 +2983,7 @@
        },
        {
         "name": "Inchworm",
-        "slug": null,
+        "slug": "inchworm",
         "sets": 1,
         "reps": "5",
         "seconds": null,
@@ -3003,7 +3003,7 @@
        },
        {
         "name": "Leg Swings (Front-Back and Side)",
-        "slug": null,
+        "slug": "leg-swings-front-back-and-side",
         "sets": 1,
         "reps": "10 each",
         "seconds": null,
@@ -3033,7 +3033,7 @@
        },
        {
         "name": "Walking Knee Hug to Lunge",
-        "slug": null,
+        "slug": "walking-knee-hug-to-lunge",
         "sets": 1,
         "reps": "5 each",
         "seconds": null,
@@ -3053,7 +3053,7 @@
        },
        {
         "name": "Single-Leg Forward Hop and Stick",
-        "slug": null,
+        "slug": "single-leg-forward-hop-and-stick",
         "sets": 1,
         "reps": "3 each",
         "seconds": null,
@@ -3127,7 +3127,7 @@
       "care": [
        {
         "name": "Single-Leg Balance with Ball Catch",
-        "slug": null,
+        "slug": "single-leg-balance-with-ball-catch",
         "sets": 2,
         "reps": "10 catches each",
         "seconds": null,
@@ -3174,7 +3174,7 @@
        "warmup": [
         {
          "name": "Warm-Up Jog with Direction Changes",
-         "slug": null,
+         "slug": "warm-up-jog-with-direction-changes",
          "sets": 1,
          "reps": null,
          "seconds": 300,
@@ -3184,7 +3184,7 @@
         },
         {
          "name": "High Knees",
-         "slug": null,
+         "slug": "high-knees",
          "sets": 2,
          "reps": null,
          "seconds": 15,
@@ -3194,7 +3194,7 @@
         },
         {
          "name": "Butt Kicks",
-         "slug": null,
+         "slug": "butt-kicks",
          "sets": 2,
          "reps": null,
          "seconds": 15,
@@ -3204,7 +3204,7 @@
         },
         {
          "name": "Carioca",
-         "slug": null,
+         "slug": "carioca",
          "sets": 2,
          "reps": null,
          "seconds": 15,
@@ -3214,7 +3214,7 @@
         },
         {
          "name": "Leg Swings (Front-Back and Side)",
-         "slug": null,
+         "slug": "leg-swings-front-back-and-side",
          "sets": 1,
          "reps": "10 each way, each leg",
          "seconds": null,
@@ -3224,7 +3224,7 @@
         },
         {
          "name": "Walking Knee Hug to Lunge",
-         "slug": null,
+         "slug": "walking-knee-hug-to-lunge",
          "sets": 1,
          "reps": "5 each side",
          "seconds": null,
@@ -3274,7 +3274,7 @@
         },
         {
          "name": "Drop Landing and Stick (Two-Foot)",
-         "slug": null,
+         "slug": "drop-landing-and-stick-two-foot",
          "sets": 1,
          "reps": "4",
          "seconds": null,
@@ -3284,7 +3284,7 @@
         },
         {
          "name": "Lateral Hop and Stick",
-         "slug": null,
+         "slug": "lateral-hop-and-stick",
          "sets": 1,
          "reps": "3 each side",
          "seconds": null,
@@ -3294,7 +3294,7 @@
         },
         {
          "name": "Sprint-to-Stop Deceleration Drill",
-         "slug": null,
+         "slug": "sprint-to-stop-deceleration-drill",
          "sets": 2,
          "reps": "2",
          "seconds": null,
@@ -3304,7 +3304,7 @@
         },
         {
          "name": "Planned 45-Degree Cut",
-         "slug": null,
+         "slug": "planned-45-degree-cut",
          "sets": 1,
          "reps": "3 each side",
          "seconds": null,
@@ -3323,7 +3323,7 @@
        "warmup": [
         {
          "name": "Warm-Up Jog with Direction Changes",
-         "slug": null,
+         "slug": "warm-up-jog-with-direction-changes",
          "sets": 1,
          "reps": null,
          "seconds": 75,
@@ -3333,7 +3333,7 @@
         },
         {
          "name": "High Knees",
-         "slug": null,
+         "slug": "high-knees",
          "sets": 2,
          "reps": null,
          "seconds": 15,
@@ -3343,7 +3343,7 @@
         },
         {
          "name": "Leg Swings (Front-Back and Side)",
-         "slug": null,
+         "slug": "leg-swings-front-back-and-side",
          "sets": 1,
          "reps": "6 each way, each leg",
          "seconds": null,
@@ -3363,7 +3363,7 @@
         },
         {
          "name": "Lateral Hop and Stick",
-         "slug": null,
+         "slug": "lateral-hop-and-stick",
          "sets": 1,
          "reps": "2 each side",
          "seconds": null,
@@ -3373,7 +3373,7 @@
         },
         {
          "name": "Sprint-to-Stop Deceleration Drill",
-         "slug": null,
+         "slug": "sprint-to-stop-deceleration-drill",
          "sets": 1,
          "reps": "2",
          "seconds": null,
@@ -3395,7 +3395,7 @@
     "addWarmup": [
      {
       "name": "Drop Landing and Stick (Two-Foot)",
-      "slug": null,
+      "slug": "drop-landing-and-stick-two-foot",
       "sets": 1,
       "reps": "4",
       "seconds": null,
@@ -3405,7 +3405,7 @@
      },
      {
       "name": "Single-Leg Forward Hop and Stick",
-      "slug": null,
+      "slug": "single-leg-forward-hop-and-stick",
       "sets": 1,
       "reps": "3 each side",
       "seconds": null,
@@ -3415,7 +3415,7 @@
      },
      {
       "name": "Planned 45-Degree Cut",
-      "slug": null,
+      "slug": "planned-45-degree-cut",
       "sets": 1,
       "reps": "3 each side",
       "seconds": null,

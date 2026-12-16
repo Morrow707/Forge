@@ -1,5 +1,5 @@
 import { Link, useParams } from "wouter";
-import { ArrowRight, Camera, Check, Dumbbell, Trophy } from "lucide-react";
+import { ArrowRight, Camera, Check, Dumbbell, ShieldAlert, Trophy } from "lucide-react";
 import { MarketingShell } from "@/components/marketing-shell";
 import { SignupCta } from "@/components/signup-cta";
 import { usePageMeta } from "@/lib/page-meta";
@@ -158,6 +158,13 @@ export default function ExercisePage() {
             {e.movementType && <Fact label={t("Movement pattern")} value={e.movementType} />}
             <Fact label={t("Equipment")} value={e.equipment} />
           </dl>
+
+          {e.caution && (
+            <p className="mt-8 flex items-start gap-2 rounded-lg border border-border bg-card p-4 text-foreground">
+              <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0 text-primary" aria-hidden />
+              <span>{t(e.caution)}</span>
+            </p>
+          )}
 
           {e.cues.length > 0 && (
             <>

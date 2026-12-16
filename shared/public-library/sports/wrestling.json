@@ -37,7 +37,7 @@
        "warmup": [
         {
          "name": "Warm-Up Jog with Direction Changes",
-         "slug": null,
+         "slug": "warm-up-jog-with-direction-changes",
          "sets": 1,
          "reps": null,
          "seconds": 150,
@@ -47,7 +47,7 @@
         },
         {
          "name": "Inchworm",
-         "slug": null,
+         "slug": "inchworm",
          "sets": 1,
          "reps": "5",
          "seconds": null,
@@ -97,7 +97,7 @@
         },
         {
          "name": "Self-Resisted 4-Way Neck Isometrics",
-         "slug": null,
+         "slug": "self-resisted-4-way-neck-isometrics",
          "sets": 1,
          "reps": "1 each direction",
          "seconds": 5,
@@ -117,7 +117,7 @@
         },
         {
          "name": "Drop Landing and Stick (Two-Foot)",
-         "slug": null,
+         "slug": "drop-landing-and-stick-two-foot",
          "sets": 2,
          "reps": "4",
          "seconds": null,
@@ -127,7 +127,7 @@
         },
         {
          "name": "Lateral Hop and Stick",
-         "slug": null,
+         "slug": "lateral-hop-and-stick",
          "sets": 2,
          "reps": "3 each",
          "seconds": null,
@@ -231,7 +231,7 @@
        "care": [
         {
          "name": "Neck Extension Hold",
-         "slug": null,
+         "slug": "neck-extension-hold",
          "sets": 3,
          "reps": "10 s",
          "seconds": null,
@@ -251,7 +251,7 @@
         },
         {
          "name": "Copenhagen Adduction (Short Lever)",
-         "slug": null,
+         "slug": "copenhagen-adduction-short-lever",
          "sets": 2,
          "reps": "6 each",
          "seconds": null,
@@ -268,7 +268,7 @@
        "warmup": [
         {
          "name": "Warm-Up Jog with Direction Changes",
-         "slug": null,
+         "slug": "warm-up-jog-with-direction-changes",
          "sets": 1,
          "reps": null,
          "seconds": 180,
@@ -278,7 +278,7 @@
         },
         {
          "name": "Inchworm",
-         "slug": null,
+         "slug": "inchworm",
          "sets": 1,
          "reps": "5",
          "seconds": null,
@@ -328,7 +328,7 @@
         },
         {
          "name": "Self-Resisted 4-Way Neck Isometrics",
-         "slug": null,
+         "slug": "self-resisted-4-way-neck-isometrics",
          "sets": 1,
          "reps": "1 each direction",
          "seconds": 5,
@@ -489,7 +489,7 @@
        "warmup": [
         {
          "name": "Warm-Up Jog with Direction Changes",
-         "slug": null,
+         "slug": "warm-up-jog-with-direction-changes",
          "sets": 1,
          "reps": null,
          "seconds": 150,
@@ -499,7 +499,7 @@
         },
         {
          "name": "Inchworm",
-         "slug": null,
+         "slug": "inchworm",
          "sets": 1,
          "reps": "5",
          "seconds": null,
@@ -549,7 +549,7 @@
         },
         {
          "name": "Self-Resisted 4-Way Neck Isometrics",
-         "slug": null,
+         "slug": "self-resisted-4-way-neck-isometrics",
          "sets": 1,
          "reps": "1 each direction",
          "seconds": 5,
@@ -569,7 +569,7 @@
         },
         {
          "name": "Drop Landing and Stick (Two-Foot)",
-         "slug": null,
+         "slug": "drop-landing-and-stick-two-foot",
          "sets": 2,
          "reps": "4",
          "seconds": null,
@@ -579,7 +579,7 @@
         },
         {
          "name": "Lateral Hop and Stick",
-         "slug": null,
+         "slug": "lateral-hop-and-stick",
          "sets": 2,
          "reps": "3 each",
          "seconds": null,
@@ -693,7 +693,7 @@
        "care": [
         {
          "name": "Neck Extension Hold",
-         "slug": null,
+         "slug": "neck-extension-hold",
          "sets": 3,
          "reps": "10 s",
          "seconds": null,
@@ -703,7 +703,7 @@
         },
         {
          "name": "Single-Leg Balance on Foam or Wobble Board",
-         "slug": null,
+         "slug": "single-leg-balance-on-foam-or-wobble-board",
          "sets": 2,
          "reps": "30 s each",
          "seconds": null,
@@ -743,7 +743,7 @@
        "warmup": [
         {
          "name": "Warm-Up Jog with Direction Changes",
-         "slug": null,
+         "slug": "warm-up-jog-with-direction-changes",
          "sets": 1,
          "reps": null,
          "seconds": 150,
@@ -753,7 +753,7 @@
         },
         {
          "name": "Inchworm",
-         "slug": null,
+         "slug": "inchworm",
          "sets": 1,
          "reps": "5",
          "seconds": null,
@@ -803,7 +803,7 @@
         },
         {
          "name": "Self-Resisted 4-Way Neck Isometrics",
-         "slug": null,
+         "slug": "self-resisted-4-way-neck-isometrics",
          "sets": 1,
          "reps": "1 each direction",
          "seconds": 5,
@@ -823,7 +823,7 @@
         },
         {
          "name": "Drop Landing and Stick (Two-Foot)",
-         "slug": null,
+         "slug": "drop-landing-and-stick-two-foot",
          "sets": 2,
          "reps": "4",
          "seconds": null,
@@ -833,7 +833,7 @@
         },
         {
          "name": "Lateral Hop and Stick",
-         "slug": null,
+         "slug": "lateral-hop-and-stick",
          "sets": 2,
          "reps": "3 each",
          "seconds": null,
@@ -937,7 +937,7 @@
        "care": [
         {
          "name": "Neck Extension Hold",
-         "slug": null,
+         "slug": "neck-extension-hold",
          "sets": 3,
          "reps": "10 s",
          "seconds": null,
@@ -957,7 +957,7 @@
         },
         {
          "name": "Copenhagen Adduction (Short Lever)",
-         "slug": null,
+         "slug": "copenhagen-adduction-short-lever",
          "sets": 2,
          "reps": "6 each",
          "seconds": null,
@@ -974,7 +974,7 @@
        "warmup": [
         {
          "name": "Warm-Up Jog with Direction Changes",
-         "slug": null,
+         "slug": "warm-up-jog-with-direction-changes",
          "sets": 1,
          "reps": null,
          "seconds": 180,
@@ -984,7 +984,7 @@
         },
         {
          "name": "Inchworm",
-         "slug": null,
+         "slug": "inchworm",
          "sets": 1,
          "reps": "5",
          "seconds": null,
@@ -1034,7 +1034,7 @@
         },
         {
          "name": "Self-Resisted 4-Way Neck Isometrics",
-         "slug": null,
+         "slug": "self-resisted-4-way-neck-isometrics",
          "sets": 1,
          "reps": "1 each direction",
          "seconds": 5,
@@ -1195,7 +1195,7 @@
        "warmup": [
         {
          "name": "Warm-Up Jog with Direction Changes",
-         "slug": null,
+         "slug": "warm-up-jog-with-direction-changes",
          "sets": 1,
          "reps": null,
          "seconds": 150,
@@ -1205,7 +1205,7 @@
         },
         {
          "name": "Inchworm",
-         "slug": null,
+         "slug": "inchworm",
          "sets": 1,
          "reps": "5",
          "seconds": null,
@@ -1255,7 +1255,7 @@
         },
         {
          "name": "Self-Resisted 4-Way Neck Isometrics",
-         "slug": null,
+         "slug": "self-resisted-4-way-neck-isometrics",
          "sets": 1,
          "reps": "1 each direction",
          "seconds": 5,
@@ -1275,7 +1275,7 @@
         },
         {
          "name": "Drop Landing and Stick (Two-Foot)",
-         "slug": null,
+         "slug": "drop-landing-and-stick-two-foot",
          "sets": 2,
          "reps": "4",
          "seconds": null,
@@ -1285,7 +1285,7 @@
         },
         {
          "name": "Lateral Hop and Stick",
-         "slug": null,
+         "slug": "lateral-hop-and-stick",
          "sets": 2,
          "reps": "3 each",
          "seconds": null,
@@ -1399,7 +1399,7 @@
        "care": [
         {
          "name": "Neck Extension Hold",
-         "slug": null,
+         "slug": "neck-extension-hold",
          "sets": 3,
          "reps": "10 s",
          "seconds": null,
@@ -1409,7 +1409,7 @@
         },
         {
          "name": "Single-Leg Balance on Foam or Wobble Board",
-         "slug": null,
+         "slug": "single-leg-balance-on-foam-or-wobble-board",
          "sets": 2,
          "reps": "30 s each",
          "seconds": null,
@@ -1475,7 +1475,7 @@
      "addCare": [
       {
        "name": "Single-Leg Balance with Ball Catch",
-       "slug": null,
+       "slug": "single-leg-balance-with-ball-catch",
        "sets": 2,
        "reps": "10 catches each",
        "seconds": null,
@@ -1518,7 +1518,7 @@
        "warmup": [
         {
          "name": "Warm-Up Jog with Direction Changes",
-         "slug": null,
+         "slug": "warm-up-jog-with-direction-changes",
          "sets": 1,
          "reps": null,
          "seconds": 150,
@@ -1528,7 +1528,7 @@
         },
         {
          "name": "Inchworm",
-         "slug": null,
+         "slug": "inchworm",
          "sets": 1,
          "reps": "5",
          "seconds": null,
@@ -1578,7 +1578,7 @@
         },
         {
          "name": "Self-Resisted 4-Way Neck Isometrics",
-         "slug": null,
+         "slug": "self-resisted-4-way-neck-isometrics",
          "sets": 1,
          "reps": "1 each direction",
          "seconds": 5,
@@ -1598,7 +1598,7 @@
         },
         {
          "name": "Drop Landing and Stick (Two-Foot)",
-         "slug": null,
+         "slug": "drop-landing-and-stick-two-foot",
          "sets": 2,
          "reps": "4",
          "seconds": null,
@@ -1608,7 +1608,7 @@
         },
         {
          "name": "Lateral Hop and Stick",
-         "slug": null,
+         "slug": "lateral-hop-and-stick",
          "sets": 2,
          "reps": "3 each",
          "seconds": null,
@@ -1692,7 +1692,7 @@
        "care": [
         {
          "name": "Neck Extension Hold",
-         "slug": null,
+         "slug": "neck-extension-hold",
          "sets": 3,
          "reps": "10 s",
          "seconds": null,
@@ -1712,7 +1712,7 @@
         },
         {
          "name": "Copenhagen Adduction (Short Lever)",
-         "slug": null,
+         "slug": "copenhagen-adduction-short-lever",
          "sets": 2,
          "reps": "6 each",
          "seconds": null,
@@ -1729,7 +1729,7 @@
        "warmup": [
         {
          "name": "Warm-Up Jog with Direction Changes",
-         "slug": null,
+         "slug": "warm-up-jog-with-direction-changes",
          "sets": 1,
          "reps": null,
          "seconds": 180,
@@ -1739,7 +1739,7 @@
         },
         {
          "name": "Inchworm",
-         "slug": null,
+         "slug": "inchworm",
          "sets": 1,
          "reps": "5",
          "seconds": null,
@@ -1789,7 +1789,7 @@
         },
         {
          "name": "Self-Resisted 4-Way Neck Isometrics",
-         "slug": null,
+         "slug": "self-resisted-4-way-neck-isometrics",
          "sets": 1,
          "reps": "1 each direction",
          "seconds": 5,
@@ -1930,7 +1930,7 @@
        "warmup": [
         {
          "name": "Warm-Up Jog with Direction Changes",
-         "slug": null,
+         "slug": "warm-up-jog-with-direction-changes",
          "sets": 1,
          "reps": null,
          "seconds": 150,
@@ -1940,7 +1940,7 @@
         },
         {
          "name": "Inchworm",
-         "slug": null,
+         "slug": "inchworm",
          "sets": 1,
          "reps": "5",
          "seconds": null,
@@ -1990,7 +1990,7 @@
         },
         {
          "name": "Self-Resisted 4-Way Neck Isometrics",
-         "slug": null,
+         "slug": "self-resisted-4-way-neck-isometrics",
          "sets": 1,
          "reps": "1 each direction",
          "seconds": 5,
@@ -2010,7 +2010,7 @@
         },
         {
          "name": "Drop Landing and Stick (Two-Foot)",
-         "slug": null,
+         "slug": "drop-landing-and-stick-two-foot",
          "sets": 2,
          "reps": "4",
          "seconds": null,
@@ -2020,7 +2020,7 @@
         },
         {
          "name": "Lateral Hop and Stick",
-         "slug": null,
+         "slug": "lateral-hop-and-stick",
          "sets": 2,
          "reps": "3 each",
          "seconds": null,
@@ -2124,7 +2124,7 @@
        "care": [
         {
          "name": "Neck Extension Hold",
-         "slug": null,
+         "slug": "neck-extension-hold",
          "sets": 3,
          "reps": "10 s",
          "seconds": null,
@@ -2134,7 +2134,7 @@
         },
         {
          "name": "Single-Leg Balance on Foam or Wobble Board",
-         "slug": null,
+         "slug": "single-leg-balance-on-foam-or-wobble-board",
          "sets": 2,
          "reps": "30 s each",
          "seconds": null,
@@ -2200,7 +2200,7 @@
      "addCare": [
       {
        "name": "Single-Leg Balance with Ball Catch",
-       "slug": null,
+       "slug": "single-leg-balance-with-ball-catch",
        "sets": 2,
        "reps": "10 catches each",
        "seconds": null,
@@ -2243,7 +2243,7 @@
        "warmup": [
         {
          "name": "Warm-Up Jog with Direction Changes",
-         "slug": null,
+         "slug": "warm-up-jog-with-direction-changes",
          "sets": 1,
          "reps": null,
          "seconds": 150,
@@ -2253,7 +2253,7 @@
         },
         {
          "name": "Inchworm",
-         "slug": null,
+         "slug": "inchworm",
          "sets": 1,
          "reps": "5",
          "seconds": null,
@@ -2303,7 +2303,7 @@
         },
         {
          "name": "Self-Resisted 4-Way Neck Isometrics",
-         "slug": null,
+         "slug": "self-resisted-4-way-neck-isometrics",
          "sets": 1,
          "reps": "1 each direction",
          "seconds": 5,
@@ -2323,7 +2323,7 @@
         },
         {
          "name": "Drop Landing and Stick (Two-Foot)",
-         "slug": null,
+         "slug": "drop-landing-and-stick-two-foot",
          "sets": 2,
          "reps": "4",
          "seconds": null,
@@ -2333,7 +2333,7 @@
         },
         {
          "name": "Lateral Hop and Stick",
-         "slug": null,
+         "slug": "lateral-hop-and-stick",
          "sets": 2,
          "reps": "3 each",
          "seconds": null,
@@ -2397,7 +2397,7 @@
        "care": [
         {
          "name": "Neck Extension Hold",
-         "slug": null,
+         "slug": "neck-extension-hold",
          "sets": 3,
          "reps": "10 s",
          "seconds": null,
@@ -2417,7 +2417,7 @@
         },
         {
          "name": "Copenhagen Adduction (Short Lever)",
-         "slug": null,
+         "slug": "copenhagen-adduction-short-lever",
          "sets": 2,
          "reps": "5 each",
          "seconds": null,
@@ -2434,7 +2434,7 @@
        "warmup": [
         {
          "name": "Warm-Up Jog with Direction Changes",
-         "slug": null,
+         "slug": "warm-up-jog-with-direction-changes",
          "sets": 1,
          "reps": null,
          "seconds": 180,
@@ -2444,7 +2444,7 @@
         },
         {
          "name": "Inchworm",
-         "slug": null,
+         "slug": "inchworm",
          "sets": 1,
          "reps": "5",
          "seconds": null,
@@ -2494,7 +2494,7 @@
         },
         {
          "name": "Self-Resisted 4-Way Neck Isometrics",
-         "slug": null,
+         "slug": "self-resisted-4-way-neck-isometrics",
          "sets": 1,
          "reps": "1 each direction",
          "seconds": 5,
@@ -2654,7 +2654,7 @@
      "addCare": [
       {
        "name": "Single-Leg Balance with Ball Catch",
-       "slug": null,
+       "slug": "single-leg-balance-with-ball-catch",
        "sets": 2,
        "reps": "10 catches each",
        "seconds": null,
@@ -2695,7 +2695,7 @@
       "warmup": [
        {
         "name": "Warm-Up Jog with Direction Changes",
-        "slug": null,
+        "slug": "warm-up-jog-with-direction-changes",
         "sets": 1,
         "reps": null,
         "seconds": 150,
@@ -2705,7 +2705,7 @@
        },
        {
         "name": "Inchworm",
-        "slug": null,
+        "slug": "inchworm",
         "sets": 1,
         "reps": "5",
         "seconds": null,
@@ -2725,7 +2725,7 @@
        },
        {
         "name": "Leg Swings (Front-Back and Side)",
-        "slug": null,
+        "slug": "leg-swings-front-back-and-side",
         "sets": 1,
         "reps": "10 each",
         "seconds": null,
@@ -2755,7 +2755,7 @@
        },
        {
         "name": "Walking Knee Hug to Lunge",
-        "slug": null,
+        "slug": "walking-knee-hug-to-lunge",
         "sets": 1,
         "reps": "5 each",
         "seconds": null,
@@ -2775,7 +2775,7 @@
        },
        {
         "name": "Self-Resisted 4-Way Neck Isometrics",
-        "slug": null,
+        "slug": "self-resisted-4-way-neck-isometrics",
         "sets": 1,
         "reps": "1 each direction",
         "seconds": 5,
@@ -2849,7 +2849,7 @@
       "care": [
        {
         "name": "Neck Extension Hold",
-        "slug": null,
+        "slug": "neck-extension-hold",
         "sets": 3,
         "reps": "10 s",
         "seconds": null,
@@ -2876,7 +2876,7 @@
       "warmup": [
        {
         "name": "Warm-Up Jog with Direction Changes",
-        "slug": null,
+        "slug": "warm-up-jog-with-direction-changes",
         "sets": 1,
         "reps": null,
         "seconds": 150,
@@ -2886,7 +2886,7 @@
        },
        {
         "name": "Inchworm",
-        "slug": null,
+        "slug": "inchworm",
         "sets": 1,
         "reps": "5",
         "seconds": null,
@@ -2906,7 +2906,7 @@
        },
        {
         "name": "Leg Swings (Front-Back and Side)",
-        "slug": null,
+        "slug": "leg-swings-front-back-and-side",
         "sets": 1,
         "reps": "10 each",
         "seconds": null,
@@ -2936,7 +2936,7 @@
        },
        {
         "name": "Walking Knee Hug to Lunge",
-        "slug": null,
+        "slug": "walking-knee-hug-to-lunge",
         "sets": 1,
         "reps": "5 each",
         "seconds": null,
@@ -2956,7 +2956,7 @@
        },
        {
         "name": "Self-Resisted 4-Way Neck Isometrics",
-        "slug": null,
+        "slug": "self-resisted-4-way-neck-isometrics",
         "sets": 1,
         "reps": "1 each direction",
         "seconds": 5,
@@ -3087,7 +3087,7 @@
         },
         {
          "name": "High Knees",
-         "slug": null,
+         "slug": "high-knees",
          "sets": 2,
          "reps": null,
          "seconds": 15,
@@ -3097,7 +3097,7 @@
         },
         {
          "name": "Carioca",
-         "slug": null,
+         "slug": "carioca",
          "sets": 2,
          "reps": null,
          "seconds": 15,
@@ -3157,7 +3157,7 @@
         },
         {
          "name": "Self-Resisted 4-Way Neck Isometrics",
-         "slug": null,
+         "slug": "self-resisted-4-way-neck-isometrics",
          "sets": 1,
          "reps": "2 each direction",
          "seconds": null,
@@ -3216,7 +3216,7 @@
        "warmup": [
         {
          "name": "Warm-Up Jog with Direction Changes",
-         "slug": null,
+         "slug": "warm-up-jog-with-direction-changes",
          "sets": 1,
          "reps": null,
          "seconds": 75,
@@ -3236,7 +3236,7 @@
         },
         {
          "name": "Self-Resisted 4-Way Neck Isometrics",
-         "slug": null,
+         "slug": "self-resisted-4-way-neck-isometrics",
          "sets": 1,
          "reps": "1 each direction",
          "seconds": null,

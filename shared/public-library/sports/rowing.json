@@ -182,7 +182,7 @@
        "care": [
         {
          "name": "Biering-Sorensen Hold",
-         "slug": null,
+         "slug": "biering-sorensen-hold",
          "sets": 2,
          "reps": "30 s",
          "seconds": null,
@@ -534,7 +534,7 @@
         },
         {
          "name": "Biering-Sorensen Hold",
-         "slug": null,
+         "slug": "biering-sorensen-hold",
          "sets": 2,
          "reps": "30 s",
          "seconds": null,
@@ -544,7 +544,7 @@
         },
         {
          "name": "Copenhagen Adduction (Short Lever)",
-         "slug": null,
+         "slug": "copenhagen-adduction-short-lever",
          "sets": 2,
          "reps": "6 each side",
          "seconds": null,
@@ -728,7 +728,7 @@
        "care": [
         {
          "name": "Biering-Sorensen Hold",
-         "slug": null,
+         "slug": "biering-sorensen-hold",
          "sets": 2,
          "reps": "30 s",
          "seconds": null,
@@ -1090,7 +1090,7 @@
         },
         {
          "name": "Biering-Sorensen Hold",
-         "slug": null,
+         "slug": "biering-sorensen-hold",
          "sets": 2,
          "reps": "30 s",
          "seconds": null,
@@ -1100,7 +1100,7 @@
         },
         {
          "name": "Copenhagen Adduction (Short Lever)",
-         "slug": null,
+         "slug": "copenhagen-adduction-short-lever",
          "sets": 2,
          "reps": "6 each side",
          "seconds": null,
@@ -1317,7 +1317,7 @@
        "care": [
         {
          "name": "Biering-Sorensen Hold",
-         "slug": null,
+         "slug": "biering-sorensen-hold",
          "sets": 2,
          "reps": "30 s",
          "seconds": null,
@@ -1649,7 +1649,7 @@
         },
         {
          "name": "Biering-Sorensen Hold",
-         "slug": null,
+         "slug": "biering-sorensen-hold",
          "sets": 2,
          "reps": "30 s",
          "seconds": null,
@@ -1659,7 +1659,7 @@
         },
         {
          "name": "Copenhagen Adduction (Short Lever)",
-         "slug": null,
+         "slug": "copenhagen-adduction-short-lever",
          "sets": 2,
          "reps": "6 each side",
          "seconds": null,
@@ -1866,7 +1866,7 @@
        "care": [
         {
          "name": "Biering-Sorensen Hold",
-         "slug": null,
+         "slug": "biering-sorensen-hold",
          "sets": 2,
          "reps": "30 s",
          "seconds": null,
@@ -2037,7 +2037,7 @@
         },
         {
          "name": "Biering-Sorensen Hold",
-         "slug": null,
+         "slug": "biering-sorensen-hold",
          "sets": 2,
          "reps": "30 s",
          "seconds": null,
@@ -2047,7 +2047,7 @@
         },
         {
          "name": "Copenhagen Adduction (Short Lever)",
-         "slug": null,
+         "slug": "copenhagen-adduction-short-lever",
          "sets": 2,
          "reps": "6 each side",
          "seconds": null,
@@ -2129,7 +2129,7 @@
       "warmup": [
        {
         "name": "Warm-Up Jog with Direction Changes",
-        "slug": null,
+        "slug": "warm-up-jog-with-direction-changes",
         "sets": 1,
         "reps": null,
         "seconds": 240,
@@ -2149,7 +2149,7 @@
        },
        {
         "name": "Leg Swings (Front-Back and Side)",
-        "slug": null,
+        "slug": "leg-swings-front-back-and-side",
         "sets": 1,
         "reps": "10 each side",
         "seconds": null,
@@ -2199,7 +2199,7 @@
        },
        {
         "name": "Inchworm",
-        "slug": null,
+        "slug": "inchworm",
         "sets": 1,
         "reps": "5",
         "seconds": null,
@@ -2310,7 +2310,7 @@
         },
         {
          "name": "Leg Swings (Front-Back and Side)",
-         "slug": null,
+         "slug": "leg-swings-front-back-and-side",
          "sets": 1,
          "reps": "8 each way, each leg",
          "seconds": null,
@@ -2419,7 +2419,7 @@
        "warmup": [
         {
          "name": "Warm-Up Jog with Direction Changes",
-         "slug": null,
+         "slug": "warm-up-jog-with-direction-changes",
          "sets": 1,
          "reps": null,
          "seconds": 75,
@@ -2459,7 +2459,7 @@
         },
         {
          "name": "High Knees",
-         "slug": null,
+         "slug": "high-knees",
          "sets": 1,
          "reps": null,
          "seconds": 15,

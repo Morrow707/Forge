@@ -47,7 +47,7 @@
         },
         {
          "name": "Leg Swings (Front-Back and Side)",
-         "slug": null,
+         "slug": "leg-swings-front-back-and-side",
          "sets": 1,
          "reps": "10 each side",
          "seconds": null,
@@ -57,7 +57,7 @@
         },
         {
          "name": "Walking Knee Hug to Lunge",
-         "slug": null,
+         "slug": "walking-knee-hug-to-lunge",
          "sets": 1,
          "reps": "6 each side",
          "seconds": null,
@@ -87,7 +87,7 @@
         },
         {
          "name": "Carioca",
-         "slug": null,
+         "slug": "carioca",
          "sets": 2,
          "reps": "15 m",
          "seconds": null,
@@ -181,7 +181,7 @@
        "care": [
         {
          "name": "Side-Lying Dumbbell External Rotation",
-         "slug": null,
+         "slug": "side-lying-dumbbell-external-rotation",
          "sets": 2,
          "reps": "12 each side",
          "seconds": null,
@@ -191,7 +191,7 @@
         },
         {
          "name": "Single-Leg Balance on Foam or Wobble Board",
-         "slug": null,
+         "slug": "single-leg-balance-on-foam-or-wobble-board",
          "sets": 2,
          "reps": "30 s each side",
          "seconds": null,
@@ -228,7 +228,7 @@
         },
         {
          "name": "Arm Circles and Band Throwing Prep",
-         "slug": null,
+         "slug": "arm-circles-and-band-throwing-prep",
          "sets": 1,
          "reps": "10 each direction",
          "seconds": null,
@@ -268,7 +268,7 @@
         },
         {
          "name": "Inchworm",
-         "slug": null,
+         "slug": "inchworm",
          "sets": 1,
          "reps": "5",
          "seconds": null,
@@ -362,7 +362,7 @@
        "care": [
         {
          "name": "90/90 Band External Rotation",
-         "slug": null,
+         "slug": "90-90-band-external-rotation",
          "sets": 2,
          "reps": "12 each side",
          "seconds": null,
@@ -372,7 +372,7 @@
         },
         {
          "name": "Full Can Scaption Raise",
-         "slug": null,
+         "slug": "full-can-scaption-raise",
          "sets": 2,
          "reps": "12",
          "seconds": null,
@@ -409,7 +409,7 @@
         },
         {
          "name": "Leg Swings (Front-Back and Side)",
-         "slug": null,
+         "slug": "leg-swings-front-back-and-side",
          "sets": 1,
          "reps": "10 each side",
          "seconds": null,
@@ -419,7 +419,7 @@
         },
         {
          "name": "Walking Knee Hug to Lunge",
-         "slug": null,
+         "slug": "walking-knee-hug-to-lunge",
          "sets": 1,
          "reps": "6 each side",
          "seconds": null,
@@ -449,7 +449,7 @@
         },
         {
          "name": "Carioca",
-         "slug": null,
+         "slug": "carioca",
          "sets": 2,
          "reps": "15 m",
          "seconds": null,
@@ -600,7 +600,7 @@
         },
         {
          "name": "Arm Circles and Band Throwing Prep",
-         "slug": null,
+         "slug": "arm-circles-and-band-throwing-prep",
          "sets": 1,
          "reps": "10 each direction",
          "seconds": null,
@@ -640,7 +640,7 @@
         },
         {
          "name": "Inchworm",
-         "slug": null,
+         "slug": "inchworm",
          "sets": 1,
          "reps": "5",
          "seconds": null,
@@ -724,7 +724,7 @@
        "care": [
         {
          "name": "90/90 Band External Rotation",
-         "slug": null,
+         "slug": "90-90-band-external-rotation",
          "sets": 2,
          "reps": "12 each side",
          "seconds": null,
@@ -734,7 +734,7 @@
         },
         {
          "name": "Full Can Scaption Raise",
-         "slug": null,
+         "slug": "full-can-scaption-raise",
          "sets": 2,
          "reps": "12",
          "seconds": null,
@@ -784,7 +784,7 @@
         },
         {
          "name": "Leg Swings (Front-Back and Side)",
-         "slug": null,
+         "slug": "leg-swings-front-back-and-side",
          "sets": 1,
          "reps": "10 each side",
          "seconds": null,
@@ -794,7 +794,7 @@
         },
         {
          "name": "Walking Knee Hug to Lunge",
-         "slug": null,
+         "slug": "walking-knee-hug-to-lunge",
          "sets": 1,
          "reps": "6 each side",
          "seconds": null,
@@ -824,7 +824,7 @@
         },
         {
          "name": "Carioca",
-         "slug": null,
+         "slug": "carioca",
          "sets": 2,
          "reps": "15 m",
          "seconds": null,
@@ -918,7 +918,7 @@
        "care": [
         {
          "name": "Side-Lying Dumbbell External Rotation",
-         "slug": null,
+         "slug": "side-lying-dumbbell-external-rotation",
          "sets": 2,
          "reps": "12 each side",
          "seconds": null,
@@ -928,7 +928,7 @@
         },
         {
          "name": "Single-Leg Balance on Foam or Wobble Board",
-         "slug": null,
+         "slug": "single-leg-balance-on-foam-or-wobble-board",
          "sets": 2,
          "reps": "30 s each side",
          "seconds": null,
@@ -965,7 +965,7 @@
         },
         {
          "name": "Arm Circles and Band Throwing Prep",
-         "slug": null,
+         "slug": "arm-circles-and-band-throwing-prep",
          "sets": 1,
          "reps": "10 each direction",
          "seconds": null,
@@ -1005,7 +1005,7 @@
         },
         {
          "name": "Inchworm",
-         "slug": null,
+         "slug": "inchworm",
          "sets": 1,
          "reps": "5",
          "seconds": null,
@@ -1099,7 +1099,7 @@
        "care": [
         {
          "name": "90/90 Band External Rotation",
-         "slug": null,
+         "slug": "90-90-band-external-rotation",
          "sets": 2,
          "reps": "12 each side",
          "seconds": null,
@@ -1109,7 +1109,7 @@
         },
         {
          "name": "Full Can Scaption Raise",
-         "slug": null,
+         "slug": "full-can-scaption-raise",
          "sets": 2,
          "reps": "12",
          "seconds": null,
@@ -1146,7 +1146,7 @@
         },
         {
          "name": "Leg Swings (Front-Back and Side)",
-         "slug": null,
+         "slug": "leg-swings-front-back-and-side",
          "sets": 1,
          "reps": "10 each side",
          "seconds": null,
@@ -1156,7 +1156,7 @@
         },
         {
          "name": "Walking Knee Hug to Lunge",
-         "slug": null,
+         "slug": "walking-knee-hug-to-lunge",
          "sets": 1,
          "reps": "6 each side",
          "seconds": null,
@@ -1186,7 +1186,7 @@
         },
         {
          "name": "Carioca",
-         "slug": null,
+         "slug": "carioca",
          "sets": 2,
          "reps": "15 m",
          "seconds": null,
@@ -1337,7 +1337,7 @@
         },
         {
          "name": "Arm Circles and Band Throwing Prep",
-         "slug": null,
+         "slug": "arm-circles-and-band-throwing-prep",
          "sets": 1,
          "reps": "10 each direction",
          "seconds": null,
@@ -1377,7 +1377,7 @@
         },
         {
          "name": "Inchworm",
-         "slug": null,
+         "slug": "inchworm",
          "sets": 1,
          "reps": "5",
          "seconds": null,
@@ -1461,7 +1461,7 @@
        "care": [
         {
          "name": "90/90 Band External Rotation",
-         "slug": null,
+         "slug": "90-90-band-external-rotation",
          "sets": 2,
          "reps": "12 each side",
          "seconds": null,
@@ -1471,7 +1471,7 @@
         },
         {
          "name": "Full Can Scaption Raise",
-         "slug": null,
+         "slug": "full-can-scaption-raise",
          "sets": 2,
          "reps": "12",
          "seconds": null,
@@ -1502,7 +1502,7 @@
      "addCare": [
       {
        "name": "Eccentric Wrist Extension",
-       "slug": null,
+       "slug": "eccentric-wrist-extension",
        "sets": 2,
        "reps": "12 each side",
        "seconds": null,
@@ -1540,7 +1540,7 @@
      "addCare": [
       {
        "name": "Forearm Pronation and Supination",
-       "slug": null,
+       "slug": "forearm-pronation-and-supination",
        "sets": 2,
        "reps": "12 each side",
        "seconds": null,
@@ -1550,7 +1550,7 @@
       },
       {
        "name": "Prone 90/90 Ball Drops",
-       "slug": null,
+       "slug": "prone-90-90-ball-drops",
        "sets": 2,
        "reps": "10 each side",
        "seconds": null,
@@ -1603,7 +1603,7 @@
         },
         {
          "name": "Leg Swings (Front-Back and Side)",
-         "slug": null,
+         "slug": "leg-swings-front-back-and-side",
          "sets": 1,
          "reps": "10 each side",
          "seconds": null,
@@ -1613,7 +1613,7 @@
         },
         {
          "name": "Walking Knee Hug to Lunge",
-         "slug": null,
+         "slug": "walking-knee-hug-to-lunge",
          "sets": 1,
          "reps": "6 each side",
          "seconds": null,
@@ -1643,7 +1643,7 @@
         },
         {
          "name": "Carioca",
-         "slug": null,
+         "slug": "carioca",
          "sets": 2,
          "reps": "15 m",
          "seconds": null,
@@ -1727,7 +1727,7 @@
        "care": [
         {
          "name": "Side-Lying Dumbbell External Rotation",
-         "slug": null,
+         "slug": "side-lying-dumbbell-external-rotation",
          "sets": 2,
          "reps": "12 each side",
          "seconds": null,
@@ -1737,7 +1737,7 @@
         },
         {
          "name": "Single-Leg Balance on Foam or Wobble Board",
-         "slug": null,
+         "slug": "single-leg-balance-on-foam-or-wobble-board",
          "sets": 2,
          "reps": "30 s each side",
          "seconds": null,
@@ -1774,7 +1774,7 @@
         },
         {
          "name": "Arm Circles and Band Throwing Prep",
-         "slug": null,
+         "slug": "arm-circles-and-band-throwing-prep",
          "sets": 1,
          "reps": "10 each direction",
          "seconds": null,
@@ -1814,7 +1814,7 @@
         },
         {
          "name": "Inchworm",
-         "slug": null,
+         "slug": "inchworm",
          "sets": 1,
          "reps": "5",
          "seconds": null,
@@ -1898,7 +1898,7 @@
        "care": [
         {
          "name": "90/90 Band External Rotation",
-         "slug": null,
+         "slug": "90-90-band-external-rotation",
          "sets": 2,
          "reps": "12 each side",
          "seconds": null,
@@ -1908,7 +1908,7 @@
         },
         {
          "name": "Full Can Scaption Raise",
-         "slug": null,
+         "slug": "full-can-scaption-raise",
          "sets": 2,
          "reps": "12",
          "seconds": null,
@@ -1945,7 +1945,7 @@
         },
         {
          "name": "Leg Swings (Front-Back and Side)",
-         "slug": null,
+         "slug": "leg-swings-front-back-and-side",
          "sets": 1,
          "reps": "10 each side",
          "seconds": null,
@@ -1955,7 +1955,7 @@
         },
         {
          "name": "Walking Knee Hug to Lunge",
-         "slug": null,
+         "slug": "walking-knee-hug-to-lunge",
          "sets": 1,
          "reps": "6 each side",
          "seconds": null,
@@ -1985,7 +1985,7 @@
         },
         {
          "name": "Carioca",
-         "slug": null,
+         "slug": "carioca",
          "sets": 2,
          "reps": "15 m",
          "seconds": null,
@@ -2110,7 +2110,7 @@
      "addCare": [
       {
        "name": "Eccentric Wrist Extension",
-       "slug": null,
+       "slug": "eccentric-wrist-extension",
        "sets": 2,
        "reps": "12 each side",
        "seconds": null,
@@ -2148,7 +2148,7 @@
      "addCare": [
       {
        "name": "Forearm Pronation and Supination",
-       "slug": null,
+       "slug": "forearm-pronation-and-supination",
        "sets": 2,
        "reps": "12 each side",
        "seconds": null,
@@ -2158,7 +2158,7 @@
       },
       {
        "name": "Prone 90/90 Ball Drops",
-       "slug": null,
+       "slug": "prone-90-90-ball-drops",
        "sets": 2,
        "reps": "10 each side",
        "seconds": null,
@@ -2211,7 +2211,7 @@
         },
         {
          "name": "Leg Swings (Front-Back and Side)",
-         "slug": null,
+         "slug": "leg-swings-front-back-and-side",
          "sets": 1,
          "reps": "10 each side",
          "seconds": null,
@@ -2221,7 +2221,7 @@
         },
         {
          "name": "Walking Knee Hug to Lunge",
-         "slug": null,
+         "slug": "walking-knee-hug-to-lunge",
          "sets": 1,
          "reps": "6 each side",
          "seconds": null,
@@ -2251,7 +2251,7 @@
         },
         {
          "name": "Carioca",
-         "slug": null,
+         "slug": "carioca",
          "sets": 2,
          "reps": "15 m",
          "seconds": null,
@@ -2335,7 +2335,7 @@
        "care": [
         {
          "name": "Side-Lying Dumbbell External Rotation",
-         "slug": null,
+         "slug": "side-lying-dumbbell-external-rotation",
          "sets": 2,
          "reps": "12 each side",
          "seconds": null,
@@ -2345,7 +2345,7 @@
         },
         {
          "name": "Single-Leg Balance on Foam or Wobble Board",
-         "slug": null,
+         "slug": "single-leg-balance-on-foam-or-wobble-board",
          "sets": 2,
          "reps": "30 s each side",
          "seconds": null,
@@ -2382,7 +2382,7 @@
         },
         {
          "name": "Arm Circles and Band Throwing Prep",
-         "slug": null,
+         "slug": "arm-circles-and-band-throwing-prep",
          "sets": 1,
          "reps": "10 each direction",
          "seconds": null,
@@ -2422,7 +2422,7 @@
         },
         {
          "name": "Inchworm",
-         "slug": null,
+         "slug": "inchworm",
          "sets": 1,
          "reps": "5",
          "seconds": null,
@@ -2496,7 +2496,7 @@
        "care": [
         {
          "name": "90/90 Band External Rotation",
-         "slug": null,
+         "slug": "90-90-band-external-rotation",
          "sets": 2,
          "reps": "12 each side",
          "seconds": null,
@@ -2506,7 +2506,7 @@
         },
         {
          "name": "Full Can Scaption Raise",
-         "slug": null,
+         "slug": "full-can-scaption-raise",
          "sets": 2,
          "reps": "12",
          "seconds": null,
@@ -2537,7 +2537,7 @@
      "addCare": [
       {
        "name": "Eccentric Wrist Extension",
-       "slug": null,
+       "slug": "eccentric-wrist-extension",
        "sets": 2,
        "reps": "12 each side",
        "seconds": null,
@@ -2561,7 +2561,7 @@
      "addCare": [
       {
        "name": "Forearm Pronation and Supination",
-       "slug": null,
+       "slug": "forearm-pronation-and-supination",
        "sets": 2,
        "reps": "12 each side",
        "seconds": null,
@@ -2571,7 +2571,7 @@
       },
       {
        "name": "Prone 90/90 Ball Drops",
-       "slug": null,
+       "slug": "prone-90-90-ball-drops",
        "sets": 2,
        "reps": "10 each side",
        "seconds": null,
@@ -2623,7 +2623,7 @@
        },
        {
         "name": "Arm Circles and Band Throwing Prep",
-        "slug": null,
+        "slug": "arm-circles-and-band-throwing-prep",
         "sets": 1,
         "reps": "10 each direction",
         "seconds": null,
@@ -2663,7 +2663,7 @@
        },
        {
         "name": "Leg Swings (Front-Back and Side)",
-        "slug": null,
+        "slug": "leg-swings-front-back-and-side",
         "sets": 1,
         "reps": "10 each side",
         "seconds": null,
@@ -2673,7 +2673,7 @@
        },
        {
         "name": "Walking Knee Hug to Lunge",
-        "slug": null,
+        "slug": "walking-knee-hug-to-lunge",
         "sets": 1,
         "reps": "6 each side",
         "seconds": null,
@@ -2693,7 +2693,7 @@
        },
        {
         "name": "Inchworm",
-        "slug": null,
+        "slug": "inchworm",
         "sets": 1,
         "reps": "5",
         "seconds": null,
@@ -2747,7 +2747,7 @@
       "care": [
        {
         "name": "Side-Lying Dumbbell External Rotation",
-        "slug": null,
+        "slug": "side-lying-dumbbell-external-rotation",
         "sets": 2,
         "reps": "12 each side",
         "seconds": null,
@@ -2794,7 +2794,7 @@
        "warmup": [
         {
          "name": "Warm-Up Jog with Direction Changes",
-         "slug": null,
+         "slug": "warm-up-jog-with-direction-changes",
          "sets": 1,
          "reps": null,
          "seconds": 360,
@@ -2804,7 +2804,7 @@
         },
         {
          "name": "High Knees",
-         "slug": null,
+         "slug": "high-knees",
          "sets": 2,
          "reps": null,
          "seconds": 15,
@@ -2814,7 +2814,7 @@
         },
         {
          "name": "Carioca",
-         "slug": null,
+         "slug": "carioca",
          "sets": 2,
          "reps": null,
          "seconds": 15,
@@ -2854,7 +2854,7 @@
         },
         {
          "name": "Arm Circles and Band Throwing Prep",
-         "slug": null,
+         "slug": "arm-circles-and-band-throwing-prep",
          "sets": 1,
          "reps": "10 each way",
          "seconds": null,
@@ -2923,7 +2923,7 @@
        "warmup": [
         {
          "name": "Warm-Up Jog with Direction Changes",
-         "slug": null,
+         "slug": "warm-up-jog-with-direction-changes",
          "sets": 1,
          "reps": null,
          "seconds": 75,
@@ -2933,7 +2933,7 @@
         },
         {
          "name": "High Knees",
-         "slug": null,
+         "slug": "high-knees",
          "sets": 1,
          "reps": null,
          "seconds": 15,
@@ -2943,7 +2943,7 @@
         },
         {
          "name": "Arm Circles and Band Throwing Prep",
-         "slug": null,
+         "slug": "arm-circles-and-band-throwing-prep",
          "sets": 1,
          "reps": "6 each way",
          "seconds": null,

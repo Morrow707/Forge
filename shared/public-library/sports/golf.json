@@ -34,7 +34,7 @@
        "warmup": [
         {
          "name": "Warm-Up Jog with Direction Changes",
-         "slug": null,
+         "slug": "warm-up-jog-with-direction-changes",
          "sets": 1,
          "reps": null,
          "seconds": 120,
@@ -198,7 +198,7 @@
        "care": [
         {
          "name": "Biering-Sorensen Hold",
-         "slug": null,
+         "slug": "biering-sorensen-hold",
          "sets": 2,
          "reps": "20-30 s",
          "seconds": null,
@@ -218,7 +218,7 @@
         },
         {
          "name": "Eccentric Wrist Extension",
-         "slug": null,
+         "slug": "eccentric-wrist-extension",
          "sets": 2,
          "reps": "12 each side",
          "seconds": null,
@@ -235,7 +235,7 @@
        "warmup": [
         {
          "name": "Warm-Up Jog with Direction Changes",
-         "slug": null,
+         "slug": "warm-up-jog-with-direction-changes",
          "sets": 1,
          "reps": null,
          "seconds": 120,
@@ -419,7 +419,7 @@
         },
         {
          "name": "Side-Lying Hip Abduction",
-         "slug": null,
+         "slug": "side-lying-hip-abduction",
          "sets": 2,
          "reps": "12 each side",
          "seconds": null,
@@ -429,7 +429,7 @@
         },
         {
          "name": "Forearm Pronation and Supination",
-         "slug": null,
+         "slug": "forearm-pronation-and-supination",
          "sets": 2,
          "reps": "12 each side",
          "seconds": null,
@@ -446,7 +446,7 @@
        "warmup": [
         {
          "name": "Warm-Up Jog with Direction Changes",
-         "slug": null,
+         "slug": "warm-up-jog-with-direction-changes",
          "sets": 1,
          "reps": null,
          "seconds": 120,
@@ -600,7 +600,7 @@
        "care": [
         {
          "name": "Biering-Sorensen Hold",
-         "slug": null,
+         "slug": "biering-sorensen-hold",
          "sets": 2,
          "reps": "20-30 s",
          "seconds": null,
@@ -620,7 +620,7 @@
         },
         {
          "name": "Eccentric Wrist Extension",
-         "slug": null,
+         "slug": "eccentric-wrist-extension",
          "sets": 2,
          "reps": "12 each side",
          "seconds": null,
@@ -650,7 +650,7 @@
        "warmup": [
         {
          "name": "Warm-Up Jog with Direction Changes",
-         "slug": null,
+         "slug": "warm-up-jog-with-direction-changes",
          "sets": 1,
          "reps": null,
          "seconds": 120,
@@ -804,7 +804,7 @@
        "care": [
         {
          "name": "Biering-Sorensen Hold",
-         "slug": null,
+         "slug": "biering-sorensen-hold",
          "sets": 2,
          "reps": "20-30 s",
          "seconds": null,
@@ -824,7 +824,7 @@
         },
         {
          "name": "Eccentric Wrist Extension",
-         "slug": null,
+         "slug": "eccentric-wrist-extension",
          "sets": 2,
          "reps": "12 each side",
          "seconds": null,
@@ -841,7 +841,7 @@
        "warmup": [
         {
          "name": "Warm-Up Jog with Direction Changes",
-         "slug": null,
+         "slug": "warm-up-jog-with-direction-changes",
          "sets": 1,
          "reps": null,
          "seconds": 120,
@@ -1015,7 +1015,7 @@
         },
         {
          "name": "Side-Lying Hip Abduction",
-         "slug": null,
+         "slug": "side-lying-hip-abduction",
          "sets": 2,
          "reps": "12 each side",
          "seconds": null,
@@ -1025,7 +1025,7 @@
         },
         {
          "name": "Forearm Pronation and Supination",
-         "slug": null,
+         "slug": "forearm-pronation-and-supination",
          "sets": 2,
          "reps": "12 each side",
          "seconds": null,
@@ -1042,7 +1042,7 @@
        "warmup": [
         {
          "name": "Warm-Up Jog with Direction Changes",
-         "slug": null,
+         "slug": "warm-up-jog-with-direction-changes",
          "sets": 1,
          "reps": null,
          "seconds": 120,
@@ -1196,7 +1196,7 @@
        "care": [
         {
          "name": "Biering-Sorensen Hold",
-         "slug": null,
+         "slug": "biering-sorensen-hold",
          "sets": 2,
          "reps": "20-30 s",
          "seconds": null,
@@ -1216,7 +1216,7 @@
         },
         {
          "name": "Eccentric Wrist Extension",
-         "slug": null,
+         "slug": "eccentric-wrist-extension",
          "sets": 2,
          "reps": "12 each side",
          "seconds": null,
@@ -1260,7 +1260,7 @@
        "warmup": [
         {
          "name": "Warm-Up Jog with Direction Changes",
-         "slug": null,
+         "slug": "warm-up-jog-with-direction-changes",
          "sets": 1,
          "reps": null,
          "seconds": 120,
@@ -1414,7 +1414,7 @@
        "care": [
         {
          "name": "Biering-Sorensen Hold",
-         "slug": null,
+         "slug": "biering-sorensen-hold",
          "sets": 2,
          "reps": "20-30 s",
          "seconds": null,
@@ -1434,7 +1434,7 @@
         },
         {
          "name": "Eccentric Wrist Extension",
-         "slug": null,
+         "slug": "eccentric-wrist-extension",
          "sets": 2,
          "reps": "12 each side",
          "seconds": null,
@@ -1451,7 +1451,7 @@
        "warmup": [
         {
          "name": "Warm-Up Jog with Direction Changes",
-         "slug": null,
+         "slug": "warm-up-jog-with-direction-changes",
          "sets": 1,
          "reps": null,
          "seconds": 120,
@@ -1615,7 +1615,7 @@
         },
         {
          "name": "Side-Lying Hip Abduction",
-         "slug": null,
+         "slug": "side-lying-hip-abduction",
          "sets": 2,
          "reps": "12 each side",
          "seconds": null,
@@ -1625,7 +1625,7 @@
         },
         {
          "name": "Forearm Pronation and Supination",
-         "slug": null,
+         "slug": "forearm-pronation-and-supination",
          "sets": 2,
          "reps": "12 each side",
          "seconds": null,
@@ -1642,7 +1642,7 @@
        "warmup": [
         {
          "name": "Warm-Up Jog with Direction Changes",
-         "slug": null,
+         "slug": "warm-up-jog-with-direction-changes",
          "sets": 1,
          "reps": null,
          "seconds": 120,
@@ -1796,7 +1796,7 @@
        "care": [
         {
          "name": "Biering-Sorensen Hold",
-         "slug": null,
+         "slug": "biering-sorensen-hold",
          "sets": 2,
          "reps": "20-30 s",
          "seconds": null,
@@ -1816,7 +1816,7 @@
         },
         {
          "name": "Eccentric Wrist Extension",
-         "slug": null,
+         "slug": "eccentric-wrist-extension",
          "sets": 2,
          "reps": "12 each side",
          "seconds": null,
@@ -1860,7 +1860,7 @@
        "warmup": [
         {
          "name": "Warm-Up Jog with Direction Changes",
-         "slug": null,
+         "slug": "warm-up-jog-with-direction-changes",
          "sets": 1,
          "reps": null,
          "seconds": 120,
@@ -2004,7 +2004,7 @@
        "care": [
         {
          "name": "Biering-Sorensen Hold",
-         "slug": null,
+         "slug": "biering-sorensen-hold",
          "sets": 2,
          "reps": "20-30 s",
          "seconds": null,
@@ -2024,7 +2024,7 @@
         },
         {
          "name": "Eccentric Wrist Extension",
-         "slug": null,
+         "slug": "eccentric-wrist-extension",
          "sets": 2,
          "reps": "12 each side",
          "seconds": null,
@@ -2041,7 +2041,7 @@
        "warmup": [
         {
          "name": "Warm-Up Jog with Direction Changes",
-         "slug": null,
+         "slug": "warm-up-jog-with-direction-changes",
          "sets": 1,
          "reps": null,
          "seconds": 120,
@@ -2195,7 +2195,7 @@
         },
         {
          "name": "Side-Lying Hip Abduction",
-         "slug": null,
+         "slug": "side-lying-hip-abduction",
          "sets": 2,
          "reps": "12 each side",
          "seconds": null,
@@ -2205,7 +2205,7 @@
         },
         {
          "name": "Forearm Pronation and Supination",
-         "slug": null,
+         "slug": "forearm-pronation-and-supination",
          "sets": 2,
          "reps": "12 each side",
          "seconds": null,
@@ -2250,7 +2250,7 @@
       "warmup": [
        {
         "name": "Warm-Up Jog with Direction Changes",
-        "slug": null,
+        "slug": "warm-up-jog-with-direction-changes",
         "sets": 1,
         "reps": null,
         "seconds": 120,
@@ -2260,7 +2260,7 @@
        },
        {
         "name": "Inchworm",
-        "slug": null,
+        "slug": "inchworm",
         "sets": 1,
         "reps": "5",
         "seconds": null,
@@ -2280,7 +2280,7 @@
        },
        {
         "name": "Leg Swings (Front-Back and Side)",
-        "slug": null,
+        "slug": "leg-swings-front-back-and-side",
         "sets": 1,
         "reps": "10 each side",
         "seconds": null,
@@ -2290,7 +2290,7 @@
        },
        {
         "name": "Arm Circles and Band Throwing Prep",
-        "slug": null,
+        "slug": "arm-circles-and-band-throwing-prep",
         "sets": 1,
         "reps": null,
         "seconds": 60,
@@ -2330,7 +2330,7 @@
        },
        {
         "name": "Drop Landing and Stick (Two-Foot)",
-        "slug": null,
+        "slug": "drop-landing-and-stick-two-foot",
         "sets": 2,
         "reps": "4",
         "seconds": null,
@@ -2394,7 +2394,7 @@
       "care": [
        {
         "name": "Biering-Sorensen Hold",
-        "slug": null,
+        "slug": "biering-sorensen-hold",
         "sets": 2,
         "reps": "20-30 s",
         "seconds": null,
@@ -2421,7 +2421,7 @@
       "warmup": [
        {
         "name": "Warm-Up Jog with Direction Changes",
-        "slug": null,
+        "slug": "warm-up-jog-with-direction-changes",
         "sets": 1,
         "reps": null,
         "seconds": 120,
@@ -2431,7 +2431,7 @@
        },
        {
         "name": "Inchworm",
-        "slug": null,
+        "slug": "inchworm",
         "sets": 1,
         "reps": "5",
         "seconds": null,
@@ -2451,7 +2451,7 @@
        },
        {
         "name": "Leg Swings (Front-Back and Side)",
-        "slug": null,
+        "slug": "leg-swings-front-back-and-side",
         "sets": 1,
         "reps": "10 each side",
         "seconds": null,
@@ -2461,7 +2461,7 @@
        },
        {
         "name": "Arm Circles and Band Throwing Prep",
-        "slug": null,
+        "slug": "arm-circles-and-band-throwing-prep",
         "sets": 1,
         "reps": null,
         "seconds": 60,
@@ -2501,7 +2501,7 @@
        },
        {
         "name": "Drop Landing and Stick (Two-Foot)",
-        "slug": null,
+        "slug": "drop-landing-and-stick-two-foot",
         "sets": 2,
         "reps": "4",
         "seconds": null,
@@ -2565,7 +2565,7 @@
        },
        {
         "name": "Eccentric Wrist Extension",
-        "slug": null,
+        "slug": "eccentric-wrist-extension",
         "sets": 2,
         "reps": "12 each side",
         "seconds": null,
@@ -2602,7 +2602,7 @@
        "warmup": [
         {
          "name": "Warm-Up Jog with Direction Changes",
-         "slug": null,
+         "slug": "warm-up-jog-with-direction-changes",
          "sets": 1,
          "reps": null,
          "seconds": 300,
@@ -2632,7 +2632,7 @@
         },
         {
          "name": "Leg Swings (Front-Back and Side)",
-         "slug": null,
+         "slug": "leg-swings-front-back-and-side",
          "sets": 1,
          "reps": "10 each way, each leg",
          "seconds": null,
@@ -2702,7 +2702,7 @@
         },
         {
          "name": "Arm Circles and Band Throwing Prep",
-         "slug": null,
+         "slug": "arm-circles-and-band-throwing-prep",
          "sets": 1,
          "reps": "10 each way",
          "seconds": null,
@@ -2712,7 +2712,7 @@
         },
         {
          "name": "Quadruped Wrist Rocks",
-         "slug": null,
+         "slug": "quadruped-wrist-rocks",
          "sets": 1,
          "reps": "8",
          "seconds": null,
@@ -2751,7 +2751,7 @@
        "warmup": [
         {
          "name": "Warm-Up Jog with Direction Changes",
-         "slug": null,
+         "slug": "warm-up-jog-with-direction-changes",
          "sets": 1,
          "reps": null,
          "seconds": 75,
@@ -2761,7 +2761,7 @@
         },
         {
          "name": "Leg Swings (Front-Back and Side)",
-         "slug": null,
+         "slug": "leg-swings-front-back-and-side",
          "sets": 1,
          "reps": "6 each way, each leg",
          "seconds": null,
@@ -2791,7 +2791,7 @@
         },
         {
          "name": "Arm Circles and Band Throwing Prep",
-         "slug": null,
+         "slug": "arm-circles-and-band-throwing-prep",
          "sets": 1,
          "reps": "5 each way",
          "seconds": null,

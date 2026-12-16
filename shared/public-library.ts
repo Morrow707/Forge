@@ -28,6 +28,8 @@ export type PublicExercise = {
   sports: string[];
   /** The library's own instruction text, sentence by sentence (at most five). */
   cues: string[];
+  /** The app's own caution line for this exercise (a return-to-training drill), word for word. */
+  caution: string | null;
   camera: CameraMode;
   /** Set when this lift is one of the four with a sensor-checked filming guide. */
   validatedMovementSlug: string | null;

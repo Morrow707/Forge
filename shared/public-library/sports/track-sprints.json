@@ -38,7 +38,7 @@
        "warmup": [
         {
          "name": "Warm-Up Jog with Direction Changes",
-         "slug": null,
+         "slug": "warm-up-jog-with-direction-changes",
          "sets": 1,
          "reps": null,
          "seconds": 180,
@@ -48,7 +48,7 @@
         },
         {
          "name": "Leg Swings (Front-Back and Side)",
-         "slug": null,
+         "slug": "leg-swings-front-back-and-side",
          "sets": 1,
          "reps": "10 each side",
          "seconds": null,
@@ -58,7 +58,7 @@
         },
         {
          "name": "Walking Knee Hug to Lunge",
-         "slug": null,
+         "slug": "walking-knee-hug-to-lunge",
          "sets": 1,
          "reps": "6 each side",
          "seconds": null,
@@ -98,7 +98,7 @@
         },
         {
          "name": "High Knees",
-         "slug": null,
+         "slug": "high-knees",
          "sets": 2,
          "reps": "15 m",
          "seconds": null,
@@ -222,7 +222,7 @@
         },
         {
          "name": "Copenhagen Adduction (Short Lever)",
-         "slug": null,
+         "slug": "copenhagen-adduction-short-lever",
          "sets": 2,
          "reps": "6 each side",
          "seconds": null,
@@ -232,7 +232,7 @@
         },
         {
          "name": "Single-Leg Balance on Foam or Wobble Board",
-         "slug": null,
+         "slug": "single-leg-balance-on-foam-or-wobble-board",
          "sets": 2,
          "reps": "30 s each side",
          "seconds": null,
@@ -259,7 +259,7 @@
         },
         {
          "name": "Arm Circles and Band Throwing Prep",
-         "slug": null,
+         "slug": "arm-circles-and-band-throwing-prep",
          "sets": 1,
          "reps": "10 each direction",
          "seconds": null,
@@ -299,7 +299,7 @@
         },
         {
          "name": "Inchworm",
-         "slug": null,
+         "slug": "inchworm",
          "sets": 1,
          "reps": "5",
          "seconds": null,
@@ -403,7 +403,7 @@
         },
         {
          "name": "Adductor Squeeze (Isometric Ball)",
-         "slug": null,
+         "slug": "adductor-squeeze-isometric-ball",
          "sets": 2,
          "reps": "5 x 5 s holds",
          "seconds": null,
@@ -430,7 +430,7 @@
        "warmup": [
         {
          "name": "Warm-Up Jog with Direction Changes",
-         "slug": null,
+         "slug": "warm-up-jog-with-direction-changes",
          "sets": 1,
          "reps": null,
          "seconds": 180,
@@ -440,7 +440,7 @@
         },
         {
          "name": "Leg Swings (Front-Back and Side)",
-         "slug": null,
+         "slug": "leg-swings-front-back-and-side",
          "sets": 1,
          "reps": "10 each side",
          "seconds": null,
@@ -450,7 +450,7 @@
         },
         {
          "name": "Walking Knee Hug to Lunge",
-         "slug": null,
+         "slug": "walking-knee-hug-to-lunge",
          "sets": 1,
          "reps": "6 each side",
          "seconds": null,
@@ -490,7 +490,7 @@
         },
         {
          "name": "High Knees",
-         "slug": null,
+         "slug": "high-knees",
          "sets": 2,
          "reps": "15 m",
          "seconds": null,
@@ -614,7 +614,7 @@
         },
         {
          "name": "Single-Leg Balance with Ball Catch",
-         "slug": null,
+         "slug": "single-leg-balance-with-ball-catch",
          "sets": 2,
          "reps": "8 each side",
          "seconds": null,
@@ -644,7 +644,7 @@
        "warmup": [
         {
          "name": "Warm-Up Jog with Direction Changes",
-         "slug": null,
+         "slug": "warm-up-jog-with-direction-changes",
          "sets": 1,
          "reps": null,
          "seconds": 180,
@@ -654,7 +654,7 @@
         },
         {
          "name": "Leg Swings (Front-Back and Side)",
-         "slug": null,
+         "slug": "leg-swings-front-back-and-side",
          "sets": 1,
          "reps": "10 each side",
          "seconds": null,
@@ -664,7 +664,7 @@
         },
         {
          "name": "Walking Knee Hug to Lunge",
-         "slug": null,
+         "slug": "walking-knee-hug-to-lunge",
          "sets": 1,
          "reps": "6 each side",
          "seconds": null,
@@ -704,7 +704,7 @@
         },
         {
          "name": "High Knees",
-         "slug": null,
+         "slug": "high-knees",
          "sets": 2,
          "reps": "15 m",
          "seconds": null,
@@ -828,7 +828,7 @@
         },
         {
          "name": "Copenhagen Adduction (Short Lever)",
-         "slug": null,
+         "slug": "copenhagen-adduction-short-lever",
          "sets": 2,
          "reps": "6 each side",
          "seconds": null,
@@ -838,7 +838,7 @@
         },
         {
          "name": "Single-Leg Balance on Foam or Wobble Board",
-         "slug": null,
+         "slug": "single-leg-balance-on-foam-or-wobble-board",
          "sets": 2,
          "reps": "30 s each side",
          "seconds": null,
@@ -865,7 +865,7 @@
         },
         {
          "name": "Arm Circles and Band Throwing Prep",
-         "slug": null,
+         "slug": "arm-circles-and-band-throwing-prep",
          "sets": 1,
          "reps": "10 each direction",
          "seconds": null,
@@ -905,7 +905,7 @@
         },
         {
          "name": "Inchworm",
-         "slug": null,
+         "slug": "inchworm",
          "sets": 1,
          "reps": "5",
          "seconds": null,
@@ -1009,7 +1009,7 @@
         },
         {
          "name": "Adductor Squeeze (Isometric Ball)",
-         "slug": null,
+         "slug": "adductor-squeeze-isometric-ball",
          "sets": 2,
          "reps": "5 x 5 s holds",
          "seconds": null,
@@ -1036,7 +1036,7 @@
        "warmup": [
         {
          "name": "Warm-Up Jog with Direction Changes",
-         "slug": null,
+         "slug": "warm-up-jog-with-direction-changes",
          "sets": 1,
          "reps": null,
          "seconds": 180,
@@ -1046,7 +1046,7 @@
         },
         {
          "name": "Leg Swings (Front-Back and Side)",
-         "slug": null,
+         "slug": "leg-swings-front-back-and-side",
          "sets": 1,
          "reps": "10 each side",
          "seconds": null,
@@ -1056,7 +1056,7 @@
         },
         {
          "name": "Walking Knee Hug to Lunge",
-         "slug": null,
+         "slug": "walking-knee-hug-to-lunge",
          "sets": 1,
          "reps": "6 each side",
          "seconds": null,
@@ -1096,7 +1096,7 @@
         },
         {
          "name": "High Knees",
-         "slug": null,
+         "slug": "high-knees",
          "sets": 2,
          "reps": "15 m",
          "seconds": null,
@@ -1220,7 +1220,7 @@
         },
         {
          "name": "Single-Leg Balance with Ball Catch",
-         "slug": null,
+         "slug": "single-leg-balance-with-ball-catch",
          "sets": 2,
          "reps": "8 each side",
          "seconds": null,
@@ -1287,7 +1287,7 @@
       },
       {
        "name": "Self-Resisted 4-Way Neck Isometrics",
-       "slug": null,
+       "slug": "self-resisted-4-way-neck-isometrics",
        "sets": 1,
        "reps": "5 s each direction",
        "seconds": null,
@@ -1331,7 +1331,7 @@
        "warmup": [
         {
          "name": "Warm-Up Jog with Direction Changes",
-         "slug": null,
+         "slug": "warm-up-jog-with-direction-changes",
          "sets": 1,
          "reps": null,
          "seconds": 180,
@@ -1341,7 +1341,7 @@
         },
         {
          "name": "Leg Swings (Front-Back and Side)",
-         "slug": null,
+         "slug": "leg-swings-front-back-and-side",
          "sets": 1,
          "reps": "10 each side",
          "seconds": null,
@@ -1351,7 +1351,7 @@
         },
         {
          "name": "Walking Knee Hug to Lunge",
-         "slug": null,
+         "slug": "walking-knee-hug-to-lunge",
          "sets": 1,
          "reps": "6 each side",
          "seconds": null,
@@ -1391,7 +1391,7 @@
         },
         {
          "name": "High Knees",
-         "slug": null,
+         "slug": "high-knees",
          "sets": 2,
          "reps": "15 m",
          "seconds": null,
@@ -1505,7 +1505,7 @@
         },
         {
          "name": "Copenhagen Adduction (Short Lever)",
-         "slug": null,
+         "slug": "copenhagen-adduction-short-lever",
          "sets": 2,
          "reps": "6 each side",
          "seconds": null,
@@ -1515,7 +1515,7 @@
         },
         {
          "name": "Single-Leg Balance on Foam or Wobble Board",
-         "slug": null,
+         "slug": "single-leg-balance-on-foam-or-wobble-board",
          "sets": 2,
          "reps": "30 s each side",
          "seconds": null,
@@ -1532,7 +1532,7 @@
        "warmup": [
         {
          "name": "Warm-Up Jog with Direction Changes",
-         "slug": null,
+         "slug": "warm-up-jog-with-direction-changes",
          "sets": 1,
          "reps": null,
          "seconds": 180,
@@ -1542,7 +1542,7 @@
         },
         {
          "name": "Leg Swings (Front-Back and Side)",
-         "slug": null,
+         "slug": "leg-swings-front-back-and-side",
          "sets": 1,
          "reps": "10 each side",
          "seconds": null,
@@ -1552,7 +1552,7 @@
         },
         {
          "name": "Walking Knee Hug to Lunge",
-         "slug": null,
+         "slug": "walking-knee-hug-to-lunge",
          "sets": 1,
          "reps": "6 each side",
          "seconds": null,
@@ -1592,7 +1592,7 @@
         },
         {
          "name": "High Knees",
-         "slug": null,
+         "slug": "high-knees",
          "sets": 2,
          "reps": "15 m",
          "seconds": null,
@@ -1696,7 +1696,7 @@
         },
         {
          "name": "Adductor Squeeze (Isometric Ball)",
-         "slug": null,
+         "slug": "adductor-squeeze-isometric-ball",
          "sets": 2,
          "reps": "5 x 5 s holds",
          "seconds": null,
@@ -1723,7 +1723,7 @@
        "warmup": [
         {
          "name": "Warm-Up Jog with Direction Changes",
-         "slug": null,
+         "slug": "warm-up-jog-with-direction-changes",
          "sets": 1,
          "reps": null,
          "seconds": 180,
@@ -1733,7 +1733,7 @@
         },
         {
          "name": "Leg Swings (Front-Back and Side)",
-         "slug": null,
+         "slug": "leg-swings-front-back-and-side",
          "sets": 1,
          "reps": "10 each side",
          "seconds": null,
@@ -1743,7 +1743,7 @@
         },
         {
          "name": "Walking Knee Hug to Lunge",
-         "slug": null,
+         "slug": "walking-knee-hug-to-lunge",
          "sets": 1,
          "reps": "6 each side",
          "seconds": null,
@@ -1783,7 +1783,7 @@
         },
         {
          "name": "High Knees",
-         "slug": null,
+         "slug": "high-knees",
          "sets": 2,
          "reps": "15 m",
          "seconds": null,
@@ -1897,7 +1897,7 @@
         },
         {
          "name": "Single-Leg Balance with Ball Catch",
-         "slug": null,
+         "slug": "single-leg-balance-with-ball-catch",
          "sets": 2,
          "reps": "8 each side",
          "seconds": null,
@@ -1972,7 +1972,7 @@
       },
       {
        "name": "Self-Resisted 4-Way Neck Isometrics",
-       "slug": null,
+       "slug": "self-resisted-4-way-neck-isometrics",
        "sets": 1,
        "reps": "5 s each direction",
        "seconds": null,
@@ -2016,7 +2016,7 @@
        "warmup": [
         {
          "name": "Warm-Up Jog with Direction Changes",
-         "slug": null,
+         "slug": "warm-up-jog-with-direction-changes",
          "sets": 1,
          "reps": null,
          "seconds": 180,
@@ -2026,7 +2026,7 @@
         },
         {
          "name": "Leg Swings (Front-Back and Side)",
-         "slug": null,
+         "slug": "leg-swings-front-back-and-side",
          "sets": 1,
          "reps": "10 each side",
          "seconds": null,
@@ -2036,7 +2036,7 @@
         },
         {
          "name": "Walking Knee Hug to Lunge",
-         "slug": null,
+         "slug": "walking-knee-hug-to-lunge",
          "sets": 1,
          "reps": "6 each side",
          "seconds": null,
@@ -2076,7 +2076,7 @@
         },
         {
          "name": "High Knees",
-         "slug": null,
+         "slug": "high-knees",
          "sets": 2,
          "reps": "15 m",
          "seconds": null,
@@ -2170,7 +2170,7 @@
         },
         {
          "name": "Copenhagen Adduction (Short Lever)",
-         "slug": null,
+         "slug": "copenhagen-adduction-short-lever",
          "sets": 2,
          "reps": "6 each side",
          "seconds": null,
@@ -2180,7 +2180,7 @@
         },
         {
          "name": "Single-Leg Balance on Foam or Wobble Board",
-         "slug": null,
+         "slug": "single-leg-balance-on-foam-or-wobble-board",
          "sets": 2,
          "reps": "30 s each side",
          "seconds": null,
@@ -2197,7 +2197,7 @@
        "warmup": [
         {
          "name": "Warm-Up Jog with Direction Changes",
-         "slug": null,
+         "slug": "warm-up-jog-with-direction-changes",
          "sets": 1,
          "reps": null,
          "seconds": 180,
@@ -2207,7 +2207,7 @@
         },
         {
          "name": "Leg Swings (Front-Back and Side)",
-         "slug": null,
+         "slug": "leg-swings-front-back-and-side",
          "sets": 1,
          "reps": "10 each side",
          "seconds": null,
@@ -2217,7 +2217,7 @@
         },
         {
          "name": "Walking Knee Hug to Lunge",
-         "slug": null,
+         "slug": "walking-knee-hug-to-lunge",
          "sets": 1,
          "reps": "6 each side",
          "seconds": null,
@@ -2257,7 +2257,7 @@
         },
         {
          "name": "High Knees",
-         "slug": null,
+         "slug": "high-knees",
          "sets": 2,
          "reps": "15 m",
          "seconds": null,
@@ -2361,7 +2361,7 @@
         },
         {
          "name": "Single-Leg Balance with Ball Catch",
-         "slug": null,
+         "slug": "single-leg-balance-with-ball-catch",
          "sets": 2,
          "reps": "8 each side",
          "seconds": null,
@@ -2413,7 +2413,7 @@
       },
       {
        "name": "Self-Resisted 4-Way Neck Isometrics",
-       "slug": null,
+       "slug": "self-resisted-4-way-neck-isometrics",
        "sets": 1,
        "reps": "5 s each direction",
        "seconds": null,
@@ -2456,7 +2456,7 @@
       "warmup": [
        {
         "name": "Warm-Up Jog with Direction Changes",
-        "slug": null,
+        "slug": "warm-up-jog-with-direction-changes",
         "sets": 1,
         "reps": null,
         "seconds": 180,
@@ -2466,7 +2466,7 @@
        },
        {
         "name": "Leg Swings (Front-Back and Side)",
-        "slug": null,
+        "slug": "leg-swings-front-back-and-side",
         "sets": 1,
         "reps": "10 each side",
         "seconds": null,
@@ -2476,7 +2476,7 @@
        },
        {
         "name": "Walking Knee Hug to Lunge",
-        "slug": null,
+        "slug": "walking-knee-hug-to-lunge",
         "sets": 1,
         "reps": "6 each side",
         "seconds": null,
@@ -2516,7 +2516,7 @@
        },
        {
         "name": "Inchworm",
-        "slug": null,
+        "slug": "inchworm",
         "sets": 1,
         "reps": "5",
         "seconds": null,
@@ -2590,7 +2590,7 @@
        },
        {
         "name": "Single-Leg Balance on Foam or Wobble Board",
-        "slug": null,
+        "slug": "single-leg-balance-on-foam-or-wobble-board",
         "sets": 2,
         "reps": "30 s each side",
         "seconds": null,
@@ -2627,7 +2627,7 @@
        "warmup": [
         {
          "name": "Warm-Up Jog with Direction Changes",
-         "slug": null,
+         "slug": "warm-up-jog-with-direction-changes",
          "sets": 1,
          "reps": null,
          "seconds": 420,
@@ -2637,7 +2637,7 @@
         },
         {
          "name": "High Knees",
-         "slug": null,
+         "slug": "high-knees",
          "sets": 2,
          "reps": null,
          "seconds": 15,
@@ -2647,7 +2647,7 @@
         },
         {
          "name": "Butt Kicks",
-         "slug": null,
+         "slug": "butt-kicks",
          "sets": 2,
          "reps": null,
          "seconds": 15,
@@ -2657,7 +2657,7 @@
         },
         {
          "name": "Leg Swings (Front-Back and Side)",
-         "slug": null,
+         "slug": "leg-swings-front-back-and-side",
          "sets": 1,
          "reps": "10 each way, each leg",
          "seconds": null,
@@ -2667,7 +2667,7 @@
         },
         {
          "name": "Walking Knee Hug to Lunge",
-         "slug": null,
+         "slug": "walking-knee-hug-to-lunge",
          "sets": 1,
          "reps": "5 each side",
          "seconds": null,
@@ -2736,7 +2736,7 @@
        "warmup": [
         {
          "name": "Warm-Up Jog with Direction Changes",
-         "slug": null,
+         "slug": "warm-up-jog-with-direction-changes",
          "sets": 1,
          "reps": null,
          "seconds": 75,
@@ -2746,7 +2746,7 @@
         },
         {
          "name": "High Knees",
-         "slug": null,
+         "slug": "high-knees",
          "sets": 2,
          "reps": null,
          "seconds": 15,
@@ -2766,7 +2766,7 @@
         },
         {
          "name": "Leg Swings (Front-Back and Side)",
-         "slug": null,
+         "slug": "leg-swings-front-back-and-side",
          "sets": 1,
          "reps": "6 each way, each leg",
          "seconds": null,

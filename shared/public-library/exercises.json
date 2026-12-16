@@ -1,5 +1,34 @@
 [
  {
+  "slug": "90-90-band-external-rotation",
+  "name": "90/90 Band External Rotation",
+  "category": "accessory",
+  "muscleGroup": "Shoulders",
+  "secondaryMuscles": [
+   "Back"
+  ],
+  "equipment": "Band",
+  "movementType": "Rotation",
+  "laterality": "unilateral",
+  "sports": [],
+  "cues": [
+   "Anchor a band in front of you at shoulder height.",
+   "With the upper arm out to the side at shoulder height and the elbow bent to 90 degrees, turn the forearm up and back until it points at the ceiling, then return slowly.",
+   "Keep the elbow at shoulder height the whole time."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": [
+   "baseball",
+   "football",
+   "volleyball",
+   "track-throws",
+   "swimming",
+   "tennis"
+  ]
+ },
+ {
   "slug": "90-90-hip-switch",
   "name": "90/90 Hip Switch",
   "category": "mobility",
@@ -15,6 +44,7 @@
   "cues": [
    "Seated, both legs at 90°, rotate knees side to side keeping chest tall."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": [
@@ -43,6 +73,7 @@
    "Skip forward driving one knee up to hip height while the opposite arm swings, upright posture, quick ground contact.",
    "A sprint-mechanics drill for knee lift and posture, usually part of a speed-day warmup."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": [
@@ -69,6 +100,7 @@
   "cues": [
    "From kneeling, roll the wheel out as far as control allows keeping the spine neutral, pull back to start."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": [
@@ -88,11 +120,35 @@
   "cues": [
    "Kneeling with one leg extended out to the side, rock the hips back over the extended leg and return, a controlled adductor activation drill, not a static stretch."
   ],
+  "caution": "Return-to-training work: a clinician decides when to start it and when to move on.",
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": [
    "soccer",
    "ice-hockey"
+  ]
+ },
+ {
+  "slug": "adductor-squeeze-isometric-ball",
+  "name": "Adductor Squeeze (Isometric Ball)",
+  "category": "accessory",
+  "muscleGroup": "Adductors",
+  "secondaryMuscles": [],
+  "equipment": "Bodyweight",
+  "movementType": "Isometric",
+  "laterality": "bilateral",
+  "sports": [],
+  "cues": [
+   "Lie on your back with the knees bent and a ball or folded pillow between the knees.",
+   "Squeeze the knees together and hold for five to ten seconds, then relax.",
+   "Squeeze only as hard as stays comfortable."
+  ],
+  "caution": "Return-to-training work: a clinician decides when to start it and when to move on.",
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": [
+   "track-sprints",
+   "swimming"
   ]
  },
  {
@@ -108,6 +164,7 @@
   "cues": [
    "Slowly circle the ankle through its full available range in each direction, staying in control the entire way around."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": [
@@ -131,6 +188,7 @@
   "cues": [
    "Knee-to-wall drive, keep heel down, 10 slow reps each side."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": [
@@ -159,11 +217,52 @@
    "A 3-step approach (step, step, plant both feet) into a max-effort two-foot vertical jump, swinging both arms hard.",
    "The volleyball/basketball attack-jump pattern, score the approach speed and the plant, not just the jump."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": [
    "volleyball",
    "track-jumps"
+  ]
+ },
+ {
+  "slug": "arm-circles-and-band-throwing-prep",
+  "name": "Arm Circles and Band Throwing Prep",
+  "category": "mobility",
+  "muscleGroup": "Shoulders",
+  "secondaryMuscles": [
+   "Back",
+   "Traps"
+  ],
+  "equipment": "Band",
+  "movementType": "Mobility",
+  "laterality": "bilateral",
+  "sports": [],
+  "cues": [
+   "Start with small arm circles that grow to large ones, forward then backward.",
+   "Then, with a light band, do slow pull-aparts, overhead reaches and throwing-motion pulls on each arm, about ten of each, before any throwing."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": [
+   "baseball",
+   "softball",
+   "football",
+   "basketball",
+   "volleyball",
+   "soccer",
+   "ice-hockey",
+   "lacrosse",
+   "field-hockey",
+   "rugby",
+   "track-sprints",
+   "track-jumps",
+   "track-throws",
+   "swimming",
+   "tennis",
+   "golf",
+   "cheer-and-dance"
   ]
  },
  {
@@ -182,6 +281,7 @@
   "cues": [
    "Start palms facing you, rotate to palms-forward as you press overhead."
   ],
+  "caution": null,
   "camera": "bar",
   "validatedMovementSlug": null,
   "inSportPrograms": []
@@ -203,6 +303,7 @@
   "cues": [
    "Hard effort for the prescribed time, arms and legs driving together, easy pace between."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": [
@@ -227,6 +328,7 @@
   "cues": [
    "Knees or feet on the assist platform, full hang to chin over bar, control the descent, same movement as a Pull-Up with less bodyweight to overcome."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": []
@@ -251,6 +353,7 @@
    "Same drive as an A-Skip, but extend the lifted leg out before snapping it down and back underneath the hips, toe up.",
    "Teaches the active ground-strike sprinters need instead of reaching/overstriding."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": [
@@ -275,6 +378,7 @@
   "cues": [
    "Hinge at the hips over the pad, rise to a flat back, avoid hyperextending."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": []
@@ -300,6 +404,7 @@
   "cues": [
    "Bar on back, hips and knees drive together, chest up."
   ],
+  "caution": null,
   "camera": "bar",
   "validatedMovementSlug": "back-squat",
   "inSportPrograms": [
@@ -339,6 +444,7 @@
   "cues": [
    "Elbow pinned to side at 90°, rotate forearm out slowly, control the return."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": [
@@ -381,6 +487,7 @@
   "cues": [
    "Elbow pinned to side at 90°, rotate forearm in across the body slowly, control the return."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": [
@@ -405,6 +512,7 @@
   "cues": [
    "Arms straight, squeeze shoulder blades together for 2s each rep."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": [
@@ -444,6 +552,7 @@
   "cues": [
    "Band around the forefoot, rotate the foot outward against resistance, slow return."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": [
@@ -469,6 +578,7 @@
   "cues": [
    "Band around the forefoot, rotate the foot inward against resistance, slow controlled return."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": []
@@ -491,6 +601,7 @@
   "cues": [
    "Back-racked bar, rear foot elevated, drop straight down through the front leg, same cues as the dumbbell version at meaningfully heavier loads."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": [
@@ -512,6 +623,7 @@
   "cues": [
    "Elbows pinned to sides, curl without swinging, squeeze at the top."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": []
@@ -532,6 +644,7 @@
   "cues": [
    "Bar on your back, hinge at the hips with a flat back, return by driving the hips forward."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": []
@@ -553,6 +666,7 @@
   "cues": [
    "Bar on the back, step backward into a lunge and drive back to standing through the front heel."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": [
@@ -577,6 +691,7 @@
    "Standing, bar at the collarbone, press straight overhead without arching the back.",
    "A seated barbell shoulder press is a different exercise."
   ],
+  "caution": null,
   "camera": "bar",
   "validatedMovementSlug": null,
   "inSportPrograms": [
@@ -600,6 +715,7 @@
   "cues": [
    "Straight arms, shrug shoulders straight up, avoid rolling them."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": []
@@ -621,6 +737,7 @@
   "cues": [
    "Bar on the back, drive up through one leg onto a box to full hip extension, control the descent back down."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": [
@@ -649,6 +766,7 @@
    "Front squat to depth, then drive up and press the bar overhead in one continuous motion.",
    "Same combined pattern as the dumbbell version, at a heavier relative load thanks to the two-handed bar, still governed by the shoulder press's lower ceiling, not the squat's."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": []
@@ -670,6 +788,7 @@
   "cues": [
    "Bar on the back, alternate lunging steps forward across a set distance, adds a real balance and coordination demand under load."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": []
@@ -694,6 +813,7 @@
   "cues": [
    "Alternate slamming the ropes as hard as possible for the prescribed time, stay low in an athletic stance."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": []
@@ -722,6 +842,7 @@
    "Hands and feet on the floor, knees hovering just off the ground, crawl forward with opposite hand and foot moving together while keeping the hips level.",
    "Builds the ground-based scrambling strength grappling exchanges demand, keep the hips down, don't let them pike up."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": [
@@ -744,6 +865,7 @@
   "cues": [
    "Bar held behind the back at arm's length, curl the wrists up and let them extend down under control, direct forearm-flexor isolation."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": []
@@ -764,6 +886,7 @@
   "cues": [
    "Load hangs from a belt at the hips, not the spine, squat to depth with zero axial spinal load, useful around a back that needs a break from bar loading."
   ],
+  "caution": "Return-to-training work: a clinician decides when to start it and when to move on.",
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": []
@@ -784,6 +907,7 @@
   "cues": [
    "Hands on a bench behind you, lower hips toward the floor bending the elbows, press back up."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": []
@@ -807,6 +931,7 @@
   "cues": [
    "Retract shoulder blades, lower bar to chest, press up."
   ],
+  "caution": null,
   "camera": "bar",
   "validatedMovementSlug": "bench-press",
   "inSportPrograms": [
@@ -842,6 +967,7 @@
   "cues": [
    "Hinge to near-parallel, row bar to lower ribs, squeeze shoulder blades."
   ],
+  "caution": null,
   "camera": "bar",
   "validatedMovementSlug": null,
   "inSportPrograms": [
@@ -864,9 +990,39 @@
   "cues": [
    "Alternate driving elbow to opposite knee in a pedaling motion, rotating through the torso each rep rather than just the arms."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": []
+ },
+ {
+  "slug": "biering-sorensen-hold",
+  "name": "Biering-Sorensen Hold",
+  "category": "accessory",
+  "muscleGroup": "Lower Back",
+  "secondaryMuscles": [
+   "Glutes",
+   "Hamstrings"
+  ],
+  "equipment": "Bench",
+  "movementType": "Isometric",
+  "laterality": "bilateral",
+  "sports": [],
+  "cues": [
+   "Lie face down with the hips at the end of a bench and the legs held down by a partner or a strap.",
+   "With the arms crossed, hold the upper body level with the legs.",
+   "Hold for time and stop before the position starts to drop."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": [
+   "field-hockey",
+   "rowing",
+   "tennis",
+   "golf",
+   "cheer-and-dance"
+  ]
  },
  {
   "slug": "bird-dog",
@@ -885,6 +1041,7 @@
   "cues": [
    "On all fours, extend opposite arm and leg without rotating the hips, hold briefly, switch sides."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": [
@@ -925,6 +1082,7 @@
   "cues": [
    "Bar starts elevated on blocks at or above the knee, isolates the clean's second pull and turnover without the floor start."
   ],
+  "caution": null,
   "camera": "olympic",
   "validatedMovementSlug": null,
   "inSportPrograms": []
@@ -948,6 +1106,7 @@
   "cues": [
    "Bar starts elevated on blocks, isolates the snatch's second pull and overhead receiving position without the floor start."
   ],
+  "caution": null,
   "camera": "olympic",
   "validatedMovementSlug": null,
   "inSportPrograms": []
@@ -971,6 +1130,7 @@
   "cues": [
    "Exaggerated running stride emphasizing max distance and hang time per stride over a set distance, horizontal reactive power for sprinting."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": [
@@ -1003,6 +1163,7 @@
   "cues": [
    "Explosive triple extension, soft landing."
   ],
+  "caution": null,
   "camera": "jump",
   "validatedMovementSlug": "box-jump",
   "inSportPrograms": [
@@ -1043,6 +1204,7 @@
    "Sit back to a box at or just below parallel, pause with tension held, then drive up without relaxing at the bottom.",
    "A Westside Barbell staple for building out-of-the-hole strength, the exact spot most missed squats fail, and for teaching a lifter to sit back into the hips instead of just bending the knees."
   ],
+  "caution": null,
   "camera": "bar",
   "validatedMovementSlug": null,
   "inSportPrograms": []
@@ -1063,6 +1225,7 @@
   "cues": [
    "Side-lying with one knee pulled to the chest and the other pulled behind, rotate the top arm and torso open toward the floor behind you."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": []
@@ -1092,6 +1255,7 @@
   "cues": [
    "Load hips back, swing arms, jump for maximum distance, stick the landing."
   ],
+  "caution": null,
   "camera": "jump",
   "validatedMovementSlug": null,
   "inSportPrograms": [
@@ -1134,6 +1298,7 @@
   "cues": [
    "Rear foot elevated, drop straight down through the front leg, torso tall."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": [
@@ -1174,9 +1339,47 @@
    "Perform a burpee, and instead of a vertical jump at the top, jump forward for distance before turning around to repeat.",
    "Combines a full-body conditioning movement with an explosive horizontal jump, needs enough space to travel, unlike a standard burpee done in place."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": []
+ },
+ {
+  "slug": "butt-kicks",
+  "name": "Butt Kicks",
+  "category": "conditioning",
+  "muscleGroup": "Hamstrings",
+  "secondaryMuscles": [
+   "Quads",
+   "Calves"
+  ],
+  "equipment": "Bodyweight",
+  "movementType": "Mobility",
+  "laterality": "bilateral",
+  "sports": [],
+  "cues": [
+   "Jog forward over 10-20 m, bringing each heel up toward the seat with a quick, light step.",
+   "Stay tall and let the arms swing naturally."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": [
+   "baseball",
+   "softball",
+   "football",
+   "basketball",
+   "volleyball",
+   "soccer",
+   "ice-hockey",
+   "lacrosse",
+   "field-hockey",
+   "rugby",
+   "track-sprints",
+   "track-jumps",
+   "cross-country",
+   "cheer-and-dance"
+  ]
  },
  {
   "slug": "cable-crunch",
@@ -1193,6 +1396,7 @@
   "cues": [
    "Kneel below the cable, crunch down rounding the spine, squeeze at the bottom."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": []
@@ -1212,6 +1416,7 @@
   "cues": [
    "Elbows at your sides, curl the bar up under constant tension, control the descent."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": []
@@ -1231,6 +1436,7 @@
   "cues": [
    "Cables at chest height, sweep hands together in front of you in a wide arc, squeeze at the finish."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": []
@@ -1248,6 +1454,7 @@
   "cues": [
    "Ankle cuff attached to a low cable, kick the leg straight back and squeeze the glute, control the return."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": []
@@ -1268,6 +1475,7 @@
   "cues": [
    "Cable between the legs facing away, hinge at the hips to reach back, drive hips forward to stand."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": []
@@ -1288,6 +1496,7 @@
   "cues": [
    "Cable set high, rotate and pull the handle down and across the body, control the return."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": [
@@ -1312,9 +1521,48 @@
   "cues": [
    "Hands on a wall, back leg straight with heel down, lean forward until you feel a stretch, hold."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": []
+ },
+ {
+  "slug": "carioca",
+  "name": "Carioca",
+  "category": "conditioning",
+  "muscleGroup": "Full Body",
+  "secondaryMuscles": [
+   "Adductors",
+   "Obliques",
+   "Calves"
+  ],
+  "equipment": "Bodyweight",
+  "movementType": "Mobility",
+  "laterality": "bilateral",
+  "sports": [],
+  "cues": [
+   "Move sideways by crossing the trailing foot in front of the lead foot, then behind it, letting the hips turn while the shoulders stay facing forward.",
+   "Go 15-20 m each way on the balls of the feet."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": [
+   "baseball",
+   "softball",
+   "football",
+   "basketball",
+   "volleyball",
+   "wrestling",
+   "soccer",
+   "ice-hockey",
+   "lacrosse",
+   "field-hockey",
+   "rugby",
+   "track-throws",
+   "cross-country",
+   "tennis"
+  ]
  },
  {
   "slug": "cat-cow",
@@ -1331,6 +1579,7 @@
   "cues": [
    "On all fours, alternate arching and rounding the spine slowly with your breath."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": [
@@ -1358,6 +1607,7 @@
   "cues": [
    "Chest braced on an incline bench, row without using momentum."
   ],
+  "caution": "Return-to-training work: a clinician decides when to start it and when to move on.",
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": [
@@ -1390,6 +1640,7 @@
   "cues": [
    "Kneeling, sit back onto the heels and reach both arms forward along the floor, letting the low back and shoulders release."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": []
@@ -1407,6 +1658,7 @@
   "cues": [
    "Gently draw the chin straight back to create a double chin, avoid tilting up or down, hold briefly."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": [
@@ -1434,6 +1686,7 @@
   "cues": [
    "Underhand grip, pull your chin over the bar, control the descent."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": [
@@ -1459,6 +1712,7 @@
   "cues": [
    "Lying on your side, knees bent and stacked, open the top knee like a clamshell keeping feet together."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": [
@@ -1487,6 +1741,7 @@
   "cues": [
    "Pull, receive in front rack, dip and drive overhead."
   ],
+  "caution": null,
   "camera": "olympic",
   "validatedMovementSlug": null,
   "inSportPrograms": []
@@ -1510,6 +1765,7 @@
   "cues": [
    "Pull the bar from the floor to chest height leading with the elbows, clean-width grip, same finish drill as the snatch-grip version, narrower hands."
   ],
+  "caution": null,
   "camera": "olympic",
   "validatedMovementSlug": null,
   "inSportPrograms": []
@@ -1535,6 +1791,7 @@
   "cues": [
    "Clean grip, pull the bar from the floor to full triple extension and a high shrug without dropping under it or receiving it in the rack."
   ],
+  "caution": null,
   "camera": "olympic",
   "validatedMovementSlug": null,
   "inSportPrograms": []
@@ -1557,6 +1814,7 @@
   "cues": [
    "Hands just inside shoulder width, elbows tucked, press to lockout."
   ],
+  "caution": null,
   "camera": "bar",
   "validatedMovementSlug": null,
   "inSportPrograms": []
@@ -1574,9 +1832,46 @@
   "cues": [
    "Sprint and change direction between the cones in the prescribed pattern, decelerating under control at each cut."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": []
+ },
+ {
+  "slug": "copenhagen-adduction-short-lever",
+  "name": "Copenhagen Adduction (Short Lever)",
+  "category": "accessory",
+  "muscleGroup": "Adductors",
+  "secondaryMuscles": [
+   "Obliques",
+   "Core"
+  ],
+  "equipment": "Bench",
+  "movementType": "Isometric",
+  "laterality": "unilateral",
+  "sports": [],
+  "cues": [
+   "Lie on your side with the top knee resting on a bench and the bottom leg free.",
+   "Lift the hips so the body makes a straight line from head to knee, and hold, or lift and lower slowly.",
+   "Keeping the knee on the bench shortens the lever; move to the foot on the bench only when this is easy."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": [
+   "football",
+   "basketball",
+   "wrestling",
+   "soccer",
+   "ice-hockey",
+   "lacrosse",
+   "field-hockey",
+   "rugby",
+   "track-sprints",
+   "track-jumps",
+   "cross-country",
+   "rowing"
+  ]
  },
  {
   "slug": "copenhagen-plank",
@@ -1599,6 +1894,7 @@
   "cues": [
    "Top foot on the bench, hold a straight line from shoulder to ankle."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": [
@@ -1634,6 +1930,7 @@
   "cues": [
    "Wide stance, sit into one hip keeping the other leg straight, chest tall."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": [
@@ -1659,6 +1956,7 @@
   "cues": [
    "Rear foot up on a wall or bench, drive hips forward, keep torso upright."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": []
@@ -1679,6 +1977,7 @@
   "cues": [
    "Dip quickly into a quarter squat and jump immediately for max height, the standard reactive vertical jump test movement."
   ],
+  "caution": null,
   "camera": "jump",
   "validatedMovementSlug": null,
   "inSportPrograms": [
@@ -1704,6 +2003,7 @@
   "cues": [
    "Pull one straight arm across the chest with the opposite hand or forearm, and hold."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": []
@@ -1724,6 +2024,7 @@
   "cues": [
    "Upright row to elbow height, external rotation to a goalpost position, then press overhead, one continuous rep for shoulder health and pressing strength."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": []
@@ -1744,6 +2045,7 @@
   "cues": [
    "Step one leg diagonally back behind the other into a crossover lunge, drive back up through the front leg."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": []
@@ -1761,6 +2063,7 @@
   "cues": [
    "Lying on the back, extend the opposite arm and leg toward the floor while keeping the low back pressed flat, then reset and switch."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": [
@@ -1800,6 +2103,7 @@
   "cues": [
    "Full grip hang from a bar, relax shoulders down away from ears, hold for time."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": []
@@ -1827,6 +2131,7 @@
   "cues": [
    "Neutral spine, drive through the floor, hips and shoulders rise together."
   ],
+  "caution": null,
   "camera": "bar",
   "validatedMovementSlug": null,
   "inSportPrograms": [
@@ -1854,6 +2159,7 @@
    "Deadlift the bar to standing, then hinge back forward into a bent-over row before standing tall again.",
    "Two hinge-adjacent patterns chained together, a genuinely demanding combination that still trains as circuit/conditioning work at the loads it's typically used with, not a max-effort deadlift."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": []
@@ -1875,6 +2181,7 @@
   "cues": [
    "Sink into the deepest comfortable squat, heels down, and hold, using the elbows to gently press the knees out if needed."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": []
@@ -1901,6 +2208,7 @@
    "Stand on a 1-2 inch platform to increase the pull's range of motion, keeping the same setup and bracing as a normal deadlift.",
    "Overloads the hardest part of the pull, getting the bar moving off the floor, for a lifter whose deadlift breaks down at the start rather than the lockout."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": []
@@ -1926,6 +2234,7 @@
   "cues": [
    "Step off a box, land softly, and immediately explode upward with minimal ground contact time."
   ],
+  "caution": null,
   "camera": "jump",
   "validatedMovementSlug": null,
   "inSportPrograms": [
@@ -1952,6 +2261,7 @@
   "cues": [
    "Burpee down to both dumbbells, then snatch them overhead as you stand, a burpee and a double dumbbell snatch chained into one continuous rep."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": []
@@ -1972,6 +2282,7 @@
   "cues": [
    "Hands together under the chest forming a diamond, lower with elbows close to the body, press back up."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": []
@@ -1992,6 +2303,7 @@
   "cues": [
    "Lower until shoulders dip below elbows, press back up without flaring the elbows."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": []
@@ -2011,6 +2323,7 @@
   "cues": [
    "Forearms on a doorframe at shoulder height, step forward through the doorway until a stretch is felt across the chest."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": []
@@ -2032,9 +2345,50 @@
   "cues": [
    "Hands and feet on the floor, hips lifted high into an inverted V, pressing the heels toward the floor and the chest toward the thighs."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": []
+ },
+ {
+  "slug": "drop-landing-and-stick-two-foot",
+  "name": "Drop Landing and Stick (Two-Foot)",
+  "category": "plyometric",
+  "muscleGroup": "Quads",
+  "secondaryMuscles": [
+   "Glutes",
+   "Hamstrings",
+   "Calves"
+  ],
+  "equipment": "Bodyweight",
+  "movementType": "Squat",
+  "laterality": "bilateral",
+  "sports": [],
+  "cues": [
+   "Step (do not jump) off a low box and land on both feet at the same time, hips back and knees bending in line with the toes.",
+   "Hold the landing still for two to three seconds, then stand.",
+   "Raise the box only when every landing is quiet and steady."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": [
+   "baseball",
+   "softball",
+   "football",
+   "basketball",
+   "volleyball",
+   "wrestling",
+   "soccer",
+   "ice-hockey",
+   "lacrosse",
+   "field-hockey",
+   "rugby",
+   "track-jumps",
+   "tennis",
+   "golf",
+   "cheer-and-dance"
+  ]
  },
  {
   "slug": "dumbbell-bench-press",
@@ -2053,6 +2407,7 @@
   "cues": [
    "Lie flat, press dumbbells up and slightly in until they nearly touch overhead, control the descent to a full chest stretch."
   ],
+  "caution": null,
   "camera": "bar",
   "validatedMovementSlug": null,
   "inSportPrograms": [
@@ -2087,6 +2442,7 @@
   "cues": [
    "Full foot on the box, drive through the heel to stand, control the step down."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": [
@@ -2115,6 +2471,7 @@
   "cues": [
    "Palms forward, curl without swinging the elbows forward, squeeze at the top and control the negative."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": []
@@ -2135,6 +2492,7 @@
   "cues": [
    "Dumbbells at the sides or in front of the thighs, hinge to the floor and back keeping the spine neutral, the easiest hinge pattern to teach a beginner."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": []
@@ -2152,6 +2510,7 @@
   "cues": [
    "Hinge forward with the upper arm parallel to the floor, extend the forearm straight back, squeeze the tricep, control the return."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": []
@@ -2172,6 +2531,7 @@
   "cues": [
    "Lying across a bench, lower a single dumbbell behind the head with slightly bent arms, then pull it back over the chest."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": []
@@ -2193,6 +2553,7 @@
   "cues": [
    "Dumbbells in front of the thighs, hinge back until a deep hamstring stretch, keep the weights close to the legs, drive the hips forward to stand."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": [
@@ -2228,6 +2589,7 @@
   "cues": [
    "Press dumbbells straight overhead from shoulder height, avoid flaring the ribs."
   ],
+  "caution": null,
   "camera": "bar",
   "validatedMovementSlug": null,
   "inSportPrograms": [
@@ -2256,9 +2618,55 @@
    "Squat to depth with a dumbbell in each hand at shoulder height, then drive up explosively and press both overhead using the momentum from the stand.",
    "The classic squat-to-press combination, widely used in circuit and conditioning formats specifically because it's demanding on the heart rate without needing much load."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": []
+ },
+ {
+  "slug": "easy-stationary-bike-return-to-activity",
+  "name": "Easy Stationary Bike (Return to Activity)",
+  "category": "conditioning",
+  "muscleGroup": "Full Body",
+  "secondaryMuscles": [
+   "Quads",
+   "Glutes"
+  ],
+  "equipment": "Machine",
+  "movementType": "Mobility",
+  "laterality": "bilateral",
+  "sports": [],
+  "cues": [
+   "Ride a stationary bike at an easy, steady effort where talking is comfortable, for the time the clinician's plan sets.",
+   "Stop and say so if symptoms come back or get worse."
+  ],
+  "caution": "Return-to-training work: a clinician decides when to start it and when to move on.",
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": []
+ },
+ {
+  "slug": "eccentric-wrist-extension",
+  "name": "Eccentric Wrist Extension",
+  "category": "accessory",
+  "muscleGroup": "Forearms",
+  "secondaryMuscles": [],
+  "equipment": "Dumbbell",
+  "movementType": "Isometric",
+  "laterality": "unilateral",
+  "sports": [],
+  "cues": [
+   "Rest the forearm on a bench or your thigh, palm down, holding a light dumbbell.",
+   "Use the other hand to help lift the weight up, then lower it slowly over three to four seconds with the working wrist alone."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": [
+   "tennis",
+   "golf",
+   "cheer-and-dance"
+  ]
  },
  {
   "slug": "face-pull",
@@ -2285,6 +2693,7 @@
   "cues": [
    "Rope at face height, pull apart toward your ears, elbows high."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": [
@@ -2329,6 +2738,7 @@
   "cues": [
    "Heavy dumbbells at sides, walk tall with a braced core for distance or time."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": [
@@ -2356,6 +2766,7 @@
   "cues": [
    "Lying on the floor, lower until the upper arms touch down, press up without arching off the floor."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": []
@@ -2373,6 +2784,7 @@
   "cues": [
    "Slow rolls, pause on tender spots for 20-30s."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": []
@@ -2390,9 +2802,33 @@
   "cues": [
    "Roller under the upper back, support your head, extend gently over the roller at each segment."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": []
+ },
+ {
+  "slug": "forearm-pronation-and-supination",
+  "name": "Forearm Pronation and Supination",
+  "category": "accessory",
+  "muscleGroup": "Forearms",
+  "secondaryMuscles": [],
+  "equipment": "Dumbbell",
+  "movementType": "Rotation",
+  "laterality": "unilateral",
+  "sports": [],
+  "cues": [
+   "Rest the forearm on a bench with the hand past the edge, holding a light dumbbell or a hammer by one end.",
+   "Slowly turn the palm down, then up, keeping the elbow still.",
+   "Hold the handle farther from the weighted end to make it harder."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": [
+   "golf",
+   "cheer-and-dance"
+  ]
  },
  {
   "slug": "frog-stretch",
@@ -2409,6 +2845,7 @@
   "cues": [
    "On all fours, spread knees wide, rock hips back slowly keeping ankles in line with knees."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": []
@@ -2432,6 +2869,7 @@
   "cues": [
    "Bar in the front rack, elbows high, sit between the knees keeping the torso upright."
   ],
+  "caution": null,
   "camera": "bar",
   "validatedMovementSlug": null,
   "inSportPrograms": [
@@ -2451,6 +2889,34 @@
   ]
  },
  {
+  "slug": "full-can-scaption-raise",
+  "name": "Full Can Scaption Raise",
+  "category": "accessory",
+  "muscleGroup": "Shoulders",
+  "secondaryMuscles": [
+   "Traps"
+  ],
+  "equipment": "Dumbbell",
+  "movementType": "Activation",
+  "laterality": "bilateral",
+  "sports": [],
+  "cues": [
+   "Stand holding light dumbbells with the thumbs up.",
+   "Raise the arms to shoulder height in a V about 30 degrees in front of the body, then lower over two to three seconds.",
+   "Keep the shoulders down, away from the ears."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": [
+   "baseball",
+   "softball",
+   "volleyball",
+   "lacrosse",
+   "track-throws"
+  ]
+ },
+ {
   "slug": "glute-bridge",
   "name": "Glute Bridge",
   "category": "accessory",
@@ -2466,6 +2932,7 @@
   "cues": [
    "Feet flat, drive hips up until knees-hips-shoulders align, squeeze glutes at the top, avoid arching the low back."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": [
@@ -2507,6 +2974,7 @@
   "cues": [
    "Anchor the ankles, lower the torso under control from the knees, pull back up using the hamstrings."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": []
@@ -2530,6 +2998,7 @@
   "cues": [
    "Hold dumbbell at chest, squat between the knees, elbows brush inner thighs at the bottom."
   ],
+  "caution": null,
   "camera": "bar",
   "validatedMovementSlug": null,
   "inSportPrograms": [
@@ -2570,6 +3039,7 @@
   "cues": [
    "Neutral grip, curl straight up, control the negative."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": [
@@ -2599,6 +3069,7 @@
    "Start with the bar at the hang position above the knee, drive the hips forward and receive the bar in a front rack.",
    "The clean's equivalent of the hang snatch, isolates the second pull for lifters still grooving the full lift from the floor."
   ],
+  "caution": null,
   "camera": "olympic",
   "validatedMovementSlug": null,
   "inSportPrograms": []
@@ -2625,6 +3096,7 @@
   "cues": [
    "Start from the hang just above the knee, drive through triple extension and receive in a quarter-squat front rack."
   ],
+  "caution": null,
   "camera": "olympic",
   "validatedMovementSlug": null,
   "inSportPrograms": [
@@ -2666,6 +3138,7 @@
   "cues": [
    "Start from the hang, drive through triple extension and receive overhead in a quarter-squat, no first pull off the floor to time."
   ],
+  "caution": null,
   "camera": "olympic",
   "validatedMovementSlug": null,
   "inSportPrograms": [
@@ -2695,6 +3168,7 @@
    "Start with the bar at the hang position above the knee, drive the hips forward and pull the bar overhead.",
    "Removes the pull off the floor to isolate and groove the second-pull power phase, a staple technical variation, not a lesser version of the lift."
   ],
+  "caution": null,
   "camera": "olympic",
   "validatedMovementSlug": null,
   "inSportPrograms": []
@@ -2715,6 +3189,7 @@
   "cues": [
    "Hang from a bar, raise legs to parallel or higher without swinging."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": [
@@ -2737,6 +3212,7 @@
   "cues": [
    "Hanging from a bar with legs raised, rotate the legs side to side under control, keeping the shoulders and grip stable."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": []
@@ -2759,6 +3235,7 @@
   "cues": [
    "Step inside the bar, hips and shoulders rise together, stand tall through the handles."
   ],
+  "caution": null,
   "camera": "bar",
   "validatedMovementSlug": null,
   "inSportPrograms": [
@@ -2795,6 +3272,7 @@
   "cues": [
    "Hold the trap bar handles, dip and explode into a vertical jump, land soft and reset."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": [
@@ -2803,6 +3281,48 @@
    "soccer",
    "track-sprints",
    "track-jumps"
+  ]
+ },
+ {
+  "slug": "high-knees",
+  "name": "High Knees",
+  "category": "conditioning",
+  "muscleGroup": "Hip Flexors",
+  "secondaryMuscles": [
+   "Quads",
+   "Calves",
+   "Core"
+  ],
+  "equipment": "Bodyweight",
+  "movementType": "Mobility",
+  "laterality": "bilateral",
+  "sports": [],
+  "cues": [
+   "Stand tall and run in place or over 10-20 m, driving each knee up toward hip height while the opposite arm swings forward.",
+   "Land lightly on the balls of the feet under the hips and keep the chest up."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": [
+   "baseball",
+   "softball",
+   "football",
+   "basketball",
+   "volleyball",
+   "wrestling",
+   "soccer",
+   "ice-hockey",
+   "lacrosse",
+   "field-hockey",
+   "rugby",
+   "track-sprints",
+   "track-jumps",
+   "track-throws",
+   "cross-country",
+   "rowing",
+   "tennis",
+   "cheer-and-dance"
   ]
  },
  {
@@ -2820,6 +3340,7 @@
   "cues": [
    "Seated, pads on the outer thighs, push legs apart against resistance, control the return."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": []
@@ -2837,6 +3358,7 @@
   "cues": [
    "Seated, pads on the inner thighs, squeeze legs together against resistance, control the return."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": [
@@ -2856,6 +3378,7 @@
   "cues": [
    "Standing tall, slowly circle one knee through its full available hip range in each direction, keeping the torso still."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": [
@@ -2888,6 +3411,7 @@
   "cues": [
    "Shoulders on bench, drive hips up until torso is flat, squeeze glutes at the top."
   ],
+  "caution": null,
   "camera": "bar",
   "validatedMovementSlug": null,
   "inSportPrograms": [
@@ -2921,9 +3445,54 @@
    "Lying on your back, press the lower back into the floor and lift shoulders and legs a few inches off the ground, arms overhead.",
    "The foundational full-body tension position gymnastics and cheer skills are built on, hold without letting the lower back arch off the floor."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": [
+   "cheer-and-dance"
+  ]
+ },
+ {
+  "slug": "inchworm",
+  "name": "Inchworm",
+  "category": "mobility",
+  "muscleGroup": "Hamstrings",
+  "secondaryMuscles": [
+   "Shoulders",
+   "Core",
+   "Calves"
+  ],
+  "equipment": "Bodyweight",
+  "movementType": "Mobility",
+  "laterality": "bilateral",
+  "sports": [],
+  "cues": [
+   "Stand and hinge down until the hands reach the floor, bending the knees as much as needed.",
+   "Walk the hands out to a push-up position, hold the plank for a breath, then walk the feet up toward the hands and stand."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": [
+   "baseball",
+   "softball",
+   "football",
+   "basketball",
+   "volleyball",
+   "wrestling",
+   "soccer",
+   "ice-hockey",
+   "lacrosse",
+   "field-hockey",
+   "rugby",
+   "track-sprints",
+   "track-jumps",
+   "track-throws",
+   "cross-country",
+   "swimming",
+   "rowing",
+   "tennis",
+   "golf",
    "cheer-and-dance"
   ]
  },
@@ -2943,6 +3512,7 @@
   "cues": [
    "Bench at 30-45°, lower the bar to your upper chest, press up and slightly back."
   ],
+  "caution": null,
   "camera": "bar",
   "validatedMovementSlug": null,
   "inSportPrograms": [
@@ -2962,6 +3532,7 @@
   "cues": [
    "Seated on an incline bench with arms hanging straight down, curl both dumbbells up, the arms-behind-torso position maximizes the bicep stretch."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": []
@@ -2981,6 +3552,7 @@
   "cues": [
    "On an incline bench, lower both dumbbells out to the sides with a slight elbow bend, then sweep them back together over the upper chest."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": []
@@ -3001,6 +3573,7 @@
   "cues": [
    "Bench at 30-45°, press dumbbells up and slightly in, control the descent."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": [
@@ -3008,6 +3581,28 @@
    "rugby",
    "track-throws"
   ]
+ },
+ {
+  "slug": "interval-throwing-progression",
+  "name": "Interval Throwing Progression",
+  "category": "conditioning",
+  "muscleGroup": "Shoulders",
+  "secondaryMuscles": [
+   "Back",
+   "Forearms"
+  ],
+  "equipment": "Bodyweight",
+  "movementType": "Rotation",
+  "laterality": "unilateral",
+  "sports": [],
+  "cues": [
+   "A staged return to throwing: a set number of easy throws at a short distance with rest between sets, and the distance and number of throws grow over sessions.",
+   "Move to the next stage only when the current one is pain-free and the clinician's plan says so."
+  ],
+  "caution": "Return-to-training work: a clinician decides when to start it and when to move on.",
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": []
  },
  {
   "slug": "inverted-row",
@@ -3026,6 +3621,7 @@
   "cues": [
    "Body straight under a bar, pull the chest to the bar, control the descent."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": [
@@ -3069,6 +3665,7 @@
   "cues": [
    "From a front rack, dip and press-drop the bar overhead into a split or squat receiving position without a true jerk drive, a footwork and receiving-position drill."
   ],
+  "caution": null,
   "camera": "olympic",
   "validatedMovementSlug": null,
   "inSportPrograms": []
@@ -3088,6 +3685,7 @@
   "cues": [
    "A hybrid between a close-grip bench press and a skull crusher, lower the bar toward the upper chest/chin, elbows tracking forward, then press back up."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": []
@@ -3108,6 +3706,7 @@
   "cues": [
    "Small quick jumps on the balls of the feet, wrists doing the turning, stay relaxed."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": [
@@ -3136,6 +3735,7 @@
   "cues": [
    "Hike the bell back, then pull it into the rack position at the shoulder, keeping the wrist relaxed to avoid banging the forearm."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": []
@@ -3159,6 +3759,7 @@
    "Hike the kettlebell back, then explosively clean it to the rack position at the shoulder, and press it overhead.",
    "More technical than most exercises in this family, worth coaching the clean's catch position separately before combining it with the press, same as any other technical pull."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": []
@@ -3183,6 +3784,7 @@
   "cues": [
    "Hike the bell back, then pull and punch the hand through to lock it out overhead in one continuous swing."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": []
@@ -3205,6 +3807,7 @@
   "cues": [
    "Hip hinge, snap hips to drive the bell to chest height."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": [
@@ -3230,6 +3833,7 @@
   "cues": [
    "Half-kneeling, tuck the pelvis under and shift the hips forward until a stretch is felt down the front of the rear hip."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": []
@@ -3250,6 +3854,7 @@
   "cues": [
    "Run the prescribed footwork pattern through the agility ladder, staying light and quick on the balls of the feet."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": []
@@ -3271,6 +3876,7 @@
   "cues": [
    "One end of the bar anchored in a landmine sleeve, press the free end up and slightly across the body."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": [
@@ -3307,6 +3913,7 @@
   "cues": [
    "Hold the end of a landmine bar with both hands, rotate it side to side at hip height, control each swing."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": [
@@ -3332,6 +3939,7 @@
   "cues": [
    "Hold the landmine sleeve at the chest with both hands, squat to depth, the arcing bar path is an easy first loaded squat for a beginner."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": []
@@ -3352,6 +3960,7 @@
   "cues": [
    "Bench press with the feet up off the floor, removes leg drive entirely, isolating the upper body's pressing strength."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": []
@@ -3373,6 +3982,7 @@
   "cues": [
    "Pull bar to upper chest, drive elbows down and back, control the return."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": [
@@ -3396,6 +4006,7 @@
   "cues": [
    "Band above the knees, half-squat stance, step sideways keeping tension on the band the whole time."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": [
@@ -3436,6 +4047,7 @@
   "cues": [
    "Push explosively sideways off one leg, stick the landing on the other before bounding back."
   ],
+  "caution": null,
   "camera": "jump",
   "validatedMovementSlug": null,
   "inSportPrograms": [
@@ -3456,6 +4068,46 @@
   ]
  },
  {
+  "slug": "lateral-hop-and-stick",
+  "name": "Lateral Hop and Stick",
+  "category": "plyometric",
+  "muscleGroup": "Glutes",
+  "secondaryMuscles": [
+   "Quads",
+   "Adductors",
+   "Calves"
+  ],
+  "equipment": "Bodyweight",
+  "movementType": "Lunge",
+  "laterality": "unilateral",
+  "sports": [],
+  "cues": [
+   "Stand on one leg and hop sideways a short distance onto the other leg.",
+   "Land softly with the knee over the toes and the hips level, and hold it for two to three seconds before the next hop.",
+   "Add distance only while the landing stays steady."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": [
+   "baseball",
+   "softball",
+   "football",
+   "basketball",
+   "volleyball",
+   "wrestling",
+   "soccer",
+   "ice-hockey",
+   "lacrosse",
+   "field-hockey",
+   "rugby",
+   "track-jumps",
+   "cross-country",
+   "tennis",
+   "cheer-and-dance"
+  ]
+ },
+ {
   "slug": "lateral-hurdle-hop",
   "name": "Lateral Hurdle Hop",
   "category": "plyometric",
@@ -3472,6 +4124,7 @@
   "cues": [
    "Hop sideways back and forth over a low hurdle or line, staying light and quick on the ground between hops."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": [
@@ -3510,6 +4163,7 @@
   "cues": [
    "Step wide to one side, sit into that hip keeping the other leg straight, push back to center."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": [
@@ -3540,6 +4194,7 @@
   "cues": [
    "Slight bend in the elbows, raise arms out to shoulder height, control the descent."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": []
@@ -3569,6 +4224,7 @@
    "Low athletic stance, shuffle laterally without crossing your feet or letting your hips rise.",
    "Defensive-footwork conditioning, stay low and reactive rather than covering ground fast and upright."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": [
@@ -3595,6 +4251,7 @@
   "cues": [
    "Pad against the shins, extend knees fully without swinging, pause at the top."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": []
@@ -3615,10 +4272,55 @@
   "cues": [
    "Feet shoulder-width on the platform, lower until knees reach 90°, press through the whole foot."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": [
    "rowing"
+  ]
+ },
+ {
+  "slug": "leg-swings-front-back-and-side",
+  "name": "Leg Swings (Front-Back and Side)",
+  "category": "mobility",
+  "muscleGroup": "Hip Flexors",
+  "secondaryMuscles": [
+   "Hamstrings",
+   "Adductors",
+   "Glutes"
+  ],
+  "equipment": "Bodyweight",
+  "movementType": "Mobility",
+  "laterality": "unilateral",
+  "sports": [],
+  "cues": [
+   "Hold a wall or rail for balance and swing one straight leg forward and back 10-15 times, then side to side across the body.",
+   "Keep the standing knee soft and the trunk still, and let the range grow a little each swing."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": [
+   "baseball",
+   "softball",
+   "football",
+   "basketball",
+   "volleyball",
+   "wrestling",
+   "soccer",
+   "ice-hockey",
+   "lacrosse",
+   "field-hockey",
+   "rugby",
+   "track-sprints",
+   "track-jumps",
+   "track-throws",
+   "cross-country",
+   "swimming",
+   "rowing",
+   "tennis",
+   "golf",
+   "cheer-and-dance"
   ]
  },
  {
@@ -3636,6 +4338,7 @@
   "cues": [
    "Pad against the ankles, curl heels toward glutes, control the negative."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": [
@@ -3657,6 +4360,7 @@
   "cues": [
    "Elbows slightly bent, bring the pads together in front of the chest, control the return."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": []
@@ -3677,6 +4381,7 @@
   "cues": [
    "Set the seat so handles sit at chest height, press straight out without locking the elbows hard, control the return."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": []
@@ -3696,6 +4401,7 @@
   "cues": [
    "Fixed-path squat sled with the back supported, squat to depth without the balance/bracing demand of a free-standing squat."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": []
@@ -3715,6 +4421,7 @@
   "cues": [
    "Press the handles straight overhead without arching the back, control the descent."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": []
@@ -3740,6 +4447,7 @@
    "From a plank with hands on dumbbells: row each arm once, perform a push-up, jump the feet up outside the hands, stand and curl the dumbbells to the shoulders, then press overhead.",
    "The most complete combination exercise in this library, five distinct patterns in one rep, so it's built entirely for conditioning-format work; nobody should be chasing a load PR on this."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": []
@@ -3759,6 +4467,7 @@
   "cues": [
    "One knee bent, hands under the low back, lift head and shoulders slightly keeping the spine rigid, hold."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": [
@@ -3783,6 +4492,7 @@
   "cues": [
    "Explosively throw the ball from the chest to a wall or partner, catching the return and resetting immediately for the next rep."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": [
@@ -3815,6 +4525,7 @@
   "cues": [
    "Load the ball behind the head and throw it forward and down (or up against a wall) with full-body extension, explosive overhead power, not a strict press."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": [
@@ -3853,6 +4564,7 @@
    "Rotate away from a wall then explosively throw the ball into it, catch and repeat.",
    "Do the full set on one side, then turn around and do the same number on the other, the prescription is per side."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": [
@@ -3888,6 +4600,7 @@
    "Ball loaded at the back hip during your stride, then fire it into a wall or partner by sequencing hips before shoulders.",
    "Trains the hip-shoulder separation baseball hitting and throwing both rely on, let the legs and hips start the throw, not the arms."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": [
@@ -3922,6 +4635,7 @@
   "cues": [
    "Raise the ball overhead and slam it down as hard as possible, catch the bounce and reset."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": []
@@ -3942,6 +4656,7 @@
   "cues": [
    "In a plank, drive knees toward the chest alternating quickly while keeping the hips level."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": []
@@ -3965,6 +4680,7 @@
   "cues": [
    "Pull the bar from the floor to the front rack with no re-bend under it, exposes a weak finish/turnover in the clean's pull."
   ],
+  "caution": null,
   "camera": "olympic",
   "validatedMovementSlug": null,
   "inSportPrograms": []
@@ -3988,6 +4704,7 @@
   "cues": [
    "Pull the bar from the floor to overhead lockout with zero re-bend of the knees under it, a pure pull-and-press strength drill for the snatch."
   ],
+  "caution": null,
   "camera": "olympic",
   "validatedMovementSlug": null,
   "inSportPrograms": []
@@ -4015,9 +4732,38 @@
    "Supporting weight on the head and feet only, arch the back and hold, then rock gently forward and back.",
    "Builds the neck strength wrestling and football collisions demand, start with short holds (20-30s) supported by the hands before removing hand support, and never load this with added weight until neck strength is well established."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": []
+ },
+ {
+  "slug": "neck-extension-hold",
+  "name": "Neck Extension Hold",
+  "category": "accessory",
+  "muscleGroup": "Neck",
+  "secondaryMuscles": [
+   "Traps"
+  ],
+  "equipment": "Bodyweight",
+  "movementType": "Isometric",
+  "laterality": "bilateral",
+  "sports": [],
+  "cues": [
+   "Sit or stand tall with the hands clasped behind the head.",
+   "Press the head gently back into the hands while the hands push back, so nothing moves.",
+   "Hold for five to ten seconds and build the effort over weeks."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": [
+   "football",
+   "wrestling",
+   "ice-hockey",
+   "lacrosse",
+   "rugby"
+  ]
  },
  {
   "slug": "neck-flexion-hold",
@@ -4038,6 +4784,7 @@
   "cues": [
    "Gentle manual resistance against the forehead, hold a neutral neck position."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": [
@@ -4066,6 +4813,7 @@
   "cues": [
    "Gentle manual resistance against the side of the head, hold without shrugging."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": [
@@ -4098,6 +4846,7 @@
   "cues": [
    "Anchor ankles, lower torso as slowly as possible, catch yourself at the bottom."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": [
@@ -4131,6 +4880,7 @@
   "cues": [
    "Lying on your side with knees bent, rotate the top arm open across the body, follow it with your eyes, keep knees together."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": [
@@ -4153,6 +4903,7 @@
   "cues": [
    "Press the load overhead, walk a set distance keeping the arms locked out directly above the shoulders, a real overhead-stability and bracing test."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": [
@@ -4180,6 +4931,7 @@
    "Bar locked out overhead in a wide snatch grip, squat to full depth while keeping the bar stacked over the mid-foot.",
    "Trains the exact receiving position the snatch demands, ankle, hip, thoracic, and shoulder mobility all limit this before strength does, so don't load past what clean positions allow."
   ],
+  "caution": null,
   "camera": "olympic",
   "validatedMovementSlug": null,
   "inSportPrograms": []
@@ -4197,6 +4949,7 @@
   "cues": [
    "One dumbbell overhead with both hands, lower behind the head bending only the elbows, press back up."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": []
@@ -4226,6 +4979,7 @@
   "cues": [
    "Band anchored to your side, press straight out and resist rotating toward it."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": [
@@ -4263,6 +5017,7 @@
   "cues": [
    "Squat to depth and hold 2-3 seconds at the bottom before driving up, removes the stretch reflex and exposes a weak bottom position."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": []
@@ -4287,6 +5042,7 @@
   "cues": [
    "Pause 1-2 seconds just above the knee mid-pull before finishing the clean, exposes and fixes a rushed or early-arriving position off the floor."
   ],
+  "caution": null,
   "camera": "olympic",
   "validatedMovementSlug": null,
   "inSportPrograms": []
@@ -4311,6 +5067,7 @@
    "Lower to the chest and hold a dead stop for 1-2 seconds, no bounce, before pressing up.",
    "Trains the exact no-touch-and-go standard used in competition, and builds the off-the-chest strength that's the most common bench sticking point."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": []
@@ -4334,6 +5091,7 @@
   "cues": [
    "Bar starts dead on the floor each rep, torso near-parallel, row explosively to the lower ribs."
   ],
+  "caution": null,
   "camera": "bar",
   "validatedMovementSlug": "pendlay-row",
   "inSportPrograms": [
@@ -4357,6 +5115,7 @@
   "cues": [
    "Front shin angled across the body, back leg extended straight behind, sink the hips down and hold."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": []
@@ -4377,6 +5136,7 @@
   "cues": [
    "Hips high in an inverted-V, lower the head toward the floor between the hands, press back up."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": []
@@ -4398,9 +5158,43 @@
   "cues": [
    "Straight line from head to heels, brace core, don't let hips sag."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": []
+ },
+ {
+  "slug": "planned-45-degree-cut",
+  "name": "Planned 45-Degree Cut",
+  "category": "conditioning",
+  "muscleGroup": "Quads",
+  "secondaryMuscles": [
+   "Glutes",
+   "Adductors",
+   "Calves"
+  ],
+  "equipment": "Cones",
+  "movementType": "Lunge",
+  "laterality": "bilateral",
+  "sports": [],
+  "cues": [
+   "Run at moderate speed to a cone and cut away at 45 degrees.",
+   "Lower the hips a step before the plant, put the plant foot under the hip with the knee over the toes, and keep the chest over the plant leg as you push off.",
+   "Add speed only when the cut looks the same at every pace."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": [
+   "football",
+   "basketball",
+   "volleyball",
+   "soccer",
+   "ice-hockey",
+   "lacrosse",
+   "field-hockey",
+   "rugby"
+  ]
  },
  {
   "slug": "plate-pinch-hold",
@@ -4415,6 +5209,7 @@
   "cues": [
    "Pinch two smooth-sided plates together between the fingers and thumb, hold for max time without the plates slipping apart."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": [
@@ -4444,6 +5239,7 @@
   "cues": [
    "Pull the bar from the floor and receive it in a front-rack quarter squat, stand to finish."
   ],
+  "caution": null,
   "camera": "olympic",
   "validatedMovementSlug": null,
   "inSportPrograms": [
@@ -4479,6 +5275,7 @@
   "cues": [
    "Pull from the floor and receive overhead in a partial-depth squat, well above parallel, the speed/power regression of the full snatch."
   ],
+  "caution": null,
   "camera": "olympic",
   "validatedMovementSlug": null,
   "inSportPrograms": [
@@ -4500,6 +5297,7 @@
   "cues": [
    "Arms braced on the pad, curl without letting the elbows lift, full stretch at the bottom."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": []
@@ -4532,6 +5330,29 @@
    "The 5-10-5: start in the middle of three lines 5 yards apart, sprint 5 yards to one side and touch the line, change direction and sprint 10 yards to the far line and touch it, then sprint back 5 yards through the start.",
    "Score the cut, not just the sprint speed."
   ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": []
+ },
+ {
+  "slug": "prone-90-90-ball-drops",
+  "name": "Prone 90/90 Ball Drops",
+  "category": "plyometric",
+  "muscleGroup": "Shoulders",
+  "secondaryMuscles": [
+   "Back"
+  ],
+  "equipment": "Medicine Ball",
+  "movementType": "Rotation",
+  "laterality": "unilateral",
+  "sports": [],
+  "cues": [
+   "Lie face down on a bench with the arm out at shoulder height and the elbow bent to 90 degrees, holding a small, light ball.",
+   "Let the ball drop a short way and catch it quickly, keeping the arm in place.",
+   "Keep the sets short and stop when the catches slow down."
+  ],
+  "caution": "Return-to-training work: a clinician decides when to start it and when to move on.",
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": []
@@ -4549,6 +5370,7 @@
   "cues": [
    "Lying face down, press the upper body up through the arms while letting the hips stay on the floor, extending through the low back."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": []
@@ -4577,6 +5399,7 @@
   "cues": [
    "Face down on an incline bench, raise light weights out to the sides in a T shape, pause at the top."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": [
@@ -4607,6 +5430,7 @@
   "cues": [
    "Face down on an incline bench, raise light weights overhead in a Y shape, squeeze shoulder blades down and back."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": [
@@ -4632,6 +5456,7 @@
   "cues": [
    "Full hang to chin over bar, control the descent."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": [
@@ -4672,6 +5497,7 @@
   "cues": [
    "Dip and drive the bar off the front rack, catching it overhead in a quarter-squat, the jerk's leg-drive-assisted overhead lockout."
   ],
+  "caution": null,
   "camera": "olympic",
   "validatedMovementSlug": null,
   "inSportPrograms": []
@@ -4695,6 +5521,7 @@
   "cues": [
    "Dip through the knees, drive the bar overhead with leg drive, lock out overhead."
   ],
+  "caution": null,
   "camera": "bar",
   "validatedMovementSlug": null,
   "inSportPrograms": [
@@ -4724,6 +5551,7 @@
   "cues": [
    "Straight line from head to heels, lower chest to the floor, press back up."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": [
@@ -4767,6 +5595,7 @@
    "Perform a push-up, then from the top of a plank tap one hand to the opposite shoulder without letting the hips rotate, alternating sides.",
    "A no-equipment combination that pairs a push pattern with anti-rotation core control, easy to scale down to knees for a true beginner."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": [
@@ -4789,6 +5618,7 @@
   "cues": [
    "On all fours, hand behind your head, rotate the elbow up toward the ceiling then thread it under the body."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": [
@@ -4807,6 +5637,31 @@
    "track-jumps",
    "track-throws",
    "swimming",
+   "tennis",
+   "golf",
+   "cheer-and-dance"
+  ]
+ },
+ {
+  "slug": "quadruped-wrist-rocks",
+  "name": "Quadruped Wrist Rocks",
+  "category": "mobility",
+  "muscleGroup": "Forearms",
+  "secondaryMuscles": [
+   "Shoulders"
+  ],
+  "equipment": "Bodyweight",
+  "movementType": "Mobility",
+  "laterality": "bilateral",
+  "sports": [],
+  "cues": [
+   "On hands and knees with the hands under the shoulders, gently rock the body forward and back over the hands.",
+   "Repeat with the fingers turned out, then with the backs of the hands down, staying in a comfortable range."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": [
    "tennis",
    "golf",
    "cheer-and-dance"
@@ -4832,6 +5687,7 @@
   "cues": [
    "Bar set just below the knee in a rack, hinge and pull to full lockout, control the return."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": []
@@ -4852,6 +5708,7 @@
   "cues": [
    "Hinge forward, raise arms out to the sides squeezing the shoulder blades, control the return."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": [
@@ -4876,6 +5733,7 @@
   "cues": [
    "From a plank on two dumbbells, row one dumbbell to the ribs while bracing hard against rotation, then switch sides."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": []
@@ -4896,6 +5754,7 @@
   "cues": [
    "Chain 3-5 broad jumps back to back with minimal ground contact time between them, reactive horizontal power, not single-jump distance."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": [
@@ -4918,6 +5777,7 @@
   "cues": [
    "Overhand grip, curl the bar to the shoulders, shifts emphasis onto the forearms and brachialis versus a standard underhand curl."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": []
@@ -4935,6 +5795,7 @@
   "cues": [
    "Lying on the back, curl the hips and knees up toward the chest using the lower abs, not momentum, then control the descent."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": []
@@ -4955,6 +5816,7 @@
   "cues": [
    "Hips on the pad, swing the legs from hanging up to parallel using the glutes and low back, control the descent."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": []
@@ -4977,6 +5839,7 @@
   "cues": [
    "Step backward into a lunge, front knee tracks over the foot, drive back to standing."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": [
@@ -5009,6 +5872,7 @@
    "Step back into a reverse lunge, then press both dumbbells overhead as you return to standing.",
    "Pairs a single-leg pattern with a shoulder press, the balance demand of the lunge is as much of the training effect here as the muscles worked."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": []
@@ -5032,6 +5896,7 @@
    "Hold one dumbbell or medicine ball at the chest, step back into a reverse lunge, and rotate the torso toward the front leg at the bottom of the step.",
    "Pairs a lower-body pattern with rotational core work instead of an arm pattern, a good substitute in this family for a client whose goal is core/rotational control rather than arm work."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": [
@@ -5057,6 +5922,7 @@
   "cues": [
    "Soft knees, push hips back and lower the bar along your legs, drive hips forward to stand."
   ],
+  "caution": null,
   "camera": "bar",
   "validatedMovementSlug": null,
   "inSportPrograms": [
@@ -5094,6 +5960,7 @@
   "cues": [
    "Legs-back-arms sequence on the drive, arms-back-legs on the recovery, steady rhythm."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": [
@@ -5116,6 +5983,7 @@
   "cues": [
    "Lean back to a stable torso angle, rotate the weight side to side under control."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": []
@@ -5137,6 +6005,7 @@
   "cues": [
    "Cambered safety-squat bar shifts load slightly forward and frees the hands, squat to depth as with a back squat."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": []
@@ -5157,6 +6026,7 @@
   "cues": [
    "Carry the sandbag against the chest or on one shoulder for a set distance, bracing against its constant shifting weight."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": []
@@ -5178,6 +6048,7 @@
   "cues": [
    "Pull the sandbag from the floor and catch it at the shoulders in one motion, the shifting load makes this harder to time than a barbell clean."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": [
@@ -5208,6 +6079,7 @@
   "cues": [
    "Back and arms flat against a wall in a goalpost position, slide arms overhead keeping contact, slide back down."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": [
@@ -5248,6 +6120,7 @@
   "cues": [
    "Sit tall, row the handle to your torso, squeeze shoulder blades without leaning back."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": []
@@ -5267,6 +6140,7 @@
   "cues": [
    "Knees bent under the pad, drive through the balls of the feet, slow negative."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": []
@@ -5284,6 +6158,7 @@
   "cues": [
    "Seated with the pad against the lower calves, curl down and under the seat, control the return."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": []
@@ -5303,9 +6178,39 @@
   "cues": [
    "Seated with legs spread wide, hinge forward from the hips keeping the back flat and reach toward the floor."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": []
+ },
+ {
+  "slug": "self-resisted-4-way-neck-isometrics",
+  "name": "Self-Resisted 4-Way Neck Isometrics",
+  "category": "accessory",
+  "muscleGroup": "Neck",
+  "secondaryMuscles": [
+   "Traps"
+  ],
+  "equipment": "Bodyweight",
+  "movementType": "Isometric",
+  "laterality": "bilateral",
+  "sports": [],
+  "cues": [
+   "With one hand on the forehead, press the head forward into the hand without letting it move and hold for five seconds.",
+   "Repeat with the hand on the back of the head and on each side.",
+   "Keep the effort moderate."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": [
+   "football",
+   "wrestling",
+   "soccer",
+   "ice-hockey",
+   "lacrosse",
+   "rugby"
+  ]
  },
  {
   "slug": "serratus-wall-slide",
@@ -5330,6 +6235,7 @@
   "cues": [
    "Forearms on the wall, push through the forearms to round the upper back, protracting the shoulder blades."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": [
@@ -5350,6 +6256,7 @@
   "cues": [
    "Slowly circle one arm through its full available shoulder range, keeping the torso still and the movement controlled throughout."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": [
@@ -5377,6 +6284,7 @@
   "cues": [
    "Sprint to each line and back at maximum effort, decelerate under control at each turn."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": []
@@ -5398,6 +6306,7 @@
   "cues": [
    "Stack feet, prop up on one elbow, hold a straight line from head to feet."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": [
@@ -5423,6 +6332,58 @@
   ]
  },
  {
+  "slug": "side-lying-dumbbell-external-rotation",
+  "name": "Side-Lying Dumbbell External Rotation",
+  "category": "accessory",
+  "muscleGroup": "Shoulders",
+  "secondaryMuscles": [
+   "Back"
+  ],
+  "equipment": "Dumbbell",
+  "movementType": "Rotation",
+  "laterality": "unilateral",
+  "sports": [],
+  "cues": [
+   "Lie on your side with a small towel between the top elbow and your ribs and the elbow bent to 90 degrees.",
+   "Keeping the elbow pinned, turn the forearm up toward the ceiling, then lower it slowly.",
+   "Use a light weight and move only at the shoulder."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": [
+   "baseball",
+   "softball",
+   "track-throws",
+   "swimming"
+  ]
+ },
+ {
+  "slug": "side-lying-hip-abduction",
+  "name": "Side-Lying Hip Abduction",
+  "category": "accessory",
+  "muscleGroup": "Glutes",
+  "secondaryMuscles": [],
+  "equipment": "Bodyweight",
+  "movementType": "Activation",
+  "laterality": "unilateral",
+  "sports": [],
+  "cues": [
+   "Lie on your side with the bottom knee bent and the top leg straight in line with the body.",
+   "Lift the top leg up and slightly back with the toes pointing forward, then lower it slowly.",
+   "Keep the hips stacked rather than rolling back."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": [
+   "ice-hockey",
+   "cross-country",
+   "golf",
+   "cheer-and-dance"
+  ]
+ },
+ {
   "slug": "single-arm-dumbbell-row",
   "name": "Single-Arm Dumbbell Row",
   "category": "strength",
@@ -5439,6 +6400,7 @@
   "cues": [
    "Brace on a bench, row the dumbbell to your hip, keep the torso still."
   ],
+  "caution": null,
   "camera": "bar",
   "validatedMovementSlug": null,
   "inSportPrograms": [
@@ -5474,6 +6436,7 @@
   "cues": [
    "Press the landmine sleeve from the shoulder up and slightly forward along its arc, a shoulder-friendly angled press, good for an athlete who can't tolerate a straight overhead path."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": [
@@ -5502,9 +6465,51 @@
   "cues": [
    "Press one dumbbell overhead to lockout, resisting the urge to lean away, real anti-lateral-flexion core demand alongside the shoulder work."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": []
+ },
+ {
+  "slug": "single-leg-balance-on-foam-or-wobble-board",
+  "name": "Single-Leg Balance on Foam or Wobble Board",
+  "category": "mobility",
+  "muscleGroup": "Ankle",
+  "secondaryMuscles": [
+   "Calves",
+   "Glutes",
+   "Core"
+  ],
+  "equipment": "Bodyweight",
+  "movementType": "Isometric",
+  "laterality": "unilateral",
+  "sports": [],
+  "cues": [
+   "Stand on one foot on a foam pad or wobble board with the knee slightly bent and the hips level.",
+   "Hold for about 30 seconds, keeping the board as still as you can.",
+   "Make it harder by turning the head, closing the eyes, or reaching with the free leg."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": [
+   "softball",
+   "football",
+   "basketball",
+   "volleyball",
+   "wrestling",
+   "soccer",
+   "ice-hockey",
+   "lacrosse",
+   "field-hockey",
+   "rugby",
+   "track-sprints",
+   "track-jumps",
+   "track-throws",
+   "cross-country",
+   "tennis",
+   "cheer-and-dance"
+  ]
  },
  {
   "slug": "single-leg-balance-reach",
@@ -5531,11 +6536,44 @@
   "cues": [
    "Balance on one leg, reach the free foot out to tap the floor in front, to the side, and behind, resetting balance each time."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": [
    "baseball",
    "softball",
+   "cheer-and-dance"
+  ]
+ },
+ {
+  "slug": "single-leg-balance-with-ball-catch",
+  "name": "Single-Leg Balance with Ball Catch",
+  "category": "mobility",
+  "muscleGroup": "Ankle",
+  "secondaryMuscles": [
+   "Calves",
+   "Glutes",
+   "Core"
+  ],
+  "equipment": "Medicine Ball",
+  "movementType": "Isometric",
+  "laterality": "unilateral",
+  "sports": [],
+  "cues": [
+   "Balance on one foot with the knee soft while a partner tosses a light ball to different sides.",
+   "Catch it and toss it back without the free foot touching down.",
+   "Move the tosses farther from the body as the balance gets steadier."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": [
+   "basketball",
+   "volleyball",
+   "lacrosse",
+   "field-hockey",
+   "track-sprints",
+   "track-jumps",
    "cheer-and-dance"
   ]
  },
@@ -5552,6 +6590,7 @@
   "cues": [
    "One foot on a step, rise onto the toes through full range, control the descent into a deep stretch below the step."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": [
@@ -5565,6 +6604,36 @@
    "cross-country",
    "tennis",
    "cheer-and-dance"
+  ]
+ },
+ {
+  "slug": "single-leg-forward-hop-and-stick",
+  "name": "Single-Leg Forward Hop and Stick",
+  "category": "plyometric",
+  "muscleGroup": "Quads",
+  "secondaryMuscles": [
+   "Glutes",
+   "Hamstrings",
+   "Calves"
+  ],
+  "equipment": "Bodyweight",
+  "movementType": "Lunge",
+  "laterality": "unilateral",
+  "sports": [],
+  "cues": [
+   "Hop forward a short distance on one leg and land on the same leg, bending at the hip and knee with the knee pointing over the toes.",
+   "Hold the landing still for two to three seconds, then reset.",
+   "Go farther only when every landing is controlled."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": [
+   "basketball",
+   "lacrosse",
+   "field-hockey",
+   "track-jumps",
+   "cross-country"
   ]
  },
  {
@@ -5582,6 +6651,7 @@
   "cues": [
    "Shoulders on a bench, one foot planted and the other leg extended, drive the hips up through the planted leg."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": []
@@ -5602,6 +6672,7 @@
   "cues": [
    "Hop repeatedly on one leg for height or distance, resetting balance briefly between each hop."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": [
@@ -5617,6 +6688,30 @@
    "tennis",
    "cheer-and-dance"
   ]
+ },
+ {
+  "slug": "single-leg-hop-for-distance-test",
+  "name": "Single-Leg Hop for Distance (Test)",
+  "category": "plyometric",
+  "muscleGroup": "Quads",
+  "secondaryMuscles": [
+   "Glutes",
+   "Hamstrings",
+   "Calves"
+  ],
+  "equipment": "Bodyweight",
+  "movementType": "Lunge",
+  "laterality": "unilateral",
+  "sports": [],
+  "cues": [
+   "Stand on one leg behind a line, hop forward as far as you can and land on the same leg, holding the landing for two seconds.",
+   "Measure from the line to the heel.",
+   "Test both legs and repeat a few times on each."
+  ],
+  "caution": "Return-to-training work: a clinician decides when to start it and when to move on.",
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": []
  },
  {
   "slug": "single-leg-landing-hold",
@@ -5643,6 +6738,7 @@
    "Step off a low box and land on one leg, holding the landing for 2-3s, knee tracking over the toes, no inward collapse.",
    "Neuromuscular landing-mechanics work for jump-sport knee/ACL health, not a power exercise, keep the box low and the focus on control."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": []
@@ -5660,6 +6756,7 @@
   "cues": [
    "One leg at a time, extend the knee against the pad to full lockout, control the descent, exposes a side-to-side quad strength gap."
   ],
+  "caution": "Return-to-training work: a clinician decides when to start it and when to move on.",
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": []
@@ -5679,6 +6776,7 @@
   "cues": [
    "One foot on the platform, press through the full leg to lockout, control the descent, unilateral loading on a fixed, supported path."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": []
@@ -5702,6 +6800,7 @@
    "Balance on one leg, hinge forward until the torso is roughly parallel to the floor, and row the dumbbell to the ribs before standing back up.",
    "Combines a single-leg balance/hinge pattern with a back row, a demanding stability challenge on top of the two muscle groups worked."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": []
@@ -5727,6 +6826,7 @@
   "cues": [
    "Hinge over one leg as the other extends back for balance, keep hips square, return to standing."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": [
@@ -5772,6 +6872,7 @@
    "Single-leg squat with the back leg trailing behind and across, touching the heel down lightly for balance.",
    "Builds the single-leg strength a skating stride depends on, hold a wall or rail if balance is the limiter, not the leg strength."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": []
@@ -5793,6 +6894,7 @@
   "cues": [
    "Drive both handles down and back using the hips and lats, not just the arms, for the prescribed work interval."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": []
@@ -5810,6 +6912,7 @@
   "cues": [
    "Lower the bar toward the forehead by bending only the elbows, press back to lockout."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": []
@@ -5837,6 +6940,7 @@
   "cues": [
    "Harness or rope attached to the sled, walk backward or forward driving through the legs."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": [
@@ -5865,6 +6969,7 @@
   "cues": [
    "Low shin angle, drive through the balls of the feet with short powerful steps."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": [
@@ -5888,6 +6993,7 @@
   "cues": [
    "Facing the sled with the straps in hand, drop into a low stance and row hand-over-hand to pull the sled in."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": []
@@ -5913,6 +7019,7 @@
   "cues": [
    "Sprint forward against the sled's resistance, staying low and driving hard through each step for the full distance."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": [
@@ -5940,6 +7047,7 @@
   "cues": [
    "Lying on your side, pin the upper arm at 90°, gently press the forearm toward the floor to stretch the back of the shoulder."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": [
@@ -5968,6 +7076,7 @@
   "cues": [
    "Wide grip, pull the bar from the floor to overhead in one continuous motion."
   ],
+  "caution": null,
   "camera": "olympic",
   "validatedMovementSlug": null,
   "inSportPrograms": []
@@ -5990,6 +7099,7 @@
   "cues": [
    "Dip-drive the bar off the back and drop under it into a full overhead squat, pure receiving-position and overhead-stability drill."
   ],
+  "caution": null,
   "camera": "olympic",
   "validatedMovementSlug": null,
   "inSportPrograms": []
@@ -6016,6 +7126,7 @@
    "Snatch grip, pull the bar from the floor to full triple extension and a high shrug without dropping under it.",
    "Trains the pulling strength and speed behind the snatch at loads that can exceed the full lift, without the catch."
   ],
+  "caution": null,
   "camera": "olympic",
   "validatedMovementSlug": null,
   "inSportPrograms": []
@@ -6039,6 +7150,7 @@
   "cues": [
    "Wide snatch-width grip increases range of motion and back/trap demand, pull from the floor keeping the bar close, hips and shoulders rising together."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": []
@@ -6062,9 +7174,33 @@
   "cues": [
    "Pull the bar from the floor to chest height leading with the elbows, wide snatch grip, builds the pull's finish without a receiving position."
   ],
+  "caution": null,
   "camera": "olympic",
   "validatedMovementSlug": null,
   "inSportPrograms": []
+ },
+ {
+  "slug": "spanish-squat-isometric",
+  "name": "Spanish Squat (Isometric)",
+  "category": "accessory",
+  "muscleGroup": "Quads",
+  "secondaryMuscles": [
+   "Glutes"
+  ],
+  "equipment": "Band",
+  "movementType": "Isometric",
+  "laterality": "bilateral",
+  "sports": [],
+  "cues": [
+   "Loop a heavy band around a fixed post and behind both knees, step back until it is tight, and sit back into a squat with the shins upright.",
+   "Hold for 30-45 seconds with the chest up and the weight through the heels."
+  ],
+  "caution": "Return-to-training work: a clinician decides when to start it and when to move on.",
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": [
+   "track-jumps"
+  ]
  },
  {
   "slug": "split-jerk",
@@ -6087,6 +7223,7 @@
    "From the front rack, dip and drive the bar overhead while splitting one foot forward and one back to receive it locked out, then recover the feet together.",
    "The jerk half of the clean & jerk, trained on its own so the drive and footwork can be grooved at heavier loads than the full lift allows."
   ],
+  "caution": null,
   "camera": "olympic",
   "validatedMovementSlug": null,
   "inSportPrograms": []
@@ -6114,10 +7251,46 @@
    "From standing, snap the hips back and drop the chest to the floor into a front-plank position, then explosively recover to standing.",
    "The core takedown-defense reaction in wrestling and MMA, train it for speed off the hips, not just as a conditioning finisher."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": [
    "wrestling"
+  ]
+ },
+ {
+  "slug": "sprint-to-stop-deceleration-drill",
+  "name": "Sprint-to-Stop Deceleration Drill",
+  "category": "conditioning",
+  "muscleGroup": "Quads",
+  "secondaryMuscles": [
+   "Glutes",
+   "Hamstrings",
+   "Calves"
+  ],
+  "equipment": "Cones",
+  "movementType": "Lunge",
+  "laterality": "bilateral",
+  "sports": [],
+  "cues": [
+   "Accelerate over 5-10 m to a cone, then stop within two or three steps by lowering the hips and taking short, quick braking steps.",
+   "Finish balanced in an athletic stance and hold it.",
+   "Build the entry speed over the set."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": [
+   "baseball",
+   "softball",
+   "football",
+   "basketball",
+   "volleyball",
+   "soccer",
+   "lacrosse",
+   "field-hockey",
+   "rugby",
+   "tennis"
   ]
  },
  {
@@ -6136,6 +7309,7 @@
   "cues": [
    "From a static squat with no countermovement, jump for max height, landing soft back into the squat position."
   ],
+  "caution": null,
   "camera": "jump",
   "validatedMovementSlug": null,
   "inSportPrograms": [
@@ -6173,6 +7347,7 @@
   "cues": [
    "Jump for height and land completely still, holding the landing position for a full 2 seconds, landing mechanics and deceleration control, not the jump itself."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": [
@@ -6204,6 +7379,7 @@
    "Squat to depth holding one dumbbell with both hands at one hip, then as you stand rotate the weight diagonally up and across to the opposite shoulder.",
    "Trades an arm pattern for rotational core work while keeping the same lower-body/upper-body combination structure as the rest of this family."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": []
@@ -6225,6 +7401,7 @@
   "cues": [
    "Full stretch at the bottom, rise onto toes, pause at the top."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": [
@@ -6244,6 +7421,7 @@
   "cues": [
    "Pull one heel toward the glute, keeping the knees together and hips square, and hold."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": []
@@ -6264,6 +7442,7 @@
   "cues": [
    "Stand on a box, lower the free leg to lightly tap the floor with control, drive back up through the standing leg."
   ],
+  "caution": "Return-to-training work: a clinician decides when to start it and when to move on.",
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": [
@@ -6289,6 +7468,7 @@
    "Drive through the lead heel to step up onto a box, pressing both dumbbells overhead as you reach the top; step down with control.",
    "One of the most common combination-exercise pairings for a time-efficient circuit, a full step-up drive plus a full shoulder press in one rep, without needing max load on either."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": []
@@ -6306,6 +7486,7 @@
   "cues": [
    "Forearms on a stability ball in a plank, draw small circles with the elbows while bracing the whole torso against the ball's instability."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": []
@@ -6326,6 +7507,7 @@
   "cues": [
    "Arms straight, pull the bar down to the thighs using the lats, control the return."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": [
@@ -6353,6 +7535,7 @@
   "cues": [
    "One heavy dumbbell at your side, walk tall without leaning, resist tipping."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": [
@@ -6383,6 +7566,7 @@
   "cues": [
    "Wide stance, hands inside the knees, drive through the floor keeping the chest tall."
   ],
+  "caution": null,
   "camera": "bar",
   "validatedMovementSlug": null,
   "inSportPrograms": []
@@ -6407,6 +7591,7 @@
    "Wide stance, hinge to grip the kettlebell between the feet, then stand explosively and pull it up along the body to chin height, elbows out.",
    "A classic conditioning-format staple precisely because it links a wide-stance hip hinge to an explosive upper-body pull in one continuous, heart-rate-driving motion."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": []
@@ -6427,6 +7612,7 @@
   "cues": [
    "Lying face down, lift arms and legs off the floor, hold and breathe."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": []
@@ -6447,6 +7633,7 @@
   "cues": [
    "Lying on the back with knees bent and lifted, rock both knees side to side under control, keeping the shoulders flat."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": []
@@ -6470,6 +7657,7 @@
   "cues": [
    "Chest over the bar, row to the sternum keeping the torso still, control the descent."
   ],
+  "caution": null,
   "camera": "bar",
   "validatedMovementSlug": null,
   "inSportPrograms": []
@@ -6492,6 +7680,7 @@
   "cues": [
    "Start from a fully tall, extended position with the bar at the hip and drop straight under it into the front rack, pure turnover-under-the-bar speed drill."
   ],
+  "caution": null,
   "camera": "olympic",
   "validatedMovementSlug": null,
   "inSportPrograms": []
@@ -6514,6 +7703,7 @@
   "cues": [
    "Start from a fully tall, extended position and drop straight under the bar into an overhead squat receive, pure turnover speed drill."
   ],
+  "caution": null,
   "camera": "olympic",
   "validatedMovementSlug": null,
   "inSportPrograms": []
@@ -6533,6 +7723,7 @@
   "cues": [
    "Heels on a small platform, lift toes as high as possible keeping heels down, slow lower."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": [
@@ -6559,6 +7750,7 @@
   "cues": [
    "Hinge down, drive the tire up off the ground, then push through underneath it to flip it forward."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": []
@@ -6579,6 +7771,7 @@
   "cues": [
    "Stand inside the trap bar, squat to depth, the neutral grip and centered load make this the easiest bar-loaded squat pattern to teach."
   ],
+  "caution": null,
   "camera": "bar",
   "validatedMovementSlug": null,
   "inSportPrograms": [
@@ -6600,6 +7793,7 @@
   "cues": [
    "Elbows pinned to sides, press rope down and apart, control the return."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": [
@@ -6628,6 +7822,7 @@
    "Jump straight up, drive both knees to the chest, and land soft with knees tracking over the toes before resetting.",
    "A landing-mechanics and reactive-power drill for jump-sport athletes, prioritize a controlled landing over jump height."
   ],
+  "caution": null,
   "camera": "jump",
   "validatedMovementSlug": null,
   "inSportPrograms": []
@@ -6653,6 +7848,7 @@
   "cues": [
    "From lying to standing while keeping a weight locked out overhead the entire time, reverse to return to the floor."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": [
@@ -6674,6 +7870,7 @@
   "cues": [
    "Lying flat, simultaneously raise straight legs and torso to touch hands to feet, lower with control."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": []
@@ -6693,9 +7890,48 @@
   "cues": [
    "Raise both dumbbells out and up into a W shape, squeezing the shoulder blades together at the top, light load, real shoulder-health accessory work."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": []
+ },
+ {
+  "slug": "walking-knee-hug-to-lunge",
+  "name": "Walking Knee Hug to Lunge",
+  "category": "mobility",
+  "muscleGroup": "Glutes",
+  "secondaryMuscles": [
+   "Hip Flexors",
+   "Quads",
+   "Hamstrings"
+  ],
+  "equipment": "Bodyweight",
+  "movementType": "Mobility",
+  "laterality": "unilateral",
+  "sports": [],
+  "cues": [
+   "Step forward and pull one knee to the chest for a moment, then step that foot out into a long lunge with the back knee just above the floor.",
+   "Stand up through the front foot and repeat on the other side, walking 10-15 m."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": [
+   "football",
+   "basketball",
+   "volleyball",
+   "wrestling",
+   "soccer",
+   "ice-hockey",
+   "lacrosse",
+   "field-hockey",
+   "rugby",
+   "track-sprints",
+   "track-jumps",
+   "track-throws",
+   "cross-country",
+   "cheer-and-dance"
+  ]
  },
  {
   "slug": "walking-lunge",
@@ -6717,6 +7953,7 @@
   "cues": [
    "Step forward into a lunge, drive through the front heel to bring the back foot through to the next step."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": [
@@ -6741,6 +7978,7 @@
   "cues": [
    "Squat with the ball at the chest, stand and throw it to a target on the wall, catch and repeat."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": []
@@ -6766,6 +8004,7 @@
    "Back flat against a wall, thighs parallel to the floor, hold.",
    "Builds the isometric quad endurance skiing's tuck/turn position and cycling's sustained pedal-stroke both demand."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": []
@@ -6792,10 +8031,54 @@
    "Lean into a wall at a steep forward angle, hands supporting at shoulder height, and cycle the legs through sprint drive mechanics without traveling forward.",
    "Teaches front-side mechanics and pushing back into the ground, the acceleration-phase posture every field-sport sprint starts from."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": [
    "track-sprints"
+  ]
+ },
+ {
+  "slug": "warm-up-jog-with-direction-changes",
+  "name": "Warm-Up Jog with Direction Changes",
+  "category": "conditioning",
+  "muscleGroup": "Full Body",
+  "secondaryMuscles": [
+   "Calves",
+   "Quads"
+  ],
+  "equipment": "Bodyweight",
+  "movementType": "Mobility",
+  "laterality": "bilateral",
+  "sports": [],
+  "cues": [
+   "Jog easily around a few cones for three to five minutes, changing direction at each one: forward, sideways, then backward.",
+   "Keep the pace easy enough to talk; the point is to get warm, not tired."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": [
+   "baseball",
+   "softball",
+   "football",
+   "basketball",
+   "volleyball",
+   "wrestling",
+   "soccer",
+   "ice-hockey",
+   "lacrosse",
+   "field-hockey",
+   "rugby",
+   "track-sprints",
+   "track-jumps",
+   "track-throws",
+   "cross-country",
+   "swimming",
+   "rowing",
+   "tennis",
+   "golf",
+   "cheer-and-dance"
   ]
  },
  {
@@ -6811,6 +8094,7 @@
   "cues": [
    "Holding a plate or ball to the chest, sit up to full flexion and control the descent back down."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": []
@@ -6836,6 +8120,7 @@
   "cues": [
    "Lunge forward, drop back hand to floor, rotate front elbow to the sky, hold 2s."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": [
@@ -6874,6 +8159,7 @@
   "cues": [
    "Arm extended, palm down, gently pull the hand down and back until you feel a stretch on top of the forearm."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": []
@@ -6891,6 +8177,7 @@
   "cues": [
    "Arm extended, palm up, gently pull fingers back with the other hand until you feel a stretch."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": []
@@ -6908,6 +8195,7 @@
   "cues": [
    "Roll a weighted rope up onto a bar by alternating wrist flexion, then reverse to lower it back down under control."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": [
@@ -6932,6 +8220,7 @@
   "cues": [
    "Seated on the floor with legs straight out, no back support, press overhead with zero leg or torso assistance, pure shoulder strength and bracing."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": []
@@ -6953,6 +8242,7 @@
   "cues": [
    "Bar cradled in the crooks of the elbows, squat to depth keeping the torso upright against the front-loaded bar."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": []
@@ -6972,6 +8262,7 @@
   "cues": [
    "Curl up with palms facing up, rotate palms down at the top, lower slowly for the forearm-focused negative."
   ],
+  "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": []

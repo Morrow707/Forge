@@ -38,7 +38,7 @@
        "warmup": [
         {
          "name": "Warm-Up Jog with Direction Changes",
-         "slug": null,
+         "slug": "warm-up-jog-with-direction-changes",
          "sets": 1,
          "reps": null,
          "seconds": 120,
@@ -48,7 +48,7 @@
         },
         {
          "name": "Carioca",
-         "slug": null,
+         "slug": "carioca",
          "sets": 2,
          "reps": null,
          "seconds": 20,
@@ -78,7 +78,7 @@
         },
         {
          "name": "Arm Circles and Band Throwing Prep",
-         "slug": null,
+         "slug": "arm-circles-and-band-throwing-prep",
          "sets": 1,
          "reps": null,
          "seconds": 60,
@@ -98,7 +98,7 @@
         },
         {
          "name": "Drop Landing and Stick (Two-Foot)",
-         "slug": null,
+         "slug": "drop-landing-and-stick-two-foot",
          "sets": 2,
          "reps": "5",
          "seconds": null,
@@ -108,7 +108,7 @@
         },
         {
          "name": "Lateral Hop and Stick",
-         "slug": null,
+         "slug": "lateral-hop-and-stick",
          "sets": 2,
          "reps": "4 each side",
          "seconds": null,
@@ -118,7 +118,7 @@
         },
         {
          "name": "Sprint-to-Stop Deceleration Drill",
-         "slug": null,
+         "slug": "sprint-to-stop-deceleration-drill",
          "sets": 2,
          "reps": "3",
          "seconds": null,
@@ -232,7 +232,7 @@
         },
         {
          "name": "Single-Leg Balance on Foam or Wobble Board",
-         "slug": null,
+         "slug": "single-leg-balance-on-foam-or-wobble-board",
          "sets": 2,
          "reps": "30 s each side",
          "seconds": null,
@@ -249,7 +249,7 @@
        "warmup": [
         {
          "name": "Warm-Up Jog with Direction Changes",
-         "slug": null,
+         "slug": "warm-up-jog-with-direction-changes",
          "sets": 1,
          "reps": null,
          "seconds": 120,
@@ -259,7 +259,7 @@
         },
         {
          "name": "Inchworm",
-         "slug": null,
+         "slug": "inchworm",
          "sets": 1,
          "reps": "5",
          "seconds": null,
@@ -279,7 +279,7 @@
         },
         {
          "name": "Arm Circles and Band Throwing Prep",
-         "slug": null,
+         "slug": "arm-circles-and-band-throwing-prep",
          "sets": 1,
          "reps": null,
          "seconds": 90,
@@ -319,7 +319,7 @@
         },
         {
          "name": "Drop Landing and Stick (Two-Foot)",
-         "slug": null,
+         "slug": "drop-landing-and-stick-two-foot",
          "sets": 2,
          "reps": "4",
          "seconds": null,
@@ -413,7 +413,7 @@
        "care": [
         {
          "name": "Side-Lying Dumbbell External Rotation",
-         "slug": null,
+         "slug": "side-lying-dumbbell-external-rotation",
          "sets": 2,
          "reps": "12 each side",
          "seconds": null,
@@ -423,7 +423,7 @@
         },
         {
          "name": "Full Can Scaption Raise",
-         "slug": null,
+         "slug": "full-can-scaption-raise",
          "sets": 2,
          "reps": "12",
          "seconds": null,
@@ -440,7 +440,7 @@
        "warmup": [
         {
          "name": "Warm-Up Jog with Direction Changes",
-         "slug": null,
+         "slug": "warm-up-jog-with-direction-changes",
          "sets": 1,
          "reps": null,
          "seconds": 120,
@@ -450,7 +450,7 @@
         },
         {
          "name": "Carioca",
-         "slug": null,
+         "slug": "carioca",
          "sets": 2,
          "reps": null,
          "seconds": 20,
@@ -480,7 +480,7 @@
         },
         {
          "name": "Arm Circles and Band Throwing Prep",
-         "slug": null,
+         "slug": "arm-circles-and-band-throwing-prep",
          "sets": 1,
          "reps": null,
          "seconds": 60,
@@ -500,7 +500,7 @@
         },
         {
          "name": "Drop Landing and Stick (Two-Foot)",
-         "slug": null,
+         "slug": "drop-landing-and-stick-two-foot",
          "sets": 2,
          "reps": "5",
          "seconds": null,
@@ -510,7 +510,7 @@
         },
         {
          "name": "Lateral Hop and Stick",
-         "slug": null,
+         "slug": "lateral-hop-and-stick",
          "sets": 2,
          "reps": "4 each side",
          "seconds": null,
@@ -520,7 +520,7 @@
         },
         {
          "name": "Sprint-to-Stop Deceleration Drill",
-         "slug": null,
+         "slug": "sprint-to-stop-deceleration-drill",
          "sets": 2,
          "reps": "3",
          "seconds": null,
@@ -634,7 +634,7 @@
         },
         {
          "name": "Single-Leg Balance on Foam or Wobble Board",
-         "slug": null,
+         "slug": "single-leg-balance-on-foam-or-wobble-board",
          "sets": 2,
          "reps": "30 s each side",
          "seconds": null,
@@ -664,7 +664,7 @@
        "warmup": [
         {
          "name": "Warm-Up Jog with Direction Changes",
-         "slug": null,
+         "slug": "warm-up-jog-with-direction-changes",
          "sets": 1,
          "reps": null,
          "seconds": 120,
@@ -674,7 +674,7 @@
         },
         {
          "name": "Carioca",
-         "slug": null,
+         "slug": "carioca",
          "sets": 2,
          "reps": null,
          "seconds": 20,
@@ -704,7 +704,7 @@
         },
         {
          "name": "Arm Circles and Band Throwing Prep",
-         "slug": null,
+         "slug": "arm-circles-and-band-throwing-prep",
          "sets": 1,
          "reps": null,
          "seconds": 60,
@@ -724,7 +724,7 @@
         },
         {
          "name": "Drop Landing and Stick (Two-Foot)",
-         "slug": null,
+         "slug": "drop-landing-and-stick-two-foot",
          "sets": 2,
          "reps": "5",
          "seconds": null,
@@ -734,7 +734,7 @@
         },
         {
          "name": "Lateral Hop and Stick",
-         "slug": null,
+         "slug": "lateral-hop-and-stick",
          "sets": 2,
          "reps": "4 each side",
          "seconds": null,
@@ -744,7 +744,7 @@
         },
         {
          "name": "Sprint-to-Stop Deceleration Drill",
-         "slug": null,
+         "slug": "sprint-to-stop-deceleration-drill",
          "sets": 2,
          "reps": "3",
          "seconds": null,
@@ -848,7 +848,7 @@
         },
         {
          "name": "Single-Leg Balance on Foam or Wobble Board",
-         "slug": null,
+         "slug": "single-leg-balance-on-foam-or-wobble-board",
          "sets": 2,
          "reps": "30 s each side",
          "seconds": null,
@@ -865,7 +865,7 @@
        "warmup": [
         {
          "name": "Warm-Up Jog with Direction Changes",
-         "slug": null,
+         "slug": "warm-up-jog-with-direction-changes",
          "sets": 1,
          "reps": null,
          "seconds": 120,
@@ -875,7 +875,7 @@
         },
         {
          "name": "Inchworm",
-         "slug": null,
+         "slug": "inchworm",
          "sets": 1,
          "reps": "5",
          "seconds": null,
@@ -895,7 +895,7 @@
         },
         {
          "name": "Arm Circles and Band Throwing Prep",
-         "slug": null,
+         "slug": "arm-circles-and-band-throwing-prep",
          "sets": 1,
          "reps": null,
          "seconds": 90,
@@ -935,7 +935,7 @@
         },
         {
          "name": "Drop Landing and Stick (Two-Foot)",
-         "slug": null,
+         "slug": "drop-landing-and-stick-two-foot",
          "sets": 2,
          "reps": "4",
          "seconds": null,
@@ -1019,7 +1019,7 @@
        "care": [
         {
          "name": "Side-Lying Dumbbell External Rotation",
-         "slug": null,
+         "slug": "side-lying-dumbbell-external-rotation",
          "sets": 2,
          "reps": "12 each side",
          "seconds": null,
@@ -1029,7 +1029,7 @@
         },
         {
          "name": "Full Can Scaption Raise",
-         "slug": null,
+         "slug": "full-can-scaption-raise",
          "sets": 2,
          "reps": "12",
          "seconds": null,
@@ -1046,7 +1046,7 @@
        "warmup": [
         {
          "name": "Warm-Up Jog with Direction Changes",
-         "slug": null,
+         "slug": "warm-up-jog-with-direction-changes",
          "sets": 1,
          "reps": null,
          "seconds": 120,
@@ -1056,7 +1056,7 @@
         },
         {
          "name": "Carioca",
-         "slug": null,
+         "slug": "carioca",
          "sets": 2,
          "reps": null,
          "seconds": 20,
@@ -1086,7 +1086,7 @@
         },
         {
          "name": "Arm Circles and Band Throwing Prep",
-         "slug": null,
+         "slug": "arm-circles-and-band-throwing-prep",
          "sets": 1,
          "reps": null,
          "seconds": 60,
@@ -1106,7 +1106,7 @@
         },
         {
          "name": "Drop Landing and Stick (Two-Foot)",
-         "slug": null,
+         "slug": "drop-landing-and-stick-two-foot",
          "sets": 2,
          "reps": "5",
          "seconds": null,
@@ -1116,7 +1116,7 @@
         },
         {
          "name": "Lateral Hop and Stick",
-         "slug": null,
+         "slug": "lateral-hop-and-stick",
          "sets": 2,
          "reps": "4 each side",
          "seconds": null,
@@ -1126,7 +1126,7 @@
         },
         {
          "name": "Sprint-to-Stop Deceleration Drill",
-         "slug": null,
+         "slug": "sprint-to-stop-deceleration-drill",
          "sets": 2,
          "reps": "3",
          "seconds": null,
@@ -1230,7 +1230,7 @@
         },
         {
          "name": "Single-Leg Balance on Foam or Wobble Board",
-         "slug": null,
+         "slug": "single-leg-balance-on-foam-or-wobble-board",
          "sets": 2,
          "reps": "30 s each side",
          "seconds": null,
@@ -1280,7 +1280,7 @@
      "addCare": [
       {
        "name": "Forearm Pronation and Supination",
-       "slug": null,
+       "slug": "forearm-pronation-and-supination",
        "sets": 2,
        "reps": "12 each side",
        "seconds": null,
@@ -1318,7 +1318,7 @@
      "addCare": [
       {
        "name": "Forearm Pronation and Supination",
-       "slug": null,
+       "slug": "forearm-pronation-and-supination",
        "sets": 2,
        "reps": "12 each side",
        "seconds": null,
@@ -1358,7 +1358,7 @@
     "addWarmup": [
      {
       "name": "Single-Leg Forward Hop and Stick",
-      "slug": null,
+      "slug": "single-leg-forward-hop-and-stick",
       "sets": 2,
       "reps": "4 each side",
       "seconds": null,
@@ -1368,7 +1368,7 @@
      },
      {
       "name": "Sprint-to-Stop Deceleration Drill",
-      "slug": null,
+      "slug": "sprint-to-stop-deceleration-drill",
       "sets": 2,
       "reps": "3",
       "seconds": null,
@@ -1378,7 +1378,7 @@
      },
      {
       "name": "Single-Leg Balance with Ball Catch",
-      "slug": null,
+      "slug": "single-leg-balance-with-ball-catch",
       "sets": 2,
       "reps": null,
       "seconds": 20,
@@ -1430,7 +1430,7 @@
        "warmup": [
         {
          "name": "Warm-Up Jog with Direction Changes",
-         "slug": null,
+         "slug": "warm-up-jog-with-direction-changes",
          "sets": 1,
          "reps": null,
          "seconds": 120,
@@ -1440,7 +1440,7 @@
         },
         {
          "name": "Carioca",
-         "slug": null,
+         "slug": "carioca",
          "sets": 2,
          "reps": null,
          "seconds": 20,
@@ -1470,7 +1470,7 @@
         },
         {
          "name": "Arm Circles and Band Throwing Prep",
-         "slug": null,
+         "slug": "arm-circles-and-band-throwing-prep",
          "sets": 1,
          "reps": null,
          "seconds": 60,
@@ -1490,7 +1490,7 @@
         },
         {
          "name": "Drop Landing and Stick (Two-Foot)",
-         "slug": null,
+         "slug": "drop-landing-and-stick-two-foot",
          "sets": 2,
          "reps": "5",
          "seconds": null,
@@ -1500,7 +1500,7 @@
         },
         {
          "name": "Lateral Hop and Stick",
-         "slug": null,
+         "slug": "lateral-hop-and-stick",
          "sets": 2,
          "reps": "4 each side",
          "seconds": null,
@@ -1510,7 +1510,7 @@
         },
         {
          "name": "Sprint-to-Stop Deceleration Drill",
-         "slug": null,
+         "slug": "sprint-to-stop-deceleration-drill",
          "sets": 2,
          "reps": "3",
          "seconds": null,
@@ -1604,7 +1604,7 @@
         },
         {
          "name": "Single-Leg Balance on Foam or Wobble Board",
-         "slug": null,
+         "slug": "single-leg-balance-on-foam-or-wobble-board",
          "sets": 2,
          "reps": "30 s each side",
          "seconds": null,
@@ -1621,7 +1621,7 @@
        "warmup": [
         {
          "name": "Warm-Up Jog with Direction Changes",
-         "slug": null,
+         "slug": "warm-up-jog-with-direction-changes",
          "sets": 1,
          "reps": null,
          "seconds": 120,
@@ -1631,7 +1631,7 @@
         },
         {
          "name": "Inchworm",
-         "slug": null,
+         "slug": "inchworm",
          "sets": 1,
          "reps": "5",
          "seconds": null,
@@ -1651,7 +1651,7 @@
         },
         {
          "name": "Arm Circles and Band Throwing Prep",
-         "slug": null,
+         "slug": "arm-circles-and-band-throwing-prep",
          "sets": 1,
          "reps": null,
          "seconds": 90,
@@ -1691,7 +1691,7 @@
         },
         {
          "name": "Drop Landing and Stick (Two-Foot)",
-         "slug": null,
+         "slug": "drop-landing-and-stick-two-foot",
          "sets": 2,
          "reps": "4",
          "seconds": null,
@@ -1765,7 +1765,7 @@
        "care": [
         {
          "name": "Side-Lying Dumbbell External Rotation",
-         "slug": null,
+         "slug": "side-lying-dumbbell-external-rotation",
          "sets": 2,
          "reps": "12 each side",
          "seconds": null,
@@ -1775,7 +1775,7 @@
         },
         {
          "name": "Full Can Scaption Raise",
-         "slug": null,
+         "slug": "full-can-scaption-raise",
          "sets": 2,
          "reps": "12",
          "seconds": null,
@@ -1792,7 +1792,7 @@
        "warmup": [
         {
          "name": "Warm-Up Jog with Direction Changes",
-         "slug": null,
+         "slug": "warm-up-jog-with-direction-changes",
          "sets": 1,
          "reps": null,
          "seconds": 120,
@@ -1802,7 +1802,7 @@
         },
         {
          "name": "Carioca",
-         "slug": null,
+         "slug": "carioca",
          "sets": 2,
          "reps": null,
          "seconds": 20,
@@ -1832,7 +1832,7 @@
         },
         {
          "name": "Arm Circles and Band Throwing Prep",
-         "slug": null,
+         "slug": "arm-circles-and-band-throwing-prep",
          "sets": 1,
          "reps": null,
          "seconds": 60,
@@ -1852,7 +1852,7 @@
         },
         {
          "name": "Drop Landing and Stick (Two-Foot)",
-         "slug": null,
+         "slug": "drop-landing-and-stick-two-foot",
          "sets": 2,
          "reps": "5",
          "seconds": null,
@@ -1862,7 +1862,7 @@
         },
         {
          "name": "Lateral Hop and Stick",
-         "slug": null,
+         "slug": "lateral-hop-and-stick",
          "sets": 2,
          "reps": "4 each side",
          "seconds": null,
@@ -1872,7 +1872,7 @@
         },
         {
          "name": "Sprint-to-Stop Deceleration Drill",
-         "slug": null,
+         "slug": "sprint-to-stop-deceleration-drill",
          "sets": 2,
          "reps": "3",
          "seconds": null,
@@ -1976,7 +1976,7 @@
         },
         {
          "name": "Single-Leg Balance on Foam or Wobble Board",
-         "slug": null,
+         "slug": "single-leg-balance-on-foam-or-wobble-board",
          "sets": 2,
          "reps": "30 s each side",
          "seconds": null,
@@ -2012,7 +2012,7 @@
      "addCare": [
       {
        "name": "Forearm Pronation and Supination",
-       "slug": null,
+       "slug": "forearm-pronation-and-supination",
        "sets": 2,
        "reps": "12 each side",
        "seconds": null,
@@ -2036,7 +2036,7 @@
      "addCare": [
       {
        "name": "Forearm Pronation and Supination",
-       "slug": null,
+       "slug": "forearm-pronation-and-supination",
        "sets": 2,
        "reps": "12 each side",
        "seconds": null,
@@ -2068,7 +2068,7 @@
     "addWarmup": [
      {
       "name": "Single-Leg Forward Hop and Stick",
-      "slug": null,
+      "slug": "single-leg-forward-hop-and-stick",
       "sets": 2,
       "reps": "4 each side",
       "seconds": null,
@@ -2078,7 +2078,7 @@
      },
      {
       "name": "Sprint-to-Stop Deceleration Drill",
-      "slug": null,
+      "slug": "sprint-to-stop-deceleration-drill",
       "sets": 2,
       "reps": "3",
       "seconds": null,
@@ -2088,7 +2088,7 @@
      },
      {
       "name": "Single-Leg Balance with Ball Catch",
-      "slug": null,
+      "slug": "single-leg-balance-with-ball-catch",
       "sets": 2,
       "reps": null,
       "seconds": 20,
@@ -2140,7 +2140,7 @@
        "warmup": [
         {
          "name": "Warm-Up Jog with Direction Changes",
-         "slug": null,
+         "slug": "warm-up-jog-with-direction-changes",
          "sets": 1,
          "reps": null,
          "seconds": 120,
@@ -2150,7 +2150,7 @@
         },
         {
          "name": "Carioca",
-         "slug": null,
+         "slug": "carioca",
          "sets": 2,
          "reps": null,
          "seconds": 20,
@@ -2180,7 +2180,7 @@
         },
         {
          "name": "Arm Circles and Band Throwing Prep",
-         "slug": null,
+         "slug": "arm-circles-and-band-throwing-prep",
          "sets": 1,
          "reps": null,
          "seconds": 60,
@@ -2200,7 +2200,7 @@
         },
         {
          "name": "Drop Landing and Stick (Two-Foot)",
-         "slug": null,
+         "slug": "drop-landing-and-stick-two-foot",
          "sets": 2,
          "reps": "5",
          "seconds": null,
@@ -2210,7 +2210,7 @@
         },
         {
          "name": "Lateral Hop and Stick",
-         "slug": null,
+         "slug": "lateral-hop-and-stick",
          "sets": 2,
          "reps": "4 each side",
          "seconds": null,
@@ -2220,7 +2220,7 @@
         },
         {
          "name": "Sprint-to-Stop Deceleration Drill",
-         "slug": null,
+         "slug": "sprint-to-stop-deceleration-drill",
          "sets": 2,
          "reps": "3",
          "seconds": null,
@@ -2304,7 +2304,7 @@
         },
         {
          "name": "Single-Leg Balance on Foam or Wobble Board",
-         "slug": null,
+         "slug": "single-leg-balance-on-foam-or-wobble-board",
          "sets": 2,
          "reps": "30 s each side",
          "seconds": null,
@@ -2321,7 +2321,7 @@
        "warmup": [
         {
          "name": "Warm-Up Jog with Direction Changes",
-         "slug": null,
+         "slug": "warm-up-jog-with-direction-changes",
          "sets": 1,
          "reps": null,
          "seconds": 120,
@@ -2331,7 +2331,7 @@
         },
         {
          "name": "Inchworm",
-         "slug": null,
+         "slug": "inchworm",
          "sets": 1,
          "reps": "5",
          "seconds": null,
@@ -2351,7 +2351,7 @@
         },
         {
          "name": "Arm Circles and Band Throwing Prep",
-         "slug": null,
+         "slug": "arm-circles-and-band-throwing-prep",
          "sets": 1,
          "reps": null,
          "seconds": 90,
@@ -2391,7 +2391,7 @@
         },
         {
          "name": "Drop Landing and Stick (Two-Foot)",
-         "slug": null,
+         "slug": "drop-landing-and-stick-two-foot",
          "sets": 2,
          "reps": "4",
          "seconds": null,
@@ -2455,7 +2455,7 @@
        "care": [
         {
          "name": "Side-Lying Dumbbell External Rotation",
-         "slug": null,
+         "slug": "side-lying-dumbbell-external-rotation",
          "sets": 2,
          "reps": "12 each side",
          "seconds": null,
@@ -2465,7 +2465,7 @@
         },
         {
          "name": "Full Can Scaption Raise",
-         "slug": null,
+         "slug": "full-can-scaption-raise",
          "sets": 2,
          "reps": "12",
          "seconds": null,
@@ -2494,7 +2494,7 @@
      "addCare": [
       {
        "name": "Forearm Pronation and Supination",
-       "slug": null,
+       "slug": "forearm-pronation-and-supination",
        "sets": 2,
        "reps": "12 each side",
        "seconds": null,
@@ -2510,7 +2510,7 @@
      "addCare": [
       {
        "name": "Forearm Pronation and Supination",
-       "slug": null,
+       "slug": "forearm-pronation-and-supination",
        "sets": 2,
        "reps": "12 each side",
        "seconds": null,
@@ -2542,7 +2542,7 @@
     "addWarmup": [
      {
       "name": "Single-Leg Forward Hop and Stick",
-      "slug": null,
+      "slug": "single-leg-forward-hop-and-stick",
       "sets": 2,
       "reps": "4 each side",
       "seconds": null,
@@ -2552,7 +2552,7 @@
      },
      {
       "name": "Sprint-to-Stop Deceleration Drill",
-      "slug": null,
+      "slug": "sprint-to-stop-deceleration-drill",
       "sets": 2,
       "reps": "3",
       "seconds": null,
@@ -2562,7 +2562,7 @@
      },
      {
       "name": "Single-Leg Balance with Ball Catch",
-      "slug": null,
+      "slug": "single-leg-balance-with-ball-catch",
       "sets": 2,
       "reps": null,
       "seconds": 20,
@@ -2611,7 +2611,7 @@
       "warmup": [
        {
         "name": "Warm-Up Jog with Direction Changes",
-        "slug": null,
+        "slug": "warm-up-jog-with-direction-changes",
         "sets": 1,
         "reps": null,
         "seconds": 120,
@@ -2621,7 +2621,7 @@
        },
        {
         "name": "Inchworm",
-        "slug": null,
+        "slug": "inchworm",
         "sets": 1,
         "reps": "5",
         "seconds": null,
@@ -2641,7 +2641,7 @@
        },
        {
         "name": "Leg Swings (Front-Back and Side)",
-        "slug": null,
+        "slug": "leg-swings-front-back-and-side",
         "sets": 1,
         "reps": "10 each side",
         "seconds": null,
@@ -2651,7 +2651,7 @@
        },
        {
         "name": "Arm Circles and Band Throwing Prep",
-        "slug": null,
+        "slug": "arm-circles-and-band-throwing-prep",
         "sets": 1,
         "reps": null,
         "seconds": 60,
@@ -2691,7 +2691,7 @@
        },
        {
         "name": "Drop Landing and Stick (Two-Foot)",
-        "slug": null,
+        "slug": "drop-landing-and-stick-two-foot",
         "sets": 2,
         "reps": "4",
         "seconds": null,
@@ -2755,7 +2755,7 @@
       "care": [
        {
         "name": "Side-Lying Dumbbell External Rotation",
-        "slug": null,
+        "slug": "side-lying-dumbbell-external-rotation",
         "sets": 2,
         "reps": "12 each side",
         "seconds": null,
@@ -2782,7 +2782,7 @@
       "warmup": [
        {
         "name": "Warm-Up Jog with Direction Changes",
-        "slug": null,
+        "slug": "warm-up-jog-with-direction-changes",
         "sets": 1,
         "reps": null,
         "seconds": 120,
@@ -2792,7 +2792,7 @@
        },
        {
         "name": "Inchworm",
-        "slug": null,
+        "slug": "inchworm",
         "sets": 1,
         "reps": "5",
         "seconds": null,
@@ -2812,7 +2812,7 @@
        },
        {
         "name": "Leg Swings (Front-Back and Side)",
-        "slug": null,
+        "slug": "leg-swings-front-back-and-side",
         "sets": 1,
         "reps": "10 each side",
         "seconds": null,
@@ -2822,7 +2822,7 @@
        },
        {
         "name": "Arm Circles and Band Throwing Prep",
-        "slug": null,
+        "slug": "arm-circles-and-band-throwing-prep",
         "sets": 1,
         "reps": null,
         "seconds": 60,
@@ -2862,7 +2862,7 @@
        },
        {
         "name": "Drop Landing and Stick (Two-Foot)",
-        "slug": null,
+        "slug": "drop-landing-and-stick-two-foot",
         "sets": 2,
         "reps": "4",
         "seconds": null,
@@ -2916,7 +2916,7 @@
       "care": [
        {
         "name": "Full Can Scaption Raise",
-        "slug": null,
+        "slug": "full-can-scaption-raise",
         "sets": 2,
         "reps": "12",
         "seconds": null,
@@ -2926,7 +2926,7 @@
        },
        {
         "name": "Single-Leg Balance on Foam or Wobble Board",
-        "slug": null,
+        "slug": "single-leg-balance-on-foam-or-wobble-board",
         "sets": 2,
         "reps": "30 s each side",
         "seconds": null,
@@ -2963,7 +2963,7 @@
        "warmup": [
         {
          "name": "Warm-Up Jog with Direction Changes",
-         "slug": null,
+         "slug": "warm-up-jog-with-direction-changes",
          "sets": 1,
          "reps": null,
          "seconds": 300,
@@ -2973,7 +2973,7 @@
         },
         {
          "name": "High Knees",
-         "slug": null,
+         "slug": "high-knees",
          "sets": 2,
          "reps": null,
          "seconds": 15,
@@ -2983,7 +2983,7 @@
         },
         {
          "name": "Butt Kicks",
-         "slug": null,
+         "slug": "butt-kicks",
          "sets": 2,
          "reps": null,
          "seconds": 15,
@@ -2993,7 +2993,7 @@
         },
         {
          "name": "Carioca",
-         "slug": null,
+         "slug": "carioca",
          "sets": 2,
          "reps": null,
          "seconds": 15,
@@ -3003,7 +3003,7 @@
         },
         {
          "name": "Leg Swings (Front-Back and Side)",
-         "slug": null,
+         "slug": "leg-swings-front-back-and-side",
          "sets": 1,
          "reps": "8 each way, each leg",
          "seconds": null,
@@ -3023,7 +3023,7 @@
         },
         {
          "name": "Arm Circles and Band Throwing Prep",
-         "slug": null,
+         "slug": "arm-circles-and-band-throwing-prep",
          "sets": 1,
          "reps": "10 each way",
          "seconds": null,
@@ -3093,7 +3093,7 @@
         },
         {
          "name": "Sprint-to-Stop Deceleration Drill",
-         "slug": null,
+         "slug": "sprint-to-stop-deceleration-drill",
          "sets": 2,
          "reps": "2",
          "seconds": null,
@@ -3103,7 +3103,7 @@
         },
         {
          "name": "Drop Landing and Stick (Two-Foot)",
-         "slug": null,
+         "slug": "drop-landing-and-stick-two-foot",
          "sets": 1,
          "reps": "4",
          "seconds": null,
@@ -3122,7 +3122,7 @@
        "warmup": [
         {
          "name": "Warm-Up Jog with Direction Changes",
-         "slug": null,
+         "slug": "warm-up-jog-with-direction-changes",
          "sets": 1,
          "reps": null,
          "seconds": 75,
@@ -3132,7 +3132,7 @@
         },
         {
          "name": "Arm Circles and Band Throwing Prep",
-         "slug": null,
+         "slug": "arm-circles-and-band-throwing-prep",
          "sets": 1,
          "reps": "8 each way",
          "seconds": null,
@@ -3162,7 +3162,7 @@
         },
         {
          "name": "High Knees",
-         "slug": null,
+         "slug": "high-knees",
          "sets": 1,
          "reps": null,
          "seconds": 15,
@@ -3184,7 +3184,7 @@
     "addWarmup": [
      {
       "name": "Drop Landing and Stick (Two-Foot)",
-      "slug": null,
+      "slug": "drop-landing-and-stick-two-foot",
       "sets": 1,
       "reps": "4",
       "seconds": null,
@@ -3194,7 +3194,7 @@
      },
      {
       "name": "Single-Leg Forward Hop and Stick",
-      "slug": null,
+      "slug": "single-leg-forward-hop-and-stick",
       "sets": 1,
       "reps": "3 each side",
       "seconds": null,
@@ -3204,7 +3204,7 @@
      },
      {
       "name": "Planned 45-Degree Cut",
-      "slug": null,
+      "slug": "planned-45-degree-cut",
       "sets": 1,
       "reps": "3 each side",
       "seconds": null,

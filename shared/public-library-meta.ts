@@ -35,9 +35,11 @@ function firstThatFits(candidates: string[]): string {
 
 /** The longest title that fits, falling back to the bare name. */
 export function exerciseTitle(name: string): string {
+  // A name too long to leave room for the full site name (three 2026-11-22 drills, such as
+  // "Single-Leg Balance on Foam or Wobble Board") carries the short brand itself.
   return [`${name}: Cues & Muscles Worked`, `${name} Exercise Guide`, name].find(
     (t) => t.length <= TITLE_PAGE_PART_MAX,
-  ) ?? name;
+  ) ?? `${name}${SHORT_BRAND}`;
 }
 
 export function exerciseMeta(e: PublicExercise): PageHead {

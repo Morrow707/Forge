@@ -10,8 +10,8 @@
  *   shared/public-library/sport-faqs.json the questions each sport page answers (the FAQPage markup)
  *
  * NOTHING HERE IS WRITTEN FOR THE WEB. Every field is copied from the library the app already
- * serves (server/seed.ts's three exercise arrays, minus the ones the 2026-11-22 review hid) and
- * the season programs (server/seed-data/season-programs/*.json). The one transformation is
+ * serves (server/seed.ts's three exercise arrays plus the 32 the 2026-11-22 review added, minus the
+ * ones that review hid) and the season programs (server/seed-data/season-programs/*.json). The one transformation is
  * punctuation: the seed writes " -- " where the site writes a comma.
  *
  * Re-run after editing the library or the season programs; public-library.test.ts fails while
@@ -20,6 +20,7 @@
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { HIDDEN_EXERCISE_NAMES } from "../shared/library-review-2026-11-22";
+import { EXISTING_EXERCISE_TAGS, LIBRARY_REVIEW_EXERCISES } from "../server/seed-data/library-review-2026-11-22";
 import { MOVEMENTS } from "../shared/movement-library";
 import { PUBLIC_SPORT_DEFS } from "../shared/public-sport-defs";
 import {
@@ -72,6 +73,8 @@ type SeedExercise = {
   laterality?: string;
   sports?: string[];
   instructions?: string;
+  /** The return-to-training sentence the app shows under the exercise (2026-11-22 review). */
+  cautionNote?: string;
 };
 
 /** The seed's " -- " aside, as the site writes it. */
@@ -175,8 +178,12 @@ export function buildPublicLibrary(): {
   const validatedByName = new Map(MOVEMENTS.map((m) => [m.name.toLowerCase(), m.slug]));
 
   const seen = new Set<string>();
+  // The 2026-11-22 review's additions (warm-up, care and return-to-training drills) are created
+  // by the seed from their own file, so the sport pages can link every drill they name.
+  const reviewAdditions: SeedExercise[] = LIBRARY_REVIEW_EXERCISES.map((e) => ({ ...e, secondaryMuscles: [...(e.secondaryMuscles ?? [])] }));
   const base = ["seedExercises", "combinationExercises", "expansionExercises"]
     .flatMap((n) => seedArray<SeedExercise>(n))
+    .concat(reviewAdditions)
     .filter((e) => !hidden.has(e.name) && (e.instructions ?? "").trim().length > 0)
     .filter((e) => (seen.has(e.name) ? false : (seen.add(e.name), true)));
   const slugs = new Set(base.map((e) => slugForExercise(e.name)));
@@ -273,6 +280,7 @@ export function buildPublicLibrary(): {
       laterality: e.laterality ?? null,
       sports: e.sports ?? [],
       cues: cuesFrom(e.instructions ?? ""),
+      caution: e.cautionNote ?? EXISTING_EXERCISE_TAGS[e.name]?.cautionNote ?? null,
       camera: cameraModeFor(e, filmable),
       validatedMovementSlug: validatedByName.get(e.name.toLowerCase()) ?? null,
       inSportPrograms: [...(usedBy.get(slugForExercise(e.name)) ?? [])].sort(
