@@ -552,3 +552,17 @@ html.had-session [data-prerendered] {
 .cal-ev-dot {
   background-color: var(--ev-solid);
 }
+
+/* A SPORT PROGRAM PRINTS ON PAPER, NOT IN THE DARK THEME (2026-12-16). The sport pages have a
+   Print button (pages/sport-programs.tsx); in the dark theme every word is a light grey meant for
+   a near-black page, and a printer drops the page and keeps the grey. Inside .print-paper the text
+   colours are a plain light theme for print only; the screen is untouched. */
+@media print {
+  .print-paper {
+    --foreground: 0 0% 8%;
+    --card-foreground: 0 0% 8%;
+    --muted-foreground: 0 0% 32%;
+    --border: 0 0% 78%;
+    color: hsl(var(--foreground));
+  }
+}

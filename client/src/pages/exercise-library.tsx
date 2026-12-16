@@ -10,6 +10,8 @@ import {
   exercisePath,
   type CameraMode,
   type PublicExercise,
+  PUBLIC_SPORTS,
+  sportPath,
 } from "@shared/public-library";
 import { EXERCISE_INDEX_META, exerciseMeta } from "@shared/public-library-meta";
 import exercisesJson from "@shared/public-library/exercises.json";
@@ -178,6 +180,21 @@ export default function ExercisePage() {
                 <Trophy className="mt-1 h-4 w-4 shrink-0 text-primary" />
                 {e.sports.join(", ")}
               </p>
+            </>
+          )}
+
+          {e.inSportPrograms.length > 0 && (
+            <>
+              <h2 className="mt-10 font-display text-2xl font-bold uppercase tracking-wide">{t("In Forge's season programs")}</h2>
+              <ul className="mt-4 flex flex-wrap gap-2 text-sm">
+                {PUBLIC_SPORTS.filter((s) => e.inSportPrograms.includes(s.slug)).map((s) => (
+                  <li key={s.slug}>
+                    <Link href={sportPath(s.slug)} className="inline-block rounded-full border border-border px-3 py-1 text-foreground hover:border-primary">
+                      {t("{sport} program", { sport: t(s.name) })}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
             </>
           )}
 

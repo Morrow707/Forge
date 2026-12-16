@@ -55,8 +55,10 @@ describe("every prerendered public page", () => {
     expect(new Set(titles).size).toBe(titles.length);
     // The home page carries the short brand after the search term (Scott's title, 2026-12-16:
     // "Strength & Conditioning Software for Coaches | Forge"); every other page the full name.
+    // The sport pages do the same (2026-12-16): "Baseball Strength & Conditioning Program | Forge".
     for (const p of pages) {
-      expect(title(p.html), p.route.path).toContain(p.route.path === "/" ? "| Forge" : "Forge Performance Systems");
+      const short = p.route.path === "/" || p.route.title.endsWith("| Forge");
+      expect(title(p.html), p.route.path).toContain(short ? "| Forge" : "Forge Performance Systems");
     }
   });
 
@@ -70,10 +72,11 @@ describe("every prerendered public page", () => {
     // so the brand is what gets truncated, never the words that say which page this is. 35 for
     // the page part keeps at least "| Forge Perf" visible; the home page carries the brand itself.
     for (const r of routes) {
-      if (r.path === "/") {
-        // The home page is its own whole title, search term first, inside Google's ~60 characters.
-        expect(fullTitle(r.title), "/ title is left as written").toBe(r.title);
-        expect(r.title.length, "/ title").toBeLessThanOrEqual(60);
+      if (r.path === "/" || r.title.endsWith("| Forge")) {
+        // The home page and the sport pages are their own whole title, search term first, inside
+        // Google's ~60 characters.
+        expect(fullTitle(r.title), `${r.path} title is left as written`).toBe(r.title);
+        expect(r.title.length, `${r.path} title`).toBeLessThanOrEqual(60);
         continue;
       }
       expect(r.title.length, `${r.path} title "${r.title}"`).toBeLessThanOrEqual(35);

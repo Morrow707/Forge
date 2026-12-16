@@ -15,14 +15,18 @@ import {
   exercisePath,
   sportPath,
   type PublicExercise,
-  type PublicSport,
+  type PublicFaqItem,
+  type PublicSportSummary,
 } from "./public-library";
 import exercisesJson from "./public-library/exercises.json";
 import sportsJson from "./public-library/sports.json";
+import sportFaqsJson from "./public-library/sport-faqs.json";
 import { exerciseMeta, sportMeta, EXERCISE_INDEX_META, SPORT_INDEX_META, CARA_META, ABOUT_META } from "./public-library-meta";
 
 export const PUBLIC_EXERCISES = exercisesJson as PublicExercise[];
-export const PUBLIC_SPORT_PAGES = sportsJson as PublicSport[];
+export const PUBLIC_SPORT_PAGES = sportsJson as PublicSportSummary[];
+/** Each sport page's questions, by slug: the same list the page renders (shared/sport-faq.ts). */
+export const PUBLIC_SPORT_FAQS = sportFaqsJson as Record<string, PublicFaqItem[]>;
 
 const SHARE_IMAGE = "/marketing/shot-program-builder.png";
 /** Sitemap priorities, relative to the hand-written pages (home 1.0, audience pages 0.9). */

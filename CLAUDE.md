@@ -9064,6 +9064,17 @@ search, "do not invent facts, numbers, testimonials or features".
   preload has imagesrcset; a metric-matched "Barlow Condensed Fallback" face (size-adjust 67.46%, from
   fontTools); the signup chunk is fetched on "/" only when a pointer, finger or focus reaches a signup
   link. Eager budget 588 kB / 179 kB gzipped, cause in bundle-budget.test.ts.
+- **The sport pages, same day, second pass:** all 20 sports with season programs have a page
+  (`PUBLIC_SPORTS` in shared/public-library.ts is slug and name only, because the home page is on
+  the first paint; what the generator needs per sport is in shared/public-sport-defs.ts). Each page
+  shows every block, day, warm-up, set, rep, load and rest, the position versions, the girls'-team
+  drills, the post-season guidance and the PubMed papers the programs cite (from
+  server/seed-data/research-review). Each sport's data is its own file and chunk
+  (shared/public-library/sports/<slug>.json, loaded by client/src/lib/sport-program-data.ts). The
+  questions at the bottom are built from the program data by shared/sport-faq.ts and are the
+  FAQPage markup word for word (sport-faqs.json). Titles are "<Sport> Strength & Conditioning
+  Program | Forge" (60 characters or fewer). Print opens every day and prints dark on white.
+  Exercise pages link to the sport programs that use them (`inSportPrograms`).
 - **Not code:** http://www takes two hops because Render redirects at its edge before the server sees
   the request; one hop needs Cloudflare (or similar) in front of the domain.
 

@@ -1,17 +1,20 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { buildPublicLibrary } from "../scripts/public-library-data";
 import exercisesData from "./public-library/exercises.json";
 import sportsJson from "./public-library/sports.json";
+import sportFaqsJson from "./public-library/sport-faqs.json";
 import { HIDDEN_EXERCISE_NAMES } from "./library-review-2026-11-22";
 import { HOME_FAQ, homeFaqJsonLd } from "./home-faq";
 import { ORG_PER_ATHLETE_CENTS, formatCents } from "./billing-tiers";
 import { FREE_AGENT_TIERS, FREE_AGENT_TIER_ORDER } from "./free-agent-tiers";
 import { LIBRARY_ROUTES, isLibraryPath } from "./public-library-routes";
-import { exerciseMeta, TITLE_PAGE_PART_MAX } from "./public-library-meta";
+import { exerciseMeta, SHORT_BRAND, SHORT_BRAND_TITLE_MAX, TITLE_PAGE_PART_MAX } from "./public-library-meta";
 import { SITE_PROOF } from "./site-proof";
-import type { PublicExercise } from "./public-library";
+import { PUBLIC_SPORTS, SPORT_INDEX_PATH, type PublicExercise, type PublicSport } from "./public-library";
+import { PUBLIC_SPORT_DEFS } from "./public-sport-defs";
+import { jsonLdForRoute } from "./structured-data";
 import { MARKETING_IMAGES } from "./marketing-images";
 
 /** THE PUBLIC EXERCISE, SPORT AND FAQ PAGES SAY ONLY WHAT THE APP ALREADY KNOWS (2026-12-16).
@@ -32,12 +35,26 @@ const SNIPPET_MAX = 160;
 /** Where a PNG's width and height sit in its IHDR chunk. */
 const PNG_WIDTH_OFFSET = 16;
 const PNG_HEIGHT_OFFSET = 20;
+const SPORT_DIR = join(ROOT, "shared", "public-library", "sports");
+/** Every sport page's file, as committed. */
+const SPORT_FILES: PublicSport[] = readdirSync(SPORT_DIR)
+  .filter((f) => f.endsWith(".json"))
+  .map((f) => JSON.parse(readFileSync(join(SPORT_DIR, f), "utf8")));
+const SEASON_PROGRAMS: { name: string; sport: string | null; blocks: { days: unknown[] }[] }[] = readdirSync(
+  join(ROOT, "server", "seed-data", "season-programs"),
+)
+  .filter((f) => f.endsWith(".json"))
+  .flatMap((f) => JSON.parse(readFileSync(join(ROOT, "server", "seed-data", "season-programs", f), "utf8")).programs);
 
 describe("the generated library data", () => {
   it("is exactly what a fresh build of the library and the season programs produces", () => {
     const fresh = buildPublicLibrary();
     expect(exercisesJson).toEqual(fresh.exercises);
-    expect(sportsJson).toEqual(fresh.sports);
+    expect(sportsJson).toEqual(fresh.sportSummaries);
+    expect(sportFaqsJson).toEqual(fresh.faqs);
+    // One file per sport with a page, and none left behind for a sport taken off the list.
+    expect(SPORT_FILES.map((f) => f.slug).sort()).toEqual(fresh.sports.map((f) => f.slug).sort());
+    fresh.sports.forEach((f) => expect(SPORT_FILES.find((c) => c.slug === f.slug), f.slug).toEqual(f));
   });
 
   it("holds only visible library exercises, each cue a sentence the seed already says", () => {
@@ -56,18 +73,83 @@ describe("the generated library data", () => {
     exercisesJson.forEach((e) => expect(e.camera !== "none", e.name).toBe(list.includes(`"${e.name}"`)));
   });
 
-  it("gives every sport page Forge's own season programs and nothing else", () => {
-    const seasonNames = new Set(
-      ["group-a", "group-b", "group-c", "group-d"].flatMap((g) =>
-        JSON.parse(readFileSync(join(ROOT, "server", "seed-data", "season-programs", `${g}.json`), "utf8")).programs.map(
-          (p: { name: string }) => p.name,
-        ),
-      ),
-    );
-    sportsJson.forEach((s) => {
+  it("gives every sport page Forge's own season programs, every day of them, and nothing else", () => {
+    const byName = new Map(SEASON_PROGRAMS.map((p) => [p.name, p]));
+    // Every sport Forge has season programs for has a page (2026-12-16: all twenty).
+    // The generator's list is the linked list, sport for sport, in the same order.
+    expect(PUBLIC_SPORT_DEFS.map((s) => [s.slug, s.name])).toEqual(PUBLIC_SPORTS.map((s) => [s.slug, s.name]));
+    const covered = new Set(PUBLIC_SPORT_DEFS.flatMap((s) => s.seasonProgramSports));
+    SEASON_PROGRAMS.filter((p) => p.sport != null).forEach((p) => expect(covered.has(p.sport as string), p.sport as string).toBe(true));
+    SPORT_FILES.forEach((s) => {
       expect(s.programs.length, s.name).toBeGreaterThan(0);
-      s.programs.forEach((p) => expect(seasonNames.has(p.name), p.name).toBe(true));
+      s.programs.forEach((p) => {
+        const source = byName.get(p.name);
+        expect(source, p.name).toBeDefined();
+        expect(p.blocks.map((b) => b.days.length), p.name).toEqual(source?.blocks.map((b) => b.days.length));
+      });
     });
+  });
+
+  it("answers each sport's questions from that sport's own programs, in the words the markup uses", () => {
+    SPORT_FILES.forEach((s) => {
+      expect(s.faq, s.slug).toEqual((sportFaqsJson as Record<string, unknown>)[s.slug]);
+      // Every answer carries text the programs themselves hold: a note, a guidance line or a reason.
+      const own = s.programs.flatMap((p) => [
+        p.note,
+        // The game-day answer drops the note's "Game day." heading (shared/sport-faq.ts).
+        p.note.startsWith("Game day. ") ? p.note.slice("Game day. ".length) : p.note,
+        ...(p.postSeason?.guidance ?? []),
+        ...(p.girlsTeam ? [p.girlsTeam.note] : []),
+        ...p.positionLayers.flatMap((l) => l.swaps.map((w) => w.reason)),
+        ...p.positionLayers.map((l) => l.position),
+      ]);
+      s.faq.forEach((f) => {
+        expect(own.some((text) => f.answer.includes(text)), `${s.slug}: ${f.question}`).toBe(true);
+        expect(f.answer, f.question).not.toMatch(/accura|certif|complian|guarantee/i);
+      });
+      // A question names the sport's athletes, never "track throws athletes".
+      expect(s.faq.some((f) => f.question.includes(s.athletes)), s.slug).toBe(true);
+    });
+  });
+
+  it("puts each sport's questions in that page's FAQPage markup and nowhere else", () => {
+    const sportRoutes = LIBRARY_ROUTES.filter((r) => r.path.startsWith(`${SPORT_INDEX_PATH}/`));
+    expect(sportRoutes).toHaveLength(SPORT_FILES.length);
+    sportRoutes.forEach((r) => {
+      const sport = SPORT_FILES.find((s) => r.path.includes(`/${s.slug}-`));
+      const graph = jsonLdForRoute("https://example.com", r, "https://example.com/i.png")["@graph"] as { "@type": string; mainEntity?: { name: string }[] }[];
+      const faq = graph.find((n) => n["@type"] === "FAQPage");
+      expect(faq?.mainEntity?.map((q) => q.name), r.path).toEqual(sport?.faq.map((q) => q.question));
+    });
+  });
+
+  it("cites only papers the research review fetched, each linked to its PubMed page", () => {
+    const reviewed = new Set(
+      readdirSync(join(ROOT, "server", "seed-data", "research-review"))
+        .filter((f) => f.endsWith(".json"))
+        .flatMap((f) => JSON.parse(readFileSync(join(ROOT, "server", "seed-data", "research-review", f), "utf8")).sources ?? [])
+        .map((x: { id: string }) => x.id),
+    );
+    SPORT_FILES.forEach((s) =>
+      s.research.forEach((r) => {
+        expect(reviewed.has(r.id), r.id).toBe(true);
+        expect(r.url).toBe(`https://pubmed.ncbi.nlm.nih.gov/${r.id.replace("PMID:", "")}/`);
+      }),
+    );
+  });
+
+  it("links each exercise page to the sport programs that use it, and only those", () => {
+    exercisesJson.forEach((e) =>
+      e.inSportPrograms.forEach((slug) => {
+        const sport = SPORT_FILES.find((s) => s.slug === slug);
+        const names = (sport?.programs ?? []).flatMap((p) =>
+          [...p.blocks.flatMap((b) => b.days), ...(p.postSeason?.optionalSessions ?? [])].flatMap((d) =>
+            [...d.warmup, ...d.exercises, ...d.care].map((x) => x.name),
+          ),
+        );
+        expect(names, `${e.name} in ${slug}`).toContain(e.name);
+      }),
+    );
   });
 });
 
@@ -76,7 +158,9 @@ describe("the generated routes", () => {
     const descriptions = LIBRARY_ROUTES.map((r) => r.description);
     expect(new Set(descriptions).size).toBe(descriptions.length);
     LIBRARY_ROUTES.forEach((r) => {
-      expect(r.title.length, r.path).toBeLessThanOrEqual(TITLE_PAGE_PART_MAX);
+      // A sport page's title is the search phrase plus the short brand (shared/public-library-meta.ts).
+      if (r.title.endsWith(SHORT_BRAND)) expect(r.title.length, r.path).toBeLessThanOrEqual(SHORT_BRAND_TITLE_MAX);
+      else expect(r.title.length, r.path).toBeLessThanOrEqual(TITLE_PAGE_PART_MAX);
       expect(r.description.length, r.path).toBeLessThanOrEqual(SNIPPET_MAX);
       expect(r.description.endsWith("."), r.path).toBe(true);
     });

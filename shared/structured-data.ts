@@ -13,11 +13,12 @@
  * shared/camera-accuracy-copy.ts, on the page, where a buyer reads it. The one FAQPage is on
  * /for-high-schools, emitted from the same list the page renders (shared/high-schools-faq.ts),
  * because a FAQPage without the visible questions is exactly the kind of markup Google
- * penalises.
+ * penalises. The home page and every sport page carry one the same way (2026-12-16): the sport
+ * pages' questions are answered from the season programs (shared/sport-faq.ts).
  */
 import { type PublicRoute } from "./public-routes";
-import { ALL_SEO_ROUTES, PUBLIC_EXERCISES } from "./public-library-routes";
-import { exercisePath } from "./public-library";
+import { ALL_SEO_ROUTES, PUBLIC_EXERCISES, PUBLIC_SPORT_FAQS, PUBLIC_SPORT_PAGES } from "./public-library-routes";
+import { exercisePath, sportPath, type PublicFaqItem } from "./public-library";
 import { FREE_AGENT_TIERS, FREE_AGENT_TIER_ORDER } from "./free-agent-tiers";
 import { ORG_PER_ATHLETE_CENTS } from "./billing-tiers";
 import { FORGE_LEGAL_ENTITY, FORGE_POSTAL_ADDRESS } from "./contact";
@@ -167,6 +168,17 @@ function breadcrumbJsonLd(origin: string, route: PublicRoute) {
   };
 }
 
+export function faqPageJsonLd(items: PublicFaqItem[]) {
+  return {
+    "@type": "FAQPage",
+    mainEntity: items.map((f) => ({
+      "@type": "Question",
+      name: f.question,
+      acceptedAnswer: { "@type": "Answer", text: f.answer },
+    })),
+  };
+}
+
 /** The graph for one route. Organization, WebSite and the application on every page (they are
  * small, and Google reads the whole site for an entity, not one URL), a WebPage naming this
  * route, a breadcrumb for nested paths, and for a movement page an HowTo-free Article -- a
@@ -224,6 +236,10 @@ export function jsonLdForRoute(origin: string, route: PublicRoute, imageAbsolute
       inLanguage: "en",
     });
   }
+  // A sport page's questions, in the words the page shows (shared/sport-faq.ts).
+  const sport = PUBLIC_SPORT_PAGES.find((s) => sportPath(s.slug) === route.path);
+  const sportFaq = sport ? PUBLIC_SPORT_FAQS[sport.slug] : undefined;
+  if (sportFaq && sportFaq.length > 0) graph.push(faqPageJsonLd(sportFaq));
   if (route.path === "/for-high-schools") graph.push(highSchoolsFaqJsonLd());
   if (route.path === "/") graph.push(homeFaqJsonLd());
   return { "@context": "https://schema.org", "@graph": graph };

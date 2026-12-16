@@ -583,16 +583,16 @@ export default function LandingPage() {
       <section className="bg-surface px-4 py-20 md:px-8" aria-labelledby="home-by-sport">
         <div className="mx-auto max-w-5xl">
           <h2 id="home-by-sport" className="text-center font-display text-4xl font-bold uppercase tracking-wide md:text-5xl">
-            {t("Programs by sport")}
+            {t("Strength and conditioning programs by sport")}
           </h2>
-          <ul className="mt-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <ul className="mt-10 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
             {PUBLIC_SPORTS.map((sport) => (
               <li key={sport.slug}>
                 <Link
                   href={sportPath(sport.slug)}
-                  className="flex h-full items-center justify-between rounded-lg border border-border bg-background p-4 font-semibold text-foreground hover:border-primary"
+                  className="flex h-full items-center justify-between gap-2 rounded-lg border border-border bg-background p-3 text-sm font-semibold text-foreground hover:border-primary"
                 >
-                  {t("{sport} strength and conditioning", { sport: t(sport.name) })}
+                  {t("{sport} program", { sport: t(sport.name) })}
                   <ArrowRight className="h-4 w-4 shrink-0 text-primary" />
                 </Link>
               </li>

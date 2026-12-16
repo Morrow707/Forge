@@ -1,36 +1,63 @@
+import { useEffect } from "react";
 import { Link, useParams } from "wouter";
-import { ArrowRight, CalendarCheck, Trophy } from "lucide-react";
+import { ArrowRight, BookOpen, CalendarCheck, ChevronDown, Printer, Trophy } from "lucide-react";
 import { MarketingShell } from "@/components/marketing-shell";
 import { SignupCta } from "@/components/signup-cta";
+import { Button } from "@/components/ui/button";
 import { usePageMeta } from "@/lib/page-meta";
+import { prefetchSportData, readSportData } from "@/lib/sport-program-data";
 import NotFound from "@/pages/not-found";
 import {
   CARA_PATH,
   EXERCISE_INDEX_PATH,
-  PUBLIC_SPORTS,
   SEASON_PHASE_LABEL,
   SPORT_INDEX_PATH,
   exercisePath,
   sportPath,
+  type PublicProgramDay,
+  type PublicProgramItem,
   type PublicSport,
+  type PublicSportProgram,
+  type PublicSportSummary,
 } from "@shared/public-library";
 import { SPORT_INDEX_META, sportMeta } from "@shared/public-library-meta";
 import sportsJson from "@shared/public-library/sports.json";
 import { useT } from "@/i18n";
 
-/** THE SPORT PAGES: /sports and /sports/<sport>-strength-and-conditioning (2026-12-16, the SEO pass).
+/** THE SPORT PAGES: /sports and /sports/<sport>-strength-and-conditioning (2026-12-16, the SEO pass;
+ * every session in full, twenty sports and the questions coaches ask, the same day).
  *
- * Each page shows Forge's own season programs for the sport, copied by
- * scripts/generate-public-library.ts from server/seed-data/season-programs/*.json: the program's
- * name, length, blocks, its note on how it is run, and the first session as an example. Nothing is
- * written for the web; a sport gets a page only when it has season programs.
+ * Each page is Forge's own season programs for the sport, copied by
+ * scripts/generate-public-library.ts from server/seed-data/season-programs/*.json: every block,
+ * every day, every warm-up drill, set, rep, load and rest, the position versions, the girls'-team
+ * drills, the post-season guidance and the papers the programs cite. Nothing is written for the
+ * web; a sport gets a page only when it has season programs. The questions at the bottom are
+ * answered from the same data (shared/sport-faq.ts) and are the FAQPage markup word for word.
  *
- * Lazy chunk, like the exercise library: the prerendered HTML holds the page while it loads. */
+ * The index reads the small sports.json; a sport page reads only its own file
+ * (client/src/lib/sport-program-data.ts), and the prerendered HTML holds the page while it loads.
+ * Print opens every day first, so the paper copy is the whole program. */
 
-const SPORTS = sportsJson as PublicSport[];
+const SPORTS = sportsJson as PublicSportSummary[];
 
-function bySlug(slug: string | undefined): PublicSport | undefined {
+/** The program sections in the order a year runs, each with the anchor its jump link uses. */
+const PHASE_ANCHOR: Record<string, string> = {
+  off_season: "off-season",
+  pre_season: "pre-season",
+  in_season: "in-season",
+  post_season: "post-season",
+  return_to_training: "return-to-training",
+};
+const GAME_DAY_ANCHOR = "game-day";
+const anchorFor = (p: PublicSportProgram) => (p.seasonPhase ? PHASE_ANCHOR[p.seasonPhase] ?? p.seasonPhase : GAME_DAY_ANCHOR);
+
+function bySlug(slug: string | undefined): PublicSportSummary | undefined {
   return SPORTS.find((s) => sportPath(s.slug) === `${SPORT_INDEX_PATH}/${slug}`);
+}
+
+/** A print shows every closed day too: the paper copy is the whole program, not the first day. */
+function openEveryDay(): void {
+  document.querySelectorAll("details[data-program-day]").forEach((d) => d.setAttribute("open", ""));
 }
 
 export function SportIndexPage() {
@@ -48,17 +75,21 @@ export function SportIndexPage() {
             {t("Strength and conditioning programs by sport")}
           </h1>
           <p className="mt-6 text-lg text-muted-foreground">
-            {t("Forge's own season programs, one for each part of the year, written from Forge's exercise library.")}
+            {t("Forge's own season programs for {count} sports: off-season, pre-season, in-season and post-season plans and a game-day warm-up, with every session, set and rep on the page.", {
+              count: SPORTS.length,
+            })}
           </p>
           <ul className="mt-8 grid gap-3 sm:grid-cols-2">
-            {PUBLIC_SPORTS.map((s) => (
+            {SPORTS.map((s) => (
               <li key={s.slug}>
                 <Link
                   href={sportPath(s.slug)}
-                  className="flex items-center justify-between rounded-lg border border-border p-4 font-semibold text-foreground hover:border-primary"
+                  onPointerEnter={() => prefetchSportData(s.slug)}
+                  onFocus={() => prefetchSportData(s.slug)}
+                  className="flex items-center justify-between gap-3 rounded-lg border border-border p-4 font-semibold text-foreground hover:border-primary"
                 >
                   {t("{sport} strength and conditioning", { sport: t(s.name) })}
-                  <ArrowRight className="h-4 w-4 text-primary" />
+                  <ArrowRight className="h-4 w-4 shrink-0 text-primary" />
                 </Link>
               </li>
             ))}
@@ -70,21 +101,31 @@ export function SportIndexPage() {
 }
 
 export default function SportPage() {
-  const t = useT();
   const { slug } = useParams<{ slug: string }>();
-  const sport = bySlug(slug);
+  const summary = bySlug(slug);
   usePageMeta(
-    sport
-      ? { ...sportMeta(sport), path: sportPath(sport.slug), image: "/marketing/shot-program-builder.png" }
+    summary
+      ? { ...sportMeta(summary), path: sportPath(summary.slug), image: "/marketing/shot-program-builder.png" }
       : { title: "Sport not found", description: "Forge has no program page for that sport.", noindex: true },
   );
-  if (!sport) return <NotFound />;
+  if (!summary) return <NotFound />;
+  // Suspends until this sport's file lands; the route's fallback keeps the prerendered page up.
+  return <SportProgramsPage sport={readSportData(summary.slug)} />;
+}
+
+function SportProgramsPage({ sport }: { sport: PublicSport }) {
+  const t = useT();
+  useEffect(() => {
+    window.addEventListener("beforeprint", openEveryDay);
+    return () => window.removeEventListener("beforeprint", openEveryDay);
+  }, []);
   const positions = [...new Set(sport.programs.flatMap((p) => p.positions))];
+  const sportLower = t(sport.name).toLowerCase();
   return (
     <MarketingShell>
-      <article className="px-4 pb-16 pt-14 md:px-8 md:pt-20">
+      <article className="print-paper px-4 pb-16 pt-14 md:px-8 md:pt-20 print:p-0">
         <div className="mx-auto max-w-3xl">
-          <nav aria-label={t("Breadcrumb")} className="text-sm text-muted-foreground">
+          <nav aria-label={t("Breadcrumb")} className="text-sm text-muted-foreground print:hidden">
             <Link href={SPORT_INDEX_PATH} className="hover:text-foreground">{t("Programs by sport")}</Link>
             <span aria-hidden> / </span>
             <span>{t(sport.name)}</span>
@@ -93,78 +134,99 @@ export default function SportPage() {
             {t("{sport} strength and conditioning program", { sport: t(sport.name) })}
           </h1>
           <p className="mt-6 text-lg text-muted-foreground">
-            {t("Forge has {count} {sport} programs: one for each part of the year and a game-day warm-up. A coach assigns one to the team and can change any exercise, set or rep in the program builder.", {
+            {t("Forge has {count} {sport} programs: one for each part of the year and a game-day warm-up. Every session is below, with its sets, reps, load and rest. A coach assigns one to the team and can change any exercise, set or rep in the program builder.", {
               count: sport.programs.length,
-              sport: t(sport.name).toLowerCase(),
+              sport: sportLower,
             })}
           </p>
           {positions.length > 0 && (
             <p className="mt-3 text-muted-foreground">
-              {t("Exercises change by position: {positions}.", { positions: positions.join(", ") })}
+              {t("Exercises change by {kind}: {positions}.", { kind: t(sport.versionsBy), positions: positions.join(", ") })}
             </p>
           )}
 
+          <div className="mt-6 flex flex-wrap items-center gap-2 print:hidden">
+            {sport.programs.map((p) => (
+              <a
+                key={p.name}
+                href={`#${anchorFor(p)}`}
+                className="rounded-full border border-border px-3 py-1 text-sm text-foreground hover:border-primary"
+              >
+                {p.seasonPhase ? t(SEASON_PHASE_LABEL[p.seasonPhase] ?? p.seasonPhase) : t("Game day")}
+              </a>
+            ))}
+            <a href="#questions" className="rounded-full border border-border px-3 py-1 text-sm text-foreground hover:border-primary">
+              {t("Questions")}
+            </a>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              className="ml-auto"
+              onClick={() => {
+                openEveryDay();
+                window.print();
+              }}
+            >
+              <Printer className="mr-2 h-4 w-4" />
+              {t("Print this program")}
+            </Button>
+          </div>
+
           {sport.programs.map((p) => (
-            <section key={p.name} className="mt-12 border-t border-border pt-8">
-              <h2 className="font-display text-2xl font-bold uppercase tracking-wide">{p.name}</h2>
-              <p className="mt-2 flex items-center gap-2 text-sm text-muted-foreground">
-                <CalendarCheck className="h-4 w-4 text-primary" />
-                {p.seasonPhase ? `${t(SEASON_PHASE_LABEL[p.seasonPhase] ?? p.seasonPhase)} · ` : ""}
-                {t("{weeks} weeks, {days} days a week", { weeks: p.weeks, days: p.daysPerWeek })}
-              </p>
-              <p className="mt-4 text-foreground">{p.note}</p>
-              {p.blocks.length > 1 && (
-                <ul className="mt-4 list-disc space-y-1 pl-6 text-sm text-muted-foreground">
-                  {p.blocks.map((b) => (
-                    <li key={b}>{b}</li>
-                  ))}
-                </ul>
-              )}
-              {p.sampleDay && (
-                <div className="mt-6 overflow-x-auto rounded-lg border border-border">
-                  <table className="w-full text-left text-sm">
-                    <caption className="px-4 pt-3 text-left font-semibold text-foreground">
-                      {t("Example session: {title}", { title: p.sampleDay.title })}
-                    </caption>
-                    <thead className="text-xs uppercase tracking-wide text-muted-foreground">
-                      <tr>
-                        <th scope="col" className="px-4 py-2 font-semibold">{t("Exercise")}</th>
-                        <th scope="col" className="px-4 py-2 font-semibold">{t("Sets")}</th>
-                        <th scope="col" className="px-4 py-2 font-semibold">{t("Reps")}</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {p.sampleDay.exercises.map((x, i) => (
-                        <tr key={`${x.name}-${i}`} className="border-t border-border/60">
-                          <td className="px-4 py-2 text-foreground">
-                            {x.slug ? (
-                              <Link href={exercisePath(x.slug)} className="hover:text-primary hover:underline">
-                                {t.exercise(x.name)}
-                              </Link>
-                            ) : (
-                              t.exercise(x.name)
-                            )}
-                          </td>
-                          <td className="px-4 py-2 text-muted-foreground">{x.sets ?? ""}</td>
-                          <td className="px-4 py-2 text-muted-foreground">{x.reps ?? ""}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              )}
-            </section>
+            <ProgramSection key={p.name} program={p} versionsBy={sport.versionsBy} />
           ))}
 
-          <section className="mt-12 border-t border-border pt-8">
+          {sport.faq.length > 0 && (
+            <section id="questions" className="mt-12 scroll-mt-24 border-t border-border pt-8">
+              <h2 className="font-display text-2xl font-bold uppercase tracking-wide">
+                {t("{sport} strength and conditioning questions", { sport: t(sport.name) })}
+              </h2>
+              <p className="mt-2 text-sm text-muted-foreground">{t("Answered from the programs on this page.")}</p>
+              <div className="mt-6 space-y-6">
+                {sport.faq.map((f) => (
+                  <div key={f.question}>
+                    <h3 className="font-semibold text-foreground">{f.question}</h3>
+                    <p className="mt-2 text-muted-foreground">{f.answer}</p>
+                  </div>
+                ))}
+              </div>
+            </section>
+          )}
+
+          {sport.research.length > 0 && (
+            <section className="mt-12 border-t border-border pt-8">
+              <h2 className="flex items-center gap-2 font-display text-2xl font-bold uppercase tracking-wide">
+                <BookOpen className="h-5 w-5 text-primary" />
+                {t("The research behind these programs")}
+              </h2>
+              <p className="mt-2 text-sm text-muted-foreground">
+                {t("{count} published studies the programs draw on, from Forge's research review.", { count: sport.research.length })}
+              </p>
+              <ul className="mt-4 space-y-2 text-sm">
+                {sport.research.map((r) => (
+                  <li key={r.id} className="text-muted-foreground">
+                    {r.firstAuthor} ({r.year}).{" "}
+                    <a href={r.url} target="_blank" rel="noopener noreferrer" className="text-foreground hover:text-primary hover:underline">
+                      {r.title}
+                    </a>{" "}
+                    <span className="italic">{r.journal}</span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+
+          <section className="mt-12 border-t border-border pt-8 print:hidden">
             <h2 className="font-display text-2xl font-bold uppercase tracking-wide">{t("More for coaches")}</h2>
             <ul className="mt-4 space-y-2 text-sm">
               <li><Link href="/in-season-template" className="text-primary hover:underline">{t("Free in-season lifting template")}</Link></li>
               <li><Link href={EXERCISE_INDEX_PATH} className="text-primary hover:underline">{t("Exercise library")}</Link></li>
               <li><Link href={CARA_PATH} className="text-primary hover:underline">{t("NCAA CARA hour tracking")}</Link></li>
-              {PUBLIC_SPORTS.filter((s) => s.slug !== sport.slug).map((s) => (
+              <li><Link href={SPORT_INDEX_PATH} className="text-primary hover:underline">{t("Programs for every sport")}</Link></li>
+              {SPORTS.filter((s) => s.slug !== sport.slug).map((s) => (
                 <li key={s.slug}>
-                  <Link href={sportPath(s.slug)} className="text-primary hover:underline">
+                  <Link href={sportPath(s.slug)} onPointerEnter={() => prefetchSportData(s.slug)} className="text-primary hover:underline">
                     {t("{sport} strength and conditioning", { sport: t(s.name) })}
                   </Link>
                 </li>
@@ -172,7 +234,7 @@ export default function SportPage() {
             </ul>
           </section>
 
-          <div className="mt-12 rounded-xl border border-border bg-surface p-6">
+          <div className="mt-12 rounded-xl border border-border bg-surface p-6 print:hidden">
             <p className="font-semibold text-foreground">{t("Run this with your team in Forge")}</p>
             <SignupCta className="mt-4">
               {t("Get Started")}
@@ -182,5 +244,204 @@ export default function SportPage() {
         </div>
       </article>
     </MarketingShell>
+  );
+}
+
+function ProgramSection({ program: p, versionsBy }: { program: PublicSportProgram; versionsBy: string }) {
+  const t = useT();
+  const firstDay = p.blocks[0]?.days[0];
+  return (
+    <section id={anchorFor(p)} className="mt-12 scroll-mt-24 border-t border-border pt-8 print:break-before-page">
+      <h2 className="font-display text-2xl font-bold uppercase tracking-wide">{p.name}</h2>
+      <p className="mt-2 flex items-center gap-2 text-sm text-muted-foreground">
+        <CalendarCheck className="h-4 w-4 text-primary" />
+        {p.seasonPhase ? `${t(SEASON_PHASE_LABEL[p.seasonPhase] ?? p.seasonPhase)} · ` : ""}
+        {programLength(p, t)}
+      </p>
+      <p className="mt-4 text-foreground">{p.note}</p>
+      {p.audience && <p className="mt-2 text-sm text-muted-foreground">{p.audience}</p>}
+
+      {p.postSeason && p.postSeason.guidance.length > 0 && (
+        <ul className="mt-4 list-disc space-y-1 pl-6 text-foreground">
+          {p.postSeason.guidance.map((g) => (
+            <li key={g}>{g}</li>
+          ))}
+        </ul>
+      )}
+
+      {p.blocks.map((b) => (
+        <div key={b.name} className="mt-8">
+          {(p.blocks.length > 1 || b.days.length > 1) && (
+            <h3 className="font-semibold text-foreground">
+              {b.name}
+              {b.weeks.length > 1 && (
+                <span className="ml-2 text-sm font-normal text-muted-foreground">
+                  {t("Weeks {from}-{to}", { from: b.weeks[0], to: b.weeks[b.weeks.length - 1] })}
+                </span>
+              )}
+            </h3>
+          )}
+          {b.lighterWeekNote && <p className="mt-1 text-sm text-muted-foreground">{b.lighterWeekNote}</p>}
+          <div className="mt-3 space-y-3">
+            {b.days.map((d) => (
+              <DayDetails key={d.title} day={d} open={d === firstDay} />
+            ))}
+          </div>
+        </div>
+      ))}
+
+      {p.postSeason && p.postSeason.optionalSessions.length > 0 && (
+        <div className="mt-8">
+          <h3 className="font-semibold text-foreground">{t("Optional sessions")}</h3>
+          <div className="mt-3 space-y-3">
+            {p.postSeason.optionalSessions.map((d) => (
+              <DayDetails key={d.title} day={d} open={false} />
+            ))}
+          </div>
+        </div>
+      )}
+
+      {p.positionLayers.length > 0 && (
+        <div className="mt-8">
+          <h3 className="font-semibold text-foreground">{t("Changes by {kind}", { kind: t(versionsBy) })}</h3>
+          <ul className="mt-3 space-y-3 text-sm">
+            {p.positionLayers.map((l) => (
+              <li key={l.position} className="rounded-lg border border-border p-3">
+                <p className="font-semibold capitalize text-foreground">{l.position}</p>
+                {l.swaps.map((s) => (
+                  <p key={`${s.replace}-${s.with}`} className="mt-1 text-muted-foreground">
+                    <ExerciseName name={s.with} slug={s.withSlug} /> {t("instead of")}{" "}
+                    <ExerciseName name={s.replace} slug={s.replaceSlug} />. {s.reason}
+                  </p>
+                ))}
+                {l.addCare.length > 0 && (
+                  <p className="mt-1 text-muted-foreground">
+                    {t("Added after the main work:")}{" "}
+                    {l.addCare.map((c, i) => (
+                      <span key={c.name}>
+                        {i > 0 && ", "}
+                        <ExerciseName name={c.name} slug={c.slug} /> {prescription(c)}
+                      </span>
+                    ))}
+                  </p>
+                )}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      {p.girlsTeam && (
+        <div className="mt-8">
+          <h3 className="font-semibold text-foreground">{t("Girls' team")}</h3>
+          <p className="mt-2 text-sm text-muted-foreground">{p.girlsTeam.note}</p>
+          <ItemList items={p.girlsTeam.addWarmup} />
+        </div>
+      )}
+    </section>
+  );
+}
+
+/** "8 weeks, 3 days a week"; a post-season with no set days says its length; the game-day
+ * warm-up is one session. */
+function programLength(p: PublicSportProgram, t: ReturnType<typeof useT>): string {
+  if (p.daysPerWeek) return t("{weeks} weeks, {days} days a week", { weeks: p.weeks, days: p.daysPerWeek });
+  if (p.seasonPhase) return t("{weeks} weeks", { weeks: p.weeks });
+  return t("One session on game day");
+}
+
+const SECONDS_PER_MINUTE = 60;
+
+/** "20 s", "2 min", "2 min 30 s". */
+function duration(seconds: number): string {
+  if (seconds < SECONDS_PER_MINUTE) return `${seconds} s`;
+  const min = Math.floor(seconds / SECONDS_PER_MINUTE);
+  const rest = seconds % SECONDS_PER_MINUTE;
+  return rest ? `${min} min ${rest} s` : `${min} min`;
+}
+
+/** "3 × 5", "2 × 20 s", "1 × 10 each way": what the program prescribes, never more. */
+function prescription(x: PublicProgramItem): string {
+  const amount = x.reps ?? (x.seconds != null ? duration(x.seconds) : null);
+  if (x.sets != null && amount) return `${x.sets} × ${amount}`;
+  if (amount) return amount;
+  return x.sets != null ? `${x.sets} ×` : "";
+}
+
+function ExerciseName({ name, slug }: { name: string; slug: string | null }) {
+  const t = useT();
+  return slug ? (
+    <Link href={exercisePath(slug)} className="text-foreground hover:text-primary hover:underline">
+      {t.exercise(name)}
+    </Link>
+  ) : (
+    <span className="text-foreground">{t.exercise(name)}</span>
+  );
+}
+
+function DayDetails({ day, open }: { day: PublicProgramDay; open: boolean }) {
+  const t = useT();
+  return (
+    <details data-program-day="" open={open} className="group rounded-lg border border-border">
+      <summary className="flex cursor-pointer list-none items-start justify-between gap-3 px-4 py-3">
+        <span>
+          <span className="font-semibold text-foreground">{day.title}</span>
+          {day.focus && <span className="block text-sm text-muted-foreground">{day.focus}</span>}
+        </span>
+        <ChevronDown aria-hidden className="mt-1 h-4 w-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-180 print:hidden" />
+      </summary>
+      <div className="border-t border-border px-4 pb-4">
+        {day.warmup.length > 0 && (
+          <details data-program-day="" className="mt-3">
+            <summary className="cursor-pointer text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+              {t("Warm-up: {count} drills", { count: day.warmup.length })}
+            </summary>
+            <ItemList items={day.warmup} />
+          </details>
+        )}
+        {day.exercises.length > 0 && (
+          <>
+            <h4 className="mt-4 text-xs font-semibold uppercase tracking-wide text-muted-foreground">{t("Main work")}</h4>
+            <ul className="mt-1 divide-y divide-border/60 text-sm">
+              {day.exercises.map((x, i) => (
+                <li key={`${x.name}-${i}`} className="py-2 print:break-inside-avoid sm:grid sm:grid-cols-[1fr_auto] sm:gap-4">
+                  <div>
+                    <ExerciseName name={x.name} slug={x.slug} />
+                    {x.note && <span className="block text-xs text-muted-foreground">{x.note}</span>}
+                  </div>
+                  <p className="text-muted-foreground sm:text-right">
+                    {[prescription(x), x.load, x.rest ? t("rest {time}", { time: x.rest }) : null].filter(Boolean).join(" · ")}
+                  </p>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+        {day.care.length > 0 && (
+          <>
+            <h4 className="mt-4 text-xs font-semibold uppercase tracking-wide text-muted-foreground">{t("End-of-session care")}</h4>
+            <ItemList items={day.care} />
+          </>
+        )}
+        {day.skillNotes && (
+          <p className="mt-4 text-sm text-muted-foreground">{day.skillNotes}</p>
+        )}
+      </div>
+    </details>
+  );
+}
+
+function ItemList({ items }: { items: PublicProgramItem[] }) {
+  return (
+    <ul className="mt-2 space-y-1 text-sm">
+      {items.map((x, i) => (
+        <li key={`${x.name}-${i}`} className="text-muted-foreground">
+          <ExerciseName name={x.name} slug={x.slug} />
+          {prescription(x) && <span className="whitespace-nowrap"> · {prescription(x)}</span>}
+          {x.load && <span> · {x.load}</span>}
+          {x.note && <span className="block text-xs">{x.note}</span>}
+        </li>
+      ))}
+    </ul>
   );
 }

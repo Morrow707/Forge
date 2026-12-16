@@ -29,7 +29,17 @@ export default defineConfig({
     outDir: path.resolve(import.meta.dirname, "dist", "prerender"),
     emptyOutDir: true,
     target: "node20",
-    rollupOptions: { output: { format: "es" } },
+    rollupOptions: {
+      output: { format: "es" },
+      // This build is one file on purpose and hands every sport page's data in up front
+      // (entry-prerender.tsx, provideSportData); the browser build splits the same files one per
+      // sport. Rollup warns once per file that the browser's lazy import cannot split here, which
+      // is exactly the intent, so that one message is dropped and every other warning is kept.
+      onwarn(warning, warn) {
+        if (warning.message.includes("dynamic import will not move module into another chunk")) return;
+        warn(warning);
+      },
+    },
   },
   ssr: {
     // Everything under node_modules is left to Node to resolve at run time, except packages

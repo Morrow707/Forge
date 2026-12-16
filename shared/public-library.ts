@@ -31,6 +31,56 @@ export type PublicExercise = {
   camera: CameraMode;
   /** Set when this lift is one of the four with a sensor-checked filming guide. */
   validatedMovementSlug: string | null;
+  /** The sport pages whose season programs use this exercise (main work, care or warm-up). */
+  inSportPrograms: string[];
+};
+
+/** One line of a session: an exercise with whatever the program prescribes for it. */
+export type PublicProgramItem = {
+  name: string;
+  /** The exercise page for it, when the item is in the public library. */
+  slug: string | null;
+  sets: number | null;
+  reps: string | null;
+  seconds: number | null;
+  load: string | null;
+  rest: string | null;
+  note: string | null;
+};
+
+export type PublicProgramDay = {
+  title: string;
+  focus: string;
+  warmup: PublicProgramItem[];
+  exercises: PublicProgramItem[];
+  /** "End-of-session care" (server/season-program-structure.ts): done after the main work. */
+  care: PublicProgramItem[];
+  skillNotes: string | null;
+};
+
+export type PublicProgramBlock = {
+  name: string;
+  weeks: number[];
+  lighterWeek: number | null;
+  lighterWeekNote: string | null;
+  days: PublicProgramDay[];
+};
+
+/** A position's version of the program (shared/season-program-layers.ts applies it in the app). */
+export type PublicPositionLayer = {
+  position: string;
+  swaps: { replace: string; with: string; reason: string; replaceSlug: string | null; withSlug: string | null }[];
+  addCare: PublicProgramItem[];
+};
+
+/** A paper the program cites, from the research review (server/seed-data/research-review). */
+export type PublicResearchSource = {
+  id: string;
+  firstAuthor: string;
+  year: number;
+  journal: string;
+  title: string;
+  url: string;
 };
 
 export type PublicSportProgram = {
@@ -38,37 +88,72 @@ export type PublicSportProgram = {
   /** Null for a program that is not tied to a part of the season (the game-day warm-ups). */
   seasonPhase: string | null;
   weeks: number;
-  daysPerWeek: number;
+  /** Null for the game-day warm-up, which is one session on game day. */
+  daysPerWeek: number | null;
   audience: string;
   note: string;
   positions: string[];
-  blocks: string[];
-  sampleDay: {
-    title: string;
-    focus: string;
-    exercises: { name: string; sets: number | null; reps: string | null; slug: string | null }[];
-  } | null;
+  blocks: PublicProgramBlock[];
+  positionLayers: PublicPositionLayer[];
+  girlsTeam: { note: string; addWarmup: PublicProgramItem[] } | null;
+  postSeason: { guidance: string[]; optionalSessions: PublicProgramDay[] } | null;
 };
 
-export type PublicSportDef = {
-  slug: string;
-  name: string;
+export type PublicFaqItem = { question: string; answer: string };
+
+export type PublicSportDef = PublicSportLink & {
   /** The `sport` values on the season programs that belong to this page. */
   seasonProgramSports: string[];
+  /** What the page's questions call the athletes ("throwers", not "track throws athletes"). */
+  athletes: string;
+  /** What the program's versions are by: a position, an event, a weight class. */
+  versionsBy: string;
+  /** What a competition is called in the sport: a game, a meet, a match, a round. */
+  competition: string;
 };
 
-export type PublicSport = PublicSportDef & { programs: PublicSportProgram[] };
+/** What every list of sports needs: the index page, the route heads, the sitemap. Small, so the
+ * index page does not carry every session of every sport. */
+export type PublicSportSummary = PublicSportDef & {
+  programs: { name: string; seasonPhase: string | null; weeks: number; daysPerWeek: number | null }[];
+};
 
-/** The sports with a page, in the order Scott listed them. A sport is added here only once Forge
- * has season programs for it (the generator refuses a sport with none). */
-export const PUBLIC_SPORTS: PublicSportDef[] = [
-  { slug: "baseball", name: "Baseball", seasonProgramSports: ["Baseball"] },
-  { slug: "softball", name: "Softball", seasonProgramSports: ["Softball"] },
-  { slug: "football", name: "Football", seasonProgramSports: ["American Football", "Football"] },
-  { slug: "basketball", name: "Basketball", seasonProgramSports: ["Basketball"] },
-  { slug: "volleyball", name: "Volleyball", seasonProgramSports: ["Volleyball"] },
-  { slug: "wrestling", name: "Wrestling", seasonProgramSports: ["Wrestling"] },
-  { slug: "soccer", name: "Soccer", seasonProgramSports: ["Soccer"] },
+/** One sport page's whole data, in its own file (shared/public-library/sports/<slug>.json), so a
+ * sport page loads only its own sport. */
+export type PublicSport = PublicSportDef & {
+  programs: PublicSportProgram[];
+  faq: PublicFaqItem[];
+  research: PublicResearchSource[];
+};
+
+/** A sport with a page: its address and its name. The list the home page, the exercise pages and
+ * the sport pages link from, in Scott's order (his first seven, then every other sport Forge has
+ * season programs for, 2026-12-16). Only the two fields a link needs, because the home page is on
+ * the first paint (bundle-budget.test.ts); what the generator needs per sport is in
+ * shared/public-sport-defs.ts, held to this list by public-library.test.ts. */
+export type PublicSportLink = { slug: string; name: string };
+
+export const PUBLIC_SPORTS: PublicSportLink[] = [
+  { slug: "baseball", name: "Baseball" },
+  { slug: "softball", name: "Softball" },
+  { slug: "football", name: "Football" },
+  { slug: "basketball", name: "Basketball" },
+  { slug: "volleyball", name: "Volleyball" },
+  { slug: "wrestling", name: "Wrestling" },
+  { slug: "soccer", name: "Soccer" },
+  { slug: "ice-hockey", name: "Ice Hockey" },
+  { slug: "lacrosse", name: "Lacrosse" },
+  { slug: "field-hockey", name: "Field Hockey" },
+  { slug: "rugby", name: "Rugby" },
+  { slug: "track-sprints", name: "Track Sprints and Hurdles" },
+  { slug: "track-jumps", name: "Track Jumps" },
+  { slug: "track-throws", name: "Track Throws" },
+  { slug: "cross-country", name: "Cross Country and Distance" },
+  { slug: "swimming", name: "Swimming" },
+  { slug: "rowing", name: "Rowing" },
+  { slug: "tennis", name: "Tennis" },
+  { slug: "golf", name: "Golf" },
+  { slug: "cheer-and-dance", name: "Cheer and Dance" },
 ];
 
 /** "Barbell Hip Thrust (Paused)" -> "barbell-hip-thrust-paused". */

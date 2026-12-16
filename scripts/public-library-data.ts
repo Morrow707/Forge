@@ -5,7 +5,9 @@
  *
  * Output (committed, never hand-edited):
  *   shared/public-library/exercises.json  one entry per visible Forge library exercise
- *   shared/public-library/sports.json     the Forge season programs for the sports with a page
+ *   shared/public-library/sports.json     one line per sport with a page (the index and the heads)
+ *   shared/public-library/sports/<slug>.json  that sport's season programs, every session in full
+ *   shared/public-library/sport-faqs.json the questions each sport page answers (the FAQPage markup)
  *
  * NOTHING HERE IS WRITTEN FOR THE WEB. Every field is copied from the library the app already
  * serves (server/seed.ts's three exercise arrays, minus the ones the 2026-11-22 review hid) and
@@ -19,13 +21,21 @@ import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { HIDDEN_EXERCISE_NAMES } from "../shared/library-review-2026-11-22";
 import { MOVEMENTS } from "../shared/movement-library";
+import { PUBLIC_SPORT_DEFS } from "../shared/public-sport-defs";
 import {
   PUBLIC_SPORTS,
   slugForExercise,
   type PublicExercise,
+  type PublicFaqItem,
+  type PublicProgramDay,
+  type PublicProgramItem,
+  type PublicResearchSource,
   type PublicSport,
+  type PublicSportProgram,
+  type PublicSportSummary,
   type CameraMode,
 } from "../shared/public-library";
+import { sportFaq } from "../shared/sport-faq";
 
 const ROOT = join(import.meta.dirname, "..");
 const SEED = readFileSync(join(ROOT, "server", "seed.ts"), "utf8");
@@ -95,31 +105,163 @@ function cameraModeFor(e: SeedExercise, filmable: Set<string>): CameraMode {
   return "bar";
 }
 
-type SeasonExercise = { exercise: string; sets: number | null; reps: string | number | null };
+/** One item of a season program, in any of its lists (warm-up, main work, care). */
+type SeasonItem = {
+  exercise: string;
+  sets?: number | null;
+  reps?: string | number | null;
+  seconds?: number | null;
+  load?: string | null;
+  rest?: string | null;
+  note?: string | null;
+};
+type SeasonDay = { title: string; focus: string; warmup?: SeasonItem[]; exercises?: SeasonItem[]; care?: SeasonItem[]; skillNotes?: string | null };
 type SeasonProgram = {
   name: string;
   sport: string | null;
   seasonPhase: string | null;
   weeks: number;
-  daysPerWeek: number;
+  daysPerWeek: number | null;
   audience: string;
   note: string;
   positions?: string[];
-  blocks: { name: string; days: { title: string; focus: string; exercises: SeasonExercise[] }[] }[];
+  blocks: { name: string; weeks?: number[]; lighterWeek?: number | null; lighterWeekNote?: string | null; days: SeasonDay[] }[];
+  positionLayers?: Record<string, { swaps?: { replace: string; with: string; reason: string }[]; addCare?: SeasonItem[] }>;
+  girlsTeam?: { note: string; addWarmup?: SeasonItem[] } | null;
+  postSeason?: { guidance?: string[]; optionalSessions?: SeasonDay[] } | null;
+  evidence?: string[];
 };
+
+const PROGRAM_DIR = join(ROOT, "server", "seed-data", "season-programs");
+
+/** Three position names the app stores as a group's short tag read as a sentence fragment on a
+ * page ("pitcher, catcher, position"); the page says who they are. */
+const POSITION_LABEL: Record<string, string> = {
+  position: "position players",
+  field: "field players",
+  skill: "skill players",
+};
+const positionLabel = (name: string) => POSITION_LABEL[name] ?? name;
+const RESEARCH_DIR = join(ROOT, "server", "seed-data", "research-review");
+const PUBMED = "https://pubmed.ncbi.nlm.nih.gov";
+
+/** Every paper the research review fetched, by its "PMID:<n>" id. */
+function researchSources(): Map<string, PublicResearchSource> {
+  type Source = { id: string; firstAuthor: string; year: number; journal: string; title: string };
+  const all: Source[] = readdirSync(RESEARCH_DIR)
+    .filter((f) => f.endsWith(".json"))
+    .sort()
+    .flatMap((f) => JSON.parse(readFileSync(join(RESEARCH_DIR, f), "utf8")).sources ?? []);
+  return new Map(
+    all
+      .filter((s) => s.id.startsWith("PMID:"))
+      .map((s) => [
+        s.id,
+        { id: s.id, firstAuthor: s.firstAuthor, year: s.year, journal: s.journal, title: s.title, url: `${PUBMED}/${s.id.slice("PMID:".length)}/` },
+      ]),
+  );
+}
 
 /** The whole public library, built from the seed and the season programs. Pure apart from reading
  * the repo's own files, so the test can run it and compare with the committed JSON. */
-export function buildPublicLibrary(): { exercises: PublicExercise[]; sports: PublicSport[] } {
+export function buildPublicLibrary(): {
+  exercises: PublicExercise[];
+  sportSummaries: PublicSportSummary[];
+  sports: PublicSport[];
+  faqs: Record<string, PublicFaqItem[]>;
+} {
   const hidden = new Set<string>(HIDDEN_EXERCISE_NAMES);
   const filmable = filmableNames();
   const validatedByName = new Map(MOVEMENTS.map((m) => [m.name.toLowerCase(), m.slug]));
 
   const seen = new Set<string>();
-  const exercises: PublicExercise[] = ["seedExercises", "combinationExercises", "expansionExercises"]
+  const base = ["seedExercises", "combinationExercises", "expansionExercises"]
     .flatMap((n) => seedArray<SeedExercise>(n))
     .filter((e) => !hidden.has(e.name) && (e.instructions ?? "").trim().length > 0)
-    .filter((e) => (seen.has(e.name) ? false : (seen.add(e.name), true)))
+    .filter((e) => (seen.has(e.name) ? false : (seen.add(e.name), true)));
+  const slugs = new Set(base.map((e) => slugForExercise(e.name)));
+  if (slugs.size !== base.length) throw new Error("Two exercises slug to the same page");
+  const slugFor = (name: string) => (slugs.has(slugForExercise(name)) ? slugForExercise(name) : null);
+
+  const item = (x: SeasonItem): PublicProgramItem => ({
+    name: x.exercise,
+    slug: slugFor(x.exercise),
+    sets: x.sets ?? null,
+    reps: x.reps == null ? null : String(x.reps),
+    seconds: x.seconds ?? null,
+    load: x.load ?? null,
+    rest: x.rest ?? null,
+    note: x.note ? tidy(x.note) : null,
+  });
+  const day = (d: SeasonDay): PublicProgramDay => ({
+    title: d.title,
+    focus: tidy(d.focus),
+    warmup: (d.warmup ?? []).map(item),
+    exercises: (d.exercises ?? []).map(item),
+    care: (d.care ?? []).map(item),
+    skillNotes: d.skillNotes ? tidy(d.skillNotes) : null,
+  });
+
+  const research = researchSources();
+  const programs: SeasonProgram[] = readdirSync(PROGRAM_DIR)
+    .filter((f) => f.endsWith(".json"))
+    .sort()
+    .flatMap((f) => JSON.parse(readFileSync(join(PROGRAM_DIR, f), "utf8")).programs);
+
+  const usedBy = new Map<string, Set<string>>();
+  const sports: PublicSport[] = PUBLIC_SPORT_DEFS.map((s) => {
+    const own = programs.filter((p) => p.sport != null && s.seasonProgramSports.includes(p.sport));
+    const full: PublicSportProgram[] = own.map((p) => ({
+      name: p.name,
+      seasonPhase: p.seasonPhase,
+      weeks: p.weeks,
+      daysPerWeek: p.daysPerWeek ?? null,
+      audience: tidy(p.audience),
+      note: tidy(p.note),
+      positions: (p.positions ?? []).map(positionLabel),
+      blocks: p.blocks.map((b) => ({
+        name: b.name,
+        weeks: b.weeks ?? [],
+        lighterWeek: b.lighterWeek ?? null,
+        lighterWeekNote: b.lighterWeekNote ? tidy(b.lighterWeekNote) : null,
+        days: b.days.map(day),
+      })),
+      positionLayers: Object.entries(p.positionLayers ?? {}).map(([position, layer]) => ({
+        position: positionLabel(position),
+        swaps: (layer.swaps ?? []).map((w) => ({
+          replace: w.replace,
+          with: w.with,
+          reason: tidy(w.reason),
+          replaceSlug: slugFor(w.replace),
+          withSlug: slugFor(w.with),
+        })),
+        addCare: (layer.addCare ?? []).map(item),
+      })),
+      girlsTeam: p.girlsTeam ? { note: tidy(p.girlsTeam.note), addWarmup: (p.girlsTeam.addWarmup ?? []).map(item) } : null,
+      postSeason: p.postSeason
+        ? { guidance: (p.postSeason.guidance ?? []).map(tidy), optionalSessions: (p.postSeason.optionalSessions ?? []).map(day) }
+        : null,
+    }));
+    // Which exercise pages this sport's programs use, for the "in Forge's programs" links.
+    const items = full.flatMap((p) => [
+      ...p.blocks.flatMap((b) => b.days),
+      ...(p.postSeason?.optionalSessions ?? []),
+    ]).flatMap((d) => [...d.warmup, ...d.exercises, ...d.care]);
+    items.forEach((x) => {
+      if (x.slug) usedBy.set(x.slug, (usedBy.get(x.slug) ?? new Set()).add(s.slug));
+    });
+    const cited = [...new Set(own.flatMap((p) => p.evidence ?? []))]
+      .map((id) => research.get(id))
+      .filter((r): r is PublicResearchSource => r != null)
+      .sort((a, b) => b.year - a.year || a.firstAuthor.localeCompare(b.firstAuthor));
+    return { ...s, programs: full, faq: sportFaq(s, full), research: cited };
+  });
+
+  const sportWithoutPrograms = sports.find((s) => s.programs.length === 0);
+  if (sportWithoutPrograms) throw new Error(`No season programs found for ${sportWithoutPrograms.name}`);
+
+  const sportOrder = new Map(PUBLIC_SPORTS.map((s, i) => [s.slug, i]));
+  const exercises: PublicExercise[] = base
     .map((e) => ({
       slug: slugForExercise(e.name),
       name: e.name,
@@ -133,47 +275,21 @@ export function buildPublicLibrary(): { exercises: PublicExercise[]; sports: Pub
       cues: cuesFrom(e.instructions ?? ""),
       camera: cameraModeFor(e, filmable),
       validatedMovementSlug: validatedByName.get(e.name.toLowerCase()) ?? null,
+      inSportPrograms: [...(usedBy.get(slugForExercise(e.name)) ?? [])].sort(
+        (a, b) => (sportOrder.get(a) ?? 0) - (sportOrder.get(b) ?? 0),
+      ),
     }))
     .sort((a, b) => a.name.localeCompare(b.name));
 
-  const slugs = new Set(exercises.map((e) => e.slug));
-  if (slugs.size !== exercises.length) throw new Error("Two exercises slug to the same page");
-
-  const programs: SeasonProgram[] = readdirSync(join(ROOT, "server", "seed-data", "season-programs"))
-    .filter((f) => f.endsWith(".json"))
-    .sort()
-    .flatMap((f) => JSON.parse(readFileSync(join(ROOT, "server", "seed-data", "season-programs", f), "utf8")).programs);
-
-  const sports: PublicSport[] = PUBLIC_SPORTS.map((s) => ({
-    ...s,
-    programs: programs
-      .filter((p) => p.sport != null && s.seasonProgramSports.includes(p.sport))
-      .map((p) => ({
-        name: p.name,
-        seasonPhase: p.seasonPhase,
-        weeks: p.weeks,
-        daysPerWeek: p.daysPerWeek,
-        audience: tidy(p.audience),
-        note: tidy(p.note),
-        positions: p.positions ?? [],
-        blocks: p.blocks.map((b) => b.name),
-        // The first block's first day, as the example session on the page.
-        sampleDay: p.blocks[0]?.days[0]
-          ? {
-              title: p.blocks[0].days[0].title,
-              focus: p.blocks[0].days[0].focus,
-              exercises: p.blocks[0].days[0].exercises.map((x) => ({
-                name: x.exercise,
-                sets: x.sets,
-                reps: x.reps == null ? null : String(x.reps),
-                slug: slugs.has(slugForExercise(x.exercise)) ? slugForExercise(x.exercise) : null,
-              })),
-            }
-          : null,
-      })),
+  const sportSummaries: PublicSportSummary[] = sports.map(({ slug, name, seasonProgramSports, athletes, versionsBy, competition, programs: ps }) => ({
+    slug,
+    name,
+    seasonProgramSports,
+    athletes,
+    versionsBy,
+    competition,
+    programs: ps.map((p) => ({ name: p.name, seasonPhase: p.seasonPhase, weeks: p.weeks, daysPerWeek: p.daysPerWeek })),
   }));
-
-  const sportWithoutPrograms = sports.find((s) => s.programs.length === 0);
-  if (sportWithoutPrograms) throw new Error(`No season programs found for ${sportWithoutPrograms.name}`);
-  return { exercises, sports };
+  const faqs = Object.fromEntries(sports.map((s) => [s.slug, s.faq]));
+  return { exercises, sportSummaries, sports, faqs };
 }

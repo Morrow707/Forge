@@ -5,215 +5,39 @@
   "seasonProgramSports": [
    "Baseball"
   ],
+  "athletes": "baseball players",
+  "versionsBy": "position",
+  "competition": "game",
   "programs": [
    {
     "name": "Baseball Off-Season",
     "seasonPhase": "off_season",
     "weeks": 8,
-    "daysPerWeek": 3,
-    "audience": "For baseball players: pitchers, catchers and position players. Load a lift once the athlete can hold the weight and do the lift correctly and safely.",
-    "note": "Eight weeks in two 4-week blocks. Block 1 builds muscle and work capacity (moderate loads, 8-12 reps); block 2 builds basic strength (80-90% 1RM, 3-6 reps). Weeks 4 and 8 are lighter: drop one set from every exercise and use about 90% of that block's load. Rows and pulls outnumber presses, and every day ends with shoulder external rotation or hamstring work. Throwing itself is managed by pitch counts and rest days, not by this program.",
-    "positions": [
-     "pitcher",
-     "catcher",
-     "position"
-    ],
-    "blocks": [
-     "Block 1: Muscle and work capacity",
-     "Block 2: Basic strength"
-    ],
-    "sampleDay": {
-     "title": "Day 1: Lower and rotation",
-     "focus": "Rotational power, squat, single-leg",
-     "exercises": [
-      {
-       "name": "Medicine Ball Rotational Throw",
-       "sets": 3,
-       "reps": "5 each side",
-       "slug": "medicine-ball-rotational-throw"
-      },
-      {
-       "name": "Broad Jump",
-       "sets": 3,
-       "reps": "5",
-       "slug": "broad-jump"
-      },
-      {
-       "name": "Lateral Bound",
-       "sets": 3,
-       "reps": "4 each side",
-       "slug": "lateral-bound"
-      },
-      {
-       "name": "Lateral Hurdle Hop",
-       "sets": 3,
-       "reps": "6",
-       "slug": "lateral-hurdle-hop"
-      },
-      {
-       "name": "Goblet Squat",
-       "sets": 3,
-       "reps": "10",
-       "slug": "goblet-squat"
-      },
-      {
-       "name": "Single-Leg Romanian Deadlift",
-       "sets": 3,
-       "reps": "8 each side",
-       "slug": "single-leg-romanian-deadlift"
-      },
-      {
-       "name": "Lateral Lunge",
-       "sets": 3,
-       "reps": "8 each side",
-       "slug": "lateral-lunge"
-      },
-      {
-       "name": "Pallof Press",
-       "sets": 3,
-       "reps": "10 each side",
-       "slug": "pallof-press"
-      }
-     ]
-    }
+    "daysPerWeek": 3
    },
    {
     "name": "Baseball Pre-Season",
     "seasonPhase": "pre_season",
     "weeks": 4,
-    "daysPerWeek": 3,
-    "audience": "For baseball players: pitchers, catchers and position players. Load a lift once the athlete can hold the weight and do the lift correctly and safely.",
-    "note": "Four weeks of strength and power before the season: power lifts at 75-85% 1RM, core lifts at 85-90% for 2-5 reps, with full rest. Week 4 is lighter: drop one set and use about 90% of the load. Throwing volume rises now; arm care after every throwing day matters more than extra lifting.",
-    "positions": [
-     "pitcher",
-     "catcher",
-     "position"
-    ],
-    "blocks": [
-     "Pre-season: Strength and power"
-    ],
-    "sampleDay": {
-     "title": "Day 1: Lower and rotation",
-     "focus": "Fast rotation, jumps, heavy squat",
-     "exercises": [
-      {
-       "name": "Medicine Ball Rotational Throw",
-       "sets": 4,
-       "reps": "4 each side",
-       "slug": "medicine-ball-rotational-throw"
-      },
-      {
-       "name": "Broad Jump",
-       "sets": 3,
-       "reps": "4",
-       "slug": "broad-jump"
-      },
-      {
-       "name": "Lateral Bound",
-       "sets": 3,
-       "reps": "3 each side",
-       "slug": "lateral-bound"
-      },
-      {
-       "name": "Lateral Hurdle Hop",
-       "sets": 3,
-       "reps": "6",
-       "slug": "lateral-hurdle-hop"
-      },
-      {
-       "name": "Front Squat",
-       "sets": 4,
-       "reps": "3",
-       "slug": "front-squat"
-      },
-      {
-       "name": "Single-Leg Romanian Deadlift",
-       "sets": 3,
-       "reps": "5 each side",
-       "slug": "single-leg-romanian-deadlift"
-      }
-     ]
-    }
+    "daysPerWeek": 3
    },
    {
     "name": "Baseball In-Season",
     "seasonPhase": "in_season",
     "weeks": 4,
-    "daysPerWeek": 2,
-    "audience": "For baseball players: pitchers, catchers and position players. Load a lift once the athlete can hold the weight and do the lift correctly and safely.",
-    "note": "A 4-week maintenance block that repeats all season. Two short sessions a week. Put the heavy day 48-72 hours before a game, and keep the second day at least 48 hours from the next game. Week 4 is lighter: drop one set and use about 90% of the load, then start week 1 again. Pitchers count the day they pitch as a game: their heavy day goes 48-72 hours before their next outing, never the day after a long outing. Day 2 stays upper-light.",
-    "positions": [
-     "pitcher",
-     "catcher",
-     "position"
-    ],
-    "blocks": [
-     "In-season: Maintenance"
-    ],
-    "sampleDay": {
-     "title": "Day 1: Heavy (48-72 h before a game)",
-     "focus": "Keep strength with a few heavy sets",
-     "exercises": [
-      {
-       "name": "Medicine Ball Rotational Throw",
-       "sets": 3,
-       "reps": "3 each side",
-       "slug": "medicine-ball-rotational-throw"
-      },
-      {
-       "name": "Broad Jump",
-       "sets": 2,
-       "reps": "3",
-       "slug": "broad-jump"
-      },
-      {
-       "name": "Front Squat",
-       "sets": 3,
-       "reps": "3",
-       "slug": "front-squat"
-      },
-      {
-       "name": "Hex Bar Deadlift",
-       "sets": 2,
-       "reps": "3",
-       "slug": "hex-bar-deadlift"
-      },
-      {
-       "name": "Single-Arm Dumbbell Row",
-       "sets": 2,
-       "reps": "6 each side",
-       "slug": "single-arm-dumbbell-row"
-      }
-     ]
-    }
+    "daysPerWeek": 2
    },
    {
     "name": "Baseball Post-Season",
     "seasonPhase": "post_season",
     "weeks": 3,
-    "daysPerWeek": 2,
-    "audience": "For athletes finishing a baseball season.",
-    "note": "Active rest, not a lifting program. Three weeks to let the body and the schedule recover. Start the Baseball Off-Season program after this.",
-    "positions": [],
-    "blocks": [],
-    "sampleDay": null
+    "daysPerWeek": 2
    },
    {
     "name": "Baseball Game-Day Warm-Up",
     "seasonPhase": null,
     "weeks": 1,
-    "daysPerWeek": null,
-    "audience": "For athletes on a baseball team, on game or meet day.",
-    "note": "Game day. Time the pre-game warm-up to finish 10-15 minutes before the start. Warm-up benefits fade within minutes of sitting still: stay moving and covered, and if the wait runs past 15 minutes, repeat about 2 minutes of the last fast items before the start. The re-warm-up is for half-time, between periods, innings, sets or events. Order is RAMP: raise (easy movement that rehearses the session), activate and mobilize (dynamic only; no static hold over 30 seconds), then potentiate (build toward the first fast or heavy work).",
-    "positions": [],
-    "blocks": [
-     "Game day"
-    ],
-    "sampleDay": {
-     "title": "Pre-game warm-up",
-     "focus": "About 15-20 minutes, finishing 10-15 minutes before the start.",
-     "exercises": []
-    }
+    "daysPerWeek": null
    }
   ]
  },
@@ -223,215 +47,39 @@
   "seasonProgramSports": [
    "Softball"
   ],
+  "athletes": "softball players",
+  "versionsBy": "position",
+  "competition": "game",
   "programs": [
    {
     "name": "Softball Off-Season",
     "seasonPhase": "off_season",
     "weeks": 8,
-    "daysPerWeek": 3,
-    "audience": "For softball players: pitchers, catchers and position players. Load a lift once the athlete can hold the weight and do the lift correctly and safely.",
-    "note": "Eight weeks in two 4-week blocks. Block 1 builds muscle and work capacity (moderate loads, 8-12 reps); block 2 builds basic strength (80-90% 1RM, 3-6 reps). Weeks 4 and 8 are lighter: drop one set from every exercise and use about 90% of that block's load. Rows and pulls outnumber presses, and every day ends with shoulder external rotation or hamstring work. Windmill pitchers have no pitch-count rule, so track pitches and games and watch for pain and fatigue.",
-    "positions": [
-     "pitcher",
-     "catcher",
-     "position"
-    ],
-    "blocks": [
-     "Block 1: Muscle and work capacity",
-     "Block 2: Basic strength"
-    ],
-    "sampleDay": {
-     "title": "Day 1: Lower and rotation",
-     "focus": "Rotational power, squat, single-leg",
-     "exercises": [
-      {
-       "name": "Medicine Ball Rotational Throw",
-       "sets": 3,
-       "reps": "5 each side",
-       "slug": "medicine-ball-rotational-throw"
-      },
-      {
-       "name": "Broad Jump",
-       "sets": 3,
-       "reps": "5",
-       "slug": "broad-jump"
-      },
-      {
-       "name": "Lateral Bound",
-       "sets": 3,
-       "reps": "4 each side",
-       "slug": "lateral-bound"
-      },
-      {
-       "name": "Lateral Hurdle Hop",
-       "sets": 3,
-       "reps": "6",
-       "slug": "lateral-hurdle-hop"
-      },
-      {
-       "name": "Goblet Squat",
-       "sets": 3,
-       "reps": "10",
-       "slug": "goblet-squat"
-      },
-      {
-       "name": "Single-Leg Romanian Deadlift",
-       "sets": 3,
-       "reps": "8 each side",
-       "slug": "single-leg-romanian-deadlift"
-      },
-      {
-       "name": "Lateral Lunge",
-       "sets": 3,
-       "reps": "8 each side",
-       "slug": "lateral-lunge"
-      },
-      {
-       "name": "Pallof Press",
-       "sets": 3,
-       "reps": "10 each side",
-       "slug": "pallof-press"
-      }
-     ]
-    }
+    "daysPerWeek": 3
    },
    {
     "name": "Softball Pre-Season",
     "seasonPhase": "pre_season",
     "weeks": 4,
-    "daysPerWeek": 3,
-    "audience": "For softball players: pitchers, catchers and position players. Load a lift once the athlete can hold the weight and do the lift correctly and safely.",
-    "note": "Four weeks of strength and power before the season: power lifts at 75-85% 1RM, core lifts at 85-90% for 2-5 reps, with full rest. Week 4 is lighter: drop one set and use about 90% of the load. Throwing volume rises now; arm care after every throwing day matters more than extra lifting.",
-    "positions": [
-     "pitcher",
-     "catcher",
-     "position"
-    ],
-    "blocks": [
-     "Pre-season: Strength and power"
-    ],
-    "sampleDay": {
-     "title": "Day 1: Lower and rotation",
-     "focus": "Fast rotation, jumps, heavy squat",
-     "exercises": [
-      {
-       "name": "Medicine Ball Rotational Throw",
-       "sets": 4,
-       "reps": "4 each side",
-       "slug": "medicine-ball-rotational-throw"
-      },
-      {
-       "name": "Broad Jump",
-       "sets": 3,
-       "reps": "4",
-       "slug": "broad-jump"
-      },
-      {
-       "name": "Lateral Bound",
-       "sets": 3,
-       "reps": "3 each side",
-       "slug": "lateral-bound"
-      },
-      {
-       "name": "Lateral Hurdle Hop",
-       "sets": 3,
-       "reps": "6",
-       "slug": "lateral-hurdle-hop"
-      },
-      {
-       "name": "Front Squat",
-       "sets": 4,
-       "reps": "3",
-       "slug": "front-squat"
-      },
-      {
-       "name": "Single-Leg Romanian Deadlift",
-       "sets": 3,
-       "reps": "5 each side",
-       "slug": "single-leg-romanian-deadlift"
-      }
-     ]
-    }
+    "daysPerWeek": 3
    },
    {
     "name": "Softball In-Season",
     "seasonPhase": "in_season",
     "weeks": 4,
-    "daysPerWeek": 2,
-    "audience": "For softball players: pitchers, catchers and position players. Load a lift once the athlete can hold the weight and do the lift correctly and safely.",
-    "note": "A 4-week maintenance block that repeats all season. Two short sessions a week. Put the heavy day 48-72 hours before a game, and keep the second day at least 48 hours from the next game. Week 4 is lighter: drop one set and use about 90% of the load, then start week 1 again. Pitchers count the day they pitch as a game: their heavy day goes 48-72 hours before their next outing, never the day after a long outing. Day 2 stays upper-light.",
-    "positions": [
-     "pitcher",
-     "catcher",
-     "position"
-    ],
-    "blocks": [
-     "In-season: Maintenance"
-    ],
-    "sampleDay": {
-     "title": "Day 1: Heavy (48-72 h before a game)",
-     "focus": "Keep strength with a few heavy sets",
-     "exercises": [
-      {
-       "name": "Medicine Ball Rotational Throw",
-       "sets": 3,
-       "reps": "3 each side",
-       "slug": "medicine-ball-rotational-throw"
-      },
-      {
-       "name": "Broad Jump",
-       "sets": 2,
-       "reps": "3",
-       "slug": "broad-jump"
-      },
-      {
-       "name": "Front Squat",
-       "sets": 3,
-       "reps": "3",
-       "slug": "front-squat"
-      },
-      {
-       "name": "Hex Bar Deadlift",
-       "sets": 2,
-       "reps": "3",
-       "slug": "hex-bar-deadlift"
-      },
-      {
-       "name": "Single-Arm Dumbbell Row",
-       "sets": 2,
-       "reps": "6 each side",
-       "slug": "single-arm-dumbbell-row"
-      }
-     ]
-    }
+    "daysPerWeek": 2
    },
    {
     "name": "Softball Post-Season",
     "seasonPhase": "post_season",
     "weeks": 3,
-    "daysPerWeek": 2,
-    "audience": "For athletes finishing a softball season.",
-    "note": "Active rest, not a lifting program. Three weeks to let the body and the schedule recover. Start the Softball Off-Season program after this.",
-    "positions": [],
-    "blocks": [],
-    "sampleDay": null
+    "daysPerWeek": 2
    },
    {
     "name": "Softball Game-Day Warm-Up",
     "seasonPhase": null,
     "weeks": 1,
-    "daysPerWeek": null,
-    "audience": "For athletes on a softball team, on game or meet day.",
-    "note": "Game day. Time the pre-game warm-up to finish 10-15 minutes before the start. Warm-up benefits fade within minutes of sitting still: stay moving and covered, and if the wait runs past 15 minutes, repeat about 2 minutes of the last fast items before the start. The re-warm-up is for half-time, between periods, innings, sets or events. Order is RAMP: raise (easy movement that rehearses the session), activate and mobilize (dynamic only; no static hold over 30 seconds), then potentiate (build toward the first fast or heavy work).",
-    "positions": [],
-    "blocks": [
-     "Game day"
-    ],
-    "sampleDay": {
-     "title": "Pre-game warm-up",
-     "focus": "About 15-20 minutes, finishing 10-15 minutes before the start.",
-     "exercises": []
-    }
+    "daysPerWeek": null
    }
   ]
  },
@@ -442,242 +90,39 @@
    "American Football",
    "Football"
   ],
+  "athletes": "football players",
+  "versionsBy": "position",
+  "competition": "game",
   "programs": [
    {
     "name": "American Football Off-Season",
     "seasonPhase": "off_season",
     "weeks": 8,
-    "daysPerWeek": 4,
-    "audience": "For athletes in american football. Load a lift once the athlete can hold the weight and do the lift correctly and safely.",
-    "note": "Eight weeks in two four-week blocks. Block 1 builds muscle and work capacity with moderate loads and 8-12 reps; block 2 builds basic strength with heavier loads and 3-6 reps. Week 4 of each block is lighter. Four days: two lower, two upper. Neck drills sit in every warm-up and at the end of every session, and the Nordic and Copenhagen work sits after lifting.",
-    "positions": [
-     "linemen",
-     "skill",
-     "quarterback",
-     "specialists"
-    ],
-    "blocks": [
-     "Block 1: Muscle and work capacity",
-     "Block 2: Basic strength"
-    ],
-    "sampleDay": {
-     "title": "Day 1: Lower strength",
-     "focus": "Squat pattern and hinge, first-step power.",
-     "exercises": [
-      {
-       "name": "Hang Power Clean",
-       "sets": 3,
-       "reps": "4",
-       "slug": "hang-power-clean"
-      },
-      {
-       "name": "Box Jump",
-       "sets": 4,
-       "reps": "4",
-       "slug": "box-jump"
-      },
-      {
-       "name": "Lateral Hurdle Hop",
-       "sets": 4,
-       "reps": "6",
-       "slug": "lateral-hurdle-hop"
-      },
-      {
-       "name": "Squat Jump",
-       "sets": 4,
-       "reps": "6",
-       "slug": "squat-jump"
-      },
-      {
-       "name": "Back Squat",
-       "sets": 4,
-       "reps": "8",
-       "slug": "back-squat"
-      },
-      {
-       "name": "Romanian Deadlift",
-       "sets": 3,
-       "reps": "10",
-       "slug": "romanian-deadlift"
-      },
-      {
-       "name": "Bulgarian Split Squat",
-       "sets": 3,
-       "reps": "10 each",
-       "slug": "bulgarian-split-squat"
-      },
-      {
-       "name": "Standing Calf Raise",
-       "sets": 3,
-       "reps": "12",
-       "slug": "standing-calf-raise"
-      },
-      {
-       "name": "Pallof Press",
-       "sets": 3,
-       "reps": "10 each",
-       "slug": "pallof-press"
-      }
-     ]
-    }
+    "daysPerWeek": 4
    },
    {
     "name": "American Football Pre-Season",
     "seasonPhase": "pre_season",
     "weeks": 4,
-    "daysPerWeek": 3,
-    "audience": "For athletes in american football. Load a lift once the athlete can hold the weight and do the lift correctly and safely.",
-    "note": "Four weeks of strength and power: fast lifts at 75-85% for 2-5 reps, main lifts at 85-90% for 2-5 reps. Week 4 is lighter so the season starts fresh. Follow the school's heat-acclimatization plan; lifting days count toward the load in the first two weeks of practice.",
-    "positions": [
-     "linemen",
-     "skill",
-     "quarterback",
-     "specialists"
-    ],
-    "blocks": [
-     "Block 1: Strength and power"
-    ],
-    "sampleDay": {
-     "title": "Day 1: Lower power and strength",
-     "focus": "Fast first, then heavy squats.",
-     "exercises": [
-      {
-       "name": "Power Clean",
-       "sets": 4,
-       "reps": "3",
-       "slug": "power-clean"
-      },
-      {
-       "name": "Box Jump",
-       "sets": 4,
-       "reps": "3",
-       "slug": "box-jump"
-      },
-      {
-       "name": "Lateral Hurdle Hop",
-       "sets": 4,
-       "reps": "6",
-       "slug": "lateral-hurdle-hop"
-      },
-      {
-       "name": "Squat Jump",
-       "sets": 4,
-       "reps": "6",
-       "slug": "squat-jump"
-      },
-      {
-       "name": "Back Squat",
-       "sets": 4,
-       "reps": "3",
-       "slug": "back-squat"
-      },
-      {
-       "name": "Romanian Deadlift",
-       "sets": 3,
-       "reps": "5",
-       "slug": "romanian-deadlift"
-      },
-      {
-       "name": "Walking Lunge",
-       "sets": 3,
-       "reps": "6 each",
-       "slug": "walking-lunge"
-      },
-      {
-       "name": "Pallof Press",
-       "sets": 3,
-       "reps": "10 each",
-       "slug": "pallof-press"
-      }
-     ]
-    }
+    "daysPerWeek": 3
    },
    {
     "name": "American Football In-Season",
     "seasonPhase": "in_season",
     "weeks": 4,
-    "daysPerWeek": 2,
-    "audience": "For athletes in american football. Load a lift once the athlete can hold the weight and do the lift correctly and safely.",
-    "note": "Maintenance: low volume, heavy enough to keep strength (85-90% for 3-6 reps). Day 1 is the heavier day: place it 48-72 hours before the game (Tuesday or Wednesday for a Friday game). Day 2 is the lighter day, at least 48 hours after the last game and never the day before one. Repeat the four weeks for the length of the season; week 4 is lighter. Neck and hamstring care stay in all season.",
-    "positions": [
-     "linemen",
-     "skill",
-     "quarterback",
-     "specialists"
-    ],
-    "blocks": [
-     "Block 1: Maintenance (repeat through the season)"
-    ],
-    "sampleDay": {
-     "title": "Day 1: Heavy day (48-72 h before the game)",
-     "focus": "Keep strength: heavy and short.",
-     "exercises": [
-      {
-       "name": "Power Clean",
-       "sets": 3,
-       "reps": "3",
-       "slug": "power-clean"
-      },
-      {
-       "name": "Box Jump",
-       "sets": 2,
-       "reps": "3",
-       "slug": "box-jump"
-      },
-      {
-       "name": "Lateral Hurdle Hop",
-       "sets": 2,
-       "reps": "6",
-       "slug": "lateral-hurdle-hop"
-      },
-      {
-       "name": "Back Squat",
-       "sets": 3,
-       "reps": "3",
-       "slug": "back-squat"
-      },
-      {
-       "name": "Bench Press",
-       "sets": 3,
-       "reps": "3",
-       "slug": "bench-press"
-      },
-      {
-       "name": "Pull-Up",
-       "sets": 2,
-       "reps": "5-6",
-       "slug": "pull-up"
-      }
-     ]
-    }
+    "daysPerWeek": 2
    },
    {
     "name": "American Football Post-Season",
     "seasonPhase": "post_season",
     "weeks": 3,
-    "daysPerWeek": 2,
-    "audience": "For athletes in american football.",
-    "note": "Active rest, not a lifting program. 3 weeks to recover from the season. Start the American Football Off-Season program after this.",
-    "positions": [],
-    "blocks": [],
-    "sampleDay": null
+    "daysPerWeek": 2
    },
    {
     "name": "Football Game-Day Warm-Up",
     "seasonPhase": null,
     "weeks": 1,
-    "daysPerWeek": null,
-    "audience": "For athletes on a football team, on game or meet day.",
-    "note": "Game day. Time the pre-game warm-up to finish 10-15 minutes before the start. Warm-up benefits fade within minutes of sitting still: stay moving and covered, and if the wait runs past 15 minutes, repeat about 2 minutes of the last fast items before the start. The re-warm-up is for half-time, between periods, innings, sets or events. Order is RAMP: raise (easy movement that rehearses the session), activate and mobilize (dynamic only; no static hold over 30 seconds), then potentiate (build toward the first fast or heavy work).",
-    "positions": [],
-    "blocks": [
-     "Game day"
-    ],
-    "sampleDay": {
-     "title": "Pre-game warm-up",
-     "focus": "About 15-20 minutes, finishing 10-15 minutes before the start.",
-     "exercises": []
-    }
+    "daysPerWeek": null
    }
   ]
  },
@@ -687,218 +132,39 @@
   "seasonProgramSports": [
    "Basketball"
   ],
+  "athletes": "basketball players",
+  "versionsBy": "position",
+  "competition": "game",
   "programs": [
    {
     "name": "Basketball Off-Season",
     "seasonPhase": "off_season",
     "weeks": 8,
-    "daysPerWeek": 3,
-    "audience": "For basketball players, boys and girls, guards and posts. Load a lift once the athlete can hold the weight and do the lift correctly and safely.",
-    "note": "Eight weeks in two 4-week blocks. Block 1 builds muscle and work capacity (moderate loads, 8-12 reps); block 2 builds basic strength (80-90% 1RM, 3-6 reps). Weeks 4 and 8 are lighter: drop one set from every exercise and use about 90% of that block's load. Ankles and knees take most of basketball's load, so every day ends with ankle balance or hamstring and groin work, and every lower day starts with landing and cutting drills.",
-    "positions": [
-     "guard",
-     "post"
-    ],
-    "blocks": [
-     "Block 1: Muscle and work capacity",
-     "Block 2: Basic strength"
-    ],
-    "sampleDay": {
-     "title": "Day 1: Lower",
-     "focus": "Jump, land and squat; single-leg strength",
-     "exercises": [
-      {
-       "name": "Box Jump",
-       "sets": 3,
-       "reps": "5",
-       "slug": "box-jump"
-      },
-      {
-       "name": "Lateral Bound",
-       "sets": 3,
-       "reps": "4 each side",
-       "slug": "lateral-bound"
-      },
-      {
-       "name": "Lateral Hurdle Hop",
-       "sets": 3,
-       "reps": "6",
-       "slug": "lateral-hurdle-hop"
-      },
-      {
-       "name": "Front Squat",
-       "sets": 3,
-       "reps": "8",
-       "slug": "front-squat"
-      },
-      {
-       "name": "Bulgarian Split Squat",
-       "sets": 3,
-       "reps": "8 each side",
-       "slug": "bulgarian-split-squat"
-      },
-      {
-       "name": "Dumbbell Romanian Deadlift",
-       "sets": 3,
-       "reps": "10",
-       "slug": "dumbbell-romanian-deadlift"
-      },
-      {
-       "name": "Single-Leg Calf Raise",
-       "sets": 3,
-       "reps": "12 each side",
-       "slug": "single-leg-calf-raise"
-      },
-      {
-       "name": "Dead Bug",
-       "sets": 3,
-       "reps": "8 each side",
-       "slug": "dead-bug"
-      }
-     ]
-    }
+    "daysPerWeek": 3
    },
    {
     "name": "Basketball Pre-Season",
     "seasonPhase": "pre_season",
     "weeks": 4,
-    "daysPerWeek": 3,
-    "audience": "For basketball players, boys and girls, guards and posts. Load a lift once the athlete can hold the weight and do the lift correctly and safely.",
-    "note": "Four weeks of strength and power before the season: power lifts at 75-85% 1RM, core lifts at 85-90% for 2-5 reps, with full rest. Week 4 is lighter: drop one set and use about 90% of the load. Practice adds a lot of jumping now, so plyometric totals stay moderate.",
-    "positions": [
-     "guard",
-     "post"
-    ],
-    "blocks": [
-     "Pre-season: Strength and power"
-    ],
-    "sampleDay": {
-     "title": "Day 1: Lower power",
-     "focus": "Clean, jump, heavy squat",
-     "exercises": [
-      {
-       "name": "Hang Power Clean",
-       "sets": 4,
-       "reps": "3",
-       "slug": "hang-power-clean"
-      },
-      {
-       "name": "Box Jump",
-       "sets": 3,
-       "reps": "4",
-       "slug": "box-jump"
-      },
-      {
-       "name": "Lateral Bound",
-       "sets": 3,
-       "reps": "3 each side",
-       "slug": "lateral-bound"
-      },
-      {
-       "name": "Lateral Hurdle Hop",
-       "sets": 3,
-       "reps": "6",
-       "slug": "lateral-hurdle-hop"
-      },
-      {
-       "name": "Back Squat",
-       "sets": 4,
-       "reps": "3",
-       "slug": "back-squat"
-      },
-      {
-       "name": "Single-Leg Romanian Deadlift",
-       "sets": 3,
-       "reps": "6 each side",
-       "slug": "single-leg-romanian-deadlift"
-      },
-      {
-       "name": "Tibialis Raise",
-       "sets": 2,
-       "reps": "15",
-       "slug": "tibialis-raise"
-      }
-     ]
-    }
+    "daysPerWeek": 3
    },
    {
     "name": "Basketball In-Season",
     "seasonPhase": "in_season",
     "weeks": 4,
-    "daysPerWeek": 2,
-    "audience": "For basketball players, boys and girls, guards and posts. Load a lift once the athlete can hold the weight and do the lift correctly and safely.",
-    "note": "A 4-week maintenance block that repeats all season. Two short sessions a week. Put the heavy day 48-72 hours before a game, and keep the second day at least 48 hours from the next game. Week 4 is lighter: drop one set and use about 90% of the load, then start week 1 again. Games count as the jump and sprint work. Keep the landing drills in every practice warm-up.",
-    "positions": [
-     "guard",
-     "post"
-    ],
-    "blocks": [
-     "In-season: Maintenance"
-    ],
-    "sampleDay": {
-     "title": "Day 1: Heavy (48-72 h before a game)",
-     "focus": "Keep strength with a few heavy sets",
-     "exercises": [
-      {
-       "name": "Hang Power Clean",
-       "sets": 3,
-       "reps": "3",
-       "slug": "hang-power-clean"
-      },
-      {
-       "name": "Box Jump",
-       "sets": 3,
-       "reps": "3",
-       "slug": "box-jump"
-      },
-      {
-       "name": "Back Squat",
-       "sets": 3,
-       "reps": "3",
-       "slug": "back-squat"
-      },
-      {
-       "name": "Bench Press",
-       "sets": 3,
-       "reps": "3",
-       "slug": "bench-press"
-      },
-      {
-       "name": "Pull-Up",
-       "sets": 2,
-       "reps": "5",
-       "slug": "pull-up"
-      }
-     ]
-    }
+    "daysPerWeek": 2
    },
    {
     "name": "Basketball Post-Season",
     "seasonPhase": "post_season",
     "weeks": 3,
-    "daysPerWeek": 2,
-    "audience": "For athletes finishing a basketball season.",
-    "note": "Active rest, not a lifting program. Three weeks to let the body and the schedule recover. Start the Basketball Off-Season program after this.",
-    "positions": [],
-    "blocks": [],
-    "sampleDay": null
+    "daysPerWeek": 2
    },
    {
     "name": "Basketball Game-Day Warm-Up",
     "seasonPhase": null,
     "weeks": 1,
-    "daysPerWeek": null,
-    "audience": "For athletes on a basketball team, on game or meet day.",
-    "note": "Game day. Time the pre-game warm-up to finish 10-15 minutes before the start. Warm-up benefits fade within minutes of sitting still: stay moving and covered, and if the wait runs past 15 minutes, repeat about 2 minutes of the last fast items before the start. The re-warm-up is for half-time, between periods, innings, sets or events. Order is RAMP: raise (easy movement that rehearses the session), activate and mobilize (dynamic only; no static hold over 30 seconds), then potentiate (build toward the first fast or heavy work).",
-    "positions": [],
-    "blocks": [
-     "Game day"
-    ],
-    "sampleDay": {
-     "title": "Pre-game warm-up",
-     "focus": "About 15-20 minutes, finishing 10-15 minutes before the start.",
-     "exercises": []
-    }
+    "daysPerWeek": null
    }
   ]
  },
@@ -908,203 +174,39 @@
   "seasonProgramSports": [
    "Volleyball"
   ],
+  "athletes": "volleyball players",
+  "versionsBy": "position",
+  "competition": "match",
   "programs": [
    {
     "name": "Volleyball Off-Season",
     "seasonPhase": "off_season",
     "weeks": 8,
-    "daysPerWeek": 3,
-    "audience": "For volleyball players: setters, attackers and liberos. Load a lift once the athlete can hold the weight and do the lift correctly and safely.",
-    "note": "Eight weeks in two 4-week blocks. Block 1 builds muscle and work capacity (moderate loads, 8-12 reps); block 2 builds basic strength (80-90% 1RM, 3-6 reps). Weeks 4 and 8 are lighter: drop one set from every exercise and use about 90% of that block's load. Pressing stays landmine and dumbbell based to keep shoulder load reasonable for players who swing and block all season. Ankle balance and shoulder external rotation close each day.",
-    "positions": [
-     "setter",
-     "attacker",
-     "libero"
-    ],
-    "blocks": [
-     "Block 1: Muscle and work capacity",
-     "Block 2: Basic strength"
-    ],
-    "sampleDay": {
-     "title": "Day 1: Lower",
-     "focus": "Jump, land and squat",
-     "exercises": [
-      {
-       "name": "Countermovement Jump",
-       "sets": 3,
-       "reps": "5",
-       "slug": "countermovement-jump"
-      },
-      {
-       "name": "Lateral Bound",
-       "sets": 3,
-       "reps": "4 each side",
-       "slug": "lateral-bound"
-      },
-      {
-       "name": "Lateral Hurdle Hop",
-       "sets": 3,
-       "reps": "6",
-       "slug": "lateral-hurdle-hop"
-      },
-      {
-       "name": "Goblet Squat",
-       "sets": 3,
-       "reps": "10",
-       "slug": "goblet-squat"
-      },
-      {
-       "name": "Bulgarian Split Squat",
-       "sets": 3,
-       "reps": "8 each side",
-       "slug": "bulgarian-split-squat"
-      },
-      {
-       "name": "Dumbbell Romanian Deadlift",
-       "sets": 3,
-       "reps": "10",
-       "slug": "dumbbell-romanian-deadlift"
-      },
-      {
-       "name": "Single-Leg Calf Raise",
-       "sets": 3,
-       "reps": "12 each side",
-       "slug": "single-leg-calf-raise"
-      }
-     ]
-    }
+    "daysPerWeek": 3
    },
    {
     "name": "Volleyball Pre-Season",
     "seasonPhase": "pre_season",
     "weeks": 4,
-    "daysPerWeek": 3,
-    "audience": "For volleyball players: setters, attackers and liberos. Load a lift once the athlete can hold the weight and do the lift correctly and safely.",
-    "note": "Four weeks of strength and power before the season: power lifts at 75-85% 1RM, core lifts at 85-90% for 2-5 reps, with full rest. Week 4 is lighter: drop one set and use about 90% of the load. Practice brings a lot of jumping; plyometric totals here stay moderate.",
-    "positions": [
-     "setter",
-     "attacker",
-     "libero"
-    ],
-    "blocks": [
-     "Pre-season: Strength and power"
-    ],
-    "sampleDay": {
-     "title": "Day 1: Lower power",
-     "focus": "Clean, jump, heavy squat",
-     "exercises": [
-      {
-       "name": "Hang Power Clean",
-       "sets": 4,
-       "reps": "3",
-       "slug": "hang-power-clean"
-      },
-      {
-       "name": "Countermovement Jump",
-       "sets": 3,
-       "reps": "4",
-       "slug": "countermovement-jump"
-      },
-      {
-       "name": "Lateral Bound",
-       "sets": 3,
-       "reps": "3 each side",
-       "slug": "lateral-bound"
-      },
-      {
-       "name": "Lateral Hurdle Hop",
-       "sets": 3,
-       "reps": "6",
-       "slug": "lateral-hurdle-hop"
-      },
-      {
-       "name": "Back Squat",
-       "sets": 4,
-       "reps": "3",
-       "slug": "back-squat"
-      },
-      {
-       "name": "Single-Leg Romanian Deadlift",
-       "sets": 3,
-       "reps": "6 each side",
-       "slug": "single-leg-romanian-deadlift"
-      }
-     ]
-    }
+    "daysPerWeek": 3
    },
    {
     "name": "Volleyball In-Season",
     "seasonPhase": "in_season",
     "weeks": 4,
-    "daysPerWeek": 2,
-    "audience": "For volleyball players: setters, attackers and liberos. Load a lift once the athlete can hold the weight and do the lift correctly and safely.",
-    "note": "A 4-week maintenance block that repeats all season. Two short sessions a week. Put the heavy day 48-72 hours before a game, and keep the second day at least 48 hours from the next game. Week 4 is lighter: drop one set and use about 90% of the load, then start week 1 again. Matches and practice carry the jumping. Day 2 has no lower-body jumps on purpose.",
-    "positions": [
-     "setter",
-     "attacker",
-     "libero"
-    ],
-    "blocks": [
-     "In-season: Maintenance"
-    ],
-    "sampleDay": {
-     "title": "Day 1: Heavy (48-72 h before a match)",
-     "focus": "Keep strength with a few heavy sets",
-     "exercises": [
-      {
-       "name": "Hang Power Clean",
-       "sets": 3,
-       "reps": "3",
-       "slug": "hang-power-clean"
-      },
-      {
-       "name": "Back Squat",
-       "sets": 3,
-       "reps": "3",
-       "slug": "back-squat"
-      },
-      {
-       "name": "Hex Bar Deadlift",
-       "sets": 2,
-       "reps": "3",
-       "slug": "hex-bar-deadlift"
-      },
-      {
-       "name": "Pull-Up",
-       "sets": 2,
-       "reps": "5",
-       "slug": "pull-up"
-      }
-     ]
-    }
+    "daysPerWeek": 2
    },
    {
     "name": "Volleyball Post-Season",
     "seasonPhase": "post_season",
     "weeks": 3,
-    "daysPerWeek": 2,
-    "audience": "For athletes finishing a volleyball season.",
-    "note": "Active rest, not a lifting program. Three weeks to let the body and the schedule recover. Start the Volleyball Off-Season program after this.",
-    "positions": [],
-    "blocks": [],
-    "sampleDay": null
+    "daysPerWeek": 2
    },
    {
     "name": "Volleyball Game-Day Warm-Up",
     "seasonPhase": null,
     "weeks": 1,
-    "daysPerWeek": null,
-    "audience": "For athletes on a volleyball team, on game or meet day.",
-    "note": "Game day. Time the pre-game warm-up to finish 10-15 minutes before the start. Warm-up benefits fade within minutes of sitting still: stay moving and covered, and if the wait runs past 15 minutes, repeat about 2 minutes of the last fast items before the start. The re-warm-up is for half-time, between periods, innings, sets or events. Order is RAMP: raise (easy movement that rehearses the session), activate and mobilize (dynamic only; no static hold over 30 seconds), then potentiate (build toward the first fast or heavy work).",
-    "positions": [],
-    "blocks": [
-     "Game day"
-    ],
-    "sampleDay": {
-     "title": "Pre-game warm-up",
-     "focus": "About 15-20 minutes, finishing 10-15 minutes before the start.",
-     "exercises": []
-    }
+    "daysPerWeek": null
    }
   ]
  },
@@ -1114,206 +216,39 @@
   "seasonProgramSports": [
    "Wrestling"
   ],
+  "athletes": "wrestlers",
+  "versionsBy": "weight class",
+  "competition": "match",
   "programs": [
    {
     "name": "Wrestling Off-Season",
     "seasonPhase": "off_season",
     "weeks": 8,
-    "daysPerWeek": 3,
-    "audience": "For athletes in wrestling. Load a lift once the athlete can hold the weight and do the lift correctly and safely.",
-    "note": "Eight weeks in two four-week blocks. Block 1 builds muscle and work capacity with moderate loads and 8-12 reps; block 2 builds basic strength with heavier loads and 3-6 reps. Week 4 of each block is lighter. Three days. Neck drills sit in every warm-up and every session's care. Make weight gradually; avoid quick losses of more than about 5% of body mass.",
-    "positions": [
-     "lighter weight classes",
-     "heavier weight classes"
-    ],
-    "blocks": [
-     "Block 1: Muscle and work capacity",
-     "Block 2: Basic strength"
-    ],
-    "sampleDay": {
-     "title": "Day 1: Lower strength",
-     "focus": "Squat and hinge strength for level changes and lifts.",
-     "exercises": [
-      {
-       "name": "Hang Power Clean",
-       "sets": 3,
-       "reps": "4",
-       "slug": "hang-power-clean"
-      },
-      {
-       "name": "Box Jump",
-       "sets": 4,
-       "reps": "4",
-       "slug": "box-jump"
-      },
-      {
-       "name": "Lateral Hurdle Hop",
-       "sets": 4,
-       "reps": "6",
-       "slug": "lateral-hurdle-hop"
-      },
-      {
-       "name": "Squat Jump",
-       "sets": 4,
-       "reps": "6",
-       "slug": "squat-jump"
-      },
-      {
-       "name": "Front Squat",
-       "sets": 4,
-       "reps": "8",
-       "slug": "front-squat"
-      },
-      {
-       "name": "Romanian Deadlift",
-       "sets": 3,
-       "reps": "10",
-       "slug": "romanian-deadlift"
-      },
-      {
-       "name": "Barbell Reverse Lunge",
-       "sets": 3,
-       "reps": "10 each",
-       "slug": "barbell-reverse-lunge"
-      },
-      {
-       "name": "Hanging Leg Raise",
-       "sets": 3,
-       "reps": "8",
-       "slug": "hanging-leg-raise"
-      }
-     ]
-    }
+    "daysPerWeek": 3
    },
    {
     "name": "Wrestling Pre-Season",
     "seasonPhase": "pre_season",
     "weeks": 4,
-    "daysPerWeek": 3,
-    "audience": "For athletes in wrestling. Load a lift once the athlete can hold the weight and do the lift correctly and safely.",
-    "note": "Four weeks of strength and power: fast lifts at 75-85% for 2-5 reps, main lifts at 85-90% for 2-5 reps. Week 4 is lighter so the season starts fresh. Plan the weight class now, through gradual change, not a cut in the last week.",
-    "positions": [
-     "lighter weight classes",
-     "heavier weight classes"
-    ],
-    "blocks": [
-     "Block 1: Strength and power"
-    ],
-    "sampleDay": {
-     "title": "Day 1: Lower power and strength",
-     "focus": "Fast pulls and heavy front squats.",
-     "exercises": [
-      {
-       "name": "Power Clean",
-       "sets": 4,
-       "reps": "3",
-       "slug": "power-clean"
-      },
-      {
-       "name": "Box Jump",
-       "sets": 4,
-       "reps": "3",
-       "slug": "box-jump"
-      },
-      {
-       "name": "Lateral Hurdle Hop",
-       "sets": 4,
-       "reps": "6",
-       "slug": "lateral-hurdle-hop"
-      },
-      {
-       "name": "Squat Jump",
-       "sets": 4,
-       "reps": "6",
-       "slug": "squat-jump"
-      },
-      {
-       "name": "Front Squat",
-       "sets": 4,
-       "reps": "3",
-       "slug": "front-squat"
-      },
-      {
-       "name": "Romanian Deadlift",
-       "sets": 3,
-       "reps": "5",
-       "slug": "romanian-deadlift"
-      }
-     ]
-    }
+    "daysPerWeek": 3
    },
    {
     "name": "Wrestling In-Season",
     "seasonPhase": "in_season",
     "weeks": 4,
-    "daysPerWeek": 2,
-    "audience": "For athletes in wrestling. Load a lift once the athlete can hold the weight and do the lift correctly and safely.",
-    "note": "Maintenance: low volume, heavy enough to keep strength (85-90% for 3-6 reps). Day 1 is the heavier day: place it 48-72 hours before the game (Tuesday or Wednesday for a Friday game). Day 2 is the lighter day, at least 48 hours after the last game and never the day before one. Repeat the four weeks for the length of the season; week 4 is lighter. Tournament weekends: count the heavy day from the first match of the weekend.",
-    "positions": [
-     "lighter weight classes",
-     "heavier weight classes"
-    ],
-    "blocks": [
-     "Block 1: Maintenance (repeat through the season)"
-    ],
-    "sampleDay": {
-     "title": "Day 1: Heavy day (48-72 h before the match)",
-     "focus": "Keep strength without adding fatigue.",
-     "exercises": [
-      {
-       "name": "Power Clean",
-       "sets": 3,
-       "reps": "3",
-       "slug": "power-clean"
-      },
-      {
-       "name": "Front Squat",
-       "sets": 3,
-       "reps": "3",
-       "slug": "front-squat"
-      },
-      {
-       "name": "Bench Press",
-       "sets": 3,
-       "reps": "3",
-       "slug": "bench-press"
-      },
-      {
-       "name": "Pull-Up",
-       "sets": 2,
-       "reps": "5-6",
-       "slug": "pull-up"
-      }
-     ]
-    }
+    "daysPerWeek": 2
    },
    {
     "name": "Wrestling Post-Season",
     "seasonPhase": "post_season",
     "weeks": 3,
-    "daysPerWeek": 2,
-    "audience": "For athletes in wrestling.",
-    "note": "Active rest, not a lifting program. 3 weeks to recover from the season. Start the Wrestling Off-Season program after this.",
-    "positions": [],
-    "blocks": [],
-    "sampleDay": null
+    "daysPerWeek": 2
    },
    {
     "name": "Wrestling Game-Day Warm-Up",
     "seasonPhase": null,
     "weeks": 1,
-    "daysPerWeek": null,
-    "audience": "For athletes on a wrestling team, on game or meet day.",
-    "note": "Game day. Time the pre-game warm-up to finish 10-15 minutes before the start. Warm-up benefits fade within minutes of sitting still: stay moving and covered, and if the wait runs past 15 minutes, repeat about 2 minutes of the last fast items before the start. The re-warm-up is for half-time, between periods, innings, sets or events. Order is RAMP: raise (easy movement that rehearses the session), activate and mobilize (dynamic only; no static hold over 30 seconds), then potentiate (build toward the first fast or heavy work).",
-    "positions": [],
-    "blocks": [
-     "Game day"
-    ],
-    "sampleDay": {
-     "title": "Pre-game warm-up",
-     "focus": "About 15-20 minutes, finishing 10-15 minutes before the start.",
-     "exercises": []
-    }
+    "daysPerWeek": null
    }
   ]
  },
@@ -1323,206 +258,585 @@
   "seasonProgramSports": [
    "Soccer"
   ],
+  "athletes": "soccer players",
+  "versionsBy": "position",
+  "competition": "game",
   "programs": [
    {
     "name": "Soccer Off-Season",
     "seasonPhase": "off_season",
     "weeks": 8,
-    "daysPerWeek": 3,
-    "audience": "For soccer players: field players and goalkeepers, boys and girls. Load a lift once the athlete can hold the weight and do the lift correctly and safely.",
-    "note": "Eight weeks in two 4-week blocks. Block 1 builds muscle and work capacity (moderate loads, 8-12 reps); block 2 builds basic strength (80-90% 1RM, 3-6 reps). Weeks 4 and 8 are lighter: drop one set from every exercise and use about 90% of that block's load. Hamstrings and groin take soccer's sprint and kicking load, so Nordic hamstring curls and Copenhagen adduction close most days. They are done at the end of the session, not before practice.",
-    "positions": [
-     "goalkeeper",
-     "field"
-    ],
-    "blocks": [
-     "Block 1: Muscle and work capacity",
-     "Block 2: Basic strength"
-    ],
-    "sampleDay": {
-     "title": "Day 1: Lower",
-     "focus": "Jump, land, single-leg strength",
-     "exercises": [
-      {
-       "name": "Broad Jump",
-       "sets": 3,
-       "reps": "5",
-       "slug": "broad-jump"
-      },
-      {
-       "name": "Lateral Bound",
-       "sets": 3,
-       "reps": "4 each side",
-       "slug": "lateral-bound"
-      },
-      {
-       "name": "Lateral Hurdle Hop",
-       "sets": 3,
-       "reps": "6",
-       "slug": "lateral-hurdle-hop"
-      },
-      {
-       "name": "Front Squat",
-       "sets": 3,
-       "reps": "8",
-       "slug": "front-squat"
-      },
-      {
-       "name": "Bulgarian Split Squat",
-       "sets": 3,
-       "reps": "8 each side",
-       "slug": "bulgarian-split-squat"
-      },
-      {
-       "name": "Single-Leg Romanian Deadlift",
-       "sets": 3,
-       "reps": "8 each side",
-       "slug": "single-leg-romanian-deadlift"
-      },
-      {
-       "name": "Single-Leg Calf Raise",
-       "sets": 3,
-       "reps": "12 each side",
-       "slug": "single-leg-calf-raise"
-      }
-     ]
-    }
+    "daysPerWeek": 3
    },
    {
     "name": "Soccer Pre-Season",
     "seasonPhase": "pre_season",
     "weeks": 4,
-    "daysPerWeek": 3,
-    "audience": "For soccer players: field players and goalkeepers, boys and girls. Load a lift once the athlete can hold the weight and do the lift correctly and safely.",
-    "note": "Four weeks of strength and power before the season: power lifts at 75-85% 1RM, core lifts at 85-90% for 2-5 reps, with full rest. Week 4 is lighter: drop one set and use about 90% of the load. Copenhagen adduction three times a week here builds toward once a week in season.",
-    "positions": [
-     "goalkeeper",
-     "field"
-    ],
-    "blocks": [
-     "Pre-season: Strength and power"
-    ],
-    "sampleDay": {
-     "title": "Day 1: Lower power",
-     "focus": "Clean, jump, heavy squat",
-     "exercises": [
-      {
-       "name": "Hang Power Clean",
-       "sets": 4,
-       "reps": "3",
-       "slug": "hang-power-clean"
-      },
-      {
-       "name": "Broad Jump",
-       "sets": 3,
-       "reps": "4",
-       "slug": "broad-jump"
-      },
-      {
-       "name": "Lateral Bound",
-       "sets": 3,
-       "reps": "3 each side",
-       "slug": "lateral-bound"
-      },
-      {
-       "name": "Lateral Hurdle Hop",
-       "sets": 3,
-       "reps": "6",
-       "slug": "lateral-hurdle-hop"
-      },
-      {
-       "name": "Back Squat",
-       "sets": 4,
-       "reps": "3",
-       "slug": "back-squat"
-      },
-      {
-       "name": "Single-Leg Romanian Deadlift",
-       "sets": 3,
-       "reps": "6 each side",
-       "slug": "single-leg-romanian-deadlift"
-      }
-     ]
-    }
+    "daysPerWeek": 3
    },
    {
     "name": "Soccer In-Season",
     "seasonPhase": "in_season",
     "weeks": 4,
-    "daysPerWeek": 2,
-    "audience": "For soccer players: field players and goalkeepers, boys and girls. Load a lift once the athlete can hold the weight and do the lift correctly and safely.",
-    "note": "A 4-week maintenance block that repeats all season. Two short sessions a week. Put the heavy day 48-72 hours before a game, and keep the second day at least 48 hours from the next game. Week 4 is lighter: drop one set and use about 90% of the load, then start week 1 again. Nordics and Copenhagen work drop to a low maintenance dose. Keep the 11+ style warm-up before practices at least twice a week.",
-    "positions": [
-     "goalkeeper",
-     "field"
-    ],
-    "blocks": [
-     "In-season: Maintenance"
-    ],
-    "sampleDay": {
-     "title": "Day 1: Heavy (48-72 h before a game)",
-     "focus": "Keep strength with a few heavy sets",
-     "exercises": [
-      {
-       "name": "Hang Power Clean",
-       "sets": 3,
-       "reps": "3",
-       "slug": "hang-power-clean"
-      },
-      {
-       "name": "Broad Jump",
-       "sets": 3,
-       "reps": "3",
-       "slug": "broad-jump"
-      },
-      {
-       "name": "Back Squat",
-       "sets": 3,
-       "reps": "3",
-       "slug": "back-squat"
-      },
-      {
-       "name": "Pull-Up",
-       "sets": 2,
-       "reps": "5",
-       "slug": "pull-up"
-      },
-      {
-       "name": "Single-Leg Calf Raise",
-       "sets": 2,
-       "reps": "10 each side",
-       "slug": "single-leg-calf-raise"
-      }
-     ]
-    }
+    "daysPerWeek": 2
    },
    {
     "name": "Soccer Post-Season",
     "seasonPhase": "post_season",
     "weeks": 3,
-    "daysPerWeek": 2,
-    "audience": "For athletes finishing a soccer season.",
-    "note": "Active rest, not a lifting program. Three weeks to let the body and the schedule recover. Start the Soccer Off-Season program after this.",
-    "positions": [],
-    "blocks": [],
-    "sampleDay": null
+    "daysPerWeek": 2
    },
    {
     "name": "Soccer Game-Day Warm-Up",
     "seasonPhase": null,
     "weeks": 1,
-    "daysPerWeek": null,
-    "audience": "For athletes on a soccer team, on game or meet day.",
-    "note": "Game day. Time the pre-game warm-up to finish 10-15 minutes before the start. Warm-up benefits fade within minutes of sitting still: stay moving and covered, and if the wait runs past 15 minutes, repeat about 2 minutes of the last fast items before the start. The re-warm-up is for half-time, between periods, innings, sets or events. Order is RAMP: raise (easy movement that rehearses the session), activate and mobilize (dynamic only; no static hold over 30 seconds), then potentiate (build toward the first fast or heavy work).",
-    "positions": [],
-    "blocks": [
-     "Game day"
-    ],
-    "sampleDay": {
-     "title": "Pre-game warm-up",
-     "focus": "About 15-20 minutes, finishing 10-15 minutes before the start.",
-     "exercises": []
-    }
+    "daysPerWeek": null
+   }
+  ]
+ },
+ {
+  "slug": "ice-hockey",
+  "name": "Ice Hockey",
+  "seasonProgramSports": [
+   "Ice Hockey"
+  ],
+  "athletes": "hockey players",
+  "versionsBy": "position",
+  "competition": "game",
+  "programs": [
+   {
+    "name": "Ice Hockey Off-Season",
+    "seasonPhase": "off_season",
+    "weeks": 8,
+    "daysPerWeek": 3
+   },
+   {
+    "name": "Ice Hockey Pre-Season",
+    "seasonPhase": "pre_season",
+    "weeks": 4,
+    "daysPerWeek": 3
+   },
+   {
+    "name": "Ice Hockey In-Season",
+    "seasonPhase": "in_season",
+    "weeks": 4,
+    "daysPerWeek": 2
+   },
+   {
+    "name": "Ice Hockey Post-Season",
+    "seasonPhase": "post_season",
+    "weeks": 3,
+    "daysPerWeek": 2
+   },
+   {
+    "name": "Ice Hockey Game-Day Warm-Up",
+    "seasonPhase": null,
+    "weeks": 1,
+    "daysPerWeek": null
+   }
+  ]
+ },
+ {
+  "slug": "lacrosse",
+  "name": "Lacrosse",
+  "seasonProgramSports": [
+   "Lacrosse"
+  ],
+  "athletes": "lacrosse players",
+  "versionsBy": "position",
+  "competition": "game",
+  "programs": [
+   {
+    "name": "Lacrosse Off-Season",
+    "seasonPhase": "off_season",
+    "weeks": 8,
+    "daysPerWeek": 3
+   },
+   {
+    "name": "Lacrosse Pre-Season",
+    "seasonPhase": "pre_season",
+    "weeks": 4,
+    "daysPerWeek": 3
+   },
+   {
+    "name": "Lacrosse In-Season",
+    "seasonPhase": "in_season",
+    "weeks": 4,
+    "daysPerWeek": 2
+   },
+   {
+    "name": "Lacrosse Post-Season",
+    "seasonPhase": "post_season",
+    "weeks": 3,
+    "daysPerWeek": 2
+   },
+   {
+    "name": "Lacrosse Game-Day Warm-Up",
+    "seasonPhase": null,
+    "weeks": 1,
+    "daysPerWeek": null
+   }
+  ]
+ },
+ {
+  "slug": "field-hockey",
+  "name": "Field Hockey",
+  "seasonProgramSports": [
+   "Field Hockey"
+  ],
+  "athletes": "field hockey players",
+  "versionsBy": "position",
+  "competition": "game",
+  "programs": [
+   {
+    "name": "Field Hockey Off-Season",
+    "seasonPhase": "off_season",
+    "weeks": 8,
+    "daysPerWeek": 3
+   },
+   {
+    "name": "Field Hockey Pre-Season",
+    "seasonPhase": "pre_season",
+    "weeks": 4,
+    "daysPerWeek": 3
+   },
+   {
+    "name": "Field Hockey In-Season",
+    "seasonPhase": "in_season",
+    "weeks": 4,
+    "daysPerWeek": 2
+   },
+   {
+    "name": "Field Hockey Post-Season",
+    "seasonPhase": "post_season",
+    "weeks": 3,
+    "daysPerWeek": 2
+   },
+   {
+    "name": "Field Hockey Game-Day Warm-Up",
+    "seasonPhase": null,
+    "weeks": 1,
+    "daysPerWeek": null
+   }
+  ]
+ },
+ {
+  "slug": "rugby",
+  "name": "Rugby",
+  "seasonProgramSports": [
+   "Rugby"
+  ],
+  "athletes": "rugby players",
+  "versionsBy": "position",
+  "competition": "match",
+  "programs": [
+   {
+    "name": "Rugby Off-Season",
+    "seasonPhase": "off_season",
+    "weeks": 8,
+    "daysPerWeek": 3
+   },
+   {
+    "name": "Rugby Pre-Season",
+    "seasonPhase": "pre_season",
+    "weeks": 4,
+    "daysPerWeek": 3
+   },
+   {
+    "name": "Rugby In-Season",
+    "seasonPhase": "in_season",
+    "weeks": 4,
+    "daysPerWeek": 2
+   },
+   {
+    "name": "Rugby Post-Season",
+    "seasonPhase": "post_season",
+    "weeks": 3,
+    "daysPerWeek": 2
+   },
+   {
+    "name": "Rugby Game-Day Warm-Up",
+    "seasonPhase": null,
+    "weeks": 1,
+    "daysPerWeek": null
+   }
+  ]
+ },
+ {
+  "slug": "track-sprints",
+  "name": "Track Sprints and Hurdles",
+  "seasonProgramSports": [
+   "Track Sprints and Hurdles"
+  ],
+  "athletes": "sprinters and hurdlers",
+  "versionsBy": "event",
+  "competition": "meet",
+  "programs": [
+   {
+    "name": "Track Sprints and Hurdles Off-Season",
+    "seasonPhase": "off_season",
+    "weeks": 8,
+    "daysPerWeek": 3
+   },
+   {
+    "name": "Track Sprints and Hurdles Pre-Season",
+    "seasonPhase": "pre_season",
+    "weeks": 4,
+    "daysPerWeek": 3
+   },
+   {
+    "name": "Track Sprints and Hurdles In-Season",
+    "seasonPhase": "in_season",
+    "weeks": 4,
+    "daysPerWeek": 2
+   },
+   {
+    "name": "Track Sprints and Hurdles Post-Season",
+    "seasonPhase": "post_season",
+    "weeks": 3,
+    "daysPerWeek": null
+   },
+   {
+    "name": "Track Sprints and Hurdles Game-Day Warm-Up",
+    "seasonPhase": null,
+    "weeks": 1,
+    "daysPerWeek": null
+   }
+  ]
+ },
+ {
+  "slug": "track-jumps",
+  "name": "Track Jumps",
+  "seasonProgramSports": [
+   "Track Jumps"
+  ],
+  "athletes": "jumpers",
+  "versionsBy": "event",
+  "competition": "meet",
+  "programs": [
+   {
+    "name": "Track Jumps Off-Season",
+    "seasonPhase": "off_season",
+    "weeks": 8,
+    "daysPerWeek": 3
+   },
+   {
+    "name": "Track Jumps Pre-Season",
+    "seasonPhase": "pre_season",
+    "weeks": 4,
+    "daysPerWeek": 3
+   },
+   {
+    "name": "Track Jumps In-Season",
+    "seasonPhase": "in_season",
+    "weeks": 4,
+    "daysPerWeek": 2
+   },
+   {
+    "name": "Track Jumps Post-Season",
+    "seasonPhase": "post_season",
+    "weeks": 3,
+    "daysPerWeek": null
+   },
+   {
+    "name": "Track Jumps Game-Day Warm-Up",
+    "seasonPhase": null,
+    "weeks": 1,
+    "daysPerWeek": null
+   }
+  ]
+ },
+ {
+  "slug": "track-throws",
+  "name": "Track Throws",
+  "seasonProgramSports": [
+   "Track Throws"
+  ],
+  "athletes": "throwers",
+  "versionsBy": "event",
+  "competition": "meet",
+  "programs": [
+   {
+    "name": "Track Throws Off-Season",
+    "seasonPhase": "off_season",
+    "weeks": 8,
+    "daysPerWeek": 4
+   },
+   {
+    "name": "Track Throws Pre-Season",
+    "seasonPhase": "pre_season",
+    "weeks": 4,
+    "daysPerWeek": 3
+   },
+   {
+    "name": "Track Throws In-Season",
+    "seasonPhase": "in_season",
+    "weeks": 4,
+    "daysPerWeek": 2
+   },
+   {
+    "name": "Track Throws Post-Season",
+    "seasonPhase": "post_season",
+    "weeks": 3,
+    "daysPerWeek": null
+   },
+   {
+    "name": "Track Throws Game-Day Warm-Up",
+    "seasonPhase": null,
+    "weeks": 1,
+    "daysPerWeek": null
+   }
+  ]
+ },
+ {
+  "slug": "cross-country",
+  "name": "Cross Country and Distance",
+  "seasonProgramSports": [
+   "Cross Country and Distance"
+  ],
+  "athletes": "distance runners",
+  "versionsBy": "event",
+  "competition": "race",
+  "programs": [
+   {
+    "name": "Cross Country and Distance Off-Season",
+    "seasonPhase": "off_season",
+    "weeks": 8,
+    "daysPerWeek": 2
+   },
+   {
+    "name": "Cross Country and Distance Pre-Season",
+    "seasonPhase": "pre_season",
+    "weeks": 4,
+    "daysPerWeek": 3
+   },
+   {
+    "name": "Cross Country and Distance In-Season",
+    "seasonPhase": "in_season",
+    "weeks": 4,
+    "daysPerWeek": 2
+   },
+   {
+    "name": "Cross Country and Distance Post-Season",
+    "seasonPhase": "post_season",
+    "weeks": 3,
+    "daysPerWeek": null
+   },
+   {
+    "name": "Cross Country and Distance Game-Day Warm-Up",
+    "seasonPhase": null,
+    "weeks": 1,
+    "daysPerWeek": null
+   }
+  ]
+ },
+ {
+  "slug": "swimming",
+  "name": "Swimming",
+  "seasonProgramSports": [
+   "Swimming"
+  ],
+  "athletes": "swimmers",
+  "versionsBy": "event",
+  "competition": "meet",
+  "programs": [
+   {
+    "name": "Swimming Off-Season",
+    "seasonPhase": "off_season",
+    "weeks": 8,
+    "daysPerWeek": 3
+   },
+   {
+    "name": "Swimming Pre-Season",
+    "seasonPhase": "pre_season",
+    "weeks": 4,
+    "daysPerWeek": 3
+   },
+   {
+    "name": "Swimming In-Season",
+    "seasonPhase": "in_season",
+    "weeks": 4,
+    "daysPerWeek": 2
+   },
+   {
+    "name": "Swimming Post-Season",
+    "seasonPhase": "post_season",
+    "weeks": 3,
+    "daysPerWeek": null
+   },
+   {
+    "name": "Swimming Game-Day Warm-Up",
+    "seasonPhase": null,
+    "weeks": 1,
+    "daysPerWeek": null
+   }
+  ]
+ },
+ {
+  "slug": "rowing",
+  "name": "Rowing",
+  "seasonProgramSports": [
+   "Rowing"
+  ],
+  "athletes": "rowers",
+  "versionsBy": "type of rower",
+  "competition": "race",
+  "programs": [
+   {
+    "name": "Rowing Off-Season",
+    "seasonPhase": "off_season",
+    "weeks": 8,
+    "daysPerWeek": 3
+   },
+   {
+    "name": "Rowing Pre-Season",
+    "seasonPhase": "pre_season",
+    "weeks": 4,
+    "daysPerWeek": 3
+   },
+   {
+    "name": "Rowing In-Season",
+    "seasonPhase": "in_season",
+    "weeks": 4,
+    "daysPerWeek": 2
+   },
+   {
+    "name": "Rowing Post-Season",
+    "seasonPhase": "post_season",
+    "weeks": 3,
+    "daysPerWeek": null
+   },
+   {
+    "name": "Rowing Game-Day Warm-Up",
+    "seasonPhase": null,
+    "weeks": 1,
+    "daysPerWeek": null
+   }
+  ]
+ },
+ {
+  "slug": "tennis",
+  "name": "Tennis",
+  "seasonProgramSports": [
+   "Tennis"
+  ],
+  "athletes": "tennis players",
+  "versionsBy": "position",
+  "competition": "match",
+  "programs": [
+   {
+    "name": "Tennis Off-Season",
+    "seasonPhase": "off_season",
+    "weeks": 8,
+    "daysPerWeek": 3
+   },
+   {
+    "name": "Tennis Pre-Season",
+    "seasonPhase": "pre_season",
+    "weeks": 4,
+    "daysPerWeek": 3
+   },
+   {
+    "name": "Tennis In-Season",
+    "seasonPhase": "in_season",
+    "weeks": 4,
+    "daysPerWeek": 2
+   },
+   {
+    "name": "Tennis Post-Season",
+    "seasonPhase": "post_season",
+    "weeks": 3,
+    "daysPerWeek": 2
+   },
+   {
+    "name": "Tennis Game-Day Warm-Up",
+    "seasonPhase": null,
+    "weeks": 1,
+    "daysPerWeek": null
+   }
+  ]
+ },
+ {
+  "slug": "golf",
+  "name": "Golf",
+  "seasonProgramSports": [
+   "Golf"
+  ],
+  "athletes": "golfers",
+  "versionsBy": "position",
+  "competition": "round",
+  "programs": [
+   {
+    "name": "Golf Off-Season",
+    "seasonPhase": "off_season",
+    "weeks": 8,
+    "daysPerWeek": 3
+   },
+   {
+    "name": "Golf Pre-Season",
+    "seasonPhase": "pre_season",
+    "weeks": 4,
+    "daysPerWeek": 3
+   },
+   {
+    "name": "Golf In-Season",
+    "seasonPhase": "in_season",
+    "weeks": 4,
+    "daysPerWeek": 2
+   },
+   {
+    "name": "Golf Post-Season",
+    "seasonPhase": "post_season",
+    "weeks": 3,
+    "daysPerWeek": 2
+   },
+   {
+    "name": "Golf Game-Day Warm-Up",
+    "seasonPhase": null,
+    "weeks": 1,
+    "daysPerWeek": null
+   }
+  ]
+ },
+ {
+  "slug": "cheer-and-dance",
+  "name": "Cheer and Dance",
+  "seasonProgramSports": [
+   "Cheer and Dance"
+  ],
+  "athletes": "cheer and dance athletes",
+  "versionsBy": "position",
+  "competition": "competition",
+  "programs": [
+   {
+    "name": "Cheer and Dance Off-Season",
+    "seasonPhase": "off_season",
+    "weeks": 8,
+    "daysPerWeek": 3
+   },
+   {
+    "name": "Cheer and Dance Pre-Season",
+    "seasonPhase": "pre_season",
+    "weeks": 4,
+    "daysPerWeek": 3
+   },
+   {
+    "name": "Cheer and Dance In-Season",
+    "seasonPhase": "in_season",
+    "weeks": 4,
+    "daysPerWeek": 2
+   },
+   {
+    "name": "Cheer and Dance Post-Season",
+    "seasonPhase": "post_season",
+    "weeks": 3,
+    "daysPerWeek": 2
+   },
+   {
+    "name": "Cheer and Dance Game-Day Warm-Up",
+    "seasonPhase": null,
+    "weeks": 1,
+    "daysPerWeek": null
    }
   ]
  }

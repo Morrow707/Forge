@@ -33,6 +33,14 @@ import SportPage, { SportIndexPage } from "@/pages/sport-programs";
 import CaraTrackingPage from "@/pages/cara-tracking";
 import AboutPage from "@/pages/about";
 import { LIBRARY_ROUTES } from "@shared/public-library-routes";
+import { provideSportData } from "@/lib/sport-program-data";
+import type { PublicSport } from "@shared/public-library";
+
+// The sport pages read their programs through a loader that suspends in the browser; here every
+// sport is handed in first so the page renders in one pass (client/src/lib/sport-program-data.ts).
+provideSportData(
+  Object.values(import.meta.glob<PublicSport>("@shared/public-library/sports/*.json", { eager: true, import: "default" })),
+);
 
 /** The route PATTERNS whose bodies are prerendered. A concrete path (/movements/back-squat)
  * matches its pattern; `prerendersBody(path)` is the question scripts/prerender.ts asks. */

@@ -6,12 +6,17 @@
  * " | Forge Performance Systems" fits in a search result (shared/seo-head.test.ts); descriptions
  * are 51-160 characters and unique per page.
  */
-import { SEASON_PHASE_LABEL, type PublicExercise, type PublicSport } from "./public-library";
+import { SEASON_PHASE_LABEL, type PublicExercise, type PublicSportSummary } from "./public-library";
 
 export type PageHead = { title: string; description: string };
 
 /** The page part of a title, which shared/seo-head.test.ts holds to this many characters. */
 export const TITLE_PAGE_PART_MAX = 35;
+/** A whole title that carries the short brand itself ("... | Forge"): the home page and the sport
+ * pages, where the search phrase is longer than 35 characters ("baseball strength and conditioning
+ * program"). Inside Google's roughly 60 visible characters. */
+export const SHORT_BRAND_TITLE_MAX = 60;
+export const SHORT_BRAND = " | Forge";
 const DESCRIPTION_MAX = 160;
 /** How many secondary muscles a description names after the main one. */
 const SECONDARY_IN_DESCRIPTION = 2;
@@ -52,15 +57,25 @@ export const EXERCISE_INDEX_META: PageHead = {
     "Every exercise in Forge's strength and conditioning library: what each one trains, its coaching cues, and which ones the phone camera can film.",
 };
 
-export function sportMeta(s: PublicSport): PageHead {
+/** "Baseball Strength & Conditioning Program | Forge": the phrase coaches search, then the short
+ * brand. A long sport name drops "& Conditioning" rather than the sport. */
+export function sportTitle(name: string): string {
+  return [`${name} Strength & Conditioning Program${SHORT_BRAND}`, `${name} Strength Program${SHORT_BRAND}`].find(
+    (t) => t.length <= SHORT_BRAND_TITLE_MAX,
+  ) ?? `${name}${SHORT_BRAND}`;
+}
+
+export function sportMeta(s: PublicSportSummary): PageHead {
   const phases = listWords(
     [...new Set(s.programs.flatMap((p) => (p.seasonPhase ? [lower(SEASON_PHASE_LABEL[p.seasonPhase] ?? p.seasonPhase)] : [])))],
   );
+  const sport = lower(s.name);
   return {
-    title: `${s.name} Strength & Conditioning`,
+    title: sportTitle(s.name),
     description: firstThatFits([
-      `A ${lower(s.name)} strength and conditioning program for the ${phases}, from Forge's season programs.`,
-      `A ${lower(s.name)} strength and conditioning program for every part of the year, from Forge's season programs.`,
+      `Free ${sport} strength and conditioning program: ${phases} plans with every set and rep, plus a game-day warm-up.`,
+      `Free ${sport} strength and conditioning program for every part of the year, with every session, set and rep.`,
+      `A ${sport} strength and conditioning program for every part of the year, from Forge's season programs.`,
     ]),
   };
 }

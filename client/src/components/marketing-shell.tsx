@@ -46,7 +46,7 @@ export function AppStoreButton({ className }: { className?: string }) {
 export function MarketingNav() {
   const t = useT();
   return (
-    <header className="sticky top-0 z-30 border-b border-border bg-background/80 backdrop-blur">
+    <header className="sticky top-0 z-30 border-b border-border bg-background/80 backdrop-blur print:hidden">
       <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-4 md:px-8">
         <Link href="/" className="flex items-center gap-2">
           <ForgeMark className="h-8 w-8 rounded-md" />
@@ -75,7 +75,7 @@ export function MarketingNav() {
 export function MarketingFooter() {
   const t = useT();
   return (
-    <footer className="border-t border-border px-4 py-10 md:px-8">
+    <footer className="border-t border-border px-4 py-10 md:px-8 print:hidden">
       <div className="mx-auto flex max-w-6xl flex-col gap-6 text-sm text-muted-foreground">
         <div className="flex flex-col items-center justify-between gap-4 sm:flex-row">
           <div className="flex items-center gap-2">
