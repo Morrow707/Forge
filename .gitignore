@@ -157,6 +157,7 @@ server/uploads/
 # scripts produce from it.
 scripts/med-ball-detector/dataset/
 scripts/med-ball-detector/runs/
+scripts/med-ball-detector/datasets/
 scripts/med-ball-detector/synth_preview.jpg
 scripts/med-ball-detector/*.mlpackage
 scripts/med-ball-detector/*.pt
