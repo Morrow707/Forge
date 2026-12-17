@@ -225,7 +225,7 @@ describe("the 2026-11-05 export replays through each lift's own record", () => {
   it("the RDL's scale was +3.6% over its eight pulls; the shoulder floor step (0.3, round eighteen, RULE #7) reads it -0.4%", () => {
     const row = ledgerRow("2026-11-05-romanian-deadlift");
     expect(row.reportedRomCm).toBe(63.4);
-    expect(row.liveErrorPct).toBeCloseTo(-2.15, 1); // -2.15 at the shoulder floor 0.16 (round thirty-nine); -2.60 at the learned ruler trust (round thirty-eight); -4.33 at the 3D-pose 0.13 (round thirty-four); -3.68 at 0.14 (round thirty); -3.02 at 0.15 (round twenty-five set 4);-0.39 at 0.3; +0.23 at the 0.28 floor (round twenty-three); -2.36 with the 3D-pose 0.16 (round twenty-five); -2.69 at 0.155 (its set 3)
+    expect(row.liveErrorPct).toBeCloseTo(-1.91, 1); // -1.91 at the depth ruler 0.28 (round forty-two); -2.15 at the shoulder floor 0.16 (round thirty-nine); -2.60 at the learned ruler trust (round thirty-eight); -4.33 at the 3D-pose 0.13 (round thirty-four); -3.68 at 0.14 (round thirty); -3.02 at 0.15 (round twenty-five set 4);-0.39 at 0.3; +0.23 at the 0.28 floor (round twenty-three); -2.36 with the 3D-pose 0.16 (round twenty-five); -2.69 at 0.155 (its set 3)
     expect(cameraTunablesFor("Romanian Deadlift", "deadlift").values.biacromialToleranceFraction).toBe(0.16); // 0.17 until round thirty-nine, 0.28 until round thirty-eight, 0.3 until round twenty-three
     expect(cameraTunablesFor("Romanian Deadlift", "deadlift").sources.biacromialToleranceFraction).toBe("fitted");
   });

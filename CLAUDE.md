@@ -9465,3 +9465,12 @@ knows Smith Machine, Safety Squat Bar, Flywheel, GHD, Stability Ball, Slider, Hu
   its box size matches the old model's within noise and it finds plates 87% of the time against 83%. No camera
   constant moved. What proves it: `objectGate.plateBoxToExpectedRatio` and `objectDetection` on the next filmed
   bar lift. Comparison table in `scripts/med-ball-detector/README.md`.
+- **ROUND FORTY-TWO, 2026-12-17: FIVE SETS EACH OF BACK SQUAT, RDL, BOX JUMP (30in box) ON BUILD 976. READ THE STATUS
+  BOARD ENTRY FIRST.** OVR rules (Scott): RDL is "Deadlift", all 8 reps; box jump is "Jump Squat", skip rep 1 (reps 2-6).
+  Squat within 4% on every number of every set. RDL scatter -17% to +15% on range (LiDAR and the 3D pose err together; the
+  fix is LiDAR running through the take). Box jump peak +13% with the rise +4%. Two shared bug fixes: a count-trimmed rep
+  the camera did not see goes before one it saw (RDL set 3), and a too-long flight that held still then rose restarts
+  from the stillness (box jump set 5's lost jump). And a trimmed offline-queue payload no longer claims the captures it
+  dropped (RDL set 5 saved with no trace). Steps through the gate: RDL depth 0.28, squat shoulder floor 0.195; box jump
+  none (no ledger rows). Ledger rows `2026-12-17-*`, fixture `ovr-2026-12-17-export.json`, test `round-forty-two.test.ts`.
+  Five full sets per lift worked: one export download held all 15 captures.

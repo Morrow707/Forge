@@ -14,7 +14,61 @@ check that withholds a number the pipeline already computed is wrong as written:
 
 See the RULE #1 section at the top of CLAUDE.md for the full statement.
 
-## STATUS BOARD -- READ THIS FIRST ON ANY CALIBRATION DAY (updated 2026-12-15, round forty: bench, dumbbell press, single-arm row)
+## STATUS BOARD -- READ THIS FIRST ON ANY CALIBRATION DAY (updated 2026-12-17, round forty-two: back squat, RDL, box jump)
+
+**2026-12-17, ROUND FORTY-TWO: FIVE SETS EACH OF BACK SQUAT 135x5, RDL 135x8, BOX JUMP ONTO A 30in BOX, BUILD 976, 0.5x.**
+First round filmed as five full sets per lift. OVR rules (Scott): the RDL is "Deadlift", all 8 reps; the box jump is "Jump
+Squat", rep 1 a set-up (reps 2-6). Fixture `ovr-2026-12-17-export.json`, test `round-forty-two.test.ts`, ledger rows
+`2026-12-17-*` (squat and RDL; box jumps have none). Build 976 also carried the retrained object detector.
+
+| lift | range against the OVR (sets 1-5) | mean | peak |
+|---|---|---|---|
+| Back Squat | +1.2 / -1.3 / -1.0 / -2.2 / -3.6% | +3.7 / +0.7 / +2.0 / -0.7 / +1.4% | +0.5 / -0.2 / -2.1 / -3.1 / -1.4% |
+| RDL | +5.6 / +3.3 / -8.7 / -16.6 / +15.1% | -8.6 / +9.7 / +8.3 / -12.3 / +21.6% | -7.3 / +11.8 / +5.6 / -15.2 / +18.6% |
+| Box Jump (rise to apex) | +4.8 / +11.0 / +4.2 / +2.5 / -4.3% | +0.8 / +4.1 / +6.5 / -4.7 / -8.0% | +11.3 / +5.2 / +20.4 / +19.9 / +7.8% |
+
+Bugs fixed (shared rules):
+- **A rep the camera did not see goes before one it saw** (bar-tracking.ts, the count-trim's `unseen`). RDL set 3 counted
+  8 by dropping real pull 1 and keeping a two-sample rise at 9% and 18% confidence after the set-down (2.03 m/s, 0.33s).
+  Pull 1 lost on shape because its descent began from 1.5s of standing with the bar. Timing descents from where they
+  start moving was tried first and reverted: it broke the bench settle test (`bench-settle-is-not-a-rep`), whose settles
+  are told by their slow descents. Replayed: set 3 51.0 -> 50.5cm, mean 0.91 -> 0.89, peak 1.50 -> 1.47. No other take moves.
+- **Still for longer than a flight, then a jump, is a jump from the stillness** (jump-tracking.ts, `stood_in_flight`). Box
+  jump set 5 found 4 of 5: walking back to the start spot moved the ankle 65cm up the picture (walking away from the
+  camera), which read as a takeoff; Scott stood 1.4s and jumped onto the box, and that closed a 2.27s "flight" declined as
+  flight_too_long. A too-long flight that held still and then rose a jump's amplitude restarts from the stillness. A
+  tracker stuck at the top of a real flight falls after it and stays declined (`jump-gates-that-convict-a-majority-stand-down`).
+  The plain replay harness does not reproduce the phone's jump counts; the paired-take replay (landing gate, box) does.
+- **RDL set 5 saved its numbers and diagnostics with no bar path and no skeleton** (export: traceAbsentBecause
+  "no_trace_stored"). Found and fixed: when the offline queue trims a payload's heavy fields to fit, it kept
+  `sentCaptureKeys`, so a replay of that payload marked the stripped captures as held by the server and every later save
+  left them out (log-payload-trim.ts; mutation-tested). On the phone the queue writes a file and trims only if the file
+  write fails, so the phone's debug console (SAVE lines, 12:50-12:53) is what says whether this was the path that day.
+
+Steps (the step gate, across every set on record):
+- **RDL depthRulerUncertainty 0.3 -> 0.28**: 25 sets 7.35% -> 7.34%, wobble 9.15% flat, held out 7.34%. The only RDL scale
+  step that passes; shoulder floor, 3D pose and plate bias each raise the wobble. Removing LiDAR's learned version: 7.95%.
+- **Back Squat biacromialToleranceFraction 0.2 -> 0.195** (its first own value): 27 sets 2.03% -> 2.01%, wobble 2.48% flat.
+- **Box Jump: none.** No ledger rows, so no step can be judged across every set on record (bug fixes only, the 12-15
+  rule). Measured and not shipped: heightRulerUncertainty 0.05 -> 0.055 takes today's five blends 5.40% -> 5.29%.
+- Learning: MediaPipe adopted ss-back-squat-v1, ss-box-jump-v2, ss-romanian-deadlift-v2; LiDAR and overwatch hold.
+  Standings: Back Squat 2.02% over 27 sets (was 2.16% over 22), RDL 7.34% over 25 (was 6.74% over 20).
+
+What the takes say and where each stands:
+- NO FIX: the RDL's take-to-take scatter (set 4 -16.7%, set 5 +14.8% on the replay). Tried: every RDL scale setting
+  through the gate, removing and re-learning LiDAR's version. Measured: LiDAR and the 3D pose err together on every set
+  (set 4 LiDAR -12.8% raw, 3D -17.5%; set 5 +12.8%, +6.4%) because LiDAR's hand distance is the floor distance times the
+  3D pose's depth ratio (`lidarFloor.handsDistanceFrom` "pose_depth"); the raw LiDAR averages +1.1% over the five.
+  LiDAR is read only in the 1.5s floor scan at Record, so it cannot see the hands during the pull; the fix is LiDAR
+  running through the take, and today's multicam probe (`recording.multiCam.live`) shows this phone ran 0.5x video and
+  LiDAR depth together (24 and 27 fps). That is native work for its own build; until it exists, every RDL records
+  `lidarFloor.poseDepthRatioToFeet`, which is the ratio this scatter comes through.
+- NO FIX: the box jump peak, +12.9% smoothed and +15.7% raw on average with the rise +3.7% (not scale). Tried: reading the
+  peak over 45, 50 and 66ms gaps on the stored hip record, which is sampled every 50-67ms and cannot show the difference.
+  Each jump now records `countermovement.driveSamples` (the hip samples, raw and smoothed, bottom to takeoff); the next
+  box jump's export decides whether a fitted slope (the squat's speedLineFit) reads the OVR's peak.
+- The squat is within 4% on every number of every set: leave its rules alone.
+
 
 **2026-12-15, THE STEP GATE: A SETTING MOVES ONLY IF IT MAKES THE LIFT MORE ACCURATE ACROSS EVERY SET ON RECORD.**
 Scott: "only if it makes it more accurate, we're not just changing random shit." Why calibration kept circling (start

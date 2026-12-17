@@ -79,4 +79,14 @@ describe("dropHeavyFields", () => {
     dropHeavyFields(original);
     expect(original.entries[0].sets[0].skeletonFrames).not.toBeNull();
   });
+
+  // RDL set 5, 2026-12-17: saved with its numbers and diagnostics and with no bar path and no
+  // skeleton. A trimmed payload that still listed the set in sentCaptureKeys would, once replayed,
+  // mark the set held by the server, and every later save would omit its frames.
+  it("a trimmed payload no longer claims the captures it dropped", () => {
+    const withKeys = { ...realPayload(), sentCaptureKeys: ["exercise-1:1"] };
+    const trimmed = dropHeavyFields(withKeys) as { sentCaptureKeys: string[] };
+    expect(trimmed.sentCaptureKeys).toEqual([]);
+    expect(withKeys.sentCaptureKeys).toEqual(["exercise-1:1"]);
+  });
 });

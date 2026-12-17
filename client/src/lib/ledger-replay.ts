@@ -142,7 +142,11 @@ export function asFilmedX1000(row: LedgerRow): number {
     if (u == null) throw new Error(`${row.id}: no as-filmed uncertainty for "${s}"`);
     return u;
   });
-  return row.workingHandScaleAppliedAsFilmed && row.workingHandScaleRatio != null ? blend * row.workingHandScaleRatio : blend;
+  // An earned plate joined after the blend (round thirty-nine). The candidates must reproduce the
+  // blend before the join; only then is the recorded scale after it the one this row shipped.
+  const join = row.plateJoinedAsFilmed;
+  const shipped = join && Math.abs(blend / join.beforeX1000 - 1) < 0.0001 ? join.afterX1000 : blend;
+  return row.workingHandScaleAppliedAsFilmed && row.workingHandScaleRatio != null ? shipped * row.workingHandScaleRatio : shipped;
 }
 
 /** The same candidates through the pipeline as it stands, posture gate included -- because a

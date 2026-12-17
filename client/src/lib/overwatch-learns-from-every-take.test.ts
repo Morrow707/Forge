@@ -28,8 +28,10 @@ describe("overwatch learns only from takes it can replay", () => {
     for (const t of learnableTakes()) expect(left.has(t.id)).toBe(false);
   });
 
+  // The replay re-runs every recorded take, so its time grows with each round (6s with 12-17's five
+  // RDL sets in); the default 5s is a fixed limit on a growing job.
   it("proposes no RDL version from that mismatch", () => {
     const rdl = overwatchLearnings().find((l) => l.exercise === "Romanian Deadlift");
     expect(rdl?.status).not.toBe("adopt");
-  });
+  }, 30_000);
 });

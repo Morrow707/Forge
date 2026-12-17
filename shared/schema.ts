@@ -11550,6 +11550,8 @@ export const jumpBreakdownEntrySchema = z.object({
       concentricMeanVelocityMps: z.number(),
       concentricPeakVelocityMps: z.number(),
       concentricPeakVelocityRawMps: z.number().nullable().optional(),
+      // The hip samples the peak was read from (round forty-two): ms from the bottom, mm above it.
+      driveSamples: z.array(z.object({ t: z.number(), mm: z.number(), smm: z.number() })).nullable().optional(),
       uncorrectedConcentricMeanVelocityMps: z.number().nullable().optional(),
       uncorrectedConcentricPeakVelocityMps: z.number().nullable().optional(),
       // The sensor's window: dip bottom to the hip's apex (jump-tracking.ts, round ten 2026-11-05).

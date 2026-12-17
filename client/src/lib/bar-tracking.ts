@@ -3233,10 +3233,35 @@ export function summarizeTrackedSet(
         if (phaseStats[i].windows.sampleStarved) score = Math.max(score, MIN_COUNT_TRIM_ODDNESS);
         return score;
       };
+      // A REP THE CAMERA DID NOT SEE IS NOT A REP IT SAW (round forty-two, 2026-12-17). RDL set 3:
+      // after the set-down, two wrist samples at 9% and 18% confidence -- under the RDL's own
+      // low-visibility floor -- made a 66.8cm "rise" in 0.33s, and the count-trim, scoring shape
+      // alone, took real pull 1 instead (its descent started from 1.5s of standing with the bar).
+      // A phase most of whose samples sit under the lift's lowVisibilityWristFloor goes before a
+      // phase the camera saw; between two seen ones the oddness score decides as before.
+      const unseen = (i: number) => {
+        const phase = phaseStats[i];
+        const c = confidences.slice(phase.startIdx, phase.repEndIdx + 1).sort((a, b) => a - b);
+        return c.length > 0 && c[Math.floor(c.length / 2)] < tune.lowVisibilityWristFloor;
+      };
       let remaining = [...setRun];
       let fromFront = 0;
       let fromBack = 0;
       while (remaining.length > expectedReps && remaining.length > 2) {
+        const frontUnseen = fromFront < MAX_COUNT_TRIM_PER_EDGE && unseen(remaining[0]);
+        const backUnseen = fromBack < MAX_COUNT_TRIM_PER_EDGE && unseen(remaining[remaining.length - 1]);
+        if (frontUnseen !== backUnseen) {
+          if (frontUnseen) {
+            countTrimmed.add(remaining[0]);
+            remaining = remaining.slice(1);
+            fromFront++;
+          } else {
+            countTrimmed.add(remaining[remaining.length - 1]);
+            remaining = remaining.slice(0, -1);
+            fromBack++;
+          }
+          continue;
+        }
         const front = fromFront < MAX_COUNT_TRIM_PER_EDGE ? oddness(remaining[0]) : -1;
         const back = fromBack < MAX_COUNT_TRIM_PER_EDGE ? oddness(remaining[remaining.length - 1]) : -1;
         const best = Math.max(front, back);

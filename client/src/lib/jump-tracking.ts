@@ -150,6 +150,12 @@ export type JumpCountermovement = {
   concentricPeakVelocityMps: number;
   /** The same peak off the unsmoothed hip trace. Diagnostic; nothing reads it. */
   concentricPeakVelocityRawMps?: number;
+  /** THE HIP SAMPLES THE PEAK WAS READ FROM (round forty-two, 2026-12-17): the bottom to one
+   *  sample past takeoff, time in ms from the bottom and height in mm above it, raw and smoothed.
+   *  The 12-17 box jumps read their peak 13% over the OVR's with the rise 4% over, and the stored
+   *  hip record is too sparse (50-67ms) to tell whether a slope fitted over several samples would
+   *  read it right. Diagnostic; nothing reads it. */
+  driveSamples?: { t: number; mm: number; smm: number }[];
   /** THE HIP'S VELOCITIES BEFORE THE BOX-RISE CORRECTION DIVIDED THEM (2026-10-29). On a box set
    *  every scaled number is divided by the box ruler's ratio (1.20 and 1.22 on the two 2026-10-29
    *  sets), heights and velocities alike. Against the OVR on the hip that day the CORRECTED
@@ -321,6 +327,11 @@ export function measureCountermovement(
     concentricMeanVelocityMps: r2(riseM / concentricSeconds),
     concentricPeakVelocityMps: r2(peak),
     concentricPeakVelocityRawMps: r2(peakRaw),
+    driveSamples: hipPoints.slice(bottomIdx, peakEndIdx + 1).map((p, k) => ({
+      t: Math.round(p.t - hipPoints[bottomIdx].t),
+      mm: Math.round((hipPoints[bottomIdx].y - p.y) * 1000),
+      smm: Math.round((hipYSmoothed[bottomIdx] - hipYSmoothed[bottomIdx + k]) * 1000),
+    })),
     ...(riseToApexM != null && riseToApexSeconds != null && riseToApexSeconds > 0 && riseToApexM > 0
       ? {
           apexT: hipPoints[apexIdx].t,
@@ -347,6 +358,7 @@ export function scaleCountermovement(cm: JumpCountermovement, ratio: number): Ju
     concentricMeanVelocityMps: r2(cm.concentricMeanVelocityMps),
     concentricPeakVelocityMps: r2(cm.concentricPeakVelocityMps),
     concentricPeakVelocityRawMps: cm.concentricPeakVelocityRawMps == null ? undefined : r2(cm.concentricPeakVelocityRawMps),
+    driveSamples: cm.driveSamples?.map((d) => ({ t: d.t, mm: Math.round(d.mm / ratio), smm: Math.round(d.smm / ratio) })),
     riseToApexCm: cm.riseToApexCm == null ? undefined : r1(cm.riseToApexCm),
     riseToApexMeanVelocityMps: cm.riseToApexMeanVelocityMps == null ? undefined : r2(cm.riseToApexMeanVelocityMps),
   };
@@ -532,6 +544,7 @@ export type JumpSegmentationEvent = {
     | "rep"
     | "dismount_rejected"
     | "stance_shift"
+    | "stood_in_flight"
     | "floating_above_box"
     | "recovery_valve"
     | "flight_too_long"
@@ -689,6 +702,18 @@ export function summarizeJumpSet(
   let baselineIdx = 0;
   let takeoffIdx = -1;
   let peakIdx = -1;
+
+  // The last index inside a flight where the trace held still for SETTLE_FRAMES with the flight's
+  // peak still to come, at least a jump's amplitude above that stillness; null when there is none.
+  // See the stood_in_flight branch below.
+  const standingInsideFlight = (fromIdx: number, peakAt: number): number | null => {
+    for (let k = peakAt - 1; k >= fromIdx + SETTLE_FRAMES; k--) {
+      const w = ySmoothed.slice(k - SETTLE_FRAMES + 1, k + 1);
+      if (Math.max(...w) - Math.min(...w) >= settleToleranceM) continue;
+      if (ySmoothed[k] - ySmoothed[peakAt] >= minAmplitudeM) return k;
+    }
+    return null;
+  };
 
   for (let i = 1; i < ySmoothed.length; i++) {
     if (state === "grounded") {
@@ -1000,6 +1025,23 @@ export function summarizeJumpSet(
               events?.push({ t: landingT, kind: "rep", value: Math.round(netRiseM * 1000) / 10 });
               previousLandingT = landingT;
             }
+          } else if (flightSeconds > MAX_FLIGHT_SECONDS && standingInsideFlight(takeoffIdx, peakIdx) != null) {
+            // STOOD STILL, THEN JUMPED (round forty-two, 2026-12-17). Box jump set 5: walking back
+            // to the start spot after the step down moved the ankle 65cm up the picture (walking
+            // away from the camera), which cleared the takeoff trigger; Scott then stood there
+            // 1.4s and jumped onto the box. The flight stayed open from the walk and the real jump
+            // was declined at 2.27s. A flight that held still and THEN rose at least a jump's
+            // amplitude above that stillness took off from the stillness: the athlete was
+            // standing there. Go back to it as the ground and read the jump from it. A tracker
+            // stuck at the top of a real flight holds still and then FALLS, so it is not this,
+            // and is still declined below as flight_too_long.
+            const k = standingInsideFlight(takeoffIdx, peakIdx)!;
+            events?.push({ t: rawPoints[k].t, kind: "stood_in_flight", value: cm1(baseline - ySmoothed[k]) });
+            state = "grounded";
+            baseline = ySmoothed[k];
+            baselineIdx = k;
+            i = k;
+            continue;
           } else if (flightSeconds > MAX_FLIGHT_SECONDS) {
             events?.push({
               t: landingT,

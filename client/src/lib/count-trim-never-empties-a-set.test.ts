@@ -35,7 +35,10 @@ for (const file of files) {
   }
   const list = Array.isArray(parsed) ? parsed : [parsed];
   for (const c of list) {
-    if (c && typeof c === "object" && Array.isArray((c as StoredCapture).barPathTrace)) {
+    // An EMPTY trace is a take whose trace was never stored (traceAbsentBecause, RDL set 5 of
+    // 2026-12-17): there is nothing to replay, so it is not part of the corpus this test checks.
+    const trace = c && typeof c === "object" ? (c as StoredCapture).barPathTrace : null;
+    if (Array.isArray(trace) && trace.length > 0) {
       captures.push({ file, capture: c as StoredCapture });
     }
   }

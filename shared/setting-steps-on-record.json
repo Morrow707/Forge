@@ -75,6 +75,22 @@
       "from": 0.65,
       "to": 0.8,
       "why": "First step through the gate. Average 11.16% -> 11.04%, wobble 15.61% -> 15.56%, held out 11.04%, over 31 sets."
+    },
+    {
+      "date": "2026-12-17",
+      "lift": "Romanian Deadlift",
+      "field": "depthRulerUncertainty",
+      "from": 0.3,
+      "to": 0.28,
+      "why": "Round forty-two. Average 7.35% -> 7.34%, wobble 9.15% -> 9.15%, held out 7.34%, over 25 sets."
+    },
+    {
+      "date": "2026-12-17",
+      "lift": "Back Squat",
+      "field": "biacromialToleranceFraction",
+      "from": 0.2,
+      "to": 0.195,
+      "why": "Round forty-two. Average 2.03% -> 2.01%, wobble 2.48% -> 2.48%, held out 2.01%, over 27 sets."
     }
   ]
 }

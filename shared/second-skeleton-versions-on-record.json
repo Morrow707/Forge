@@ -163,6 +163,161 @@
         "heldOutGapBefore": 0.0341,
         "heldOutGapAfter": 0.0328
       }
+    },
+    {
+      "id": "ss-back-squat-v1",
+      "exercise": "Back Squat",
+      "date": "2026-12-17",
+      "jointOffsets": {
+        "nose": {
+          "dx": 0,
+          "dy": 0.0059
+        },
+        "leftEye": {
+          "dx": 0,
+          "dy": 0
+        },
+        "rightEye": {
+          "dx": 0,
+          "dy": 0.0069
+        },
+        "rightKnee": {
+          "dx": -0.0344,
+          "dy": 0.0401
+        },
+        "leftElbow": {
+          "dx": -0.0341,
+          "dy": 0.0446
+        },
+        "rightElbow": {
+          "dx": -0.0485,
+          "dy": 0.0476
+        },
+        "rightEar": {
+          "dx": -0.0414,
+          "dy": -0.027
+        },
+        "leftKnee": {
+          "dx": -0.0512,
+          "dy": 0.0436
+        },
+        "rightShoulder": {
+          "dx": -0.0222,
+          "dy": 0.0345
+        },
+        "leftEar": {
+          "dx": 0.0089,
+          "dy": 0.0261
+        },
+        "rightWrist": {
+          "dx": -0.0432,
+          "dy": 0.0435
+        }
+      },
+      "agreementMaxErrorTorso": 0.1209,
+      "evidence": {
+        "takes": 7,
+        "heldOutGapBefore": 0.0498,
+        "heldOutGapAfter": 0.0283
+      }
+    },
+    {
+      "id": "ss-box-jump-v2",
+      "exercise": "Box Jump",
+      "date": "2026-12-17",
+      "jointOffsets": {
+        "rightElbow": {
+          "dx": -0.0244,
+          "dy": 0.0302
+        },
+        "leftElbow": {
+          "dx": -0.0301,
+          "dy": 0.0378
+        },
+        "rightKnee": {
+          "dx": -0.0387,
+          "dy": 0.0193
+        },
+        "nose": {
+          "dx": -0.0146,
+          "dy": 0
+        },
+        "leftEye": {
+          "dx": -0.0254,
+          "dy": 0.0297
+        },
+        "rightEye": {
+          "dx": -0.0027,
+          "dy": -0.0073
+        },
+        "leftKnee": {
+          "dx": -0.0401,
+          "dy": 0.0714
+        },
+        "leftEar": {
+          "dx": -0.0618,
+          "dy": 0.038
+        },
+        "rightEar": {
+          "dx": -0.0014,
+          "dy": 0
+        }
+      },
+      "agreementMaxErrorTorso": 0.1131,
+      "evidence": {
+        "takes": 8,
+        "heldOutGapBefore": 0.0415,
+        "heldOutGapAfter": 0.0224
+      }
+    },
+    {
+      "id": "ss-romanian-deadlift-v2",
+      "exercise": "Romanian Deadlift",
+      "date": "2026-12-17",
+      "jointOffsets": {
+        "leftWrist": {
+          "dx": -0.0536,
+          "dy": 0.0567
+        },
+        "nose": {
+          "dx": 0,
+          "dy": 0
+        },
+        "leftEye": {
+          "dx": -0.0067,
+          "dy": 0.0274
+        },
+        "rightEye": {
+          "dx": 0,
+          "dy": 0.0319
+        },
+        "rightEar": {
+          "dx": 0,
+          "dy": 0
+        },
+        "leftElbow": {
+          "dx": -0.0648,
+          "dy": 0.0126
+        },
+        "leftEar": {
+          "dx": 0,
+          "dy": 0.0414
+        },
+        "rightKnee": {
+          "dx": -0.035,
+          "dy": 0.0323
+        },
+        "leftKnee": {
+          "dx": -0.0498,
+          "dy": 0.0664
+        }
+      },
+      "agreementMaxErrorTorso": 0.1221,
+      "evidence": {
+        "takes": 7,
+        "heldOutGapBefore": 0.0502,
+        "heldOutGapAfter": 0.0295
+      }
     }
   ]
 }

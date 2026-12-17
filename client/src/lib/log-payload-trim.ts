@@ -59,5 +59,15 @@ export function dropHeavyFields(payload: unknown): unknown | null {
       }),
     };
   });
-  return dropped ? { ...(payload as object), entries } : null;
+  if (!dropped) return null;
+  // A TRIMMED PAYLOAD CARRIES NO CAPTURE, SO IT MAY NOT SAY IT DOES (2026-12-17). buildLogPayload
+  // writes `sentCaptureKeys` onto the payload: the sets whose frames it carried. The workout
+  // screen reads that list when a queued payload is replayed, and marks those sets as held by the
+  // server so every later save omits them. Left on a trimmed payload, the list claimed frames the
+  // trim had just deleted: the replay landed, the sets were marked held, and their bar path and
+  // skeleton were never sent again. An empty list costs one re-send of each capture and cannot
+  // lose anything.
+  const trimmed: Record<string, unknown> = { ...(payload as object), entries };
+  if ("sentCaptureKeys" in trimmed) trimmed.sentCaptureKeys = [];
+  return trimmed;
 }

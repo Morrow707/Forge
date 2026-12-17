@@ -100,7 +100,7 @@ describe("the blend is handed this lift's uncertainties", () => {
       expect(v.sources.depthRulerUncertainty).not.toBe("fitted");
     }
     const rdl = cameraTunablesFor("Romanian Deadlift", "hinge" as never);
-    expect(rdl.values.depthRulerUncertainty).toBe(0.3); // 0.6 until round thirty-eight adopted the learned ruler trust
+    expect(rdl.values.depthRulerUncertainty).toBe(0.28); // 0.3 until round forty-two (the step gate); 0.6 until round thirty-eight adopted the learned ruler trust
     expect(rdl.sources.depthRulerUncertainty).toBe("fitted");
     expect(rdl.values.heightRulerUncertainty).toBe(0.1);
     expect(rdl.values.depthRulerBias).toBe(0.9);

@@ -424,8 +424,8 @@ export const FITTED_OVERRIDES: Record<string, Partial<CameraTunables>> = {
   // SCALE numbers (ruler uncertainties) survive 2026-11-05; every VELOCITY number fitted before
   // it was fitted on the lowering and is gone -- see VELOCITY_OVERRIDES_REMOVED_2026_11_05 and
   // the-concentric-is-the-way-up.test.ts.
-  "Romanian Deadlift": { depthRulerUncertainty: 0.3, driveOnsetFraction: 0, maxPeakToMeanRatio: 1.66, biacromialToleranceFraction: 0.16, body3DCorrectedUncertainty: 0.09, maxArmLengthMismatch: 0.15, plateOverHandsDisputeGrips: 0.08, earnedPlateJoins: 1 },
-  "Back Squat": { heightRulerUncertainty: 0.18, depthRulerUncertainty: 0.8, driveOnsetFraction: 0.01, velocitySmoothingMs: 130, speedLineFit: 1 },
+  "Romanian Deadlift": { depthRulerUncertainty: 0.28, driveOnsetFraction: 0, maxPeakToMeanRatio: 1.66, biacromialToleranceFraction: 0.16, body3DCorrectedUncertainty: 0.09, maxArmLengthMismatch: 0.15, plateOverHandsDisputeGrips: 0.08, earnedPlateJoins: 1 },
+  "Back Squat": { heightRulerUncertainty: 0.18, biacromialToleranceFraction: 0.195, depthRulerUncertainty: 0.8, driveOnsetFraction: 0.01, velocitySmoothingMs: 130, speedLineFit: 1 },
   "Box Jump": { boxRulerUncertainty: 0.07, heightRulerUncertainty: 0.05, body3DCorrectedUncertainty: 0.2 },
   "Pendlay Row": { depthRulerUncertainty: 0.6 },
   "Dumbbell Shoulder Press": {
@@ -470,6 +470,15 @@ export const VELOCITY_OVERRIDES_REMOVED_2026_11_05: Record<string, string[]> = {
  *  an override with no evidence here is a number somebody guessed, and the test refuses it. */
 export const FITTED_OVERRIDE_EVIDENCE: Record<string, string> = {
   "Box Jump":
+    "2026-12-17, round forty-two (RULE #7), five sets onto a 30in (76.2cm) box, build 976, 0.5x, OVR reps 2-6 (Scott). Rise " +
+    "+4.8/+11.0/+4.2/+2.5/-4.3%, mean +0.8/+4.1/+6.5/-4.7/-8.0%, peak +11.3/+5.2/+20.4/+19.9/+7.8% against the OVR. Bug fixed " +
+    "(shared, jump-tracking.ts): set 5 lost a jump when walking back to the start read as a takeoff and the real jump closed " +
+    "a 2.27s flight; a too-long flight that held still and then rose a jump's amplitude now restarts from the stillness " +
+    "(stood_in_flight), and set 5 reads 5 jumps. No settings step: box jumps have no ledger rows, so the step gate cannot " +
+    "judge one across every set on record (the 12-15 rule: then the lift gets bug fixes only). Measured and not shipped: " +
+    "heightRulerUncertainty 0.05 -> 0.055 takes today's five blends 5.40% -> 5.29% (the height ruler read +1.7 to +10.5% " +
+    "high, LiDAR -0.8% on average) and reverses the November steps on takes this replay cannot see. The peak's +13% is not " +
+    "scale (the rise is +3.7%): every countermovement now records the hip samples its peak was read from (driveSamples). " +
     "2026-12-14, round thirty-nine (RULE #7), set 2, build 951, OVR reps 2-6: 67.0cm, 1.40, 2.776. Phone 5 jumps = OVR 2-6, rise " +
     "71.4cm (+6.5%), mean 1.54 (+10.1%), peak 2.95 (+6.3%): a floor scale about 6% high, as on set 1. LiDAR sat on the scale the " +
     "sensor asks for (3.95) and the height ruler (+7.8%) and 3D bone (+21.8%) pulled the blend up. Step: body3DCorrectedUncertainty " +
@@ -548,6 +557,10 @@ export const FITTED_OVERRIDE_EVIDENCE: Record<string, string> = {
     "about -0.1%, peak -7.3%. Set 1 is unchanged (its box ruler stepped out of the cluster). 0.08 is " +
     "the next step. No box-jump ledger row exists yet; the next filmed box jump is its test.",
   "Back Squat":
+    "2026-12-17, round forty-two (RULE #7), five sets of 135x5 on build 976, 0.5x, all 5 of 5: range +1.2/-1.3/-1.0/-2.2/-3.6%, " +
+    "mean +3.7/+0.7/+2.0/-0.7/+1.4%, peak +0.5/-0.2/-2.1/-3.1/-1.4% against the OVR. Step: biacromialToleranceFraction 0.2 -> " +
+    "0.195 (its first own value), the step the gate passes with the lowest average: 27 squat sets 2.03% -> 2.01%, wobble 2.48% -> " +
+    "2.48%, held out 2.01%; today's five +1.98/-0.66/-0.12/-1.36/-3.01%. " +
     "2026-12-15, the step gate (client/src/lib/setting-step-gate.ts): depthRulerUncertainty 0.21 -> 0.8, chosen across every squat set on record, not one take. Average 3.19% -> 2.15%, wobble 3.64% -> 2.63%, held out 2.15%, over 22 sets; 15 sets closer, 7 a little further. 2026-12-14, round thirty-nine (the second round of the day, RULE #7), set 2, build 951 (round thirty-eight on the phone), live, 0.5x: " +
     "OVR 75.54cm / 0.74 / 1.082. Phone 72.0cm (-4.7%), 0.74 (0.0%), 1.07 (-1.1%): the fitted-slope speed held, rep peaks within 0.11. " +
     "Step: depthRulerUncertainty 0.22 -> 0.21. With the shared skeleton rule of this round in (the athlete's skeleton no longer " +
@@ -698,6 +711,14 @@ export const FITTED_OVERRIDE_EVIDENCE: Record<string, string> = {
     "high ones, about +0.8% on the blend, replayed on all six squat ledger rows and no other lift's. " +
     "Not a refit of HEIGHT_RULER_UNCERTAINTY, which is shared and was fitted on a squat AND an RDL.",
   "Romanian Deadlift":
+    "2026-12-17, round forty-two (RULE #7), five sets of 135x8 on build 976, 0.5x, all 8 of 8. OVR 57.59/61.47/56.18/53.92/" +
+    "56.36cm; phone as filmed +5.23/+3.30/-9.09/-16.76/+14.74% on range. Step: depthRulerUncertainty 0.3 -> 0.28, the one RDL " +
+    "scale step the gate passes: 25 RDL sets 7.35% -> 7.34%, wobble 9.15% -> 9.15%, held out 7.34%; today's five +5.35/+3.36/" +
+    "-8.96/-16.70/+14.76%. Everything else was swept and refused (shoulder floor, 3D pose, plate bias: each raises the wobble), " +
+    "and removing LiDAR's learned version reads 7.95% over the 25. The spread is LiDAR and the 3D pose moving together, -19% " +
+    "on set 4 and +5% on set 5: LiDAR's hand distance comes through the 3D pose's depth ratio. Bug fixed the same round " +
+    "(shared): a count-trimmed rep the camera did not see goes before one it saw (set 3 lost pull 1 to a two-frame rise at " +
+    "9-18% confidence after the set-down). " +
     "2026-12-14, round thirty-nine (RULE #7), set 2, build 951 with the arm check and the riding plate on: OVR 56.52cm / 0.83 / " +
     "1.42. Phone 44.2cm (-21.8%), 0.67, 1.13. The arm check acted (40 wrists refused) and the two arms read equal (0.98), so this is " +
     "not set 1's fault. Step: biacromialToleranceFraction 0.17 -> 0.16. With the skeleton out of the vote (shared, this round: " +
