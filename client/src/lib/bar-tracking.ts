@@ -2834,7 +2834,7 @@ export function summarizeTrackedSet(
   const concentricDurations = concentric.map((p) => p.duration).sort((a, b) => a - b);
   const medianConcentricDuration =
     concentricDurations.length > 0 ? concentricDurations[Math.floor(concentricDurations.length / 2)] : 0;
-  const PHANTOM_DURATION_RATIO = 0.4;
+  const PHANTOM_DURATION_RATIO = tune.phantomDurationRatio;
 
   // A WALKOUT AND A RE-RACK ARE NOT REPS, AND THE DURATION TEST CANNOT SEE THEM.
   //
@@ -2862,7 +2862,7 @@ export function summarizeTrackedSet(
     concentricAmplitudes.length > 0
       ? concentricAmplitudes[Math.floor(concentricAmplitudes.length / 2)]
       : 0;
-  const EDGE_PHANTOM_AMPLITUDE_RATIO = 0.5;
+  const EDGE_PHANTOM_AMPLITUDE_RATIO = tune.edgePhantomAmplitudeRatio;
   // The pickup on the 2026-10-02 row was 1.79x its set's median; the deepest genuine rep at an
   // edge across the fourteen sensor-paired sets to date reached 1.3x. 1.6 sits nearer the real
   // reps, so a deep first rep after a pause survives -- under-counting is the worse failure.
@@ -2889,7 +2889,7 @@ export function summarizeTrackedSet(
   // must never delete -- under-counting is the worse failure, the same stance the amplitude test
   // and the duration test take. Restricted to the first and last concentric for the same reason
   // they are: those are the only two positions a rack move can occupy.
-  const EDGE_PHANTOM_VELOCITY_RATIO = 0.4;
+  const EDGE_PHANTOM_VELOCITY_RATIO = tune.edgePhantomVelocityRatio;
 
   // The third shape a rack artifact takes, and the one the two tests above are blind to by
   // construction: too BIG. Walking a bar out of the rack, or walking it back in, moves it the
@@ -2917,7 +2917,8 @@ export function summarizeTrackedSet(
   // duration, while the slowest genuine rep at an edge reached 2x. 2.5 sits in that gap, nearer
   // the real reps than the artifacts so that a grinding final rep of a near-limit set survives --
   // under-counting is the worse failure here too.
-  const EDGE_PHANTOM_DURATION_RATIO = 2.5;
+  const EDGE_PHANTOM_DURATION_RATIO = tune.edgePhantomDurationRatio;
+  const MID_SET_OVERLONG_DURATION_RATIO = tune.midSetOverlongDurationRatio;
   const firstConcentric = concentric[0];
   const lastConcentric = concentric[concentric.length - 1];
 
@@ -2993,7 +2994,7 @@ export function summarizeTrackedSet(
   // Same 2.0 the edge test used, for the same measured reason: across the calibration sets no
   // genuine rep exceeded about 1.1x its set's median while the artifacts started at 2.45x, and
   // nothing at all sits in between.
-  const PHANTOM_OVERSHOOT_RATIO = 2;
+  const PHANTOM_OVERSHOOT_RATIO = tune.phantomOvershootRatio;
 
   function isOversizedPhantom(phase: (typeof phaseStats)[number]): boolean {
     if (concentric.length < 3 || medianConcentricAmplitude <= 0) return false;
@@ -3024,7 +3025,7 @@ export function summarizeTrackedSet(
   // two phases is not a median, and under-counting is the worse failure.
   function isOverlongPhantom(phase: (typeof phaseStats)[number]): boolean {
     if (concentric.length < 3 || medianConcentricDuration <= 0) return false;
-    return phase.duration > medianConcentricDuration * EDGE_PHANTOM_DURATION_RATIO;
+    return phase.duration > medianConcentricDuration * MID_SET_OVERLONG_DURATION_RATIO;
   }
 
   // NOTHING AN ATHLETE DOES MOVES A LOADED BAR AT THREE AND A HALF METRES A SECOND. Set 5 on
@@ -3093,7 +3094,7 @@ export function summarizeTrackedSet(
   // gate splits a ten-rep set into two runs of five, and dropping either would throw away half
   // the reps to remove nothing. Two equal runs are both kept. A single-rep set with an un-rack
   // beside it is two runs of one, kept too, and left to the edge tests above.
-  const ISOLATED_RUN_MAX_FRACTION = 0.25;
+  const ISOLATED_RUN_MAX_FRACTION = tune.isolatedRunMaxFraction;
   // A HOLE IN THE TRACE IS NOT A RACK MOVE. What the isolation rule reads as "a phase the shape
   // tests threw out" can also be a stretch where the tracker lost the hand: the phase that spans
   // it is malformed because the samples are missing, not because the athlete did something other

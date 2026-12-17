@@ -147,6 +147,28 @@ export type CameraTunables = {
    *  fires, so it changes the rep count and every set mean with it; edge reps only, and it needs
    *  at least three concentrics to be consulted at all. */
   edgeOversizedAmplitudeRatio: number;
+  /** THE REP RULES' CUTOFFS, ONE COPY PER LIFT (Scott, 2026-12-17: "every lift gets separate
+   *  rules until we find a bug then it gets fixed for everything"). The rule CODE that finds reps
+   *  is shared, so a bug fixed in it reaches every lift; the numbers it judges with are per lift,
+   *  so tuning a box squat's or an incline bench's cutoff can never move the back squat or the flat
+   *  bench. All seven were function-local constants in summarizeTrackedSet until 2026-12-17 and are
+   *  copied at the values they held, so nothing moved.
+   *  A phase shorter than this share of the set's median concentric duration is a blip. */
+  phantomDurationRatio: number;
+  /** A first or last move smaller than this share of the median rep's size is a rack move. */
+  edgePhantomAmplitudeRatio: number;
+  /** A first or last move whose peak speed is under this share of the median peak is a rack move. */
+  edgePhantomVelocityRatio: number;
+  /** A first or last move this many times slower than the median rep is the walkout or re-rack. */
+  edgePhantomDurationRatio: number;
+  /** A move mid-set this many times slower than the median rep is not a rep. Shared 2.5 with the
+   *  edge test until 2026-12-17; its own field so one can move without the other. */
+  midSetOverlongDurationRatio: number;
+  /** A move mid-set this many times the median rep's size is not a rep. */
+  phantomOvershootRatio: number;
+  /** A run of reps this share of the largest run or smaller, cut off by rejected phases, is a
+   *  rack move. */
+  isolatedRunMaxFraction: number;
   /** The box ruler's uncertainty: the typed box height over the measured pixel gap between the
    *  athlete's own ankle floor and the box top Vision found.
    *
@@ -264,6 +286,13 @@ export const SHARED_CAMERA_TUNABLES: Readonly<CameraTunables> = Object.freeze({
   body3DCorrectedUncertainty: 0.2, // BODY_3D_CORRECTED_UNCERTAINTY
   velocitySmoothingMs: 165, // VELOCITY_SMOOTHING_MS
   edgeOversizedAmplitudeRatio: 1.6, // EDGE_OVERSIZED_AMPLITUDE_RATIO
+  phantomDurationRatio: 0.4, // summarizeTrackedSet's PHANTOM_DURATION_RATIO until 2026-12-17
+  edgePhantomAmplitudeRatio: 0.5, // EDGE_PHANTOM_AMPLITUDE_RATIO, same
+  edgePhantomVelocityRatio: 0.4, // EDGE_PHANTOM_VELOCITY_RATIO, same
+  edgePhantomDurationRatio: 2.5, // EDGE_PHANTOM_DURATION_RATIO, same
+  midSetOverlongDurationRatio: 2.5, // the overlong test read EDGE_PHANTOM_DURATION_RATIO, same
+  phantomOvershootRatio: 2, // PHANTOM_OVERSHOOT_RATIO, same
+  isolatedRunMaxFraction: 0.25, // ISOLATED_RUN_MAX_FRACTION, same
   boxRulerUncertainty: 0.05, // av-jump-tracker-dialog.tsx's box scale, a bare literal until 10-20
   maxPlausibleSpeedMps: 3, // MAX_PLAUSIBLE_LIFT_VELOCITY_MPS -- the bar's, overridden per tracker
   browserFrameSpeedGateMps: 4, // was MAX_PLAUSIBLE_VELOCITY_MPS in bar-tracker-dialog.tsx; the registry is its source

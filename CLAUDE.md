@@ -9479,3 +9479,11 @@ knows Smith Machine, Safety Squat Bar, Flywheel, GHD, Stability Ball, Slider, Hu
   moves any 12-17 squat or RDL take's reps, range, mean or peak, or a leg lift's own settings. On an upper-body day, a red
   here means a shared rule moved the legs: keep the change off them, or re-record with the take and the amount named in the
   commit. Never re-record only to get green. Do the same for each day's lifts: pin them until they are filmed again.
+- **2026-12-17: THE REP RULES' CUTOFFS ARE PER LIFT; THE RULE CODE IS SHARED.** Scott: "Every lift gets separate rules
+  until we find a bug then it gets fixed for everything?" Yes. The seven cutoffs that lived inside `summarizeTrackedSet`
+  (blip duration, rack-move size, speed and duration at the ends, mid-set overlong and oversized, isolated run) are fields
+  in each lift's record (`phantomDurationRatio` ... `isolatedRunMaxFraction`), copied at their old values, so nothing moved.
+  Tune a box squat's or an incline bench's cutoff in its own `FITTED_OVERRIDES` entry; the back squat and flat bench are
+  untouched. A bug in the rule code is fixed once for every lift, and must keep every pinned take green:
+  `the-legs-hold-until-they-are-filmed-again.test.ts` (12-17) and `the-upper-body-holds-until-it-is-filmed-again.test.ts`
+  (12-15). When a day's lifts are filmed again, re-pin them from that day's export.

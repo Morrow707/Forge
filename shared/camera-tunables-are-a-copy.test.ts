@@ -135,6 +135,16 @@ describe("the per-lift numbers are a copy of today's numbers", () => {
     expect(SHARED_CAMERA_TUNABLES.body3DCorrectedUncertainty).toBe(BODY_3D_CORRECTED_UNCERTAINTY);
     expect(SHARED_CAMERA_TUNABLES.velocitySmoothingMs).toBe(VELOCITY_SMOOTHING_MS);
     expect(SHARED_CAMERA_TUNABLES.edgeOversizedAmplitudeRatio).toBe(EDGE_OVERSIZED_AMPLITUDE_RATIO);
+    // THE SEVEN REP-RULE CUTOFFS MOVED IN 2026-12-17. They were function-local constants in
+    // summarizeTrackedSet, so there is no exported constant left to compare with: these are the
+    // values the code held that day. Every lift reads them from its own record now.
+    expect(SHARED_CAMERA_TUNABLES.phantomDurationRatio).toBe(0.4);
+    expect(SHARED_CAMERA_TUNABLES.edgePhantomAmplitudeRatio).toBe(0.5);
+    expect(SHARED_CAMERA_TUNABLES.edgePhantomVelocityRatio).toBe(0.4);
+    expect(SHARED_CAMERA_TUNABLES.edgePhantomDurationRatio).toBe(2.5);
+    expect(SHARED_CAMERA_TUNABLES.midSetOverlongDurationRatio).toBe(2.5);
+    expect(SHARED_CAMERA_TUNABLES.phantomOvershootRatio).toBe(2);
+    expect(SHARED_CAMERA_TUNABLES.isolatedRunMaxFraction).toBe(0.25);
     // AND THE DERIVED ONE STAYS DERIVED. maxScaleAgreementTolerance is the floor times the
     // agreement multiple, and pose-tracking.ts writes it as a hardcoded `0.2 * MULTIPLE` whose
     // comment claims it tracks the floor. That sentence is not a link, so this is: the day
