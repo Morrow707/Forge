@@ -2354,6 +2354,15 @@ export function WorkoutPage({
     // restOnComplete/becameComplete/nextItems are just plain closure
     // variables, not observable to React -- computed inside the updater,
     // acted on only after setItems returns.
+    // A NEW TAKE IS NOT THE TAKE THE SERVER ALREADY HAS (round forty-two, 2026-12-17). RDL set 5:
+    // a first take read 0 frames, was saved as an empty capture and marked held by the server;
+    // the real take landed 39s later, and every save after it omitted set 5's capture as already
+    // held, so its numbers and diagnostics reached the server and its bar path and skeleton never
+    // did. Whatever arrives in a capture field replaces what the server held, so the mark goes and
+    // the next save carries it. A side effect, so outside the updater below.
+    if ("barPathTrace" in patch || "skeletonFrames" in patch || "armPathTrace" in patch) {
+      capturePersistedRef.current.delete(captureKey(key, setNumber));
+    }
     let restOnComplete: number | null = null;
     let becameComplete = false;
     const nextItems = commitItems((prev) => {

@@ -103,4 +103,23 @@ describe("the screen that locks out the global flush can still rescue its own da
       expect(global, `global flush lost ${trigger}`).toContain(trigger);
     }
   });
+
+  // ROUND FORTY-TWO, 2026-12-17: a retake of a set whose first take was saved. RDL set 5's first
+  // take read 0 frames and was saved as an empty capture; the real take's bar path was never sent,
+  // because the set was still marked held. A new capture in updateSet clears the mark.
+  it("a new take clears the set's mark, so the next save carries it", () => {
+    const code = src.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
+    const at = code.indexOf("function updateSet(");
+    expect(at).toBeGreaterThan(0);
+    const open = code.indexOf("{", code.indexOf(")", code.indexOf("options?: { immediate?: boolean }", at)));
+    let depth = 0;
+    let end = open;
+    for (let i = open; i < code.length; i++) {
+      if (code[i] === "{") depth++;
+      if (code[i] === "}" && --depth === 0) { end = i; break; }
+    }
+    const body = code.slice(open, end);
+    expect(body).toMatch(/"barPathTrace" in patch[\s\S]*capturePersistedRef\.current\.delete\(captureKey\(key, setNumber\)\)/);
+  });
 });
+

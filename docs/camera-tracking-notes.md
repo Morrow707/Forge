@@ -40,10 +40,12 @@ Bugs fixed (shared rules):
   tracker stuck at the top of a real flight falls after it and stays declined (`jump-gates-that-convict-a-majority-stand-down`).
   The plain replay harness does not reproduce the phone's jump counts; the paired-take replay (landing gate, box) does.
 - **RDL set 5 saved its numbers and diagnostics with no bar path and no skeleton** (export: traceAbsentBecause
-  "no_trace_stored"). Found and fixed: when the offline queue trims a payload's heavy fields to fit, it kept
-  `sentCaptureKeys`, so a replay of that payload marked the stripped captures as held by the server and every later save
-  left them out (log-payload-trim.ts; mutation-tested). On the phone the queue writes a file and trims only if the file
-  write fails, so the phone's debug console (SAVE lines, 12:50-12:53) is what says whether this was the path that day.
+  "no_trace_stored"). Scott's debug console settled it: a first take of set 5 at 12:50:50 read 0 frames (Apple and
+  MediaPipe both saw nobody on 574 frames) and saved as an empty capture, which marked set 5 held by the server; the
+  real take landed at 12:51:29 and every save after it ("log POST sending 1391KB (traces 0KB)") omitted set 5's capture
+  as already held. A new take now clears the set's mark in `updateSet` (workout.tsx), so the next save carries it
+  (`a-capture-is-never-marked-sent-unless-it-was.test.ts`, mutation-tested). Also fixed on the way, a separate path to
+  the same loss: a payload the offline queue trims no longer claims the captures it dropped (log-payload-trim.ts).
 
 Steps (the step gate, across every set on record):
 - **RDL depthRulerUncertainty 0.3 -> 0.28**: 25 sets 7.35% -> 7.34%, wobble 9.15% flat, held out 7.34%. The only RDL scale

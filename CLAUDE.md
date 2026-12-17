@@ -9470,7 +9470,7 @@ knows Smith Machine, Safety Squat Bar, Flywheel, GHD, Stability Ball, Slider, Hu
   Squat within 4% on every number of every set. RDL scatter -17% to +15% on range (LiDAR and the 3D pose err together; the
   fix is LiDAR running through the take). Box jump peak +13% with the rise +4%. Two shared bug fixes: a count-trimmed rep
   the camera did not see goes before one it saw (RDL set 3), and a too-long flight that held still then rose restarts
-  from the stillness (box jump set 5's lost jump). And a trimmed offline-queue payload no longer claims the captures it
-  dropped (RDL set 5 saved with no trace). Steps through the gate: RDL depth 0.28, squat shoulder floor 0.195; box jump
+  from the stillness (box jump set 5's lost jump). And a retake now clears the set's "already sent" mark (RDL set 5:
+  an empty first take was saved, so the real take's bar path was never sent; Scott's debug console showed it). Steps through the gate: RDL depth 0.28, squat shoulder floor 0.195; box jump
   none (no ledger rows). Ledger rows `2026-12-17-*`, fixture `ovr-2026-12-17-export.json`, test `round-forty-two.test.ts`.
   Five full sets per lift worked: one export download held all 15 captures.
