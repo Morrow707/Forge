@@ -9496,3 +9496,13 @@ knows Smith Machine, Safety Squat Bar, Flywheel, GHD, Stability Ball, Slider, Hu
   `GET /api/athlete/previous-range-of-motion` / `storage.getPreviousRangeOfMotion`: own sets, same exercise only, the
   most recent earlier day with filmed sets). Says nothing unless the change is 15% of last time AND 5cm, so camera
   scatter is never a note. Inches for a lbs lifter, cm for kg. `the-depth-note-reads-the-last-session.itest.ts`.
+- **2026-12-17: A TAKE TEACHES THE SKELETON ONCE. IT HAD BEEN TAUGHT ON EVERY SAVE OF ITS DAY.** Scott: "why has it never
+  been saved? ... my limbs don't suddenly get longer or shorter." It was saved, too often: `submitWorkoutLog` folds every
+  set of the day on every save, and the screen saves after every set and edit, so one take filled the 25-reading
+  history. The 12-17 export: femur per lift 0.43 / 0.45 / 0.49 / 0.55m, each "26 takes, spread 0"; the forearm and shin
+  refused on all ten leg takes against bones settled on one take. Fix: `takeTeachingKey` (day, slot, set, store, bones)
+  on `bodyModel.skeleton.taughtTakes`; a re-save teaches nothing, a retake does. `repairRepeatedBoneReadingsOnce` (seed,
+  marker `repeated_bone_readings_2026_12_17`) keeps one copy of each stored reading, so bones count their REAL takes and
+  most will need three more takes to settle again. `a-take-teaches-the-skeleton-once.itest.ts` (removing the check gives
+  five copies of one reading). A reading that disagrees with a SETTLED bone is still refused at 3%; with the copies gone a
+  bone settles on three real takes, not one.

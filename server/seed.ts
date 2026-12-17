@@ -1,4 +1,5 @@
 import "dotenv/config";
+import { repairRepeatedBoneReadingsOnce } from "./repair-repeated-bone-readings";
 import { db } from "./db";
 import { storage } from "./storage";
 import { hashPassword, comparePasswords } from "./auth-utils";
@@ -3446,6 +3447,10 @@ async function main() {
 
   const blockPhases = await fillSeasonBlockPhasesOnce(libraryOwner.id);
   if (blockPhases !== null) console.log(`Season program block phases: filled ${blockPhases} block(s) (one time).`);
+
+  // One take taught the skeleton on every save of its day (2026-12-17); keep one copy of each reading.
+  const repairedSkeletons = await repairRepeatedBoneReadingsOnce();
+  if (repairedSkeletons !== null) console.log(`Body memory: took repeated readings out of ${repairedSkeletons} account(s) (one time).`);
 
   // One-time production fixup: promote scott.morrow@live.com to admin and
   // hand over the exercise library so it becomes the official Forge-branded

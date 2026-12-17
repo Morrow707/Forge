@@ -68,7 +68,9 @@ describe("the no-sensor learning signals actually reach a saved take", () => {
     // ...and folded into users.bodyModel on save, behind the second gate.
     const storage = read("server/storage.ts");
     expect(storage).toContain("learnFromTake(");
-    expect(storage).toContain("bodyModel: next");
+    // The fold is written with the take marked as taught (2026-12-17): every save of a day re-sends
+    // every set, and one take taught on every save froze each bone on that take.
+    expect(storage).toMatch(/bodyModel: markTakeTaught\(/);
   });
 
   it("the load-velocity profile reads only takes with an independent ruler", () => {

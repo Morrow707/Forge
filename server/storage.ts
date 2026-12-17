@@ -433,7 +433,7 @@ import {
   deleteSetTraceFile,
   deleteAthleteTraceDir,
 } from "./set-trace-files";
-import { learnFromTake, learnFromTakeForLift, learnSkeletonFromTake, type BodyModelWithHistory } from "./body-model-learning";
+import { learnFromTake, learnFromTakeForLift, learnSkeletonFromTake, markTakeTaught, takeAlreadyTaught, takeTeachingKey, type BodyModelWithHistory } from "./body-model-learning";
 import { scaleSourceIsAnchored, type AnchoredScaleSource } from "@shared/load-velocity-profile";
 import { LBS_PER_KG } from "@shared/weight-units";
 import { isGatedUploadPath } from "./media-url-signing";
@@ -25598,14 +25598,19 @@ ${catalog}`;
                   .select({ bodyModel: users.bodyModel, heightIn: users.heightIn })
                   .from(users)
                   .where(eq(users.id, athleteId));
-                const next = learnSkeletonFromTake(
-                  (current?.bodyModel ?? null) as BodyModelWithHistory | null,
-                  taught.lift.slice(0, 120),
-                  taught.metres,
-                  taught.source ?? null,
-                  current?.heightIn ?? null,
-                );
-                if (next) await tx.update(users).set({ bodyModel: next }).where(eq(users.id, athleteId));
+                // A TAKE TEACHES ONCE: every save of the day re-sends every set (takeTeachingKey).
+                const key = takeTeachingKey("skeleton", input.date, exerciseKey, s.setNumber, taught.metres);
+                const existingModel = (current?.bodyModel ?? null) as BodyModelWithHistory | null;
+                const next = takeAlreadyTaught(existingModel, key)
+                  ? null
+                  : learnSkeletonFromTake(
+                      existingModel,
+                      taught.lift.slice(0, 120),
+                      taught.metres,
+                      taught.source ?? null,
+                      current?.heightIn ?? null,
+                    );
+                if (next) await tx.update(users).set({ bodyModel: markTakeTaught(next, key) }).where(eq(users.id, athleteId));
               } catch (err) {
                 console.error("Could not fold limb measurements into the athlete's skeleton", err);
               }
@@ -25620,7 +25625,9 @@ ${catalog}`;
               // agreed; the older teachers are named by the scale source itself. A take that
               // names its lift is folded into that lift's own bones (bodyModel.byLift).
               const teacher = d.limbMeasurementSource ?? d.calibration?.scaleSource ?? null;
-              const next = d.limbMeasurementLift
+              const memoryKey = takeTeachingKey("memory", input.date, exerciseKey, s.setNumber, d.limbMeasurementsM);
+              if (takeAlreadyTaught(current?.bodyModel as BodyModelWithHistory | null, memoryKey)) continue;
+              const learned = d.limbMeasurementLift
                 ? learnFromTakeForLift(
                     (current?.bodyModel ?? null) as BodyModelWithHistory | null,
                     d.limbMeasurementLift.slice(0, 120),
@@ -25632,8 +25639,8 @@ ${catalog}`;
                     d.limbMeasurementsM,
                     teacher,
                   );
-              if (next) {
-                await tx.update(users).set({ bodyModel: next }).where(eq(users.id, athleteId));
+              if (learned) {
+                await tx.update(users).set({ bodyModel: markTakeTaught(learned, memoryKey) }).where(eq(users.id, athleteId));
               }
             } catch (err) {
               console.error("Could not fold limb measurements into the body model", err);

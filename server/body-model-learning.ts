@@ -89,7 +89,7 @@ const MAX_REFUSED_KEPT = 20;
 type RefusedReading = { limb: string; metres: number; because: BoneVerdict; lift: string };
 type WithSkeleton = BodyModelWithHistory & {
   byLift?: Record<string, BodyModelWithHistory>;
-  skeleton?: { byLift?: Record<string, BodyModelWithHistory>; refused?: RefusedReading[] };
+  skeleton?: { byLift?: Record<string, BodyModelWithHistory>; refused?: RefusedReading[]; taughtTakes?: string[] };
 };
 export function learnSkeletonFromTake(
   existing: WithSkeleton | null | undefined,
@@ -133,8 +133,90 @@ export function learnSkeletonFromTake(
   return {
     ...(existing ?? {}),
     skeleton: {
+      ...(existing?.skeleton?.taughtTakes ? { taughtTakes: existing.skeleton.taughtTakes } : {}),
       byLift: { ...byLift, ...(forLift ? { [lift]: forLift } : {}) },
       refused: [...stillRefused, ...newlyRefused].slice(-MAX_REFUSED_KEPT),
     },
   };
+}
+
+/* A TAKE TEACHES ONCE (2026-12-17). Scott: "why has it never been saved? ... my limbs don't suddenly
+ * get longer or shorter." It was saved, too often: submitWorkoutLog loops over EVERY set of the day
+ * on EVERY save, and the workout screen saves after every set and every edit, so one take taught its
+ * bones twenty and more times. The history keeps 25 readings, so a lift's history became one take's
+ * reading repeated (the 12-17 export: femur per lift at 0.43, 0.45, 0.49 and 0.55m, each "26 takes,
+ * spread 0"), the bone settled on that one take, and the settled-band check then refused every later
+ * reading that disagreed with it (the forearm and shin were refused on all ten leg takes of 12-17).
+ *
+ * The key names the take: the day, the exercise slot, the set, which store, and the bones it
+ * measured. A re-save of the same take carries the same key and teaches nothing; a retake measures
+ * different bones and is a new key. Kept on bodyModel.skeleton.taughtTakes, never at the top level
+ * or under byLift, which readers walk as bones and lifts. */
+export const MAX_TAUGHT_TAKE_KEYS = 600;
+
+export function takeTeachingKey(
+  store: "skeleton" | "memory",
+  date: string,
+  exerciseKey: string,
+  setNumber: number,
+  metres: Record<string, number>,
+): string {
+  const bones = Object.keys(metres)
+    .sort()
+    .map((k) => `${k}=${metres[k]}`)
+    .join(",");
+  return `${store}|${date}|${exerciseKey}|${setNumber}|${bones}`;
+}
+
+type WithTaughtTakes = { skeleton?: { taughtTakes?: string[] } };
+
+export function takeAlreadyTaught(model: object | null | undefined, key: string): boolean {
+  return ((model as WithTaughtTakes | null | undefined)?.skeleton?.taughtTakes ?? []).includes(key);
+}
+
+export function markTakeTaught<M extends object>(model: M, key: string): M {
+  const skeleton = (model as WithTaughtTakes).skeleton ?? {};
+  const keys = [...(skeleton.taughtTakes ?? []), key].slice(-MAX_TAUGHT_TAKE_KEYS);
+  return { ...model, skeleton: { ...skeleton, taughtTakes: keys } } as M;
+}
+
+/** One store's bones refolded from its history with every exact repeat taken out. Two takes never
+ *  measure a bone to the same float, so an exact repeat is the same take taught again. A bone whose
+ *  history is gone keeps its estimate (it predates the history and cannot be checked). */
+function withoutRepeats(model: BodyModelWithHistory): BodyModelWithHistory {
+  const history = model.history ?? {};
+  const next: BodyModelWithHistory = { ...model };
+  const cleaned: Partial<Record<LimbKey, number[]>> = {};
+  for (const [limb, values] of Object.entries(history) as [LimbKey, number[]][]) {
+    const unique = [...new Set(values.filter(limbLengthIsPlausible))];
+    if (unique.length === 0) continue;
+    cleaned[limb] = unique;
+    const prior = next[limb];
+    const last = unique[unique.length - 1];
+    next[limb] = foldLimbMeasurement(prior, last, prior?.sources?.[0] ?? "lidar", unique.slice(0, -1));
+    if (prior?.sources) next[limb] = { ...next[limb]!, sources: prior.sources };
+  }
+  next.history = cleaned;
+  return next;
+}
+
+/** Every store in the column (the flat model, each lift's memory, each lift's skeleton readings)
+ *  with the repeats out. Pure; the one-shot that writes it is repairRepeatedBoneReadingsOnce. */
+export function repairRepeatedBoneReadings(stored: WithSkeleton): WithSkeleton {
+  const mapLifts = (lifts: Record<string, BodyModelWithHistory> | undefined) =>
+    lifts ? Object.fromEntries(Object.entries(lifts).map(([lift, m]) => [lift, withoutRepeats(m)])) : undefined;
+  const repaired: WithSkeleton = { ...withoutRepeats(stored) };
+  if (!stored.history) delete repaired.history;
+  if (stored.byLift) repaired.byLift = mapLifts(stored.byLift);
+  if (stored.skeleton) {
+    const seen = new Set<string>();
+    const refused = stored.skeleton.refused?.filter((r) => {
+      const key = `${r.lift}|${r.limb}|${r.metres}|${r.because}`;
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
+    repaired.skeleton = { ...stored.skeleton, byLift: mapLifts(stored.skeleton.byLift), ...(refused ? { refused } : {}) };
+  }
+  return repaired;
 }
