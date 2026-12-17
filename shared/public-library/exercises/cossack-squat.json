@@ -1,0 +1,124 @@
+{
+ "slug": "cossack-squat",
+ "videoId": null,
+ "uses": [
+  {
+   "sportSlug": "wrestling",
+   "program": "Wrestling Game-Day Warm-Up",
+   "seasonPhase": null,
+   "part": "warmup",
+   "sets": 1,
+   "reps": "4 each side",
+   "seconds": null,
+   "load": null,
+   "rest": null
+  },
+  {
+   "sportSlug": "ice-hockey",
+   "program": "Ice Hockey Off-Season",
+   "seasonPhase": "off_season",
+   "part": "warmup",
+   "sets": 1,
+   "reps": "5 each",
+   "seconds": null,
+   "load": null,
+   "rest": null
+  },
+  {
+   "sportSlug": "ice-hockey",
+   "program": "Ice Hockey Pre-Season",
+   "seasonPhase": "pre_season",
+   "part": "warmup",
+   "sets": 1,
+   "reps": "5 each",
+   "seconds": null,
+   "load": null,
+   "rest": null
+  },
+  {
+   "sportSlug": "ice-hockey",
+   "program": "Ice Hockey In-Season",
+   "seasonPhase": "in_season",
+   "part": "warmup",
+   "sets": 1,
+   "reps": "5 each",
+   "seconds": null,
+   "load": null,
+   "rest": null
+  },
+  {
+   "sportSlug": "ice-hockey",
+   "program": "Ice Hockey Game-Day Warm-Up",
+   "seasonPhase": null,
+   "part": "warmup",
+   "sets": 1,
+   "reps": "4 each side",
+   "seconds": null,
+   "load": null,
+   "rest": null
+  },
+  {
+   "sportSlug": "golf",
+   "program": "Golf Game-Day Warm-Up",
+   "seasonPhase": null,
+   "part": "warmup",
+   "sets": 1,
+   "reps": "3 each side",
+   "seconds": null,
+   "load": null,
+   "rest": null
+  }
+ ],
+ "swaps": [
+  {
+   "sportSlug": "baseball",
+   "program": "Baseball Off-Season",
+   "position": "position players",
+   "replace": "Lateral Lunge",
+   "with": "Cossack Squat",
+   "reason": "Deeper side-to-side range for fielding ground balls.",
+   "replaceSlug": "lateral-lunge",
+   "withSlug": "cossack-squat"
+  },
+  {
+   "sportSlug": "softball",
+   "program": "Softball Off-Season",
+   "position": "position players",
+   "replace": "Lateral Lunge",
+   "with": "Cossack Squat",
+   "reason": "Deeper side-to-side range for fielding ground balls.",
+   "replaceSlug": "lateral-lunge",
+   "withSlug": "cossack-squat"
+  },
+  {
+   "sportSlug": "ice-hockey",
+   "program": "Ice Hockey Off-Season",
+   "position": "goalie",
+   "replace": "Cossack Squat",
+   "with": "Hip CARs",
+   "reason": "Goalies already spend practice at the end of hip rotation in the butterfly; controlled range work replaces deep loaded range in the warm-up.",
+   "replaceSlug": "cossack-squat",
+   "withSlug": "hip-cars"
+  },
+  {
+   "sportSlug": "ice-hockey",
+   "program": "Ice Hockey Pre-Season",
+   "position": "goalie",
+   "replace": "Cossack Squat",
+   "with": "Hip CARs",
+   "reason": "Goalies already spend practice at the end of hip rotation in the butterfly; controlled range work replaces deep loaded range in the warm-up.",
+   "replaceSlug": "cossack-squat",
+   "withSlug": "hip-cars"
+  },
+  {
+   "sportSlug": "ice-hockey",
+   "program": "Ice Hockey In-Season",
+   "position": "goalie",
+   "replace": "Cossack Squat",
+   "with": "Hip CARs",
+   "reason": "Goalies already spend practice at the end of hip rotation in the butterfly; controlled range work replaces deep loaded range in the warm-up.",
+   "replaceSlug": "cossack-squat",
+   "withSlug": "hip-cars"
+  }
+ ]
+}

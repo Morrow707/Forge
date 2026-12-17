@@ -1,0 +1,62 @@
+{
+ "slug": "landmine-rotation",
+ "videoId": null,
+ "uses": [
+  {
+   "sportSlug": "field-hockey",
+   "program": "Field Hockey Off-Season",
+   "seasonPhase": "off_season",
+   "part": "main",
+   "sets": 3,
+   "reps": "8 each",
+   "seconds": null,
+   "load": "RPE 6-7",
+   "rest": "45 s"
+  },
+  {
+   "sportSlug": "track-throws",
+   "program": "Track Throws Off-Season",
+   "seasonPhase": "off_season",
+   "part": "main",
+   "sets": 3,
+   "reps": "8 each side",
+   "seconds": null,
+   "load": "Bodyweight",
+   "rest": "45 s"
+  },
+  {
+   "sportSlug": "track-throws",
+   "program": "Track Throws Pre-Season",
+   "seasonPhase": "pre_season",
+   "part": "main",
+   "sets": 2,
+   "reps": "6 each side",
+   "seconds": null,
+   "load": "Bodyweight",
+   "rest": "45 s"
+  },
+  {
+   "sportSlug": "tennis",
+   "program": "Tennis Off-Season",
+   "seasonPhase": "off_season",
+   "part": "main",
+   "sets": 3,
+   "reps": "8 each side",
+   "seconds": null,
+   "load": "RPE 7",
+   "rest": "60 s"
+  },
+  {
+   "sportSlug": "golf",
+   "program": "Golf Off-Season",
+   "seasonPhase": "off_season",
+   "part": "main",
+   "sets": 3,
+   "reps": "8 each side",
+   "seconds": null,
+   "load": "RPE 7",
+   "rest": "60 s"
+  }
+ ],
+ "swaps": []
+}

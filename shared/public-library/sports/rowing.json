@@ -1,0 +1,2631 @@
+{
+ "slug": "rowing",
+ "name": "Rowing",
+ "seasonProgramSports": [
+  "Rowing"
+ ],
+ "athletes": "rowers",
+ "versionsBy": "type of rower",
+ "competition": "race",
+ "programs": [
+  {
+   "name": "Rowing Off-Season",
+   "seasonPhase": "off_season",
+   "weeks": 8,
+   "daysPerWeek": 3,
+   "audience": "For athletes in rowing, coached or training on their own. Load a lift once the athlete can hold the weight and do the lift correctly and safely.",
+   "note": "Two 4-week blocks: muscle and work capacity, then basic strength. Squat, deadlift, clean and leg press strength tie to erg times. Trunk endurance and hip range are in every session (the hips need to reach the catch so the low back does not round). Low back pain is the most common rowing injury and a previous episode is the main risk, so loading stays technical: stop a set when the back position changes. Week 4 is lighter: one set fewer on every lift and about 90% of week 3's load.",
+   "positions": [
+    "Sweep",
+    "Sculling",
+    "Lightweight"
+   ],
+   "blocks": [
+    {
+     "name": "Block 1: Muscle and work capacity",
+     "weeks": [
+      1,
+      2,
+      3,
+      4
+     ],
+     "lighterWeek": 4,
+     "lighterWeekNote": null,
+     "days": [
+      {
+       "title": "Day 1: Legs and power",
+       "focus": "Clean, squat, leg press",
+       "warmup": [
+        {
+         "name": "Rowing Machine Intervals",
+         "slug": "rowing-machine-intervals",
+         "sets": 1,
+         "reps": null,
+         "seconds": 240,
+         "load": null,
+         "rest": null,
+         "note": "easy steady paddle at rate 18-20, not intervals"
+        },
+        {
+         "name": "90/90 Hip Switch",
+         "slug": "90-90-hip-switch",
+         "sets": 1,
+         "reps": "6 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Cat-Cow",
+         "slug": "cat-cow",
+         "sets": 1,
+         "reps": "8",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Hip CARs",
+         "slug": "hip-cars",
+         "sets": 1,
+         "reps": "5 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "World's Greatest Stretch",
+         "slug": "worlds-greatest-stretch",
+         "sets": 1,
+         "reps": "4 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Bird Dog",
+         "slug": "bird-dog",
+         "sets": 1,
+         "reps": "6 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Squat Jump",
+         "slug": "squat-jump",
+         "sets": 2,
+         "reps": "3",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Power Clean",
+         "slug": "power-clean",
+         "sets": 3,
+         "reps": "3",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "three ramp-up sets at about 40%, 55% and 70% of the first working load"
+        }
+       ],
+       "exercises": [
+        {
+         "name": "Power Clean",
+         "slug": "power-clean",
+         "sets": 4,
+         "reps": "4",
+         "seconds": null,
+         "load": "60-70% 1RM",
+         "rest": "2 min",
+         "note": null
+        },
+        {
+         "name": "Box Jump",
+         "slug": "box-jump",
+         "sets": 3,
+         "reps": "5",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "90 s",
+         "note": "step down"
+        },
+        {
+         "name": "Back Squat",
+         "slug": "back-squat",
+         "sets": 4,
+         "reps": "8",
+         "seconds": null,
+         "load": "65-72% 1RM",
+         "rest": "90 s",
+         "note": null
+        },
+        {
+         "name": "Leg Press",
+         "slug": "leg-press",
+         "sets": 3,
+         "reps": "10",
+         "seconds": null,
+         "load": "RPE 7",
+         "rest": "75 s",
+         "note": null
+        },
+        {
+         "name": "Single-Leg Romanian Deadlift",
+         "slug": "single-leg-romanian-deadlift",
+         "sets": 3,
+         "reps": "10 each side",
+         "seconds": null,
+         "load": "RPE 7",
+         "rest": "75 s",
+         "note": null
+        },
+        {
+         "name": "Pallof Press",
+         "slug": "pallof-press",
+         "sets": 3,
+         "reps": "10 each side",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "45 s",
+         "note": null
+        }
+       ],
+       "care": [
+        {
+         "name": "Biering-Sorensen Hold",
+         "slug": "biering-sorensen-hold",
+         "sets": 2,
+         "reps": "30 s",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "60 s",
+         "note": null
+        },
+        {
+         "name": "Side Plank",
+         "slug": "side-plank",
+         "sets": 2,
+         "reps": "30 s each side",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "60 s",
+         "note": null
+        },
+        {
+         "name": "McGill Curl-Up",
+         "slug": "mcgill-curl-up",
+         "sets": 2,
+         "reps": "6, 10 s holds",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "60 s",
+         "note": null
+        }
+       ],
+       "skillNotes": "Lift after water or erg work, or on its own part of the day. Long fatigued erg pieces are when the low back rounds; keep them technical."
+      },
+      {
+       "title": "Day 2: Upper and trunk",
+       "focus": "Rowing-direction pulling and pressing",
+       "warmup": [
+        {
+         "name": "Rowing Machine Intervals",
+         "slug": "rowing-machine-intervals",
+         "sets": 1,
+         "reps": null,
+         "seconds": 240,
+         "load": null,
+         "rest": null,
+         "note": "easy steady paddle at rate 18-20, not intervals"
+        },
+        {
+         "name": "90/90 Hip Switch",
+         "slug": "90-90-hip-switch",
+         "sets": 1,
+         "reps": "6 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Cat-Cow",
+         "slug": "cat-cow",
+         "sets": 1,
+         "reps": "8",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Hip CARs",
+         "slug": "hip-cars",
+         "sets": 1,
+         "reps": "5 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "World's Greatest Stretch",
+         "slug": "worlds-greatest-stretch",
+         "sets": 1,
+         "reps": "4 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Bird Dog",
+         "slug": "bird-dog",
+         "sets": 1,
+         "reps": "6 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Squat Jump",
+         "slug": "squat-jump",
+         "sets": 2,
+         "reps": "3",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Bench Press",
+         "slug": "bench-press",
+         "sets": 3,
+         "reps": "3",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "three ramp-up sets at about 40%, 55% and 70% of the first working load"
+        }
+       ],
+       "exercises": [
+        {
+         "name": "Bench Press",
+         "slug": "bench-press",
+         "sets": 4,
+         "reps": "8",
+         "seconds": null,
+         "load": "65-72% 1RM",
+         "rest": "90 s",
+         "note": null
+        },
+        {
+         "name": "Chest-Supported Row",
+         "slug": "chest-supported-row",
+         "sets": 3,
+         "reps": "10",
+         "seconds": null,
+         "load": "RPE 7",
+         "rest": "75 s",
+         "note": "pull to the lower ribs, like the finish"
+        },
+        {
+         "name": "Pull-Up",
+         "slug": "pull-up",
+         "sets": 3,
+         "reps": "10",
+         "seconds": null,
+         "load": "RPE 7",
+         "rest": "75 s",
+         "note": null
+        },
+        {
+         "name": "Face Pull",
+         "slug": "face-pull",
+         "sets": 3,
+         "reps": "12",
+         "seconds": null,
+         "load": "RPE 7",
+         "rest": "60 s",
+         "note": null
+        },
+        {
+         "name": "Dead Bug",
+         "slug": "dead-bug",
+         "sets": 3,
+         "reps": "8 each side",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "45 s",
+         "note": null
+        }
+       ],
+       "care": [
+        {
+         "name": "Bird Dog",
+         "slug": "bird-dog",
+         "sets": 2,
+         "reps": "8 each side",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "60 s",
+         "note": null
+        },
+        {
+         "name": "Side Plank",
+         "slug": "side-plank",
+         "sets": 2,
+         "reps": "30 s each side",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "60 s",
+         "note": null
+        },
+        {
+         "name": "Serratus Wall Slide",
+         "slug": "serratus-wall-slide",
+         "sets": 2,
+         "reps": "12",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "60 s",
+         "note": null
+        }
+       ],
+       "skillNotes": "Lift after water or erg work, or on its own part of the day. Long fatigued erg pieces are when the low back rounds; keep them technical."
+      },
+      {
+       "title": "Day 3: Hinge",
+       "focus": "Deadlift, front squat, carries",
+       "warmup": [
+        {
+         "name": "Rowing Machine Intervals",
+         "slug": "rowing-machine-intervals",
+         "sets": 1,
+         "reps": null,
+         "seconds": 240,
+         "load": null,
+         "rest": null,
+         "note": "easy steady paddle at rate 18-20, not intervals"
+        },
+        {
+         "name": "90/90 Hip Switch",
+         "slug": "90-90-hip-switch",
+         "sets": 1,
+         "reps": "6 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Cat-Cow",
+         "slug": "cat-cow",
+         "sets": 1,
+         "reps": "8",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Hip CARs",
+         "slug": "hip-cars",
+         "sets": 1,
+         "reps": "5 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "World's Greatest Stretch",
+         "slug": "worlds-greatest-stretch",
+         "sets": 1,
+         "reps": "4 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Bird Dog",
+         "slug": "bird-dog",
+         "sets": 1,
+         "reps": "6 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Squat Jump",
+         "slug": "squat-jump",
+         "sets": 2,
+         "reps": "3",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Deadlift",
+         "slug": "deadlift",
+         "sets": 3,
+         "reps": "3",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "three ramp-up sets at about 40%, 55% and 70% of the first working load"
+        }
+       ],
+       "exercises": [
+        {
+         "name": "Deadlift",
+         "slug": "deadlift",
+         "sets": 4,
+         "reps": "8",
+         "seconds": null,
+         "load": "65-72% 1RM",
+         "rest": "90 s",
+         "note": null
+        },
+        {
+         "name": "Front Squat",
+         "slug": "front-squat",
+         "sets": 3,
+         "reps": "10",
+         "seconds": null,
+         "load": "RPE 7",
+         "rest": "75 s",
+         "note": null
+        },
+        {
+         "name": "Pendlay Row",
+         "slug": "pendlay-row",
+         "sets": 3,
+         "reps": "10",
+         "seconds": null,
+         "load": "RPE 7",
+         "rest": "75 s",
+         "note": null
+        },
+        {
+         "name": "Hip Thrust",
+         "slug": "hip-thrust",
+         "sets": 3,
+         "reps": "12",
+         "seconds": null,
+         "load": "RPE 7",
+         "rest": "60 s",
+         "note": null
+        },
+        {
+         "name": "Suitcase Carry",
+         "slug": "suitcase-carry",
+         "sets": 3,
+         "reps": "30 m each side",
+         "seconds": null,
+         "load": "RPE 7",
+         "rest": "45 s",
+         "note": null
+        }
+       ],
+       "care": [
+        {
+         "name": "McGill Curl-Up",
+         "slug": "mcgill-curl-up",
+         "sets": 2,
+         "reps": "6, 10 s holds",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "60 s",
+         "note": null
+        },
+        {
+         "name": "Biering-Sorensen Hold",
+         "slug": "biering-sorensen-hold",
+         "sets": 2,
+         "reps": "30 s",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "60 s",
+         "note": null
+        },
+        {
+         "name": "Copenhagen Adduction (Short Lever)",
+         "slug": "copenhagen-adduction-short-lever",
+         "sets": 2,
+         "reps": "6 each side",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "60 s",
+         "note": null
+        }
+       ],
+       "skillNotes": "Lift after water or erg work, or on its own part of the day. Long fatigued erg pieces are when the low back rounds; keep them technical."
+      }
+     ]
+    },
+    {
+     "name": "Block 2: Basic strength",
+     "weeks": [
+      5,
+      6,
+      7,
+      8
+     ],
+     "lighterWeek": 8,
+     "lighterWeekNote": null,
+     "days": [
+      {
+       "title": "Day 1: Legs and power",
+       "focus": "Clean, jumps, heavy squat",
+       "warmup": [
+        {
+         "name": "Rowing Machine Intervals",
+         "slug": "rowing-machine-intervals",
+         "sets": 1,
+         "reps": null,
+         "seconds": 240,
+         "load": null,
+         "rest": null,
+         "note": "easy steady paddle at rate 18-20, not intervals"
+        },
+        {
+         "name": "90/90 Hip Switch",
+         "slug": "90-90-hip-switch",
+         "sets": 1,
+         "reps": "6 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Cat-Cow",
+         "slug": "cat-cow",
+         "sets": 1,
+         "reps": "8",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Hip CARs",
+         "slug": "hip-cars",
+         "sets": 1,
+         "reps": "5 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "World's Greatest Stretch",
+         "slug": "worlds-greatest-stretch",
+         "sets": 1,
+         "reps": "4 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Bird Dog",
+         "slug": "bird-dog",
+         "sets": 1,
+         "reps": "6 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Squat Jump",
+         "slug": "squat-jump",
+         "sets": 2,
+         "reps": "3",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Power Clean",
+         "slug": "power-clean",
+         "sets": 3,
+         "reps": "3",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "three ramp-up sets at about 40%, 55% and 70% of the first working load"
+        }
+       ],
+       "exercises": [
+        {
+         "name": "Power Clean",
+         "slug": "power-clean",
+         "sets": 5,
+         "reps": "3",
+         "seconds": null,
+         "load": "70-80% 1RM",
+         "rest": "2.5 min",
+         "note": null
+        },
+        {
+         "name": "Countermovement Jump",
+         "slug": "countermovement-jump",
+         "sets": 3,
+         "reps": "5",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "2 min",
+         "note": null
+        },
+        {
+         "name": "Broad Jump",
+         "slug": "broad-jump",
+         "sets": 3,
+         "reps": "4",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "2 min",
+         "note": null
+        },
+        {
+         "name": "Back Squat",
+         "slug": "back-squat",
+         "sets": 4,
+         "reps": "5",
+         "seconds": null,
+         "load": "80-87% 1RM",
+         "rest": "3 min",
+         "note": null
+        },
+        {
+         "name": "Leg Press",
+         "slug": "leg-press",
+         "sets": 3,
+         "reps": "6",
+         "seconds": null,
+         "load": "RPE 8",
+         "rest": "2 min",
+         "note": null
+        },
+        {
+         "name": "Single-Leg Romanian Deadlift",
+         "slug": "single-leg-romanian-deadlift",
+         "sets": 3,
+         "reps": "6 each side",
+         "seconds": null,
+         "load": "RPE 8",
+         "rest": "2 min",
+         "note": null
+        },
+        {
+         "name": "Pallof Press",
+         "slug": "pallof-press",
+         "sets": 3,
+         "reps": "10 each side",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "45 s",
+         "note": null
+        }
+       ],
+       "care": [
+        {
+         "name": "Biering-Sorensen Hold",
+         "slug": "biering-sorensen-hold",
+         "sets": 2,
+         "reps": "30 s",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "60 s",
+         "note": null
+        },
+        {
+         "name": "Side Plank",
+         "slug": "side-plank",
+         "sets": 2,
+         "reps": "30 s each side",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "60 s",
+         "note": null
+        },
+        {
+         "name": "McGill Curl-Up",
+         "slug": "mcgill-curl-up",
+         "sets": 2,
+         "reps": "6, 10 s holds",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "60 s",
+         "note": null
+        }
+       ],
+       "skillNotes": "Lift after water or erg work, or on its own part of the day. Long fatigued erg pieces are when the low back rounds; keep them technical."
+      },
+      {
+       "title": "Day 2: Upper and trunk",
+       "focus": "Pulling and pressing strength",
+       "warmup": [
+        {
+         "name": "Rowing Machine Intervals",
+         "slug": "rowing-machine-intervals",
+         "sets": 1,
+         "reps": null,
+         "seconds": 240,
+         "load": null,
+         "rest": null,
+         "note": "easy steady paddle at rate 18-20, not intervals"
+        },
+        {
+         "name": "90/90 Hip Switch",
+         "slug": "90-90-hip-switch",
+         "sets": 1,
+         "reps": "6 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Cat-Cow",
+         "slug": "cat-cow",
+         "sets": 1,
+         "reps": "8",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Hip CARs",
+         "slug": "hip-cars",
+         "sets": 1,
+         "reps": "5 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "World's Greatest Stretch",
+         "slug": "worlds-greatest-stretch",
+         "sets": 1,
+         "reps": "4 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Bird Dog",
+         "slug": "bird-dog",
+         "sets": 1,
+         "reps": "6 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Squat Jump",
+         "slug": "squat-jump",
+         "sets": 2,
+         "reps": "3",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Bench Press",
+         "slug": "bench-press",
+         "sets": 3,
+         "reps": "3",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "three ramp-up sets at about 40%, 55% and 70% of the first working load"
+        }
+       ],
+       "exercises": [
+        {
+         "name": "Bench Press",
+         "slug": "bench-press",
+         "sets": 4,
+         "reps": "5",
+         "seconds": null,
+         "load": "80-87% 1RM",
+         "rest": "3 min",
+         "note": null
+        },
+        {
+         "name": "Chest-Supported Row",
+         "slug": "chest-supported-row",
+         "sets": 3,
+         "reps": "6",
+         "seconds": null,
+         "load": "RPE 8",
+         "rest": "2 min",
+         "note": "pull to the lower ribs, like the finish"
+        },
+        {
+         "name": "Pull-Up",
+         "slug": "pull-up",
+         "sets": 3,
+         "reps": "6",
+         "seconds": null,
+         "load": "RPE 8",
+         "rest": "2 min",
+         "note": null
+        },
+        {
+         "name": "Face Pull",
+         "slug": "face-pull",
+         "sets": 3,
+         "reps": "8",
+         "seconds": null,
+         "load": "RPE 7",
+         "rest": "60 s",
+         "note": null
+        },
+        {
+         "name": "Dead Bug",
+         "slug": "dead-bug",
+         "sets": 3,
+         "reps": "8 each side",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "45 s",
+         "note": null
+        }
+       ],
+       "care": [
+        {
+         "name": "Bird Dog",
+         "slug": "bird-dog",
+         "sets": 2,
+         "reps": "8 each side",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "60 s",
+         "note": null
+        },
+        {
+         "name": "Side Plank",
+         "slug": "side-plank",
+         "sets": 2,
+         "reps": "30 s each side",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "60 s",
+         "note": null
+        },
+        {
+         "name": "Serratus Wall Slide",
+         "slug": "serratus-wall-slide",
+         "sets": 2,
+         "reps": "12",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "60 s",
+         "note": null
+        }
+       ],
+       "skillNotes": "Lift after water or erg work, or on its own part of the day. Long fatigued erg pieces are when the low back rounds; keep them technical."
+      },
+      {
+       "title": "Day 3: Hinge",
+       "focus": "Heavy deadlift, carries",
+       "warmup": [
+        {
+         "name": "Rowing Machine Intervals",
+         "slug": "rowing-machine-intervals",
+         "sets": 1,
+         "reps": null,
+         "seconds": 240,
+         "load": null,
+         "rest": null,
+         "note": "easy steady paddle at rate 18-20, not intervals"
+        },
+        {
+         "name": "90/90 Hip Switch",
+         "slug": "90-90-hip-switch",
+         "sets": 1,
+         "reps": "6 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Cat-Cow",
+         "slug": "cat-cow",
+         "sets": 1,
+         "reps": "8",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Hip CARs",
+         "slug": "hip-cars",
+         "sets": 1,
+         "reps": "5 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "World's Greatest Stretch",
+         "slug": "worlds-greatest-stretch",
+         "sets": 1,
+         "reps": "4 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Bird Dog",
+         "slug": "bird-dog",
+         "sets": 1,
+         "reps": "6 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Squat Jump",
+         "slug": "squat-jump",
+         "sets": 2,
+         "reps": "3",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Deadlift",
+         "slug": "deadlift",
+         "sets": 3,
+         "reps": "3",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "three ramp-up sets at about 40%, 55% and 70% of the first working load"
+        }
+       ],
+       "exercises": [
+        {
+         "name": "Box Jump",
+         "slug": "box-jump",
+         "sets": 3,
+         "reps": "5",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "90 s",
+         "note": "step down"
+        },
+        {
+         "name": "Deadlift",
+         "slug": "deadlift",
+         "sets": 4,
+         "reps": "5",
+         "seconds": null,
+         "load": "80-87% 1RM",
+         "rest": "3 min",
+         "note": null
+        },
+        {
+         "name": "Front Squat",
+         "slug": "front-squat",
+         "sets": 3,
+         "reps": "6",
+         "seconds": null,
+         "load": "RPE 8",
+         "rest": "2 min",
+         "note": null
+        },
+        {
+         "name": "Pendlay Row",
+         "slug": "pendlay-row",
+         "sets": 3,
+         "reps": "6",
+         "seconds": null,
+         "load": "RPE 8",
+         "rest": "2 min",
+         "note": null
+        },
+        {
+         "name": "Hip Thrust",
+         "slug": "hip-thrust",
+         "sets": 3,
+         "reps": "8",
+         "seconds": null,
+         "load": "RPE 7",
+         "rest": "60 s",
+         "note": null
+        },
+        {
+         "name": "Suitcase Carry",
+         "slug": "suitcase-carry",
+         "sets": 3,
+         "reps": "30 m each side",
+         "seconds": null,
+         "load": "RPE 7",
+         "rest": "45 s",
+         "note": null
+        }
+       ],
+       "care": [
+        {
+         "name": "McGill Curl-Up",
+         "slug": "mcgill-curl-up",
+         "sets": 2,
+         "reps": "6, 10 s holds",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "60 s",
+         "note": null
+        },
+        {
+         "name": "Biering-Sorensen Hold",
+         "slug": "biering-sorensen-hold",
+         "sets": 2,
+         "reps": "30 s",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "60 s",
+         "note": null
+        },
+        {
+         "name": "Copenhagen Adduction (Short Lever)",
+         "slug": "copenhagen-adduction-short-lever",
+         "sets": 2,
+         "reps": "6 each side",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "60 s",
+         "note": null
+        }
+       ],
+       "skillNotes": "Lift after water or erg work, or on its own part of the day. Long fatigued erg pieces are when the low back rounds; keep them technical."
+      }
+     ]
+    }
+   ],
+   "positionLayers": [
+    {
+     "position": "Sweep",
+     "swaps": [
+      {
+       "replace": "Pallof Press",
+       "with": "Cable Woodchop",
+       "reason": "Sweep rowing pulls to one side; train the trunk against rotation both ways.",
+       "replaceSlug": "pallof-press",
+       "withSlug": "cable-woodchop"
+      }
+     ],
+     "addCare": [
+      {
+       "name": "Quadruped Thoracic Rotation",
+       "slug": "quadruped-thoracic-rotation",
+       "sets": 1,
+       "reps": "8 each side",
+       "seconds": null,
+       "load": "Bodyweight",
+       "rest": "60 s",
+       "note": null
+      }
+     ]
+    },
+    {
+     "position": "Sculling",
+     "swaps": [],
+     "addCare": []
+    },
+    {
+     "position": "Lightweight",
+     "swaps": [],
+     "addCare": []
+    }
+   ],
+   "girlsTeam": null,
+   "postSeason": null
+  },
+  {
+   "name": "Rowing Pre-Season",
+   "seasonPhase": "pre_season",
+   "weeks": 4,
+   "daysPerWeek": 3,
+   "audience": "For athletes in rowing, coached or training on their own. Load a lift once the athlete can hold the weight and do the lift correctly and safely.",
+   "note": "Strength turns into stroke power: power clean at 75-85% for 2-5 reps (it predicts peak stroke power), core lifts 85-90%. Trunk endurance and hip range are in every session (the hips need to reach the catch so the low back does not round). Low back pain is the most common rowing injury and a previous episode is the main risk, so loading stays technical: stop a set when the back position changes. Week 4 is lighter: one set fewer on every lift and about 90% of week 3's load.",
+   "positions": [
+    "Sweep",
+    "Sculling",
+    "Lightweight"
+   ],
+   "blocks": [
+    {
+     "name": "Block 1: Strength and power",
+     "weeks": [
+      1,
+      2,
+      3,
+      4
+     ],
+     "lighterWeek": 4,
+     "lighterWeekNote": null,
+     "days": [
+      {
+       "title": "Day 1: Legs and power",
+       "focus": "Clean, jumps, squat",
+       "warmup": [
+        {
+         "name": "Rowing Machine Intervals",
+         "slug": "rowing-machine-intervals",
+         "sets": 1,
+         "reps": null,
+         "seconds": 240,
+         "load": null,
+         "rest": null,
+         "note": "easy steady paddle at rate 18-20, not intervals"
+        },
+        {
+         "name": "90/90 Hip Switch",
+         "slug": "90-90-hip-switch",
+         "sets": 1,
+         "reps": "6 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Cat-Cow",
+         "slug": "cat-cow",
+         "sets": 1,
+         "reps": "8",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Hip CARs",
+         "slug": "hip-cars",
+         "sets": 1,
+         "reps": "5 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "World's Greatest Stretch",
+         "slug": "worlds-greatest-stretch",
+         "sets": 1,
+         "reps": "4 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Bird Dog",
+         "slug": "bird-dog",
+         "sets": 1,
+         "reps": "6 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Squat Jump",
+         "slug": "squat-jump",
+         "sets": 2,
+         "reps": "3",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Power Clean",
+         "slug": "power-clean",
+         "sets": 3,
+         "reps": "3",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "three ramp-up sets at about 40%, 55% and 70% of the first working load"
+        }
+       ],
+       "exercises": [
+        {
+         "name": "Power Clean",
+         "slug": "power-clean",
+         "sets": 4,
+         "reps": "3",
+         "seconds": null,
+         "load": "75-85% 1RM",
+         "rest": "3 min",
+         "note": null
+        },
+        {
+         "name": "Countermovement Jump",
+         "slug": "countermovement-jump",
+         "sets": 3,
+         "reps": "4",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "2 min",
+         "note": null
+        },
+        {
+         "name": "Back Squat",
+         "slug": "back-squat",
+         "sets": 3,
+         "reps": "3",
+         "seconds": null,
+         "load": "85-90% 1RM",
+         "rest": "3 min",
+         "note": null
+        },
+        {
+         "name": "Leg Press",
+         "slug": "leg-press",
+         "sets": 3,
+         "reps": "5",
+         "seconds": null,
+         "load": "RPE 8",
+         "rest": "2 min",
+         "note": null
+        },
+        {
+         "name": "Pallof Press",
+         "slug": "pallof-press",
+         "sets": 2,
+         "reps": "8 each side",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "45 s",
+         "note": null
+        }
+       ],
+       "care": [
+        {
+         "name": "Biering-Sorensen Hold",
+         "slug": "biering-sorensen-hold",
+         "sets": 2,
+         "reps": "30 s",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "60 s",
+         "note": null
+        },
+        {
+         "name": "Side Plank",
+         "slug": "side-plank",
+         "sets": 2,
+         "reps": "30 s each side",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "60 s",
+         "note": null
+        },
+        {
+         "name": "McGill Curl-Up",
+         "slug": "mcgill-curl-up",
+         "sets": 2,
+         "reps": "6, 10 s holds",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "60 s",
+         "note": null
+        }
+       ],
+       "skillNotes": "Lift after water or erg work, or on its own part of the day. Long fatigued erg pieces are when the low back rounds; keep them technical."
+      },
+      {
+       "title": "Day 2: Upper and trunk",
+       "focus": "Pulling strength",
+       "warmup": [
+        {
+         "name": "Rowing Machine Intervals",
+         "slug": "rowing-machine-intervals",
+         "sets": 1,
+         "reps": null,
+         "seconds": 240,
+         "load": null,
+         "rest": null,
+         "note": "easy steady paddle at rate 18-20, not intervals"
+        },
+        {
+         "name": "90/90 Hip Switch",
+         "slug": "90-90-hip-switch",
+         "sets": 1,
+         "reps": "6 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Cat-Cow",
+         "slug": "cat-cow",
+         "sets": 1,
+         "reps": "8",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Hip CARs",
+         "slug": "hip-cars",
+         "sets": 1,
+         "reps": "5 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "World's Greatest Stretch",
+         "slug": "worlds-greatest-stretch",
+         "sets": 1,
+         "reps": "4 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Bird Dog",
+         "slug": "bird-dog",
+         "sets": 1,
+         "reps": "6 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Squat Jump",
+         "slug": "squat-jump",
+         "sets": 2,
+         "reps": "3",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Pendlay Row",
+         "slug": "pendlay-row",
+         "sets": 3,
+         "reps": "3",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "three ramp-up sets at about 40%, 55% and 70% of the first working load"
+        }
+       ],
+       "exercises": [
+        {
+         "name": "Pendlay Row",
+         "slug": "pendlay-row",
+         "sets": 3,
+         "reps": "5",
+         "seconds": null,
+         "load": "75-80% 1RM",
+         "rest": "2.5 min",
+         "note": null
+        },
+        {
+         "name": "Bench Press",
+         "slug": "bench-press",
+         "sets": 3,
+         "reps": "3",
+         "seconds": null,
+         "load": "85-90% 1RM",
+         "rest": "3 min",
+         "note": null
+        },
+        {
+         "name": "Pull-Up",
+         "slug": "pull-up",
+         "sets": 3,
+         "reps": "5",
+         "seconds": null,
+         "load": "RPE 8",
+         "rest": "2 min",
+         "note": null
+        },
+        {
+         "name": "Face Pull",
+         "slug": "face-pull",
+         "sets": 2,
+         "reps": "8",
+         "seconds": null,
+         "load": "RPE 7",
+         "rest": "60 s",
+         "note": null
+        }
+       ],
+       "care": [
+        {
+         "name": "Bird Dog",
+         "slug": "bird-dog",
+         "sets": 2,
+         "reps": "8 each side",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "60 s",
+         "note": null
+        },
+        {
+         "name": "Side Plank",
+         "slug": "side-plank",
+         "sets": 2,
+         "reps": "30 s each side",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "60 s",
+         "note": null
+        },
+        {
+         "name": "Serratus Wall Slide",
+         "slug": "serratus-wall-slide",
+         "sets": 2,
+         "reps": "12",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "60 s",
+         "note": null
+        }
+       ],
+       "skillNotes": "Lift after water or erg work, or on its own part of the day. Long fatigued erg pieces are when the low back rounds; keep them technical."
+      },
+      {
+       "title": "Day 3: Hinge",
+       "focus": "Heavy deadlift",
+       "warmup": [
+        {
+         "name": "Rowing Machine Intervals",
+         "slug": "rowing-machine-intervals",
+         "sets": 1,
+         "reps": null,
+         "seconds": 240,
+         "load": null,
+         "rest": null,
+         "note": "easy steady paddle at rate 18-20, not intervals"
+        },
+        {
+         "name": "90/90 Hip Switch",
+         "slug": "90-90-hip-switch",
+         "sets": 1,
+         "reps": "6 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Cat-Cow",
+         "slug": "cat-cow",
+         "sets": 1,
+         "reps": "8",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Hip CARs",
+         "slug": "hip-cars",
+         "sets": 1,
+         "reps": "5 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "World's Greatest Stretch",
+         "slug": "worlds-greatest-stretch",
+         "sets": 1,
+         "reps": "4 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Bird Dog",
+         "slug": "bird-dog",
+         "sets": 1,
+         "reps": "6 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Squat Jump",
+         "slug": "squat-jump",
+         "sets": 2,
+         "reps": "3",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Deadlift",
+         "slug": "deadlift",
+         "sets": 3,
+         "reps": "3",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "three ramp-up sets at about 40%, 55% and 70% of the first working load"
+        }
+       ],
+       "exercises": [
+        {
+         "name": "Box Jump",
+         "slug": "box-jump",
+         "sets": 3,
+         "reps": "4",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "2 min",
+         "note": null
+        },
+        {
+         "name": "Deadlift",
+         "slug": "deadlift",
+         "sets": 3,
+         "reps": "3",
+         "seconds": null,
+         "load": "85-90% 1RM",
+         "rest": "3 min",
+         "note": null
+        },
+        {
+         "name": "Single-Leg Romanian Deadlift",
+         "slug": "single-leg-romanian-deadlift",
+         "sets": 3,
+         "reps": "5 each side",
+         "seconds": null,
+         "load": "RPE 8",
+         "rest": "2 min",
+         "note": null
+        },
+        {
+         "name": "Suitcase Carry",
+         "slug": "suitcase-carry",
+         "sets": 2,
+         "reps": "30 m each side",
+         "seconds": null,
+         "load": "RPE 7",
+         "rest": "45 s",
+         "note": null
+        }
+       ],
+       "care": [
+        {
+         "name": "McGill Curl-Up",
+         "slug": "mcgill-curl-up",
+         "sets": 2,
+         "reps": "6, 10 s holds",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "60 s",
+         "note": null
+        },
+        {
+         "name": "Biering-Sorensen Hold",
+         "slug": "biering-sorensen-hold",
+         "sets": 2,
+         "reps": "30 s",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "60 s",
+         "note": null
+        },
+        {
+         "name": "Copenhagen Adduction (Short Lever)",
+         "slug": "copenhagen-adduction-short-lever",
+         "sets": 2,
+         "reps": "6 each side",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "60 s",
+         "note": null
+        }
+       ],
+       "skillNotes": "Lift after water or erg work, or on its own part of the day. Long fatigued erg pieces are when the low back rounds; keep them technical."
+      }
+     ]
+    }
+   ],
+   "positionLayers": [
+    {
+     "position": "Sweep",
+     "swaps": [
+      {
+       "replace": "Pallof Press",
+       "with": "Cable Woodchop",
+       "reason": "Sweep rowing pulls to one side; train the trunk against rotation both ways.",
+       "replaceSlug": "pallof-press",
+       "withSlug": "cable-woodchop"
+      }
+     ],
+     "addCare": [
+      {
+       "name": "Quadruped Thoracic Rotation",
+       "slug": "quadruped-thoracic-rotation",
+       "sets": 1,
+       "reps": "8 each side",
+       "seconds": null,
+       "load": "Bodyweight",
+       "rest": "60 s",
+       "note": null
+      }
+     ]
+    },
+    {
+     "position": "Sculling",
+     "swaps": [],
+     "addCare": []
+    },
+    {
+     "position": "Lightweight",
+     "swaps": [],
+     "addCare": []
+    }
+   ],
+   "girlsTeam": null,
+   "postSeason": null
+  },
+  {
+   "name": "Rowing In-Season",
+   "seasonPhase": "in_season",
+   "weeks": 4,
+   "daysPerWeek": 2,
+   "audience": "For athletes in rowing, coached or training on their own. Load a lift once the athlete can hold the weight and do the lift correctly and safely.",
+   "note": "Maintenance block meant to repeat for the whole competitive season. Day 1 is the heavy day: place it 48-72 hours before the meet or regatta, never the day before. Day 2 goes early in the week, at least a day after competing. Keep the volume low; competing and practice are the main load. Week 4 is lighter: one set fewer on every lift and about 90% of week 3's load. Rowing strength holds with one or two intense sessions a week, which is what this block does.",
+   "positions": [
+    "Sweep",
+    "Sculling",
+    "Lightweight"
+   ],
+   "blocks": [
+    {
+     "name": "Block 1: Maintenance",
+     "weeks": [
+      1,
+      2,
+      3,
+      4
+     ],
+     "lighterWeek": 4,
+     "lighterWeekNote": null,
+     "days": [
+      {
+       "title": "Day 1: Heavy",
+       "focus": "Keep strength and power",
+       "warmup": [
+        {
+         "name": "Rowing Machine Intervals",
+         "slug": "rowing-machine-intervals",
+         "sets": 1,
+         "reps": null,
+         "seconds": 240,
+         "load": null,
+         "rest": null,
+         "note": "easy steady paddle at rate 18-20, not intervals"
+        },
+        {
+         "name": "90/90 Hip Switch",
+         "slug": "90-90-hip-switch",
+         "sets": 1,
+         "reps": "6 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Cat-Cow",
+         "slug": "cat-cow",
+         "sets": 1,
+         "reps": "8",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Hip CARs",
+         "slug": "hip-cars",
+         "sets": 1,
+         "reps": "5 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "World's Greatest Stretch",
+         "slug": "worlds-greatest-stretch",
+         "sets": 1,
+         "reps": "4 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Bird Dog",
+         "slug": "bird-dog",
+         "sets": 1,
+         "reps": "6 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Squat Jump",
+         "slug": "squat-jump",
+         "sets": 2,
+         "reps": "3",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Power Clean",
+         "slug": "power-clean",
+         "sets": 3,
+         "reps": "3",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "three ramp-up sets at about 40%, 55% and 70% of the first working load"
+        }
+       ],
+       "exercises": [
+        {
+         "name": "Power Clean",
+         "slug": "power-clean",
+         "sets": 3,
+         "reps": "3",
+         "seconds": null,
+         "load": "75-80% 1RM",
+         "rest": "2.5 min",
+         "note": null
+        },
+        {
+         "name": "Back Squat",
+         "slug": "back-squat",
+         "sets": 3,
+         "reps": "3",
+         "seconds": null,
+         "load": "85-90% 1RM",
+         "rest": "3 min",
+         "note": null
+        },
+        {
+         "name": "Pendlay Row",
+         "slug": "pendlay-row",
+         "sets": 2,
+         "reps": "5",
+         "seconds": null,
+         "load": "RPE 7",
+         "rest": "2 min",
+         "note": null
+        },
+        {
+         "name": "Pallof Press",
+         "slug": "pallof-press",
+         "sets": 2,
+         "reps": "8 each side",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "45 s",
+         "note": null
+        }
+       ],
+       "care": [
+        {
+         "name": "Biering-Sorensen Hold",
+         "slug": "biering-sorensen-hold",
+         "sets": 2,
+         "reps": "30 s",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "60 s",
+         "note": null
+        },
+        {
+         "name": "Side Plank",
+         "slug": "side-plank",
+         "sets": 2,
+         "reps": "30 s each side",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "60 s",
+         "note": null
+        },
+        {
+         "name": "McGill Curl-Up",
+         "slug": "mcgill-curl-up",
+         "sets": 2,
+         "reps": "6, 10 s holds",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "60 s",
+         "note": null
+        }
+       ],
+       "skillNotes": null
+      },
+      {
+       "title": "Day 2: Light",
+       "focus": "Low volume",
+       "warmup": [
+        {
+         "name": "Rowing Machine Intervals",
+         "slug": "rowing-machine-intervals",
+         "sets": 1,
+         "reps": null,
+         "seconds": 240,
+         "load": null,
+         "rest": null,
+         "note": "easy steady paddle at rate 18-20, not intervals"
+        },
+        {
+         "name": "90/90 Hip Switch",
+         "slug": "90-90-hip-switch",
+         "sets": 1,
+         "reps": "6 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Cat-Cow",
+         "slug": "cat-cow",
+         "sets": 1,
+         "reps": "8",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Hip CARs",
+         "slug": "hip-cars",
+         "sets": 1,
+         "reps": "5 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "World's Greatest Stretch",
+         "slug": "worlds-greatest-stretch",
+         "sets": 1,
+         "reps": "4 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Bird Dog",
+         "slug": "bird-dog",
+         "sets": 1,
+         "reps": "6 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Squat Jump",
+         "slug": "squat-jump",
+         "sets": 2,
+         "reps": "3",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Deadlift",
+         "slug": "deadlift",
+         "sets": 3,
+         "reps": "3",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "three ramp-up sets at about 40%, 55% and 70% of the first working load"
+        }
+       ],
+       "exercises": [
+        {
+         "name": "Deadlift",
+         "slug": "deadlift",
+         "sets": 2,
+         "reps": "3",
+         "seconds": null,
+         "load": "85% 1RM",
+         "rest": "3 min",
+         "note": null
+        },
+        {
+         "name": "Pull-Up",
+         "slug": "pull-up",
+         "sets": 2,
+         "reps": "5",
+         "seconds": null,
+         "load": "RPE 7",
+         "rest": "2 min",
+         "note": null
+        },
+        {
+         "name": "Bench Press",
+         "slug": "bench-press",
+         "sets": 2,
+         "reps": "5",
+         "seconds": null,
+         "load": "RPE 7",
+         "rest": "2 min",
+         "note": null
+        },
+        {
+         "name": "Dead Bug",
+         "slug": "dead-bug",
+         "sets": 2,
+         "reps": "8 each side",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "45 s",
+         "note": null
+        }
+       ],
+       "care": [
+        {
+         "name": "McGill Curl-Up",
+         "slug": "mcgill-curl-up",
+         "sets": 2,
+         "reps": "6, 10 s holds",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "60 s",
+         "note": null
+        },
+        {
+         "name": "Biering-Sorensen Hold",
+         "slug": "biering-sorensen-hold",
+         "sets": 2,
+         "reps": "30 s",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "60 s",
+         "note": null
+        },
+        {
+         "name": "Copenhagen Adduction (Short Lever)",
+         "slug": "copenhagen-adduction-short-lever",
+         "sets": 2,
+         "reps": "6 each side",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "60 s",
+         "note": null
+        }
+       ],
+       "skillNotes": null
+      }
+     ]
+    }
+   ],
+   "positionLayers": [
+    {
+     "position": "Sweep",
+     "swaps": [
+      {
+       "replace": "Pallof Press",
+       "with": "Cable Woodchop",
+       "reason": "Sweep rowing pulls to one side; train the trunk against rotation both ways.",
+       "replaceSlug": "pallof-press",
+       "withSlug": "cable-woodchop"
+      }
+     ],
+     "addCare": [
+      {
+       "name": "Quadruped Thoracic Rotation",
+       "slug": "quadruped-thoracic-rotation",
+       "sets": 1,
+       "reps": "8 each side",
+       "seconds": null,
+       "load": "Bodyweight",
+       "rest": "60 s",
+       "note": null
+      }
+     ]
+    },
+    {
+     "position": "Sculling",
+     "swaps": [],
+     "addCare": []
+    },
+    {
+     "position": "Lightweight",
+     "swaps": [],
+     "addCare": []
+    }
+   ],
+   "girlsTeam": null,
+   "postSeason": null
+  },
+  {
+   "name": "Rowing Post-Season",
+   "seasonPhase": "post_season",
+   "weeks": 3,
+   "daysPerWeek": null,
+   "audience": "For athletes in rowing, coached or training on their own.",
+   "note": "Active rest, not a lifting program. Start the off-season program after this.",
+   "positions": [
+    "Sweep",
+    "Sculling",
+    "Lightweight"
+   ],
+   "blocks": [],
+   "positionLayers": [],
+   "girlsTeam": null,
+   "postSeason": {
+    "guidance": [
+     "2-3 weeks off the erg and the water, or only short easy rows.",
+     "Run, swim, bike or play another sport.",
+     "Low back or rib pain that has not settled gets checked before the off-season.",
+     "Start the off-season program after this."
+    ],
+    "optionalSessions": [
+     {
+      "title": "Optional session: easy full body",
+      "focus": "Move well, nothing hard",
+      "warmup": [
+       {
+        "name": "Warm-Up Jog with Direction Changes",
+        "slug": "warm-up-jog-with-direction-changes",
+        "sets": 1,
+        "reps": null,
+        "seconds": 240,
+        "load": null,
+        "rest": null,
+        "note": null
+       },
+       {
+        "name": "Bird Dog",
+        "slug": "bird-dog",
+        "sets": 1,
+        "reps": "8 each side",
+        "seconds": null,
+        "load": null,
+        "rest": null,
+        "note": null
+       },
+       {
+        "name": "Leg Swings (Front-Back and Side)",
+        "slug": "leg-swings-front-back-and-side",
+        "sets": 1,
+        "reps": "10 each side",
+        "seconds": null,
+        "load": null,
+        "rest": null,
+        "note": null
+       },
+       {
+        "name": "90/90 Hip Switch",
+        "slug": "90-90-hip-switch",
+        "sets": 1,
+        "reps": "6 each side",
+        "seconds": null,
+        "load": null,
+        "rest": null,
+        "note": null
+       },
+       {
+        "name": "Cat-Cow",
+        "slug": "cat-cow",
+        "sets": 1,
+        "reps": "8",
+        "seconds": null,
+        "load": null,
+        "rest": null,
+        "note": null
+       },
+       {
+        "name": "Hip CARs",
+        "slug": "hip-cars",
+        "sets": 1,
+        "reps": "5 each side",
+        "seconds": null,
+        "load": null,
+        "rest": null,
+        "note": null
+       },
+       {
+        "name": "World's Greatest Stretch",
+        "slug": "worlds-greatest-stretch",
+        "sets": 1,
+        "reps": "4 each side",
+        "seconds": null,
+        "load": null,
+        "rest": null,
+        "note": null
+       },
+       {
+        "name": "Inchworm",
+        "slug": "inchworm",
+        "sets": 1,
+        "reps": "5",
+        "seconds": null,
+        "load": null,
+        "rest": null,
+        "note": null
+       }
+      ],
+      "exercises": [
+       {
+        "name": "Goblet Squat",
+        "slug": "goblet-squat",
+        "sets": 2,
+        "reps": "10",
+        "seconds": null,
+        "load": "RPE 5",
+        "rest": "60 s",
+        "note": null
+       },
+       {
+        "name": "Push-Up",
+        "slug": "push-up",
+        "sets": 2,
+        "reps": "10",
+        "seconds": null,
+        "load": "Bodyweight",
+        "rest": "60 s",
+        "note": null
+       },
+       {
+        "name": "Inverted Row",
+        "slug": "inverted-row",
+        "sets": 2,
+        "reps": "10",
+        "seconds": null,
+        "load": "Bodyweight",
+        "rest": "60 s",
+        "note": null
+       },
+       {
+        "name": "Glute Bridge",
+        "slug": "glute-bridge",
+        "sets": 2,
+        "reps": "12",
+        "seconds": null,
+        "load": "Bodyweight",
+        "rest": "45 s",
+        "note": null
+       }
+      ],
+      "care": [
+       {
+        "name": "Bird Dog",
+        "slug": "bird-dog",
+        "sets": 2,
+        "reps": "8 each side",
+        "seconds": null,
+        "load": "Bodyweight",
+        "rest": "60 s",
+        "note": null
+       },
+       {
+        "name": "Side Plank",
+        "slug": "side-plank",
+        "sets": 2,
+        "reps": "30 s each side",
+        "seconds": null,
+        "load": "Bodyweight",
+        "rest": "60 s",
+        "note": null
+       }
+      ],
+      "skillNotes": null
+     }
+    ]
+   }
+  },
+  {
+   "name": "Rowing Game-Day Warm-Up",
+   "seasonPhase": null,
+   "weeks": 1,
+   "daysPerWeek": null,
+   "audience": "For athletes on a rowing team, on game or meet day.",
+   "note": "Game day. Time the pre-game warm-up to finish 10-15 minutes before the start. Warm-up benefits fade within minutes of sitting still: stay moving and covered, and if the wait runs past 15 minutes, repeat about 2 minutes of the last fast items before the start. The re-warm-up is for half-time, between periods, innings, sets or events. Order is RAMP: raise (easy movement that rehearses the session), activate and mobilize (dynamic only; no static hold over 30 seconds), then potentiate (build toward the first fast or heavy work).",
+   "positions": [],
+   "blocks": [
+    {
+     "name": "Game day",
+     "weeks": [
+      1
+     ],
+     "lighterWeek": null,
+     "lighterWeekNote": null,
+     "days": [
+      {
+       "title": "Pre-game warm-up",
+       "focus": "About 15-20 minutes, finishing 10-15 minutes before the start.",
+       "warmup": [
+        {
+         "name": "Rowing Machine Intervals",
+         "slug": "rowing-machine-intervals",
+         "sets": 1,
+         "reps": null,
+         "seconds": 480,
+         "load": null,
+         "rest": null,
+         "note": "Easy, building pace; this is the raise, not intervals."
+        },
+        {
+         "name": "Leg Swings (Front-Back and Side)",
+         "slug": "leg-swings-front-back-and-side",
+         "sets": 1,
+         "reps": "8 each way, each leg",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Cat-Cow",
+         "slug": "cat-cow",
+         "sets": 1,
+         "reps": "8",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "World's Greatest Stretch",
+         "slug": "worlds-greatest-stretch",
+         "sets": 1,
+         "reps": "3 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Hip CARs",
+         "slug": "hip-cars",
+         "sets": 1,
+         "reps": "3 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Bird Dog",
+         "slug": "bird-dog",
+         "sets": 1,
+         "reps": "6 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Glute Bridge",
+         "slug": "glute-bridge",
+         "sets": 1,
+         "reps": "12",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Goblet Squat",
+         "slug": "goblet-squat",
+         "sets": 1,
+         "reps": "8",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Light."
+        },
+        {
+         "name": "Band Pull-Apart",
+         "slug": "band-pull-apart",
+         "sets": 1,
+         "reps": "12",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Side Plank",
+         "slug": "side-plank",
+         "sets": 1,
+         "reps": null,
+         "seconds": 20,
+         "load": null,
+         "rest": null,
+         "note": "Each side."
+        },
+        {
+         "name": "Squat Jump",
+         "slug": "squat-jump",
+         "sets": 1,
+         "reps": "3",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        }
+       ],
+       "exercises": [],
+       "care": [],
+       "skillNotes": "Then on-water or erg warm-up pieces at building rate, finishing with 2-3 race-pace bursts."
+      },
+      {
+       "title": "Re-warm-up (wait between pieces or heats)",
+       "focus": "3-5 minutes, in the last part of the wait between pieces or heats.",
+       "warmup": [
+        {
+         "name": "Warm-Up Jog with Direction Changes",
+         "slug": "warm-up-jog-with-direction-changes",
+         "sets": 1,
+         "reps": null,
+         "seconds": 75,
+         "load": null,
+         "rest": null,
+         "note": "Easy; or march in place where there is no room."
+        },
+        {
+         "name": "Cat-Cow",
+         "slug": "cat-cow",
+         "sets": 1,
+         "reps": "5",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Glute Bridge",
+         "slug": "glute-bridge",
+         "sets": 1,
+         "reps": "8",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Band Pull-Apart",
+         "slug": "band-pull-apart",
+         "sets": 1,
+         "reps": "10",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "High Knees",
+         "slug": "high-knees",
+         "sets": 1,
+         "reps": null,
+         "seconds": 15,
+         "load": null,
+         "rest": null,
+         "note": null
+        }
+       ],
+       "exercises": [],
+       "care": [],
+       "skillNotes": null
+      }
+     ]
+    }
+   ],
+   "positionLayers": [],
+   "girlsTeam": null,
+   "postSeason": null
+  }
+ ],
+ "faq": [
+  {
+   "question": "How many days a week should rowers lift in the off-season?",
+   "answer": "Forge's Rowing Off-Season program runs 8 weeks at 3 days a week. Two 4-week blocks: muscle and work capacity, then basic strength. Squat, deadlift, clean and leg press strength tie to erg times. Trunk endurance and hip range are in every session (the hips need to reach the catch so the low back does not round). Low back pain is the most common rowing injury and a previous episode is the main risk, so loading stays technical: stop a set when the back position changes. Week 4 is lighter: one set fewer on every lift and about 90% of week 3's load."
+  },
+  {
+   "question": "What does rowing pre-season strength training look like?",
+   "answer": "Forge's Rowing Pre-Season program runs 4 weeks at 3 days a week. Strength turns into stroke power: power clean at 75-85% for 2-5 reps (it predicts peak stroke power), core lifts 85-90%. Trunk endurance and hip range are in every session (the hips need to reach the catch so the low back does not round). Low back pain is the most common rowing injury and a previous episode is the main risk, so loading stays technical: stop a set when the back position changes. Week 4 is lighter: one set fewer on every lift and about 90% of week 3's load."
+  },
+  {
+   "question": "Should rowers lift during the season?",
+   "answer": "Yes. Forge's Rowing In-Season program keeps 2 sessions a week. Maintenance block meant to repeat for the whole competitive season. Day 1 is the heavy day: place it 48-72 hours before the meet or regatta, never the day before. Day 2 goes early in the week, at least a day after competing. Keep the volume low; competing and practice are the main load. Week 4 is lighter: one set fewer on every lift and about 90% of week 3's load. Rowing strength holds with one or two intense sessions a week, which is what this block does."
+  },
+  {
+   "question": "What should rowers do after the season?",
+   "answer": "Active rest, not a lifting program. Start the off-season program after this. 2-3 weeks off the erg and the water, or only short easy rows."
+  },
+  {
+   "question": "Does the rowing program change by type of rower?",
+   "answer": "Yes. The program has a version for each type of rower: Sweep, Sculling and Lightweight. Forge gives each athlete their own version. In the Sweep version, Cable Woodchop replaces Pallof Press. Sweep rowing pulls to one side; train the trunk against rotation both ways."
+  },
+  {
+   "question": "How should rowers warm up before a race?",
+   "answer": "Time the pre-game warm-up to finish 10-15 minutes before the start. Warm-up benefits fade within minutes of sitting still: stay moving and covered, and if the wait runs past 15 minutes, repeat about 2 minutes of the last fast items before the start. The re-warm-up is for half-time, between periods, innings, sets or events. Order is RAMP: raise (easy movement that rehearses the session), activate and mobilize (dynamic only; no static hold over 30 seconds), then potentiate (build toward the first fast or heavy work)."
+  }
+ ],
+ "research": [
+  {
+   "id": "PMID:40010366",
+   "firstAuthor": "Behm S",
+   "year": 2025,
+   "journal": "Int J Sports Physiol Perform",
+   "title": "Does Maximum Strength Predict Rowing Performance in Elite Female Rowers?",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/40010366/"
+  },
+  {
+   "id": "PMID:40605029",
+   "firstAuthor": "Ze X",
+   "year": 2025,
+   "journal": "BMC Sports Sci Med Rehabil",
+   "title": "Risk factors associated with low back pain in rowers: a systematic review and meta-analysis.",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/40605029/"
+  },
+  {
+   "id": "PMID:35412960",
+   "firstAuthor": "Kapnia AΚ",
+   "year": 2023,
+   "journal": "Res Q Exerc Sport",
+   "title": "Impact of Warm-Up on Muscle Temperature and Athletic Performance.",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/35412960/"
+  },
+  {
+   "id": "PMID:37979193",
+   "firstAuthor": "Marth AA",
+   "year": 2023,
+   "journal": "J Sports Sci",
+   "title": "Low back pain in adolescent rowers: Association to muscle changes detected by magnetic resonance imaging.",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/37979193/"
+  },
+  {
+   "id": "PMID:36137920",
+   "firstAuthor": "Lundy B",
+   "year": 2022,
+   "journal": "J Sci Med Sport",
+   "title": "Nutrition factors associated with rib stress injury history in elite rowers.",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/36137920/"
+  },
+  {
+   "id": "PMID:34000208",
+   "firstAuthor": "Treloar J",
+   "year": 2022,
+   "journal": "Phys Sportsmed",
+   "title": "Update on injury epidemiology in rowing: our experience with female NCAA Division I athletes and a systematic review of the literature.",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/34000208/"
+  },
+  {
+   "id": "PMID:33397675",
+   "firstAuthor": "Nugent FJ",
+   "year": 2021,
+   "journal": "Br J Sports Med",
+   "title": "The relationship between rowing-related low back pain and rowing biomechanics: a systematic review.",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/33397675/"
+  },
+  {
+   "id": "PMID:33685861",
+   "firstAuthor": "Wilson F",
+   "year": 2021,
+   "journal": "Br J Sports Med",
+   "title": "2021 consensus statement for preventing and managing low back pain in elite and subelite adult rowers.",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/33685861/"
+  },
+  {
+   "id": "PMID:29968230",
+   "firstAuthor": "Silva LM",
+   "year": 2018,
+   "journal": "Sports Med",
+   "title": "Effects of Warm-Up, Post-Warm-Up, and Re-Warm-Up Strategies on Explosive Efforts in Team Sports: A Systematic Review.",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/29968230/"
+  },
+  {
+   "id": "PMID:26752509",
+   "firstAuthor": "Steffens D",
+   "year": 2016,
+   "journal": "JAMA Intern Med",
+   "title": "Prevention of Low Back Pain: A Systematic Review and Meta-analysis.",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/26752509/"
+  },
+  {
+   "id": "PMID:23085974",
+   "firstAuthor": "Lawton TW",
+   "year": 2013,
+   "journal": "J Strength Cond Res",
+   "title": "Strength, power, and muscular endurance exercise and elite rowing ergometer performance.",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/23085974/"
+  },
+  {
+   "id": "PMID:23734830",
+   "firstAuthor": "Towlson C",
+   "year": 2013,
+   "journal": "J Sports Sci",
+   "title": "Warm-up strategies of professional soccer players: practitioners' perspectives.",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/23734830/"
+  },
+  {
+   "id": "PMID:21510717",
+   "firstAuthor": "Lawton TW",
+   "year": 2011,
+   "journal": "Sports Med",
+   "title": "Strength testing and training of rowers: a review.",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/21510717/"
+  },
+  {
+   "id": "PMID:16213246",
+   "firstAuthor": "Chan RH",
+   "year": 2005,
+   "journal": "Arch Phys Med Rehabil",
+   "title": "Endurance times of trunk muscles in male intercollegiate rowers in Hong Kong.",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/16213246/"
+  },
+  {
+   "id": "PMID:12392443",
+   "firstAuthor": "Warden SJ",
+   "year": 2002,
+   "journal": "Sports Med",
+   "title": "Aetiology of rib stress fractures in rowers.",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/12392443/"
+  }
+ ]
+}

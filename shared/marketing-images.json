@@ -1,0 +1,28 @@
+{
+ "responsiveWidths": [
+  800,
+  1600
+ ],
+ "images": {
+  "/marketing/shot-analytics.png": {
+   "width": 3052,
+   "height": 892
+  },
+  "/marketing/shot-dashboard.png": {
+   "width": 3200,
+   "height": 1080
+  },
+  "/marketing/shot-nutrition.png": {
+   "width": 3200,
+   "height": 670
+  },
+  "/marketing/shot-program-builder.png": {
+   "width": 3200,
+   "height": 2000
+  },
+  "/marketing/shot-trophies.png": {
+   "width": 3052,
+   "height": 1196
+  }
+ }
+}

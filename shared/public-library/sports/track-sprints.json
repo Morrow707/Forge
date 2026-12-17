@@ -1,0 +1,2948 @@
+{
+ "slug": "track-sprints",
+ "name": "Track Sprints and Hurdles",
+ "seasonProgramSports": [
+  "Track Sprints and Hurdles"
+ ],
+ "athletes": "sprinters and hurdlers",
+ "versionsBy": "event",
+ "competition": "meet",
+ "programs": [
+  {
+   "name": "Track Sprints and Hurdles Off-Season",
+   "seasonPhase": "off_season",
+   "weeks": 8,
+   "daysPerWeek": 3,
+   "audience": "For athletes in the 100 m, 200 m, 400 m and hurdles, coached or training on their own. Load a lift once the athlete can hold the weight and do the lift correctly and safely.",
+   "note": "Two 4-week blocks. Block 1 builds muscle and work capacity; block 2 builds basic strength, the quality most tied to faster sprints. Lifting days sit beside the track sessions, not instead of them. Week 4 is lighter: one set fewer on every lift and about 90% of week 3's load.",
+   "positions": [
+    "100/200 m",
+    "400 m",
+    "Hurdles"
+   ],
+   "blocks": [
+    {
+     "name": "Block 1: Muscle and work capacity",
+     "weeks": [
+      1,
+      2,
+      3,
+      4
+     ],
+     "lighterWeek": 4,
+     "lighterWeekNote": null,
+     "days": [
+      {
+       "title": "Day 1: Lower, knee focus",
+       "focus": "Clean, horizontal jumps, squat",
+       "warmup": [
+        {
+         "name": "Warm-Up Jog with Direction Changes",
+         "slug": "warm-up-jog-with-direction-changes",
+         "sets": 1,
+         "reps": null,
+         "seconds": 180,
+         "load": null,
+         "rest": null,
+         "note": "easy pace, forward, sideways, backward"
+        },
+        {
+         "name": "Leg Swings (Front-Back and Side)",
+         "slug": "leg-swings-front-back-and-side",
+         "sets": 1,
+         "reps": "10 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Walking Knee Hug to Lunge",
+         "slug": "walking-knee-hug-to-lunge",
+         "sets": 1,
+         "reps": "6 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Hip CARs",
+         "slug": "hip-cars",
+         "sets": 1,
+         "reps": "5 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "A-Skip",
+         "slug": "a-skip",
+         "sets": 2,
+         "reps": "20 m",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "B-Skip",
+         "slug": "b-skip",
+         "sets": 2,
+         "reps": "20 m",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "High Knees",
+         "slug": "high-knees",
+         "sets": 2,
+         "reps": "15 m",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Wall Sprint Drill",
+         "slug": "wall-sprint-drill",
+         "sets": 2,
+         "reps": null,
+         "seconds": 10,
+         "load": null,
+         "rest": null,
+         "note": "fast switches, tall posture"
+        },
+        {
+         "name": "Hang Power Clean",
+         "slug": "hang-power-clean",
+         "sets": 3,
+         "reps": "3",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "three ramp-up sets at about 40%, 55% and 70% of the first working load"
+        }
+       ],
+       "exercises": [
+        {
+         "name": "Hang Power Clean",
+         "slug": "hang-power-clean",
+         "sets": 4,
+         "reps": "4",
+         "seconds": null,
+         "load": "60-70% 1RM",
+         "rest": "2 min",
+         "note": null
+        },
+        {
+         "name": "Bounding",
+         "slug": "bounding",
+         "sets": 3,
+         "reps": "10",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "2 min",
+         "note": "count each foot strike"
+        },
+        {
+         "name": "Broad Jump",
+         "slug": "broad-jump",
+         "sets": 4,
+         "reps": "5",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "90 s",
+         "note": "stick each landing"
+        },
+        {
+         "name": "Lateral Bound",
+         "slug": "lateral-bound",
+         "sets": 3,
+         "reps": "5 each side",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "90 s",
+         "note": null
+        },
+        {
+         "name": "Back Squat",
+         "slug": "back-squat",
+         "sets": 4,
+         "reps": "8",
+         "seconds": null,
+         "load": "65-72% 1RM",
+         "rest": "90 s",
+         "note": null
+        },
+        {
+         "name": "Barbell Step-Up",
+         "slug": "barbell-step-up",
+         "sets": 3,
+         "reps": "10 each side",
+         "seconds": null,
+         "load": "RPE 7",
+         "rest": "75 s",
+         "note": null
+        },
+        {
+         "name": "Lying Leg Curl",
+         "slug": "lying-leg-curl",
+         "sets": 3,
+         "reps": "12",
+         "seconds": null,
+         "load": "RPE 7",
+         "rest": "60 s",
+         "note": null
+        },
+        {
+         "name": "Pallof Press",
+         "slug": "pallof-press",
+         "sets": 3,
+         "reps": "10 each side",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "45 s",
+         "note": null
+        }
+       ],
+       "care": [
+        {
+         "name": "Nordic Hamstring Curl",
+         "slug": "nordic-hamstring-curl",
+         "sets": 2,
+         "reps": "4",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "90 s",
+         "note": null
+        },
+        {
+         "name": "Copenhagen Adduction (Short Lever)",
+         "slug": "copenhagen-adduction-short-lever",
+         "sets": 2,
+         "reps": "6 each side",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "60 s",
+         "note": null
+        },
+        {
+         "name": "Single-Leg Balance on Foam or Wobble Board",
+         "slug": "single-leg-balance-on-foam-or-wobble-board",
+         "sets": 2,
+         "reps": "30 s each side",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "60 s",
+         "note": null
+        }
+       ],
+       "skillNotes": "Sprint session belongs on the track the same day or the next: acceleration starts and flying runs from the skill library, full rest between runs."
+      },
+      {
+       "title": "Day 2: Upper and trunk",
+       "focus": "Upper strength and throws",
+       "warmup": [
+        {
+         "name": "Jump Rope",
+         "slug": "jump-rope",
+         "sets": 1,
+         "reps": null,
+         "seconds": 180,
+         "load": null,
+         "rest": null,
+         "note": "easy bounce"
+        },
+        {
+         "name": "Arm Circles and Band Throwing Prep",
+         "slug": "arm-circles-and-band-throwing-prep",
+         "sets": 1,
+         "reps": "10 each direction",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Band Pull-Apart",
+         "slug": "band-pull-apart",
+         "sets": 1,
+         "reps": "15",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Quadruped Thoracic Rotation",
+         "slug": "quadruped-thoracic-rotation",
+         "sets": 1,
+         "reps": "6 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Scapular Wall Slide",
+         "slug": "scapular-wall-slide",
+         "sets": 1,
+         "reps": "10",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Inchworm",
+         "slug": "inchworm",
+         "sets": 1,
+         "reps": "5",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Push-Up",
+         "slug": "push-up",
+         "sets": 1,
+         "reps": "8",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Bench Press",
+         "slug": "bench-press",
+         "sets": 3,
+         "reps": "3",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "three ramp-up sets at about 40%, 55% and 70% of the first working load"
+        }
+       ],
+       "exercises": [
+        {
+         "name": "Med Ball Overhead Throw",
+         "slug": "med-ball-overhead-throw",
+         "sets": 4,
+         "reps": "5",
+         "seconds": null,
+         "load": "3-4 kg ball",
+         "rest": "90 s",
+         "note": null
+        },
+        {
+         "name": "Bench Press",
+         "slug": "bench-press",
+         "sets": 4,
+         "reps": "8",
+         "seconds": null,
+         "load": "65-72% 1RM",
+         "rest": "90 s",
+         "note": null
+        },
+        {
+         "name": "Pull-Up",
+         "slug": "pull-up",
+         "sets": 3,
+         "reps": "10",
+         "seconds": null,
+         "load": "RPE 7",
+         "rest": "75 s",
+         "note": "add load once 10 clean reps are easy"
+        },
+        {
+         "name": "Chest-Supported Row",
+         "slug": "chest-supported-row",
+         "sets": 3,
+         "reps": "10",
+         "seconds": null,
+         "load": "RPE 7",
+         "rest": "75 s",
+         "note": null
+        },
+        {
+         "name": "Single-Arm Landmine Press",
+         "slug": "single-arm-landmine-press",
+         "sets": 3,
+         "reps": "12 each side",
+         "seconds": null,
+         "load": "RPE 7",
+         "rest": "60 s",
+         "note": null
+        },
+        {
+         "name": "Hanging Leg Raise",
+         "slug": "hanging-leg-raise",
+         "sets": 3,
+         "reps": "10",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "45 s",
+         "note": null
+        }
+       ],
+       "care": [
+        {
+         "name": "Single-Leg Calf Raise",
+         "slug": "single-leg-calf-raise",
+         "sets": 2,
+         "reps": "12 each side",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "60 s",
+         "note": null
+        },
+        {
+         "name": "Adductor Squeeze (Isometric Ball)",
+         "slug": "adductor-squeeze-isometric-ball",
+         "sets": 2,
+         "reps": "5 x 5 s holds",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "60 s",
+         "note": null
+        },
+        {
+         "name": "Band Pull-Apart",
+         "slug": "band-pull-apart",
+         "sets": 2,
+         "reps": "15",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "60 s",
+         "note": null
+        }
+       ],
+       "skillNotes": null
+      },
+      {
+       "title": "Day 3: Lower, hip focus",
+       "focus": "Vertical jumps, hinge, single leg",
+       "warmup": [
+        {
+         "name": "Warm-Up Jog with Direction Changes",
+         "slug": "warm-up-jog-with-direction-changes",
+         "sets": 1,
+         "reps": null,
+         "seconds": 180,
+         "load": null,
+         "rest": null,
+         "note": "easy pace, forward, sideways, backward"
+        },
+        {
+         "name": "Leg Swings (Front-Back and Side)",
+         "slug": "leg-swings-front-back-and-side",
+         "sets": 1,
+         "reps": "10 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Walking Knee Hug to Lunge",
+         "slug": "walking-knee-hug-to-lunge",
+         "sets": 1,
+         "reps": "6 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Hip CARs",
+         "slug": "hip-cars",
+         "sets": 1,
+         "reps": "5 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "A-Skip",
+         "slug": "a-skip",
+         "sets": 2,
+         "reps": "20 m",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "B-Skip",
+         "slug": "b-skip",
+         "sets": 2,
+         "reps": "20 m",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "High Knees",
+         "slug": "high-knees",
+         "sets": 2,
+         "reps": "15 m",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Wall Sprint Drill",
+         "slug": "wall-sprint-drill",
+         "sets": 2,
+         "reps": null,
+         "seconds": 10,
+         "load": null,
+         "rest": null,
+         "note": "fast switches, tall posture"
+        },
+        {
+         "name": "Hex Bar Deadlift",
+         "slug": "hex-bar-deadlift",
+         "sets": 3,
+         "reps": "3",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "three ramp-up sets at about 40%, 55% and 70% of the first working load"
+        }
+       ],
+       "exercises": [
+        {
+         "name": "Box Jump",
+         "slug": "box-jump",
+         "sets": 4,
+         "reps": "5",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "90 s",
+         "note": "step down"
+        },
+        {
+         "name": "Single-Leg Hop",
+         "slug": "single-leg-hop",
+         "sets": 3,
+         "reps": "5 each side",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "90 s",
+         "note": null
+        },
+        {
+         "name": "Hex Bar Deadlift",
+         "slug": "hex-bar-deadlift",
+         "sets": 4,
+         "reps": "8",
+         "seconds": null,
+         "load": "65-72% 1RM",
+         "rest": "90 s",
+         "note": null
+        },
+        {
+         "name": "Bulgarian Split Squat",
+         "slug": "bulgarian-split-squat",
+         "sets": 3,
+         "reps": "10 each side",
+         "seconds": null,
+         "load": "RPE 7",
+         "rest": "75 s",
+         "note": null
+        },
+        {
+         "name": "Hip Thrust",
+         "slug": "hip-thrust",
+         "sets": 3,
+         "reps": "10",
+         "seconds": null,
+         "load": "RPE 7",
+         "rest": "75 s",
+         "note": null
+        },
+        {
+         "name": "Single-Leg Romanian Deadlift",
+         "slug": "single-leg-romanian-deadlift",
+         "sets": 3,
+         "reps": "12 each side",
+         "seconds": null,
+         "load": "RPE 7",
+         "rest": "60 s",
+         "note": null
+        },
+        {
+         "name": "Side Plank",
+         "slug": "side-plank",
+         "sets": 3,
+         "reps": "30 s each side",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "45 s",
+         "note": null
+        }
+       ],
+       "care": [
+        {
+         "name": "Nordic Hamstring Curl",
+         "slug": "nordic-hamstring-curl",
+         "sets": 2,
+         "reps": "4",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "90 s",
+         "note": null
+        },
+        {
+         "name": "Tibialis Raise",
+         "slug": "tibialis-raise",
+         "sets": 2,
+         "reps": "15",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "60 s",
+         "note": null
+        },
+        {
+         "name": "Single-Leg Balance with Ball Catch",
+         "slug": "single-leg-balance-with-ball-catch",
+         "sets": 2,
+         "reps": "8 each side",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "60 s",
+         "note": null
+        }
+       ],
+       "skillNotes": "Sprint session belongs on the track the same day or the next: acceleration starts and flying runs from the skill library, full rest between runs."
+      }
+     ]
+    },
+    {
+     "name": "Block 2: Basic strength",
+     "weeks": [
+      5,
+      6,
+      7,
+      8
+     ],
+     "lighterWeek": 8,
+     "lighterWeekNote": null,
+     "days": [
+      {
+       "title": "Day 1: Lower, knee focus",
+       "focus": "Clean, bounds, heavy squat",
+       "warmup": [
+        {
+         "name": "Warm-Up Jog with Direction Changes",
+         "slug": "warm-up-jog-with-direction-changes",
+         "sets": 1,
+         "reps": null,
+         "seconds": 180,
+         "load": null,
+         "rest": null,
+         "note": "easy pace, forward, sideways, backward"
+        },
+        {
+         "name": "Leg Swings (Front-Back and Side)",
+         "slug": "leg-swings-front-back-and-side",
+         "sets": 1,
+         "reps": "10 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Walking Knee Hug to Lunge",
+         "slug": "walking-knee-hug-to-lunge",
+         "sets": 1,
+         "reps": "6 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Hip CARs",
+         "slug": "hip-cars",
+         "sets": 1,
+         "reps": "5 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "A-Skip",
+         "slug": "a-skip",
+         "sets": 2,
+         "reps": "20 m",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "B-Skip",
+         "slug": "b-skip",
+         "sets": 2,
+         "reps": "20 m",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "High Knees",
+         "slug": "high-knees",
+         "sets": 2,
+         "reps": "15 m",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Wall Sprint Drill",
+         "slug": "wall-sprint-drill",
+         "sets": 2,
+         "reps": null,
+         "seconds": 10,
+         "load": null,
+         "rest": null,
+         "note": "fast switches, tall posture"
+        },
+        {
+         "name": "Hang Power Clean",
+         "slug": "hang-power-clean",
+         "sets": 3,
+         "reps": "3",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "three ramp-up sets at about 40%, 55% and 70% of the first working load"
+        }
+       ],
+       "exercises": [
+        {
+         "name": "Hang Power Clean",
+         "slug": "hang-power-clean",
+         "sets": 5,
+         "reps": "3",
+         "seconds": null,
+         "load": "70-80% 1RM",
+         "rest": "2.5 min",
+         "note": null
+        },
+        {
+         "name": "Bounding",
+         "slug": "bounding",
+         "sets": 4,
+         "reps": "10",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "2 min",
+         "note": null
+        },
+        {
+         "name": "Repeated Broad Jump",
+         "slug": "repeated-broad-jump",
+         "sets": 4,
+         "reps": "5",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "2 min",
+         "note": null
+        },
+        {
+         "name": "Lateral Bound",
+         "slug": "lateral-bound",
+         "sets": 2,
+         "reps": "5 each side",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "90 s",
+         "note": null
+        },
+        {
+         "name": "Back Squat",
+         "slug": "back-squat",
+         "sets": 4,
+         "reps": "5",
+         "seconds": null,
+         "load": "80-87% 1RM",
+         "rest": "3 min",
+         "note": null
+        },
+        {
+         "name": "Barbell Step-Up",
+         "slug": "barbell-step-up",
+         "sets": 3,
+         "reps": "6 each side",
+         "seconds": null,
+         "load": "RPE 8",
+         "rest": "2 min",
+         "note": null
+        },
+        {
+         "name": "Lying Leg Curl",
+         "slug": "lying-leg-curl",
+         "sets": 3,
+         "reps": "8",
+         "seconds": null,
+         "load": "RPE 7",
+         "rest": "60 s",
+         "note": null
+        },
+        {
+         "name": "Pallof Press",
+         "slug": "pallof-press",
+         "sets": 3,
+         "reps": "10 each side",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "45 s",
+         "note": null
+        }
+       ],
+       "care": [
+        {
+         "name": "Nordic Hamstring Curl",
+         "slug": "nordic-hamstring-curl",
+         "sets": 2,
+         "reps": "4",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "90 s",
+         "note": null
+        },
+        {
+         "name": "Copenhagen Adduction (Short Lever)",
+         "slug": "copenhagen-adduction-short-lever",
+         "sets": 2,
+         "reps": "6 each side",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "60 s",
+         "note": null
+        },
+        {
+         "name": "Single-Leg Balance on Foam or Wobble Board",
+         "slug": "single-leg-balance-on-foam-or-wobble-board",
+         "sets": 2,
+         "reps": "30 s each side",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "60 s",
+         "note": null
+        }
+       ],
+       "skillNotes": "Sprint session belongs on the track the same day or the next: acceleration starts and flying runs from the skill library, full rest between runs."
+      },
+      {
+       "title": "Day 2: Upper and trunk",
+       "focus": "Upper strength and throws",
+       "warmup": [
+        {
+         "name": "Jump Rope",
+         "slug": "jump-rope",
+         "sets": 1,
+         "reps": null,
+         "seconds": 180,
+         "load": null,
+         "rest": null,
+         "note": "easy bounce"
+        },
+        {
+         "name": "Arm Circles and Band Throwing Prep",
+         "slug": "arm-circles-and-band-throwing-prep",
+         "sets": 1,
+         "reps": "10 each direction",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Band Pull-Apart",
+         "slug": "band-pull-apart",
+         "sets": 1,
+         "reps": "15",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Quadruped Thoracic Rotation",
+         "slug": "quadruped-thoracic-rotation",
+         "sets": 1,
+         "reps": "6 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Scapular Wall Slide",
+         "slug": "scapular-wall-slide",
+         "sets": 1,
+         "reps": "10",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Inchworm",
+         "slug": "inchworm",
+         "sets": 1,
+         "reps": "5",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Push-Up",
+         "slug": "push-up",
+         "sets": 1,
+         "reps": "8",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Bench Press",
+         "slug": "bench-press",
+         "sets": 3,
+         "reps": "3",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "three ramp-up sets at about 40%, 55% and 70% of the first working load"
+        }
+       ],
+       "exercises": [
+        {
+         "name": "Med Ball Overhead Throw",
+         "slug": "med-ball-overhead-throw",
+         "sets": 4,
+         "reps": "5",
+         "seconds": null,
+         "load": "3-4 kg ball",
+         "rest": "90 s",
+         "note": null
+        },
+        {
+         "name": "Bench Press",
+         "slug": "bench-press",
+         "sets": 4,
+         "reps": "5",
+         "seconds": null,
+         "load": "80-87% 1RM",
+         "rest": "3 min",
+         "note": null
+        },
+        {
+         "name": "Pull-Up",
+         "slug": "pull-up",
+         "sets": 3,
+         "reps": "6",
+         "seconds": null,
+         "load": "RPE 8",
+         "rest": "2 min",
+         "note": "add load once 10 clean reps are easy"
+        },
+        {
+         "name": "Chest-Supported Row",
+         "slug": "chest-supported-row",
+         "sets": 3,
+         "reps": "6",
+         "seconds": null,
+         "load": "RPE 8",
+         "rest": "2 min",
+         "note": null
+        },
+        {
+         "name": "Single-Arm Landmine Press",
+         "slug": "single-arm-landmine-press",
+         "sets": 3,
+         "reps": "8 each side",
+         "seconds": null,
+         "load": "RPE 7",
+         "rest": "60 s",
+         "note": null
+        },
+        {
+         "name": "Hanging Leg Raise",
+         "slug": "hanging-leg-raise",
+         "sets": 3,
+         "reps": "10",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "45 s",
+         "note": null
+        }
+       ],
+       "care": [
+        {
+         "name": "Single-Leg Calf Raise",
+         "slug": "single-leg-calf-raise",
+         "sets": 2,
+         "reps": "12 each side",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "60 s",
+         "note": null
+        },
+        {
+         "name": "Adductor Squeeze (Isometric Ball)",
+         "slug": "adductor-squeeze-isometric-ball",
+         "sets": 2,
+         "reps": "5 x 5 s holds",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "60 s",
+         "note": null
+        },
+        {
+         "name": "Band Pull-Apart",
+         "slug": "band-pull-apart",
+         "sets": 2,
+         "reps": "15",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "60 s",
+         "note": null
+        }
+       ],
+       "skillNotes": null
+      },
+      {
+       "title": "Day 3: Lower, hip focus",
+       "focus": "Jumps, heavy hinge, single leg",
+       "warmup": [
+        {
+         "name": "Warm-Up Jog with Direction Changes",
+         "slug": "warm-up-jog-with-direction-changes",
+         "sets": 1,
+         "reps": null,
+         "seconds": 180,
+         "load": null,
+         "rest": null,
+         "note": "easy pace, forward, sideways, backward"
+        },
+        {
+         "name": "Leg Swings (Front-Back and Side)",
+         "slug": "leg-swings-front-back-and-side",
+         "sets": 1,
+         "reps": "10 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Walking Knee Hug to Lunge",
+         "slug": "walking-knee-hug-to-lunge",
+         "sets": 1,
+         "reps": "6 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Hip CARs",
+         "slug": "hip-cars",
+         "sets": 1,
+         "reps": "5 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "A-Skip",
+         "slug": "a-skip",
+         "sets": 2,
+         "reps": "20 m",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "B-Skip",
+         "slug": "b-skip",
+         "sets": 2,
+         "reps": "20 m",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "High Knees",
+         "slug": "high-knees",
+         "sets": 2,
+         "reps": "15 m",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Wall Sprint Drill",
+         "slug": "wall-sprint-drill",
+         "sets": 2,
+         "reps": null,
+         "seconds": 10,
+         "load": null,
+         "rest": null,
+         "note": "fast switches, tall posture"
+        },
+        {
+         "name": "Hex Bar Deadlift",
+         "slug": "hex-bar-deadlift",
+         "sets": 3,
+         "reps": "3",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "three ramp-up sets at about 40%, 55% and 70% of the first working load"
+        }
+       ],
+       "exercises": [
+        {
+         "name": "Box Jump",
+         "slug": "box-jump",
+         "sets": 4,
+         "reps": "4",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "2 min",
+         "note": null
+        },
+        {
+         "name": "Single-Leg Hop",
+         "slug": "single-leg-hop",
+         "sets": 4,
+         "reps": "5 each side",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "2 min",
+         "note": null
+        },
+        {
+         "name": "Hex Bar Deadlift",
+         "slug": "hex-bar-deadlift",
+         "sets": 4,
+         "reps": "5",
+         "seconds": null,
+         "load": "80-87% 1RM",
+         "rest": "3 min",
+         "note": null
+        },
+        {
+         "name": "Bulgarian Split Squat",
+         "slug": "bulgarian-split-squat",
+         "sets": 3,
+         "reps": "6 each side",
+         "seconds": null,
+         "load": "RPE 8",
+         "rest": "2 min",
+         "note": null
+        },
+        {
+         "name": "Hip Thrust",
+         "slug": "hip-thrust",
+         "sets": 3,
+         "reps": "6",
+         "seconds": null,
+         "load": "RPE 8",
+         "rest": "2 min",
+         "note": null
+        },
+        {
+         "name": "Single-Leg Romanian Deadlift",
+         "slug": "single-leg-romanian-deadlift",
+         "sets": 3,
+         "reps": "8 each side",
+         "seconds": null,
+         "load": "RPE 7",
+         "rest": "60 s",
+         "note": null
+        },
+        {
+         "name": "Side Plank",
+         "slug": "side-plank",
+         "sets": 3,
+         "reps": "30 s each side",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "45 s",
+         "note": null
+        }
+       ],
+       "care": [
+        {
+         "name": "Nordic Hamstring Curl",
+         "slug": "nordic-hamstring-curl",
+         "sets": 2,
+         "reps": "4",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "90 s",
+         "note": null
+        },
+        {
+         "name": "Tibialis Raise",
+         "slug": "tibialis-raise",
+         "sets": 2,
+         "reps": "15",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "60 s",
+         "note": null
+        },
+        {
+         "name": "Single-Leg Balance with Ball Catch",
+         "slug": "single-leg-balance-with-ball-catch",
+         "sets": 2,
+         "reps": "8 each side",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "60 s",
+         "note": null
+        }
+       ],
+       "skillNotes": "Sprint session belongs on the track the same day or the next: acceleration starts and flying runs from the skill library, full rest between runs."
+      }
+     ]
+    }
+   ],
+   "positionLayers": [
+    {
+     "position": "100/200 m",
+     "swaps": [],
+     "addCare": []
+    },
+    {
+     "position": "400 m",
+     "swaps": [],
+     "addCare": [
+      {
+       "name": "Single-Leg Calf Raise",
+       "slug": "single-leg-calf-raise",
+       "sets": 2,
+       "reps": "15 each side",
+       "seconds": null,
+       "load": "Bodyweight",
+       "rest": "60 s",
+       "note": null
+      }
+     ]
+    },
+    {
+     "position": "Hurdles",
+     "swaps": [
+      {
+       "replace": "Bulgarian Split Squat",
+       "with": "Lateral Lunge",
+       "reason": "Builds the trail-leg hip range the hurdle clearance asks for.",
+       "replaceSlug": "bulgarian-split-squat",
+       "withSlug": "lateral-lunge"
+      },
+      {
+       "replace": "Bounding",
+       "with": "Lateral Hurdle Hop",
+       "reason": "Rhythm over barriers; same contact count.",
+       "replaceSlug": "bounding",
+       "withSlug": "lateral-hurdle-hop"
+      }
+     ],
+     "addCare": [
+      {
+       "name": "Copenhagen Plank",
+       "slug": "copenhagen-plank",
+       "sets": 2,
+       "reps": "15 s each side",
+       "seconds": null,
+       "load": "Bodyweight",
+       "rest": "60 s",
+       "note": null
+      },
+      {
+       "name": "Self-Resisted 4-Way Neck Isometrics",
+       "slug": "self-resisted-4-way-neck-isometrics",
+       "sets": 1,
+       "reps": "5 s each direction",
+       "seconds": null,
+       "load": "Bodyweight",
+       "rest": "60 s",
+       "note": null
+      }
+     ]
+    }
+   ],
+   "girlsTeam": null,
+   "postSeason": null
+  },
+  {
+   "name": "Track Sprints and Hurdles Pre-Season",
+   "seasonPhase": "pre_season",
+   "weeks": 4,
+   "daysPerWeek": 3,
+   "audience": "For athletes in the 100 m, 200 m, 400 m and hurdles, coached or training on their own. Load a lift once the athlete can hold the weight and do the lift correctly and safely.",
+   "note": "Strength turns into speed: power lifts 75-85% for 2-5 reps, core lifts 85-90%. Sled sprints use a load that slows the run by more than 10% (about 20% of body weight or more), where the research found the acceleration gain. Week 4 is lighter: one set fewer on every lift and about 90% of week 3's load.",
+   "positions": [
+    "100/200 m",
+    "400 m",
+    "Hurdles"
+   ],
+   "blocks": [
+    {
+     "name": "Block 1: Strength and power",
+     "weeks": [
+      1,
+      2,
+      3,
+      4
+     ],
+     "lighterWeek": 4,
+     "lighterWeekNote": null,
+     "days": [
+      {
+       "title": "Day 1: Power and squat",
+       "focus": "Fast lifts and reactive jumps",
+       "warmup": [
+        {
+         "name": "Warm-Up Jog with Direction Changes",
+         "slug": "warm-up-jog-with-direction-changes",
+         "sets": 1,
+         "reps": null,
+         "seconds": 180,
+         "load": null,
+         "rest": null,
+         "note": "easy pace, forward, sideways, backward"
+        },
+        {
+         "name": "Leg Swings (Front-Back and Side)",
+         "slug": "leg-swings-front-back-and-side",
+         "sets": 1,
+         "reps": "10 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Walking Knee Hug to Lunge",
+         "slug": "walking-knee-hug-to-lunge",
+         "sets": 1,
+         "reps": "6 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Hip CARs",
+         "slug": "hip-cars",
+         "sets": 1,
+         "reps": "5 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "A-Skip",
+         "slug": "a-skip",
+         "sets": 2,
+         "reps": "20 m",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "B-Skip",
+         "slug": "b-skip",
+         "sets": 2,
+         "reps": "20 m",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "High Knees",
+         "slug": "high-knees",
+         "sets": 2,
+         "reps": "15 m",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Wall Sprint Drill",
+         "slug": "wall-sprint-drill",
+         "sets": 2,
+         "reps": null,
+         "seconds": 10,
+         "load": null,
+         "rest": null,
+         "note": "fast switches, tall posture"
+        },
+        {
+         "name": "Power Clean",
+         "slug": "power-clean",
+         "sets": 3,
+         "reps": "3",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "three ramp-up sets at about 40%, 55% and 70% of the first working load"
+        }
+       ],
+       "exercises": [
+        {
+         "name": "Power Clean",
+         "slug": "power-clean",
+         "sets": 4,
+         "reps": "3",
+         "seconds": null,
+         "load": "75-85% 1RM",
+         "rest": "3 min",
+         "note": null
+        },
+        {
+         "name": "Depth Jump",
+         "slug": "depth-jump",
+         "sets": 3,
+         "reps": "5",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "2 min",
+         "note": "12-18 in box, quick contact"
+        },
+        {
+         "name": "Bounding",
+         "slug": "bounding",
+         "sets": 4,
+         "reps": "10",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "2 min",
+         "note": null
+        },
+        {
+         "name": "Broad Jump",
+         "slug": "broad-jump",
+         "sets": 3,
+         "reps": "5",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "2 min",
+         "note": null
+        },
+        {
+         "name": "Back Squat",
+         "slug": "back-squat",
+         "sets": 3,
+         "reps": "3",
+         "seconds": null,
+         "load": "85-90% 1RM",
+         "rest": "3 min",
+         "note": null
+        },
+        {
+         "name": "Barbell Step-Up",
+         "slug": "barbell-step-up",
+         "sets": 3,
+         "reps": "5 each side",
+         "seconds": null,
+         "load": "RPE 8",
+         "rest": "2 min",
+         "note": null
+        },
+        {
+         "name": "Pallof Press",
+         "slug": "pallof-press",
+         "sets": 2,
+         "reps": "10 each side",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "45 s",
+         "note": null
+        }
+       ],
+       "care": [
+        {
+         "name": "Nordic Hamstring Curl",
+         "slug": "nordic-hamstring-curl",
+         "sets": 2,
+         "reps": "4",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "90 s",
+         "note": null
+        },
+        {
+         "name": "Copenhagen Adduction (Short Lever)",
+         "slug": "copenhagen-adduction-short-lever",
+         "sets": 2,
+         "reps": "6 each side",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "60 s",
+         "note": null
+        },
+        {
+         "name": "Single-Leg Balance on Foam or Wobble Board",
+         "slug": "single-leg-balance-on-foam-or-wobble-board",
+         "sets": 2,
+         "reps": "30 s each side",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "60 s",
+         "note": null
+        }
+       ],
+       "skillNotes": "Sprint session belongs on the track the same day or the next: acceleration starts and flying runs from the skill library, full rest between runs."
+      },
+      {
+       "title": "Day 2: Upper and resisted sprint",
+       "focus": "Sled acceleration and upper strength",
+       "warmup": [
+        {
+         "name": "Warm-Up Jog with Direction Changes",
+         "slug": "warm-up-jog-with-direction-changes",
+         "sets": 1,
+         "reps": null,
+         "seconds": 180,
+         "load": null,
+         "rest": null,
+         "note": "easy pace, forward, sideways, backward"
+        },
+        {
+         "name": "Leg Swings (Front-Back and Side)",
+         "slug": "leg-swings-front-back-and-side",
+         "sets": 1,
+         "reps": "10 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Walking Knee Hug to Lunge",
+         "slug": "walking-knee-hug-to-lunge",
+         "sets": 1,
+         "reps": "6 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Hip CARs",
+         "slug": "hip-cars",
+         "sets": 1,
+         "reps": "5 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "A-Skip",
+         "slug": "a-skip",
+         "sets": 2,
+         "reps": "20 m",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "B-Skip",
+         "slug": "b-skip",
+         "sets": 2,
+         "reps": "20 m",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "High Knees",
+         "slug": "high-knees",
+         "sets": 2,
+         "reps": "15 m",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Wall Sprint Drill",
+         "slug": "wall-sprint-drill",
+         "sets": 2,
+         "reps": null,
+         "seconds": 10,
+         "load": null,
+         "rest": null,
+         "note": "fast switches, tall posture"
+        },
+        {
+         "name": "Sled Sprint",
+         "slug": "sled-sprint",
+         "sets": 3,
+         "reps": "3",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "three ramp-up sets at about 40%, 55% and 70% of the first working load"
+        }
+       ],
+       "exercises": [
+        {
+         "name": "Sled Sprint",
+         "slug": "sled-sprint",
+         "sets": 6,
+         "reps": "15 m",
+         "seconds": null,
+         "load": "about 20-30% body weight",
+         "rest": "2.5 min",
+         "note": "full rest; stop when the run slows"
+        },
+        {
+         "name": "Med Ball Overhead Throw",
+         "slug": "med-ball-overhead-throw",
+         "sets": 3,
+         "reps": "5",
+         "seconds": null,
+         "load": "3-4 kg ball",
+         "rest": "90 s",
+         "note": null
+        },
+        {
+         "name": "Bench Press",
+         "slug": "bench-press",
+         "sets": 3,
+         "reps": "3",
+         "seconds": null,
+         "load": "85-90% 1RM",
+         "rest": "3 min",
+         "note": null
+        },
+        {
+         "name": "Pull-Up",
+         "slug": "pull-up",
+         "sets": 3,
+         "reps": "5",
+         "seconds": null,
+         "load": "RPE 8",
+         "rest": "2 min",
+         "note": null
+        },
+        {
+         "name": "Chest-Supported Row",
+         "slug": "chest-supported-row",
+         "sets": 2,
+         "reps": "8",
+         "seconds": null,
+         "load": "RPE 7",
+         "rest": "60 s",
+         "note": null
+        },
+        {
+         "name": "Hanging Leg Raise",
+         "slug": "hanging-leg-raise",
+         "sets": 2,
+         "reps": "8",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "45 s",
+         "note": null
+        }
+       ],
+       "care": [
+        {
+         "name": "Single-Leg Calf Raise",
+         "slug": "single-leg-calf-raise",
+         "sets": 2,
+         "reps": "12 each side",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "60 s",
+         "note": null
+        },
+        {
+         "name": "Adductor Squeeze (Isometric Ball)",
+         "slug": "adductor-squeeze-isometric-ball",
+         "sets": 2,
+         "reps": "5 x 5 s holds",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "60 s",
+         "note": null
+        },
+        {
+         "name": "Band Pull-Apart",
+         "slug": "band-pull-apart",
+         "sets": 2,
+         "reps": "15",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "60 s",
+         "note": null
+        }
+       ],
+       "skillNotes": null
+      },
+      {
+       "title": "Day 3: Power and hinge",
+       "focus": "Loaded jumps, heavy hinge",
+       "warmup": [
+        {
+         "name": "Warm-Up Jog with Direction Changes",
+         "slug": "warm-up-jog-with-direction-changes",
+         "sets": 1,
+         "reps": null,
+         "seconds": 180,
+         "load": null,
+         "rest": null,
+         "note": "easy pace, forward, sideways, backward"
+        },
+        {
+         "name": "Leg Swings (Front-Back and Side)",
+         "slug": "leg-swings-front-back-and-side",
+         "sets": 1,
+         "reps": "10 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Walking Knee Hug to Lunge",
+         "slug": "walking-knee-hug-to-lunge",
+         "sets": 1,
+         "reps": "6 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Hip CARs",
+         "slug": "hip-cars",
+         "sets": 1,
+         "reps": "5 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "A-Skip",
+         "slug": "a-skip",
+         "sets": 2,
+         "reps": "20 m",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "B-Skip",
+         "slug": "b-skip",
+         "sets": 2,
+         "reps": "20 m",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "High Knees",
+         "slug": "high-knees",
+         "sets": 2,
+         "reps": "15 m",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Wall Sprint Drill",
+         "slug": "wall-sprint-drill",
+         "sets": 2,
+         "reps": null,
+         "seconds": 10,
+         "load": null,
+         "rest": null,
+         "note": "fast switches, tall posture"
+        },
+        {
+         "name": "Hex Bar Deadlift",
+         "slug": "hex-bar-deadlift",
+         "sets": 3,
+         "reps": "3",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "three ramp-up sets at about 40%, 55% and 70% of the first working load"
+        }
+       ],
+       "exercises": [
+        {
+         "name": "Hex Bar Jump",
+         "slug": "hex-bar-jump",
+         "sets": 4,
+         "reps": "3",
+         "seconds": null,
+         "load": "20-30% of hex bar deadlift 1RM",
+         "rest": "2 min",
+         "note": null
+        },
+        {
+         "name": "Single-Leg Hop",
+         "slug": "single-leg-hop",
+         "sets": 4,
+         "reps": "5 each side",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "2 min",
+         "note": null
+        },
+        {
+         "name": "Hex Bar Deadlift",
+         "slug": "hex-bar-deadlift",
+         "sets": 3,
+         "reps": "3",
+         "seconds": null,
+         "load": "85-90% 1RM",
+         "rest": "3 min",
+         "note": null
+        },
+        {
+         "name": "Bulgarian Split Squat",
+         "slug": "bulgarian-split-squat",
+         "sets": 3,
+         "reps": "5 each side",
+         "seconds": null,
+         "load": "RPE 8",
+         "rest": "2 min",
+         "note": null
+        },
+        {
+         "name": "Single-Leg Romanian Deadlift",
+         "slug": "single-leg-romanian-deadlift",
+         "sets": 2,
+         "reps": "8 each side",
+         "seconds": null,
+         "load": "RPE 7",
+         "rest": "60 s",
+         "note": null
+        },
+        {
+         "name": "Side Plank",
+         "slug": "side-plank",
+         "sets": 2,
+         "reps": "30 s each side",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "45 s",
+         "note": null
+        }
+       ],
+       "care": [
+        {
+         "name": "Nordic Hamstring Curl",
+         "slug": "nordic-hamstring-curl",
+         "sets": 2,
+         "reps": "4",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "90 s",
+         "note": null
+        },
+        {
+         "name": "Tibialis Raise",
+         "slug": "tibialis-raise",
+         "sets": 2,
+         "reps": "15",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "60 s",
+         "note": null
+        },
+        {
+         "name": "Single-Leg Balance with Ball Catch",
+         "slug": "single-leg-balance-with-ball-catch",
+         "sets": 2,
+         "reps": "8 each side",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "60 s",
+         "note": null
+        }
+       ],
+       "skillNotes": "Sprint session belongs on the track the same day or the next: acceleration starts and flying runs from the skill library, full rest between runs."
+      }
+     ]
+    }
+   ],
+   "positionLayers": [
+    {
+     "position": "100/200 m",
+     "swaps": [],
+     "addCare": []
+    },
+    {
+     "position": "400 m",
+     "swaps": [
+      {
+       "replace": "Depth Jump",
+       "with": "Box Jump",
+       "reason": "The 400 m leans more on the aerobic system; save reactive contacts for the track sessions.",
+       "replaceSlug": "depth-jump",
+       "withSlug": "box-jump"
+      }
+     ],
+     "addCare": [
+      {
+       "name": "Single-Leg Calf Raise",
+       "slug": "single-leg-calf-raise",
+       "sets": 2,
+       "reps": "15 each side",
+       "seconds": null,
+       "load": "Bodyweight",
+       "rest": "60 s",
+       "note": null
+      }
+     ]
+    },
+    {
+     "position": "Hurdles",
+     "swaps": [
+      {
+       "replace": "Bulgarian Split Squat",
+       "with": "Lateral Lunge",
+       "reason": "Builds the trail-leg hip range the hurdle clearance asks for.",
+       "replaceSlug": "bulgarian-split-squat",
+       "withSlug": "lateral-lunge"
+      },
+      {
+       "replace": "Bounding",
+       "with": "Lateral Hurdle Hop",
+       "reason": "Rhythm over barriers; same contact count.",
+       "replaceSlug": "bounding",
+       "withSlug": "lateral-hurdle-hop"
+      }
+     ],
+     "addCare": [
+      {
+       "name": "Copenhagen Plank",
+       "slug": "copenhagen-plank",
+       "sets": 2,
+       "reps": "15 s each side",
+       "seconds": null,
+       "load": "Bodyweight",
+       "rest": "60 s",
+       "note": null
+      },
+      {
+       "name": "Self-Resisted 4-Way Neck Isometrics",
+       "slug": "self-resisted-4-way-neck-isometrics",
+       "sets": 1,
+       "reps": "5 s each direction",
+       "seconds": null,
+       "load": "Bodyweight",
+       "rest": "60 s",
+       "note": null
+      }
+     ]
+    }
+   ],
+   "girlsTeam": null,
+   "postSeason": null
+  },
+  {
+   "name": "Track Sprints and Hurdles In-Season",
+   "seasonPhase": "in_season",
+   "weeks": 4,
+   "daysPerWeek": 2,
+   "audience": "For athletes in the 100 m, 200 m, 400 m and hurdles, coached or training on their own. Load a lift once the athlete can hold the weight and do the lift correctly and safely.",
+   "note": "Maintenance block meant to repeat for the whole competitive season. Day 1 is the heavy day: place it 48-72 hours before the meet (Wednesday for a Saturday meet), never the day before. Day 2 goes early in the week, at least a day after competing. Keep the volume low; competing and practice are the main load. Week 4 is lighter: one set fewer on every lift and about 90% of week 3's load.",
+   "positions": [
+    "100/200 m",
+    "400 m",
+    "Hurdles"
+   ],
+   "blocks": [
+    {
+     "name": "Block 1: Maintenance",
+     "weeks": [
+      1,
+      2,
+      3,
+      4
+     ],
+     "lighterWeek": 4,
+     "lighterWeekNote": null,
+     "days": [
+      {
+       "title": "Day 1: Heavy",
+       "focus": "Keep strength and power",
+       "warmup": [
+        {
+         "name": "Warm-Up Jog with Direction Changes",
+         "slug": "warm-up-jog-with-direction-changes",
+         "sets": 1,
+         "reps": null,
+         "seconds": 180,
+         "load": null,
+         "rest": null,
+         "note": "easy pace, forward, sideways, backward"
+        },
+        {
+         "name": "Leg Swings (Front-Back and Side)",
+         "slug": "leg-swings-front-back-and-side",
+         "sets": 1,
+         "reps": "10 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Walking Knee Hug to Lunge",
+         "slug": "walking-knee-hug-to-lunge",
+         "sets": 1,
+         "reps": "6 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Hip CARs",
+         "slug": "hip-cars",
+         "sets": 1,
+         "reps": "5 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "A-Skip",
+         "slug": "a-skip",
+         "sets": 2,
+         "reps": "20 m",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "B-Skip",
+         "slug": "b-skip",
+         "sets": 2,
+         "reps": "20 m",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "High Knees",
+         "slug": "high-knees",
+         "sets": 2,
+         "reps": "15 m",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Wall Sprint Drill",
+         "slug": "wall-sprint-drill",
+         "sets": 2,
+         "reps": null,
+         "seconds": 10,
+         "load": null,
+         "rest": null,
+         "note": "fast switches, tall posture"
+        },
+        {
+         "name": "Power Clean",
+         "slug": "power-clean",
+         "sets": 3,
+         "reps": "3",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "three ramp-up sets at about 40%, 55% and 70% of the first working load"
+        }
+       ],
+       "exercises": [
+        {
+         "name": "Power Clean",
+         "slug": "power-clean",
+         "sets": 3,
+         "reps": "3",
+         "seconds": null,
+         "load": "75-80% 1RM",
+         "rest": "2.5 min",
+         "note": null
+        },
+        {
+         "name": "Broad Jump",
+         "slug": "broad-jump",
+         "sets": 3,
+         "reps": "4",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "2 min",
+         "note": null
+        },
+        {
+         "name": "Back Squat",
+         "slug": "back-squat",
+         "sets": 3,
+         "reps": "3",
+         "seconds": null,
+         "load": "85-90% 1RM",
+         "rest": "3 min",
+         "note": null
+        },
+        {
+         "name": "Single-Leg Romanian Deadlift",
+         "slug": "single-leg-romanian-deadlift",
+         "sets": 2,
+         "reps": "5 each side",
+         "seconds": null,
+         "load": "RPE 7",
+         "rest": "2 min",
+         "note": null
+        },
+        {
+         "name": "Pallof Press",
+         "slug": "pallof-press",
+         "sets": 2,
+         "reps": "8 each side",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "45 s",
+         "note": null
+        }
+       ],
+       "care": [
+        {
+         "name": "Nordic Hamstring Curl",
+         "slug": "nordic-hamstring-curl",
+         "sets": 2,
+         "reps": "4",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "90 s",
+         "note": null
+        },
+        {
+         "name": "Copenhagen Adduction (Short Lever)",
+         "slug": "copenhagen-adduction-short-lever",
+         "sets": 2,
+         "reps": "6 each side",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "60 s",
+         "note": null
+        },
+        {
+         "name": "Single-Leg Balance on Foam or Wobble Board",
+         "slug": "single-leg-balance-on-foam-or-wobble-board",
+         "sets": 2,
+         "reps": "30 s each side",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "60 s",
+         "note": null
+        }
+       ],
+       "skillNotes": null
+      },
+      {
+       "title": "Day 2: Light and fast",
+       "focus": "Lower volume, upper strength",
+       "warmup": [
+        {
+         "name": "Warm-Up Jog with Direction Changes",
+         "slug": "warm-up-jog-with-direction-changes",
+         "sets": 1,
+         "reps": null,
+         "seconds": 180,
+         "load": null,
+         "rest": null,
+         "note": "easy pace, forward, sideways, backward"
+        },
+        {
+         "name": "Leg Swings (Front-Back and Side)",
+         "slug": "leg-swings-front-back-and-side",
+         "sets": 1,
+         "reps": "10 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Walking Knee Hug to Lunge",
+         "slug": "walking-knee-hug-to-lunge",
+         "sets": 1,
+         "reps": "6 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Hip CARs",
+         "slug": "hip-cars",
+         "sets": 1,
+         "reps": "5 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "A-Skip",
+         "slug": "a-skip",
+         "sets": 2,
+         "reps": "20 m",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "B-Skip",
+         "slug": "b-skip",
+         "sets": 2,
+         "reps": "20 m",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "High Knees",
+         "slug": "high-knees",
+         "sets": 2,
+         "reps": "15 m",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Wall Sprint Drill",
+         "slug": "wall-sprint-drill",
+         "sets": 2,
+         "reps": null,
+         "seconds": 10,
+         "load": null,
+         "rest": null,
+         "note": "fast switches, tall posture"
+        },
+        {
+         "name": "Hex Bar Jump",
+         "slug": "hex-bar-jump",
+         "sets": 3,
+         "reps": "3",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "three ramp-up sets at about 40%, 55% and 70% of the first working load"
+        }
+       ],
+       "exercises": [
+        {
+         "name": "Hex Bar Jump",
+         "slug": "hex-bar-jump",
+         "sets": 3,
+         "reps": "3",
+         "seconds": null,
+         "load": "20-30% of hex bar deadlift 1RM",
+         "rest": "2 min",
+         "note": null
+        },
+        {
+         "name": "Hex Bar Deadlift",
+         "slug": "hex-bar-deadlift",
+         "sets": 2,
+         "reps": "3",
+         "seconds": null,
+         "load": "85% 1RM",
+         "rest": "3 min",
+         "note": null
+        },
+        {
+         "name": "Pull-Up",
+         "slug": "pull-up",
+         "sets": 2,
+         "reps": "5",
+         "seconds": null,
+         "load": "RPE 7",
+         "rest": "2 min",
+         "note": null
+        },
+        {
+         "name": "Dumbbell Bench Press",
+         "slug": "dumbbell-bench-press",
+         "sets": 2,
+         "reps": "5",
+         "seconds": null,
+         "load": "RPE 7",
+         "rest": "2 min",
+         "note": null
+        },
+        {
+         "name": "Side Plank",
+         "slug": "side-plank",
+         "sets": 2,
+         "reps": "30 s each side",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "45 s",
+         "note": null
+        }
+       ],
+       "care": [
+        {
+         "name": "Nordic Hamstring Curl",
+         "slug": "nordic-hamstring-curl",
+         "sets": 2,
+         "reps": "4",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "90 s",
+         "note": null
+        },
+        {
+         "name": "Tibialis Raise",
+         "slug": "tibialis-raise",
+         "sets": 2,
+         "reps": "15",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "60 s",
+         "note": null
+        },
+        {
+         "name": "Single-Leg Balance with Ball Catch",
+         "slug": "single-leg-balance-with-ball-catch",
+         "sets": 2,
+         "reps": "8 each side",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "60 s",
+         "note": null
+        }
+       ],
+       "skillNotes": null
+      }
+     ]
+    }
+   ],
+   "positionLayers": [
+    {
+     "position": "100/200 m",
+     "swaps": [],
+     "addCare": []
+    },
+    {
+     "position": "400 m",
+     "swaps": [],
+     "addCare": [
+      {
+       "name": "Single-Leg Calf Raise",
+       "slug": "single-leg-calf-raise",
+       "sets": 2,
+       "reps": "15 each side",
+       "seconds": null,
+       "load": "Bodyweight",
+       "rest": "60 s",
+       "note": null
+      }
+     ]
+    },
+    {
+     "position": "Hurdles",
+     "swaps": [],
+     "addCare": [
+      {
+       "name": "Copenhagen Plank",
+       "slug": "copenhagen-plank",
+       "sets": 2,
+       "reps": "15 s each side",
+       "seconds": null,
+       "load": "Bodyweight",
+       "rest": "60 s",
+       "note": null
+      },
+      {
+       "name": "Self-Resisted 4-Way Neck Isometrics",
+       "slug": "self-resisted-4-way-neck-isometrics",
+       "sets": 1,
+       "reps": "5 s each direction",
+       "seconds": null,
+       "load": "Bodyweight",
+       "rest": "60 s",
+       "note": null
+      }
+     ]
+    }
+   ],
+   "girlsTeam": null,
+   "postSeason": null
+  },
+  {
+   "name": "Track Sprints and Hurdles Post-Season",
+   "seasonPhase": "post_season",
+   "weeks": 3,
+   "daysPerWeek": null,
+   "audience": "For athletes in the 100 m, 200 m, 400 m and hurdles, coached or training on their own.",
+   "note": "Active rest, not a lifting program. Start the off-season program after this.",
+   "positions": [
+    "100/200 m",
+    "400 m",
+    "Hurdles"
+   ],
+   "blocks": [],
+   "positionLayers": [],
+   "girlsTeam": null,
+   "postSeason": {
+    "guidance": [
+     "2-3 weeks away from hard running and lifting.",
+     "Play another sport or move easily: bike, swim, pickup games, hikes.",
+     "Any lingering hamstring or shin pain gets checked before the off-season starts.",
+     "Start the off-season program after this."
+    ],
+    "optionalSessions": [
+     {
+      "title": "Optional session: easy full body",
+      "focus": "Move well, nothing hard",
+      "warmup": [
+       {
+        "name": "Warm-Up Jog with Direction Changes",
+        "slug": "warm-up-jog-with-direction-changes",
+        "sets": 1,
+        "reps": null,
+        "seconds": 180,
+        "load": null,
+        "rest": null,
+        "note": "easy pace, forward, sideways, backward"
+       },
+       {
+        "name": "Leg Swings (Front-Back and Side)",
+        "slug": "leg-swings-front-back-and-side",
+        "sets": 1,
+        "reps": "10 each side",
+        "seconds": null,
+        "load": null,
+        "rest": null,
+        "note": null
+       },
+       {
+        "name": "Walking Knee Hug to Lunge",
+        "slug": "walking-knee-hug-to-lunge",
+        "sets": 1,
+        "reps": "6 each side",
+        "seconds": null,
+        "load": null,
+        "rest": null,
+        "note": null
+       },
+       {
+        "name": "Hip CARs",
+        "slug": "hip-cars",
+        "sets": 1,
+        "reps": "5 each side",
+        "seconds": null,
+        "load": null,
+        "rest": null,
+        "note": null
+       },
+       {
+        "name": "A-Skip",
+        "slug": "a-skip",
+        "sets": 2,
+        "reps": "20 m",
+        "seconds": null,
+        "load": null,
+        "rest": null,
+        "note": null
+       },
+       {
+        "name": "World's Greatest Stretch",
+        "slug": "worlds-greatest-stretch",
+        "sets": 1,
+        "reps": "4 each side",
+        "seconds": null,
+        "load": null,
+        "rest": null,
+        "note": null
+       },
+       {
+        "name": "Inchworm",
+        "slug": "inchworm",
+        "sets": 1,
+        "reps": "5",
+        "seconds": null,
+        "load": null,
+        "rest": null,
+        "note": null
+       },
+       {
+        "name": "Bird Dog",
+        "slug": "bird-dog",
+        "sets": 1,
+        "reps": "8 each side",
+        "seconds": null,
+        "load": null,
+        "rest": null,
+        "note": null
+       }
+      ],
+      "exercises": [
+       {
+        "name": "Goblet Squat",
+        "slug": "goblet-squat",
+        "sets": 2,
+        "reps": "10",
+        "seconds": null,
+        "load": "RPE 5",
+        "rest": "60 s",
+        "note": null
+       },
+       {
+        "name": "Push-Up",
+        "slug": "push-up",
+        "sets": 2,
+        "reps": "10",
+        "seconds": null,
+        "load": "Bodyweight",
+        "rest": "60 s",
+        "note": null
+       },
+       {
+        "name": "Inverted Row",
+        "slug": "inverted-row",
+        "sets": 2,
+        "reps": "10",
+        "seconds": null,
+        "load": "Bodyweight",
+        "rest": "60 s",
+        "note": null
+       },
+       {
+        "name": "Glute Bridge",
+        "slug": "glute-bridge",
+        "sets": 2,
+        "reps": "12",
+        "seconds": null,
+        "load": "Bodyweight",
+        "rest": "45 s",
+        "note": null
+       }
+      ],
+      "care": [
+       {
+        "name": "Nordic Hamstring Curl",
+        "slug": "nordic-hamstring-curl",
+        "sets": 1,
+        "reps": "3",
+        "seconds": null,
+        "load": "Bodyweight",
+        "rest": "60 s",
+        "note": null
+       },
+       {
+        "name": "Single-Leg Balance on Foam or Wobble Board",
+        "slug": "single-leg-balance-on-foam-or-wobble-board",
+        "sets": 2,
+        "reps": "30 s each side",
+        "seconds": null,
+        "load": "Bodyweight",
+        "rest": "60 s",
+        "note": null
+       }
+      ],
+      "skillNotes": null
+     }
+    ]
+   }
+  },
+  {
+   "name": "Track Sprints and Hurdles Game-Day Warm-Up",
+   "seasonPhase": null,
+   "weeks": 1,
+   "daysPerWeek": null,
+   "audience": "For athletes on a track sprints and hurdles team, on game or meet day.",
+   "note": "Game day. Time the pre-game warm-up to finish 10-15 minutes before the start. Warm-up benefits fade within minutes of sitting still: stay moving and covered, and if the wait runs past 15 minutes, repeat about 2 minutes of the last fast items before the start. The re-warm-up is for half-time, between periods, innings, sets or events. Order is RAMP: raise (easy movement that rehearses the session), activate and mobilize (dynamic only; no static hold over 30 seconds), then potentiate (build toward the first fast or heavy work).",
+   "positions": [],
+   "blocks": [
+    {
+     "name": "Game day",
+     "weeks": [
+      1
+     ],
+     "lighterWeek": null,
+     "lighterWeekNote": null,
+     "days": [
+      {
+       "title": "Pre-game warm-up",
+       "focus": "About 15-20 minutes, finishing 10-15 minutes before the start.",
+       "warmup": [
+        {
+         "name": "Warm-Up Jog with Direction Changes",
+         "slug": "warm-up-jog-with-direction-changes",
+         "sets": 1,
+         "reps": null,
+         "seconds": 420,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "High Knees",
+         "slug": "high-knees",
+         "sets": 2,
+         "reps": null,
+         "seconds": 15,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Butt Kicks",
+         "slug": "butt-kicks",
+         "sets": 2,
+         "reps": null,
+         "seconds": 15,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Leg Swings (Front-Back and Side)",
+         "slug": "leg-swings-front-back-and-side",
+         "sets": 1,
+         "reps": "10 each way, each leg",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Walking Knee Hug to Lunge",
+         "slug": "walking-knee-hug-to-lunge",
+         "sets": 1,
+         "reps": "5 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Hip CARs",
+         "slug": "hip-cars",
+         "sets": 1,
+         "reps": "3 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "A-Skip",
+         "slug": "a-skip",
+         "sets": 2,
+         "reps": null,
+         "seconds": 20,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "B-Skip",
+         "slug": "b-skip",
+         "sets": 2,
+         "reps": null,
+         "seconds": 20,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Wall Sprint Drill",
+         "slug": "wall-sprint-drill",
+         "sets": 2,
+         "reps": null,
+         "seconds": 10,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Squat Jump",
+         "slug": "squat-jump",
+         "sets": 2,
+         "reps": "3",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        }
+       ],
+       "exercises": [],
+       "care": [],
+       "skillNotes": "Then the Sprint Session Warm-Up drills, 2-3 build-ups and 2-3 starts or hurdle walkovers and rhythm runs; finish 10-15 minutes before the race."
+      },
+      {
+       "title": "Re-warm-up (wait between rounds or events)",
+       "focus": "3-5 minutes, in the last part of the wait between rounds or events.",
+       "warmup": [
+        {
+         "name": "Warm-Up Jog with Direction Changes",
+         "slug": "warm-up-jog-with-direction-changes",
+         "sets": 1,
+         "reps": null,
+         "seconds": 75,
+         "load": null,
+         "rest": null,
+         "note": "Easy; or march in place where there is no room."
+        },
+        {
+         "name": "High Knees",
+         "slug": "high-knees",
+         "sets": 2,
+         "reps": null,
+         "seconds": 15,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "A-Skip",
+         "slug": "a-skip",
+         "sets": 1,
+         "reps": null,
+         "seconds": 15,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Leg Swings (Front-Back and Side)",
+         "slug": "leg-swings-front-back-and-side",
+         "sets": 1,
+         "reps": "6 each way, each leg",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Squat Jump",
+         "slug": "squat-jump",
+         "sets": 1,
+         "reps": "2",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        }
+       ],
+       "exercises": [],
+       "care": [],
+       "skillNotes": "Then 1-2 build-ups of 20-30 m. Repeat if the call room or a delay runs past 15 minutes."
+      }
+     ]
+    }
+   ],
+   "positionLayers": [],
+   "girlsTeam": null,
+   "postSeason": null
+  }
+ ],
+ "faq": [
+  {
+   "question": "How many days a week should sprinters and hurdlers lift in the off-season?",
+   "answer": "Forge's Track Sprints and Hurdles Off-Season program runs 8 weeks at 3 days a week. Two 4-week blocks. Block 1 builds muscle and work capacity; block 2 builds basic strength, the quality most tied to faster sprints. Lifting days sit beside the track sessions, not instead of them. Week 4 is lighter: one set fewer on every lift and about 90% of week 3's load."
+  },
+  {
+   "question": "What does track sprints and hurdles pre-season strength training look like?",
+   "answer": "Forge's Track Sprints and Hurdles Pre-Season program runs 4 weeks at 3 days a week. Strength turns into speed: power lifts 75-85% for 2-5 reps, core lifts 85-90%. Sled sprints use a load that slows the run by more than 10% (about 20% of body weight or more), where the research found the acceleration gain. Week 4 is lighter: one set fewer on every lift and about 90% of week 3's load."
+  },
+  {
+   "question": "Should sprinters and hurdlers lift during the season?",
+   "answer": "Yes. Forge's Track Sprints and Hurdles In-Season program keeps 2 sessions a week. Maintenance block meant to repeat for the whole competitive season. Day 1 is the heavy day: place it 48-72 hours before the meet (Wednesday for a Saturday meet), never the day before. Day 2 goes early in the week, at least a day after competing. Keep the volume low; competing and practice are the main load. Week 4 is lighter: one set fewer on every lift and about 90% of week 3's load."
+  },
+  {
+   "question": "What should sprinters and hurdlers do after the season?",
+   "answer": "Active rest, not a lifting program. Start the off-season program after this. 2-3 weeks away from hard running and lifting."
+  },
+  {
+   "question": "Does the track sprints and hurdles program change by event?",
+   "answer": "Yes. The program has a version for each event: 100/200 m, 400 m and Hurdles. Forge gives each athlete their own version. In the Hurdles version, Lateral Lunge replaces Bulgarian Split Squat. Builds the trail-leg hip range the hurdle clearance asks for. In the Hurdles version, Lateral Hurdle Hop replaces Bounding. Rhythm over barriers; same contact count."
+  },
+  {
+   "question": "How should sprinters and hurdlers warm up before a meet?",
+   "answer": "Time the pre-game warm-up to finish 10-15 minutes before the start. Warm-up benefits fade within minutes of sitting still: stay moving and covered, and if the wait runs past 15 minutes, repeat about 2 minutes of the last fast items before the start. The re-warm-up is for half-time, between periods, innings, sets or events. Order is RAMP: raise (easy movement that rehearses the session), activate and mobilize (dynamic only; no static hold over 30 seconds), then potentiate (build toward the first fast or heavy work)."
+  }
+ ],
+ "research": [
+  {
+   "id": "PMID:42181777",
+   "firstAuthor": "Rhim HC",
+   "year": 2026,
+   "journal": "J Athl Train",
+   "title": "Epidemiology of Injuries in United States High School Track and Field Running Events From 2008 to 2019.",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/42181777/"
+  },
+  {
+   "id": "PMID:41384676",
+   "firstAuthor": "Xu K",
+   "year": 2025,
+   "journal": "Scand J Med Sci Sports",
+   "title": "Effects of Resisted-Sprint Training on Sprint Performance and Mechanics: A Systematic Review and Meta-Analysis Focusing on Load Magnitude.",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/41384676/"
+  },
+  {
+   "id": "PMID:38823792",
+   "firstAuthor": "Loturco I",
+   "year": 2024,
+   "journal": "Int J Sports Physiol Perform",
+   "title": "Effects of Different Conditioning Activities on the Sprint Performance of Elite Sprinters: A Systematic Review With Meta-Analysis.",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/38823792/"
+  },
+  {
+   "id": "PMID:37955929",
+   "firstAuthor": "Prince C",
+   "year": 2024,
+   "journal": "J Sports Med Phys Fitness",
+   "title": "Current warm-up practices before maximal sprinting in track-and-field (athletics).",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/37955929/"
+  },
+  {
+   "id": "PMID:35412960",
+   "firstAuthor": "Kapnia AΚ",
+   "year": 2023,
+   "journal": "Res Q Exerc Sport",
+   "title": "Impact of Warm-Up on Muscle Temperature and Athletic Performance.",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/35412960/"
+  },
+  {
+   "id": "PMID:36748088",
+   "firstAuthor": "Lin J",
+   "year": 2023,
+   "journal": "PeerJ",
+   "title": "Correlations between horizontal jump and sprint acceleration and maximal speed performance: a systematic review and meta-analysis.",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/36748088/"
+  },
+  {
+   "id": "PMID:35627873",
+   "firstAuthor": "Ding L",
+   "year": 2022,
+   "journal": "Int J Environ Res Public Health",
+   "title": "Effectiveness of Warm-Up Intervention Programs to Prevent Sports Injuries among Children and Adolescents: A Systematic Review and Meta-Analysis.",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/35627873/"
+  },
+  {
+   "id": "PMID:31502142",
+   "firstAuthor": "Cuthbert M",
+   "year": 2020,
+   "journal": "Sports Med",
+   "title": "The Effect of Nordic Hamstring Exercise Intervention Volume on Eccentric Strength and Muscle Architecture Adaptations: A Systematic Review and Meta-analyses.",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/31502142/"
+  },
+  {
+   "id": "PMID:32299793",
+   "firstAuthor": "Green B",
+   "year": 2020,
+   "journal": "Br J Sports Med",
+   "title": "Recalibrating the risk of hamstring strain injury (HSI): A 2020 systematic review and meta-analysis of risk factors for index and recurrent hamstring strain injury in sport.",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/32299793/"
+  },
+  {
+   "id": "PMID:30808663",
+   "firstAuthor": "van Dyk N",
+   "year": 2019,
+   "journal": "Br J Sports Med",
+   "title": "Including the Nordic hamstring exercise in injury prevention programmes halves the rate of hamstring injuries: a systematic review and meta-analysis of 8459 athletes.",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/30808663/"
+  },
+  {
+   "id": "PMID:29968230",
+   "firstAuthor": "Silva LM",
+   "year": 2018,
+   "journal": "Sports Med",
+   "title": "Effects of Warm-Up, Post-Warm-Up, and Re-Warm-Up Strategies on Explosive Efforts in Team Sports: A Systematic Review.",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/29968230/"
+  },
+  {
+   "id": "PMID:26851290",
+   "firstAuthor": "Lesinski M",
+   "year": 2016,
+   "journal": "Br J Sports Med",
+   "title": "Effects and dose-response relationships of resistance training on physical performance in youth athletes: a systematic review and meta-analysis.",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/26851290/"
+  },
+  {
+   "id": "PMID:26508319",
+   "firstAuthor": "Seitz LB",
+   "year": 2016,
+   "journal": "Sports Med",
+   "title": "Factors Modulating Post-Activation Potentiation of Jump, Sprint, Throw, and Upper-Body Ballistic Performances: A Systematic Review with Meta-Analysis.",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/26508319/"
+  },
+  {
+   "id": "PMID:25059334",
+   "firstAuthor": "Seitz LB",
+   "year": 2014,
+   "journal": "Sports Med",
+   "title": "Increases in lower-body strength transfer positively to sprint performance: a systematic review with meta-analysis.",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/25059334/"
+  },
+  {
+   "id": "PMID:23734830",
+   "firstAuthor": "Towlson C",
+   "year": 2013,
+   "journal": "J Sports Sci",
+   "title": "Warm-up strategies of professional soccer players: practitioners' perspectives.",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/23734830/"
+  }
+ ]
+}

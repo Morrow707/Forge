@@ -1,0 +1,70 @@
+{
+ "slug": "repeated-broad-jump",
+ "videoId": "nZKaoDZbvP4",
+ "uses": [
+  {
+   "sportSlug": "soccer",
+   "program": "Soccer Off-Season",
+   "seasonPhase": "off_season",
+   "part": "main",
+   "sets": 3,
+   "reps": "3",
+   "seconds": null,
+   "load": "Bodyweight",
+   "rest": "2 min"
+  },
+  {
+   "sportSlug": "track-sprints",
+   "program": "Track Sprints and Hurdles Off-Season",
+   "seasonPhase": "off_season",
+   "part": "main",
+   "sets": 4,
+   "reps": "5",
+   "seconds": null,
+   "load": "Bodyweight",
+   "rest": "2 min"
+  }
+ ],
+ "swaps": [
+  {
+   "sportSlug": "football",
+   "program": "American Football Off-Season",
+   "position": "skill players",
+   "replace": "Sled Push",
+   "with": "Repeated Broad Jump",
+   "reason": "For receivers, backs and defensive backs, jump power is the link between strength and change of direction.",
+   "replaceSlug": "sled-push",
+   "withSlug": "repeated-broad-jump"
+  },
+  {
+   "sportSlug": "football",
+   "program": "American Football Pre-Season",
+   "position": "skill players",
+   "replace": "Sled Push",
+   "with": "Repeated Broad Jump",
+   "reason": "For receivers, backs and defensive backs, jump power is the link between strength and change of direction.",
+   "replaceSlug": "sled-push",
+   "withSlug": "repeated-broad-jump"
+  },
+  {
+   "sportSlug": "football",
+   "program": "American Football In-Season",
+   "position": "skill players",
+   "replace": "Sled Push",
+   "with": "Repeated Broad Jump",
+   "reason": "For receivers, backs and defensive backs, jump power is the link between strength and change of direction.",
+   "replaceSlug": "sled-push",
+   "withSlug": "repeated-broad-jump"
+  },
+  {
+   "sportSlug": "soccer",
+   "program": "Soccer Off-Season",
+   "position": "goalkeeper",
+   "replace": "Repeated Broad Jump",
+   "with": "Countermovement Jump",
+   "reason": "Keepers need vertical reach for high balls more than horizontal distance.",
+   "replaceSlug": "repeated-broad-jump",
+   "withSlug": "countermovement-jump"
+  }
+ ]
+}

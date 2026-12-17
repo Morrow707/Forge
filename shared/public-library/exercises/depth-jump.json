@@ -1,0 +1,104 @@
+{
+ "slug": "depth-jump",
+ "videoId": "3IWuxb47J30",
+ "uses": [
+  {
+   "sportSlug": "basketball",
+   "program": "Basketball Off-Season",
+   "seasonPhase": "off_season",
+   "part": "main",
+   "sets": 3,
+   "reps": "5",
+   "seconds": null,
+   "load": "Bodyweight",
+   "rest": "2 min"
+  },
+  {
+   "sportSlug": "basketball",
+   "program": "Basketball Pre-Season",
+   "seasonPhase": "pre_season",
+   "part": "main",
+   "sets": 3,
+   "reps": "4",
+   "seconds": null,
+   "load": "Bodyweight",
+   "rest": "2 min"
+  },
+  {
+   "sportSlug": "volleyball",
+   "program": "Volleyball Off-Season",
+   "seasonPhase": "off_season",
+   "part": "main",
+   "sets": 3,
+   "reps": "4",
+   "seconds": null,
+   "load": "Bodyweight",
+   "rest": "2 min"
+  },
+  {
+   "sportSlug": "track-sprints",
+   "program": "Track Sprints and Hurdles Pre-Season",
+   "seasonPhase": "pre_season",
+   "part": "main",
+   "sets": 3,
+   "reps": "5",
+   "seconds": null,
+   "load": "Bodyweight",
+   "rest": "2 min"
+  },
+  {
+   "sportSlug": "track-jumps",
+   "program": "Track Jumps Off-Season",
+   "seasonPhase": "off_season",
+   "part": "main",
+   "sets": 2,
+   "reps": "4",
+   "seconds": null,
+   "load": "Bodyweight",
+   "rest": "2 min"
+  },
+  {
+   "sportSlug": "track-jumps",
+   "program": "Track Jumps Pre-Season",
+   "seasonPhase": "pre_season",
+   "part": "main",
+   "sets": 3,
+   "reps": "5",
+   "seconds": null,
+   "load": "Bodyweight",
+   "rest": "2 min"
+  }
+ ],
+ "swaps": [
+  {
+   "sportSlug": "volleyball",
+   "program": "Volleyball Off-Season",
+   "position": "setter",
+   "replace": "Depth Jump",
+   "with": "Squat Jump",
+   "reason": "Setters jump the most in matches; a lower-intensity jump keeps total jump load in check.",
+   "replaceSlug": "depth-jump",
+   "withSlug": "squat-jump"
+  },
+  {
+   "sportSlug": "volleyball",
+   "program": "Volleyball Off-Season",
+   "position": "libero",
+   "replace": "Depth Jump",
+   "with": "Squat Jump",
+   "reason": "Liberos jump less; a lower-intensity jump fits the role.",
+   "replaceSlug": "depth-jump",
+   "withSlug": "squat-jump"
+  },
+  {
+   "sportSlug": "track-sprints",
+   "program": "Track Sprints and Hurdles Pre-Season",
+   "position": "400 m",
+   "replace": "Depth Jump",
+   "with": "Box Jump",
+   "reason": "The 400 m leans more on the aerobic system; save reactive contacts for the track sessions.",
+   "replaceSlug": "depth-jump",
+   "withSlug": "box-jump"
+  }
+ ]
+}

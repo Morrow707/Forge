@@ -1,0 +1,29 @@
+{
+ "slug": "hip-adduction-machine",
+ "videoId": null,
+ "uses": [
+  {
+   "sportSlug": "ice-hockey",
+   "program": "Ice Hockey Off-Season",
+   "seasonPhase": "off_season",
+   "part": "main",
+   "sets": 3,
+   "reps": "12",
+   "seconds": null,
+   "load": "RPE 7",
+   "rest": "45 s"
+  },
+  {
+   "sportSlug": "ice-hockey",
+   "program": "Ice Hockey Off-Season",
+   "seasonPhase": "off_season",
+   "part": "main",
+   "sets": 3,
+   "reps": "10",
+   "seconds": null,
+   "load": "RPE 7",
+   "rest": "60 s"
+  }
+ ],
+ "swaps": []
+}

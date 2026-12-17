@@ -1,0 +1,1045 @@
+[
+ {
+  "slug": "baseball",
+  "name": "Baseball",
+  "seasonProgramSports": [
+   "Baseball"
+  ],
+  "athletes": "baseball players",
+  "versionsBy": "position",
+  "competition": "game",
+  "programs": [
+   {
+    "name": "Baseball Off-Season",
+    "seasonPhase": "off_season",
+    "weeks": 8,
+    "daysPerWeek": 3
+   },
+   {
+    "name": "Baseball Pre-Season",
+    "seasonPhase": "pre_season",
+    "weeks": 4,
+    "daysPerWeek": 3
+   },
+   {
+    "name": "Baseball In-Season",
+    "seasonPhase": "in_season",
+    "weeks": 4,
+    "daysPerWeek": 2
+   },
+   {
+    "name": "Baseball Post-Season",
+    "seasonPhase": "post_season",
+    "weeks": 3,
+    "daysPerWeek": 2
+   },
+   {
+    "name": "Baseball Game-Day Warm-Up",
+    "seasonPhase": null,
+    "weeks": 1,
+    "daysPerWeek": null
+   }
+  ],
+  "positions": [
+   {
+    "slug": "pitcher",
+    "name": "pitcher"
+   },
+   {
+    "slug": "catcher",
+    "name": "catcher"
+   },
+   {
+    "slug": "position-players",
+    "name": "position players"
+   }
+  ]
+ },
+ {
+  "slug": "softball",
+  "name": "Softball",
+  "seasonProgramSports": [
+   "Softball"
+  ],
+  "athletes": "softball players",
+  "versionsBy": "position",
+  "competition": "game",
+  "programs": [
+   {
+    "name": "Softball Off-Season",
+    "seasonPhase": "off_season",
+    "weeks": 8,
+    "daysPerWeek": 3
+   },
+   {
+    "name": "Softball Pre-Season",
+    "seasonPhase": "pre_season",
+    "weeks": 4,
+    "daysPerWeek": 3
+   },
+   {
+    "name": "Softball In-Season",
+    "seasonPhase": "in_season",
+    "weeks": 4,
+    "daysPerWeek": 2
+   },
+   {
+    "name": "Softball Post-Season",
+    "seasonPhase": "post_season",
+    "weeks": 3,
+    "daysPerWeek": 2
+   },
+   {
+    "name": "Softball Game-Day Warm-Up",
+    "seasonPhase": null,
+    "weeks": 1,
+    "daysPerWeek": null
+   }
+  ],
+  "positions": [
+   {
+    "slug": "pitcher",
+    "name": "pitcher"
+   },
+   {
+    "slug": "catcher",
+    "name": "catcher"
+   },
+   {
+    "slug": "position-players",
+    "name": "position players"
+   }
+  ]
+ },
+ {
+  "slug": "football",
+  "name": "Football",
+  "seasonProgramSports": [
+   "American Football",
+   "Football"
+  ],
+  "athletes": "football players",
+  "versionsBy": "position",
+  "competition": "game",
+  "programs": [
+   {
+    "name": "American Football Off-Season",
+    "seasonPhase": "off_season",
+    "weeks": 8,
+    "daysPerWeek": 4
+   },
+   {
+    "name": "American Football Pre-Season",
+    "seasonPhase": "pre_season",
+    "weeks": 4,
+    "daysPerWeek": 3
+   },
+   {
+    "name": "American Football In-Season",
+    "seasonPhase": "in_season",
+    "weeks": 4,
+    "daysPerWeek": 2
+   },
+   {
+    "name": "American Football Post-Season",
+    "seasonPhase": "post_season",
+    "weeks": 3,
+    "daysPerWeek": 2
+   },
+   {
+    "name": "Football Game-Day Warm-Up",
+    "seasonPhase": null,
+    "weeks": 1,
+    "daysPerWeek": null
+   }
+  ],
+  "positions": [
+   {
+    "slug": "linemen",
+    "name": "linemen"
+   },
+   {
+    "slug": "skill-players",
+    "name": "skill players"
+   },
+   {
+    "slug": "quarterback",
+    "name": "quarterback"
+   },
+   {
+    "slug": "specialists",
+    "name": "specialists"
+   }
+  ]
+ },
+ {
+  "slug": "basketball",
+  "name": "Basketball",
+  "seasonProgramSports": [
+   "Basketball"
+  ],
+  "athletes": "basketball players",
+  "versionsBy": "position",
+  "competition": "game",
+  "programs": [
+   {
+    "name": "Basketball Off-Season",
+    "seasonPhase": "off_season",
+    "weeks": 8,
+    "daysPerWeek": 3
+   },
+   {
+    "name": "Basketball Pre-Season",
+    "seasonPhase": "pre_season",
+    "weeks": 4,
+    "daysPerWeek": 3
+   },
+   {
+    "name": "Basketball In-Season",
+    "seasonPhase": "in_season",
+    "weeks": 4,
+    "daysPerWeek": 2
+   },
+   {
+    "name": "Basketball Post-Season",
+    "seasonPhase": "post_season",
+    "weeks": 3,
+    "daysPerWeek": 2
+   },
+   {
+    "name": "Basketball Game-Day Warm-Up",
+    "seasonPhase": null,
+    "weeks": 1,
+    "daysPerWeek": null
+   }
+  ],
+  "positions": [
+   {
+    "slug": "guard",
+    "name": "guard"
+   },
+   {
+    "slug": "post",
+    "name": "post"
+   }
+  ]
+ },
+ {
+  "slug": "volleyball",
+  "name": "Volleyball",
+  "seasonProgramSports": [
+   "Volleyball"
+  ],
+  "athletes": "volleyball players",
+  "versionsBy": "position",
+  "competition": "match",
+  "programs": [
+   {
+    "name": "Volleyball Off-Season",
+    "seasonPhase": "off_season",
+    "weeks": 8,
+    "daysPerWeek": 3
+   },
+   {
+    "name": "Volleyball Pre-Season",
+    "seasonPhase": "pre_season",
+    "weeks": 4,
+    "daysPerWeek": 3
+   },
+   {
+    "name": "Volleyball In-Season",
+    "seasonPhase": "in_season",
+    "weeks": 4,
+    "daysPerWeek": 2
+   },
+   {
+    "name": "Volleyball Post-Season",
+    "seasonPhase": "post_season",
+    "weeks": 3,
+    "daysPerWeek": 2
+   },
+   {
+    "name": "Volleyball Game-Day Warm-Up",
+    "seasonPhase": null,
+    "weeks": 1,
+    "daysPerWeek": null
+   }
+  ],
+  "positions": [
+   {
+    "slug": "setter",
+    "name": "setter"
+   },
+   {
+    "slug": "attacker",
+    "name": "attacker"
+   },
+   {
+    "slug": "libero",
+    "name": "libero"
+   }
+  ]
+ },
+ {
+  "slug": "wrestling",
+  "name": "Wrestling",
+  "seasonProgramSports": [
+   "Wrestling"
+  ],
+  "athletes": "wrestlers",
+  "versionsBy": "weight class",
+  "competition": "match",
+  "programs": [
+   {
+    "name": "Wrestling Off-Season",
+    "seasonPhase": "off_season",
+    "weeks": 8,
+    "daysPerWeek": 3
+   },
+   {
+    "name": "Wrestling Pre-Season",
+    "seasonPhase": "pre_season",
+    "weeks": 4,
+    "daysPerWeek": 3
+   },
+   {
+    "name": "Wrestling In-Season",
+    "seasonPhase": "in_season",
+    "weeks": 4,
+    "daysPerWeek": 2
+   },
+   {
+    "name": "Wrestling Post-Season",
+    "seasonPhase": "post_season",
+    "weeks": 3,
+    "daysPerWeek": 2
+   },
+   {
+    "name": "Wrestling Game-Day Warm-Up",
+    "seasonPhase": null,
+    "weeks": 1,
+    "daysPerWeek": null
+   }
+  ],
+  "positions": [
+   {
+    "slug": "lighter-weight-classes",
+    "name": "lighter weight classes"
+   },
+   {
+    "slug": "heavier-weight-classes",
+    "name": "heavier weight classes"
+   }
+  ]
+ },
+ {
+  "slug": "soccer",
+  "name": "Soccer",
+  "seasonProgramSports": [
+   "Soccer"
+  ],
+  "athletes": "soccer players",
+  "versionsBy": "position",
+  "competition": "game",
+  "programs": [
+   {
+    "name": "Soccer Off-Season",
+    "seasonPhase": "off_season",
+    "weeks": 8,
+    "daysPerWeek": 3
+   },
+   {
+    "name": "Soccer Pre-Season",
+    "seasonPhase": "pre_season",
+    "weeks": 4,
+    "daysPerWeek": 3
+   },
+   {
+    "name": "Soccer In-Season",
+    "seasonPhase": "in_season",
+    "weeks": 4,
+    "daysPerWeek": 2
+   },
+   {
+    "name": "Soccer Post-Season",
+    "seasonPhase": "post_season",
+    "weeks": 3,
+    "daysPerWeek": 2
+   },
+   {
+    "name": "Soccer Game-Day Warm-Up",
+    "seasonPhase": null,
+    "weeks": 1,
+    "daysPerWeek": null
+   }
+  ],
+  "positions": [
+   {
+    "slug": "goalkeeper",
+    "name": "goalkeeper"
+   },
+   {
+    "slug": "field-players",
+    "name": "field players"
+   }
+  ]
+ },
+ {
+  "slug": "ice-hockey",
+  "name": "Ice Hockey",
+  "seasonProgramSports": [
+   "Ice Hockey"
+  ],
+  "athletes": "hockey players",
+  "versionsBy": "position",
+  "competition": "game",
+  "programs": [
+   {
+    "name": "Ice Hockey Off-Season",
+    "seasonPhase": "off_season",
+    "weeks": 8,
+    "daysPerWeek": 3
+   },
+   {
+    "name": "Ice Hockey Pre-Season",
+    "seasonPhase": "pre_season",
+    "weeks": 4,
+    "daysPerWeek": 3
+   },
+   {
+    "name": "Ice Hockey In-Season",
+    "seasonPhase": "in_season",
+    "weeks": 4,
+    "daysPerWeek": 2
+   },
+   {
+    "name": "Ice Hockey Post-Season",
+    "seasonPhase": "post_season",
+    "weeks": 3,
+    "daysPerWeek": 2
+   },
+   {
+    "name": "Ice Hockey Game-Day Warm-Up",
+    "seasonPhase": null,
+    "weeks": 1,
+    "daysPerWeek": null
+   }
+  ],
+  "positions": [
+   {
+    "slug": "goalie",
+    "name": "goalie"
+   }
+  ]
+ },
+ {
+  "slug": "lacrosse",
+  "name": "Lacrosse",
+  "seasonProgramSports": [
+   "Lacrosse"
+  ],
+  "athletes": "lacrosse players",
+  "versionsBy": "position",
+  "competition": "game",
+  "programs": [
+   {
+    "name": "Lacrosse Off-Season",
+    "seasonPhase": "off_season",
+    "weeks": 8,
+    "daysPerWeek": 3
+   },
+   {
+    "name": "Lacrosse Pre-Season",
+    "seasonPhase": "pre_season",
+    "weeks": 4,
+    "daysPerWeek": 3
+   },
+   {
+    "name": "Lacrosse In-Season",
+    "seasonPhase": "in_season",
+    "weeks": 4,
+    "daysPerWeek": 2
+   },
+   {
+    "name": "Lacrosse Post-Season",
+    "seasonPhase": "post_season",
+    "weeks": 3,
+    "daysPerWeek": 2
+   },
+   {
+    "name": "Lacrosse Game-Day Warm-Up",
+    "seasonPhase": null,
+    "weeks": 1,
+    "daysPerWeek": null
+   }
+  ],
+  "positions": [
+   {
+    "slug": "goalie",
+    "name": "goalie"
+   }
+  ]
+ },
+ {
+  "slug": "field-hockey",
+  "name": "Field Hockey",
+  "seasonProgramSports": [
+   "Field Hockey"
+  ],
+  "athletes": "field hockey players",
+  "versionsBy": "position",
+  "competition": "game",
+  "programs": [
+   {
+    "name": "Field Hockey Off-Season",
+    "seasonPhase": "off_season",
+    "weeks": 8,
+    "daysPerWeek": 3
+   },
+   {
+    "name": "Field Hockey Pre-Season",
+    "seasonPhase": "pre_season",
+    "weeks": 4,
+    "daysPerWeek": 3
+   },
+   {
+    "name": "Field Hockey In-Season",
+    "seasonPhase": "in_season",
+    "weeks": 4,
+    "daysPerWeek": 2
+   },
+   {
+    "name": "Field Hockey Post-Season",
+    "seasonPhase": "post_season",
+    "weeks": 3,
+    "daysPerWeek": 2
+   },
+   {
+    "name": "Field Hockey Game-Day Warm-Up",
+    "seasonPhase": null,
+    "weeks": 1,
+    "daysPerWeek": null
+   }
+  ],
+  "positions": [
+   {
+    "slug": "goalkeeper",
+    "name": "goalkeeper"
+   }
+  ]
+ },
+ {
+  "slug": "rugby",
+  "name": "Rugby",
+  "seasonProgramSports": [
+   "Rugby"
+  ],
+  "athletes": "rugby players",
+  "versionsBy": "position",
+  "competition": "match",
+  "programs": [
+   {
+    "name": "Rugby Off-Season",
+    "seasonPhase": "off_season",
+    "weeks": 8,
+    "daysPerWeek": 3
+   },
+   {
+    "name": "Rugby Pre-Season",
+    "seasonPhase": "pre_season",
+    "weeks": 4,
+    "daysPerWeek": 3
+   },
+   {
+    "name": "Rugby In-Season",
+    "seasonPhase": "in_season",
+    "weeks": 4,
+    "daysPerWeek": 2
+   },
+   {
+    "name": "Rugby Post-Season",
+    "seasonPhase": "post_season",
+    "weeks": 3,
+    "daysPerWeek": 2
+   },
+   {
+    "name": "Rugby Game-Day Warm-Up",
+    "seasonPhase": null,
+    "weeks": 1,
+    "daysPerWeek": null
+   }
+  ],
+  "positions": [
+   {
+    "slug": "forwards",
+    "name": "forwards"
+   },
+   {
+    "slug": "backs",
+    "name": "backs"
+   }
+  ]
+ },
+ {
+  "slug": "track-sprints",
+  "name": "Track Sprints and Hurdles",
+  "seasonProgramSports": [
+   "Track Sprints and Hurdles"
+  ],
+  "athletes": "sprinters and hurdlers",
+  "versionsBy": "event",
+  "competition": "meet",
+  "programs": [
+   {
+    "name": "Track Sprints and Hurdles Off-Season",
+    "seasonPhase": "off_season",
+    "weeks": 8,
+    "daysPerWeek": 3
+   },
+   {
+    "name": "Track Sprints and Hurdles Pre-Season",
+    "seasonPhase": "pre_season",
+    "weeks": 4,
+    "daysPerWeek": 3
+   },
+   {
+    "name": "Track Sprints and Hurdles In-Season",
+    "seasonPhase": "in_season",
+    "weeks": 4,
+    "daysPerWeek": 2
+   },
+   {
+    "name": "Track Sprints and Hurdles Post-Season",
+    "seasonPhase": "post_season",
+    "weeks": 3,
+    "daysPerWeek": null
+   },
+   {
+    "name": "Track Sprints and Hurdles Game-Day Warm-Up",
+    "seasonPhase": null,
+    "weeks": 1,
+    "daysPerWeek": null
+   }
+  ],
+  "positions": [
+   {
+    "slug": "400-m",
+    "name": "400 m"
+   },
+   {
+    "slug": "hurdles",
+    "name": "Hurdles"
+   }
+  ]
+ },
+ {
+  "slug": "track-jumps",
+  "name": "Track Jumps",
+  "seasonProgramSports": [
+   "Track Jumps"
+  ],
+  "athletes": "jumpers",
+  "versionsBy": "event",
+  "competition": "meet",
+  "programs": [
+   {
+    "name": "Track Jumps Off-Season",
+    "seasonPhase": "off_season",
+    "weeks": 8,
+    "daysPerWeek": 3
+   },
+   {
+    "name": "Track Jumps Pre-Season",
+    "seasonPhase": "pre_season",
+    "weeks": 4,
+    "daysPerWeek": 3
+   },
+   {
+    "name": "Track Jumps In-Season",
+    "seasonPhase": "in_season",
+    "weeks": 4,
+    "daysPerWeek": 2
+   },
+   {
+    "name": "Track Jumps Post-Season",
+    "seasonPhase": "post_season",
+    "weeks": 3,
+    "daysPerWeek": null
+   },
+   {
+    "name": "Track Jumps Game-Day Warm-Up",
+    "seasonPhase": null,
+    "weeks": 1,
+    "daysPerWeek": null
+   }
+  ],
+  "positions": [
+   {
+    "slug": "long-and-triple-jump",
+    "name": "Long and Triple Jump"
+   },
+   {
+    "slug": "high-jump",
+    "name": "High Jump"
+   },
+   {
+    "slug": "pole-vault",
+    "name": "Pole Vault"
+   }
+  ]
+ },
+ {
+  "slug": "track-throws",
+  "name": "Track Throws",
+  "seasonProgramSports": [
+   "Track Throws"
+  ],
+  "athletes": "throwers",
+  "versionsBy": "event",
+  "competition": "meet",
+  "programs": [
+   {
+    "name": "Track Throws Off-Season",
+    "seasonPhase": "off_season",
+    "weeks": 8,
+    "daysPerWeek": 4
+   },
+   {
+    "name": "Track Throws Pre-Season",
+    "seasonPhase": "pre_season",
+    "weeks": 4,
+    "daysPerWeek": 3
+   },
+   {
+    "name": "Track Throws In-Season",
+    "seasonPhase": "in_season",
+    "weeks": 4,
+    "daysPerWeek": 2
+   },
+   {
+    "name": "Track Throws Post-Season",
+    "seasonPhase": "post_season",
+    "weeks": 3,
+    "daysPerWeek": null
+   },
+   {
+    "name": "Track Throws Game-Day Warm-Up",
+    "seasonPhase": null,
+    "weeks": 1,
+    "daysPerWeek": null
+   }
+  ],
+  "positions": [
+   {
+    "slug": "shot-put-and-discus",
+    "name": "Shot Put and Discus"
+   },
+   {
+    "slug": "javelin",
+    "name": "Javelin"
+   }
+  ]
+ },
+ {
+  "slug": "cross-country",
+  "name": "Cross Country and Distance",
+  "seasonProgramSports": [
+   "Cross Country and Distance"
+  ],
+  "athletes": "distance runners",
+  "versionsBy": "event",
+  "competition": "race",
+  "programs": [
+   {
+    "name": "Cross Country and Distance Off-Season",
+    "seasonPhase": "off_season",
+    "weeks": 8,
+    "daysPerWeek": 2
+   },
+   {
+    "name": "Cross Country and Distance Pre-Season",
+    "seasonPhase": "pre_season",
+    "weeks": 4,
+    "daysPerWeek": 3
+   },
+   {
+    "name": "Cross Country and Distance In-Season",
+    "seasonPhase": "in_season",
+    "weeks": 4,
+    "daysPerWeek": 2
+   },
+   {
+    "name": "Cross Country and Distance Post-Season",
+    "seasonPhase": "post_season",
+    "weeks": 3,
+    "daysPerWeek": null
+   },
+   {
+    "name": "Cross Country and Distance Game-Day Warm-Up",
+    "seasonPhase": null,
+    "weeks": 1,
+    "daysPerWeek": null
+   }
+  ],
+  "positions": [
+   {
+    "slug": "middle-distance-800-1600-m",
+    "name": "Middle Distance (800-1600 m)"
+   },
+   {
+    "slug": "long-distance-and-cross-country",
+    "name": "Long Distance and Cross Country"
+   }
+  ]
+ },
+ {
+  "slug": "swimming",
+  "name": "Swimming",
+  "seasonProgramSports": [
+   "Swimming"
+  ],
+  "athletes": "swimmers",
+  "versionsBy": "event",
+  "competition": "meet",
+  "programs": [
+   {
+    "name": "Swimming Off-Season",
+    "seasonPhase": "off_season",
+    "weeks": 8,
+    "daysPerWeek": 3
+   },
+   {
+    "name": "Swimming Pre-Season",
+    "seasonPhase": "pre_season",
+    "weeks": 4,
+    "daysPerWeek": 3
+   },
+   {
+    "name": "Swimming In-Season",
+    "seasonPhase": "in_season",
+    "weeks": 4,
+    "daysPerWeek": 2
+   },
+   {
+    "name": "Swimming Post-Season",
+    "seasonPhase": "post_season",
+    "weeks": 3,
+    "daysPerWeek": null
+   },
+   {
+    "name": "Swimming Game-Day Warm-Up",
+    "seasonPhase": null,
+    "weeks": 1,
+    "daysPerWeek": null
+   }
+  ],
+  "positions": [
+   {
+    "slug": "distance",
+    "name": "Distance"
+   },
+   {
+    "slug": "breaststroke",
+    "name": "Breaststroke"
+   },
+   {
+    "slug": "butterfly",
+    "name": "Butterfly"
+   }
+  ]
+ },
+ {
+  "slug": "rowing",
+  "name": "Rowing",
+  "seasonProgramSports": [
+   "Rowing"
+  ],
+  "athletes": "rowers",
+  "versionsBy": "type of rower",
+  "competition": "race",
+  "programs": [
+   {
+    "name": "Rowing Off-Season",
+    "seasonPhase": "off_season",
+    "weeks": 8,
+    "daysPerWeek": 3
+   },
+   {
+    "name": "Rowing Pre-Season",
+    "seasonPhase": "pre_season",
+    "weeks": 4,
+    "daysPerWeek": 3
+   },
+   {
+    "name": "Rowing In-Season",
+    "seasonPhase": "in_season",
+    "weeks": 4,
+    "daysPerWeek": 2
+   },
+   {
+    "name": "Rowing Post-Season",
+    "seasonPhase": "post_season",
+    "weeks": 3,
+    "daysPerWeek": null
+   },
+   {
+    "name": "Rowing Game-Day Warm-Up",
+    "seasonPhase": null,
+    "weeks": 1,
+    "daysPerWeek": null
+   }
+  ],
+  "positions": [
+   {
+    "slug": "sweep",
+    "name": "Sweep"
+   }
+  ]
+ },
+ {
+  "slug": "tennis",
+  "name": "Tennis",
+  "seasonProgramSports": [
+   "Tennis"
+  ],
+  "athletes": "tennis players",
+  "versionsBy": "position",
+  "competition": "match",
+  "programs": [
+   {
+    "name": "Tennis Off-Season",
+    "seasonPhase": "off_season",
+    "weeks": 8,
+    "daysPerWeek": 3
+   },
+   {
+    "name": "Tennis Pre-Season",
+    "seasonPhase": "pre_season",
+    "weeks": 4,
+    "daysPerWeek": 3
+   },
+   {
+    "name": "Tennis In-Season",
+    "seasonPhase": "in_season",
+    "weeks": 4,
+    "daysPerWeek": 2
+   },
+   {
+    "name": "Tennis Post-Season",
+    "seasonPhase": "post_season",
+    "weeks": 3,
+    "daysPerWeek": 2
+   },
+   {
+    "name": "Tennis Game-Day Warm-Up",
+    "seasonPhase": null,
+    "weeks": 1,
+    "daysPerWeek": null
+   }
+  ],
+  "positions": []
+ },
+ {
+  "slug": "golf",
+  "name": "Golf",
+  "seasonProgramSports": [
+   "Golf"
+  ],
+  "athletes": "golfers",
+  "versionsBy": "position",
+  "competition": "round",
+  "programs": [
+   {
+    "name": "Golf Off-Season",
+    "seasonPhase": "off_season",
+    "weeks": 8,
+    "daysPerWeek": 3
+   },
+   {
+    "name": "Golf Pre-Season",
+    "seasonPhase": "pre_season",
+    "weeks": 4,
+    "daysPerWeek": 3
+   },
+   {
+    "name": "Golf In-Season",
+    "seasonPhase": "in_season",
+    "weeks": 4,
+    "daysPerWeek": 2
+   },
+   {
+    "name": "Golf Post-Season",
+    "seasonPhase": "post_season",
+    "weeks": 3,
+    "daysPerWeek": 2
+   },
+   {
+    "name": "Golf Game-Day Warm-Up",
+    "seasonPhase": null,
+    "weeks": 1,
+    "daysPerWeek": null
+   }
+  ],
+  "positions": []
+ },
+ {
+  "slug": "cheer-and-dance",
+  "name": "Cheer and Dance",
+  "seasonProgramSports": [
+   "Cheer and Dance"
+  ],
+  "athletes": "cheer and dance athletes",
+  "versionsBy": "position",
+  "competition": "competition",
+  "programs": [
+   {
+    "name": "Cheer and Dance Off-Season",
+    "seasonPhase": "off_season",
+    "weeks": 8,
+    "daysPerWeek": 3
+   },
+   {
+    "name": "Cheer and Dance Pre-Season",
+    "seasonPhase": "pre_season",
+    "weeks": 4,
+    "daysPerWeek": 3
+   },
+   {
+    "name": "Cheer and Dance In-Season",
+    "seasonPhase": "in_season",
+    "weeks": 4,
+    "daysPerWeek": 2
+   },
+   {
+    "name": "Cheer and Dance Post-Season",
+    "seasonPhase": "post_season",
+    "weeks": 3,
+    "daysPerWeek": 2
+   },
+   {
+    "name": "Cheer and Dance Game-Day Warm-Up",
+    "seasonPhase": null,
+    "weeks": 1,
+    "daysPerWeek": null
+   }
+  ],
+  "positions": [
+   {
+    "slug": "flyer",
+    "name": "flyer"
+   },
+   {
+    "slug": "base",
+    "name": "base"
+   },
+   {
+    "slug": "back-spot",
+    "name": "back spot"
+   },
+   {
+    "slug": "dancer",
+    "name": "dancer"
+   }
+  ]
+ }
+]

@@ -1,0 +1,51 @@
+{
+ "slug": "clamshell",
+ "videoId": null,
+ "uses": [
+  {
+   "sportSlug": "golf",
+   "program": "Golf Off-Season",
+   "seasonPhase": "off_season",
+   "part": "care",
+   "sets": 2,
+   "reps": "15 each side",
+   "seconds": null,
+   "load": "Light band",
+   "rest": "30 s"
+  },
+  {
+   "sportSlug": "golf",
+   "program": "Golf Pre-Season",
+   "seasonPhase": "pre_season",
+   "part": "care",
+   "sets": 2,
+   "reps": "15 each side",
+   "seconds": null,
+   "load": "Light band",
+   "rest": "30 s"
+  },
+  {
+   "sportSlug": "golf",
+   "program": "Golf In-Season",
+   "seasonPhase": "in_season",
+   "part": "care",
+   "sets": 2,
+   "reps": "15 each side",
+   "seconds": null,
+   "load": "Light band",
+   "rest": "30 s"
+  },
+  {
+   "sportSlug": "golf",
+   "program": "Golf Post-Season",
+   "seasonPhase": "post_season",
+   "part": "care",
+   "sets": 2,
+   "reps": "15 each side",
+   "seconds": null,
+   "load": "Light band",
+   "rest": "30 s"
+  }
+ ],
+ "swaps": []
+}

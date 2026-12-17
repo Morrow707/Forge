@@ -1,0 +1,128 @@
+{
+ "slug": "b-skip",
+ "videoId": null,
+ "uses": [
+  {
+   "sportSlug": "track-sprints",
+   "program": "Track Sprints and Hurdles Off-Season",
+   "seasonPhase": "off_season",
+   "part": "warmup",
+   "sets": 2,
+   "reps": "20 m",
+   "seconds": null,
+   "load": null,
+   "rest": null
+  },
+  {
+   "sportSlug": "track-sprints",
+   "program": "Track Sprints and Hurdles Pre-Season",
+   "seasonPhase": "pre_season",
+   "part": "warmup",
+   "sets": 2,
+   "reps": "20 m",
+   "seconds": null,
+   "load": null,
+   "rest": null
+  },
+  {
+   "sportSlug": "track-sprints",
+   "program": "Track Sprints and Hurdles In-Season",
+   "seasonPhase": "in_season",
+   "part": "warmup",
+   "sets": 2,
+   "reps": "20 m",
+   "seconds": null,
+   "load": null,
+   "rest": null
+  },
+  {
+   "sportSlug": "track-sprints",
+   "program": "Track Sprints and Hurdles Game-Day Warm-Up",
+   "seasonPhase": null,
+   "part": "warmup",
+   "sets": 2,
+   "reps": null,
+   "seconds": 20,
+   "load": null,
+   "rest": null
+  },
+  {
+   "sportSlug": "track-jumps",
+   "program": "Track Jumps Off-Season",
+   "seasonPhase": "off_season",
+   "part": "warmup",
+   "sets": 2,
+   "reps": "20 m",
+   "seconds": null,
+   "load": null,
+   "rest": null
+  },
+  {
+   "sportSlug": "track-jumps",
+   "program": "Track Jumps Pre-Season",
+   "seasonPhase": "pre_season",
+   "part": "warmup",
+   "sets": 2,
+   "reps": "20 m",
+   "seconds": null,
+   "load": null,
+   "rest": null
+  },
+  {
+   "sportSlug": "track-jumps",
+   "program": "Track Jumps In-Season",
+   "seasonPhase": "in_season",
+   "part": "warmup",
+   "sets": 2,
+   "reps": "20 m",
+   "seconds": null,
+   "load": null,
+   "rest": null
+  },
+  {
+   "sportSlug": "track-jumps",
+   "program": "Track Jumps Game-Day Warm-Up",
+   "seasonPhase": null,
+   "part": "warmup",
+   "sets": 1,
+   "reps": null,
+   "seconds": 20,
+   "load": null,
+   "rest": null
+  },
+  {
+   "sportSlug": "cross-country",
+   "program": "Cross Country and Distance Off-Season",
+   "seasonPhase": "off_season",
+   "part": "warmup",
+   "sets": 2,
+   "reps": "20 m",
+   "seconds": null,
+   "load": null,
+   "rest": null
+  },
+  {
+   "sportSlug": "cross-country",
+   "program": "Cross Country and Distance Pre-Season",
+   "seasonPhase": "pre_season",
+   "part": "warmup",
+   "sets": 2,
+   "reps": "20 m",
+   "seconds": null,
+   "load": null,
+   "rest": null
+  },
+  {
+   "sportSlug": "cross-country",
+   "program": "Cross Country and Distance In-Season",
+   "seasonPhase": "in_season",
+   "part": "warmup",
+   "sets": 2,
+   "reps": "20 m",
+   "seconds": null,
+   "load": null,
+   "rest": null
+  }
+ ],
+ "swaps": []
+}

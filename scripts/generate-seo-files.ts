@@ -1,4 +1,4 @@
-/** Writes robots.txt and sitemap.xml into client/public/ from the one route list.
+/** Writes robots.txt, sitemap.xml and llms.txt into client/public/ from the one route list.
  *
  * Generated at build time rather than committed, because a hand-maintained sitemap is one that
  * silently goes stale: the page gets added, the XML does not, and nothing breaks loudly enough
@@ -18,8 +18,9 @@
 import fs from "node:fs";
 import path from "node:path";
 import { execSync } from "node:child_process";
-import { PUBLIC_ROUTES, NOINDEX_PREFIXES } from "../shared/public-routes";
-import { sitemapXml, robotsTxt, DEFAULT_ORIGIN } from "../shared/seo-files";
+import { NOINDEX_PREFIXES } from "../shared/public-routes";
+import { ALL_SEO_ROUTES } from "../shared/public-library-routes";
+import { sitemapXml, robotsTxt, llmsTxt, DEFAULT_ORIGIN } from "../shared/seo-files";
 
 const outDir = path.resolve(import.meta.dirname, "..", "client", "public");
 const origin = (process.env.VITE_PUBLIC_ORIGIN || DEFAULT_ORIGIN).replace(/\/$/, "");
@@ -36,7 +37,8 @@ function commitDate(): string {
 
 fs.writeFileSync(path.join(outDir, "sitemap.xml"), sitemapXml(origin, commitDate()));
 fs.writeFileSync(path.join(outDir, "robots.txt"), robotsTxt(origin));
+fs.writeFileSync(path.join(outDir, "llms.txt"), llmsTxt(origin));
 
 console.log(
-  `SEO files written: ${PUBLIC_ROUTES.filter((r) => r.index).length} indexable routes, ${NOINDEX_PREFIXES.length} disallowed prefixes.`,
+  `SEO files written: ${ALL_SEO_ROUTES.filter((r) => r.index).length} indexable routes, ${NOINDEX_PREFIXES.length} disallowed prefixes.`,
 );

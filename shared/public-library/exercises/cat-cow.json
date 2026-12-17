@@ -1,0 +1,205 @@
+{
+ "slug": "cat-cow",
+ "videoId": null,
+ "uses": [
+  {
+   "sportSlug": "field-hockey",
+   "program": "Field Hockey Game-Day Warm-Up",
+   "seasonPhase": null,
+   "part": "warmup",
+   "sets": 1,
+   "reps": "6",
+   "seconds": null,
+   "load": null,
+   "rest": null
+  },
+  {
+   "sportSlug": "field-hockey",
+   "program": "Field Hockey Game-Day Warm-Up",
+   "seasonPhase": null,
+   "part": "warmup",
+   "sets": 1,
+   "reps": "5",
+   "seconds": null,
+   "load": null,
+   "rest": null
+  },
+  {
+   "sportSlug": "swimming",
+   "program": "Swimming Off-Season",
+   "seasonPhase": "off_season",
+   "part": "warmup",
+   "sets": 1,
+   "reps": "8",
+   "seconds": null,
+   "load": null,
+   "rest": null
+  },
+  {
+   "sportSlug": "swimming",
+   "program": "Swimming Pre-Season",
+   "seasonPhase": "pre_season",
+   "part": "warmup",
+   "sets": 1,
+   "reps": "8",
+   "seconds": null,
+   "load": null,
+   "rest": null
+  },
+  {
+   "sportSlug": "swimming",
+   "program": "Swimming In-Season",
+   "seasonPhase": "in_season",
+   "part": "warmup",
+   "sets": 1,
+   "reps": "8",
+   "seconds": null,
+   "load": null,
+   "rest": null
+  },
+  {
+   "sportSlug": "swimming",
+   "program": "Swimming Post-Season",
+   "seasonPhase": "post_season",
+   "part": "warmup",
+   "sets": 1,
+   "reps": "8",
+   "seconds": null,
+   "load": null,
+   "rest": null
+  },
+  {
+   "sportSlug": "swimming",
+   "program": "Swimming Game-Day Warm-Up",
+   "seasonPhase": null,
+   "part": "warmup",
+   "sets": 1,
+   "reps": "6",
+   "seconds": null,
+   "load": null,
+   "rest": null
+  },
+  {
+   "sportSlug": "rowing",
+   "program": "Rowing Off-Season",
+   "seasonPhase": "off_season",
+   "part": "warmup",
+   "sets": 1,
+   "reps": "8",
+   "seconds": null,
+   "load": null,
+   "rest": null
+  },
+  {
+   "sportSlug": "rowing",
+   "program": "Rowing Pre-Season",
+   "seasonPhase": "pre_season",
+   "part": "warmup",
+   "sets": 1,
+   "reps": "8",
+   "seconds": null,
+   "load": null,
+   "rest": null
+  },
+  {
+   "sportSlug": "rowing",
+   "program": "Rowing In-Season",
+   "seasonPhase": "in_season",
+   "part": "warmup",
+   "sets": 1,
+   "reps": "8",
+   "seconds": null,
+   "load": null,
+   "rest": null
+  },
+  {
+   "sportSlug": "rowing",
+   "program": "Rowing Post-Season",
+   "seasonPhase": "post_season",
+   "part": "warmup",
+   "sets": 1,
+   "reps": "8",
+   "seconds": null,
+   "load": null,
+   "rest": null
+  },
+  {
+   "sportSlug": "rowing",
+   "program": "Rowing Game-Day Warm-Up",
+   "seasonPhase": null,
+   "part": "warmup",
+   "sets": 1,
+   "reps": "8",
+   "seconds": null,
+   "load": null,
+   "rest": null
+  },
+  {
+   "sportSlug": "rowing",
+   "program": "Rowing Game-Day Warm-Up",
+   "seasonPhase": null,
+   "part": "warmup",
+   "sets": 1,
+   "reps": "5",
+   "seconds": null,
+   "load": null,
+   "rest": null
+  },
+  {
+   "sportSlug": "golf",
+   "program": "Golf Off-Season",
+   "seasonPhase": "off_season",
+   "part": "warmup",
+   "sets": 1,
+   "reps": "8",
+   "seconds": null,
+   "load": null,
+   "rest": null
+  },
+  {
+   "sportSlug": "golf",
+   "program": "Golf Pre-Season",
+   "seasonPhase": "pre_season",
+   "part": "warmup",
+   "sets": 1,
+   "reps": "8",
+   "seconds": null,
+   "load": null,
+   "rest": null
+  },
+  {
+   "sportSlug": "golf",
+   "program": "Golf In-Season",
+   "seasonPhase": "in_season",
+   "part": "warmup",
+   "sets": 1,
+   "reps": "8",
+   "seconds": null,
+   "load": null,
+   "rest": null
+  },
+  {
+   "sportSlug": "golf",
+   "program": "Golf Game-Day Warm-Up",
+   "seasonPhase": null,
+   "part": "warmup",
+   "sets": 1,
+   "reps": "6",
+   "seconds": null,
+   "load": null,
+   "rest": null
+  },
+  {
+   "sportSlug": "cheer-and-dance",
+   "program": "Cheer and Dance Game-Day Warm-Up",
+   "seasonPhase": null,
+   "part": "warmup",
+   "sets": 1,
+   "reps": "6",
+   "seconds": null,
+   "load": null,
+   "rest": null
+  }
+ ],
+ "swaps": []
+}

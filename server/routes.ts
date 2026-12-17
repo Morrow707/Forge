@@ -8671,19 +8671,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
     },
   );
 
-  app.post(
-    "/api/coach/roster/:athleteId/guardian-notice/acknowledge",
-    requireRole("coach"),
-    async (req, res) => {
-      const user = currentUser(req);
-      const athleteId = Number(req.params.athleteId);
-      const onRoster = await storage.getRosterAthleteForCoach(user.id, athleteId);
-      if (!onRoster) return res.status(404).json({ message: "Athlete not found" });
-      if (!GUARDIAN_NOTICE_LIVE) return res.status(400).json({ message: "Not available yet" });
-      await storage.acknowledgeGuardianNotice(athleteId, user.id);
-      res.json(await storage.getGuardianNoticeStatus(athleteId));
-    },
-  );
+  // The coach's "waiver on file" acknowledgment route is gone (2026-12-16). It let a coach mark a
+  // minor's guardian requirement done, which never cleared the real lock and read as though it
+  // did. Only the parent finishing their linked account unlocks a minor (athleteGateStatus).
 
   // Institutional Service Agreement -- a paying org's primary coach account
   // accepting the liability-shifting agreement scoped to their org billing

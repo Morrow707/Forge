@@ -74,10 +74,29 @@
   font-display: swap;
   src: url("/fonts/barlow-condensed-700.woff2") format("woff2");
 }
+/* A METRIC-MATCHED FALLBACK FOR BARLOW CONDENSED (2026-12-16, the SEO pass's layout-shift work).
+   Until the woff2 arrives a headline is drawn in the next font in --font-display, which is about
+   half again as wide, so a three-line headline wrapped to four and the page jumped when Barlow
+   swapped in. This face is local Arial Bold (Liberation Sans on Linux, the same metrics) scaled so
+   its average UPPERCASE advance matches Barlow Condensed 700's: 0.4234 em against 0.6276 em,
+   measured with fontTools over the site's own headline text, so size-adjust is 67.46%; the
+   ascent and descent overrides are Barlow's own hhea values (1.000 / 0.200 em) divided by that
+   factor. Line boxes are set by line-height on every display heading, so the lines stay put.
+   A device with none of these fonts skips the face and falls back as before. */
+@font-face {
+  font-family: "Barlow Condensed Fallback";
+  font-style: normal;
+  font-weight: 600 700;
+  src: local("Arial Bold"), local("Arial-BoldMT"), local("Arial"), local("Liberation Sans Bold"), local("LiberationSans-Bold");
+  size-adjust: 67.46%;
+  ascent-override: 148.24%;
+  descent-override: 29.65%;
+  line-gap-override: 0%;
+}
 
 :root {
   --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --font-display: "Barlow Condensed", "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Barlow Condensed", "Barlow Condensed Fallback", "Inter", ui-sans-serif, system-ui, sans-serif;
 
   /* Whole neutral scale deepened and re-saturated for a richer, less
      washed-out-blue-gray look (the previous 220/1x%/low-L values read as
@@ -532,4 +551,18 @@ html.had-session [data-prerendered] {
 }
 .cal-ev-dot {
   background-color: var(--ev-solid);
+}
+
+/* A SPORT PROGRAM PRINTS ON PAPER, NOT IN THE DARK THEME (2026-12-16). The sport pages have a
+   Print button (pages/sport-programs.tsx); in the dark theme every word is a light grey meant for
+   a near-black page, and a printer drops the page and keeps the grey. Inside .print-paper the text
+   colours are a plain light theme for print only; the screen is untouched. */
+@media print {
+  .print-paper {
+    --foreground: 0 0% 8%;
+    --card-foreground: 0 0% 8%;
+    --muted-foreground: 0 0% 32%;
+    --border: 0 0% 78%;
+    color: hsl(var(--foreground));
+  }
 }

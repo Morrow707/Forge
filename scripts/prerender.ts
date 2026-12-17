@@ -27,7 +27,8 @@
  */
 import fs from "node:fs";
 import path from "node:path";
-import { PUBLIC_ROUTES } from "../shared/public-routes";
+// Every crawlable page, the generated exercise, sport, CARA and About pages included (2026-12-16).
+import { ALL_SEO_ROUTES } from "../shared/public-library-routes";
 import { renderRouteHtml, renderAppShell, pngSize } from "../shared/prerender-head";
 import { prerenderedFileFor, APP_SHELL_FILE, HOME_PAGE_FILE } from "../server/public-static";
 
@@ -35,7 +36,7 @@ const dist = path.resolve(import.meta.dirname, "..", "dist", "public");
 const origin = (process.env.VITE_PUBLIC_ORIGIN || "https://forgeperformancesystems.com").replace(/\/$/, "");
 
 const template = fs.readFileSync(path.join(dist, "index.html"), "utf8");
-const routes = PUBLIC_ROUTES.filter((r) => r.index);
+const routes = ALL_SEO_ROUTES.filter((r) => r.index);
 if (routes.length === 0) throw new Error("Nothing to prerender");
 
 // The server-side build of the public pages (vite.prerender.config.ts). A build that skipped it
@@ -74,11 +75,11 @@ for (const route of routes) {
     // index.html: the home head, empty root (the native app's entry). home.html: the same with
     // the landing page's body, served at "/" on the web.
     fs.writeFileSync(path.join(dist, prerenderedFileFor("/")), renderRouteHtml(template, route, origin, imageSizeOf));
-    fs.writeFileSync(path.join(dist, HOME_PAGE_FILE), renderRouteHtml(template, route, origin, imageSizeOf, body));
+    fs.writeFileSync(path.join(dist, HOME_PAGE_FILE), renderRouteHtml(template, route, origin, imageSizeOf, body, true));
     written++;
     continue;
   }
-  const html = renderRouteHtml(template, route, origin, imageSizeOf, body);
+  const html = renderRouteHtml(template, route, origin, imageSizeOf, body, true);
   // A flat file per route, served at the clean URL by servePrerendered in server/public-static.ts.
   // NOT a directory with an index.html: express.static answers that with a 301 to the
   // trailing-slash URL, which is how the first version of this shipped every public page behind

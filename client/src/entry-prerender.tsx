@@ -28,6 +28,26 @@ import InSeasonTemplatePage from "@/pages/in-season-template";
 import CameraValidationPage from "@/pages/camera-validation";
 import MovementPage, { MovementIndexPage } from "@/pages/movement";
 import { MOVEMENTS } from "@shared/movement-library";
+import ExercisePage, { ExerciseIndexPage } from "@/pages/exercise-library";
+import SportPage, { SportIndexPage, SportPositionPage } from "@/pages/sport-programs";
+import CaraTrackingPage from "@/pages/cara-tracking";
+import AboutPage from "@/pages/about";
+import { LIBRARY_ROUTES } from "@shared/public-library-routes";
+import { provideSportData } from "@/lib/sport-program-data";
+import { provideExerciseDetails } from "@/lib/exercise-detail-data";
+import type { PublicExerciseDetail, PublicSport } from "@shared/public-library";
+
+// The sport and exercise pages read their data through a loader that suspends in the browser;
+// here every file is handed in first so the page renders in one pass
+// (client/src/lib/page-data-loader.ts).
+provideSportData(
+  Object.values(import.meta.glob<PublicSport>("@shared/public-library/sports/*.json", { eager: true, import: "default" })),
+);
+provideExerciseDetails(
+  Object.values(
+    import.meta.glob<PublicExerciseDetail>("@shared/public-library/exercises/*.json", { eager: true, import: "default" }),
+  ),
+);
 
 /** The route PATTERNS whose bodies are prerendered. A concrete path (/movements/back-squat)
  * matches its pattern; `prerendersBody(path)` is the question scripts/prerender.ts asks. */
@@ -40,12 +60,23 @@ export const PRERENDERED_BODY_PATTERNS = [
   "/camera-validation",
   "/movements",
   "/movements/:slug",
+  // The generated pages (2026-12-16): their paths come from LIBRARY_ROUTES below.
+  "/exercises",
+  "/exercises/:slug",
+  "/sports",
+  "/sports/:slug",
+  "/sports/:slug/:position",
+  "/ncaa-cara-hour-tracking",
+  "/about",
 ] as const;
 
 /** Every concrete path that gets a body: the patterns above with the movement slugs expanded. */
 export const PRERENDERED_BODY_PATHS: string[] = [
-  ...PRERENDERED_BODY_PATTERNS.filter((p) => !p.includes(":")),
-  ...MOVEMENTS.map((m) => `/movements/${m.slug}`),
+  ...new Set([
+    ...PRERENDERED_BODY_PATTERNS.filter((p) => !p.includes(":")),
+    ...MOVEMENTS.map((m) => `/movements/${m.slug}`),
+    ...LIBRARY_ROUTES.map((r) => r.path),
+  ]),
 ];
 
 export function prerendersBody(path: string): boolean {
@@ -74,6 +105,13 @@ export function renderPublicPage(path: string): string {
           <Route path="/camera-validation" component={CameraValidationPage} />
           <Route path="/movements" component={MovementIndexPage} />
           <Route path="/movements/:slug" component={MovementPage} />
+          <Route path="/exercises" component={ExerciseIndexPage} />
+          <Route path="/exercises/:slug" component={ExercisePage} />
+          <Route path="/sports" component={SportIndexPage} />
+          <Route path="/sports/:slug" component={SportPage} />
+          <Route path="/sports/:slug/:position" component={SportPositionPage} />
+          <Route path="/ncaa-cara-hour-tracking" component={CaraTrackingPage} />
+          <Route path="/about" component={AboutPage} />
         </Switch>
       </Router>
     </QueryClientProvider>,

@@ -1,0 +1,2927 @@
+{
+ "slug": "golf",
+ "name": "Golf",
+ "seasonProgramSports": [
+  "Golf"
+ ],
+ "athletes": "golfers",
+ "versionsBy": "position",
+ "competition": "round",
+ "programs": [
+  {
+   "name": "Golf Off-Season",
+   "seasonPhase": "off_season",
+   "weeks": 8,
+   "daysPerWeek": 3,
+   "audience": "For golfers. Load a lift once the athlete can hold the weight and do the lift correctly and safely.",
+   "note": "Eight weeks in two 4-week blocks. Block 1 builds muscle and work capacity (moderate loads, 8-12 reps); block 2 builds basic strength (80-90% 1RM, 3-6 reps). Weeks 4 and 8 are lighter: drop one set from every exercise and use about 90% of that block's load. Golf loads the lower back, the lead hip and the wrists most, so every session ends with trunk endurance, hip rotation strength and wrist work. Med ball throws carry the power work; few jumps are needed.",
+   "positions": [],
+   "blocks": [
+    {
+     "name": "Block 1: Muscle and work capacity",
+     "weeks": [
+      1,
+      2,
+      3,
+      4
+     ],
+     "lighterWeek": 4,
+     "lighterWeekNote": null,
+     "days": [
+      {
+       "title": "Day 1: Lower and rotation",
+       "focus": "Hip strength and rotational power",
+       "warmup": [
+        {
+         "name": "Warm-Up Jog with Direction Changes",
+         "slug": "warm-up-jog-with-direction-changes",
+         "sets": 1,
+         "reps": null,
+         "seconds": 120,
+         "load": null,
+         "rest": null,
+         "note": "Raise: or an easy bike"
+        },
+        {
+         "name": "Cat-Cow",
+         "slug": "cat-cow",
+         "sets": 1,
+         "reps": "8",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize"
+        },
+        {
+         "name": "Quadruped Thoracic Rotation",
+         "slug": "quadruped-thoracic-rotation",
+         "sets": 1,
+         "reps": "6 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize: the turn starts in the upper back"
+        },
+        {
+         "name": "Hip CARs",
+         "slug": "hip-cars",
+         "sets": 1,
+         "reps": "5 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize"
+        },
+        {
+         "name": "World's Greatest Stretch",
+         "slug": "worlds-greatest-stretch",
+         "sets": 1,
+         "reps": "4 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize"
+        },
+        {
+         "name": "Open Book Stretch",
+         "slug": "open-book-stretch",
+         "sets": 1,
+         "reps": "6 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize: move in and out, no long holds"
+        },
+        {
+         "name": "Glute Bridge",
+         "slug": "glute-bridge",
+         "sets": 2,
+         "reps": "10",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Activate"
+        },
+        {
+         "name": "Bird Dog",
+         "slug": "bird-dog",
+         "sets": 1,
+         "reps": "6 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Activate the trunk"
+        },
+        {
+         "name": "Dead Bug",
+         "slug": "dead-bug",
+         "sets": 1,
+         "reps": "6 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Activate the trunk"
+        },
+        {
+         "name": "Medicine Ball Rotational Throw",
+         "slug": "medicine-ball-rotational-throw",
+         "sets": 2,
+         "reps": "3 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Potentiate: light ball, build speed each throw"
+        }
+       ],
+       "exercises": [
+        {
+         "name": "Medicine Ball Rotational Throw",
+         "slug": "medicine-ball-rotational-throw",
+         "sets": 3,
+         "reps": "5 each side",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "2 min",
+         "note": "Turn from the hips, both sides"
+        },
+        {
+         "name": "Goblet Squat",
+         "slug": "goblet-squat",
+         "sets": 3,
+         "reps": "10",
+         "seconds": null,
+         "load": "RPE 7",
+         "rest": "90 s",
+         "note": null
+        },
+        {
+         "name": "Single-Leg Romanian Deadlift",
+         "slug": "single-leg-romanian-deadlift",
+         "sets": 3,
+         "reps": "8 each side",
+         "seconds": null,
+         "load": "RPE 7",
+         "rest": "90 s",
+         "note": null
+        },
+        {
+         "name": "Lateral Lunge",
+         "slug": "lateral-lunge",
+         "sets": 3,
+         "reps": "8 each side",
+         "seconds": null,
+         "load": "RPE 7",
+         "rest": "90 s",
+         "note": null
+        },
+        {
+         "name": "Hip Thrust",
+         "slug": "hip-thrust",
+         "sets": 3,
+         "reps": "10",
+         "seconds": null,
+         "load": "RPE 7",
+         "rest": "90 s",
+         "note": null
+        },
+        {
+         "name": "Pallof Press",
+         "slug": "pallof-press",
+         "sets": 3,
+         "reps": "10 each side",
+         "seconds": null,
+         "load": "RPE 7",
+         "rest": "45 s",
+         "note": null
+        }
+       ],
+       "care": [
+        {
+         "name": "Biering-Sorensen Hold",
+         "slug": "biering-sorensen-hold",
+         "sets": 2,
+         "reps": "20-30 s",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "45 s",
+         "note": null
+        },
+        {
+         "name": "Clamshell",
+         "slug": "clamshell",
+         "sets": 2,
+         "reps": "15 each side",
+         "seconds": null,
+         "load": "Light band",
+         "rest": "30 s",
+         "note": null
+        },
+        {
+         "name": "Eccentric Wrist Extension",
+         "slug": "eccentric-wrist-extension",
+         "sets": 2,
+         "reps": "12 each side",
+         "seconds": null,
+         "load": "Light dumbbell",
+         "rest": "45 s",
+         "note": null
+        }
+       ],
+       "skillNotes": "Before play or range work: Golf Dynamic and Club Warm-Up (about 10 minutes)."
+      },
+      {
+       "title": "Day 2: Upper and trunk",
+       "focus": "Pull, push and anti-rotation",
+       "warmup": [
+        {
+         "name": "Warm-Up Jog with Direction Changes",
+         "slug": "warm-up-jog-with-direction-changes",
+         "sets": 1,
+         "reps": null,
+         "seconds": 120,
+         "load": null,
+         "rest": null,
+         "note": "Raise: or an easy bike"
+        },
+        {
+         "name": "Cat-Cow",
+         "slug": "cat-cow",
+         "sets": 1,
+         "reps": "8",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize"
+        },
+        {
+         "name": "Quadruped Thoracic Rotation",
+         "slug": "quadruped-thoracic-rotation",
+         "sets": 1,
+         "reps": "6 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize: the turn starts in the upper back"
+        },
+        {
+         "name": "Hip CARs",
+         "slug": "hip-cars",
+         "sets": 1,
+         "reps": "5 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize"
+        },
+        {
+         "name": "World's Greatest Stretch",
+         "slug": "worlds-greatest-stretch",
+         "sets": 1,
+         "reps": "4 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize"
+        },
+        {
+         "name": "Open Book Stretch",
+         "slug": "open-book-stretch",
+         "sets": 1,
+         "reps": "6 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize: move in and out, no long holds"
+        },
+        {
+         "name": "Glute Bridge",
+         "slug": "glute-bridge",
+         "sets": 2,
+         "reps": "10",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Activate"
+        },
+        {
+         "name": "Bird Dog",
+         "slug": "bird-dog",
+         "sets": 1,
+         "reps": "6 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Activate the trunk"
+        },
+        {
+         "name": "Dead Bug",
+         "slug": "dead-bug",
+         "sets": 1,
+         "reps": "6 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Activate the trunk"
+        },
+        {
+         "name": "Medicine Ball Rotational Throw",
+         "slug": "medicine-ball-rotational-throw",
+         "sets": 2,
+         "reps": "3 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Potentiate: light ball, build speed each throw"
+        }
+       ],
+       "exercises": [
+        {
+         "name": "Med Ball Chest Pass",
+         "slug": "med-ball-chest-pass",
+         "sets": 3,
+         "reps": "6",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "2 min",
+         "note": null
+        },
+        {
+         "name": "Single-Arm Dumbbell Row",
+         "slug": "single-arm-dumbbell-row",
+         "sets": 3,
+         "reps": "10 each side",
+         "seconds": null,
+         "load": "RPE 7",
+         "rest": "90 s",
+         "note": null
+        },
+        {
+         "name": "Push-Up",
+         "slug": "push-up",
+         "sets": 3,
+         "reps": "12",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "60 s",
+         "note": null
+        },
+        {
+         "name": "Single-Arm Landmine Press",
+         "slug": "single-arm-landmine-press",
+         "sets": 3,
+         "reps": "10 each side",
+         "seconds": null,
+         "load": "RPE 7",
+         "rest": "90 s",
+         "note": null
+        },
+        {
+         "name": "Lat Pulldown",
+         "slug": "lat-pulldown",
+         "sets": 3,
+         "reps": "10",
+         "seconds": null,
+         "load": "RPE 7",
+         "rest": "90 s",
+         "note": null
+        },
+        {
+         "name": "Cable Woodchop",
+         "slug": "cable-woodchop",
+         "sets": 3,
+         "reps": "10 each side",
+         "seconds": null,
+         "load": "RPE 7",
+         "rest": "60 s",
+         "note": null
+        },
+        {
+         "name": "Face Pull",
+         "slug": "face-pull",
+         "sets": 3,
+         "reps": "12",
+         "seconds": null,
+         "load": "RPE 7",
+         "rest": "60 s",
+         "note": null
+        }
+       ],
+       "care": [
+        {
+         "name": "Side Plank",
+         "slug": "side-plank",
+         "sets": 2,
+         "reps": "25 s each side",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "30 s",
+         "note": null
+        },
+        {
+         "name": "Side-Lying Hip Abduction",
+         "slug": "side-lying-hip-abduction",
+         "sets": 2,
+         "reps": "12 each side",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "30 s",
+         "note": null
+        },
+        {
+         "name": "Forearm Pronation and Supination",
+         "slug": "forearm-pronation-and-supination",
+         "sets": 2,
+         "reps": "12 each side",
+         "seconds": null,
+         "load": "Light dumbbell",
+         "rest": "30 s",
+         "note": null
+        }
+       ],
+       "skillNotes": null
+      },
+      {
+       "title": "Day 3: Full body",
+       "focus": "Hinge power and carries",
+       "warmup": [
+        {
+         "name": "Warm-Up Jog with Direction Changes",
+         "slug": "warm-up-jog-with-direction-changes",
+         "sets": 1,
+         "reps": null,
+         "seconds": 120,
+         "load": null,
+         "rest": null,
+         "note": "Raise: or an easy bike"
+        },
+        {
+         "name": "Cat-Cow",
+         "slug": "cat-cow",
+         "sets": 1,
+         "reps": "8",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize"
+        },
+        {
+         "name": "Quadruped Thoracic Rotation",
+         "slug": "quadruped-thoracic-rotation",
+         "sets": 1,
+         "reps": "6 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize: the turn starts in the upper back"
+        },
+        {
+         "name": "Hip CARs",
+         "slug": "hip-cars",
+         "sets": 1,
+         "reps": "5 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize"
+        },
+        {
+         "name": "World's Greatest Stretch",
+         "slug": "worlds-greatest-stretch",
+         "sets": 1,
+         "reps": "4 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize"
+        },
+        {
+         "name": "Open Book Stretch",
+         "slug": "open-book-stretch",
+         "sets": 1,
+         "reps": "6 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize: move in and out, no long holds"
+        },
+        {
+         "name": "Glute Bridge",
+         "slug": "glute-bridge",
+         "sets": 2,
+         "reps": "10",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Activate"
+        },
+        {
+         "name": "Bird Dog",
+         "slug": "bird-dog",
+         "sets": 1,
+         "reps": "6 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Activate the trunk"
+        },
+        {
+         "name": "Dead Bug",
+         "slug": "dead-bug",
+         "sets": 1,
+         "reps": "6 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Activate the trunk"
+        },
+        {
+         "name": "Medicine Ball Rotational Throw",
+         "slug": "medicine-ball-rotational-throw",
+         "sets": 2,
+         "reps": "3 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Potentiate: light ball, build speed each throw"
+        }
+       ],
+       "exercises": [
+        {
+         "name": "Kettlebell Swing",
+         "slug": "kettlebell-swing",
+         "sets": 4,
+         "reps": "10",
+         "seconds": null,
+         "load": "RPE 7",
+         "rest": "2 min",
+         "note": null
+        },
+        {
+         "name": "Hex Bar Deadlift",
+         "slug": "hex-bar-deadlift",
+         "sets": 3,
+         "reps": "8",
+         "seconds": null,
+         "load": "65-75% 1RM",
+         "rest": "90 s",
+         "note": null
+        },
+        {
+         "name": "Reverse Lunge",
+         "slug": "reverse-lunge",
+         "sets": 3,
+         "reps": "8 each side",
+         "seconds": null,
+         "load": "RPE 7",
+         "rest": "90 s",
+         "note": null
+        },
+        {
+         "name": "Suitcase Carry",
+         "slug": "suitcase-carry",
+         "sets": 3,
+         "reps": "30 m each side",
+         "seconds": null,
+         "load": "RPE 7",
+         "rest": "60 s",
+         "note": null
+        },
+        {
+         "name": "Dead Bug",
+         "slug": "dead-bug",
+         "sets": 3,
+         "reps": "8 each side",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "45 s",
+         "note": null
+        }
+       ],
+       "care": [
+        {
+         "name": "Biering-Sorensen Hold",
+         "slug": "biering-sorensen-hold",
+         "sets": 2,
+         "reps": "20-30 s",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "45 s",
+         "note": null
+        },
+        {
+         "name": "Clamshell",
+         "slug": "clamshell",
+         "sets": 2,
+         "reps": "15 each side",
+         "seconds": null,
+         "load": "Light band",
+         "rest": "30 s",
+         "note": null
+        },
+        {
+         "name": "Eccentric Wrist Extension",
+         "slug": "eccentric-wrist-extension",
+         "sets": 2,
+         "reps": "12 each side",
+         "seconds": null,
+         "load": "Light dumbbell",
+         "rest": "45 s",
+         "note": null
+        }
+       ],
+       "skillNotes": null
+      }
+     ]
+    },
+    {
+     "name": "Block 2: Basic strength",
+     "weeks": [
+      5,
+      6,
+      7,
+      8
+     ],
+     "lighterWeek": 8,
+     "lighterWeekNote": null,
+     "days": [
+      {
+       "title": "Day 1: Lower and rotation",
+       "focus": "Heavier legs, fast rotation",
+       "warmup": [
+        {
+         "name": "Warm-Up Jog with Direction Changes",
+         "slug": "warm-up-jog-with-direction-changes",
+         "sets": 1,
+         "reps": null,
+         "seconds": 120,
+         "load": null,
+         "rest": null,
+         "note": "Raise: or an easy bike"
+        },
+        {
+         "name": "Cat-Cow",
+         "slug": "cat-cow",
+         "sets": 1,
+         "reps": "8",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize"
+        },
+        {
+         "name": "Quadruped Thoracic Rotation",
+         "slug": "quadruped-thoracic-rotation",
+         "sets": 1,
+         "reps": "6 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize: the turn starts in the upper back"
+        },
+        {
+         "name": "Hip CARs",
+         "slug": "hip-cars",
+         "sets": 1,
+         "reps": "5 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize"
+        },
+        {
+         "name": "World's Greatest Stretch",
+         "slug": "worlds-greatest-stretch",
+         "sets": 1,
+         "reps": "4 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize"
+        },
+        {
+         "name": "Open Book Stretch",
+         "slug": "open-book-stretch",
+         "sets": 1,
+         "reps": "6 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize: move in and out, no long holds"
+        },
+        {
+         "name": "Glute Bridge",
+         "slug": "glute-bridge",
+         "sets": 2,
+         "reps": "10",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Activate"
+        },
+        {
+         "name": "Bird Dog",
+         "slug": "bird-dog",
+         "sets": 1,
+         "reps": "6 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Activate the trunk"
+        },
+        {
+         "name": "Dead Bug",
+         "slug": "dead-bug",
+         "sets": 1,
+         "reps": "6 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Activate the trunk"
+        },
+        {
+         "name": "Medicine Ball Rotational Throw",
+         "slug": "medicine-ball-rotational-throw",
+         "sets": 2,
+         "reps": "3 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Potentiate: light ball, build speed each throw"
+        }
+       ],
+       "exercises": [
+        {
+         "name": "Medicine Ball Rotational Throw",
+         "slug": "medicine-ball-rotational-throw",
+         "sets": 4,
+         "reps": "4 each side",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "2 min",
+         "note": null
+        },
+        {
+         "name": "Front Squat",
+         "slug": "front-squat",
+         "sets": 4,
+         "reps": "5",
+         "seconds": null,
+         "load": "80-85% 1RM",
+         "rest": "3 min",
+         "note": null
+        },
+        {
+         "name": "Single-Leg Romanian Deadlift",
+         "slug": "single-leg-romanian-deadlift",
+         "sets": 3,
+         "reps": "6 each side",
+         "seconds": null,
+         "load": "RPE 8",
+         "rest": "2 min",
+         "note": null
+        },
+        {
+         "name": "Hip Thrust",
+         "slug": "hip-thrust",
+         "sets": 3,
+         "reps": "6",
+         "seconds": null,
+         "load": "RPE 8",
+         "rest": "2 min",
+         "note": null
+        },
+        {
+         "name": "Landmine Rotation",
+         "slug": "landmine-rotation",
+         "sets": 3,
+         "reps": "8 each side",
+         "seconds": null,
+         "load": "RPE 7",
+         "rest": "60 s",
+         "note": null
+        }
+       ],
+       "care": [
+        {
+         "name": "Biering-Sorensen Hold",
+         "slug": "biering-sorensen-hold",
+         "sets": 2,
+         "reps": "20-30 s",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "45 s",
+         "note": null
+        },
+        {
+         "name": "Clamshell",
+         "slug": "clamshell",
+         "sets": 2,
+         "reps": "15 each side",
+         "seconds": null,
+         "load": "Light band",
+         "rest": "30 s",
+         "note": null
+        },
+        {
+         "name": "Eccentric Wrist Extension",
+         "slug": "eccentric-wrist-extension",
+         "sets": 2,
+         "reps": "12 each side",
+         "seconds": null,
+         "load": "Light dumbbell",
+         "rest": "45 s",
+         "note": null
+        }
+       ],
+       "skillNotes": "Before play or range work: Golf Dynamic and Club Warm-Up (about 10 minutes)."
+      },
+      {
+       "title": "Day 2: Upper and trunk",
+       "focus": "Heavier pull and press",
+       "warmup": [
+        {
+         "name": "Warm-Up Jog with Direction Changes",
+         "slug": "warm-up-jog-with-direction-changes",
+         "sets": 1,
+         "reps": null,
+         "seconds": 120,
+         "load": null,
+         "rest": null,
+         "note": "Raise: or an easy bike"
+        },
+        {
+         "name": "Cat-Cow",
+         "slug": "cat-cow",
+         "sets": 1,
+         "reps": "8",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize"
+        },
+        {
+         "name": "Quadruped Thoracic Rotation",
+         "slug": "quadruped-thoracic-rotation",
+         "sets": 1,
+         "reps": "6 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize: the turn starts in the upper back"
+        },
+        {
+         "name": "Hip CARs",
+         "slug": "hip-cars",
+         "sets": 1,
+         "reps": "5 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize"
+        },
+        {
+         "name": "World's Greatest Stretch",
+         "slug": "worlds-greatest-stretch",
+         "sets": 1,
+         "reps": "4 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize"
+        },
+        {
+         "name": "Open Book Stretch",
+         "slug": "open-book-stretch",
+         "sets": 1,
+         "reps": "6 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize: move in and out, no long holds"
+        },
+        {
+         "name": "Glute Bridge",
+         "slug": "glute-bridge",
+         "sets": 2,
+         "reps": "10",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Activate"
+        },
+        {
+         "name": "Bird Dog",
+         "slug": "bird-dog",
+         "sets": 1,
+         "reps": "6 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Activate the trunk"
+        },
+        {
+         "name": "Dead Bug",
+         "slug": "dead-bug",
+         "sets": 1,
+         "reps": "6 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Activate the trunk"
+        },
+        {
+         "name": "Medicine Ball Rotational Throw",
+         "slug": "medicine-ball-rotational-throw",
+         "sets": 2,
+         "reps": "3 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Potentiate: light ball, build speed each throw"
+        }
+       ],
+       "exercises": [
+        {
+         "name": "Med Ball Chest Pass",
+         "slug": "med-ball-chest-pass",
+         "sets": 3,
+         "reps": "5",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "2 min",
+         "note": null
+        },
+        {
+         "name": "Pull-Up",
+         "slug": "pull-up",
+         "sets": 4,
+         "reps": "5",
+         "seconds": null,
+         "load": "RPE 8",
+         "rest": "2 min",
+         "note": null
+        },
+        {
+         "name": "Dumbbell Bench Press",
+         "slug": "dumbbell-bench-press",
+         "sets": 4,
+         "reps": "6",
+         "seconds": null,
+         "load": "RPE 8",
+         "rest": "2 min",
+         "note": null
+        },
+        {
+         "name": "Chest-Supported Row",
+         "slug": "chest-supported-row",
+         "sets": 3,
+         "reps": "8",
+         "seconds": null,
+         "load": "RPE 8",
+         "rest": "90 s",
+         "note": null
+        },
+        {
+         "name": "Cable Woodchop",
+         "slug": "cable-woodchop",
+         "sets": 3,
+         "reps": "8 each side",
+         "seconds": null,
+         "load": "RPE 8",
+         "rest": "60 s",
+         "note": null
+        },
+        {
+         "name": "Face Pull",
+         "slug": "face-pull",
+         "sets": 3,
+         "reps": "12",
+         "seconds": null,
+         "load": "RPE 7",
+         "rest": "60 s",
+         "note": null
+        }
+       ],
+       "care": [
+        {
+         "name": "Side Plank",
+         "slug": "side-plank",
+         "sets": 2,
+         "reps": "25 s each side",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "30 s",
+         "note": null
+        },
+        {
+         "name": "Side-Lying Hip Abduction",
+         "slug": "side-lying-hip-abduction",
+         "sets": 2,
+         "reps": "12 each side",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "30 s",
+         "note": null
+        },
+        {
+         "name": "Forearm Pronation and Supination",
+         "slug": "forearm-pronation-and-supination",
+         "sets": 2,
+         "reps": "12 each side",
+         "seconds": null,
+         "load": "Light dumbbell",
+         "rest": "30 s",
+         "note": null
+        }
+       ],
+       "skillNotes": null
+      },
+      {
+       "title": "Day 3: Full body",
+       "focus": "Heavy hinge and carries",
+       "warmup": [
+        {
+         "name": "Warm-Up Jog with Direction Changes",
+         "slug": "warm-up-jog-with-direction-changes",
+         "sets": 1,
+         "reps": null,
+         "seconds": 120,
+         "load": null,
+         "rest": null,
+         "note": "Raise: or an easy bike"
+        },
+        {
+         "name": "Cat-Cow",
+         "slug": "cat-cow",
+         "sets": 1,
+         "reps": "8",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize"
+        },
+        {
+         "name": "Quadruped Thoracic Rotation",
+         "slug": "quadruped-thoracic-rotation",
+         "sets": 1,
+         "reps": "6 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize: the turn starts in the upper back"
+        },
+        {
+         "name": "Hip CARs",
+         "slug": "hip-cars",
+         "sets": 1,
+         "reps": "5 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize"
+        },
+        {
+         "name": "World's Greatest Stretch",
+         "slug": "worlds-greatest-stretch",
+         "sets": 1,
+         "reps": "4 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize"
+        },
+        {
+         "name": "Open Book Stretch",
+         "slug": "open-book-stretch",
+         "sets": 1,
+         "reps": "6 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize: move in and out, no long holds"
+        },
+        {
+         "name": "Glute Bridge",
+         "slug": "glute-bridge",
+         "sets": 2,
+         "reps": "10",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Activate"
+        },
+        {
+         "name": "Bird Dog",
+         "slug": "bird-dog",
+         "sets": 1,
+         "reps": "6 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Activate the trunk"
+        },
+        {
+         "name": "Dead Bug",
+         "slug": "dead-bug",
+         "sets": 1,
+         "reps": "6 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Activate the trunk"
+        },
+        {
+         "name": "Medicine Ball Rotational Throw",
+         "slug": "medicine-ball-rotational-throw",
+         "sets": 2,
+         "reps": "3 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Potentiate: light ball, build speed each throw"
+        }
+       ],
+       "exercises": [
+        {
+         "name": "Kettlebell Swing",
+         "slug": "kettlebell-swing",
+         "sets": 4,
+         "reps": "8",
+         "seconds": null,
+         "load": "RPE 8",
+         "rest": "2 min",
+         "note": null
+        },
+        {
+         "name": "Hex Bar Deadlift",
+         "slug": "hex-bar-deadlift",
+         "sets": 4,
+         "reps": "4",
+         "seconds": null,
+         "load": "85-90% 1RM",
+         "rest": "3 min",
+         "note": null
+        },
+        {
+         "name": "Bulgarian Split Squat",
+         "slug": "bulgarian-split-squat",
+         "sets": 3,
+         "reps": "6 each side",
+         "seconds": null,
+         "load": "RPE 8",
+         "rest": "2 min",
+         "note": null
+        },
+        {
+         "name": "Suitcase Carry",
+         "slug": "suitcase-carry",
+         "sets": 3,
+         "reps": "30 m each side",
+         "seconds": null,
+         "load": "RPE 8",
+         "rest": "60 s",
+         "note": null
+        },
+        {
+         "name": "Pallof Press",
+         "slug": "pallof-press",
+         "sets": 3,
+         "reps": "8 each side",
+         "seconds": null,
+         "load": "RPE 7",
+         "rest": "45 s",
+         "note": null
+        }
+       ],
+       "care": [
+        {
+         "name": "Biering-Sorensen Hold",
+         "slug": "biering-sorensen-hold",
+         "sets": 2,
+         "reps": "20-30 s",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "45 s",
+         "note": null
+        },
+        {
+         "name": "Clamshell",
+         "slug": "clamshell",
+         "sets": 2,
+         "reps": "15 each side",
+         "seconds": null,
+         "load": "Light band",
+         "rest": "30 s",
+         "note": null
+        },
+        {
+         "name": "Eccentric Wrist Extension",
+         "slug": "eccentric-wrist-extension",
+         "sets": 2,
+         "reps": "12 each side",
+         "seconds": null,
+         "load": "Light dumbbell",
+         "rest": "45 s",
+         "note": null
+        }
+       ],
+       "skillNotes": null
+      }
+     ]
+    }
+   ],
+   "positionLayers": [],
+   "girlsTeam": null,
+   "postSeason": null
+  },
+  {
+   "name": "Golf Pre-Season",
+   "seasonPhase": "pre_season",
+   "weeks": 4,
+   "daysPerWeek": 3,
+   "audience": "For golfers. Load a lift once the athlete can hold the weight and do the lift correctly and safely.",
+   "note": "Four weeks of strength and power before the season: power lifts at 75-85% 1RM, core lifts at 85-90% for 2-5 reps, with full rest. Week 4 is lighter: drop one set and use about 90% of the load. Rotational throws get faster; keep them crisp and stop a set when speed drops.",
+   "positions": [],
+   "blocks": [
+    {
+     "name": "Pre-season: Strength and power",
+     "weeks": [
+      1,
+      2,
+      3,
+      4
+     ],
+     "lighterWeek": 4,
+     "lighterWeekNote": null,
+     "days": [
+      {
+       "title": "Day 1: Lower and rotation",
+       "focus": "Fast rotation, heavy squat",
+       "warmup": [
+        {
+         "name": "Warm-Up Jog with Direction Changes",
+         "slug": "warm-up-jog-with-direction-changes",
+         "sets": 1,
+         "reps": null,
+         "seconds": 120,
+         "load": null,
+         "rest": null,
+         "note": "Raise: or an easy bike"
+        },
+        {
+         "name": "Cat-Cow",
+         "slug": "cat-cow",
+         "sets": 1,
+         "reps": "8",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize"
+        },
+        {
+         "name": "Quadruped Thoracic Rotation",
+         "slug": "quadruped-thoracic-rotation",
+         "sets": 1,
+         "reps": "6 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize: the turn starts in the upper back"
+        },
+        {
+         "name": "Hip CARs",
+         "slug": "hip-cars",
+         "sets": 1,
+         "reps": "5 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize"
+        },
+        {
+         "name": "World's Greatest Stretch",
+         "slug": "worlds-greatest-stretch",
+         "sets": 1,
+         "reps": "4 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize"
+        },
+        {
+         "name": "Open Book Stretch",
+         "slug": "open-book-stretch",
+         "sets": 1,
+         "reps": "6 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize: move in and out, no long holds"
+        },
+        {
+         "name": "Glute Bridge",
+         "slug": "glute-bridge",
+         "sets": 2,
+         "reps": "10",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Activate"
+        },
+        {
+         "name": "Bird Dog",
+         "slug": "bird-dog",
+         "sets": 1,
+         "reps": "6 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Activate the trunk"
+        },
+        {
+         "name": "Dead Bug",
+         "slug": "dead-bug",
+         "sets": 1,
+         "reps": "6 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Activate the trunk"
+        },
+        {
+         "name": "Medicine Ball Rotational Throw",
+         "slug": "medicine-ball-rotational-throw",
+         "sets": 2,
+         "reps": "3 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Potentiate: light ball, build speed each throw"
+        }
+       ],
+       "exercises": [
+        {
+         "name": "Medicine Ball Rotational Throw",
+         "slug": "medicine-ball-rotational-throw",
+         "sets": 4,
+         "reps": "4 each side",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "2 min",
+         "note": null
+        },
+        {
+         "name": "Hang Power Clean",
+         "slug": "hang-power-clean",
+         "sets": 4,
+         "reps": "3",
+         "seconds": null,
+         "load": "75-85% 1RM",
+         "rest": "3 min",
+         "note": null
+        },
+        {
+         "name": "Front Squat",
+         "slug": "front-squat",
+         "sets": 3,
+         "reps": "3",
+         "seconds": null,
+         "load": "85-90% 1RM",
+         "rest": "3 min",
+         "note": null
+        },
+        {
+         "name": "Single-Leg Romanian Deadlift",
+         "slug": "single-leg-romanian-deadlift",
+         "sets": 3,
+         "reps": "5 each side",
+         "seconds": null,
+         "load": "RPE 8",
+         "rest": "2 min",
+         "note": null
+        },
+        {
+         "name": "Pallof Press",
+         "slug": "pallof-press",
+         "sets": 2,
+         "reps": "8 each side",
+         "seconds": null,
+         "load": "RPE 7",
+         "rest": "45 s",
+         "note": null
+        }
+       ],
+       "care": [
+        {
+         "name": "Biering-Sorensen Hold",
+         "slug": "biering-sorensen-hold",
+         "sets": 2,
+         "reps": "20-30 s",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "45 s",
+         "note": null
+        },
+        {
+         "name": "Clamshell",
+         "slug": "clamshell",
+         "sets": 2,
+         "reps": "15 each side",
+         "seconds": null,
+         "load": "Light band",
+         "rest": "30 s",
+         "note": null
+        },
+        {
+         "name": "Eccentric Wrist Extension",
+         "slug": "eccentric-wrist-extension",
+         "sets": 2,
+         "reps": "12 each side",
+         "seconds": null,
+         "load": "Light dumbbell",
+         "rest": "45 s",
+         "note": null
+        }
+       ],
+       "skillNotes": "Before play or range work: Golf Dynamic and Club Warm-Up (about 10 minutes)."
+      },
+      {
+       "title": "Day 2: Upper and trunk",
+       "focus": "Throws, press, pull",
+       "warmup": [
+        {
+         "name": "Warm-Up Jog with Direction Changes",
+         "slug": "warm-up-jog-with-direction-changes",
+         "sets": 1,
+         "reps": null,
+         "seconds": 120,
+         "load": null,
+         "rest": null,
+         "note": "Raise: or an easy bike"
+        },
+        {
+         "name": "Cat-Cow",
+         "slug": "cat-cow",
+         "sets": 1,
+         "reps": "8",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize"
+        },
+        {
+         "name": "Quadruped Thoracic Rotation",
+         "slug": "quadruped-thoracic-rotation",
+         "sets": 1,
+         "reps": "6 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize: the turn starts in the upper back"
+        },
+        {
+         "name": "Hip CARs",
+         "slug": "hip-cars",
+         "sets": 1,
+         "reps": "5 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize"
+        },
+        {
+         "name": "World's Greatest Stretch",
+         "slug": "worlds-greatest-stretch",
+         "sets": 1,
+         "reps": "4 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize"
+        },
+        {
+         "name": "Open Book Stretch",
+         "slug": "open-book-stretch",
+         "sets": 1,
+         "reps": "6 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize: move in and out, no long holds"
+        },
+        {
+         "name": "Glute Bridge",
+         "slug": "glute-bridge",
+         "sets": 2,
+         "reps": "10",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Activate"
+        },
+        {
+         "name": "Bird Dog",
+         "slug": "bird-dog",
+         "sets": 1,
+         "reps": "6 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Activate the trunk"
+        },
+        {
+         "name": "Dead Bug",
+         "slug": "dead-bug",
+         "sets": 1,
+         "reps": "6 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Activate the trunk"
+        },
+        {
+         "name": "Medicine Ball Rotational Throw",
+         "slug": "medicine-ball-rotational-throw",
+         "sets": 2,
+         "reps": "3 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Potentiate: light ball, build speed each throw"
+        }
+       ],
+       "exercises": [
+        {
+         "name": "Med Ball Chest Pass",
+         "slug": "med-ball-chest-pass",
+         "sets": 4,
+         "reps": "4",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "2 min",
+         "note": null
+        },
+        {
+         "name": "Pull-Up",
+         "slug": "pull-up",
+         "sets": 3,
+         "reps": "5",
+         "seconds": null,
+         "load": "RPE 8",
+         "rest": "2 min",
+         "note": null
+        },
+        {
+         "name": "Single-Arm Landmine Press",
+         "slug": "single-arm-landmine-press",
+         "sets": 3,
+         "reps": "5 each side",
+         "seconds": null,
+         "load": "RPE 8",
+         "rest": "2 min",
+         "note": null
+        },
+        {
+         "name": "Single-Arm Dumbbell Row",
+         "slug": "single-arm-dumbbell-row",
+         "sets": 3,
+         "reps": "6 each side",
+         "seconds": null,
+         "load": "RPE 8",
+         "rest": "90 s",
+         "note": null
+        },
+        {
+         "name": "Cable Woodchop",
+         "slug": "cable-woodchop",
+         "sets": 3,
+         "reps": "8 each side",
+         "seconds": null,
+         "load": "RPE 8",
+         "rest": "60 s",
+         "note": null
+        }
+       ],
+       "care": [
+        {
+         "name": "Side Plank",
+         "slug": "side-plank",
+         "sets": 2,
+         "reps": "25 s each side",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "30 s",
+         "note": null
+        },
+        {
+         "name": "Side-Lying Hip Abduction",
+         "slug": "side-lying-hip-abduction",
+         "sets": 2,
+         "reps": "12 each side",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "30 s",
+         "note": null
+        },
+        {
+         "name": "Forearm Pronation and Supination",
+         "slug": "forearm-pronation-and-supination",
+         "sets": 2,
+         "reps": "12 each side",
+         "seconds": null,
+         "load": "Light dumbbell",
+         "rest": "30 s",
+         "note": null
+        }
+       ],
+       "skillNotes": null
+      },
+      {
+       "title": "Day 3: Speed-strength",
+       "focus": "Swing power and heavy hinge",
+       "warmup": [
+        {
+         "name": "Warm-Up Jog with Direction Changes",
+         "slug": "warm-up-jog-with-direction-changes",
+         "sets": 1,
+         "reps": null,
+         "seconds": 120,
+         "load": null,
+         "rest": null,
+         "note": "Raise: or an easy bike"
+        },
+        {
+         "name": "Cat-Cow",
+         "slug": "cat-cow",
+         "sets": 1,
+         "reps": "8",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize"
+        },
+        {
+         "name": "Quadruped Thoracic Rotation",
+         "slug": "quadruped-thoracic-rotation",
+         "sets": 1,
+         "reps": "6 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize: the turn starts in the upper back"
+        },
+        {
+         "name": "Hip CARs",
+         "slug": "hip-cars",
+         "sets": 1,
+         "reps": "5 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize"
+        },
+        {
+         "name": "World's Greatest Stretch",
+         "slug": "worlds-greatest-stretch",
+         "sets": 1,
+         "reps": "4 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize"
+        },
+        {
+         "name": "Open Book Stretch",
+         "slug": "open-book-stretch",
+         "sets": 1,
+         "reps": "6 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize: move in and out, no long holds"
+        },
+        {
+         "name": "Glute Bridge",
+         "slug": "glute-bridge",
+         "sets": 2,
+         "reps": "10",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Activate"
+        },
+        {
+         "name": "Bird Dog",
+         "slug": "bird-dog",
+         "sets": 1,
+         "reps": "6 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Activate the trunk"
+        },
+        {
+         "name": "Dead Bug",
+         "slug": "dead-bug",
+         "sets": 1,
+         "reps": "6 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Activate the trunk"
+        },
+        {
+         "name": "Medicine Ball Rotational Throw",
+         "slug": "medicine-ball-rotational-throw",
+         "sets": 2,
+         "reps": "3 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Potentiate: light ball, build speed each throw"
+        }
+       ],
+       "exercises": [
+        {
+         "name": "Kettlebell Swing",
+         "slug": "kettlebell-swing",
+         "sets": 4,
+         "reps": "6",
+         "seconds": null,
+         "load": "RPE 8",
+         "rest": "2 min",
+         "note": null
+        },
+        {
+         "name": "Medicine Ball Scoop Toss",
+         "slug": "medicine-ball-scoop-toss",
+         "sets": 3,
+         "reps": "4 each side",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "2 min",
+         "note": null
+        },
+        {
+         "name": "Hex Bar Deadlift",
+         "slug": "hex-bar-deadlift",
+         "sets": 3,
+         "reps": "3",
+         "seconds": null,
+         "load": "85-90% 1RM",
+         "rest": "3 min",
+         "note": null
+        },
+        {
+         "name": "Reverse Lunge",
+         "slug": "reverse-lunge",
+         "sets": 3,
+         "reps": "5 each side",
+         "seconds": null,
+         "load": "RPE 8",
+         "rest": "2 min",
+         "note": null
+        },
+        {
+         "name": "Suitcase Carry",
+         "slug": "suitcase-carry",
+         "sets": 2,
+         "reps": "30 m each side",
+         "seconds": null,
+         "load": "RPE 8",
+         "rest": "60 s",
+         "note": null
+        }
+       ],
+       "care": [
+        {
+         "name": "Biering-Sorensen Hold",
+         "slug": "biering-sorensen-hold",
+         "sets": 2,
+         "reps": "20-30 s",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "45 s",
+         "note": null
+        },
+        {
+         "name": "Clamshell",
+         "slug": "clamshell",
+         "sets": 2,
+         "reps": "15 each side",
+         "seconds": null,
+         "load": "Light band",
+         "rest": "30 s",
+         "note": null
+        },
+        {
+         "name": "Eccentric Wrist Extension",
+         "slug": "eccentric-wrist-extension",
+         "sets": 2,
+         "reps": "12 each side",
+         "seconds": null,
+         "load": "Light dumbbell",
+         "rest": "45 s",
+         "note": null
+        }
+       ],
+       "skillNotes": null
+      }
+     ]
+    }
+   ],
+   "positionLayers": [],
+   "girlsTeam": null,
+   "postSeason": null
+  },
+  {
+   "name": "Golf In-Season",
+   "seasonPhase": "in_season",
+   "weeks": 4,
+   "daysPerWeek": 2,
+   "audience": "For golfers. Load a lift once the athlete can hold the weight and do the lift correctly and safely.",
+   "note": "A 4-week maintenance block that repeats all season. Two short sessions a week. Put the heavy day 48-72 hours before a game, and keep the second day at least 48 hours from the next game. Week 4 is lighter: drop one set and use about 90% of the load, then start week 1 again. On tournament weeks, lift heavy early in the week and keep Day 2 at least 48 hours before a round.",
+   "positions": [],
+   "blocks": [
+    {
+     "name": "In-season: Maintenance",
+     "weeks": [
+      1,
+      2,
+      3,
+      4
+     ],
+     "lighterWeek": 4,
+     "lighterWeekNote": null,
+     "days": [
+      {
+       "title": "Day 1: Heavy (48-72 h before a tournament round)",
+       "focus": "Keep strength with a few heavy sets",
+       "warmup": [
+        {
+         "name": "Warm-Up Jog with Direction Changes",
+         "slug": "warm-up-jog-with-direction-changes",
+         "sets": 1,
+         "reps": null,
+         "seconds": 120,
+         "load": null,
+         "rest": null,
+         "note": "Raise: or an easy bike"
+        },
+        {
+         "name": "Cat-Cow",
+         "slug": "cat-cow",
+         "sets": 1,
+         "reps": "8",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize"
+        },
+        {
+         "name": "Quadruped Thoracic Rotation",
+         "slug": "quadruped-thoracic-rotation",
+         "sets": 1,
+         "reps": "6 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize: the turn starts in the upper back"
+        },
+        {
+         "name": "Hip CARs",
+         "slug": "hip-cars",
+         "sets": 1,
+         "reps": "5 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize"
+        },
+        {
+         "name": "World's Greatest Stretch",
+         "slug": "worlds-greatest-stretch",
+         "sets": 1,
+         "reps": "4 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize"
+        },
+        {
+         "name": "Open Book Stretch",
+         "slug": "open-book-stretch",
+         "sets": 1,
+         "reps": "6 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize: move in and out, no long holds"
+        },
+        {
+         "name": "Glute Bridge",
+         "slug": "glute-bridge",
+         "sets": 2,
+         "reps": "10",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Activate"
+        },
+        {
+         "name": "Bird Dog",
+         "slug": "bird-dog",
+         "sets": 1,
+         "reps": "6 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Activate the trunk"
+        },
+        {
+         "name": "Dead Bug",
+         "slug": "dead-bug",
+         "sets": 1,
+         "reps": "6 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Activate the trunk"
+        },
+        {
+         "name": "Medicine Ball Rotational Throw",
+         "slug": "medicine-ball-rotational-throw",
+         "sets": 2,
+         "reps": "3 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Potentiate: light ball, build speed each throw"
+        }
+       ],
+       "exercises": [
+        {
+         "name": "Medicine Ball Rotational Throw",
+         "slug": "medicine-ball-rotational-throw",
+         "sets": 3,
+         "reps": "3 each side",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "2 min",
+         "note": null
+        },
+        {
+         "name": "Front Squat",
+         "slug": "front-squat",
+         "sets": 3,
+         "reps": "3",
+         "seconds": null,
+         "load": "85-90% 1RM",
+         "rest": "3 min",
+         "note": null
+        },
+        {
+         "name": "Hex Bar Deadlift",
+         "slug": "hex-bar-deadlift",
+         "sets": 2,
+         "reps": "3",
+         "seconds": null,
+         "load": "85% 1RM",
+         "rest": "3 min",
+         "note": null
+        },
+        {
+         "name": "Single-Arm Dumbbell Row",
+         "slug": "single-arm-dumbbell-row",
+         "sets": 2,
+         "reps": "6 each side",
+         "seconds": null,
+         "load": "RPE 7",
+         "rest": "90 s",
+         "note": null
+        }
+       ],
+       "care": [
+        {
+         "name": "Biering-Sorensen Hold",
+         "slug": "biering-sorensen-hold",
+         "sets": 2,
+         "reps": "20-30 s",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "45 s",
+         "note": null
+        },
+        {
+         "name": "Clamshell",
+         "slug": "clamshell",
+         "sets": 2,
+         "reps": "15 each side",
+         "seconds": null,
+         "load": "Light band",
+         "rest": "30 s",
+         "note": null
+        },
+        {
+         "name": "Eccentric Wrist Extension",
+         "slug": "eccentric-wrist-extension",
+         "sets": 2,
+         "reps": "12 each side",
+         "seconds": null,
+         "load": "Light dumbbell",
+         "rest": "45 s",
+         "note": null
+        }
+       ],
+       "skillNotes": null
+      },
+      {
+       "title": "Day 2: Light and fast",
+       "focus": "Short session; leave the gym fresh",
+       "warmup": [
+        {
+         "name": "Warm-Up Jog with Direction Changes",
+         "slug": "warm-up-jog-with-direction-changes",
+         "sets": 1,
+         "reps": null,
+         "seconds": 120,
+         "load": null,
+         "rest": null,
+         "note": "Raise: or an easy bike"
+        },
+        {
+         "name": "Cat-Cow",
+         "slug": "cat-cow",
+         "sets": 1,
+         "reps": "8",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize"
+        },
+        {
+         "name": "Quadruped Thoracic Rotation",
+         "slug": "quadruped-thoracic-rotation",
+         "sets": 1,
+         "reps": "6 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize: the turn starts in the upper back"
+        },
+        {
+         "name": "Hip CARs",
+         "slug": "hip-cars",
+         "sets": 1,
+         "reps": "5 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize"
+        },
+        {
+         "name": "World's Greatest Stretch",
+         "slug": "worlds-greatest-stretch",
+         "sets": 1,
+         "reps": "4 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize"
+        },
+        {
+         "name": "Open Book Stretch",
+         "slug": "open-book-stretch",
+         "sets": 1,
+         "reps": "6 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize: move in and out, no long holds"
+        },
+        {
+         "name": "Glute Bridge",
+         "slug": "glute-bridge",
+         "sets": 2,
+         "reps": "10",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Activate"
+        },
+        {
+         "name": "Bird Dog",
+         "slug": "bird-dog",
+         "sets": 1,
+         "reps": "6 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Activate the trunk"
+        },
+        {
+         "name": "Dead Bug",
+         "slug": "dead-bug",
+         "sets": 1,
+         "reps": "6 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Activate the trunk"
+        },
+        {
+         "name": "Medicine Ball Rotational Throw",
+         "slug": "medicine-ball-rotational-throw",
+         "sets": 2,
+         "reps": "3 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Potentiate: light ball, build speed each throw"
+        }
+       ],
+       "exercises": [
+        {
+         "name": "Med Ball Chest Pass",
+         "slug": "med-ball-chest-pass",
+         "sets": 3,
+         "reps": "4",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "2 min",
+         "note": null
+        },
+        {
+         "name": "Pull-Up",
+         "slug": "pull-up",
+         "sets": 2,
+         "reps": "5",
+         "seconds": null,
+         "load": "RPE 7",
+         "rest": "2 min",
+         "note": null
+        },
+        {
+         "name": "Single-Arm Landmine Press",
+         "slug": "single-arm-landmine-press",
+         "sets": 2,
+         "reps": "5 each side",
+         "seconds": null,
+         "load": "RPE 7",
+         "rest": "2 min",
+         "note": null
+        },
+        {
+         "name": "Pallof Press",
+         "slug": "pallof-press",
+         "sets": 2,
+         "reps": "8 each side",
+         "seconds": null,
+         "load": "RPE 6",
+         "rest": "45 s",
+         "note": null
+        }
+       ],
+       "care": [
+        {
+         "name": "Side Plank",
+         "slug": "side-plank",
+         "sets": 2,
+         "reps": "25 s each side",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "30 s",
+         "note": null
+        },
+        {
+         "name": "Side-Lying Hip Abduction",
+         "slug": "side-lying-hip-abduction",
+         "sets": 2,
+         "reps": "12 each side",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "30 s",
+         "note": null
+        },
+        {
+         "name": "Forearm Pronation and Supination",
+         "slug": "forearm-pronation-and-supination",
+         "sets": 2,
+         "reps": "12 each side",
+         "seconds": null,
+         "load": "Light dumbbell",
+         "rest": "30 s",
+         "note": null
+        }
+       ],
+       "skillNotes": null
+      }
+     ]
+    }
+   ],
+   "positionLayers": [],
+   "girlsTeam": null,
+   "postSeason": null
+  },
+  {
+   "name": "Golf Post-Season",
+   "seasonPhase": "post_season",
+   "weeks": 3,
+   "daysPerWeek": 2,
+   "audience": "For athletes finishing a golf season.",
+   "note": "Active rest, not a lifting program. Three weeks to let the body and the schedule recover. Start the Golf Off-Season program after this.",
+   "positions": [],
+   "blocks": [],
+   "positionLayers": [],
+   "girlsTeam": null,
+   "postSeason": {
+    "guidance": [
+     "Take 3 weeks off structured golf training. Play other sports or games for fun: tennis, swimming, basketball, hiking.",
+     "Move every day in an easy way: walk, bike, swim or shoot around with friends. Keep it light enough to hold a conversation.",
+     "The two sessions below are optional, 1-2 times a week, at an easy effort (RPE 5). Skip them if you are playing another sport.",
+     "Sleep and eat well; this is when the season's wear settles down.",
+     "If an athlete is coming back from an injury, a clinician decides when to start and when to move on.",
+     "Start the Golf Off-Season program after this, in the week after week 3."
+    ],
+    "optionalSessions": [
+     {
+      "title": "Session A: Easy full body",
+      "focus": "Light movement to stay active; finish feeling fresher than you started",
+      "warmup": [
+       {
+        "name": "Warm-Up Jog with Direction Changes",
+        "slug": "warm-up-jog-with-direction-changes",
+        "sets": 1,
+        "reps": null,
+        "seconds": 120,
+        "load": null,
+        "rest": null,
+        "note": "Raise"
+       },
+       {
+        "name": "Inchworm",
+        "slug": "inchworm",
+        "sets": 1,
+        "reps": "5",
+        "seconds": null,
+        "load": null,
+        "rest": null,
+        "note": "Raise and mobilize"
+       },
+       {
+        "name": "World's Greatest Stretch",
+        "slug": "worlds-greatest-stretch",
+        "sets": 1,
+        "reps": "4 each side",
+        "seconds": null,
+        "load": null,
+        "rest": null,
+        "note": "Mobilize"
+       },
+       {
+        "name": "Leg Swings (Front-Back and Side)",
+        "slug": "leg-swings-front-back-and-side",
+        "sets": 1,
+        "reps": "10 each side",
+        "seconds": null,
+        "load": null,
+        "rest": null,
+        "note": "Mobilize"
+       },
+       {
+        "name": "Arm Circles and Band Throwing Prep",
+        "slug": "arm-circles-and-band-throwing-prep",
+        "sets": 1,
+        "reps": null,
+        "seconds": 60,
+        "load": null,
+        "rest": null,
+        "note": "Mobilize"
+       },
+       {
+        "name": "Glute Bridge",
+        "slug": "glute-bridge",
+        "sets": 2,
+        "reps": "10",
+        "seconds": null,
+        "load": null,
+        "rest": null,
+        "note": "Activate"
+       },
+       {
+        "name": "Band Pull-Apart",
+        "slug": "band-pull-apart",
+        "sets": 2,
+        "reps": "12",
+        "seconds": null,
+        "load": null,
+        "rest": null,
+        "note": "Activate"
+       },
+       {
+        "name": "Bird Dog",
+        "slug": "bird-dog",
+        "sets": 1,
+        "reps": "6 each side",
+        "seconds": null,
+        "load": null,
+        "rest": null,
+        "note": "Activate"
+       },
+       {
+        "name": "Drop Landing and Stick (Two-Foot)",
+        "slug": "drop-landing-and-stick-two-foot",
+        "sets": 2,
+        "reps": "4",
+        "seconds": null,
+        "load": null,
+        "rest": null,
+        "note": "Landing technique"
+       }
+      ],
+      "exercises": [
+       {
+        "name": "Goblet Squat",
+        "slug": "goblet-squat",
+        "sets": 2,
+        "reps": "10",
+        "seconds": null,
+        "load": "RPE 5",
+        "rest": "60 s",
+        "note": null
+       },
+       {
+        "name": "Push-Up",
+        "slug": "push-up",
+        "sets": 2,
+        "reps": "10",
+        "seconds": null,
+        "load": "Bodyweight",
+        "rest": "60 s",
+        "note": null
+       },
+       {
+        "name": "Inverted Row",
+        "slug": "inverted-row",
+        "sets": 2,
+        "reps": "10",
+        "seconds": null,
+        "load": "Bodyweight",
+        "rest": "60 s",
+        "note": null
+       },
+       {
+        "name": "Dumbbell Romanian Deadlift",
+        "slug": "dumbbell-romanian-deadlift",
+        "sets": 2,
+        "reps": "10",
+        "seconds": null,
+        "load": "RPE 5",
+        "rest": "60 s",
+        "note": null
+       },
+       {
+        "name": "Dead Bug",
+        "slug": "dead-bug",
+        "sets": 2,
+        "reps": "6 each side",
+        "seconds": null,
+        "load": "Bodyweight",
+        "rest": "30 s",
+        "note": null
+       }
+      ],
+      "care": [
+       {
+        "name": "Biering-Sorensen Hold",
+        "slug": "biering-sorensen-hold",
+        "sets": 2,
+        "reps": "20-30 s",
+        "seconds": null,
+        "load": "Bodyweight",
+        "rest": "45 s",
+        "note": null
+       },
+       {
+        "name": "Clamshell",
+        "slug": "clamshell",
+        "sets": 2,
+        "reps": "15 each side",
+        "seconds": null,
+        "load": "Light band",
+        "rest": "30 s",
+        "note": null
+       }
+      ],
+      "skillNotes": null
+     },
+     {
+      "title": "Session B: Easy full body",
+      "focus": "Light movement and mobility, different patterns from Session A",
+      "warmup": [
+       {
+        "name": "Warm-Up Jog with Direction Changes",
+        "slug": "warm-up-jog-with-direction-changes",
+        "sets": 1,
+        "reps": null,
+        "seconds": 120,
+        "load": null,
+        "rest": null,
+        "note": "Raise"
+       },
+       {
+        "name": "Inchworm",
+        "slug": "inchworm",
+        "sets": 1,
+        "reps": "5",
+        "seconds": null,
+        "load": null,
+        "rest": null,
+        "note": "Raise and mobilize"
+       },
+       {
+        "name": "World's Greatest Stretch",
+        "slug": "worlds-greatest-stretch",
+        "sets": 1,
+        "reps": "4 each side",
+        "seconds": null,
+        "load": null,
+        "rest": null,
+        "note": "Mobilize"
+       },
+       {
+        "name": "Leg Swings (Front-Back and Side)",
+        "slug": "leg-swings-front-back-and-side",
+        "sets": 1,
+        "reps": "10 each side",
+        "seconds": null,
+        "load": null,
+        "rest": null,
+        "note": "Mobilize"
+       },
+       {
+        "name": "Arm Circles and Band Throwing Prep",
+        "slug": "arm-circles-and-band-throwing-prep",
+        "sets": 1,
+        "reps": null,
+        "seconds": 60,
+        "load": null,
+        "rest": null,
+        "note": "Mobilize"
+       },
+       {
+        "name": "Glute Bridge",
+        "slug": "glute-bridge",
+        "sets": 2,
+        "reps": "10",
+        "seconds": null,
+        "load": null,
+        "rest": null,
+        "note": "Activate"
+       },
+       {
+        "name": "Band Pull-Apart",
+        "slug": "band-pull-apart",
+        "sets": 2,
+        "reps": "12",
+        "seconds": null,
+        "load": null,
+        "rest": null,
+        "note": "Activate"
+       },
+       {
+        "name": "Bird Dog",
+        "slug": "bird-dog",
+        "sets": 1,
+        "reps": "6 each side",
+        "seconds": null,
+        "load": null,
+        "rest": null,
+        "note": "Activate"
+       },
+       {
+        "name": "Drop Landing and Stick (Two-Foot)",
+        "slug": "drop-landing-and-stick-two-foot",
+        "sets": 2,
+        "reps": "4",
+        "seconds": null,
+        "load": null,
+        "rest": null,
+        "note": "Landing technique"
+       }
+      ],
+      "exercises": [
+       {
+        "name": "Reverse Lunge",
+        "slug": "reverse-lunge",
+        "sets": 2,
+        "reps": "8 each side",
+        "seconds": null,
+        "load": "Bodyweight",
+        "rest": "60 s",
+        "note": null
+       },
+       {
+        "name": "Single-Arm Dumbbell Row",
+        "slug": "single-arm-dumbbell-row",
+        "sets": 2,
+        "reps": "10 each side",
+        "seconds": null,
+        "load": "RPE 5",
+        "rest": "60 s",
+        "note": null
+       },
+       {
+        "name": "Glute Bridge",
+        "slug": "glute-bridge",
+        "sets": 2,
+        "reps": "12",
+        "seconds": null,
+        "load": "Bodyweight",
+        "rest": "45 s",
+        "note": null
+       },
+       {
+        "name": "Side Plank",
+        "slug": "side-plank",
+        "sets": 2,
+        "reps": "20 s each side",
+        "seconds": null,
+        "load": "Bodyweight",
+        "rest": "30 s",
+        "note": null
+       }
+      ],
+      "care": [
+       {
+        "name": "Side Plank",
+        "slug": "side-plank",
+        "sets": 2,
+        "reps": "25 s each side",
+        "seconds": null,
+        "load": "Bodyweight",
+        "rest": "30 s",
+        "note": null
+       },
+       {
+        "name": "Eccentric Wrist Extension",
+        "slug": "eccentric-wrist-extension",
+        "sets": 2,
+        "reps": "12 each side",
+        "seconds": null,
+        "load": "Light dumbbell",
+        "rest": "45 s",
+        "note": null
+       }
+      ],
+      "skillNotes": null
+     }
+    ]
+   }
+  },
+  {
+   "name": "Golf Game-Day Warm-Up",
+   "seasonPhase": null,
+   "weeks": 1,
+   "daysPerWeek": null,
+   "audience": "For athletes on a golf team, on game or meet day.",
+   "note": "Game day. Time the pre-game warm-up to finish 10-15 minutes before the start. Warm-up benefits fade within minutes of sitting still: stay moving and covered, and if the wait runs past 15 minutes, repeat about 2 minutes of the last fast items before the start. The re-warm-up is for half-time, between periods, innings, sets or events. Order is RAMP: raise (easy movement that rehearses the session), activate and mobilize (dynamic only; no static hold over 30 seconds), then potentiate (build toward the first fast or heavy work).",
+   "positions": [],
+   "blocks": [
+    {
+     "name": "Game day",
+     "weeks": [
+      1
+     ],
+     "lighterWeek": null,
+     "lighterWeekNote": null,
+     "days": [
+      {
+       "title": "Pre-game warm-up",
+       "focus": "About 15-20 minutes, finishing 10-15 minutes before the start.",
+       "warmup": [
+        {
+         "name": "Warm-Up Jog with Direction Changes",
+         "slug": "warm-up-jog-with-direction-changes",
+         "sets": 1,
+         "reps": null,
+         "seconds": 300,
+         "load": null,
+         "rest": null,
+         "note": "Or a brisk walk."
+        },
+        {
+         "name": "Shoulder CARs",
+         "slug": "shoulder-cars",
+         "sets": 1,
+         "reps": "3 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Cossack Squat",
+         "slug": "cossack-squat",
+         "sets": 1,
+         "reps": "3 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Leg Swings (Front-Back and Side)",
+         "slug": "leg-swings-front-back-and-side",
+         "sets": 1,
+         "reps": "10 each way, each leg",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Hip CARs",
+         "slug": "hip-cars",
+         "sets": 1,
+         "reps": "3 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Cat-Cow",
+         "slug": "cat-cow",
+         "sets": 1,
+         "reps": "6",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Quadruped Thoracic Rotation",
+         "slug": "quadruped-thoracic-rotation",
+         "sets": 1,
+         "reps": "6 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Open Book Stretch",
+         "slug": "open-book-stretch",
+         "sets": 1,
+         "reps": "6 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "World's Greatest Stretch",
+         "slug": "worlds-greatest-stretch",
+         "sets": 1,
+         "reps": "3 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Reverse Lunge with Torso Rotation",
+         "slug": "reverse-lunge-with-torso-rotation",
+         "sets": 1,
+         "reps": "4 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Arm Circles and Band Throwing Prep",
+         "slug": "arm-circles-and-band-throwing-prep",
+         "sets": 1,
+         "reps": "10 each way",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Quadruped Wrist Rocks",
+         "slug": "quadruped-wrist-rocks",
+         "sets": 1,
+         "reps": "8",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Glute Bridge",
+         "slug": "glute-bridge",
+         "sets": 1,
+         "reps": "10",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Bird Dog",
+         "slug": "bird-dog",
+         "sets": 1,
+         "reps": "5 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        }
+       ],
+       "exercises": [],
+       "care": [],
+       "skillNotes": "Then the Golf Dynamic and Club Warm-Up on the range: wedges, building to irons and driver."
+      },
+      {
+       "title": "Re-warm-up (turn or a long wait on a tee)",
+       "focus": "3-5 minutes, in the last part of the turn or a long wait on a tee.",
+       "warmup": [
+        {
+         "name": "Warm-Up Jog with Direction Changes",
+         "slug": "warm-up-jog-with-direction-changes",
+         "sets": 1,
+         "reps": null,
+         "seconds": 75,
+         "load": null,
+         "rest": null,
+         "note": "Easy; or march in place where there is no room."
+        },
+        {
+         "name": "Leg Swings (Front-Back and Side)",
+         "slug": "leg-swings-front-back-and-side",
+         "sets": 1,
+         "reps": "6 each way, each leg",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Reverse Lunge with Torso Rotation",
+         "slug": "reverse-lunge-with-torso-rotation",
+         "sets": 1,
+         "reps": "3 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Quadruped Thoracic Rotation",
+         "slug": "quadruped-thoracic-rotation",
+         "sets": 1,
+         "reps": "4 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Arm Circles and Band Throwing Prep",
+         "slug": "arm-circles-and-band-throwing-prep",
+         "sets": 1,
+         "reps": "5 each way",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        }
+       ],
+       "exercises": [],
+       "care": [],
+       "skillNotes": "Finish with 3-4 easy practice swings building to full speed."
+      }
+     ]
+    }
+   ],
+   "positionLayers": [],
+   "girlsTeam": null,
+   "postSeason": null
+  }
+ ],
+ "faq": [
+  {
+   "question": "How many days a week should golfers lift in the off-season?",
+   "answer": "Forge's Golf Off-Season program runs 8 weeks at 3 days a week. Eight weeks in two 4-week blocks. Block 1 builds muscle and work capacity (moderate loads, 8-12 reps); block 2 builds basic strength (80-90% 1RM, 3-6 reps). Weeks 4 and 8 are lighter: drop one set from every exercise and use about 90% of that block's load. Golf loads the lower back, the lead hip and the wrists most, so every session ends with trunk endurance, hip rotation strength and wrist work. Med ball throws carry the power work; few jumps are needed."
+  },
+  {
+   "question": "What does golf pre-season strength training look like?",
+   "answer": "Forge's Golf Pre-Season program runs 4 weeks at 3 days a week. Four weeks of strength and power before the season: power lifts at 75-85% 1RM, core lifts at 85-90% for 2-5 reps, with full rest. Week 4 is lighter: drop one set and use about 90% of the load. Rotational throws get faster; keep them crisp and stop a set when speed drops."
+  },
+  {
+   "question": "Should golfers lift during the season?",
+   "answer": "Yes. Forge's Golf In-Season program keeps 2 sessions a week. A 4-week maintenance block that repeats all season. Two short sessions a week. Put the heavy day 48-72 hours before a game, and keep the second day at least 48 hours from the next game. Week 4 is lighter: drop one set and use about 90% of the load, then start week 1 again. On tournament weeks, lift heavy early in the week and keep Day 2 at least 48 hours before a round."
+  },
+  {
+   "question": "What should golfers do after the season?",
+   "answer": "Active rest, not a lifting program. Three weeks to let the body and the schedule recover. Start the Golf Off-Season program after this. Take 3 weeks off structured golf training. Play other sports or games for fun: tennis, swimming, basketball, hiking."
+  },
+  {
+   "question": "How should golfers warm up before a round?",
+   "answer": "Time the pre-game warm-up to finish 10-15 minutes before the start. Warm-up benefits fade within minutes of sitting still: stay moving and covered, and if the wait runs past 15 minutes, repeat about 2 minutes of the last fast items before the start. The re-warm-up is for half-time, between periods, innings, sets or events. Order is RAMP: raise (easy movement that rehearses the session), activate and mobilize (dynamic only; no static hold over 30 seconds), then potentiate (build toward the first fast or heavy work)."
+  }
+ ],
+ "research": [
+  {
+   "id": "PMID:41272883",
+   "firstAuthor": "Hamada Y",
+   "year": 2025,
+   "journal": "BMC Sports Sci Med Rehabil",
+   "title": "Effects of a golfers' low back pain exercise prevention program on physical function and golf performance in adolescent golfers: a double-blind, randomized, sham-controlled trial.",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/41272883/"
+  },
+  {
+   "id": "PMID:38508702",
+   "firstAuthor": "Williamson TR",
+   "year": 2024,
+   "journal": "Br J Sports Med",
+   "title": "Epidemiology of musculoskeletal injury in professional and amateur golfers: a systematic review and meta-analysis.",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/38508702/"
+  },
+  {
+   "id": "PMID:35412960",
+   "firstAuthor": "Kapnia AΚ",
+   "year": 2023,
+   "journal": "Res Q Exerc Sport",
+   "title": "Impact of Warm-Up on Muscle Temperature and Athletic Performance.",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/35412960/"
+  },
+  {
+   "id": "PMID:35883102",
+   "firstAuthor": "Gladdines S",
+   "year": 2022,
+   "journal": "BMC Sports Sci Med Rehabil",
+   "title": "The effectiveness of a golf injury prevention program (GRIPP intervention) compared to the usual warm-up in Dutch golfers: protocol design of a randomized controlled trial.",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/35883102/"
+  },
+  {
+   "id": "PMID:35783335",
+   "firstAuthor": "Edwards N",
+   "year": 2020,
+   "journal": "Sports Med Health Sci",
+   "title": "Low back pain and golf: A review of biomechanical risk factors.",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/35783335/"
+  },
+  {
+   "id": "PMID:32723013",
+   "firstAuthor": "Ehlert A MS",
+   "year": 2020,
+   "journal": "J Sports Sci",
+   "title": "The effects of strength and conditioning interventions on golf performance: A systematic review.",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/32723013/"
+  },
+  {
+   "id": "PMID:31469762",
+   "firstAuthor": "Ehlert A",
+   "year": 2019,
+   "journal": "J Strength Cond Res",
+   "title": "A Systematic Review of Golf Warm-ups: Behaviors, Injury, and Performance.",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/31469762/"
+  },
+  {
+   "id": "PMID:30135085",
+   "firstAuthor": "Bell DR",
+   "year": 2018,
+   "journal": "Pediatrics",
+   "title": "Sport Specialization and Risk of Overuse Injuries: A Systematic Review With Meta-analysis.",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/30135085/"
+  },
+  {
+   "id": "PMID:29968230",
+   "firstAuthor": "Silva LM",
+   "year": 2018,
+   "journal": "Sports Med",
+   "title": "Effects of Warm-Up, Post-Warm-Up, and Re-Warm-Up Strategies on Explosive Efforts in Team Sports: A Systematic Review.",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/29968230/"
+  },
+  {
+   "id": "PMID:26752509",
+   "firstAuthor": "Steffens D",
+   "year": 2016,
+   "journal": "JAMA Intern Med",
+   "title": "Prevention of Low Back Pain: A Systematic Review and Meta-analysis.",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/26752509/"
+  },
+  {
+   "id": "PMID:23734830",
+   "firstAuthor": "Towlson C",
+   "year": 2013,
+   "journal": "J Sports Sci",
+   "title": "Warm-up strategies of professional soccer players: practitioners' perspectives.",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/23734830/"
+  }
+ ]
+}

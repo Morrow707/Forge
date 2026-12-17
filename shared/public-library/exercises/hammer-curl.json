@@ -1,0 +1,51 @@
+{
+ "slug": "hammer-curl",
+ "videoId": "rL26GcHSje8",
+ "uses": [
+  {
+   "sportSlug": "football",
+   "program": "American Football Off-Season",
+   "seasonPhase": "off_season",
+   "part": "main",
+   "sets": 3,
+   "reps": "12",
+   "seconds": null,
+   "load": "RPE 7",
+   "rest": "45 s"
+  },
+  {
+   "sportSlug": "football",
+   "program": "American Football Off-Season",
+   "seasonPhase": "off_season",
+   "part": "main",
+   "sets": 3,
+   "reps": "10",
+   "seconds": null,
+   "load": "RPE 7",
+   "rest": "60 s"
+  },
+  {
+   "sportSlug": "wrestling",
+   "program": "Wrestling Off-Season",
+   "seasonPhase": "off_season",
+   "part": "main",
+   "sets": 3,
+   "reps": "12",
+   "seconds": null,
+   "load": "RPE 7",
+   "rest": "45 s"
+  },
+  {
+   "sportSlug": "wrestling",
+   "program": "Wrestling Off-Season",
+   "seasonPhase": "off_season",
+   "part": "main",
+   "sets": 3,
+   "reps": "10",
+   "seconds": null,
+   "load": "RPE 7",
+   "rest": "60 s"
+  }
+ ],
+ "swaps": []
+}

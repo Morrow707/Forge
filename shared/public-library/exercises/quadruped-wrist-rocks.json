@@ -1,0 +1,95 @@
+{
+ "slug": "quadruped-wrist-rocks",
+ "videoId": null,
+ "uses": [
+  {
+   "sportSlug": "tennis",
+   "program": "Tennis Game-Day Warm-Up",
+   "seasonPhase": null,
+   "part": "warmup",
+   "sets": 1,
+   "reps": "8",
+   "seconds": null,
+   "load": null,
+   "rest": null
+  },
+  {
+   "sportSlug": "golf",
+   "program": "Golf Game-Day Warm-Up",
+   "seasonPhase": null,
+   "part": "warmup",
+   "sets": 1,
+   "reps": "8",
+   "seconds": null,
+   "load": null,
+   "rest": null
+  },
+  {
+   "sportSlug": "cheer-and-dance",
+   "program": "Cheer and Dance Off-Season",
+   "seasonPhase": "off_season",
+   "part": "warmup",
+   "sets": 1,
+   "reps": "10",
+   "seconds": null,
+   "load": null,
+   "rest": null
+  },
+  {
+   "sportSlug": "cheer-and-dance",
+   "program": "Cheer and Dance Pre-Season",
+   "seasonPhase": "pre_season",
+   "part": "warmup",
+   "sets": 1,
+   "reps": "10",
+   "seconds": null,
+   "load": null,
+   "rest": null
+  },
+  {
+   "sportSlug": "cheer-and-dance",
+   "program": "Cheer and Dance In-Season",
+   "seasonPhase": "in_season",
+   "part": "warmup",
+   "sets": 1,
+   "reps": "10",
+   "seconds": null,
+   "load": null,
+   "rest": null
+  },
+  {
+   "sportSlug": "cheer-and-dance",
+   "program": "Cheer and Dance Post-Season",
+   "seasonPhase": "post_season",
+   "part": "warmup",
+   "sets": 1,
+   "reps": "10",
+   "seconds": null,
+   "load": null,
+   "rest": null
+  },
+  {
+   "sportSlug": "cheer-and-dance",
+   "program": "Cheer and Dance Game-Day Warm-Up",
+   "seasonPhase": null,
+   "part": "warmup",
+   "sets": 2,
+   "reps": "10",
+   "seconds": null,
+   "load": null,
+   "rest": null
+  },
+  {
+   "sportSlug": "cheer-and-dance",
+   "program": "Cheer and Dance Game-Day Warm-Up",
+   "seasonPhase": null,
+   "part": "warmup",
+   "sets": 1,
+   "reps": "8",
+   "seconds": null,
+   "load": null,
+   "rest": null
+  }
+ ],
+ "swaps": []
+}

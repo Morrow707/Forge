@@ -1,0 +1,106 @@
+{
+ "slug": "copenhagen-plank",
+ "videoId": "75Ftu1TNIbY",
+ "uses": [
+  {
+   "sportSlug": "football",
+   "program": "American Football Off-Season",
+   "seasonPhase": "off_season",
+   "part": "care",
+   "sets": 2,
+   "reps": "15 s each",
+   "seconds": null,
+   "load": "Bodyweight",
+   "rest": "45 s"
+  },
+  {
+   "sportSlug": "football",
+   "program": "American Football Pre-Season",
+   "seasonPhase": "pre_season",
+   "part": "care",
+   "sets": 2,
+   "reps": "15 s each",
+   "seconds": null,
+   "load": "Bodyweight",
+   "rest": "45 s"
+  },
+  {
+   "sportSlug": "wrestling",
+   "program": "Wrestling Off-Season",
+   "seasonPhase": "off_season",
+   "part": "care",
+   "sets": 2,
+   "reps": "15 s each",
+   "seconds": null,
+   "load": "Bodyweight",
+   "rest": "45 s"
+  },
+  {
+   "sportSlug": "wrestling",
+   "program": "Wrestling Pre-Season",
+   "seasonPhase": "pre_season",
+   "part": "care",
+   "sets": 2,
+   "reps": "15 s each",
+   "seconds": null,
+   "load": "Bodyweight",
+   "rest": "45 s"
+  },
+  {
+   "sportSlug": "ice-hockey",
+   "program": "Ice Hockey Off-Season",
+   "seasonPhase": "off_season",
+   "part": "care",
+   "sets": 2,
+   "reps": "15 s each",
+   "seconds": null,
+   "load": "Bodyweight",
+   "rest": "45 s"
+  },
+  {
+   "sportSlug": "ice-hockey",
+   "program": "Ice Hockey Pre-Season",
+   "seasonPhase": "pre_season",
+   "part": "care",
+   "sets": 2,
+   "reps": "15 s each",
+   "seconds": null,
+   "load": "Bodyweight",
+   "rest": "45 s"
+  },
+  {
+   "sportSlug": "ice-hockey",
+   "program": "Ice Hockey In-Season",
+   "seasonPhase": "in_season",
+   "part": "care",
+   "sets": 2,
+   "reps": "15 s each",
+   "seconds": null,
+   "load": "Bodyweight",
+   "rest": "45 s"
+  },
+  {
+   "sportSlug": "lacrosse",
+   "program": "Lacrosse Off-Season",
+   "seasonPhase": "off_season",
+   "part": "care",
+   "sets": 2,
+   "reps": "15 s each",
+   "seconds": null,
+   "load": "Bodyweight",
+   "rest": "45 s"
+  },
+  {
+   "sportSlug": "lacrosse",
+   "program": "Lacrosse Pre-Season",
+   "seasonPhase": "pre_season",
+   "part": "care",
+   "sets": 2,
+   "reps": "15 s each",
+   "seconds": null,
+   "load": "Bodyweight",
+   "rest": "45 s"
+  }
+ ],
+ "swaps": []
+}

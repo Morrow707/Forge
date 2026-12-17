@@ -1,0 +1,62 @@
+{
+ "slug": "hang-power-snatch",
+ "videoId": "yo0ydIUIER8",
+ "uses": [
+  {
+   "sportSlug": "track-throws",
+   "program": "Track Throws Off-Season",
+   "seasonPhase": "off_season",
+   "part": "warmup",
+   "sets": 3,
+   "reps": "3",
+   "seconds": null,
+   "load": null,
+   "rest": null
+  },
+  {
+   "sportSlug": "track-throws",
+   "program": "Track Throws Off-Season",
+   "seasonPhase": "off_season",
+   "part": "main",
+   "sets": 4,
+   "reps": "4",
+   "seconds": null,
+   "load": "60-70% 1RM",
+   "rest": "2 min"
+  },
+  {
+   "sportSlug": "track-throws",
+   "program": "Track Throws Off-Season",
+   "seasonPhase": "off_season",
+   "part": "main",
+   "sets": 5,
+   "reps": "3",
+   "seconds": null,
+   "load": "70-80% 1RM",
+   "rest": "2.5 min"
+  },
+  {
+   "sportSlug": "track-throws",
+   "program": "Track Throws In-Season",
+   "seasonPhase": "in_season",
+   "part": "warmup",
+   "sets": 3,
+   "reps": "3",
+   "seconds": null,
+   "load": null,
+   "rest": null
+  },
+  {
+   "sportSlug": "track-throws",
+   "program": "Track Throws In-Season",
+   "seasonPhase": "in_season",
+   "part": "main",
+   "sets": 3,
+   "reps": "2",
+   "seconds": null,
+   "load": "75-80% 1RM",
+   "rest": "2.5 min"
+  }
+ ],
+ "swaps": []
+}

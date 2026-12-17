@@ -1,0 +1,18 @@
+{
+ "slug": "assault-bike-intervals",
+ "videoId": "gbAuH5d5zWE",
+ "uses": [
+  {
+   "sportSlug": "ice-hockey",
+   "program": "Ice Hockey Game-Day Warm-Up",
+   "seasonPhase": null,
+   "part": "warmup",
+   "sets": 1,
+   "reps": null,
+   "seconds": 300,
+   "load": null,
+   "rest": null
+  }
+ ],
+ "swaps": []
+}

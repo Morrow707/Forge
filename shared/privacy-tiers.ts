@@ -73,8 +73,11 @@ export function ageLineForAi(
 export const TIER1_VIDEO_RETENTION_DAYS = 30;
 export const TIER2_VIDEO_RETENTION_DAYS = 90;
 
-// Master switch for the guardian-notice flag/badge feature (coach-facing
-// "this athlete is a minor, get a parent/guardian waiver on file" nudge --
+// Master switch for the coach-facing guardian notice: the notification a coach gets when a minor
+// joins their roster, and the badge on that athlete's profile. Since 2026-12-16 both say what the
+// guardian gate really does (shared/guardian-hold-notice.ts): every athlete under 18 is locked until
+// a parent or guardian finishes their own linked account. The history below is from when it was a
+// "get a parent/guardian waiver on file" nudge --
 // see users.requiresGuardianNotice and the "parental_notice_ack" consent
 // type, both already live). Built in full -- the notification, the coach-
 // facing badge, the "mark waiver on file" acknowledgment. Live as of
@@ -83,10 +86,9 @@ export const TIER2_VIDEO_RETENTION_DAYS = 90;
 // unconditionally at signup (see issueGuardianInviteIfNeeded in
 // server/auth.ts); this only controls the separate coach-facing nudge and
 // whether a coach's "waiver on file" acknowledgment gets logged. Never
-// described to a coach as "Forge requires a waiver" -- the wording used
-// throughout is deliberately a recommendation, not an enforced
-// requirement, same as every other "flag, don't decide" signal in this
-// app (health status, movement-screen flags).
+// described to a coach as "Forge requires a waiver" -- an outside waiver is
+// still not something Forge checks. What Forge DOES require, and now says so,
+// is the parent's own linked account (storage.athleteGateStatus).
 export const GUARDIAN_NOTICE_LIVE = true;
 
 export function videoRetentionDaysForTier(tier: PrivacyTier): number | null {

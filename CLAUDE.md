@@ -9019,6 +9019,74 @@ All on main, not yet in a TestFlight build (Scott is holding the upload).
   own swap already does. `season-programs.test.ts` (every name in every file against the visible
   library), `season-programs.itest.ts`. Client: `verify_build`.
 
+## 2026-12-16: A MINOR IS LOCKED UNTIL A PARENT LINKS, AND THE COACH IS NOW TOLD SO
+
+Scott, on a coach email reading "Gabi Gilbert may need a guardian waiver on file" about a
+17-year-old: "Should be gabi gilbert needs a guardian ... it should be mandatory." It already was:
+every athlete under 18 is held out of every /api path until a parent or guardian finishes their own
+linked account (`storage.athleteGateStatus`, the gate in routes.ts; under 13 also the card check).
+The coach-facing text was the August "recommend a waiver, mark it done" nudge, written before the
+gate. Now `shared/guardian-hold-notice.ts` is the one notice both signup paths send ("needs a parent
+or guardian before training on Forge"), the profile badge reads the gate itself (`hold`:
+waiting_on_guardian, waiting_on_card_check, needs_date_of_birth, clear) and has no button, and the
+coach "acknowledge" route is gone (it never unlocked anything). Old `parental_notice_ack` records
+stay. `shared/guardian-hold-notice.test.ts`, `server/a-minor-is-locked-and-the-coach-is-told-so.itest.ts`.
+Client half (the badge): `verify_build`, batches.
+
+## 2026-12-16: THE SEO PASS -- 298 PAGES WITH THEIR WORDS IN THE HTML, AND NOTHING INVENTED
+
+Scott's brief: index the marketing pages correctly, rank for coach search terms, be quotable by AI
+search, "do not invent facts, numbers, testimonials or features".
+- **Home page:** title "Strength & Conditioning Software for Coaches | Forge" (`fullTitle` leaves a
+  title ending "| Forge" alone; seo-head.test.ts allows it for "/" only), a keyword H1 with the old
+  slogan as a tagline, one quotable summary paragraph, a VISIBLE pricing table (rows stack on a
+  phone; the camera plan's row keeps the purchase warning), a five-question FAQ with FAQPage JSON-LD
+  from the same list (`shared/home-faq.ts`), links to every hub. The analytics section no longer sells
+  a camera number; `/camera-validation` carries a status line. Web pages allow zoom; `index.html`
+  (the native app's entry) keeps the locked viewport (`renderRouteHtml(..., allowZoom)`).
+- **New pages, generated from the app's own data, never written for the web:** `/exercises` and
+  `/exercises/:slug` (the visible library in server/seed.ts plus the 32 drills of server/seed-data/library-review-2026-11-22.ts, 308 pages; cues are its instruction text, and a return-to-training drill shows the app's clinician caution word for word), `/sports`
+  and 7 `/sports/<sport>-strength-and-conditioning` (Forge's season programs), `/ncaa-cara-hour-tracking`
+  (the CARA code as it stands), `/about`. Run `npx tsx scripts/generate-public-library.ts` after editing
+  the library or the season programs; `shared/public-library.test.ts` fails while the committed JSON and
+  a fresh build differ, and refuses a cue the seed does not say. These routes live in
+  `shared/public-library-routes.ts` (ALL_SEO_ROUTES), NOT in PUBLIC_ROUTES, which is on the first paint.
+- **They are lazy chunks.** `PrerenderedOrSpinner` (App.tsx) redraws the server's markup until the
+  chunk lands, so a visitor never sees a spinner over a page they are reading
+  (`prerenderedHtmlFor` in lib/prerendered-boot.ts).
+- **Proof is Scott's:** `shared/site-proof.ts` starts empty; an empty slot draws "[ADD PROOF]" only in
+  development or with `?proof` in the address, never in the prerendered HTML. Never fill it with
+  anything but real words given with permission.
+- `sameAs` (App Store, Instagram) and `SITE_SUPPORT_EMAIL` are in `shared/site-facts.ts`;
+  `FORGE_CONTACT_EMAIL` (the legal documents' address) is unchanged.
+- **Speed:** screenshots carry width/height and 800w/1600w WebP srcset
+  (`scripts/make-responsive-marketing-images.py`, sizes in `shared/marketing-images.json`), the hero
+  preload has imagesrcset; a metric-matched "Barlow Condensed Fallback" face (size-adjust 67.46%, from
+  fontTools); the signup chunk is fetched on "/" only when a pointer, finger or focus reaches a signup
+  link. Eager budget 588 kB / 179 kB gzipped, cause in bundle-budget.test.ts.
+- **The sport pages, same day, second pass:** all 20 sports with season programs have a page
+  (`PUBLIC_SPORTS` in shared/public-library.ts is slug and name only, because the home page is on
+  the first paint; what the generator needs per sport is in shared/public-sport-defs.ts). Each page
+  shows every block, day, warm-up, set, rep, load and rest, the position versions, the girls'-team
+  drills, the post-season guidance and the PubMed papers the programs cite (from
+  server/seed-data/research-review). Each sport's data is its own file and chunk
+  (shared/public-library/sports/<slug>.json, loaded by client/src/lib/sport-program-data.ts). The
+  questions at the bottom are built from the program data by shared/sport-faq.ts and are the
+  FAQPage markup word for word (sport-faqs.json). Titles are "<Sport> Strength & Conditioning
+  Program | Forge" (60 characters or fewer). Print opens every day and prints dark on white.
+  Exercise pages link to the sport programs that use them (`inSportPrograms`).
+- **Third pass, same day:** each exercise page loads its own detail file
+  (shared/public-library/exercises/<slug>.json, `client/src/lib/page-data-loader.ts`): how every
+  season program prescribes it, the position swaps that use it, and the library's ExLib demo video
+  (a picture until tapped, then youtube-nocookie). **Position pages:** `/sports/<sport>-strength-and-conditioning/<position>`
+  for the 41 position or event versions that swap or add something (a version that changes nothing
+  would repeat the sport page); the swaps are applied to the main work and the care drills added
+  after it, as `shared/season-program-layers.ts` does in the app. `llms.txt` is generated with
+  robots.txt and the sitemap (`llmsTxt` in shared/seo-files.ts): each line is a page's own title and
+  description, opening with the home page summary (`FORGE_SUMMARY`, held equal to landing.tsx).
+- **Not code:** http://www takes two hops because Render redirects at its edge before the server sees
+  the request; one hop needs Cloudflare (or similar) in front of the domain.
+
 ## 2026-11-22: THE ATHLETIC TRAINER IS A KIND OF STAFF MEMBER, NOT A FIFTH ROLE
 
 Scott approved it: a school's athletic trainer joins the program like an assistant coach (the head

@@ -2,8 +2,10 @@ import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { PUBLIC_ROUTES, NOINDEX_PREFIXES, AUTHED_PREFIXES } from "./public-routes";
+import { ALL_SEO_ROUTES } from "./public-library-routes";
+import { FORGE_SAME_AS, FORGE_SUMMARY } from "./site-facts";
 import { renderRouteHtml, renderAppShell, fullTitle, pngSize, SITE_NAME } from "./prerender-head";
-import { sitemapXml, robotsTxt, DEFAULT_ORIGIN } from "./seo-files";
+import { sitemapXml, robotsTxt, llmsTxt, DEFAULT_ORIGIN } from "./seo-files";
 import { FREE_AGENT_TIERS, FREE_AGENT_TIER_ORDER } from "./free-agent-tiers";
 
 /** WHAT EVERY PUBLIC PAGE'S HEAD SAYS, checked without a build.
@@ -17,7 +19,8 @@ import { FREE_AGENT_TIERS, FREE_AGENT_TIER_ORDER } from "./free-agent-tiers";
  */
 const ROOT = join(__dirname, "..");
 const TEMPLATE = readFileSync(join(ROOT, "client", "index.html"), "utf8");
-const routes = PUBLIC_ROUTES.filter((r) => r.index);
+// Every crawlable page, the generated exercise, sport, CARA and About pages included (2026-12-16).
+const routes = ALL_SEO_ROUTES.filter((r) => r.index);
 
 function imageSizeOf(imagePath: string) {
   try {
@@ -50,8 +53,12 @@ describe("every prerendered public page", () => {
   it("has a title nothing else on the site shares", () => {
     const titles = pages.map((p) => title(p.html));
     expect(new Set(titles).size).toBe(titles.length);
+    // The home page carries the short brand after the search term (Scott's title, 2026-12-16:
+    // "Strength & Conditioning Software for Coaches | Forge"); every other page the full name.
+    // The sport pages do the same (2026-12-16): "Baseball Strength & Conditioning Program | Forge".
     for (const p of pages) {
-      expect(title(p.html), p.route.path).toContain("Forge Performance Systems");
+      const short = p.route.path === "/" || p.route.title.endsWith("| Forge");
+      expect(title(p.html), p.route.path).toContain(short ? "| Forge" : "Forge Performance Systems");
     }
   });
 
@@ -65,8 +72,14 @@ describe("every prerendered public page", () => {
     // so the brand is what gets truncated, never the words that say which page this is. 35 for
     // the page part keeps at least "| Forge Perf" visible; the home page carries the brand itself.
     for (const r of routes) {
-      const page = r.path === "/" ? r.title.replace(/^Forge Performance Systems:?\s*/, "") : r.title;
-      expect(page.length, `${r.path} title "${r.title}"`).toBeLessThanOrEqual(35);
+      if (r.path === "/" || r.title.endsWith("| Forge")) {
+        // The home page and the sport pages are their own whole title, search term first, inside
+        // Google's ~60 characters.
+        expect(fullTitle(r.title), `${r.path} title is left as written`).toBe(r.title);
+        expect(r.title.length, `${r.path} title`).toBeLessThanOrEqual(60);
+        continue;
+      }
+      expect(r.title.length, `${r.path} title "${r.title}"`).toBeLessThanOrEqual(35);
       expect(fullTitle(r.title).length, `${r.path} full title`).toBeLessThanOrEqual(70);
       expect(fullTitle(r.title).split("Forge Performance Systems").length, `${r.path} brand doubled`).toBe(2);
     }
@@ -178,7 +191,10 @@ describe("the structured data", () => {
     // that implies otherwise is worse than none.
     for (const p of pages) {
       const text = JSON.stringify(jsonLd(p.html)).toLowerCase();
-      expect(text, p.route.path).not.toMatch(/aggregaterating|reviewcount|ratingvalue|"review"|sameas|accura/);
+      expect(text, p.route.path).not.toMatch(/aggregaterating|reviewcount|ratingvalue|"review"|accura/);
+      // sameAs names only profiles that exist (shared/site-facts.ts, 2026-12-16), never a guess.
+      const org = jsonLd(p.html)["@graph"].find((n: { "@type": string }) => n["@type"] === "Organization");
+      expect(org.sameAs, p.route.path).toEqual(FORGE_SAME_AS);
     }
   });
 
@@ -191,6 +207,9 @@ describe("the structured data", () => {
 });
 
 describe("robots.txt", () => {
+  it("no longer says Forge is in beta", () => {
+    expect(robotsTxt(DEFAULT_ORIGIN).toLowerCase()).not.toContain("beta");
+  });
   const robots = robotsTxt(DEFAULT_ORIGIN);
 
   it("disallows the signed-in app, the API and the token landings, and allows the rest", () => {
@@ -206,6 +225,28 @@ describe("robots.txt", () => {
 
   it("names the sitemap by its full URL", () => {
     expect(robots).toContain(`Sitemap: ${DEFAULT_ORIGIN}/sitemap.xml`);
+  });
+});
+
+describe("llms.txt", () => {
+  const llms = llmsTxt(DEFAULT_ORIGIN);
+  it("opens with the home page's own summary, word for word", () => {
+    const landing = readFileSync(join(__dirname, "..", "client", "src", "pages", "landing.tsx"), "utf8");
+    expect(landing).toContain(FORGE_SUMMARY);
+    expect(llms).toContain(`> ${FORGE_SUMMARY}`);
+  });
+  it("names only indexable public pages, each with the title and description its head carries", () => {
+    // One link line: "- [title](url): description". Matches "- [Pricing](https://x/pricing): What".
+    // https://regex101.com/?regex=%5E-%20%5C%5B(.%2B%3F)%5C%5D%5C((%5B%5E)%5D%2B)%5C)%3A%20(.%2B)%24&testString=-%20%5BPricing%5D(https%3A%2F%2Fx%2Fpricing)%3A%20What
+    const links = Array.from(llms.matchAll(/^- \[(.+?)\]\(([^)]+)\): (.+)$/gm));
+    expect(links.length).toBeGreaterThan(20);
+    links.forEach(([, title, url, description]) => {
+      const route = ALL_SEO_ROUTES.find((r) => `${DEFAULT_ORIGIN}${r.path}` === url);
+      expect(route, url).toBeDefined();
+      expect(route?.index, url).toBe(true);
+      expect(title).toBe(route?.title);
+      expect(description).toBe(route?.description);
+    });
   });
 });
 

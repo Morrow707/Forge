@@ -1,0 +1,73 @@
+{
+ "slug": "mcgill-curl-up",
+ "videoId": null,
+ "uses": [
+  {
+   "sportSlug": "swimming",
+   "program": "Swimming Off-Season",
+   "seasonPhase": "off_season",
+   "part": "main",
+   "sets": 3,
+   "reps": "8",
+   "seconds": null,
+   "load": "Bodyweight",
+   "rest": "45 s"
+  },
+  {
+   "sportSlug": "swimming",
+   "program": "Swimming Pre-Season",
+   "seasonPhase": "pre_season",
+   "part": "main",
+   "sets": 2,
+   "reps": "6",
+   "seconds": null,
+   "load": "Bodyweight",
+   "rest": "45 s"
+  },
+  {
+   "sportSlug": "swimming",
+   "program": "Swimming In-Season",
+   "seasonPhase": "in_season",
+   "part": "main",
+   "sets": 2,
+   "reps": "6",
+   "seconds": null,
+   "load": "Bodyweight",
+   "rest": "45 s"
+  },
+  {
+   "sportSlug": "rowing",
+   "program": "Rowing Off-Season",
+   "seasonPhase": "off_season",
+   "part": "care",
+   "sets": 2,
+   "reps": "6, 10 s holds",
+   "seconds": null,
+   "load": "Bodyweight",
+   "rest": "60 s"
+  },
+  {
+   "sportSlug": "rowing",
+   "program": "Rowing Pre-Season",
+   "seasonPhase": "pre_season",
+   "part": "care",
+   "sets": 2,
+   "reps": "6, 10 s holds",
+   "seconds": null,
+   "load": "Bodyweight",
+   "rest": "60 s"
+  },
+  {
+   "sportSlug": "rowing",
+   "program": "Rowing In-Season",
+   "seasonPhase": "in_season",
+   "part": "care",
+   "sets": 2,
+   "reps": "6, 10 s holds",
+   "seconds": null,
+   "load": "Bodyweight",
+   "rest": "60 s"
+  }
+ ],
+ "swaps": []
+}

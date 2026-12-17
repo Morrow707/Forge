@@ -15,11 +15,16 @@ import { jsonLdForRoute } from "./structured-data";
 export const SITE_NAME = "Forge Performance Systems";
 export const DEFAULT_SHARE_IMAGE = "/marketing/shot-dashboard.png";
 
+/** The viewport a web page gets: no maximum-scale, no user-scalable=no. */
+export const MARKETING_VIEWPORT = "width=device-width, initial-scale=1.0, viewport-fit=cover";
+
 export const esc = (s: string) =>
   s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
 export function fullTitle(title: string): string {
-  return title.includes(SITE_NAME) ? title : `${title} | ${SITE_NAME}`;
+  // A title that already ends in the short brand ("... | Forge", the home page since 2026-12-16)
+  // keeps it: appending the long name would push the search term out of the visible snippet.
+  return title.includes(SITE_NAME) || title.endsWith("| Forge") ? title : `${title} | ${SITE_NAME}`;
 }
 
 function replaceOrFail(html: string, pattern: RegExp, replacement: string, what: string): string {
@@ -42,6 +47,10 @@ export function renderRouteHtml(
    * a crawler that runs no JavaScript reads the page's words. Omitted for a route whose content
    * is only known at runtime (the legal documents), which keeps the empty root. */
   body?: string,
+  /** Let the visitor zoom (2026-12-16). index.html is also the native app's entry, where pinch
+   * zoom is switched off on purpose, so it keeps the locked viewport; every per-route web file is
+   * a marketing or legal page, where blocking zoom fails WCAG 1.4.4 and Lighthouse. */
+  allowZoom = false,
 ): string {
   const base = origin.replace(/\/$/, "");
   const title = fullTitle(route.title);
@@ -72,6 +81,13 @@ export function renderRouteHtml(
       [/<meta property="og:image:height" content="[^"]*"\s*\/>/, `<meta property="og:image:height" content="${size.height}" />`, "og:image:height"],
     );
   }
+  if (allowZoom) {
+    swaps.push([
+      /<meta name="viewport" content="[^"]*"\s*\/>/,
+      `<meta name="viewport" content="${MARKETING_VIEWPORT}" />`,
+      "the viewport tag",
+    ]);
+  }
   for (const [pattern, replacement, what] of swaps) {
     html = replaceOrFail(html, pattern, replacement, what);
   }
@@ -81,7 +97,10 @@ export function renderRouteHtml(
   const extras: string[] = [];
   if (route.preload) {
     const type = route.preload.endsWith(".webp") ? "image/webp" : "image/png";
-    extras.push(`<link rel="preload" as="image" href="${esc(route.preload)}" type="${type}" fetchpriority="high" />`);
+    const responsive = route.preloadSrcset
+      ? ` imagesrcset="${esc(route.preloadSrcset)}" imagesizes="${esc(route.preloadSizes ?? "100vw")}"`
+      : "";
+    extras.push(`<link rel="preload" as="image" href="${esc(route.preload)}"${responsive} type="${type}" fetchpriority="high" />`);
   }
   // "</" inside a JSON string would close the script element early; escape it as JSON allows.
   const json = JSON.stringify(jsonLdForRoute(base, route, image)).replace(/<\//g, "<\\/");

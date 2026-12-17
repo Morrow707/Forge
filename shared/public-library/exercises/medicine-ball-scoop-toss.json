@@ -1,0 +1,93 @@
+{
+ "slug": "medicine-ball-scoop-toss",
+ "videoId": null,
+ "uses": [
+  {
+   "sportSlug": "baseball",
+   "program": "Baseball Pre-Season",
+   "seasonPhase": "pre_season",
+   "part": "main",
+   "sets": 4,
+   "reps": "4 each side",
+   "seconds": null,
+   "load": "Bodyweight",
+   "rest": "2 min"
+  },
+  {
+   "sportSlug": "softball",
+   "program": "Softball Pre-Season",
+   "seasonPhase": "pre_season",
+   "part": "main",
+   "sets": 4,
+   "reps": "4 each side",
+   "seconds": null,
+   "load": "Bodyweight",
+   "rest": "2 min"
+  },
+  {
+   "sportSlug": "track-throws",
+   "program": "Track Throws Off-Season",
+   "seasonPhase": "off_season",
+   "part": "main",
+   "sets": 4,
+   "reps": "4",
+   "seconds": null,
+   "load": "4-6 kg ball",
+   "rest": "2 min"
+  },
+  {
+   "sportSlug": "track-throws",
+   "program": "Track Throws Pre-Season",
+   "seasonPhase": "pre_season",
+   "part": "main",
+   "sets": 4,
+   "reps": "4",
+   "seconds": null,
+   "load": "4-6 kg ball",
+   "rest": "2 min"
+  },
+  {
+   "sportSlug": "golf",
+   "program": "Golf Pre-Season",
+   "seasonPhase": "pre_season",
+   "part": "main",
+   "sets": 3,
+   "reps": "4 each side",
+   "seconds": null,
+   "load": "Bodyweight",
+   "rest": "2 min"
+  }
+ ],
+ "swaps": [
+  {
+   "sportSlug": "wrestling",
+   "program": "Wrestling Off-Season",
+   "position": "heavier weight classes",
+   "replace": "Box Jump",
+   "with": "Medicine Ball Scoop Toss",
+   "reason": "The same hip extension with fewer hard landings for heavier athletes.",
+   "replaceSlug": "box-jump",
+   "withSlug": "medicine-ball-scoop-toss"
+  },
+  {
+   "sportSlug": "wrestling",
+   "program": "Wrestling Pre-Season",
+   "position": "heavier weight classes",
+   "replace": "Box Jump",
+   "with": "Medicine Ball Scoop Toss",
+   "reason": "The same hip extension with fewer hard landings for heavier athletes.",
+   "replaceSlug": "box-jump",
+   "withSlug": "medicine-ball-scoop-toss"
+  },
+  {
+   "sportSlug": "wrestling",
+   "program": "Wrestling In-Season",
+   "position": "heavier weight classes",
+   "replace": "Box Jump",
+   "with": "Medicine Ball Scoop Toss",
+   "reason": "The same hip extension with fewer hard landings for heavier athletes.",
+   "replaceSlug": "box-jump",
+   "withSlug": "medicine-ball-scoop-toss"
+  }
+ ]
+}

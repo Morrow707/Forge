@@ -1,0 +1,183 @@
+{
+ "slug": "side-lying-dumbbell-external-rotation",
+ "videoId": "Z3xj7tWjNwU",
+ "uses": [
+  {
+   "sportSlug": "baseball",
+   "program": "Baseball Off-Season",
+   "seasonPhase": "off_season",
+   "part": "care",
+   "sets": 2,
+   "reps": "12 each side",
+   "seconds": null,
+   "load": "Light dumbbell",
+   "rest": "45 s"
+  },
+  {
+   "sportSlug": "baseball",
+   "program": "Baseball Pre-Season",
+   "seasonPhase": "pre_season",
+   "part": "care",
+   "sets": 2,
+   "reps": "12 each side",
+   "seconds": null,
+   "load": "Light dumbbell",
+   "rest": "45 s"
+  },
+  {
+   "sportSlug": "baseball",
+   "program": "Baseball In-Season",
+   "seasonPhase": "in_season",
+   "part": "care",
+   "sets": 2,
+   "reps": "12 each side",
+   "seconds": null,
+   "load": "Light dumbbell",
+   "rest": "45 s"
+  },
+  {
+   "sportSlug": "baseball",
+   "program": "Baseball Post-Season",
+   "seasonPhase": "post_season",
+   "part": "care",
+   "sets": 2,
+   "reps": "12 each side",
+   "seconds": null,
+   "load": "Light dumbbell",
+   "rest": "45 s"
+  },
+  {
+   "sportSlug": "softball",
+   "program": "Softball Off-Season",
+   "seasonPhase": "off_season",
+   "part": "care",
+   "sets": 2,
+   "reps": "12 each side",
+   "seconds": null,
+   "load": "Light dumbbell",
+   "rest": "45 s"
+  },
+  {
+   "sportSlug": "softball",
+   "program": "Softball Pre-Season",
+   "seasonPhase": "pre_season",
+   "part": "care",
+   "sets": 2,
+   "reps": "12 each side",
+   "seconds": null,
+   "load": "Light dumbbell",
+   "rest": "45 s"
+  },
+  {
+   "sportSlug": "softball",
+   "program": "Softball In-Season",
+   "seasonPhase": "in_season",
+   "part": "care",
+   "sets": 2,
+   "reps": "12 each side",
+   "seconds": null,
+   "load": "Light dumbbell",
+   "rest": "45 s"
+  },
+  {
+   "sportSlug": "softball",
+   "program": "Softball Post-Season",
+   "seasonPhase": "post_season",
+   "part": "care",
+   "sets": 2,
+   "reps": "12 each side",
+   "seconds": null,
+   "load": "Light dumbbell",
+   "rest": "45 s"
+  },
+  {
+   "sportSlug": "track-throws",
+   "program": "Track Throws Off-Season",
+   "seasonPhase": "off_season",
+   "part": "care",
+   "sets": 2,
+   "reps": "12 each side",
+   "seconds": null,
+   "load": "RPE 6",
+   "rest": "60 s"
+  },
+  {
+   "sportSlug": "track-throws",
+   "program": "Track Throws Pre-Season",
+   "seasonPhase": "pre_season",
+   "part": "care",
+   "sets": 2,
+   "reps": "12 each side",
+   "seconds": null,
+   "load": "RPE 6",
+   "rest": "60 s"
+  },
+  {
+   "sportSlug": "track-throws",
+   "program": "Track Throws In-Season",
+   "seasonPhase": "in_season",
+   "part": "care",
+   "sets": 2,
+   "reps": "12 each side",
+   "seconds": null,
+   "load": "RPE 6",
+   "rest": "60 s"
+  },
+  {
+   "sportSlug": "track-throws",
+   "program": "Track Throws Post-Season",
+   "seasonPhase": "post_season",
+   "part": "care",
+   "sets": 2,
+   "reps": "12 each side",
+   "seconds": null,
+   "load": "RPE 5",
+   "rest": "60 s"
+  },
+  {
+   "sportSlug": "swimming",
+   "program": "Swimming Off-Season",
+   "seasonPhase": "off_season",
+   "part": "care",
+   "sets": 2,
+   "reps": "15 each side",
+   "seconds": null,
+   "load": "RPE 6",
+   "rest": "60 s"
+  },
+  {
+   "sportSlug": "swimming",
+   "program": "Swimming Pre-Season",
+   "seasonPhase": "pre_season",
+   "part": "care",
+   "sets": 2,
+   "reps": "15 each side",
+   "seconds": null,
+   "load": "RPE 6",
+   "rest": "60 s"
+  },
+  {
+   "sportSlug": "swimming",
+   "program": "Swimming In-Season",
+   "seasonPhase": "in_season",
+   "part": "care",
+   "sets": 2,
+   "reps": "15 each side",
+   "seconds": null,
+   "load": "RPE 6",
+   "rest": "60 s"
+  },
+  {
+   "sportSlug": "swimming",
+   "program": "Swimming Post-Season",
+   "seasonPhase": "post_season",
+   "part": "care",
+   "sets": 2,
+   "reps": "12 each side",
+   "seconds": null,
+   "load": "RPE 5",
+   "rest": "60 s"
+  }
+ ],
+ "swaps": []
+}

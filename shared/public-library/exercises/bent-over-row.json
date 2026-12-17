@@ -1,0 +1,106 @@
+{
+ "slug": "bent-over-row",
+ "videoId": "PuLk6q2oT5g",
+ "uses": [
+  {
+   "sportSlug": "football",
+   "program": "American Football Off-Season",
+   "seasonPhase": "off_season",
+   "part": "main",
+   "sets": 3,
+   "reps": "10",
+   "seconds": null,
+   "load": "60-65% 1RM",
+   "rest": "75 s"
+  },
+  {
+   "sportSlug": "football",
+   "program": "American Football Off-Season",
+   "seasonPhase": "off_season",
+   "part": "main",
+   "sets": 3,
+   "reps": "6",
+   "seconds": null,
+   "load": "75-80% 1RM",
+   "rest": "2 min"
+  },
+  {
+   "sportSlug": "wrestling",
+   "program": "Wrestling Off-Season",
+   "seasonPhase": "off_season",
+   "part": "main",
+   "sets": 3,
+   "reps": "10",
+   "seconds": null,
+   "load": "60-65% 1RM",
+   "rest": "75 s"
+  },
+  {
+   "sportSlug": "wrestling",
+   "program": "Wrestling Off-Season",
+   "seasonPhase": "off_season",
+   "part": "main",
+   "sets": 3,
+   "reps": "6",
+   "seconds": null,
+   "load": "75-80% 1RM",
+   "rest": "2 min"
+  },
+  {
+   "sportSlug": "ice-hockey",
+   "program": "Ice Hockey Off-Season",
+   "seasonPhase": "off_season",
+   "part": "main",
+   "sets": 3,
+   "reps": "10",
+   "seconds": null,
+   "load": "60-65% 1RM",
+   "rest": "75 s"
+  },
+  {
+   "sportSlug": "ice-hockey",
+   "program": "Ice Hockey Off-Season",
+   "seasonPhase": "off_season",
+   "part": "main",
+   "sets": 3,
+   "reps": "6",
+   "seconds": null,
+   "load": "75-80% 1RM",
+   "rest": "2 min"
+  },
+  {
+   "sportSlug": "track-jumps",
+   "program": "Track Jumps Off-Season",
+   "seasonPhase": "off_season",
+   "part": "main",
+   "sets": 3,
+   "reps": "10",
+   "seconds": null,
+   "load": "RPE 7",
+   "rest": "75 s"
+  },
+  {
+   "sportSlug": "track-jumps",
+   "program": "Track Jumps Off-Season",
+   "seasonPhase": "off_season",
+   "part": "main",
+   "sets": 3,
+   "reps": "6",
+   "seconds": null,
+   "load": "RPE 8",
+   "rest": "2 min"
+  },
+  {
+   "sportSlug": "track-jumps",
+   "program": "Track Jumps Pre-Season",
+   "seasonPhase": "pre_season",
+   "part": "main",
+   "sets": 2,
+   "reps": "8",
+   "seconds": null,
+   "load": "RPE 7",
+   "rest": "60 s"
+  }
+ ],
+ "swaps": []
+}

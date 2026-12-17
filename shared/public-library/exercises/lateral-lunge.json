@@ -1,0 +1,370 @@
+{
+ "slug": "lateral-lunge",
+ "videoId": "Y4QME7_0Ufk",
+ "uses": [
+  {
+   "sportSlug": "baseball",
+   "program": "Baseball Off-Season",
+   "seasonPhase": "off_season",
+   "part": "main",
+   "sets": 3,
+   "reps": "8 each side",
+   "seconds": null,
+   "load": "RPE 7",
+   "rest": "90 s"
+  },
+  {
+   "sportSlug": "baseball",
+   "program": "Baseball Off-Season",
+   "seasonPhase": "off_season",
+   "part": "main",
+   "sets": 3,
+   "reps": "6 each side",
+   "seconds": null,
+   "load": "RPE 8",
+   "rest": "2 min"
+  },
+  {
+   "sportSlug": "softball",
+   "program": "Softball Off-Season",
+   "seasonPhase": "off_season",
+   "part": "main",
+   "sets": 3,
+   "reps": "8 each side",
+   "seconds": null,
+   "load": "RPE 7",
+   "rest": "90 s"
+  },
+  {
+   "sportSlug": "softball",
+   "program": "Softball Off-Season",
+   "seasonPhase": "off_season",
+   "part": "main",
+   "sets": 3,
+   "reps": "6 each side",
+   "seconds": null,
+   "load": "RPE 8",
+   "rest": "2 min"
+  },
+  {
+   "sportSlug": "volleyball",
+   "program": "Volleyball Off-Season",
+   "seasonPhase": "off_season",
+   "part": "main",
+   "sets": 3,
+   "reps": "8 each side",
+   "seconds": null,
+   "load": "RPE 7",
+   "rest": "90 s"
+  },
+  {
+   "sportSlug": "volleyball",
+   "program": "Volleyball Pre-Season",
+   "seasonPhase": "pre_season",
+   "part": "main",
+   "sets": 3,
+   "reps": "5 each side",
+   "seconds": null,
+   "load": "RPE 8",
+   "rest": "2 min"
+  },
+  {
+   "sportSlug": "soccer",
+   "program": "Soccer Off-Season",
+   "seasonPhase": "off_season",
+   "part": "main",
+   "sets": 3,
+   "reps": "8 each side",
+   "seconds": null,
+   "load": "RPE 7",
+   "rest": "90 s"
+  },
+  {
+   "sportSlug": "ice-hockey",
+   "program": "Ice Hockey Off-Season",
+   "seasonPhase": "off_season",
+   "part": "main",
+   "sets": 3,
+   "reps": "10 each",
+   "seconds": null,
+   "load": "RPE 7",
+   "rest": "75 s"
+  },
+  {
+   "sportSlug": "ice-hockey",
+   "program": "Ice Hockey Off-Season",
+   "seasonPhase": "off_season",
+   "part": "main",
+   "sets": 3,
+   "reps": "6 each",
+   "seconds": null,
+   "load": "RPE 8",
+   "rest": "2 min"
+  },
+  {
+   "sportSlug": "ice-hockey",
+   "program": "Ice Hockey Pre-Season",
+   "seasonPhase": "pre_season",
+   "part": "main",
+   "sets": 3,
+   "reps": "6 each",
+   "seconds": null,
+   "load": "RPE 7-8",
+   "rest": "90 s"
+  },
+  {
+   "sportSlug": "lacrosse",
+   "program": "Lacrosse Off-Season",
+   "seasonPhase": "off_season",
+   "part": "main",
+   "sets": 3,
+   "reps": "10 each",
+   "seconds": null,
+   "load": "RPE 7",
+   "rest": "75 s"
+  },
+  {
+   "sportSlug": "lacrosse",
+   "program": "Lacrosse Off-Season",
+   "seasonPhase": "off_season",
+   "part": "main",
+   "sets": 3,
+   "reps": "6 each",
+   "seconds": null,
+   "load": "RPE 8",
+   "rest": "2 min"
+  },
+  {
+   "sportSlug": "lacrosse",
+   "program": "Lacrosse Pre-Season",
+   "seasonPhase": "pre_season",
+   "part": "main",
+   "sets": 3,
+   "reps": "6 each",
+   "seconds": null,
+   "load": "RPE 7-8",
+   "rest": "90 s"
+  },
+  {
+   "sportSlug": "field-hockey",
+   "program": "Field Hockey Off-Season",
+   "seasonPhase": "off_season",
+   "part": "main",
+   "sets": 3,
+   "reps": "10 each",
+   "seconds": null,
+   "load": "RPE 7",
+   "rest": "75 s"
+  },
+  {
+   "sportSlug": "field-hockey",
+   "program": "Field Hockey Off-Season",
+   "seasonPhase": "off_season",
+   "part": "main",
+   "sets": 3,
+   "reps": "6 each",
+   "seconds": null,
+   "load": "RPE 8",
+   "rest": "2 min"
+  },
+  {
+   "sportSlug": "field-hockey",
+   "program": "Field Hockey Pre-Season",
+   "seasonPhase": "pre_season",
+   "part": "main",
+   "sets": 3,
+   "reps": "6 each",
+   "seconds": null,
+   "load": "RPE 7-8",
+   "rest": "90 s"
+  },
+  {
+   "sportSlug": "track-throws",
+   "program": "Track Throws Off-Season",
+   "seasonPhase": "off_season",
+   "part": "main",
+   "sets": 3,
+   "reps": "10 each side",
+   "seconds": null,
+   "load": "RPE 7",
+   "rest": "75 s"
+  },
+  {
+   "sportSlug": "track-throws",
+   "program": "Track Throws Off-Season",
+   "seasonPhase": "off_season",
+   "part": "main",
+   "sets": 3,
+   "reps": "6 each side",
+   "seconds": null,
+   "load": "RPE 8",
+   "rest": "2 min"
+  },
+  {
+   "sportSlug": "tennis",
+   "program": "Tennis Off-Season",
+   "seasonPhase": "off_season",
+   "part": "main",
+   "sets": 3,
+   "reps": "8 each side",
+   "seconds": null,
+   "load": "RPE 7",
+   "rest": "90 s"
+  },
+  {
+   "sportSlug": "tennis",
+   "program": "Tennis Off-Season",
+   "seasonPhase": "off_season",
+   "part": "main",
+   "sets": 3,
+   "reps": "6 each side",
+   "seconds": null,
+   "load": "RPE 8",
+   "rest": "2 min"
+  },
+  {
+   "sportSlug": "tennis",
+   "program": "Tennis Pre-Season",
+   "seasonPhase": "pre_season",
+   "part": "main",
+   "sets": 3,
+   "reps": "5 each side",
+   "seconds": null,
+   "load": "RPE 8",
+   "rest": "2 min"
+  },
+  {
+   "sportSlug": "golf",
+   "program": "Golf Off-Season",
+   "seasonPhase": "off_season",
+   "part": "main",
+   "sets": 3,
+   "reps": "8 each side",
+   "seconds": null,
+   "load": "RPE 7",
+   "rest": "90 s"
+  }
+ ],
+ "swaps": [
+  {
+   "sportSlug": "baseball",
+   "program": "Baseball Off-Season",
+   "position": "position players",
+   "replace": "Lateral Lunge",
+   "with": "Cossack Squat",
+   "reason": "Deeper side-to-side range for fielding ground balls.",
+   "replaceSlug": "lateral-lunge",
+   "withSlug": "cossack-squat"
+  },
+  {
+   "sportSlug": "softball",
+   "program": "Softball Off-Season",
+   "position": "position players",
+   "replace": "Lateral Lunge",
+   "with": "Cossack Squat",
+   "reason": "Deeper side-to-side range for fielding ground balls.",
+   "replaceSlug": "lateral-lunge",
+   "withSlug": "cossack-squat"
+  },
+  {
+   "sportSlug": "football",
+   "program": "American Football Off-Season",
+   "position": "skill players",
+   "replace": "Barbell Reverse Lunge",
+   "with": "Lateral Lunge",
+   "reason": "More side-to-side strength for cutting.",
+   "replaceSlug": "barbell-reverse-lunge",
+   "withSlug": "lateral-lunge"
+  },
+  {
+   "sportSlug": "football",
+   "program": "American Football Pre-Season",
+   "position": "skill players",
+   "replace": "Barbell Reverse Lunge",
+   "with": "Lateral Lunge",
+   "reason": "More side-to-side strength for cutting.",
+   "replaceSlug": "barbell-reverse-lunge",
+   "withSlug": "lateral-lunge"
+  },
+  {
+   "sportSlug": "football",
+   "program": "American Football In-Season",
+   "position": "skill players",
+   "replace": "Barbell Reverse Lunge",
+   "with": "Lateral Lunge",
+   "reason": "More side-to-side strength for cutting.",
+   "replaceSlug": "barbell-reverse-lunge",
+   "withSlug": "lateral-lunge"
+  },
+  {
+   "sportSlug": "soccer",
+   "program": "Soccer Off-Season",
+   "position": "goalkeeper",
+   "replace": "Bulgarian Split Squat",
+   "with": "Lateral Lunge",
+   "reason": "Keepers push off sideways into a dive; a lateral lunge trains that direction.",
+   "replaceSlug": "bulgarian-split-squat",
+   "withSlug": "lateral-lunge"
+  },
+  {
+   "sportSlug": "field-hockey",
+   "program": "Field Hockey Off-Season",
+   "position": "goalkeeper",
+   "replace": "Romanian Deadlift",
+   "with": "Lateral Lunge",
+   "reason": "Side-to-side leg strength for saves in pads.",
+   "replaceSlug": "romanian-deadlift",
+   "withSlug": "lateral-lunge"
+  },
+  {
+   "sportSlug": "field-hockey",
+   "program": "Field Hockey Pre-Season",
+   "position": "goalkeeper",
+   "replace": "Romanian Deadlift",
+   "with": "Lateral Lunge",
+   "reason": "Side-to-side leg strength for saves in pads.",
+   "replaceSlug": "romanian-deadlift",
+   "withSlug": "lateral-lunge"
+  },
+  {
+   "sportSlug": "field-hockey",
+   "program": "Field Hockey In-Season",
+   "position": "goalkeeper",
+   "replace": "Romanian Deadlift",
+   "with": "Lateral Lunge",
+   "reason": "Side-to-side leg strength for saves in pads.",
+   "replaceSlug": "romanian-deadlift",
+   "withSlug": "lateral-lunge"
+  },
+  {
+   "sportSlug": "track-sprints",
+   "program": "Track Sprints and Hurdles Off-Season",
+   "position": "Hurdles",
+   "replace": "Bulgarian Split Squat",
+   "with": "Lateral Lunge",
+   "reason": "Builds the trail-leg hip range the hurdle clearance asks for.",
+   "replaceSlug": "bulgarian-split-squat",
+   "withSlug": "lateral-lunge"
+  },
+  {
+   "sportSlug": "track-sprints",
+   "program": "Track Sprints and Hurdles Pre-Season",
+   "position": "Hurdles",
+   "replace": "Bulgarian Split Squat",
+   "with": "Lateral Lunge",
+   "reason": "Builds the trail-leg hip range the hurdle clearance asks for.",
+   "replaceSlug": "bulgarian-split-squat",
+   "withSlug": "lateral-lunge"
+  },
+  {
+   "sportSlug": "swimming",
+   "program": "Swimming Off-Season",
+   "position": "Breaststroke",
+   "replace": "Reverse Lunge",
+   "with": "Lateral Lunge",
+   "reason": "The whip kick loads the inside of the knee; side-to-side strength builds the hip and groin around it.",
+   "replaceSlug": "reverse-lunge",
+   "withSlug": "lateral-lunge"
+  }
+ ]
+}

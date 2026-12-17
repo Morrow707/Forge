@@ -1,0 +1,145 @@
+{
+ "slug": "bounding",
+ "videoId": "a1cGESn3EfE",
+ "uses": [
+  {
+   "sportSlug": "track-sprints",
+   "program": "Track Sprints and Hurdles Off-Season",
+   "seasonPhase": "off_season",
+   "part": "main",
+   "sets": 3,
+   "reps": "10",
+   "seconds": null,
+   "load": "Bodyweight",
+   "rest": "2 min"
+  },
+  {
+   "sportSlug": "track-sprints",
+   "program": "Track Sprints and Hurdles Off-Season",
+   "seasonPhase": "off_season",
+   "part": "main",
+   "sets": 4,
+   "reps": "10",
+   "seconds": null,
+   "load": "Bodyweight",
+   "rest": "2 min"
+  },
+  {
+   "sportSlug": "track-sprints",
+   "program": "Track Sprints and Hurdles Pre-Season",
+   "seasonPhase": "pre_season",
+   "part": "main",
+   "sets": 4,
+   "reps": "10",
+   "seconds": null,
+   "load": "Bodyweight",
+   "rest": "2 min"
+  },
+  {
+   "sportSlug": "track-jumps",
+   "program": "Track Jumps Off-Season",
+   "seasonPhase": "off_season",
+   "part": "main",
+   "sets": 4,
+   "reps": "10",
+   "seconds": null,
+   "load": "Bodyweight",
+   "rest": "2 min"
+  },
+  {
+   "sportSlug": "track-jumps",
+   "program": "Track Jumps Pre-Season",
+   "seasonPhase": "pre_season",
+   "part": "main",
+   "sets": 4,
+   "reps": "10",
+   "seconds": null,
+   "load": "Bodyweight",
+   "rest": "2 min"
+  },
+  {
+   "sportSlug": "cross-country",
+   "program": "Cross Country and Distance Off-Season",
+   "seasonPhase": "off_season",
+   "part": "main",
+   "sets": 3,
+   "reps": "8",
+   "seconds": null,
+   "load": "Bodyweight",
+   "rest": "2 min"
+  },
+  {
+   "sportSlug": "cross-country",
+   "program": "Cross Country and Distance Pre-Season",
+   "seasonPhase": "pre_season",
+   "part": "main",
+   "sets": 3,
+   "reps": "8",
+   "seconds": null,
+   "load": "Bodyweight",
+   "rest": "2 min"
+  }
+ ],
+ "swaps": [
+  {
+   "sportSlug": "track-sprints",
+   "program": "Track Sprints and Hurdles Off-Season",
+   "position": "Hurdles",
+   "replace": "Bounding",
+   "with": "Lateral Hurdle Hop",
+   "reason": "Rhythm over barriers; same contact count.",
+   "replaceSlug": "bounding",
+   "withSlug": "lateral-hurdle-hop"
+  },
+  {
+   "sportSlug": "track-sprints",
+   "program": "Track Sprints and Hurdles Pre-Season",
+   "position": "Hurdles",
+   "replace": "Bounding",
+   "with": "Lateral Hurdle Hop",
+   "reason": "Rhythm over barriers; same contact count.",
+   "replaceSlug": "bounding",
+   "withSlug": "lateral-hurdle-hop"
+  },
+  {
+   "sportSlug": "track-jumps",
+   "program": "Track Jumps Off-Season",
+   "position": "High Jump",
+   "replace": "Bounding",
+   "with": "Lateral Bound",
+   "reason": "The curved approach and one-foot vertical take-off ask for side-to-side control.",
+   "replaceSlug": "bounding",
+   "withSlug": "lateral-bound"
+  },
+  {
+   "sportSlug": "track-jumps",
+   "program": "Track Jumps Pre-Season",
+   "position": "High Jump",
+   "replace": "Bounding",
+   "with": "Lateral Bound",
+   "reason": "The curved approach and one-foot vertical take-off ask for side-to-side control.",
+   "replaceSlug": "bounding",
+   "withSlug": "lateral-bound"
+  },
+  {
+   "sportSlug": "cross-country",
+   "program": "Cross Country and Distance Off-Season",
+   "position": "Long Distance and Cross Country",
+   "replace": "Bounding",
+   "with": "Squat Jump",
+   "reason": "Fewer, softer contacts on top of the highest running volume.",
+   "replaceSlug": "bounding",
+   "withSlug": "squat-jump"
+  },
+  {
+   "sportSlug": "cross-country",
+   "program": "Cross Country and Distance Pre-Season",
+   "position": "Long Distance and Cross Country",
+   "replace": "Bounding",
+   "with": "Squat Jump",
+   "reason": "Fewer, softer contacts on top of the highest running volume.",
+   "replaceSlug": "bounding",
+   "withSlug": "squat-jump"
+  }
+ ]
+}

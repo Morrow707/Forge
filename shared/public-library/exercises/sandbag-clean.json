@@ -1,0 +1,40 @@
+{
+ "slug": "sandbag-clean",
+ "videoId": null,
+ "uses": [
+  {
+   "sportSlug": "wrestling",
+   "program": "Wrestling Off-Season",
+   "seasonPhase": "off_season",
+   "part": "main",
+   "sets": 3,
+   "reps": "6",
+   "seconds": null,
+   "load": "RPE 7",
+   "rest": "75 s"
+  },
+  {
+   "sportSlug": "wrestling",
+   "program": "Wrestling Off-Season",
+   "seasonPhase": "off_season",
+   "part": "main",
+   "sets": 3,
+   "reps": "4",
+   "seconds": null,
+   "load": "RPE 8",
+   "rest": "2 min"
+  },
+  {
+   "sportSlug": "wrestling",
+   "program": "Wrestling Pre-Season",
+   "seasonPhase": "pre_season",
+   "part": "main",
+   "sets": 3,
+   "reps": "4",
+   "seconds": null,
+   "load": "RPE 7-8",
+   "rest": "90 s"
+  }
+ ],
+ "swaps": []
+}

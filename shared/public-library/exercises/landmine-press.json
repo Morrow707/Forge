@@ -1,0 +1,284 @@
+{
+ "slug": "landmine-press",
+ "videoId": "Xik8zBtMCVk",
+ "uses": [
+  {
+   "sportSlug": "baseball",
+   "program": "Baseball Pre-Season",
+   "seasonPhase": "pre_season",
+   "part": "main",
+   "sets": 3,
+   "reps": "5",
+   "seconds": null,
+   "load": "RPE 8",
+   "rest": "2 min"
+  },
+  {
+   "sportSlug": "baseball",
+   "program": "Baseball In-Season",
+   "seasonPhase": "in_season",
+   "part": "main",
+   "sets": 2,
+   "reps": "5",
+   "seconds": null,
+   "load": "RPE 7",
+   "rest": "2 min"
+  },
+  {
+   "sportSlug": "softball",
+   "program": "Softball Pre-Season",
+   "seasonPhase": "pre_season",
+   "part": "main",
+   "sets": 3,
+   "reps": "5",
+   "seconds": null,
+   "load": "RPE 8",
+   "rest": "2 min"
+  },
+  {
+   "sportSlug": "softball",
+   "program": "Softball In-Season",
+   "seasonPhase": "in_season",
+   "part": "main",
+   "sets": 2,
+   "reps": "5",
+   "seconds": null,
+   "load": "RPE 7",
+   "rest": "2 min"
+  },
+  {
+   "sportSlug": "football",
+   "program": "American Football Off-Season",
+   "seasonPhase": "off_season",
+   "part": "main",
+   "sets": 3,
+   "reps": "10 each",
+   "seconds": null,
+   "load": "RPE 7",
+   "rest": "75 s"
+  },
+  {
+   "sportSlug": "football",
+   "program": "American Football Off-Season",
+   "seasonPhase": "off_season",
+   "part": "main",
+   "sets": 3,
+   "reps": "6 each",
+   "seconds": null,
+   "load": "RPE 8",
+   "rest": "2 min"
+  },
+  {
+   "sportSlug": "volleyball",
+   "program": "Volleyball Off-Season",
+   "seasonPhase": "off_season",
+   "part": "main",
+   "sets": 3,
+   "reps": "6",
+   "seconds": null,
+   "load": "RPE 8",
+   "rest": "2 min"
+  },
+  {
+   "sportSlug": "volleyball",
+   "program": "Volleyball Pre-Season",
+   "seasonPhase": "pre_season",
+   "part": "main",
+   "sets": 4,
+   "reps": "4",
+   "seconds": null,
+   "load": "RPE 8",
+   "rest": "2 min"
+  },
+  {
+   "sportSlug": "volleyball",
+   "program": "Volleyball In-Season",
+   "seasonPhase": "in_season",
+   "part": "main",
+   "sets": 3,
+   "reps": "4",
+   "seconds": null,
+   "load": "RPE 7",
+   "rest": "2 min"
+  },
+  {
+   "sportSlug": "ice-hockey",
+   "program": "Ice Hockey Off-Season",
+   "seasonPhase": "off_season",
+   "part": "main",
+   "sets": 3,
+   "reps": "10 each",
+   "seconds": null,
+   "load": "RPE 7",
+   "rest": "75 s"
+  },
+  {
+   "sportSlug": "ice-hockey",
+   "program": "Ice Hockey Off-Season",
+   "seasonPhase": "off_season",
+   "part": "main",
+   "sets": 3,
+   "reps": "6 each",
+   "seconds": null,
+   "load": "RPE 8",
+   "rest": "2 min"
+  },
+  {
+   "sportSlug": "lacrosse",
+   "program": "Lacrosse Off-Season",
+   "seasonPhase": "off_season",
+   "part": "main",
+   "sets": 3,
+   "reps": "10 each",
+   "seconds": null,
+   "load": "RPE 7",
+   "rest": "75 s"
+  },
+  {
+   "sportSlug": "lacrosse",
+   "program": "Lacrosse Off-Season",
+   "seasonPhase": "off_season",
+   "part": "main",
+   "sets": 3,
+   "reps": "6 each",
+   "seconds": null,
+   "load": "RPE 8",
+   "rest": "2 min"
+  },
+  {
+   "sportSlug": "rugby",
+   "program": "Rugby Off-Season",
+   "seasonPhase": "off_season",
+   "part": "main",
+   "sets": 3,
+   "reps": "10 each",
+   "seconds": null,
+   "load": "RPE 7",
+   "rest": "75 s"
+  },
+  {
+   "sportSlug": "rugby",
+   "program": "Rugby Off-Season",
+   "seasonPhase": "off_season",
+   "part": "main",
+   "sets": 3,
+   "reps": "6 each",
+   "seconds": null,
+   "load": "RPE 8",
+   "rest": "2 min"
+  },
+  {
+   "sportSlug": "rugby",
+   "program": "Rugby In-Season",
+   "seasonPhase": "in_season",
+   "part": "main",
+   "sets": 2,
+   "reps": "6 each",
+   "seconds": null,
+   "load": "RPE 7",
+   "rest": "90 s"
+  }
+ ],
+ "swaps": [
+  {
+   "sportSlug": "baseball",
+   "program": "Baseball Off-Season",
+   "position": "pitcher",
+   "replace": "Barbell Shoulder Press",
+   "with": "Landmine Press",
+   "reason": "The angled press keeps pitching shoulders out of a heavy overhead position.",
+   "replaceSlug": "barbell-shoulder-press",
+   "withSlug": "landmine-press"
+  },
+  {
+   "sportSlug": "softball",
+   "program": "Softball Off-Season",
+   "position": "pitcher",
+   "replace": "Barbell Shoulder Press",
+   "with": "Landmine Press",
+   "reason": "The angled press keeps pitching shoulders out of a heavy overhead position.",
+   "replaceSlug": "barbell-shoulder-press",
+   "withSlug": "landmine-press"
+  },
+  {
+   "sportSlug": "football",
+   "program": "American Football Off-Season",
+   "position": "quarterback",
+   "replace": "Dumbbell Shoulder Press",
+   "with": "Landmine Press",
+   "reason": "An angled press keeps overhead volume down for the throwing shoulder.",
+   "replaceSlug": "dumbbell-shoulder-press",
+   "withSlug": "landmine-press"
+  },
+  {
+   "sportSlug": "football",
+   "program": "American Football Pre-Season",
+   "position": "quarterback",
+   "replace": "Dumbbell Shoulder Press",
+   "with": "Landmine Press",
+   "reason": "An angled press keeps overhead volume down for the throwing shoulder.",
+   "replaceSlug": "dumbbell-shoulder-press",
+   "withSlug": "landmine-press"
+  },
+  {
+   "sportSlug": "football",
+   "program": "American Football In-Season",
+   "position": "quarterback",
+   "replace": "Dumbbell Shoulder Press",
+   "with": "Landmine Press",
+   "reason": "An angled press keeps overhead volume down for the throwing shoulder.",
+   "replaceSlug": "dumbbell-shoulder-press",
+   "withSlug": "landmine-press"
+  },
+  {
+   "sportSlug": "rugby",
+   "program": "Rugby Off-Season",
+   "position": "forwards",
+   "replace": "Landmine Press",
+   "with": "Barbell Shoulder Press",
+   "reason": "More overhead strength for lineout lifting.",
+   "replaceSlug": "landmine-press",
+   "withSlug": "barbell-shoulder-press"
+  },
+  {
+   "sportSlug": "rugby",
+   "program": "Rugby Pre-Season",
+   "position": "forwards",
+   "replace": "Landmine Press",
+   "with": "Barbell Shoulder Press",
+   "reason": "More overhead strength for lineout lifting.",
+   "replaceSlug": "landmine-press",
+   "withSlug": "barbell-shoulder-press"
+  },
+  {
+   "sportSlug": "rugby",
+   "program": "Rugby In-Season",
+   "position": "forwards",
+   "replace": "Landmine Press",
+   "with": "Barbell Shoulder Press",
+   "reason": "More overhead strength for lineout lifting.",
+   "replaceSlug": "landmine-press",
+   "withSlug": "barbell-shoulder-press"
+  },
+  {
+   "sportSlug": "track-throws",
+   "program": "Track Throws Off-Season",
+   "position": "Javelin",
+   "replace": "Push Press",
+   "with": "Landmine Press",
+   "reason": "An angled press keeps overhead work without stacking it on a throwing shoulder that already does the overhead volume.",
+   "replaceSlug": "push-press",
+   "withSlug": "landmine-press"
+  },
+  {
+   "sportSlug": "track-throws",
+   "program": "Track Throws Pre-Season",
+   "position": "Javelin",
+   "replace": "Push Press",
+   "with": "Landmine Press",
+   "reason": "An angled press keeps overhead work without stacking it on a throwing shoulder that already does the overhead volume.",
+   "replaceSlug": "push-press",
+   "withSlug": "landmine-press"
+  }
+ ]
+}

@@ -1,0 +1,40 @@
+{
+ "slug": "approach-jump",
+ "videoId": "hkiLowP7QFg",
+ "uses": [
+  {
+   "sportSlug": "volleyball",
+   "program": "Volleyball Game-Day Warm-Up",
+   "seasonPhase": null,
+   "part": "warmup",
+   "sets": 2,
+   "reps": "3",
+   "seconds": null,
+   "load": null,
+   "rest": null
+  },
+  {
+   "sportSlug": "volleyball",
+   "program": "Volleyball Game-Day Warm-Up",
+   "seasonPhase": null,
+   "part": "warmup",
+   "sets": 1,
+   "reps": "2",
+   "seconds": null,
+   "load": null,
+   "rest": null
+  },
+  {
+   "sportSlug": "track-jumps",
+   "program": "Track Jumps Game-Day Warm-Up",
+   "seasonPhase": null,
+   "part": "warmup",
+   "sets": 2,
+   "reps": "2",
+   "seconds": null,
+   "load": null,
+   "rest": null
+  }
+ ],
+ "swaps": []
+}

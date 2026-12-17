@@ -1,0 +1,29 @@
+{
+ "slug": "sled-sprint",
+ "videoId": "MkU2G6Pb9CI",
+ "uses": [
+  {
+   "sportSlug": "track-sprints",
+   "program": "Track Sprints and Hurdles Pre-Season",
+   "seasonPhase": "pre_season",
+   "part": "warmup",
+   "sets": 3,
+   "reps": "3",
+   "seconds": null,
+   "load": null,
+   "rest": null
+  },
+  {
+   "sportSlug": "track-sprints",
+   "program": "Track Sprints and Hurdles Pre-Season",
+   "seasonPhase": "pre_season",
+   "part": "main",
+   "sets": 6,
+   "reps": "15 m",
+   "seconds": null,
+   "load": "about 20-30% body weight",
+   "rest": "2.5 min"
+  }
+ ],
+ "swaps": []
+}

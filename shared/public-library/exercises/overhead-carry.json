@@ -1,0 +1,60 @@
+{
+ "slug": "overhead-carry",
+ "videoId": "0BBTPd6YZH0",
+ "uses": [
+  {
+   "sportSlug": "cheer-and-dance",
+   "program": "Cheer and Dance Off-Season",
+   "seasonPhase": "off_season",
+   "part": "main",
+   "sets": 3,
+   "reps": "20 m",
+   "seconds": null,
+   "load": "RPE 6",
+   "rest": "45 s"
+  },
+  {
+   "sportSlug": "cheer-and-dance",
+   "program": "Cheer and Dance Pre-Season",
+   "seasonPhase": "pre_season",
+   "part": "main",
+   "sets": 3,
+   "reps": "20 m",
+   "seconds": null,
+   "load": "RPE 6",
+   "rest": "45 s"
+  }
+ ],
+ "swaps": [
+  {
+   "sportSlug": "cheer-and-dance",
+   "program": "Cheer and Dance Off-Season",
+   "position": "back spot",
+   "replace": "Overhead Carry",
+   "with": "Farmer's Carry",
+   "reason": "Back spots grip and stabilize from below; a heavy carry builds that.",
+   "replaceSlug": "overhead-carry",
+   "withSlug": "farmers-carry"
+  },
+  {
+   "sportSlug": "cheer-and-dance",
+   "program": "Cheer and Dance Pre-Season",
+   "position": "back spot",
+   "replace": "Overhead Carry",
+   "with": "Farmer's Carry",
+   "reason": "Back spots grip and stabilize from below; a heavy carry builds that.",
+   "replaceSlug": "overhead-carry",
+   "withSlug": "farmers-carry"
+  },
+  {
+   "sportSlug": "cheer-and-dance",
+   "program": "Cheer and Dance In-Season",
+   "position": "back spot",
+   "replace": "Overhead Carry",
+   "with": "Farmer's Carry",
+   "reason": "Back spots grip and stabilize from below; a heavy carry builds that.",
+   "replaceSlug": "overhead-carry",
+   "withSlug": "farmers-carry"
+  }
+ ]
+}

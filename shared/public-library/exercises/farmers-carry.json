@@ -1,0 +1,145 @@
+{
+ "slug": "farmers-carry",
+ "videoId": "72oDhpXscCo",
+ "uses": [
+  {
+   "sportSlug": "football",
+   "program": "American Football Pre-Season",
+   "seasonPhase": "pre_season",
+   "part": "main",
+   "sets": 3,
+   "reps": "30 m",
+   "seconds": null,
+   "load": "Heavy dumbbells, RPE 7",
+   "rest": "60 s"
+  },
+  {
+   "sportSlug": "wrestling",
+   "program": "Wrestling Off-Season",
+   "seasonPhase": "off_season",
+   "part": "main",
+   "sets": 3,
+   "reps": "30 m",
+   "seconds": null,
+   "load": "Heavy dumbbells, RPE 7",
+   "rest": "60 s"
+  },
+  {
+   "sportSlug": "wrestling",
+   "program": "Wrestling Pre-Season",
+   "seasonPhase": "pre_season",
+   "part": "main",
+   "sets": 3,
+   "reps": "30 m",
+   "seconds": null,
+   "load": "Heavy dumbbells, RPE 7",
+   "rest": "60 s"
+  },
+  {
+   "sportSlug": "wrestling",
+   "program": "Wrestling In-Season",
+   "seasonPhase": "in_season",
+   "part": "main",
+   "sets": 2,
+   "reps": "30 m",
+   "seconds": null,
+   "load": "RPE 7",
+   "rest": "60 s"
+  },
+  {
+   "sportSlug": "rugby",
+   "program": "Rugby Off-Season",
+   "seasonPhase": "off_season",
+   "part": "main",
+   "sets": 3,
+   "reps": "30 m",
+   "seconds": null,
+   "load": "Heavy dumbbells, RPE 7",
+   "rest": "60 s"
+  },
+  {
+   "sportSlug": "rugby",
+   "program": "Rugby Pre-Season",
+   "seasonPhase": "pre_season",
+   "part": "main",
+   "sets": 3,
+   "reps": "30 m",
+   "seconds": null,
+   "load": "Heavy dumbbells, RPE 7",
+   "rest": "60 s"
+  },
+  {
+   "sportSlug": "track-throws",
+   "program": "Track Throws Post-Season",
+   "seasonPhase": "post_season",
+   "part": "main",
+   "sets": 2,
+   "reps": "30 m",
+   "seconds": null,
+   "load": "RPE 5",
+   "rest": "60 s"
+  }
+ ],
+ "swaps": [
+  {
+   "sportSlug": "rugby",
+   "program": "Rugby Off-Season",
+   "position": "backs",
+   "replace": "Farmer's Carry",
+   "with": "Single-Leg Romanian Deadlift",
+   "reason": "Backs cover the most high-speed running; single-leg hinge strength supports it.",
+   "replaceSlug": "farmers-carry",
+   "withSlug": "single-leg-romanian-deadlift"
+  },
+  {
+   "sportSlug": "rugby",
+   "program": "Rugby Pre-Season",
+   "position": "backs",
+   "replace": "Farmer's Carry",
+   "with": "Single-Leg Romanian Deadlift",
+   "reason": "Backs cover the most high-speed running; single-leg hinge strength supports it.",
+   "replaceSlug": "farmers-carry",
+   "withSlug": "single-leg-romanian-deadlift"
+  },
+  {
+   "sportSlug": "rugby",
+   "program": "Rugby In-Season",
+   "position": "backs",
+   "replace": "Farmer's Carry",
+   "with": "Single-Leg Romanian Deadlift",
+   "reason": "Backs cover the most high-speed running; single-leg hinge strength supports it.",
+   "replaceSlug": "farmers-carry",
+   "withSlug": "single-leg-romanian-deadlift"
+  },
+  {
+   "sportSlug": "cheer-and-dance",
+   "program": "Cheer and Dance Off-Season",
+   "position": "back spot",
+   "replace": "Overhead Carry",
+   "with": "Farmer's Carry",
+   "reason": "Back spots grip and stabilize from below; a heavy carry builds that.",
+   "replaceSlug": "overhead-carry",
+   "withSlug": "farmers-carry"
+  },
+  {
+   "sportSlug": "cheer-and-dance",
+   "program": "Cheer and Dance Pre-Season",
+   "position": "back spot",
+   "replace": "Overhead Carry",
+   "with": "Farmer's Carry",
+   "reason": "Back spots grip and stabilize from below; a heavy carry builds that.",
+   "replaceSlug": "overhead-carry",
+   "withSlug": "farmers-carry"
+  },
+  {
+   "sportSlug": "cheer-and-dance",
+   "program": "Cheer and Dance In-Season",
+   "position": "back spot",
+   "replace": "Overhead Carry",
+   "with": "Farmer's Carry",
+   "reason": "Back spots grip and stabilize from below; a heavy carry builds that.",
+   "replaceSlug": "overhead-carry",
+   "withSlug": "farmers-carry"
+  }
+ ]
+}

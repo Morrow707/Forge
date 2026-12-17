@@ -5,6 +5,8 @@ import { EmailListSignup } from "@/components/email-list-signup";
 import { ForgeMark } from "@/components/forge-mark";
 import { Smartphone } from "lucide-react";
 import { useT } from "@/i18n";
+import { ABOUT_PATH, CARA_PATH, EXERCISE_INDEX_PATH, SPORT_INDEX_PATH } from "@shared/public-library";
+import { SITE_SUPPORT_EMAIL } from "@shared/site-facts";
 
 /** The nav and footer every public marketing page shares.
  *
@@ -44,7 +46,7 @@ export function AppStoreButton({ className }: { className?: string }) {
 export function MarketingNav() {
   const t = useT();
   return (
-    <header className="sticky top-0 z-30 border-b border-border bg-background/80 backdrop-blur">
+    <header className="sticky top-0 z-30 border-b border-border bg-background/80 backdrop-blur print:hidden">
       <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-4 md:px-8">
         <Link href="/" className="flex items-center gap-2">
           <ForgeMark className="h-8 w-8 rounded-md" />
@@ -73,7 +75,7 @@ export function MarketingNav() {
 export function MarketingFooter() {
   const t = useT();
   return (
-    <footer className="border-t border-border px-4 py-10 md:px-8">
+    <footer className="border-t border-border px-4 py-10 md:px-8 print:hidden">
       <div className="mx-auto flex max-w-6xl flex-col gap-6 text-sm text-muted-foreground">
         <div className="flex flex-col items-center justify-between gap-4 sm:flex-row">
           <div className="flex items-center gap-2">
@@ -92,6 +94,11 @@ export function MarketingFooter() {
             <Link href="/pricing" className="hover:text-foreground">{t("Pricing")}</Link>
             <Link href="/camera-validation" className="hover:text-foreground">{t("Camera accuracy")}</Link>
             <Link href="/movements" className="hover:text-foreground">{t("Movements")}</Link>
+            <Link href={EXERCISE_INDEX_PATH} className="hover:text-foreground">{t("Exercises")}</Link>
+            <Link href={SPORT_INDEX_PATH} className="hover:text-foreground">{t("Programs by sport")}</Link>
+            <Link href={CARA_PATH} className="hover:text-foreground">{t("CARA tracking")}</Link>
+            <Link href="/in-season-template" className="hover:text-foreground">{t("Free template")}</Link>
+            <Link href={ABOUT_PATH} className="hover:text-foreground">{t("About")}</Link>
           </div>
         </div>
         <div className="flex flex-col items-center gap-2 border-t border-border pt-6 sm:flex-row sm:justify-between">
@@ -112,7 +119,10 @@ export function MarketingFooter() {
           </div>
         )}
         <div className="flex flex-col items-center justify-between gap-4 border-t border-border pt-6 sm:flex-row">
-          <span>&copy; {new Date().getFullYear()} Forge Performance Systems LLC</span>
+          <span>
+            &copy; {new Date().getFullYear()} Forge Performance Systems LLC ·{" "}
+            <a href={`mailto:${SITE_SUPPORT_EMAIL}`} className="hover:text-foreground">{SITE_SUPPORT_EMAIL}</a>
+          </span>
           <div className="flex flex-wrap items-center justify-center gap-4">
             <Link href="/login" className="hover:text-foreground">{t("Log In")}</Link>
             <SignupLink className="hover:text-foreground">{t("Sign Up")}</SignupLink>

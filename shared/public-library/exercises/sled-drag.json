@@ -1,0 +1,18 @@
+{
+ "slug": "sled-drag",
+ "videoId": "r88vQlPWozc",
+ "uses": [
+  {
+   "sportSlug": "wrestling",
+   "program": "Wrestling Off-Season",
+   "seasonPhase": "off_season",
+   "part": "main",
+   "sets": 4,
+   "reps": "20 m",
+   "seconds": null,
+   "load": "Moderate sled",
+   "rest": "60 s"
+  }
+ ],
+ "swaps": []
+}

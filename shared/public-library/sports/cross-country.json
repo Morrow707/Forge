@@ -1,0 +1,2473 @@
+{
+ "slug": "cross-country",
+ "name": "Cross Country and Distance",
+ "seasonProgramSports": [
+  "Cross Country and Distance"
+ ],
+ "athletes": "distance runners",
+ "versionsBy": "event",
+ "competition": "race",
+ "programs": [
+  {
+   "name": "Cross Country and Distance Off-Season",
+   "seasonPhase": "off_season",
+   "weeks": 8,
+   "daysPerWeek": 2,
+   "audience": "For athletes in cross country and the 800 m through 3200 m, coached or training on their own. Load a lift once the athlete can hold the weight and do the lift correctly and safely.",
+   "note": "Two lifting days a week beside the running. Unlike the other off-season programs this one goes heavy from the start: the running research shows heavy strength work (3-6 reps at 75% 1RM and up, 85-90% by block 2) improves running economy and race times without adding bulk, and programs of 10 weeks or more work best. Block 1 is 6-rep strength, block 2 is 4-rep heavy strength. Raise weekly running distance gradually (about 10% at a time). Eat enough for the training; low energy availability is what puts bone at risk in distance runners. Week 4 is lighter: one set fewer on every lift and about 90% of week 3's load.",
+   "positions": [
+    "Middle Distance (800-1600 m)",
+    "Long Distance and Cross Country"
+   ],
+   "blocks": [
+    {
+     "name": "Block 1: Strength foundation",
+     "weeks": [
+      1,
+      2,
+      3,
+      4
+     ],
+     "lighterWeek": 4,
+     "lighterWeekNote": null,
+     "days": [
+      {
+       "title": "Day 1: Squat and single leg",
+       "focus": "Squat, step-up, short jumps",
+       "warmup": [
+        {
+         "name": "Warm-Up Jog with Direction Changes",
+         "slug": "warm-up-jog-with-direction-changes",
+         "sets": 1,
+         "reps": null,
+         "seconds": 180,
+         "load": null,
+         "rest": null,
+         "note": "easy pace, forward, sideways, backward"
+        },
+        {
+         "name": "Leg Swings (Front-Back and Side)",
+         "slug": "leg-swings-front-back-and-side",
+         "sets": 1,
+         "reps": "10 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Walking Knee Hug to Lunge",
+         "slug": "walking-knee-hug-to-lunge",
+         "sets": 1,
+         "reps": "6 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Hip CARs",
+         "slug": "hip-cars",
+         "sets": 1,
+         "reps": "5 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "A-Skip",
+         "slug": "a-skip",
+         "sets": 2,
+         "reps": "20 m",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "B-Skip",
+         "slug": "b-skip",
+         "sets": 2,
+         "reps": "20 m",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Single-Leg Forward Hop and Stick",
+         "slug": "single-leg-forward-hop-and-stick",
+         "sets": 1,
+         "reps": "4 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Lateral Hop and Stick",
+         "slug": "lateral-hop-and-stick",
+         "sets": 1,
+         "reps": "4 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Back Squat",
+         "slug": "back-squat",
+         "sets": 3,
+         "reps": "3",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "three ramp-up sets at about 40%, 55% and 70% of the first working load"
+        }
+       ],
+       "exercises": [
+        {
+         "name": "Squat Jump",
+         "slug": "squat-jump",
+         "sets": 3,
+         "reps": "5",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "90 s",
+         "note": null
+        },
+        {
+         "name": "Single-Leg Hop",
+         "slug": "single-leg-hop",
+         "sets": 2,
+         "reps": "5 each side",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "90 s",
+         "note": null
+        },
+        {
+         "name": "Back Squat",
+         "slug": "back-squat",
+         "sets": 3,
+         "reps": "6",
+         "seconds": null,
+         "load": "75-80% 1RM",
+         "rest": "2.5 min",
+         "note": null
+        },
+        {
+         "name": "Barbell Step-Up",
+         "slug": "barbell-step-up",
+         "sets": 2,
+         "reps": "8 each side",
+         "seconds": null,
+         "load": "RPE 7",
+         "rest": "90 s",
+         "note": null
+        },
+        {
+         "name": "Single-Leg Romanian Deadlift",
+         "slug": "single-leg-romanian-deadlift",
+         "sets": 2,
+         "reps": "10 each side",
+         "seconds": null,
+         "load": "RPE 7",
+         "rest": "60 s",
+         "note": null
+        },
+        {
+         "name": "Side Plank",
+         "slug": "side-plank",
+         "sets": 2,
+         "reps": "30 s each side",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "45 s",
+         "note": null
+        }
+       ],
+       "care": [
+        {
+         "name": "Single-Leg Calf Raise",
+         "slug": "single-leg-calf-raise",
+         "sets": 3,
+         "reps": "12 each side",
+         "seconds": null,
+         "load": "Bodyweight, add a dumbbell when easy",
+         "rest": "60 s",
+         "note": null
+        },
+        {
+         "name": "Tibialis Raise",
+         "slug": "tibialis-raise",
+         "sets": 2,
+         "reps": "15",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "60 s",
+         "note": null
+        },
+        {
+         "name": "Single-Leg Balance on Foam or Wobble Board",
+         "slug": "single-leg-balance-on-foam-or-wobble-board",
+         "sets": 2,
+         "reps": "30 s each side",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "60 s",
+         "note": null
+        }
+       ],
+       "skillNotes": "Lift on an easy running day or after the hard session on the same day, never the day before a key workout."
+      },
+      {
+       "title": "Day 2: Hinge and pull",
+       "focus": "Deadlift, split squat, pull-ups",
+       "warmup": [
+        {
+         "name": "Warm-Up Jog with Direction Changes",
+         "slug": "warm-up-jog-with-direction-changes",
+         "sets": 1,
+         "reps": null,
+         "seconds": 180,
+         "load": null,
+         "rest": null,
+         "note": "easy pace, forward, sideways, backward"
+        },
+        {
+         "name": "Leg Swings (Front-Back and Side)",
+         "slug": "leg-swings-front-back-and-side",
+         "sets": 1,
+         "reps": "10 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Walking Knee Hug to Lunge",
+         "slug": "walking-knee-hug-to-lunge",
+         "sets": 1,
+         "reps": "6 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Hip CARs",
+         "slug": "hip-cars",
+         "sets": 1,
+         "reps": "5 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "A-Skip",
+         "slug": "a-skip",
+         "sets": 2,
+         "reps": "20 m",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "B-Skip",
+         "slug": "b-skip",
+         "sets": 2,
+         "reps": "20 m",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Single-Leg Forward Hop and Stick",
+         "slug": "single-leg-forward-hop-and-stick",
+         "sets": 1,
+         "reps": "4 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Lateral Hop and Stick",
+         "slug": "lateral-hop-and-stick",
+         "sets": 1,
+         "reps": "4 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Hex Bar Deadlift",
+         "slug": "hex-bar-deadlift",
+         "sets": 3,
+         "reps": "3",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "three ramp-up sets at about 40%, 55% and 70% of the first working load"
+        }
+       ],
+       "exercises": [
+        {
+         "name": "Box Jump",
+         "slug": "box-jump",
+         "sets": 3,
+         "reps": "5",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "90 s",
+         "note": "step down"
+        },
+        {
+         "name": "Hex Bar Deadlift",
+         "slug": "hex-bar-deadlift",
+         "sets": 3,
+         "reps": "6",
+         "seconds": null,
+         "load": "75-80% 1RM",
+         "rest": "2.5 min",
+         "note": null
+        },
+        {
+         "name": "Bulgarian Split Squat",
+         "slug": "bulgarian-split-squat",
+         "sets": 2,
+         "reps": "8 each side",
+         "seconds": null,
+         "load": "RPE 7",
+         "rest": "90 s",
+         "note": null
+        },
+        {
+         "name": "Pull-Up",
+         "slug": "pull-up",
+         "sets": 2,
+         "reps": "8",
+         "seconds": null,
+         "load": "RPE 7",
+         "rest": "90 s",
+         "note": null
+        },
+        {
+         "name": "Dead Bug",
+         "slug": "dead-bug",
+         "sets": 2,
+         "reps": "8 each side",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "45 s",
+         "note": null
+        }
+       ],
+       "care": [
+        {
+         "name": "Side-Lying Hip Abduction",
+         "slug": "side-lying-hip-abduction",
+         "sets": 2,
+         "reps": "12 each side",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "60 s",
+         "note": null
+        },
+        {
+         "name": "Copenhagen Adduction (Short Lever)",
+         "slug": "copenhagen-adduction-short-lever",
+         "sets": 2,
+         "reps": "6 each side",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "60 s",
+         "note": null
+        },
+        {
+         "name": "Nordic Hamstring Curl",
+         "slug": "nordic-hamstring-curl",
+         "sets": 2,
+         "reps": "3",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "90 s",
+         "note": null
+        }
+       ],
+       "skillNotes": "Lift on an easy running day or after the hard session on the same day, never the day before a key workout."
+      }
+     ]
+    },
+    {
+     "name": "Block 2: Heavy strength",
+     "weeks": [
+      5,
+      6,
+      7,
+      8
+     ],
+     "lighterWeek": 8,
+     "lighterWeekNote": null,
+     "days": [
+      {
+       "title": "Day 1: Squat and single leg",
+       "focus": "Heavy squat, jumps",
+       "warmup": [
+        {
+         "name": "Warm-Up Jog with Direction Changes",
+         "slug": "warm-up-jog-with-direction-changes",
+         "sets": 1,
+         "reps": null,
+         "seconds": 180,
+         "load": null,
+         "rest": null,
+         "note": "easy pace, forward, sideways, backward"
+        },
+        {
+         "name": "Leg Swings (Front-Back and Side)",
+         "slug": "leg-swings-front-back-and-side",
+         "sets": 1,
+         "reps": "10 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Walking Knee Hug to Lunge",
+         "slug": "walking-knee-hug-to-lunge",
+         "sets": 1,
+         "reps": "6 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Hip CARs",
+         "slug": "hip-cars",
+         "sets": 1,
+         "reps": "5 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "A-Skip",
+         "slug": "a-skip",
+         "sets": 2,
+         "reps": "20 m",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "B-Skip",
+         "slug": "b-skip",
+         "sets": 2,
+         "reps": "20 m",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Single-Leg Forward Hop and Stick",
+         "slug": "single-leg-forward-hop-and-stick",
+         "sets": 1,
+         "reps": "4 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Lateral Hop and Stick",
+         "slug": "lateral-hop-and-stick",
+         "sets": 1,
+         "reps": "4 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Back Squat",
+         "slug": "back-squat",
+         "sets": 3,
+         "reps": "3",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "three ramp-up sets at about 40%, 55% and 70% of the first working load"
+        }
+       ],
+       "exercises": [
+        {
+         "name": "Countermovement Jump",
+         "slug": "countermovement-jump",
+         "sets": 3,
+         "reps": "5",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "2 min",
+         "note": null
+        },
+        {
+         "name": "Bounding",
+         "slug": "bounding",
+         "sets": 3,
+         "reps": "8",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "2 min",
+         "note": null
+        },
+        {
+         "name": "Back Squat",
+         "slug": "back-squat",
+         "sets": 4,
+         "reps": "4",
+         "seconds": null,
+         "load": "82-88% 1RM",
+         "rest": "3 min",
+         "note": null
+        },
+        {
+         "name": "Barbell Step-Up",
+         "slug": "barbell-step-up",
+         "sets": 3,
+         "reps": "5 each side",
+         "seconds": null,
+         "load": "RPE 8",
+         "rest": "2 min",
+         "note": null
+        },
+        {
+         "name": "Single-Leg Romanian Deadlift",
+         "slug": "single-leg-romanian-deadlift",
+         "sets": 2,
+         "reps": "8 each side",
+         "seconds": null,
+         "load": "RPE 7",
+         "rest": "60 s",
+         "note": null
+        },
+        {
+         "name": "Side Plank",
+         "slug": "side-plank",
+         "sets": 2,
+         "reps": "30 s each side",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "45 s",
+         "note": null
+        }
+       ],
+       "care": [
+        {
+         "name": "Single-Leg Calf Raise",
+         "slug": "single-leg-calf-raise",
+         "sets": 3,
+         "reps": "12 each side",
+         "seconds": null,
+         "load": "Bodyweight, add a dumbbell when easy",
+         "rest": "60 s",
+         "note": null
+        },
+        {
+         "name": "Tibialis Raise",
+         "slug": "tibialis-raise",
+         "sets": 2,
+         "reps": "15",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "60 s",
+         "note": null
+        },
+        {
+         "name": "Single-Leg Balance on Foam or Wobble Board",
+         "slug": "single-leg-balance-on-foam-or-wobble-board",
+         "sets": 2,
+         "reps": "30 s each side",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "60 s",
+         "note": null
+        }
+       ],
+       "skillNotes": "Lift on an easy running day or after the hard session on the same day, never the day before a key workout."
+      },
+      {
+       "title": "Day 2: Hinge and pull",
+       "focus": "Heavy deadlift, hops",
+       "warmup": [
+        {
+         "name": "Warm-Up Jog with Direction Changes",
+         "slug": "warm-up-jog-with-direction-changes",
+         "sets": 1,
+         "reps": null,
+         "seconds": 180,
+         "load": null,
+         "rest": null,
+         "note": "easy pace, forward, sideways, backward"
+        },
+        {
+         "name": "Leg Swings (Front-Back and Side)",
+         "slug": "leg-swings-front-back-and-side",
+         "sets": 1,
+         "reps": "10 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Walking Knee Hug to Lunge",
+         "slug": "walking-knee-hug-to-lunge",
+         "sets": 1,
+         "reps": "6 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Hip CARs",
+         "slug": "hip-cars",
+         "sets": 1,
+         "reps": "5 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "A-Skip",
+         "slug": "a-skip",
+         "sets": 2,
+         "reps": "20 m",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "B-Skip",
+         "slug": "b-skip",
+         "sets": 2,
+         "reps": "20 m",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Single-Leg Forward Hop and Stick",
+         "slug": "single-leg-forward-hop-and-stick",
+         "sets": 1,
+         "reps": "4 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Lateral Hop and Stick",
+         "slug": "lateral-hop-and-stick",
+         "sets": 1,
+         "reps": "4 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Hex Bar Deadlift",
+         "slug": "hex-bar-deadlift",
+         "sets": 3,
+         "reps": "3",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "three ramp-up sets at about 40%, 55% and 70% of the first working load"
+        }
+       ],
+       "exercises": [
+        {
+         "name": "Box Jump",
+         "slug": "box-jump",
+         "sets": 3,
+         "reps": "4",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "2 min",
+         "note": null
+        },
+        {
+         "name": "Single-Leg Hop",
+         "slug": "single-leg-hop",
+         "sets": 3,
+         "reps": "5 each side",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "90 s",
+         "note": null
+        },
+        {
+         "name": "Hex Bar Deadlift",
+         "slug": "hex-bar-deadlift",
+         "sets": 4,
+         "reps": "4",
+         "seconds": null,
+         "load": "82-88% 1RM",
+         "rest": "3 min",
+         "note": null
+        },
+        {
+         "name": "Bulgarian Split Squat",
+         "slug": "bulgarian-split-squat",
+         "sets": 3,
+         "reps": "5 each side",
+         "seconds": null,
+         "load": "RPE 8",
+         "rest": "2 min",
+         "note": null
+        },
+        {
+         "name": "Pull-Up",
+         "slug": "pull-up",
+         "sets": 3,
+         "reps": "5",
+         "seconds": null,
+         "load": "RPE 8",
+         "rest": "2 min",
+         "note": null
+        },
+        {
+         "name": "Dead Bug",
+         "slug": "dead-bug",
+         "sets": 2,
+         "reps": "8 each side",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "45 s",
+         "note": null
+        }
+       ],
+       "care": [
+        {
+         "name": "Side-Lying Hip Abduction",
+         "slug": "side-lying-hip-abduction",
+         "sets": 2,
+         "reps": "12 each side",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "60 s",
+         "note": null
+        },
+        {
+         "name": "Copenhagen Adduction (Short Lever)",
+         "slug": "copenhagen-adduction-short-lever",
+         "sets": 2,
+         "reps": "6 each side",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "60 s",
+         "note": null
+        },
+        {
+         "name": "Nordic Hamstring Curl",
+         "slug": "nordic-hamstring-curl",
+         "sets": 2,
+         "reps": "3",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "90 s",
+         "note": null
+        }
+       ],
+       "skillNotes": "Lift on an easy running day or after the hard session on the same day, never the day before a key workout."
+      }
+     ]
+    }
+   ],
+   "positionLayers": [
+    {
+     "position": "Middle Distance (800-1600 m)",
+     "swaps": [
+      {
+       "replace": "Box Jump",
+       "with": "Broad Jump",
+       "reason": "The 800 m and mile carry more speed; horizontal jumps track speed best.",
+       "replaceSlug": "box-jump",
+       "withSlug": "broad-jump"
+      }
+     ],
+     "addCare": [
+      {
+       "name": "Nordic Hamstring Curl",
+       "slug": "nordic-hamstring-curl",
+       "sets": 2,
+       "reps": "3",
+       "seconds": null,
+       "load": "Bodyweight",
+       "rest": "90 s",
+       "note": null
+      }
+     ]
+    },
+    {
+     "position": "Long Distance and Cross Country",
+     "swaps": [
+      {
+       "replace": "Bounding",
+       "with": "Squat Jump",
+       "reason": "Fewer, softer contacts on top of the highest running volume.",
+       "replaceSlug": "bounding",
+       "withSlug": "squat-jump"
+      }
+     ],
+     "addCare": [
+      {
+       "name": "Single-Leg Balance with Ball Catch",
+       "slug": "single-leg-balance-with-ball-catch",
+       "sets": 2,
+       "reps": "8 each side",
+       "seconds": null,
+       "load": "Bodyweight",
+       "rest": "60 s",
+       "note": null
+      }
+     ]
+    }
+   ],
+   "girlsTeam": {
+    "note": "Girls in cross country have higher injury and re-injury rates and twice the bone stress injuries. Extra balance and landing work in the warm-up helps; so do eating enough for the training, playing other sports through the year, and asking a clinician about missed periods. Aim for 15-20 minutes of this work 2-3 times a week, counting practice warm-ups.",
+    "addWarmup": [
+     {
+      "name": "Single-Leg Balance on Foam or Wobble Board",
+      "slug": "single-leg-balance-on-foam-or-wobble-board",
+      "sets": 1,
+      "reps": null,
+      "seconds": 30,
+      "load": null,
+      "rest": null,
+      "note": "each side"
+     },
+     {
+      "name": "Drop Landing and Stick (Two-Foot)",
+      "slug": "drop-landing-and-stick-two-foot",
+      "sets": 1,
+      "reps": "5",
+      "seconds": null,
+      "load": null,
+      "rest": null,
+      "note": null
+     },
+     {
+      "name": "Bird Dog",
+      "slug": "bird-dog",
+      "sets": 1,
+      "reps": "8 each side",
+      "seconds": null,
+      "load": null,
+      "rest": null,
+      "note": null
+     }
+    ]
+   },
+   "postSeason": null
+  },
+  {
+   "name": "Cross Country and Distance Pre-Season",
+   "seasonPhase": "pre_season",
+   "weeks": 4,
+   "daysPerWeek": 3,
+   "audience": "For athletes in cross country and the 800 m through 3200 m, coached or training on their own. Load a lift once the athlete can hold the weight and do the lift correctly and safely.",
+   "note": "Three short sessions: two heavy (core lifts at 85-90% for 3 reps) and one jump and trunk day of about 30 minutes. Heavy lifts paired with jumps (complex training) improved running economy in adolescent runners more than lifting alone. Week 4 is lighter: one set fewer on every lift and about 90% of week 3's load.",
+   "positions": [
+    "Middle Distance (800-1600 m)",
+    "Long Distance and Cross Country"
+   ],
+   "blocks": [
+    {
+     "name": "Block 1: Strength and power",
+     "weeks": [
+      1,
+      2,
+      3,
+      4
+     ],
+     "lighterWeek": 4,
+     "lighterWeekNote": null,
+     "days": [
+      {
+       "title": "Day 1: Heavy squat complex",
+       "focus": "Squat paired with jumps",
+       "warmup": [
+        {
+         "name": "Warm-Up Jog with Direction Changes",
+         "slug": "warm-up-jog-with-direction-changes",
+         "sets": 1,
+         "reps": null,
+         "seconds": 180,
+         "load": null,
+         "rest": null,
+         "note": "easy pace, forward, sideways, backward"
+        },
+        {
+         "name": "Leg Swings (Front-Back and Side)",
+         "slug": "leg-swings-front-back-and-side",
+         "sets": 1,
+         "reps": "10 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Walking Knee Hug to Lunge",
+         "slug": "walking-knee-hug-to-lunge",
+         "sets": 1,
+         "reps": "6 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Hip CARs",
+         "slug": "hip-cars",
+         "sets": 1,
+         "reps": "5 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "A-Skip",
+         "slug": "a-skip",
+         "sets": 2,
+         "reps": "20 m",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "B-Skip",
+         "slug": "b-skip",
+         "sets": 2,
+         "reps": "20 m",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Single-Leg Forward Hop and Stick",
+         "slug": "single-leg-forward-hop-and-stick",
+         "sets": 1,
+         "reps": "4 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Lateral Hop and Stick",
+         "slug": "lateral-hop-and-stick",
+         "sets": 1,
+         "reps": "4 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Back Squat",
+         "slug": "back-squat",
+         "sets": 3,
+         "reps": "3",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "three ramp-up sets at about 40%, 55% and 70% of the first working load"
+        }
+       ],
+       "exercises": [
+        {
+         "name": "Countermovement Jump",
+         "slug": "countermovement-jump",
+         "sets": 3,
+         "reps": "5",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "2 min",
+         "note": null
+        },
+        {
+         "name": "Back Squat",
+         "slug": "back-squat",
+         "sets": 3,
+         "reps": "3",
+         "seconds": null,
+         "load": "85-90% 1RM",
+         "rest": "3 min",
+         "note": null
+        },
+        {
+         "name": "Barbell Step-Up",
+         "slug": "barbell-step-up",
+         "sets": 3,
+         "reps": "5 each side",
+         "seconds": null,
+         "load": "RPE 8",
+         "rest": "2 min",
+         "note": null
+        },
+        {
+         "name": "Side Plank",
+         "slug": "side-plank",
+         "sets": 2,
+         "reps": "30 s each side",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "45 s",
+         "note": null
+        }
+       ],
+       "care": [
+        {
+         "name": "Single-Leg Calf Raise",
+         "slug": "single-leg-calf-raise",
+         "sets": 3,
+         "reps": "12 each side",
+         "seconds": null,
+         "load": "Bodyweight, add a dumbbell when easy",
+         "rest": "60 s",
+         "note": null
+        },
+        {
+         "name": "Tibialis Raise",
+         "slug": "tibialis-raise",
+         "sets": 2,
+         "reps": "15",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "60 s",
+         "note": null
+        },
+        {
+         "name": "Single-Leg Balance on Foam or Wobble Board",
+         "slug": "single-leg-balance-on-foam-or-wobble-board",
+         "sets": 2,
+         "reps": "30 s each side",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "60 s",
+         "note": null
+        }
+       ],
+       "skillNotes": "Lift on an easy running day or after the hard session on the same day, never the day before a key workout."
+      },
+      {
+       "title": "Day 2: Jumps and trunk",
+       "focus": "Short, fast, low load",
+       "warmup": [
+        {
+         "name": "Warm-Up Jog with Direction Changes",
+         "slug": "warm-up-jog-with-direction-changes",
+         "sets": 1,
+         "reps": null,
+         "seconds": 180,
+         "load": null,
+         "rest": null,
+         "note": "easy pace, forward, sideways, backward"
+        },
+        {
+         "name": "Leg Swings (Front-Back and Side)",
+         "slug": "leg-swings-front-back-and-side",
+         "sets": 1,
+         "reps": "10 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Walking Knee Hug to Lunge",
+         "slug": "walking-knee-hug-to-lunge",
+         "sets": 1,
+         "reps": "6 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Hip CARs",
+         "slug": "hip-cars",
+         "sets": 1,
+         "reps": "5 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "A-Skip",
+         "slug": "a-skip",
+         "sets": 2,
+         "reps": "20 m",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "B-Skip",
+         "slug": "b-skip",
+         "sets": 2,
+         "reps": "20 m",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Single-Leg Forward Hop and Stick",
+         "slug": "single-leg-forward-hop-and-stick",
+         "sets": 1,
+         "reps": "4 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Lateral Hop and Stick",
+         "slug": "lateral-hop-and-stick",
+         "sets": 1,
+         "reps": "4 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Box Jump",
+         "slug": "box-jump",
+         "sets": 3,
+         "reps": "3",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "three ramp-up sets at about 40%, 55% and 70% of the first working load"
+        }
+       ],
+       "exercises": [
+        {
+         "name": "Box Jump",
+         "slug": "box-jump",
+         "sets": 3,
+         "reps": "4",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "90 s",
+         "note": null
+        },
+        {
+         "name": "Bounding",
+         "slug": "bounding",
+         "sets": 3,
+         "reps": "8",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "2 min",
+         "note": null
+        },
+        {
+         "name": "Lateral Bound",
+         "slug": "lateral-bound",
+         "sets": 2,
+         "reps": "5 each side",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "90 s",
+         "note": null
+        },
+        {
+         "name": "Single-Leg Romanian Deadlift",
+         "slug": "single-leg-romanian-deadlift",
+         "sets": 2,
+         "reps": "8 each side",
+         "seconds": null,
+         "load": "RPE 6",
+         "rest": "60 s",
+         "note": null
+        },
+        {
+         "name": "Dead Bug",
+         "slug": "dead-bug",
+         "sets": 2,
+         "reps": "8 each side",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "45 s",
+         "note": null
+        }
+       ],
+       "care": [
+        {
+         "name": "Side-Lying Hip Abduction",
+         "slug": "side-lying-hip-abduction",
+         "sets": 2,
+         "reps": "12 each side",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "60 s",
+         "note": null
+        },
+        {
+         "name": "Copenhagen Adduction (Short Lever)",
+         "slug": "copenhagen-adduction-short-lever",
+         "sets": 2,
+         "reps": "6 each side",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "60 s",
+         "note": null
+        },
+        {
+         "name": "Nordic Hamstring Curl",
+         "slug": "nordic-hamstring-curl",
+         "sets": 2,
+         "reps": "3",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "90 s",
+         "note": null
+        }
+       ],
+       "skillNotes": null
+      },
+      {
+       "title": "Day 3: Heavy hinge",
+       "focus": "Deadlift, split squat, pull",
+       "warmup": [
+        {
+         "name": "Warm-Up Jog with Direction Changes",
+         "slug": "warm-up-jog-with-direction-changes",
+         "sets": 1,
+         "reps": null,
+         "seconds": 180,
+         "load": null,
+         "rest": null,
+         "note": "easy pace, forward, sideways, backward"
+        },
+        {
+         "name": "Leg Swings (Front-Back and Side)",
+         "slug": "leg-swings-front-back-and-side",
+         "sets": 1,
+         "reps": "10 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Walking Knee Hug to Lunge",
+         "slug": "walking-knee-hug-to-lunge",
+         "sets": 1,
+         "reps": "6 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Hip CARs",
+         "slug": "hip-cars",
+         "sets": 1,
+         "reps": "5 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "A-Skip",
+         "slug": "a-skip",
+         "sets": 2,
+         "reps": "20 m",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "B-Skip",
+         "slug": "b-skip",
+         "sets": 2,
+         "reps": "20 m",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Single-Leg Forward Hop and Stick",
+         "slug": "single-leg-forward-hop-and-stick",
+         "sets": 1,
+         "reps": "4 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Lateral Hop and Stick",
+         "slug": "lateral-hop-and-stick",
+         "sets": 1,
+         "reps": "4 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Hex Bar Deadlift",
+         "slug": "hex-bar-deadlift",
+         "sets": 3,
+         "reps": "3",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "three ramp-up sets at about 40%, 55% and 70% of the first working load"
+        }
+       ],
+       "exercises": [
+        {
+         "name": "Single-Leg Hop",
+         "slug": "single-leg-hop",
+         "sets": 3,
+         "reps": "4 each side",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "90 s",
+         "note": null
+        },
+        {
+         "name": "Hex Bar Deadlift",
+         "slug": "hex-bar-deadlift",
+         "sets": 3,
+         "reps": "3",
+         "seconds": null,
+         "load": "85-90% 1RM",
+         "rest": "3 min",
+         "note": null
+        },
+        {
+         "name": "Bulgarian Split Squat",
+         "slug": "bulgarian-split-squat",
+         "sets": 3,
+         "reps": "5 each side",
+         "seconds": null,
+         "load": "RPE 8",
+         "rest": "2 min",
+         "note": null
+        },
+        {
+         "name": "Pull-Up",
+         "slug": "pull-up",
+         "sets": 3,
+         "reps": "5",
+         "seconds": null,
+         "load": "RPE 8",
+         "rest": "2 min",
+         "note": null
+        }
+       ],
+       "care": [
+        {
+         "name": "Side-Lying Hip Abduction",
+         "slug": "side-lying-hip-abduction",
+         "sets": 2,
+         "reps": "12 each side",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "60 s",
+         "note": null
+        },
+        {
+         "name": "Copenhagen Adduction (Short Lever)",
+         "slug": "copenhagen-adduction-short-lever",
+         "sets": 2,
+         "reps": "6 each side",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "60 s",
+         "note": null
+        },
+        {
+         "name": "Nordic Hamstring Curl",
+         "slug": "nordic-hamstring-curl",
+         "sets": 2,
+         "reps": "3",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "90 s",
+         "note": null
+        }
+       ],
+       "skillNotes": "Lift on an easy running day or after the hard session on the same day, never the day before a key workout."
+      }
+     ]
+    }
+   ],
+   "positionLayers": [
+    {
+     "position": "Middle Distance (800-1600 m)",
+     "swaps": [
+      {
+       "replace": "Box Jump",
+       "with": "Broad Jump",
+       "reason": "The 800 m and mile carry more speed; horizontal jumps track speed best.",
+       "replaceSlug": "box-jump",
+       "withSlug": "broad-jump"
+      }
+     ],
+     "addCare": [
+      {
+       "name": "Nordic Hamstring Curl",
+       "slug": "nordic-hamstring-curl",
+       "sets": 2,
+       "reps": "3",
+       "seconds": null,
+       "load": "Bodyweight",
+       "rest": "90 s",
+       "note": null
+      }
+     ]
+    },
+    {
+     "position": "Long Distance and Cross Country",
+     "swaps": [
+      {
+       "replace": "Bounding",
+       "with": "Squat Jump",
+       "reason": "Fewer, softer contacts on top of the highest running volume.",
+       "replaceSlug": "bounding",
+       "withSlug": "squat-jump"
+      }
+     ],
+     "addCare": [
+      {
+       "name": "Single-Leg Balance with Ball Catch",
+       "slug": "single-leg-balance-with-ball-catch",
+       "sets": 2,
+       "reps": "8 each side",
+       "seconds": null,
+       "load": "Bodyweight",
+       "rest": "60 s",
+       "note": null
+      }
+     ]
+    }
+   ],
+   "girlsTeam": {
+    "note": "Girls in cross country have higher injury and re-injury rates and twice the bone stress injuries. Extra balance and landing work in the warm-up helps; so do eating enough for the training, playing other sports through the year, and asking a clinician about missed periods. Aim for 15-20 minutes of this work 2-3 times a week, counting practice warm-ups.",
+    "addWarmup": [
+     {
+      "name": "Single-Leg Balance on Foam or Wobble Board",
+      "slug": "single-leg-balance-on-foam-or-wobble-board",
+      "sets": 1,
+      "reps": null,
+      "seconds": 30,
+      "load": null,
+      "rest": null,
+      "note": "each side"
+     },
+     {
+      "name": "Drop Landing and Stick (Two-Foot)",
+      "slug": "drop-landing-and-stick-two-foot",
+      "sets": 1,
+      "reps": "5",
+      "seconds": null,
+      "load": null,
+      "rest": null,
+      "note": null
+     },
+     {
+      "name": "Bird Dog",
+      "slug": "bird-dog",
+      "sets": 1,
+      "reps": "8 each side",
+      "seconds": null,
+      "load": null,
+      "rest": null,
+      "note": null
+     }
+    ]
+   },
+   "postSeason": null
+  },
+  {
+   "name": "Cross Country and Distance In-Season",
+   "seasonPhase": "in_season",
+   "weeks": 4,
+   "daysPerWeek": 2,
+   "audience": "For athletes in cross country and the 800 m through 3200 m, coached or training on their own. Load a lift once the athlete can hold the weight and do the lift correctly and safely.",
+   "note": "Maintenance block meant to repeat for the whole competitive season. Day 1 is the heavy day: place it 48-72 hours before the meet or race, never the day before. Day 2 goes early in the week, at least a day after competing. Keep the volume low; competing and practice are the main load. Week 4 is lighter: one set fewer on every lift and about 90% of week 3's load.",
+   "positions": [
+    "Middle Distance (800-1600 m)",
+    "Long Distance and Cross Country"
+   ],
+   "blocks": [
+    {
+     "name": "Block 1: Maintenance",
+     "weeks": [
+      1,
+      2,
+      3,
+      4
+     ],
+     "lighterWeek": 4,
+     "lighterWeekNote": null,
+     "days": [
+      {
+       "title": "Day 1: Heavy",
+       "focus": "Keep strength",
+       "warmup": [
+        {
+         "name": "Warm-Up Jog with Direction Changes",
+         "slug": "warm-up-jog-with-direction-changes",
+         "sets": 1,
+         "reps": null,
+         "seconds": 180,
+         "load": null,
+         "rest": null,
+         "note": "easy pace, forward, sideways, backward"
+        },
+        {
+         "name": "Leg Swings (Front-Back and Side)",
+         "slug": "leg-swings-front-back-and-side",
+         "sets": 1,
+         "reps": "10 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Walking Knee Hug to Lunge",
+         "slug": "walking-knee-hug-to-lunge",
+         "sets": 1,
+         "reps": "6 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Hip CARs",
+         "slug": "hip-cars",
+         "sets": 1,
+         "reps": "5 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "A-Skip",
+         "slug": "a-skip",
+         "sets": 2,
+         "reps": "20 m",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "B-Skip",
+         "slug": "b-skip",
+         "sets": 2,
+         "reps": "20 m",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Single-Leg Forward Hop and Stick",
+         "slug": "single-leg-forward-hop-and-stick",
+         "sets": 1,
+         "reps": "4 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Lateral Hop and Stick",
+         "slug": "lateral-hop-and-stick",
+         "sets": 1,
+         "reps": "4 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Back Squat",
+         "slug": "back-squat",
+         "sets": 3,
+         "reps": "3",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "three ramp-up sets at about 40%, 55% and 70% of the first working load"
+        }
+       ],
+       "exercises": [
+        {
+         "name": "Countermovement Jump",
+         "slug": "countermovement-jump",
+         "sets": 3,
+         "reps": "4",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "2 min",
+         "note": null
+        },
+        {
+         "name": "Back Squat",
+         "slug": "back-squat",
+         "sets": 3,
+         "reps": "3",
+         "seconds": null,
+         "load": "85-90% 1RM",
+         "rest": "3 min",
+         "note": null
+        },
+        {
+         "name": "Single-Leg Romanian Deadlift",
+         "slug": "single-leg-romanian-deadlift",
+         "sets": 2,
+         "reps": "5 each side",
+         "seconds": null,
+         "load": "RPE 7",
+         "rest": "2 min",
+         "note": null
+        },
+        {
+         "name": "Side Plank",
+         "slug": "side-plank",
+         "sets": 2,
+         "reps": "30 s each side",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "45 s",
+         "note": null
+        }
+       ],
+       "care": [
+        {
+         "name": "Single-Leg Calf Raise",
+         "slug": "single-leg-calf-raise",
+         "sets": 3,
+         "reps": "12 each side",
+         "seconds": null,
+         "load": "Bodyweight, add a dumbbell when easy",
+         "rest": "60 s",
+         "note": null
+        },
+        {
+         "name": "Tibialis Raise",
+         "slug": "tibialis-raise",
+         "sets": 2,
+         "reps": "15",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "60 s",
+         "note": null
+        },
+        {
+         "name": "Single-Leg Balance on Foam or Wobble Board",
+         "slug": "single-leg-balance-on-foam-or-wobble-board",
+         "sets": 2,
+         "reps": "30 s each side",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "60 s",
+         "note": null
+        }
+       ],
+       "skillNotes": null
+      },
+      {
+       "title": "Day 2: Light",
+       "focus": "Low volume",
+       "warmup": [
+        {
+         "name": "Warm-Up Jog with Direction Changes",
+         "slug": "warm-up-jog-with-direction-changes",
+         "sets": 1,
+         "reps": null,
+         "seconds": 180,
+         "load": null,
+         "rest": null,
+         "note": "easy pace, forward, sideways, backward"
+        },
+        {
+         "name": "Leg Swings (Front-Back and Side)",
+         "slug": "leg-swings-front-back-and-side",
+         "sets": 1,
+         "reps": "10 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Walking Knee Hug to Lunge",
+         "slug": "walking-knee-hug-to-lunge",
+         "sets": 1,
+         "reps": "6 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Hip CARs",
+         "slug": "hip-cars",
+         "sets": 1,
+         "reps": "5 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "A-Skip",
+         "slug": "a-skip",
+         "sets": 2,
+         "reps": "20 m",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "B-Skip",
+         "slug": "b-skip",
+         "sets": 2,
+         "reps": "20 m",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Single-Leg Forward Hop and Stick",
+         "slug": "single-leg-forward-hop-and-stick",
+         "sets": 1,
+         "reps": "4 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Lateral Hop and Stick",
+         "slug": "lateral-hop-and-stick",
+         "sets": 1,
+         "reps": "4 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Hex Bar Deadlift",
+         "slug": "hex-bar-deadlift",
+         "sets": 3,
+         "reps": "3",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "three ramp-up sets at about 40%, 55% and 70% of the first working load"
+        }
+       ],
+       "exercises": [
+        {
+         "name": "Box Jump",
+         "slug": "box-jump",
+         "sets": 2,
+         "reps": "4",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "90 s",
+         "note": null
+        },
+        {
+         "name": "Hex Bar Deadlift",
+         "slug": "hex-bar-deadlift",
+         "sets": 2,
+         "reps": "3",
+         "seconds": null,
+         "load": "85% 1RM",
+         "rest": "3 min",
+         "note": null
+        },
+        {
+         "name": "Pull-Up",
+         "slug": "pull-up",
+         "sets": 2,
+         "reps": "5",
+         "seconds": null,
+         "load": "RPE 7",
+         "rest": "2 min",
+         "note": null
+        },
+        {
+         "name": "Dead Bug",
+         "slug": "dead-bug",
+         "sets": 2,
+         "reps": "8 each side",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "45 s",
+         "note": null
+        }
+       ],
+       "care": [
+        {
+         "name": "Side-Lying Hip Abduction",
+         "slug": "side-lying-hip-abduction",
+         "sets": 2,
+         "reps": "12 each side",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "60 s",
+         "note": null
+        },
+        {
+         "name": "Copenhagen Adduction (Short Lever)",
+         "slug": "copenhagen-adduction-short-lever",
+         "sets": 2,
+         "reps": "6 each side",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "60 s",
+         "note": null
+        },
+        {
+         "name": "Nordic Hamstring Curl",
+         "slug": "nordic-hamstring-curl",
+         "sets": 2,
+         "reps": "3",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "90 s",
+         "note": null
+        }
+       ],
+       "skillNotes": null
+      }
+     ]
+    }
+   ],
+   "positionLayers": [
+    {
+     "position": "Middle Distance (800-1600 m)",
+     "swaps": [
+      {
+       "replace": "Box Jump",
+       "with": "Broad Jump",
+       "reason": "The 800 m and mile carry more speed; horizontal jumps track speed best.",
+       "replaceSlug": "box-jump",
+       "withSlug": "broad-jump"
+      }
+     ],
+     "addCare": [
+      {
+       "name": "Nordic Hamstring Curl",
+       "slug": "nordic-hamstring-curl",
+       "sets": 2,
+       "reps": "3",
+       "seconds": null,
+       "load": "Bodyweight",
+       "rest": "90 s",
+       "note": null
+      }
+     ]
+    },
+    {
+     "position": "Long Distance and Cross Country",
+     "swaps": [],
+     "addCare": [
+      {
+       "name": "Single-Leg Balance with Ball Catch",
+       "slug": "single-leg-balance-with-ball-catch",
+       "sets": 2,
+       "reps": "8 each side",
+       "seconds": null,
+       "load": "Bodyweight",
+       "rest": "60 s",
+       "note": null
+      }
+     ]
+    }
+   ],
+   "girlsTeam": {
+    "note": "Girls in cross country have higher injury and re-injury rates and twice the bone stress injuries. Extra balance and landing work in the warm-up helps; so do eating enough for the training, playing other sports through the year, and asking a clinician about missed periods. Aim for 15-20 minutes of this work 2-3 times a week, counting practice warm-ups.",
+    "addWarmup": [
+     {
+      "name": "Single-Leg Balance on Foam or Wobble Board",
+      "slug": "single-leg-balance-on-foam-or-wobble-board",
+      "sets": 1,
+      "reps": null,
+      "seconds": 30,
+      "load": null,
+      "rest": null,
+      "note": "each side"
+     },
+     {
+      "name": "Drop Landing and Stick (Two-Foot)",
+      "slug": "drop-landing-and-stick-two-foot",
+      "sets": 1,
+      "reps": "5",
+      "seconds": null,
+      "load": null,
+      "rest": null,
+      "note": null
+     },
+     {
+      "name": "Bird Dog",
+      "slug": "bird-dog",
+      "sets": 1,
+      "reps": "8 each side",
+      "seconds": null,
+      "load": null,
+      "rest": null,
+      "note": null
+     }
+    ]
+   },
+   "postSeason": null
+  },
+  {
+   "name": "Cross Country and Distance Post-Season",
+   "seasonPhase": "post_season",
+   "weeks": 3,
+   "daysPerWeek": null,
+   "audience": "For athletes in cross country and the 800 m through 3200 m, coached or training on their own.",
+   "note": "Active rest, not a lifting program. Start the off-season program after this.",
+   "positions": [
+    "Middle Distance (800-1600 m)",
+    "Long Distance and Cross Country"
+   ],
+   "blocks": [],
+   "positionLayers": [],
+   "girlsTeam": null,
+   "postSeason": {
+    "guidance": [
+     "2-3 weeks with little or no running; easy cross-training (bike, swim, pickup games) is fine.",
+     "Playing another sport helps bone and lowers the chance of overuse injury.",
+     "Any shin, foot or hip pain that has not settled gets checked before the off-season.",
+     "Come back to running slowly and start the off-season program after this."
+    ],
+    "optionalSessions": [
+     {
+      "title": "Optional session: easy full body",
+      "focus": "Move well, nothing hard",
+      "warmup": [
+       {
+        "name": "Warm-Up Jog with Direction Changes",
+        "slug": "warm-up-jog-with-direction-changes",
+        "sets": 1,
+        "reps": null,
+        "seconds": 180,
+        "load": null,
+        "rest": null,
+        "note": "easy pace, forward, sideways, backward"
+       },
+       {
+        "name": "Leg Swings (Front-Back and Side)",
+        "slug": "leg-swings-front-back-and-side",
+        "sets": 1,
+        "reps": "10 each side",
+        "seconds": null,
+        "load": null,
+        "rest": null,
+        "note": null
+       },
+       {
+        "name": "Walking Knee Hug to Lunge",
+        "slug": "walking-knee-hug-to-lunge",
+        "sets": 1,
+        "reps": "6 each side",
+        "seconds": null,
+        "load": null,
+        "rest": null,
+        "note": null
+       },
+       {
+        "name": "Hip CARs",
+        "slug": "hip-cars",
+        "sets": 1,
+        "reps": "5 each side",
+        "seconds": null,
+        "load": null,
+        "rest": null,
+        "note": null
+       },
+       {
+        "name": "A-Skip",
+        "slug": "a-skip",
+        "sets": 2,
+        "reps": "20 m",
+        "seconds": null,
+        "load": null,
+        "rest": null,
+        "note": null
+       },
+       {
+        "name": "World's Greatest Stretch",
+        "slug": "worlds-greatest-stretch",
+        "sets": 1,
+        "reps": "4 each side",
+        "seconds": null,
+        "load": null,
+        "rest": null,
+        "note": null
+       },
+       {
+        "name": "Inchworm",
+        "slug": "inchworm",
+        "sets": 1,
+        "reps": "5",
+        "seconds": null,
+        "load": null,
+        "rest": null,
+        "note": null
+       },
+       {
+        "name": "Bird Dog",
+        "slug": "bird-dog",
+        "sets": 1,
+        "reps": "8 each side",
+        "seconds": null,
+        "load": null,
+        "rest": null,
+        "note": null
+       }
+      ],
+      "exercises": [
+       {
+        "name": "Goblet Squat",
+        "slug": "goblet-squat",
+        "sets": 2,
+        "reps": "10",
+        "seconds": null,
+        "load": "RPE 5",
+        "rest": "60 s",
+        "note": null
+       },
+       {
+        "name": "Push-Up",
+        "slug": "push-up",
+        "sets": 2,
+        "reps": "10",
+        "seconds": null,
+        "load": "Bodyweight",
+        "rest": "60 s",
+        "note": null
+       },
+       {
+        "name": "Inverted Row",
+        "slug": "inverted-row",
+        "sets": 2,
+        "reps": "10",
+        "seconds": null,
+        "load": "Bodyweight",
+        "rest": "60 s",
+        "note": null
+       },
+       {
+        "name": "Glute Bridge",
+        "slug": "glute-bridge",
+        "sets": 2,
+        "reps": "12",
+        "seconds": null,
+        "load": "Bodyweight",
+        "rest": "45 s",
+        "note": null
+       }
+      ],
+      "care": [
+       {
+        "name": "Single-Leg Calf Raise",
+        "slug": "single-leg-calf-raise",
+        "sets": 2,
+        "reps": "12 each side",
+        "seconds": null,
+        "load": "Bodyweight",
+        "rest": "60 s",
+        "note": null
+       },
+       {
+        "name": "Single-Leg Balance on Foam or Wobble Board",
+        "slug": "single-leg-balance-on-foam-or-wobble-board",
+        "sets": 2,
+        "reps": "30 s each side",
+        "seconds": null,
+        "load": "Bodyweight",
+        "rest": "60 s",
+        "note": null
+       }
+      ],
+      "skillNotes": null
+     }
+    ]
+   }
+  },
+  {
+   "name": "Cross Country and Distance Game-Day Warm-Up",
+   "seasonPhase": null,
+   "weeks": 1,
+   "daysPerWeek": null,
+   "audience": "For athletes on a cross country and distance team, on game or meet day.",
+   "note": "Game day. Time the pre-game warm-up to finish 10-15 minutes before the start. Warm-up benefits fade within minutes of sitting still: stay moving and covered, and if the wait runs past 15 minutes, repeat about 2 minutes of the last fast items before the start. The re-warm-up is for half-time, between periods, innings, sets or events. Order is RAMP: raise (easy movement that rehearses the session), activate and mobilize (dynamic only; no static hold over 30 seconds), then potentiate (build toward the first fast or heavy work).",
+   "positions": [],
+   "blocks": [
+    {
+     "name": "Game day",
+     "weeks": [
+      1
+     ],
+     "lighterWeek": null,
+     "lighterWeekNote": null,
+     "days": [
+      {
+       "title": "Pre-game warm-up",
+       "focus": "About 15-20 minutes, finishing 10-15 minutes before the start.",
+       "warmup": [
+        {
+         "name": "Warm-Up Jog with Direction Changes",
+         "slug": "warm-up-jog-with-direction-changes",
+         "sets": 1,
+         "reps": null,
+         "seconds": 660,
+         "load": null,
+         "rest": null,
+         "note": "Easy jog; most of the warm-up is here."
+        },
+        {
+         "name": "Leg Swings (Front-Back and Side)",
+         "slug": "leg-swings-front-back-and-side",
+         "sets": 1,
+         "reps": "10 each way, each leg",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Walking Knee Hug to Lunge",
+         "slug": "walking-knee-hug-to-lunge",
+         "sets": 1,
+         "reps": "4 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "High Knees",
+         "slug": "high-knees",
+         "sets": 2,
+         "reps": null,
+         "seconds": 15,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Butt Kicks",
+         "slug": "butt-kicks",
+         "sets": 2,
+         "reps": null,
+         "seconds": 15,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "A-Skip",
+         "slug": "a-skip",
+         "sets": 2,
+         "reps": null,
+         "seconds": 15,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Carioca",
+         "slug": "carioca",
+         "sets": 1,
+         "reps": null,
+         "seconds": 15,
+         "load": null,
+         "rest": null,
+         "note": null
+        }
+       ],
+       "exercises": [],
+       "care": [],
+       "skillNotes": "Then 3-4 strides of 60-80 m at race pace or a little faster, and stay jogging lightly to the line."
+      },
+      {
+       "title": "Re-warm-up (delayed start or wait between races)",
+       "focus": "3-5 minutes, in the last part of the delayed start or wait between races.",
+       "warmup": [
+        {
+         "name": "Warm-Up Jog with Direction Changes",
+         "slug": "warm-up-jog-with-direction-changes",
+         "sets": 1,
+         "reps": null,
+         "seconds": 75,
+         "load": null,
+         "rest": null,
+         "note": "Easy; or march in place where there is no room."
+        },
+        {
+         "name": "High Knees",
+         "slug": "high-knees",
+         "sets": 1,
+         "reps": null,
+         "seconds": 15,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Butt Kicks",
+         "slug": "butt-kicks",
+         "sets": 1,
+         "reps": null,
+         "seconds": 15,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "A-Skip",
+         "slug": "a-skip",
+         "sets": 1,
+         "reps": null,
+         "seconds": 15,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Leg Swings (Front-Back and Side)",
+         "slug": "leg-swings-front-back-and-side",
+         "sets": 1,
+         "reps": "5 each way, each leg",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        }
+       ],
+       "exercises": [],
+       "care": [],
+       "skillNotes": "Then 1-2 short strides."
+      }
+     ]
+    }
+   ],
+   "positionLayers": [],
+   "girlsTeam": null,
+   "postSeason": null
+  }
+ ],
+ "faq": [
+  {
+   "question": "How many days a week should distance runners lift in the off-season?",
+   "answer": "Forge's Cross Country and Distance Off-Season program runs 8 weeks at 2 days a week. Two lifting days a week beside the running. Unlike the other off-season programs this one goes heavy from the start: the running research shows heavy strength work (3-6 reps at 75% 1RM and up, 85-90% by block 2) improves running economy and race times without adding bulk, and programs of 10 weeks or more work best. Block 1 is 6-rep strength, block 2 is 4-rep heavy strength. Raise weekly running distance gradually (about 10% at a time). Eat enough for the training; low energy availability is what puts bone at risk in distance runners. Week 4 is lighter: one set fewer on every lift and about 90% of week 3's load."
+  },
+  {
+   "question": "What does cross country and distance pre-season strength training look like?",
+   "answer": "Forge's Cross Country and Distance Pre-Season program runs 4 weeks at 3 days a week. Three short sessions: two heavy (core lifts at 85-90% for 3 reps) and one jump and trunk day of about 30 minutes. Heavy lifts paired with jumps (complex training) improved running economy in adolescent runners more than lifting alone. Week 4 is lighter: one set fewer on every lift and about 90% of week 3's load."
+  },
+  {
+   "question": "Should distance runners lift during the season?",
+   "answer": "Yes. Forge's Cross Country and Distance In-Season program keeps 2 sessions a week. Maintenance block meant to repeat for the whole competitive season. Day 1 is the heavy day: place it 48-72 hours before the meet or race, never the day before. Day 2 goes early in the week, at least a day after competing. Keep the volume low; competing and practice are the main load. Week 4 is lighter: one set fewer on every lift and about 90% of week 3's load."
+  },
+  {
+   "question": "What should distance runners do after the season?",
+   "answer": "Active rest, not a lifting program. Start the off-season program after this. 2-3 weeks with little or no running; easy cross-training (bike, swim, pickup games) is fine."
+  },
+  {
+   "question": "Does the cross country and distance program change by event?",
+   "answer": "Yes. The program has a version for each event: Middle Distance (800-1600 m) and Long Distance and Cross Country. Forge gives each athlete their own version. In the Middle Distance (800-1600 m) version, Broad Jump replaces Box Jump. The 800 m and mile carry more speed; horizontal jumps track speed best. In the Long Distance and Cross Country version, Squat Jump replaces Bounding. Fewer, softer contacts on top of the highest running volume."
+  },
+  {
+   "question": "Is a girls' cross country and distance program different?",
+   "answer": "It adds Single-Leg Balance on Foam or Wobble Board, Drop Landing and Stick (Two-Foot) and Bird Dog to every warm-up. Girls in cross country have higher injury and re-injury rates and twice the bone stress injuries. Extra balance and landing work in the warm-up helps; so do eating enough for the training, playing other sports through the year, and asking a clinician about missed periods. Aim for 15-20 minutes of this work 2-3 times a week, counting practice warm-ups."
+  },
+  {
+   "question": "How should distance runners warm up before a race?",
+   "answer": "Time the pre-game warm-up to finish 10-15 minutes before the start. Warm-up benefits fade within minutes of sitting still: stay moving and covered, and if the wait runs past 15 minutes, repeat about 2 minutes of the last fast items before the start. The re-warm-up is for half-time, between periods, innings, sets or events. Order is RAMP: raise (easy movement that rehearses the session), activate and mobilize (dynamic only; no static hold over 30 seconds), then potentiate (build toward the first fast or heavy work)."
+  }
+ ],
+ "research": [
+  {
+   "id": "PMID:41474492",
+   "firstAuthor": "Williams NI",
+   "year": 2026,
+   "journal": "Sports Med",
+   "title": "2025 Update to the Female Athlete Triad Coalition Consensus Statement Part 2: Clinical Guidelines for Screening, Diagnosis, Treatment, and Return to Play for Adolescents and Adults.",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/41474492/"
+  },
+  {
+   "id": "PMID:40633262",
+   "firstAuthor": "Marques TBT",
+   "year": 2025,
+   "journal": "Gait Posture",
+   "title": "Preventive interventions for medial tibial stress syndrome: Systematic review and meta-analysis.",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/40633262/"
+  },
+  {
+   "id": "PMID:38165636",
+   "firstAuthor": "Llanos-Lagos C",
+   "year": 2024,
+   "journal": "Sports Med",
+   "title": "Effect of Strength Training Programs in Middle- and Long-Distance Runners' Economy at Different Running Speeds: A Systematic Review with Meta-analysis.",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/38165636/"
+  },
+  {
+   "id": "PMID:38627351",
+   "firstAuthor": "Llanos-Lagos C",
+   "year": 2024,
+   "journal": "Sports Med",
+   "title": "The Effect of Strength Training Methods on Middle-Distance and Long-Distance Runners' Athletic Performance: A Systematic Review with Meta-analysis.",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/38627351/"
+  },
+  {
+   "id": "PMID:38261240",
+   "firstAuthor": "Wu H",
+   "year": 2024,
+   "journal": "Sports Med",
+   "title": "Do Exercise-Based Prevention Programs Reduce Injury in Endurance Runners? A Systematic Review and Meta-Analysis.",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/38261240/"
+  },
+  {
+   "id": "PMID:35412960",
+   "firstAuthor": "Kapnia AΚ",
+   "year": 2023,
+   "journal": "Res Q Exerc Sport",
+   "title": "Impact of Warm-Up on Muscle Temperature and Athletic Performance.",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/35412960/"
+  },
+  {
+   "id": "PMID:37752011",
+   "firstAuthor": "Mountjoy M",
+   "year": 2023,
+   "journal": "Br J Sports Med",
+   "title": "2023 International Olympic Committee's (IOC) consensus statement on Relative Energy Deficiency in Sport (REDs).",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/37752011/"
+  },
+  {
+   "id": "PMID:36370207",
+   "firstAuthor": "Eihara Y",
+   "year": 2022,
+   "journal": "Sports Med Open",
+   "title": "Heavy Resistance Training Versus Plyometric Training for Improving Running Economy and Running Time Trial Performance: A Systematic Review and Meta-analysis.",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/36370207/"
+  },
+  {
+   "id": "PMID:33433864",
+   "firstAuthor": "Hollander K",
+   "year": 2021,
+   "journal": "Sports Med",
+   "title": "Sex-Specific Differences in Running Injuries: A Systematic Review with Meta-Analysis and Meta-Regression.",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/33433864/"
+  },
+  {
+   "id": "PMID:33176358",
+   "firstAuthor": "Rauh MJ",
+   "year": 2020,
+   "journal": "J Athl Train",
+   "title": "Sport Specialization and Low Bone Mineral Density in Female High School Distance Runners.",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/33176358/"
+  },
+  {
+   "id": "PMID:29249083",
+   "firstAuthor": "Blagrove RC",
+   "year": 2018,
+   "journal": "Sports Med",
+   "title": "Effects of Strength Training on the Physiological Determinants of Middle- and Long-Distance Running Performance: A Systematic Review.",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/29249083/"
+  },
+  {
+   "id": "PMID:29315164",
+   "firstAuthor": "Blagrove RC",
+   "year": 2018,
+   "journal": "Med Sci Sports Exerc",
+   "title": "Effects of Strength Training on Postpubertal Adolescent Distance Runners.",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/29315164/"
+  },
+  {
+   "id": "PMID:29968230",
+   "firstAuthor": "Silva LM",
+   "year": 2018,
+   "journal": "Sports Med",
+   "title": "Effects of Warm-Up, Post-Warm-Up, and Re-Warm-Up Strategies on Explosive Efforts in Team Sports: A Systematic Review.",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/29968230/"
+  },
+  {
+   "id": "PMID:26694507",
+   "firstAuthor": "Balsalobre-Fernández C",
+   "year": 2016,
+   "journal": "J Strength Cond Res",
+   "title": "Effects of Strength Training on Running Economy in Highly Trained Runners: A Systematic Review With Meta-Analysis of Controlled Trials.",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/26694507/"
+  },
+  {
+   "id": "PMID:25155475",
+   "firstAuthor": "Nielsen RØ",
+   "year": 2014,
+   "journal": "J Orthop Sports Phys Ther",
+   "title": "Excessive progression in weekly running distance and risk of running-related injuries: an association which varies according to type of injury.",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/25155475/"
+  },
+  {
+   "id": "PMID:23734830",
+   "firstAuthor": "Towlson C",
+   "year": 2013,
+   "journal": "J Sports Sci",
+   "title": "Warm-up strategies of professional soccer players: practitioners' perspectives.",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/23734830/"
+  }
+ ]
+}

@@ -1,0 +1,307 @@
+{
+ "slug": "push-press",
+ "videoId": "VAsATm0kLtk",
+ "uses": [
+  {
+   "sportSlug": "football",
+   "program": "American Football Off-Season",
+   "seasonPhase": "off_season",
+   "part": "warmup",
+   "sets": 2,
+   "reps": "3",
+   "seconds": null,
+   "load": null,
+   "rest": null
+  },
+  {
+   "sportSlug": "football",
+   "program": "American Football Off-Season",
+   "seasonPhase": "off_season",
+   "part": "main",
+   "sets": 3,
+   "reps": "4",
+   "seconds": null,
+   "load": "60-65% 1RM",
+   "rest": "2 min"
+  },
+  {
+   "sportSlug": "football",
+   "program": "American Football Off-Season",
+   "seasonPhase": "off_season",
+   "part": "main",
+   "sets": 4,
+   "reps": "3",
+   "seconds": null,
+   "load": "75-80% 1RM",
+   "rest": "3 min"
+  },
+  {
+   "sportSlug": "football",
+   "program": "American Football Pre-Season",
+   "seasonPhase": "pre_season",
+   "part": "warmup",
+   "sets": 2,
+   "reps": "3",
+   "seconds": null,
+   "load": null,
+   "rest": null
+  },
+  {
+   "sportSlug": "football",
+   "program": "American Football Pre-Season",
+   "seasonPhase": "pre_season",
+   "part": "main",
+   "sets": 4,
+   "reps": "3",
+   "seconds": null,
+   "load": "80-85% 1RM",
+   "rest": "3 min"
+  },
+  {
+   "sportSlug": "basketball",
+   "program": "Basketball Pre-Season",
+   "seasonPhase": "pre_season",
+   "part": "main",
+   "sets": 4,
+   "reps": "3",
+   "seconds": null,
+   "load": "75-85% 1RM",
+   "rest": "3 min"
+  },
+  {
+   "sportSlug": "soccer",
+   "program": "Soccer Pre-Season",
+   "seasonPhase": "pre_season",
+   "part": "main",
+   "sets": 4,
+   "reps": "3",
+   "seconds": null,
+   "load": "75-85% 1RM",
+   "rest": "3 min"
+  },
+  {
+   "sportSlug": "ice-hockey",
+   "program": "Ice Hockey Pre-Season",
+   "seasonPhase": "pre_season",
+   "part": "warmup",
+   "sets": 2,
+   "reps": "3",
+   "seconds": null,
+   "load": null,
+   "rest": null
+  },
+  {
+   "sportSlug": "ice-hockey",
+   "program": "Ice Hockey Pre-Season",
+   "seasonPhase": "pre_season",
+   "part": "main",
+   "sets": 4,
+   "reps": "3",
+   "seconds": null,
+   "load": "80-85% 1RM",
+   "rest": "3 min"
+  },
+  {
+   "sportSlug": "rugby",
+   "program": "Rugby Pre-Season",
+   "seasonPhase": "pre_season",
+   "part": "warmup",
+   "sets": 2,
+   "reps": "3",
+   "seconds": null,
+   "load": null,
+   "rest": null
+  },
+  {
+   "sportSlug": "rugby",
+   "program": "Rugby Pre-Season",
+   "seasonPhase": "pre_season",
+   "part": "main",
+   "sets": 4,
+   "reps": "3",
+   "seconds": null,
+   "load": "80-85% 1RM",
+   "rest": "3 min"
+  },
+  {
+   "sportSlug": "track-jumps",
+   "program": "Track Jumps Pre-Season",
+   "seasonPhase": "pre_season",
+   "part": "warmup",
+   "sets": 3,
+   "reps": "3",
+   "seconds": null,
+   "load": null,
+   "rest": null
+  },
+  {
+   "sportSlug": "track-jumps",
+   "program": "Track Jumps Pre-Season",
+   "seasonPhase": "pre_season",
+   "part": "main",
+   "sets": 4,
+   "reps": "3",
+   "seconds": null,
+   "load": "75-85% 1RM",
+   "rest": "3 min"
+  },
+  {
+   "sportSlug": "track-jumps",
+   "program": "Track Jumps In-Season",
+   "seasonPhase": "in_season",
+   "part": "warmup",
+   "sets": 3,
+   "reps": "3",
+   "seconds": null,
+   "load": null,
+   "rest": null
+  },
+  {
+   "sportSlug": "track-jumps",
+   "program": "Track Jumps In-Season",
+   "seasonPhase": "in_season",
+   "part": "main",
+   "sets": 3,
+   "reps": "2",
+   "seconds": null,
+   "load": "75-80% 1RM",
+   "rest": "2.5 min"
+  },
+  {
+   "sportSlug": "track-throws",
+   "program": "Track Throws Off-Season",
+   "seasonPhase": "off_season",
+   "part": "warmup",
+   "sets": 3,
+   "reps": "3",
+   "seconds": null,
+   "load": null,
+   "rest": null
+  },
+  {
+   "sportSlug": "track-throws",
+   "program": "Track Throws Off-Season",
+   "seasonPhase": "off_season",
+   "part": "main",
+   "sets": 5,
+   "reps": "3",
+   "seconds": null,
+   "load": "70-80% 1RM",
+   "rest": "2.5 min"
+  },
+  {
+   "sportSlug": "track-throws",
+   "program": "Track Throws Pre-Season",
+   "seasonPhase": "pre_season",
+   "part": "warmup",
+   "sets": 3,
+   "reps": "3",
+   "seconds": null,
+   "load": null,
+   "rest": null
+  },
+  {
+   "sportSlug": "track-throws",
+   "program": "Track Throws Pre-Season",
+   "seasonPhase": "pre_season",
+   "part": "main",
+   "sets": 4,
+   "reps": "3",
+   "seconds": null,
+   "load": "75-85% 1RM",
+   "rest": "3 min"
+  }
+ ],
+ "swaps": [
+  {
+   "sportSlug": "football",
+   "program": "American Football Off-Season",
+   "position": "quarterback",
+   "replace": "Push Press",
+   "with": "Single-Arm Landmine Press",
+   "reason": "Same drive from the legs without a barbell overhead.",
+   "replaceSlug": "push-press",
+   "withSlug": "single-arm-landmine-press"
+  },
+  {
+   "sportSlug": "football",
+   "program": "American Football Pre-Season",
+   "position": "quarterback",
+   "replace": "Push Press",
+   "with": "Single-Arm Landmine Press",
+   "reason": "Same drive from the legs without a barbell overhead.",
+   "replaceSlug": "push-press",
+   "withSlug": "single-arm-landmine-press"
+  },
+  {
+   "sportSlug": "football",
+   "program": "American Football In-Season",
+   "position": "quarterback",
+   "replace": "Push Press",
+   "with": "Single-Arm Landmine Press",
+   "reason": "Same drive from the legs without a barbell overhead.",
+   "replaceSlug": "push-press",
+   "withSlug": "single-arm-landmine-press"
+  },
+  {
+   "sportSlug": "track-jumps",
+   "program": "Track Jumps Off-Season",
+   "position": "Pole Vault",
+   "replace": "Single-Arm Landmine Press",
+   "with": "Push Press",
+   "reason": "Drives the arms up through the plant.",
+   "replaceSlug": "single-arm-landmine-press",
+   "withSlug": "push-press"
+  },
+  {
+   "sportSlug": "track-throws",
+   "program": "Track Throws Off-Season",
+   "position": "Javelin",
+   "replace": "Push Press",
+   "with": "Landmine Press",
+   "reason": "An angled press keeps overhead work without stacking it on a throwing shoulder that already does the overhead volume.",
+   "replaceSlug": "push-press",
+   "withSlug": "landmine-press"
+  },
+  {
+   "sportSlug": "track-throws",
+   "program": "Track Throws Pre-Season",
+   "position": "Javelin",
+   "replace": "Push Press",
+   "with": "Landmine Press",
+   "reason": "An angled press keeps overhead work without stacking it on a throwing shoulder that already does the overhead volume.",
+   "replaceSlug": "push-press",
+   "withSlug": "landmine-press"
+  },
+  {
+   "sportSlug": "cheer-and-dance",
+   "program": "Cheer and Dance Off-Season",
+   "position": "base",
+   "replace": "Med Ball Overhead Throw",
+   "with": "Push Press",
+   "reason": "Bases drive a flyer up from the legs through the arms; the push press is that pattern with a bar.",
+   "replaceSlug": "med-ball-overhead-throw",
+   "withSlug": "push-press"
+  },
+  {
+   "sportSlug": "cheer-and-dance",
+   "program": "Cheer and Dance Pre-Season",
+   "position": "base",
+   "replace": "Med Ball Overhead Throw",
+   "with": "Push Press",
+   "reason": "Bases drive a flyer up from the legs through the arms; the push press is that pattern with a bar.",
+   "replaceSlug": "med-ball-overhead-throw",
+   "withSlug": "push-press"
+  },
+  {
+   "sportSlug": "cheer-and-dance",
+   "program": "Cheer and Dance In-Season",
+   "position": "base",
+   "replace": "Med Ball Overhead Throw",
+   "with": "Push Press",
+   "reason": "Bases drive a flyer up from the legs through the arms; the push press is that pattern with a bar.",
+   "replaceSlug": "med-ball-overhead-throw",
+   "withSlug": "push-press"
+  }
+ ]
+}

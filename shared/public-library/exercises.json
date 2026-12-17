@@ -1,0 +1,8270 @@
+[
+ {
+  "slug": "90-90-band-external-rotation",
+  "name": "90/90 Band External Rotation",
+  "category": "accessory",
+  "muscleGroup": "Shoulders",
+  "secondaryMuscles": [
+   "Back"
+  ],
+  "equipment": "Band",
+  "movementType": "Rotation",
+  "laterality": "unilateral",
+  "sports": [],
+  "cues": [
+   "Anchor a band in front of you at shoulder height.",
+   "With the upper arm out to the side at shoulder height and the elbow bent to 90 degrees, turn the forearm up and back until it points at the ceiling, then return slowly.",
+   "Keep the elbow at shoulder height the whole time."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": [
+   "baseball",
+   "football",
+   "volleyball",
+   "track-throws",
+   "swimming",
+   "tennis"
+  ]
+ },
+ {
+  "slug": "90-90-hip-switch",
+  "name": "90/90 Hip Switch",
+  "category": "mobility",
+  "muscleGroup": "Hip Flexors",
+  "secondaryMuscles": [
+   "Glutes",
+   "Adductors"
+  ],
+  "equipment": "Bodyweight",
+  "movementType": "Mobility",
+  "laterality": "unilateral",
+  "sports": [],
+  "cues": [
+   "Seated, both legs at 90°, rotate knees side to side keeping chest tall."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": [
+   "rowing"
+  ]
+ },
+ {
+  "slug": "a-skip",
+  "name": "A-Skip",
+  "category": "mobility",
+  "muscleGroup": "Hip Flexors",
+  "secondaryMuscles": [
+   "Glutes",
+   "Calves"
+  ],
+  "equipment": "Bodyweight",
+  "movementType": "Mobility",
+  "laterality": "unilateral",
+  "sports": [
+   "Track & Field",
+   "Football",
+   "Soccer",
+   "Basketball"
+  ],
+  "cues": [
+   "Skip forward driving one knee up to hip height while the opposite arm swings, upright posture, quick ground contact.",
+   "A sprint-mechanics drill for knee lift and posture, usually part of a speed-day warmup."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": [
+   "football",
+   "track-sprints",
+   "track-jumps",
+   "cross-country"
+  ]
+ },
+ {
+  "slug": "ab-wheel-rollout",
+  "name": "Ab Wheel Rollout",
+  "category": "accessory",
+  "muscleGroup": "Abs",
+  "secondaryMuscles": [
+   "Core",
+   "Lats",
+   "Lower Back"
+  ],
+  "equipment": "Bodyweight",
+  "movementType": "Isometric",
+  "laterality": "bilateral",
+  "sports": [],
+  "cues": [
+   "From kneeling, roll the wheel out as far as control allows keeping the spine neutral, pull back to start."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": [
+   "football"
+  ]
+ },
+ {
+  "slug": "adductor-rock-back",
+  "name": "Adductor Rock Back",
+  "category": "accessory",
+  "muscleGroup": "Adductors",
+  "secondaryMuscles": [],
+  "equipment": "Bodyweight",
+  "movementType": "Activation",
+  "laterality": "unilateral",
+  "sports": [],
+  "cues": [
+   "Kneeling with one leg extended out to the side, rock the hips back over the extended leg and return, a controlled adductor activation drill, not a static stretch."
+  ],
+  "caution": "Return-to-training work: a clinician decides when to start it and when to move on.",
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": [
+   "soccer",
+   "ice-hockey"
+  ]
+ },
+ {
+  "slug": "adductor-squeeze-isometric-ball",
+  "name": "Adductor Squeeze (Isometric Ball)",
+  "category": "accessory",
+  "muscleGroup": "Adductors",
+  "secondaryMuscles": [],
+  "equipment": "Bodyweight",
+  "movementType": "Isometric",
+  "laterality": "bilateral",
+  "sports": [],
+  "cues": [
+   "Lie on your back with the knees bent and a ball or folded pillow between the knees.",
+   "Squeeze the knees together and hold for five to ten seconds, then relax.",
+   "Squeeze only as hard as stays comfortable."
+  ],
+  "caution": "Return-to-training work: a clinician decides when to start it and when to move on.",
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": [
+   "track-sprints",
+   "swimming"
+  ]
+ },
+ {
+  "slug": "ankle-cars",
+  "name": "Ankle CARs",
+  "category": "mobility",
+  "muscleGroup": "Ankle",
+  "secondaryMuscles": [],
+  "equipment": "Bodyweight",
+  "movementType": "Mobility",
+  "laterality": "unilateral",
+  "sports": [],
+  "cues": [
+   "Slowly circle the ankle through its full available range in each direction, staying in control the entire way around."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": [
+   "cheer-and-dance"
+  ]
+ },
+ {
+  "slug": "ankle-dorsiflexion-mobilization",
+  "name": "Ankle Dorsiflexion Mobilization",
+  "category": "mobility",
+  "muscleGroup": "Ankle",
+  "secondaryMuscles": [
+   "Calves"
+  ],
+  "equipment": "Bodyweight",
+  "movementType": "Mobility",
+  "laterality": "unilateral",
+  "sports": [
+   "Olympic Weightlifting"
+  ],
+  "cues": [
+   "Knee-to-wall drive, keep heel down, 10 slow reps each side."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": [
+   "basketball",
+   "track-jumps"
+  ]
+ },
+ {
+  "slug": "approach-jump",
+  "name": "Approach Jump",
+  "category": "plyometric",
+  "muscleGroup": "Quads",
+  "secondaryMuscles": [
+   "Glutes",
+   "Hamstrings",
+   "Calves"
+  ],
+  "equipment": "Bodyweight",
+  "movementType": "Squat",
+  "laterality": "bilateral",
+  "sports": [
+   "Volleyball",
+   "Basketball"
+  ],
+  "cues": [
+   "A 3-step approach (step, step, plant both feet) into a max-effort two-foot vertical jump, swinging both arms hard.",
+   "The volleyball/basketball attack-jump pattern, score the approach speed and the plant, not just the jump."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": [
+   "volleyball",
+   "track-jumps"
+  ]
+ },
+ {
+  "slug": "arm-circles-and-band-throwing-prep",
+  "name": "Arm Circles and Band Throwing Prep",
+  "category": "mobility",
+  "muscleGroup": "Shoulders",
+  "secondaryMuscles": [
+   "Back",
+   "Traps"
+  ],
+  "equipment": "Band",
+  "movementType": "Mobility",
+  "laterality": "bilateral",
+  "sports": [],
+  "cues": [
+   "Start with small arm circles that grow to large ones, forward then backward.",
+   "Then, with a light band, do slow pull-aparts, overhead reaches and throwing-motion pulls on each arm, about ten of each, before any throwing."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": [
+   "baseball",
+   "softball",
+   "football",
+   "basketball",
+   "volleyball",
+   "soccer",
+   "ice-hockey",
+   "lacrosse",
+   "field-hockey",
+   "rugby",
+   "track-sprints",
+   "track-jumps",
+   "track-throws",
+   "swimming",
+   "tennis",
+   "golf",
+   "cheer-and-dance"
+  ]
+ },
+ {
+  "slug": "arnold-press",
+  "name": "Arnold Press",
+  "category": "strength",
+  "muscleGroup": "Shoulders",
+  "secondaryMuscles": [
+   "Triceps",
+   "Core"
+  ],
+  "equipment": "Dumbbell",
+  "movementType": "Press",
+  "laterality": "bilateral",
+  "sports": [],
+  "cues": [
+   "Start palms facing you, rotate to palms-forward as you press overhead."
+  ],
+  "caution": null,
+  "camera": "bar",
+  "validatedMovementSlug": null,
+  "inSportPrograms": []
+ },
+ {
+  "slug": "assault-bike-intervals",
+  "name": "Assault Bike Intervals",
+  "category": "conditioning",
+  "muscleGroup": "Full Body",
+  "secondaryMuscles": [
+   "Quads",
+   "Shoulders",
+   "Core"
+  ],
+  "equipment": "Machine",
+  "movementType": "Activation",
+  "laterality": "bilateral",
+  "sports": [],
+  "cues": [
+   "Hard effort for the prescribed time, arms and legs driving together, easy pace between."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": [
+   "ice-hockey"
+  ]
+ },
+ {
+  "slug": "assisted-pull-up",
+  "name": "Assisted Pull-Up",
+  "category": "accessory",
+  "muscleGroup": "Lats",
+  "secondaryMuscles": [
+   "Biceps",
+   "Back",
+   "Forearms",
+   "Core"
+  ],
+  "equipment": "Machine",
+  "movementType": "Pull",
+  "laterality": "bilateral",
+  "sports": [],
+  "cues": [
+   "Knees or feet on the assist platform, full hang to chin over bar, control the descent, same movement as a Pull-Up with less bodyweight to overcome."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": []
+ },
+ {
+  "slug": "b-skip",
+  "name": "B-Skip",
+  "category": "mobility",
+  "muscleGroup": "Hamstrings",
+  "secondaryMuscles": [
+   "Hip Flexors",
+   "Glutes",
+   "Calves"
+  ],
+  "equipment": "Bodyweight",
+  "movementType": "Mobility",
+  "laterality": "unilateral",
+  "sports": [
+   "Track & Field"
+  ],
+  "cues": [
+   "Same drive as an A-Skip, but extend the lifted leg out before snapping it down and back underneath the hips, toe up.",
+   "Teaches the active ground-strike sprinters need instead of reaching/overstriding."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": [
+   "track-sprints",
+   "track-jumps",
+   "cross-country"
+  ]
+ },
+ {
+  "slug": "back-extension",
+  "name": "Back Extension",
+  "category": "accessory",
+  "muscleGroup": "Lower Back",
+  "secondaryMuscles": [
+   "Glutes",
+   "Hamstrings"
+  ],
+  "equipment": "Machine",
+  "movementType": "Hinge",
+  "laterality": "bilateral",
+  "sports": [],
+  "cues": [
+   "Hinge at the hips over the pad, rise to a flat back, avoid hyperextending."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": []
+ },
+ {
+  "slug": "back-squat",
+  "name": "Back Squat",
+  "category": "strength",
+  "muscleGroup": "Quads",
+  "secondaryMuscles": [
+   "Glutes",
+   "Hamstrings",
+   "Adductors",
+   "Core",
+   "Lower Back"
+  ],
+  "equipment": "Barbell",
+  "movementType": "Squat",
+  "laterality": "bilateral",
+  "sports": [
+   "Powerlifting"
+  ],
+  "cues": [
+   "Bar on back, hips and knees drive together, chest up."
+  ],
+  "caution": null,
+  "camera": "bar",
+  "validatedMovementSlug": "back-squat",
+  "inSportPrograms": [
+   "football",
+   "basketball",
+   "volleyball",
+   "soccer",
+   "ice-hockey",
+   "lacrosse",
+   "rugby",
+   "track-sprints",
+   "track-throws",
+   "cross-country",
+   "rowing"
+  ]
+ },
+ {
+  "slug": "band-external-rotation",
+  "name": "Band External Rotation",
+  "category": "mobility",
+  "muscleGroup": "Shoulders",
+  "secondaryMuscles": [
+   "Back"
+  ],
+  "equipment": "Band",
+  "movementType": "Activation",
+  "laterality": "unilateral",
+  "sports": [
+   "Baseball",
+   "Softball",
+   "Volleyball",
+   "Swimming",
+   "Tennis",
+   "Water Polo",
+   "Badminton"
+  ],
+  "cues": [
+   "Elbow pinned to side at 90°, rotate forearm out slowly, control the return."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": [
+   "baseball",
+   "softball",
+   "football",
+   "volleyball",
+   "wrestling",
+   "ice-hockey",
+   "lacrosse",
+   "field-hockey",
+   "rugby",
+   "track-jumps",
+   "track-throws",
+   "swimming",
+   "tennis",
+   "cheer-and-dance"
+  ]
+ },
+ {
+  "slug": "band-internal-rotation",
+  "name": "Band Internal Rotation",
+  "category": "mobility",
+  "muscleGroup": "Shoulders",
+  "secondaryMuscles": [
+   "Back"
+  ],
+  "equipment": "Band",
+  "movementType": "Activation",
+  "laterality": "unilateral",
+  "sports": [
+   "Baseball",
+   "Softball",
+   "Volleyball",
+   "Swimming",
+   "Tennis",
+   "Water Polo",
+   "Badminton"
+  ],
+  "cues": [
+   "Elbow pinned to side at 90°, rotate forearm in across the body slowly, control the return."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": [
+   "baseball",
+   "softball",
+   "swimming"
+  ]
+ },
+ {
+  "slug": "band-pull-apart",
+  "name": "Band Pull-Apart",
+  "category": "accessory",
+  "muscleGroup": "Shoulders",
+  "secondaryMuscles": [
+   "Back",
+   "Traps"
+  ],
+  "equipment": "Band",
+  "movementType": "Activation",
+  "laterality": "bilateral",
+  "sports": [],
+  "cues": [
+   "Arms straight, squeeze shoulder blades together for 2s each rep."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": [
+   "baseball",
+   "softball",
+   "football",
+   "basketball",
+   "volleyball",
+   "wrestling",
+   "soccer",
+   "ice-hockey",
+   "lacrosse",
+   "field-hockey",
+   "rugby",
+   "track-sprints",
+   "track-jumps",
+   "track-throws",
+   "swimming",
+   "rowing",
+   "tennis",
+   "golf",
+   "cheer-and-dance"
+  ]
+ },
+ {
+  "slug": "banded-ankle-eversion",
+  "name": "Banded Ankle Eversion",
+  "category": "mobility",
+  "muscleGroup": "Ankle",
+  "secondaryMuscles": [
+   "Calves"
+  ],
+  "equipment": "Band",
+  "movementType": "Activation",
+  "laterality": "unilateral",
+  "sports": [],
+  "cues": [
+   "Band around the forefoot, rotate the foot outward against resistance, slow return."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": [
+   "basketball",
+   "volleyball",
+   "soccer",
+   "track-jumps",
+   "track-throws"
+  ]
+ },
+ {
+  "slug": "banded-ankle-inversion",
+  "name": "Banded Ankle Inversion",
+  "category": "mobility",
+  "muscleGroup": "Ankle",
+  "secondaryMuscles": [
+   "Calves"
+  ],
+  "equipment": "Band",
+  "movementType": "Activation",
+  "laterality": "unilateral",
+  "sports": [],
+  "cues": [
+   "Band around the forefoot, rotate the foot inward against resistance, slow controlled return."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": []
+ },
+ {
+  "slug": "barbell-bulgarian-split-squat",
+  "name": "Barbell Bulgarian Split Squat",
+  "category": "strength",
+  "muscleGroup": "Quads",
+  "secondaryMuscles": [
+   "Glutes",
+   "Hamstrings",
+   "Adductors",
+   "Core"
+  ],
+  "equipment": "Barbell",
+  "movementType": "Lunge",
+  "laterality": "unilateral",
+  "sports": [],
+  "cues": [
+   "Back-racked bar, rear foot elevated, drop straight down through the front leg, same cues as the dumbbell version at meaningfully heavier loads."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": [
+   "ice-hockey"
+  ]
+ },
+ {
+  "slug": "barbell-curl",
+  "name": "Barbell Curl",
+  "category": "accessory",
+  "muscleGroup": "Biceps",
+  "secondaryMuscles": [
+   "Forearms"
+  ],
+  "equipment": "Barbell",
+  "movementType": "Pull",
+  "laterality": "bilateral",
+  "sports": [],
+  "cues": [
+   "Elbows pinned to sides, curl without swinging, squeeze at the top."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": []
+ },
+ {
+  "slug": "barbell-good-morning",
+  "name": "Barbell Good Morning",
+  "category": "strength",
+  "muscleGroup": "Hamstrings",
+  "secondaryMuscles": [
+   "Glutes",
+   "Lower Back"
+  ],
+  "equipment": "Barbell",
+  "movementType": "Hinge",
+  "laterality": "bilateral",
+  "sports": [],
+  "cues": [
+   "Bar on your back, hinge at the hips with a flat back, return by driving the hips forward."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": []
+ },
+ {
+  "slug": "barbell-reverse-lunge",
+  "name": "Barbell Reverse Lunge",
+  "category": "strength",
+  "muscleGroup": "Quads",
+  "secondaryMuscles": [
+   "Glutes",
+   "Hamstrings",
+   "Core"
+  ],
+  "equipment": "Barbell",
+  "movementType": "Lunge",
+  "laterality": "unilateral",
+  "sports": [],
+  "cues": [
+   "Bar on the back, step backward into a lunge and drive back to standing through the front heel."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": [
+   "football",
+   "wrestling"
+  ]
+ },
+ {
+  "slug": "barbell-shoulder-press",
+  "name": "Barbell Shoulder Press",
+  "category": "strength",
+  "muscleGroup": "Shoulders",
+  "secondaryMuscles": [
+   "Triceps",
+   "Core"
+  ],
+  "equipment": "Barbell",
+  "movementType": "Press",
+  "laterality": "bilateral",
+  "sports": [],
+  "cues": [
+   "Standing, bar at the collarbone, press straight overhead without arching the back.",
+   "A seated barbell shoulder press is a different exercise."
+  ],
+  "caution": null,
+  "camera": "bar",
+  "validatedMovementSlug": null,
+  "inSportPrograms": [
+   "baseball",
+   "softball",
+   "rugby"
+  ]
+ },
+ {
+  "slug": "barbell-shrug",
+  "name": "Barbell Shrug",
+  "category": "accessory",
+  "muscleGroup": "Traps",
+  "secondaryMuscles": [
+   "Forearms"
+  ],
+  "equipment": "Barbell",
+  "movementType": "Pull",
+  "laterality": "bilateral",
+  "sports": [],
+  "cues": [
+   "Straight arms, shrug shoulders straight up, avoid rolling them."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": []
+ },
+ {
+  "slug": "barbell-step-up",
+  "name": "Barbell Step-Up",
+  "category": "strength",
+  "muscleGroup": "Quads",
+  "secondaryMuscles": [
+   "Glutes",
+   "Hamstrings",
+   "Core"
+  ],
+  "equipment": "Barbell",
+  "movementType": "Lunge",
+  "laterality": "unilateral",
+  "sports": [],
+  "cues": [
+   "Bar on the back, drive up through one leg onto a box to full hip extension, control the descent back down."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": [
+   "track-sprints",
+   "track-jumps",
+   "track-throws",
+   "cross-country"
+  ]
+ },
+ {
+  "slug": "barbell-thruster",
+  "name": "Barbell Thruster",
+  "category": "conditioning",
+  "muscleGroup": "Full Body",
+  "secondaryMuscles": [
+   "Quads",
+   "Glutes",
+   "Shoulders",
+   "Core"
+  ],
+  "equipment": "Barbell",
+  "movementType": "Combination",
+  "laterality": "bilateral",
+  "sports": [],
+  "cues": [
+   "Front squat to depth, then drive up and press the bar overhead in one continuous motion.",
+   "Same combined pattern as the dumbbell version, at a heavier relative load thanks to the two-handed bar, still governed by the shoulder press's lower ceiling, not the squat's."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": []
+ },
+ {
+  "slug": "barbell-walking-lunge",
+  "name": "Barbell Walking Lunge",
+  "category": "strength",
+  "muscleGroup": "Quads",
+  "secondaryMuscles": [
+   "Glutes",
+   "Hamstrings",
+   "Core"
+  ],
+  "equipment": "Barbell",
+  "movementType": "Lunge",
+  "laterality": "unilateral",
+  "sports": [],
+  "cues": [
+   "Bar on the back, alternate lunging steps forward across a set distance, adds a real balance and coordination demand under load."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": []
+ },
+ {
+  "slug": "battle-ropes",
+  "name": "Battle Ropes",
+  "category": "conditioning",
+  "muscleGroup": "Shoulders",
+  "secondaryMuscles": [
+   "Core",
+   "Forearms"
+  ],
+  "equipment": "Rope",
+  "movementType": "Activation",
+  "laterality": "bilateral",
+  "sports": [
+   "Wrestling",
+   "MMA",
+   "Boxing"
+  ],
+  "cues": [
+   "Alternate slamming the ropes as hard as possible for the prescribed time, stay low in an athletic stance."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": []
+ },
+ {
+  "slug": "bear-crawl",
+  "name": "Bear Crawl",
+  "category": "conditioning",
+  "muscleGroup": "Core",
+  "secondaryMuscles": [
+   "Shoulders",
+   "Quads",
+   "Glutes"
+  ],
+  "equipment": "Bodyweight",
+  "movementType": "Carry",
+  "laterality": "bilateral",
+  "sports": [
+   "Wrestling",
+   "MMA",
+   "Martial Arts",
+   "Football",
+   "Rugby"
+  ],
+  "cues": [
+   "Hands and feet on the floor, knees hovering just off the ground, crawl forward with opposite hand and foot moving together while keeping the hips level.",
+   "Builds the ground-based scrambling strength grappling exchanges demand, keep the hips down, don't let them pike up."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": [
+   "football",
+   "wrestling",
+   "rugby",
+   "cheer-and-dance"
+  ]
+ },
+ {
+  "slug": "behind-the-back-wrist-curl",
+  "name": "Behind-the-Back Wrist Curl",
+  "category": "accessory",
+  "muscleGroup": "Forearms",
+  "secondaryMuscles": [],
+  "equipment": "Barbell",
+  "movementType": "Pull",
+  "laterality": "bilateral",
+  "sports": [],
+  "cues": [
+   "Bar held behind the back at arm's length, curl the wrists up and let them extend down under control, direct forearm-flexor isolation."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": []
+ },
+ {
+  "slug": "belt-squat",
+  "name": "Belt Squat",
+  "category": "strength",
+  "muscleGroup": "Quads",
+  "secondaryMuscles": [
+   "Glutes",
+   "Hamstrings"
+  ],
+  "equipment": "Machine",
+  "movementType": "Squat",
+  "laterality": "bilateral",
+  "sports": [],
+  "cues": [
+   "Load hangs from a belt at the hips, not the spine, squat to depth with zero axial spinal load, useful around a back that needs a break from bar loading."
+  ],
+  "caution": "Return-to-training work: a clinician decides when to start it and when to move on.",
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": []
+ },
+ {
+  "slug": "bench-dip",
+  "name": "Bench Dip",
+  "category": "accessory",
+  "muscleGroup": "Triceps",
+  "secondaryMuscles": [
+   "Chest",
+   "Shoulders"
+  ],
+  "equipment": "Bodyweight",
+  "movementType": "Push",
+  "laterality": "bilateral",
+  "sports": [],
+  "cues": [
+   "Hands on a bench behind you, lower hips toward the floor bending the elbows, press back up."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": []
+ },
+ {
+  "slug": "bench-press",
+  "name": "Bench Press",
+  "category": "strength",
+  "muscleGroup": "Chest",
+  "secondaryMuscles": [
+   "Shoulders",
+   "Triceps",
+   "Core"
+  ],
+  "equipment": "Barbell",
+  "movementType": "Push",
+  "laterality": "bilateral",
+  "sports": [
+   "Powerlifting"
+  ],
+  "cues": [
+   "Retract shoulder blades, lower bar to chest, press up."
+  ],
+  "caution": null,
+  "camera": "bar",
+  "validatedMovementSlug": "bench-press",
+  "inSportPrograms": [
+   "football",
+   "basketball",
+   "wrestling",
+   "ice-hockey",
+   "lacrosse",
+   "rugby",
+   "track-sprints",
+   "track-jumps",
+   "track-throws",
+   "rowing"
+  ]
+ },
+ {
+  "slug": "bent-over-row",
+  "name": "Bent-Over Row",
+  "category": "strength",
+  "muscleGroup": "Back",
+  "secondaryMuscles": [
+   "Lats",
+   "Biceps",
+   "Traps",
+   "Lower Back"
+  ],
+  "equipment": "Barbell",
+  "movementType": "Pull",
+  "laterality": "bilateral",
+  "sports": [
+   "Rowing"
+  ],
+  "cues": [
+   "Hinge to near-parallel, row bar to lower ribs, squeeze shoulder blades."
+  ],
+  "caution": null,
+  "camera": "bar",
+  "validatedMovementSlug": null,
+  "inSportPrograms": [
+   "football",
+   "wrestling",
+   "ice-hockey",
+   "track-jumps"
+  ]
+ },
+ {
+  "slug": "bicycle-crunch",
+  "name": "Bicycle Crunch",
+  "category": "accessory",
+  "muscleGroup": "Obliques",
+  "secondaryMuscles": [],
+  "equipment": "Bodyweight",
+  "movementType": "Rotation",
+  "laterality": "unilateral",
+  "sports": [],
+  "cues": [
+   "Alternate driving elbow to opposite knee in a pedaling motion, rotating through the torso each rep rather than just the arms."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": []
+ },
+ {
+  "slug": "biering-sorensen-hold",
+  "name": "Biering-Sorensen Hold",
+  "category": "accessory",
+  "muscleGroup": "Lower Back",
+  "secondaryMuscles": [
+   "Glutes",
+   "Hamstrings"
+  ],
+  "equipment": "Bench",
+  "movementType": "Isometric",
+  "laterality": "bilateral",
+  "sports": [],
+  "cues": [
+   "Lie face down with the hips at the end of a bench and the legs held down by a partner or a strap.",
+   "With the arms crossed, hold the upper body level with the legs.",
+   "Hold for time and stop before the position starts to drop."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": [
+   "field-hockey",
+   "rowing",
+   "tennis",
+   "golf",
+   "cheer-and-dance"
+  ]
+ },
+ {
+  "slug": "bird-dog",
+  "name": "Bird Dog",
+  "category": "accessory",
+  "muscleGroup": "Core",
+  "secondaryMuscles": [
+   "Glutes",
+   "Lower Back",
+   "Shoulders"
+  ],
+  "equipment": "Bodyweight",
+  "movementType": "Activation",
+  "laterality": "unilateral",
+  "sports": [],
+  "cues": [
+   "On all fours, extend opposite arm and leg without rotating the hips, hold briefly, switch sides."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": [
+   "baseball",
+   "softball",
+   "football",
+   "basketball",
+   "volleyball",
+   "soccer",
+   "field-hockey",
+   "track-sprints",
+   "track-jumps",
+   "track-throws",
+   "cross-country",
+   "swimming",
+   "rowing",
+   "tennis",
+   "golf",
+   "cheer-and-dance"
+  ]
+ },
+ {
+  "slug": "block-clean",
+  "name": "Block Clean",
+  "category": "olympic",
+  "muscleGroup": "Shoulders",
+  "secondaryMuscles": [
+   "Back",
+   "Glutes",
+   "Traps"
+  ],
+  "equipment": "Barbell",
+  "movementType": "Pull",
+  "laterality": "bilateral",
+  "sports": [
+   "Olympic Weightlifting"
+  ],
+  "cues": [
+   "Bar starts elevated on blocks at or above the knee, isolates the clean's second pull and turnover without the floor start."
+  ],
+  "caution": null,
+  "camera": "olympic",
+  "validatedMovementSlug": null,
+  "inSportPrograms": []
+ },
+ {
+  "slug": "block-snatch",
+  "name": "Block Snatch",
+  "category": "olympic",
+  "muscleGroup": "Shoulders",
+  "secondaryMuscles": [
+   "Back",
+   "Glutes",
+   "Traps"
+  ],
+  "equipment": "Barbell",
+  "movementType": "Pull",
+  "laterality": "bilateral",
+  "sports": [
+   "Olympic Weightlifting"
+  ],
+  "cues": [
+   "Bar starts elevated on blocks, isolates the snatch's second pull and overhead receiving position without the floor start."
+  ],
+  "caution": null,
+  "camera": "olympic",
+  "validatedMovementSlug": null,
+  "inSportPrograms": []
+ },
+ {
+  "slug": "bounding",
+  "name": "Bounding",
+  "category": "plyometric",
+  "muscleGroup": "Hamstrings",
+  "secondaryMuscles": [
+   "Glutes",
+   "Calves"
+  ],
+  "equipment": "Bodyweight",
+  "movementType": "Lunge",
+  "laterality": "unilateral",
+  "sports": [
+   "Track & Field",
+   "Football"
+  ],
+  "cues": [
+   "Exaggerated running stride emphasizing max distance and hang time per stride over a set distance, horizontal reactive power for sprinting."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": [
+   "track-sprints",
+   "track-jumps",
+   "cross-country"
+  ]
+ },
+ {
+  "slug": "box-jump",
+  "name": "Box Jump",
+  "category": "plyometric",
+  "muscleGroup": "Quads",
+  "secondaryMuscles": [
+   "Glutes",
+   "Hamstrings",
+   "Calves"
+  ],
+  "equipment": "Bodyweight",
+  "movementType": "Squat",
+  "laterality": "bilateral",
+  "sports": [
+   "Volleyball",
+   "Basketball",
+   "Track & Field",
+   "Wrestling",
+   "MMA",
+   "Rugby"
+  ],
+  "cues": [
+   "Explosive triple extension, soft landing."
+  ],
+  "caution": null,
+  "camera": "jump",
+  "validatedMovementSlug": "box-jump",
+  "inSportPrograms": [
+   "baseball",
+   "softball",
+   "football",
+   "basketball",
+   "volleyball",
+   "wrestling",
+   "soccer",
+   "lacrosse",
+   "field-hockey",
+   "rugby",
+   "track-sprints",
+   "track-jumps",
+   "cross-country",
+   "swimming",
+   "rowing"
+  ]
+ },
+ {
+  "slug": "box-squat",
+  "name": "Box Squat",
+  "category": "strength",
+  "muscleGroup": "Quads",
+  "secondaryMuscles": [
+   "Glutes",
+   "Hamstrings",
+   "Lower Back"
+  ],
+  "equipment": "Barbell",
+  "movementType": "Squat",
+  "laterality": "bilateral",
+  "sports": [
+   "Powerlifting"
+  ],
+  "cues": [
+   "Sit back to a box at or just below parallel, pause with tension held, then drive up without relaxing at the bottom.",
+   "A Westside Barbell staple for building out-of-the-hole strength, the exact spot most missed squats fail, and for teaching a lifter to sit back into the hips instead of just bending the knees."
+  ],
+  "caution": null,
+  "camera": "bar",
+  "validatedMovementSlug": null,
+  "inSportPrograms": []
+ },
+ {
+  "slug": "bretzel-stretch",
+  "name": "Bretzel Stretch",
+  "category": "mobility",
+  "muscleGroup": "Back",
+  "secondaryMuscles": [
+   "Hip Flexors",
+   "Chest"
+  ],
+  "equipment": "Bodyweight",
+  "movementType": "Mobility",
+  "laterality": "unilateral",
+  "sports": [],
+  "cues": [
+   "Side-lying with one knee pulled to the chest and the other pulled behind, rotate the top arm and torso open toward the floor behind you."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": []
+ },
+ {
+  "slug": "broad-jump",
+  "name": "Broad Jump",
+  "category": "plyometric",
+  "muscleGroup": "Glutes",
+  "secondaryMuscles": [
+   "Quads",
+   "Hamstrings",
+   "Calves"
+  ],
+  "equipment": "Bodyweight",
+  "movementType": "Hinge",
+  "laterality": "bilateral",
+  "sports": [
+   "Track & Field",
+   "Football",
+   "Volleyball",
+   "Basketball",
+   "Wrestling",
+   "MMA",
+   "Rugby"
+  ],
+  "cues": [
+   "Load hips back, swing arms, jump for maximum distance, stick the landing."
+  ],
+  "caution": null,
+  "camera": "jump",
+  "validatedMovementSlug": null,
+  "inSportPrograms": [
+   "baseball",
+   "softball",
+   "football",
+   "wrestling",
+   "soccer",
+   "lacrosse",
+   "field-hockey",
+   "rugby",
+   "track-sprints",
+   "track-throws",
+   "swimming",
+   "rowing",
+   "tennis",
+   "cheer-and-dance"
+  ]
+ },
+ {
+  "slug": "bulgarian-split-squat",
+  "name": "Bulgarian Split Squat",
+  "category": "accessory",
+  "muscleGroup": "Quads",
+  "secondaryMuscles": [
+   "Glutes",
+   "Hamstrings",
+   "Adductors",
+   "Core"
+  ],
+  "equipment": "Dumbbell",
+  "movementType": "Lunge",
+  "laterality": "unilateral",
+  "sports": [
+   "Skiing",
+   "Snowboarding",
+   "Cycling",
+   "Fencing"
+  ],
+  "cues": [
+   "Rear foot elevated, drop straight down through the front leg, torso tall."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": [
+   "baseball",
+   "softball",
+   "football",
+   "basketball",
+   "volleyball",
+   "soccer",
+   "lacrosse",
+   "field-hockey",
+   "rugby",
+   "track-sprints",
+   "track-jumps",
+   "cross-country",
+   "tennis",
+   "golf",
+   "cheer-and-dance"
+  ]
+ },
+ {
+  "slug": "burpee-with-broad-jump",
+  "name": "Burpee with Broad Jump",
+  "category": "conditioning",
+  "muscleGroup": "Full Body",
+  "secondaryMuscles": [
+   "Chest",
+   "Quads",
+   "Glutes",
+   "Calves",
+   "Core"
+  ],
+  "equipment": "Bodyweight",
+  "movementType": "Combination",
+  "laterality": "bilateral",
+  "sports": [],
+  "cues": [
+   "Perform a burpee, and instead of a vertical jump at the top, jump forward for distance before turning around to repeat.",
+   "Combines a full-body conditioning movement with an explosive horizontal jump, needs enough space to travel, unlike a standard burpee done in place."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": []
+ },
+ {
+  "slug": "butt-kicks",
+  "name": "Butt Kicks",
+  "category": "conditioning",
+  "muscleGroup": "Hamstrings",
+  "secondaryMuscles": [
+   "Quads",
+   "Calves"
+  ],
+  "equipment": "Bodyweight",
+  "movementType": "Mobility",
+  "laterality": "bilateral",
+  "sports": [],
+  "cues": [
+   "Jog forward over 10-20 m, bringing each heel up toward the seat with a quick, light step.",
+   "Stay tall and let the arms swing naturally."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": [
+   "baseball",
+   "softball",
+   "football",
+   "basketball",
+   "volleyball",
+   "soccer",
+   "ice-hockey",
+   "lacrosse",
+   "field-hockey",
+   "rugby",
+   "track-sprints",
+   "track-jumps",
+   "cross-country",
+   "cheer-and-dance"
+  ]
+ },
+ {
+  "slug": "cable-crunch",
+  "name": "Cable Crunch",
+  "category": "accessory",
+  "muscleGroup": "Abs",
+  "secondaryMuscles": [
+   "Core"
+  ],
+  "equipment": "Cable",
+  "movementType": "Activation",
+  "laterality": "bilateral",
+  "sports": [],
+  "cues": [
+   "Kneel below the cable, crunch down rounding the spine, squeeze at the bottom."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": []
+ },
+ {
+  "slug": "cable-curl",
+  "name": "Cable Curl",
+  "category": "accessory",
+  "muscleGroup": "Biceps",
+  "secondaryMuscles": [
+   "Forearms"
+  ],
+  "equipment": "Cable",
+  "movementType": "Pull",
+  "laterality": "bilateral",
+  "sports": [],
+  "cues": [
+   "Elbows at your sides, curl the bar up under constant tension, control the descent."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": []
+ },
+ {
+  "slug": "cable-fly",
+  "name": "Cable Fly",
+  "category": "accessory",
+  "muscleGroup": "Chest",
+  "secondaryMuscles": [
+   "Shoulders"
+  ],
+  "equipment": "Cable",
+  "movementType": "Push",
+  "laterality": "bilateral",
+  "sports": [],
+  "cues": [
+   "Cables at chest height, sweep hands together in front of you in a wide arc, squeeze at the finish."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": []
+ },
+ {
+  "slug": "cable-kickback",
+  "name": "Cable Kickback",
+  "category": "accessory",
+  "muscleGroup": "Glutes",
+  "secondaryMuscles": [],
+  "equipment": "Cable",
+  "movementType": "Pull",
+  "laterality": "unilateral",
+  "sports": [],
+  "cues": [
+   "Ankle cuff attached to a low cable, kick the leg straight back and squeeze the glute, control the return."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": []
+ },
+ {
+  "slug": "cable-pull-through",
+  "name": "Cable Pull-Through",
+  "category": "strength",
+  "muscleGroup": "Glutes",
+  "secondaryMuscles": [
+   "Hamstrings",
+   "Lower Back"
+  ],
+  "equipment": "Cable",
+  "movementType": "Hinge",
+  "laterality": "bilateral",
+  "sports": [],
+  "cues": [
+   "Cable between the legs facing away, hinge at the hips to reach back, drive hips forward to stand."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": []
+ },
+ {
+  "slug": "cable-woodchop",
+  "name": "Cable Woodchop",
+  "category": "accessory",
+  "muscleGroup": "Obliques",
+  "secondaryMuscles": [
+   "Core",
+   "Shoulders"
+  ],
+  "equipment": "Cable",
+  "movementType": "Rotation",
+  "laterality": "unilateral",
+  "sports": [],
+  "cues": [
+   "Cable set high, rotate and pull the handle down and across the body, control the return."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": [
+   "lacrosse",
+   "track-throws",
+   "tennis",
+   "golf"
+  ]
+ },
+ {
+  "slug": "calf-stretch-wall",
+  "name": "Calf Stretch (Wall)",
+  "category": "mobility",
+  "muscleGroup": "Calves",
+  "secondaryMuscles": [
+   "Ankle"
+  ],
+  "equipment": "Bodyweight",
+  "movementType": "Mobility",
+  "laterality": "unilateral",
+  "sports": [],
+  "cues": [
+   "Hands on a wall, back leg straight with heel down, lean forward until you feel a stretch, hold."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": []
+ },
+ {
+  "slug": "carioca",
+  "name": "Carioca",
+  "category": "conditioning",
+  "muscleGroup": "Full Body",
+  "secondaryMuscles": [
+   "Adductors",
+   "Obliques",
+   "Calves"
+  ],
+  "equipment": "Bodyweight",
+  "movementType": "Mobility",
+  "laterality": "bilateral",
+  "sports": [],
+  "cues": [
+   "Move sideways by crossing the trailing foot in front of the lead foot, then behind it, letting the hips turn while the shoulders stay facing forward.",
+   "Go 15-20 m each way on the balls of the feet."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": [
+   "baseball",
+   "softball",
+   "football",
+   "basketball",
+   "volleyball",
+   "wrestling",
+   "soccer",
+   "ice-hockey",
+   "lacrosse",
+   "field-hockey",
+   "rugby",
+   "track-throws",
+   "cross-country",
+   "tennis"
+  ]
+ },
+ {
+  "slug": "cat-cow",
+  "name": "Cat-Cow",
+  "category": "mobility",
+  "muscleGroup": "Lower Back",
+  "secondaryMuscles": [
+   "Core"
+  ],
+  "equipment": "Bodyweight",
+  "movementType": "Mobility",
+  "laterality": "bilateral",
+  "sports": [],
+  "cues": [
+   "On all fours, alternate arching and rounding the spine slowly with your breath."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": [
+   "field-hockey",
+   "swimming",
+   "rowing",
+   "golf",
+   "cheer-and-dance"
+  ]
+ },
+ {
+  "slug": "chest-supported-row",
+  "name": "Chest-Supported Row",
+  "category": "accessory",
+  "muscleGroup": "Back",
+  "secondaryMuscles": [
+   "Lats",
+   "Biceps",
+   "Traps"
+  ],
+  "equipment": "Dumbbell",
+  "movementType": "Pull",
+  "laterality": "bilateral",
+  "sports": [],
+  "cues": [
+   "Chest braced on an incline bench, row without using momentum."
+  ],
+  "caution": "Return-to-training work: a clinician decides when to start it and when to move on.",
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": [
+   "baseball",
+   "softball",
+   "football",
+   "basketball",
+   "volleyball",
+   "field-hockey",
+   "track-sprints",
+   "track-throws",
+   "swimming",
+   "rowing",
+   "golf"
+  ]
+ },
+ {
+  "slug": "childs-pose",
+  "name": "Child's Pose",
+  "category": "mobility",
+  "muscleGroup": "Lower Back",
+  "secondaryMuscles": [
+   "Shoulders",
+   "Hip Flexors"
+  ],
+  "equipment": "Bodyweight",
+  "movementType": "Mobility",
+  "laterality": "bilateral",
+  "sports": [],
+  "cues": [
+   "Kneeling, sit back onto the heels and reach both arms forward along the floor, letting the low back and shoulders release."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": []
+ },
+ {
+  "slug": "chin-tuck",
+  "name": "Chin Tuck",
+  "category": "mobility",
+  "muscleGroup": "Neck",
+  "secondaryMuscles": [],
+  "equipment": "Bodyweight",
+  "movementType": "Activation",
+  "laterality": "bilateral",
+  "sports": [],
+  "cues": [
+   "Gently draw the chin straight back to create a double chin, avoid tilting up or down, hold briefly."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": [
+   "football",
+   "wrestling",
+   "ice-hockey",
+   "lacrosse",
+   "rugby"
+  ]
+ },
+ {
+  "slug": "chin-up",
+  "name": "Chin-Up",
+  "category": "accessory",
+  "muscleGroup": "Lats",
+  "secondaryMuscles": [
+   "Biceps",
+   "Back",
+   "Forearms"
+  ],
+  "equipment": "Bodyweight",
+  "movementType": "Pull",
+  "laterality": "bilateral",
+  "sports": [],
+  "cues": [
+   "Underhand grip, pull your chin over the bar, control the descent."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": [
+   "football",
+   "basketball",
+   "ice-hockey",
+   "lacrosse",
+   "rugby"
+  ]
+ },
+ {
+  "slug": "clamshell",
+  "name": "Clamshell",
+  "category": "mobility",
+  "muscleGroup": "Glutes",
+  "secondaryMuscles": [
+   "Hip Flexors"
+  ],
+  "equipment": "Band",
+  "movementType": "Activation",
+  "laterality": "unilateral",
+  "sports": [],
+  "cues": [
+   "Lying on your side, knees bent and stacked, open the top knee like a clamshell keeping feet together."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": [
+   "golf"
+  ]
+ },
+ {
+  "slug": "clean-and-jerk",
+  "name": "Clean & Jerk",
+  "category": "olympic",
+  "muscleGroup": "Full Body",
+  "secondaryMuscles": [
+   "Quads",
+   "Glutes",
+   "Traps",
+   "Shoulders",
+   "Back",
+   "Core"
+  ],
+  "equipment": "Barbell",
+  "movementType": "Pull",
+  "laterality": "bilateral",
+  "sports": [
+   "Olympic Weightlifting"
+  ],
+  "cues": [
+   "Pull, receive in front rack, dip and drive overhead."
+  ],
+  "caution": null,
+  "camera": "olympic",
+  "validatedMovementSlug": null,
+  "inSportPrograms": []
+ },
+ {
+  "slug": "clean-high-pull",
+  "name": "Clean High Pull",
+  "category": "olympic",
+  "muscleGroup": "Back",
+  "secondaryMuscles": [
+   "Traps",
+   "Hamstrings",
+   "Glutes"
+  ],
+  "equipment": "Barbell",
+  "movementType": "Pull",
+  "laterality": "bilateral",
+  "sports": [
+   "Olympic Weightlifting"
+  ],
+  "cues": [
+   "Pull the bar from the floor to chest height leading with the elbows, clean-width grip, same finish drill as the snatch-grip version, narrower hands."
+  ],
+  "caution": null,
+  "camera": "olympic",
+  "validatedMovementSlug": null,
+  "inSportPrograms": []
+ },
+ {
+  "slug": "clean-pull",
+  "name": "Clean Pull",
+  "category": "olympic",
+  "muscleGroup": "Full Body",
+  "secondaryMuscles": [
+   "Quads",
+   "Glutes",
+   "Traps",
+   "Back",
+   "Core"
+  ],
+  "equipment": "Barbell",
+  "movementType": "Pull",
+  "laterality": "bilateral",
+  "sports": [
+   "Olympic Weightlifting"
+  ],
+  "cues": [
+   "Clean grip, pull the bar from the floor to full triple extension and a high shrug without dropping under it or receiving it in the rack."
+  ],
+  "caution": null,
+  "camera": "olympic",
+  "validatedMovementSlug": null,
+  "inSportPrograms": []
+ },
+ {
+  "slug": "close-grip-bench-press",
+  "name": "Close-Grip Bench Press",
+  "category": "strength",
+  "muscleGroup": "Triceps",
+  "secondaryMuscles": [
+   "Chest",
+   "Shoulders"
+  ],
+  "equipment": "Barbell",
+  "movementType": "Push",
+  "laterality": "bilateral",
+  "sports": [
+   "Powerlifting"
+  ],
+  "cues": [
+   "Hands just inside shoulder width, elbows tucked, press to lockout."
+  ],
+  "caution": null,
+  "camera": "bar",
+  "validatedMovementSlug": null,
+  "inSportPrograms": []
+ },
+ {
+  "slug": "cone-shuttle-drill",
+  "name": "Cone Shuttle Drill",
+  "category": "conditioning",
+  "muscleGroup": "Full Body",
+  "secondaryMuscles": [],
+  "equipment": "Cones",
+  "movementType": "Activation",
+  "laterality": "bilateral",
+  "sports": [],
+  "cues": [
+   "Sprint and change direction between the cones in the prescribed pattern, decelerating under control at each cut."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": []
+ },
+ {
+  "slug": "copenhagen-adduction-short-lever",
+  "name": "Copenhagen Adduction (Short Lever)",
+  "category": "accessory",
+  "muscleGroup": "Adductors",
+  "secondaryMuscles": [
+   "Obliques",
+   "Core"
+  ],
+  "equipment": "Bench",
+  "movementType": "Isometric",
+  "laterality": "unilateral",
+  "sports": [],
+  "cues": [
+   "Lie on your side with the top knee resting on a bench and the bottom leg free.",
+   "Lift the hips so the body makes a straight line from head to knee, and hold, or lift and lower slowly.",
+   "Keeping the knee on the bench shortens the lever; move to the foot on the bench only when this is easy."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": [
+   "football",
+   "basketball",
+   "wrestling",
+   "soccer",
+   "ice-hockey",
+   "lacrosse",
+   "field-hockey",
+   "rugby",
+   "track-sprints",
+   "track-jumps",
+   "cross-country",
+   "rowing"
+  ]
+ },
+ {
+  "slug": "copenhagen-plank",
+  "name": "Copenhagen Plank",
+  "category": "accessory",
+  "muscleGroup": "Adductors",
+  "secondaryMuscles": [
+   "Core",
+   "Obliques"
+  ],
+  "equipment": "Bench",
+  "movementType": "Isometric",
+  "laterality": "unilateral",
+  "sports": [
+   "Soccer",
+   "Ice Hockey",
+   "Field Hockey",
+   "Basketball"
+  ],
+  "cues": [
+   "Top foot on the bench, hold a straight line from shoulder to ankle."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": [
+   "football",
+   "wrestling",
+   "ice-hockey",
+   "lacrosse"
+  ]
+ },
+ {
+  "slug": "cossack-squat",
+  "name": "Cossack Squat",
+  "category": "accessory",
+  "muscleGroup": "Adductors",
+  "secondaryMuscles": [
+   "Quads",
+   "Glutes",
+   "Hamstrings"
+  ],
+  "equipment": "Bodyweight",
+  "movementType": "Lunge",
+  "laterality": "unilateral",
+  "sports": [
+   "Soccer",
+   "Ice Hockey",
+   "Basketball",
+   "Wrestling",
+   "MMA",
+   "Martial Arts",
+   "Skiing",
+   "Snowboarding"
+  ],
+  "cues": [
+   "Wide stance, sit into one hip keeping the other leg straight, chest tall."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": [
+   "wrestling",
+   "ice-hockey",
+   "golf"
+  ]
+ },
+ {
+  "slug": "couch-stretch",
+  "name": "Couch Stretch",
+  "category": "mobility",
+  "muscleGroup": "Hip Flexors",
+  "secondaryMuscles": [
+   "Quads"
+  ],
+  "equipment": "Bodyweight",
+  "movementType": "Mobility",
+  "laterality": "unilateral",
+  "sports": [
+   "Olympic Weightlifting"
+  ],
+  "cues": [
+   "Rear foot up on a wall or bench, drive hips forward, keep torso upright."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": []
+ },
+ {
+  "slug": "countermovement-jump",
+  "name": "Countermovement Jump",
+  "category": "plyometric",
+  "muscleGroup": "Quads",
+  "secondaryMuscles": [
+   "Glutes",
+   "Calves"
+  ],
+  "equipment": "Bodyweight",
+  "movementType": "Squat",
+  "laterality": "bilateral",
+  "sports": [],
+  "cues": [
+   "Dip quickly into a quarter squat and jump immediately for max height, the standard reactive vertical jump test movement."
+  ],
+  "caution": null,
+  "camera": "jump",
+  "validatedMovementSlug": null,
+  "inSportPrograms": [
+   "basketball",
+   "volleyball",
+   "cross-country",
+   "swimming",
+   "rowing",
+   "tennis",
+   "cheer-and-dance"
+  ]
+ },
+ {
+  "slug": "cross-body-shoulder-stretch",
+  "name": "Cross-Body Shoulder Stretch",
+  "category": "mobility",
+  "muscleGroup": "Shoulders",
+  "secondaryMuscles": [],
+  "equipment": "Bodyweight",
+  "movementType": "Mobility",
+  "laterality": "unilateral",
+  "sports": [],
+  "cues": [
+   "Pull one straight arm across the chest with the opposite hand or forearm, and hold."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": []
+ },
+ {
+  "slug": "cuban-press",
+  "name": "Cuban Press",
+  "category": "accessory",
+  "muscleGroup": "Shoulders",
+  "secondaryMuscles": [
+   "Traps",
+   "Triceps"
+  ],
+  "equipment": "Dumbbell",
+  "movementType": "Press",
+  "laterality": "bilateral",
+  "sports": [],
+  "cues": [
+   "Upright row to elbow height, external rotation to a goalpost position, then press overhead, one continuous rep for shoulder health and pressing strength."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": []
+ },
+ {
+  "slug": "curtsy-lunge",
+  "name": "Curtsy Lunge",
+  "category": "accessory",
+  "muscleGroup": "Glutes",
+  "secondaryMuscles": [
+   "Quads",
+   "Adductors"
+  ],
+  "equipment": "Dumbbell",
+  "movementType": "Lunge",
+  "laterality": "unilateral",
+  "sports": [],
+  "cues": [
+   "Step one leg diagonally back behind the other into a crossover lunge, drive back up through the front leg."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": []
+ },
+ {
+  "slug": "dead-bug",
+  "name": "Dead Bug",
+  "category": "accessory",
+  "muscleGroup": "Core",
+  "secondaryMuscles": [],
+  "equipment": "Bodyweight",
+  "movementType": "Activation",
+  "laterality": "unilateral",
+  "sports": [],
+  "cues": [
+   "Lying on the back, extend the opposite arm and leg toward the floor while keeping the low back pressed flat, then reset and switch."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": [
+   "baseball",
+   "softball",
+   "football",
+   "basketball",
+   "volleyball",
+   "wrestling",
+   "soccer",
+   "ice-hockey",
+   "lacrosse",
+   "field-hockey",
+   "rugby",
+   "track-jumps",
+   "cross-country",
+   "swimming",
+   "rowing",
+   "tennis",
+   "golf",
+   "cheer-and-dance"
+  ]
+ },
+ {
+  "slug": "dead-hang",
+  "name": "Dead Hang",
+  "category": "mobility",
+  "muscleGroup": "Forearms",
+  "secondaryMuscles": [
+   "Lats",
+   "Shoulders"
+  ],
+  "equipment": "Bodyweight",
+  "movementType": "Isometric",
+  "laterality": "bilateral",
+  "sports": [],
+  "cues": [
+   "Full grip hang from a bar, relax shoulders down away from ears, hold for time."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": []
+ },
+ {
+  "slug": "deadlift",
+  "name": "Deadlift",
+  "category": "strength",
+  "muscleGroup": "Hamstrings",
+  "secondaryMuscles": [
+   "Glutes",
+   "Lower Back",
+   "Traps",
+   "Forearms",
+   "Quads",
+   "Core"
+  ],
+  "equipment": "Barbell",
+  "movementType": "Hinge",
+  "laterality": "bilateral",
+  "sports": [
+   "Powerlifting",
+   "Rowing"
+  ],
+  "cues": [
+   "Neutral spine, drive through the floor, hips and shoulders rise together."
+  ],
+  "caution": null,
+  "camera": "bar",
+  "validatedMovementSlug": null,
+  "inSportPrograms": [
+   "wrestling",
+   "rowing"
+  ]
+ },
+ {
+  "slug": "deadlift-to-bent-over-row",
+  "name": "Deadlift to Bent-Over Row",
+  "category": "conditioning",
+  "muscleGroup": "Full Body",
+  "secondaryMuscles": [
+   "Hamstrings",
+   "Glutes",
+   "Lower Back",
+   "Back",
+   "Lats"
+  ],
+  "equipment": "Barbell",
+  "movementType": "Combination",
+  "laterality": "bilateral",
+  "sports": [],
+  "cues": [
+   "Deadlift the bar to standing, then hinge back forward into a bent-over row before standing tall again.",
+   "Two hinge-adjacent patterns chained together, a genuinely demanding combination that still trains as circuit/conditioning work at the loads it's typically used with, not a max-effort deadlift."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": []
+ },
+ {
+  "slug": "deep-squat-hold",
+  "name": "Deep Squat Hold",
+  "category": "mobility",
+  "muscleGroup": "Hip Flexors",
+  "secondaryMuscles": [
+   "Quads",
+   "Adductors",
+   "Ankle"
+  ],
+  "equipment": "Bodyweight",
+  "movementType": "Mobility",
+  "laterality": "bilateral",
+  "sports": [],
+  "cues": [
+   "Sink into the deepest comfortable squat, heels down, and hold, using the elbows to gently press the knees out if needed."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": []
+ },
+ {
+  "slug": "deficit-deadlift",
+  "name": "Deficit Deadlift",
+  "category": "strength",
+  "muscleGroup": "Hamstrings",
+  "secondaryMuscles": [
+   "Glutes",
+   "Lower Back",
+   "Traps",
+   "Quads",
+   "Core"
+  ],
+  "equipment": "Barbell",
+  "movementType": "Hinge",
+  "laterality": "bilateral",
+  "sports": [
+   "Powerlifting"
+  ],
+  "cues": [
+   "Stand on a 1-2 inch platform to increase the pull's range of motion, keeping the same setup and bracing as a normal deadlift.",
+   "Overloads the hardest part of the pull, getting the bar moving off the floor, for a lifter whose deadlift breaks down at the start rather than the lockout."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": []
+ },
+ {
+  "slug": "depth-jump",
+  "name": "Depth Jump",
+  "category": "plyometric",
+  "muscleGroup": "Quads",
+  "secondaryMuscles": [
+   "Glutes",
+   "Hamstrings",
+   "Calves"
+  ],
+  "equipment": "Bodyweight",
+  "movementType": "Squat",
+  "laterality": "bilateral",
+  "sports": [
+   "Volleyball",
+   "Basketball",
+   "Track & Field"
+  ],
+  "cues": [
+   "Step off a box, land softly, and immediately explode upward with minimal ground contact time."
+  ],
+  "caution": null,
+  "camera": "jump",
+  "validatedMovementSlug": null,
+  "inSportPrograms": [
+   "basketball",
+   "volleyball",
+   "track-sprints",
+   "track-jumps"
+  ]
+ },
+ {
+  "slug": "devil-press",
+  "name": "Devil Press",
+  "category": "conditioning",
+  "muscleGroup": "Full Body",
+  "secondaryMuscles": [
+   "Shoulders",
+   "Quads",
+   "Back"
+  ],
+  "equipment": "Dumbbell",
+  "movementType": "Combination",
+  "laterality": "bilateral",
+  "sports": [],
+  "cues": [
+   "Burpee down to both dumbbells, then snatch them overhead as you stand, a burpee and a double dumbbell snatch chained into one continuous rep."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": []
+ },
+ {
+  "slug": "diamond-push-up",
+  "name": "Diamond Push-Up",
+  "category": "accessory",
+  "muscleGroup": "Triceps",
+  "secondaryMuscles": [
+   "Chest",
+   "Shoulders"
+  ],
+  "equipment": "Bodyweight",
+  "movementType": "Push",
+  "laterality": "bilateral",
+  "sports": [],
+  "cues": [
+   "Hands together under the chest forming a diamond, lower with elbows close to the body, press back up."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": []
+ },
+ {
+  "slug": "dip",
+  "name": "Dip",
+  "category": "strength",
+  "muscleGroup": "Triceps",
+  "secondaryMuscles": [
+   "Chest",
+   "Shoulders"
+  ],
+  "equipment": "Bodyweight",
+  "movementType": "Push",
+  "laterality": "bilateral",
+  "sports": [],
+  "cues": [
+   "Lower until shoulders dip below elbows, press back up without flaring the elbows."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": []
+ },
+ {
+  "slug": "doorway-chest-stretch",
+  "name": "Doorway Chest Stretch",
+  "category": "mobility",
+  "muscleGroup": "Chest",
+  "secondaryMuscles": [
+   "Shoulders"
+  ],
+  "equipment": "Bodyweight",
+  "movementType": "Mobility",
+  "laterality": "bilateral",
+  "sports": [],
+  "cues": [
+   "Forearms on a doorframe at shoulder height, step forward through the doorway until a stretch is felt across the chest."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": []
+ },
+ {
+  "slug": "downward-dog",
+  "name": "Downward Dog",
+  "category": "mobility",
+  "muscleGroup": "Shoulders",
+  "secondaryMuscles": [
+   "Hamstrings",
+   "Calves",
+   "Back"
+  ],
+  "equipment": "Bodyweight",
+  "movementType": "Mobility",
+  "laterality": "bilateral",
+  "sports": [],
+  "cues": [
+   "Hands and feet on the floor, hips lifted high into an inverted V, pressing the heels toward the floor and the chest toward the thighs."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": []
+ },
+ {
+  "slug": "drop-landing-and-stick-two-foot",
+  "name": "Drop Landing and Stick (Two-Foot)",
+  "category": "plyometric",
+  "muscleGroup": "Quads",
+  "secondaryMuscles": [
+   "Glutes",
+   "Hamstrings",
+   "Calves"
+  ],
+  "equipment": "Bodyweight",
+  "movementType": "Squat",
+  "laterality": "bilateral",
+  "sports": [],
+  "cues": [
+   "Step (do not jump) off a low box and land on both feet at the same time, hips back and knees bending in line with the toes.",
+   "Hold the landing still for two to three seconds, then stand.",
+   "Raise the box only when every landing is quiet and steady."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": [
+   "baseball",
+   "softball",
+   "football",
+   "basketball",
+   "volleyball",
+   "wrestling",
+   "soccer",
+   "ice-hockey",
+   "lacrosse",
+   "field-hockey",
+   "rugby",
+   "track-jumps",
+   "tennis",
+   "golf",
+   "cheer-and-dance"
+  ]
+ },
+ {
+  "slug": "dumbbell-bench-press",
+  "name": "Dumbbell Bench Press",
+  "category": "strength",
+  "muscleGroup": "Chest",
+  "secondaryMuscles": [
+   "Shoulders",
+   "Triceps",
+   "Core"
+  ],
+  "equipment": "Dumbbell",
+  "movementType": "Push",
+  "laterality": "bilateral",
+  "sports": [],
+  "cues": [
+   "Lie flat, press dumbbells up and slightly in until they nearly touch overhead, control the descent to a full chest stretch."
+  ],
+  "caution": null,
+  "camera": "bar",
+  "validatedMovementSlug": null,
+  "inSportPrograms": [
+   "baseball",
+   "softball",
+   "basketball",
+   "volleyball",
+   "soccer",
+   "field-hockey",
+   "track-sprints",
+   "track-throws",
+   "swimming",
+   "tennis",
+   "golf"
+  ]
+ },
+ {
+  "slug": "dumbbell-box-step-up",
+  "name": "Dumbbell Box Step-Up",
+  "category": "strength",
+  "muscleGroup": "Quads",
+  "secondaryMuscles": [
+   "Glutes",
+   "Hamstrings",
+   "Calves",
+   "Core"
+  ],
+  "equipment": "Dumbbell",
+  "movementType": "Squat",
+  "laterality": "unilateral",
+  "sports": [],
+  "cues": [
+   "Full foot on the box, drive through the heel to stand, control the step down."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": [
+   "baseball",
+   "softball",
+   "basketball",
+   "volleyball",
+   "soccer",
+   "swimming",
+   "tennis",
+   "cheer-and-dance"
+  ]
+ },
+ {
+  "slug": "dumbbell-curl",
+  "name": "Dumbbell Curl",
+  "category": "accessory",
+  "muscleGroup": "Biceps",
+  "secondaryMuscles": [
+   "Forearms"
+  ],
+  "equipment": "Dumbbell",
+  "movementType": "Pull",
+  "laterality": "bilateral",
+  "sports": [],
+  "cues": [
+   "Palms forward, curl without swinging the elbows forward, squeeze at the top and control the negative."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": []
+ },
+ {
+  "slug": "dumbbell-deadlift",
+  "name": "Dumbbell Deadlift",
+  "category": "strength",
+  "muscleGroup": "Hamstrings",
+  "secondaryMuscles": [
+   "Glutes",
+   "Lower Back"
+  ],
+  "equipment": "Dumbbell",
+  "movementType": "Hinge",
+  "laterality": "bilateral",
+  "sports": [],
+  "cues": [
+   "Dumbbells at the sides or in front of the thighs, hinge to the floor and back keeping the spine neutral, the easiest hinge pattern to teach a beginner."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": []
+ },
+ {
+  "slug": "dumbbell-kickback",
+  "name": "Dumbbell Kickback",
+  "category": "accessory",
+  "muscleGroup": "Triceps",
+  "secondaryMuscles": [],
+  "equipment": "Dumbbell",
+  "movementType": "Push",
+  "laterality": "unilateral",
+  "sports": [],
+  "cues": [
+   "Hinge forward with the upper arm parallel to the floor, extend the forearm straight back, squeeze the tricep, control the return."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": []
+ },
+ {
+  "slug": "dumbbell-pullover",
+  "name": "Dumbbell Pullover",
+  "category": "accessory",
+  "muscleGroup": "Lats",
+  "secondaryMuscles": [
+   "Chest",
+   "Triceps"
+  ],
+  "equipment": "Dumbbell",
+  "movementType": "Pull",
+  "laterality": "bilateral",
+  "sports": [],
+  "cues": [
+   "Lying across a bench, lower a single dumbbell behind the head with slightly bent arms, then pull it back over the chest."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": []
+ },
+ {
+  "slug": "dumbbell-romanian-deadlift",
+  "name": "Dumbbell Romanian Deadlift",
+  "category": "strength",
+  "muscleGroup": "Hamstrings",
+  "secondaryMuscles": [
+   "Glutes",
+   "Lower Back",
+   "Forearms"
+  ],
+  "equipment": "Dumbbell",
+  "movementType": "Hinge",
+  "laterality": "bilateral",
+  "sports": [],
+  "cues": [
+   "Dumbbells in front of the thighs, hinge back until a deep hamstring stretch, keep the weights close to the legs, drive the hips forward to stand."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": [
+   "baseball",
+   "softball",
+   "football",
+   "basketball",
+   "volleyball",
+   "wrestling",
+   "soccer",
+   "ice-hockey",
+   "lacrosse",
+   "field-hockey",
+   "rugby",
+   "tennis",
+   "golf",
+   "cheer-and-dance"
+  ]
+ },
+ {
+  "slug": "dumbbell-shoulder-press",
+  "name": "Dumbbell Shoulder Press",
+  "category": "strength",
+  "muscleGroup": "Shoulders",
+  "secondaryMuscles": [
+   "Triceps",
+   "Core"
+  ],
+  "equipment": "Dumbbell",
+  "movementType": "Press",
+  "laterality": "bilateral",
+  "sports": [],
+  "cues": [
+   "Press dumbbells straight overhead from shoulder height, avoid flaring the ribs."
+  ],
+  "caution": null,
+  "camera": "bar",
+  "validatedMovementSlug": null,
+  "inSportPrograms": [
+   "football",
+   "basketball",
+   "soccer",
+   "cheer-and-dance"
+  ]
+ },
+ {
+  "slug": "dumbbell-thruster",
+  "name": "Dumbbell Thruster",
+  "category": "conditioning",
+  "muscleGroup": "Full Body",
+  "secondaryMuscles": [
+   "Quads",
+   "Glutes",
+   "Shoulders",
+   "Core"
+  ],
+  "equipment": "Dumbbell",
+  "movementType": "Combination",
+  "laterality": "bilateral",
+  "sports": [],
+  "cues": [
+   "Squat to depth with a dumbbell in each hand at shoulder height, then drive up explosively and press both overhead using the momentum from the stand.",
+   "The classic squat-to-press combination, widely used in circuit and conditioning formats specifically because it's demanding on the heart rate without needing much load."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": []
+ },
+ {
+  "slug": "easy-stationary-bike-return-to-activity",
+  "name": "Easy Stationary Bike (Return to Activity)",
+  "category": "conditioning",
+  "muscleGroup": "Full Body",
+  "secondaryMuscles": [
+   "Quads",
+   "Glutes"
+  ],
+  "equipment": "Machine",
+  "movementType": "Mobility",
+  "laterality": "bilateral",
+  "sports": [],
+  "cues": [
+   "Ride a stationary bike at an easy, steady effort where talking is comfortable, for the time the clinician's plan sets.",
+   "Stop and say so if symptoms come back or get worse."
+  ],
+  "caution": "Return-to-training work: a clinician decides when to start it and when to move on.",
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": []
+ },
+ {
+  "slug": "eccentric-wrist-extension",
+  "name": "Eccentric Wrist Extension",
+  "category": "accessory",
+  "muscleGroup": "Forearms",
+  "secondaryMuscles": [],
+  "equipment": "Dumbbell",
+  "movementType": "Isometric",
+  "laterality": "unilateral",
+  "sports": [],
+  "cues": [
+   "Rest the forearm on a bench or your thigh, palm down, holding a light dumbbell.",
+   "Use the other hand to help lift the weight up, then lower it slowly over three to four seconds with the working wrist alone."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": [
+   "tennis",
+   "golf",
+   "cheer-and-dance"
+  ]
+ },
+ {
+  "slug": "face-pull",
+  "name": "Face Pull",
+  "category": "accessory",
+  "muscleGroup": "Shoulders",
+  "secondaryMuscles": [
+   "Back",
+   "Traps"
+  ],
+  "equipment": "Cable",
+  "movementType": "Pull",
+  "laterality": "bilateral",
+  "sports": [
+   "Baseball",
+   "Softball",
+   "Volleyball",
+   "Swimming",
+   "Tennis",
+   "Football",
+   "Water Polo",
+   "Badminton"
+  ],
+  "cues": [
+   "Rope at face height, pull apart toward your ears, elbows high."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": [
+   "baseball",
+   "softball",
+   "football",
+   "basketball",
+   "volleyball",
+   "ice-hockey",
+   "lacrosse",
+   "field-hockey",
+   "rugby",
+   "track-throws",
+   "rowing",
+   "tennis",
+   "golf"
+  ]
+ },
+ {
+  "slug": "farmers-carry",
+  "name": "Farmer's Carry",
+  "category": "strength",
+  "muscleGroup": "Traps",
+  "secondaryMuscles": [
+   "Forearms",
+   "Core",
+   "Glutes",
+   "Quads"
+  ],
+  "equipment": "Dumbbell",
+  "movementType": "Carry",
+  "laterality": "bilateral",
+  "sports": [
+   "Wrestling",
+   "Football",
+   "Track & Field",
+   "MMA",
+   "Martial Arts",
+   "Rugby",
+   "Rowing"
+  ],
+  "cues": [
+   "Heavy dumbbells at sides, walk tall with a braced core for distance or time."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": [
+   "football",
+   "wrestling",
+   "rugby",
+   "track-throws"
+  ]
+ },
+ {
+  "slug": "floor-press",
+  "name": "Floor Press",
+  "category": "strength",
+  "muscleGroup": "Chest",
+  "secondaryMuscles": [
+   "Shoulders",
+   "Triceps"
+  ],
+  "equipment": "Barbell",
+  "movementType": "Push",
+  "laterality": "bilateral",
+  "sports": [
+   "Powerlifting"
+  ],
+  "cues": [
+   "Lying on the floor, lower until the upper arms touch down, press up without arching off the floor."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": []
+ },
+ {
+  "slug": "foam-roll-quads",
+  "name": "Foam Roll Quads",
+  "category": "mobility",
+  "muscleGroup": "Quads",
+  "secondaryMuscles": [],
+  "equipment": "Foam Roller",
+  "movementType": "Mobility",
+  "laterality": "bilateral",
+  "sports": [],
+  "cues": [
+   "Slow rolls, pause on tender spots for 20-30s."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": []
+ },
+ {
+  "slug": "foam-roll-thoracic-spine",
+  "name": "Foam Roll Thoracic Spine",
+  "category": "mobility",
+  "muscleGroup": "Back",
+  "secondaryMuscles": [],
+  "equipment": "Foam Roller",
+  "movementType": "Mobility",
+  "laterality": "bilateral",
+  "sports": [],
+  "cues": [
+   "Roller under the upper back, support your head, extend gently over the roller at each segment."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": []
+ },
+ {
+  "slug": "forearm-pronation-and-supination",
+  "name": "Forearm Pronation and Supination",
+  "category": "accessory",
+  "muscleGroup": "Forearms",
+  "secondaryMuscles": [],
+  "equipment": "Dumbbell",
+  "movementType": "Rotation",
+  "laterality": "unilateral",
+  "sports": [],
+  "cues": [
+   "Rest the forearm on a bench with the hand past the edge, holding a light dumbbell or a hammer by one end.",
+   "Slowly turn the palm down, then up, keeping the elbow still.",
+   "Hold the handle farther from the weighted end to make it harder."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": [
+   "golf",
+   "cheer-and-dance"
+  ]
+ },
+ {
+  "slug": "frog-stretch",
+  "name": "Frog Stretch",
+  "category": "mobility",
+  "muscleGroup": "Adductors",
+  "secondaryMuscles": [
+   "Hip Flexors"
+  ],
+  "equipment": "Bodyweight",
+  "movementType": "Mobility",
+  "laterality": "bilateral",
+  "sports": [],
+  "cues": [
+   "On all fours, spread knees wide, rock hips back slowly keeping ankles in line with knees."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": []
+ },
+ {
+  "slug": "front-squat",
+  "name": "Front Squat",
+  "category": "strength",
+  "muscleGroup": "Quads",
+  "secondaryMuscles": [
+   "Glutes",
+   "Core",
+   "Adductors"
+  ],
+  "equipment": "Barbell",
+  "movementType": "Squat",
+  "laterality": "bilateral",
+  "sports": [
+   "Olympic Weightlifting"
+  ],
+  "cues": [
+   "Bar in the front rack, elbows high, sit between the knees keeping the torso upright."
+  ],
+  "caution": null,
+  "camera": "bar",
+  "validatedMovementSlug": null,
+  "inSportPrograms": [
+   "baseball",
+   "softball",
+   "basketball",
+   "wrestling",
+   "soccer",
+   "field-hockey",
+   "track-jumps",
+   "track-throws",
+   "swimming",
+   "rowing",
+   "tennis",
+   "golf",
+   "cheer-and-dance"
+  ]
+ },
+ {
+  "slug": "full-can-scaption-raise",
+  "name": "Full Can Scaption Raise",
+  "category": "accessory",
+  "muscleGroup": "Shoulders",
+  "secondaryMuscles": [
+   "Traps"
+  ],
+  "equipment": "Dumbbell",
+  "movementType": "Activation",
+  "laterality": "bilateral",
+  "sports": [],
+  "cues": [
+   "Stand holding light dumbbells with the thumbs up.",
+   "Raise the arms to shoulder height in a V about 30 degrees in front of the body, then lower over two to three seconds.",
+   "Keep the shoulders down, away from the ears."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": [
+   "baseball",
+   "softball",
+   "volleyball",
+   "lacrosse",
+   "track-throws"
+  ]
+ },
+ {
+  "slug": "glute-bridge",
+  "name": "Glute Bridge",
+  "category": "accessory",
+  "muscleGroup": "Glutes",
+  "secondaryMuscles": [
+   "Hamstrings",
+   "Core"
+  ],
+  "equipment": "Bodyweight",
+  "movementType": "Activation",
+  "laterality": "bilateral",
+  "sports": [],
+  "cues": [
+   "Feet flat, drive hips up until knees-hips-shoulders align, squeeze glutes at the top, avoid arching the low back."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": [
+   "baseball",
+   "softball",
+   "football",
+   "basketball",
+   "volleyball",
+   "wrestling",
+   "soccer",
+   "ice-hockey",
+   "lacrosse",
+   "field-hockey",
+   "rugby",
+   "track-sprints",
+   "track-jumps",
+   "cross-country",
+   "swimming",
+   "rowing",
+   "tennis",
+   "golf",
+   "cheer-and-dance"
+  ]
+ },
+ {
+  "slug": "glute-ham-raise",
+  "name": "Glute Ham Raise",
+  "category": "accessory",
+  "muscleGroup": "Hamstrings",
+  "secondaryMuscles": [
+   "Glutes",
+   "Calves",
+   "Lower Back"
+  ],
+  "equipment": "Machine",
+  "movementType": "Isometric",
+  "laterality": "bilateral",
+  "sports": [],
+  "cues": [
+   "Anchor the ankles, lower the torso under control from the knees, pull back up using the hamstrings."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": []
+ },
+ {
+  "slug": "goblet-squat",
+  "name": "Goblet Squat",
+  "category": "strength",
+  "muscleGroup": "Quads",
+  "secondaryMuscles": [
+   "Glutes",
+   "Adductors",
+   "Core"
+  ],
+  "equipment": "Dumbbell",
+  "movementType": "Squat",
+  "laterality": "bilateral",
+  "sports": [
+   "Cycling"
+  ],
+  "cues": [
+   "Hold dumbbell at chest, squat between the knees, elbows brush inner thighs at the bottom."
+  ],
+  "caution": null,
+  "camera": "bar",
+  "validatedMovementSlug": null,
+  "inSportPrograms": [
+   "baseball",
+   "softball",
+   "football",
+   "basketball",
+   "volleyball",
+   "wrestling",
+   "soccer",
+   "ice-hockey",
+   "lacrosse",
+   "field-hockey",
+   "rugby",
+   "track-sprints",
+   "track-jumps",
+   "track-throws",
+   "cross-country",
+   "swimming",
+   "rowing",
+   "tennis",
+   "golf",
+   "cheer-and-dance"
+  ]
+ },
+ {
+  "slug": "hammer-curl",
+  "name": "Hammer Curl",
+  "category": "accessory",
+  "muscleGroup": "Biceps",
+  "secondaryMuscles": [
+   "Forearms"
+  ],
+  "equipment": "Dumbbell",
+  "movementType": "Pull",
+  "laterality": "bilateral",
+  "sports": [],
+  "cues": [
+   "Neutral grip, curl straight up, control the negative."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": [
+   "football",
+   "wrestling"
+  ]
+ },
+ {
+  "slug": "hang-clean",
+  "name": "Hang Clean",
+  "category": "olympic",
+  "muscleGroup": "Full Body",
+  "secondaryMuscles": [
+   "Quads",
+   "Glutes",
+   "Traps",
+   "Back",
+   "Core"
+  ],
+  "equipment": "Barbell",
+  "movementType": "Pull",
+  "laterality": "bilateral",
+  "sports": [
+   "Olympic Weightlifting"
+  ],
+  "cues": [
+   "Start with the bar at the hang position above the knee, drive the hips forward and receive the bar in a front rack.",
+   "The clean's equivalent of the hang snatch, isolates the second pull for lifters still grooving the full lift from the floor."
+  ],
+  "caution": null,
+  "camera": "olympic",
+  "validatedMovementSlug": null,
+  "inSportPrograms": []
+ },
+ {
+  "slug": "hang-power-clean",
+  "name": "Hang Power Clean",
+  "category": "olympic",
+  "muscleGroup": "Shoulders",
+  "secondaryMuscles": [
+   "Back",
+   "Glutes",
+   "Hamstrings",
+   "Traps"
+  ],
+  "equipment": "Barbell",
+  "movementType": "Pull",
+  "laterality": "bilateral",
+  "sports": [
+   "Olympic Weightlifting",
+   "Football",
+   "Track & Field"
+  ],
+  "cues": [
+   "Start from the hang just above the knee, drive through triple extension and receive in a quarter-squat front rack."
+  ],
+  "caution": null,
+  "camera": "olympic",
+  "validatedMovementSlug": null,
+  "inSportPrograms": [
+   "baseball",
+   "softball",
+   "football",
+   "basketball",
+   "volleyball",
+   "wrestling",
+   "soccer",
+   "ice-hockey",
+   "lacrosse",
+   "field-hockey",
+   "rugby",
+   "track-sprints",
+   "swimming",
+   "tennis",
+   "golf"
+  ]
+ },
+ {
+  "slug": "hang-power-snatch",
+  "name": "Hang Power Snatch",
+  "category": "olympic",
+  "muscleGroup": "Shoulders",
+  "secondaryMuscles": [
+   "Back",
+   "Glutes",
+   "Hamstrings",
+   "Traps"
+  ],
+  "equipment": "Barbell",
+  "movementType": "Pull",
+  "laterality": "bilateral",
+  "sports": [
+   "Olympic Weightlifting",
+   "Track & Field"
+  ],
+  "cues": [
+   "Start from the hang, drive through triple extension and receive overhead in a quarter-squat, no first pull off the floor to time."
+  ],
+  "caution": null,
+  "camera": "olympic",
+  "validatedMovementSlug": null,
+  "inSportPrograms": [
+   "track-throws"
+  ]
+ },
+ {
+  "slug": "hang-snatch",
+  "name": "Hang Snatch",
+  "category": "olympic",
+  "muscleGroup": "Full Body",
+  "secondaryMuscles": [
+   "Quads",
+   "Glutes",
+   "Traps",
+   "Shoulders",
+   "Back",
+   "Core"
+  ],
+  "equipment": "Barbell",
+  "movementType": "Pull",
+  "laterality": "bilateral",
+  "sports": [
+   "Olympic Weightlifting"
+  ],
+  "cues": [
+   "Start with the bar at the hang position above the knee, drive the hips forward and pull the bar overhead.",
+   "Removes the pull off the floor to isolate and groove the second-pull power phase, a staple technical variation, not a lesser version of the lift."
+  ],
+  "caution": null,
+  "camera": "olympic",
+  "validatedMovementSlug": null,
+  "inSportPrograms": []
+ },
+ {
+  "slug": "hanging-leg-raise",
+  "name": "Hanging Leg Raise",
+  "category": "accessory",
+  "muscleGroup": "Abs",
+  "secondaryMuscles": [
+   "Hip Flexors",
+   "Forearms"
+  ],
+  "equipment": "Bodyweight",
+  "movementType": "Activation",
+  "laterality": "bilateral",
+  "sports": [],
+  "cues": [
+   "Hang from a bar, raise legs to parallel or higher without swinging."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": [
+   "wrestling",
+   "track-sprints",
+   "track-jumps",
+   "track-throws"
+  ]
+ },
+ {
+  "slug": "hanging-windshield-wiper",
+  "name": "Hanging Windshield Wiper",
+  "category": "accessory",
+  "muscleGroup": "Obliques",
+  "secondaryMuscles": [],
+  "equipment": "Bodyweight",
+  "movementType": "Rotation",
+  "laterality": "bilateral",
+  "sports": [],
+  "cues": [
+   "Hanging from a bar with legs raised, rotate the legs side to side under control, keeping the shoulders and grip stable."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": []
+ },
+ {
+  "slug": "hex-bar-deadlift",
+  "name": "Hex Bar Deadlift",
+  "category": "strength",
+  "muscleGroup": "Hamstrings",
+  "secondaryMuscles": [
+   "Glutes",
+   "Quads",
+   "Traps",
+   "Forearms"
+  ],
+  "equipment": "Trap Bar",
+  "movementType": "Hinge",
+  "laterality": "bilateral",
+  "sports": [],
+  "cues": [
+   "Step inside the bar, hips and shoulders rise together, stand tall through the handles."
+  ],
+  "caution": null,
+  "camera": "bar",
+  "validatedMovementSlug": null,
+  "inSportPrograms": [
+   "baseball",
+   "softball",
+   "football",
+   "basketball",
+   "volleyball",
+   "soccer",
+   "lacrosse",
+   "field-hockey",
+   "rugby",
+   "track-sprints",
+   "cross-country",
+   "swimming",
+   "tennis",
+   "golf"
+  ]
+ },
+ {
+  "slug": "hex-bar-jump",
+  "name": "Hex Bar Jump",
+  "category": "plyometric",
+  "muscleGroup": "Quads",
+  "secondaryMuscles": [
+   "Glutes",
+   "Hamstrings",
+   "Calves"
+  ],
+  "equipment": "Trap Bar",
+  "movementType": "Squat",
+  "laterality": "bilateral",
+  "sports": [],
+  "cues": [
+   "Hold the trap bar handles, dip and explode into a vertical jump, land soft and reset."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": [
+   "basketball",
+   "volleyball",
+   "soccer",
+   "track-sprints",
+   "track-jumps"
+  ]
+ },
+ {
+  "slug": "high-knees",
+  "name": "High Knees",
+  "category": "conditioning",
+  "muscleGroup": "Hip Flexors",
+  "secondaryMuscles": [
+   "Quads",
+   "Calves",
+   "Core"
+  ],
+  "equipment": "Bodyweight",
+  "movementType": "Mobility",
+  "laterality": "bilateral",
+  "sports": [],
+  "cues": [
+   "Stand tall and run in place or over 10-20 m, driving each knee up toward hip height while the opposite arm swings forward.",
+   "Land lightly on the balls of the feet under the hips and keep the chest up."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": [
+   "baseball",
+   "softball",
+   "football",
+   "basketball",
+   "volleyball",
+   "wrestling",
+   "soccer",
+   "ice-hockey",
+   "lacrosse",
+   "field-hockey",
+   "rugby",
+   "track-sprints",
+   "track-jumps",
+   "track-throws",
+   "cross-country",
+   "rowing",
+   "tennis",
+   "cheer-and-dance"
+  ]
+ },
+ {
+  "slug": "hip-abduction-machine",
+  "name": "Hip Abduction Machine",
+  "category": "accessory",
+  "muscleGroup": "Glutes",
+  "secondaryMuscles": [
+   "Adductors"
+  ],
+  "equipment": "Machine",
+  "movementType": "Activation",
+  "laterality": "bilateral",
+  "sports": [],
+  "cues": [
+   "Seated, pads on the outer thighs, push legs apart against resistance, control the return."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": []
+ },
+ {
+  "slug": "hip-adduction-machine",
+  "name": "Hip Adduction Machine",
+  "category": "accessory",
+  "muscleGroup": "Adductors",
+  "secondaryMuscles": [],
+  "equipment": "Machine",
+  "movementType": "Activation",
+  "laterality": "bilateral",
+  "sports": [],
+  "cues": [
+   "Seated, pads on the inner thighs, squeeze legs together against resistance, control the return."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": [
+   "ice-hockey"
+  ]
+ },
+ {
+  "slug": "hip-cars",
+  "name": "Hip CARs",
+  "category": "mobility",
+  "muscleGroup": "Hip Flexors",
+  "secondaryMuscles": [],
+  "equipment": "Bodyweight",
+  "movementType": "Mobility",
+  "laterality": "unilateral",
+  "sports": [],
+  "cues": [
+   "Standing tall, slowly circle one knee through its full available hip range in each direction, keeping the torso still."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": [
+   "baseball",
+   "softball",
+   "wrestling",
+   "ice-hockey",
+   "track-sprints",
+   "track-jumps",
+   "track-throws",
+   "cross-country",
+   "rowing",
+   "golf"
+  ]
+ },
+ {
+  "slug": "hip-thrust",
+  "name": "Hip Thrust",
+  "category": "strength",
+  "muscleGroup": "Glutes",
+  "secondaryMuscles": [
+   "Hamstrings",
+   "Quads",
+   "Core"
+  ],
+  "equipment": "Barbell",
+  "movementType": "Hinge",
+  "laterality": "bilateral",
+  "sports": [],
+  "cues": [
+   "Shoulders on bench, drive hips up until torso is flat, squeeze glutes at the top."
+  ],
+  "caution": null,
+  "camera": "bar",
+  "validatedMovementSlug": null,
+  "inSportPrograms": [
+   "soccer",
+   "track-sprints",
+   "track-jumps",
+   "rowing",
+   "golf"
+  ]
+ },
+ {
+  "slug": "hollow-body-hold",
+  "name": "Hollow Body Hold",
+  "category": "accessory",
+  "muscleGroup": "Abs",
+  "secondaryMuscles": [
+   "Hip Flexors",
+   "Lower Back"
+  ],
+  "equipment": "Bodyweight",
+  "movementType": "Isometric",
+  "laterality": "bilateral",
+  "sports": [
+   "Gymnastics",
+   "Cheerleading",
+   "Volleyball",
+   "Swimming",
+   "Diving"
+  ],
+  "cues": [
+   "Lying on your back, press the lower back into the floor and lift shoulders and legs a few inches off the ground, arms overhead.",
+   "The foundational full-body tension position gymnastics and cheer skills are built on, hold without letting the lower back arch off the floor."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": [
+   "cheer-and-dance"
+  ]
+ },
+ {
+  "slug": "inchworm",
+  "name": "Inchworm",
+  "category": "mobility",
+  "muscleGroup": "Hamstrings",
+  "secondaryMuscles": [
+   "Shoulders",
+   "Core",
+   "Calves"
+  ],
+  "equipment": "Bodyweight",
+  "movementType": "Mobility",
+  "laterality": "bilateral",
+  "sports": [],
+  "cues": [
+   "Stand and hinge down until the hands reach the floor, bending the knees as much as needed.",
+   "Walk the hands out to a push-up position, hold the plank for a breath, then walk the feet up toward the hands and stand."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": [
+   "baseball",
+   "softball",
+   "football",
+   "basketball",
+   "volleyball",
+   "wrestling",
+   "soccer",
+   "ice-hockey",
+   "lacrosse",
+   "field-hockey",
+   "rugby",
+   "track-sprints",
+   "track-jumps",
+   "track-throws",
+   "cross-country",
+   "swimming",
+   "rowing",
+   "tennis",
+   "golf",
+   "cheer-and-dance"
+  ]
+ },
+ {
+  "slug": "incline-barbell-bench-press",
+  "name": "Incline Barbell Bench Press",
+  "category": "strength",
+  "muscleGroup": "Chest",
+  "secondaryMuscles": [
+   "Shoulders",
+   "Triceps"
+  ],
+  "equipment": "Barbell",
+  "movementType": "Push",
+  "laterality": "bilateral",
+  "sports": [],
+  "cues": [
+   "Bench at 30-45°, lower the bar to your upper chest, press up and slightly back."
+  ],
+  "caution": null,
+  "camera": "bar",
+  "validatedMovementSlug": null,
+  "inSportPrograms": [
+   "football"
+  ]
+ },
+ {
+  "slug": "incline-dumbbell-curl",
+  "name": "Incline Dumbbell Curl",
+  "category": "accessory",
+  "muscleGroup": "Biceps",
+  "secondaryMuscles": [],
+  "equipment": "Dumbbell",
+  "movementType": "Pull",
+  "laterality": "bilateral",
+  "sports": [],
+  "cues": [
+   "Seated on an incline bench with arms hanging straight down, curl both dumbbells up, the arms-behind-torso position maximizes the bicep stretch."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": []
+ },
+ {
+  "slug": "incline-dumbbell-fly",
+  "name": "Incline Dumbbell Fly",
+  "category": "accessory",
+  "muscleGroup": "Chest",
+  "secondaryMuscles": [
+   "Shoulders"
+  ],
+  "equipment": "Dumbbell",
+  "movementType": "Push",
+  "laterality": "bilateral",
+  "sports": [],
+  "cues": [
+   "On an incline bench, lower both dumbbells out to the sides with a slight elbow bend, then sweep them back together over the upper chest."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": []
+ },
+ {
+  "slug": "incline-dumbbell-press",
+  "name": "Incline Dumbbell Press",
+  "category": "strength",
+  "muscleGroup": "Chest",
+  "secondaryMuscles": [
+   "Shoulders",
+   "Triceps"
+  ],
+  "equipment": "Dumbbell",
+  "movementType": "Press",
+  "laterality": "bilateral",
+  "sports": [],
+  "cues": [
+   "Bench at 30-45°, press dumbbells up and slightly in, control the descent."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": [
+   "football",
+   "rugby",
+   "track-throws"
+  ]
+ },
+ {
+  "slug": "interval-throwing-progression",
+  "name": "Interval Throwing Progression",
+  "category": "conditioning",
+  "muscleGroup": "Shoulders",
+  "secondaryMuscles": [
+   "Back",
+   "Forearms"
+  ],
+  "equipment": "Bodyweight",
+  "movementType": "Rotation",
+  "laterality": "unilateral",
+  "sports": [],
+  "cues": [
+   "A staged return to throwing: a set number of easy throws at a short distance with rest between sets, and the distance and number of throws grow over sessions.",
+   "Move to the next stage only when the current one is pain-free and the clinician's plan says so."
+  ],
+  "caution": "Return-to-training work: a clinician decides when to start it and when to move on.",
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": []
+ },
+ {
+  "slug": "inverted-row",
+  "name": "Inverted Row",
+  "category": "accessory",
+  "muscleGroup": "Back",
+  "secondaryMuscles": [
+   "Lats",
+   "Biceps",
+   "Core"
+  ],
+  "equipment": "Bodyweight",
+  "movementType": "Pull",
+  "laterality": "bilateral",
+  "sports": [],
+  "cues": [
+   "Body straight under a bar, pull the chest to the bar, control the descent."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": [
+   "baseball",
+   "softball",
+   "football",
+   "basketball",
+   "volleyball",
+   "wrestling",
+   "soccer",
+   "ice-hockey",
+   "lacrosse",
+   "field-hockey",
+   "rugby",
+   "track-sprints",
+   "track-jumps",
+   "track-throws",
+   "cross-country",
+   "swimming",
+   "rowing",
+   "tennis",
+   "golf",
+   "cheer-and-dance"
+  ]
+ },
+ {
+  "slug": "jerk-balance",
+  "name": "Jerk Balance",
+  "category": "olympic",
+  "muscleGroup": "Shoulders",
+  "secondaryMuscles": [
+   "Quads",
+   "Core"
+  ],
+  "equipment": "Barbell",
+  "movementType": "Squat",
+  "laterality": "bilateral",
+  "sports": [
+   "Olympic Weightlifting"
+  ],
+  "cues": [
+   "From a front rack, dip and press-drop the bar overhead into a split or squat receiving position without a true jerk drive, a footwork and receiving-position drill."
+  ],
+  "caution": null,
+  "camera": "olympic",
+  "validatedMovementSlug": null,
+  "inSportPrograms": []
+ },
+ {
+  "slug": "jm-press",
+  "name": "JM Press",
+  "category": "accessory",
+  "muscleGroup": "Triceps",
+  "secondaryMuscles": [
+   "Chest"
+  ],
+  "equipment": "Barbell",
+  "movementType": "Push",
+  "laterality": "bilateral",
+  "sports": [],
+  "cues": [
+   "A hybrid between a close-grip bench press and a skull crusher, lower the bar toward the upper chest/chin, elbows tracking forward, then press back up."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": []
+ },
+ {
+  "slug": "jump-rope",
+  "name": "Jump Rope",
+  "category": "conditioning",
+  "muscleGroup": "Calves",
+  "secondaryMuscles": [
+   "Shoulders",
+   "Core"
+  ],
+  "equipment": "Jump Rope",
+  "movementType": "Activation",
+  "laterality": "bilateral",
+  "sports": [],
+  "cues": [
+   "Small quick jumps on the balls of the feet, wrists doing the turning, stay relaxed."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": [
+   "wrestling",
+   "track-sprints",
+   "track-jumps",
+   "track-throws",
+   "swimming",
+   "tennis",
+   "cheer-and-dance"
+  ]
+ },
+ {
+  "slug": "kettlebell-clean",
+  "name": "Kettlebell Clean",
+  "category": "conditioning",
+  "muscleGroup": "Full Body",
+  "secondaryMuscles": [
+   "Shoulders",
+   "Back"
+  ],
+  "equipment": "Kettlebell",
+  "movementType": "Pull",
+  "laterality": "unilateral",
+  "sports": [],
+  "cues": [
+   "Hike the bell back, then pull it into the rack position at the shoulder, keeping the wrist relaxed to avoid banging the forearm."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": []
+ },
+ {
+  "slug": "kettlebell-clean-to-press",
+  "name": "Kettlebell Clean to Press",
+  "category": "conditioning",
+  "muscleGroup": "Full Body",
+  "secondaryMuscles": [
+   "Glutes",
+   "Hamstrings",
+   "Shoulders",
+   "Core"
+  ],
+  "equipment": "Kettlebell",
+  "movementType": "Combination",
+  "laterality": "unilateral",
+  "sports": [],
+  "cues": [
+   "Hike the kettlebell back, then explosively clean it to the rack position at the shoulder, and press it overhead.",
+   "More technical than most exercises in this family, worth coaching the clean's catch position separately before combining it with the press, same as any other technical pull."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": []
+ },
+ {
+  "slug": "kettlebell-snatch",
+  "name": "Kettlebell Snatch",
+  "category": "conditioning",
+  "muscleGroup": "Full Body",
+  "secondaryMuscles": [
+   "Shoulders",
+   "Back",
+   "Glutes"
+  ],
+  "equipment": "Kettlebell",
+  "movementType": "Pull",
+  "laterality": "unilateral",
+  "sports": [
+   "Wrestling",
+   "MMA"
+  ],
+  "cues": [
+   "Hike the bell back, then pull and punch the hand through to lock it out overhead in one continuous swing."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": []
+ },
+ {
+  "slug": "kettlebell-swing",
+  "name": "Kettlebell Swing",
+  "category": "conditioning",
+  "muscleGroup": "Glutes",
+  "secondaryMuscles": [
+   "Hamstrings",
+   "Lower Back",
+   "Core",
+   "Shoulders"
+  ],
+  "equipment": "Kettlebell",
+  "movementType": "Hinge",
+  "laterality": "bilateral",
+  "sports": [],
+  "cues": [
+   "Hip hinge, snap hips to drive the bell to chest height."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": [
+   "baseball",
+   "softball",
+   "tennis",
+   "golf",
+   "cheer-and-dance"
+  ]
+ },
+ {
+  "slug": "kneeling-hip-flexor-stretch",
+  "name": "Kneeling Hip Flexor Stretch",
+  "category": "mobility",
+  "muscleGroup": "Hip Flexors",
+  "secondaryMuscles": [
+   "Quads"
+  ],
+  "equipment": "Bodyweight",
+  "movementType": "Mobility",
+  "laterality": "unilateral",
+  "sports": [],
+  "cues": [
+   "Half-kneeling, tuck the pelvis under and shift the hips forward until a stretch is felt down the front of the rear hip."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": []
+ },
+ {
+  "slug": "ladder-drill",
+  "name": "Ladder Drill",
+  "category": "conditioning",
+  "muscleGroup": "Full Body",
+  "secondaryMuscles": [
+   "Calves",
+   "Quads"
+  ],
+  "equipment": "Agility Ladder",
+  "movementType": "Activation",
+  "laterality": "bilateral",
+  "sports": [],
+  "cues": [
+   "Run the prescribed footwork pattern through the agility ladder, staying light and quick on the balls of the feet."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": []
+ },
+ {
+  "slug": "landmine-press",
+  "name": "Landmine Press",
+  "category": "strength",
+  "muscleGroup": "Shoulders",
+  "secondaryMuscles": [
+   "Triceps",
+   "Core",
+   "Obliques"
+  ],
+  "equipment": "Barbell",
+  "movementType": "Press",
+  "laterality": "unilateral",
+  "sports": [],
+  "cues": [
+   "One end of the bar anchored in a landmine sleeve, press the free end up and slightly across the body."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": [
+   "baseball",
+   "softball",
+   "football",
+   "volleyball",
+   "ice-hockey",
+   "lacrosse",
+   "rugby"
+  ]
+ },
+ {
+  "slug": "landmine-rotation",
+  "name": "Landmine Rotation",
+  "category": "accessory",
+  "muscleGroup": "Obliques",
+  "secondaryMuscles": [
+   "Core",
+   "Shoulders"
+  ],
+  "equipment": "Barbell",
+  "movementType": "Rotation",
+  "laterality": "unilateral",
+  "sports": [
+   "Baseball",
+   "Softball",
+   "Golf",
+   "Tennis",
+   "Ice Hockey",
+   "Boxing",
+   "MMA"
+  ],
+  "cues": [
+   "Hold the end of a landmine bar with both hands, rotate it side to side at hip height, control each swing."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": [
+   "field-hockey",
+   "track-throws",
+   "tennis",
+   "golf"
+  ]
+ },
+ {
+  "slug": "landmine-squat",
+  "name": "Landmine Squat",
+  "category": "strength",
+  "muscleGroup": "Quads",
+  "secondaryMuscles": [
+   "Glutes",
+   "Core"
+  ],
+  "equipment": "Landmine",
+  "movementType": "Squat",
+  "laterality": "bilateral",
+  "sports": [],
+  "cues": [
+   "Hold the landmine sleeve at the chest with both hands, squat to depth, the arcing bar path is an easy first loaded squat for a beginner."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": []
+ },
+ {
+  "slug": "larsen-press",
+  "name": "Larsen Press",
+  "category": "strength",
+  "muscleGroup": "Chest",
+  "secondaryMuscles": [
+   "Triceps",
+   "Shoulders"
+  ],
+  "equipment": "Barbell",
+  "movementType": "Push",
+  "laterality": "bilateral",
+  "sports": [],
+  "cues": [
+   "Bench press with the feet up off the floor, removes leg drive entirely, isolating the upper body's pressing strength."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": []
+ },
+ {
+  "slug": "lat-pulldown",
+  "name": "Lat Pulldown",
+  "category": "accessory",
+  "muscleGroup": "Lats",
+  "secondaryMuscles": [
+   "Back",
+   "Biceps",
+   "Forearms"
+  ],
+  "equipment": "Cable",
+  "movementType": "Pull",
+  "laterality": "bilateral",
+  "sports": [],
+  "cues": [
+   "Pull bar to upper chest, drive elbows down and back, control the return."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": [
+   "volleyball",
+   "golf"
+  ]
+ },
+ {
+  "slug": "lateral-band-walk",
+  "name": "Lateral Band Walk",
+  "category": "accessory",
+  "muscleGroup": "Glutes",
+  "secondaryMuscles": [
+   "Hip Flexors",
+   "Adductors"
+  ],
+  "equipment": "Band",
+  "movementType": "Activation",
+  "laterality": "unilateral",
+  "sports": [],
+  "cues": [
+   "Band above the knees, half-squat stance, step sideways keeping tension on the band the whole time."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": [
+   "baseball",
+   "softball",
+   "football",
+   "basketball",
+   "volleyball",
+   "wrestling",
+   "soccer",
+   "ice-hockey",
+   "lacrosse",
+   "field-hockey",
+   "rugby",
+   "cheer-and-dance"
+  ]
+ },
+ {
+  "slug": "lateral-bound",
+  "name": "Lateral Bound",
+  "category": "plyometric",
+  "muscleGroup": "Glutes",
+  "secondaryMuscles": [
+   "Quads",
+   "Adductors",
+   "Calves"
+  ],
+  "equipment": "Bodyweight",
+  "movementType": "Lunge",
+  "laterality": "unilateral",
+  "sports": [
+   "Soccer",
+   "Ice Hockey",
+   "Basketball",
+   "Football",
+   "Tennis"
+  ],
+  "cues": [
+   "Push explosively sideways off one leg, stick the landing on the other before bounding back."
+  ],
+  "caution": null,
+  "camera": "jump",
+  "validatedMovementSlug": null,
+  "inSportPrograms": [
+   "baseball",
+   "softball",
+   "football",
+   "basketball",
+   "volleyball",
+   "soccer",
+   "ice-hockey",
+   "lacrosse",
+   "field-hockey",
+   "rugby",
+   "track-sprints",
+   "track-jumps",
+   "cross-country",
+   "tennis"
+  ]
+ },
+ {
+  "slug": "lateral-hop-and-stick",
+  "name": "Lateral Hop and Stick",
+  "category": "plyometric",
+  "muscleGroup": "Glutes",
+  "secondaryMuscles": [
+   "Quads",
+   "Adductors",
+   "Calves"
+  ],
+  "equipment": "Bodyweight",
+  "movementType": "Lunge",
+  "laterality": "unilateral",
+  "sports": [],
+  "cues": [
+   "Stand on one leg and hop sideways a short distance onto the other leg.",
+   "Land softly with the knee over the toes and the hips level, and hold it for two to three seconds before the next hop.",
+   "Add distance only while the landing stays steady."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": [
+   "baseball",
+   "softball",
+   "football",
+   "basketball",
+   "volleyball",
+   "wrestling",
+   "soccer",
+   "ice-hockey",
+   "lacrosse",
+   "field-hockey",
+   "rugby",
+   "track-jumps",
+   "cross-country",
+   "tennis",
+   "cheer-and-dance"
+  ]
+ },
+ {
+  "slug": "lateral-hurdle-hop",
+  "name": "Lateral Hurdle Hop",
+  "category": "plyometric",
+  "muscleGroup": "Calves",
+  "secondaryMuscles": [
+   "Quads",
+   "Glutes",
+   "Adductors"
+  ],
+  "equipment": "Bodyweight",
+  "movementType": "Lunge",
+  "laterality": "unilateral",
+  "sports": [],
+  "cues": [
+   "Hop sideways back and forth over a low hurdle or line, staying light and quick on the ground between hops."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": [
+   "baseball",
+   "softball",
+   "football",
+   "basketball",
+   "volleyball",
+   "wrestling",
+   "soccer",
+   "ice-hockey",
+   "lacrosse",
+   "field-hockey",
+   "rugby",
+   "tennis",
+   "cheer-and-dance"
+  ]
+ },
+ {
+  "slug": "lateral-lunge",
+  "name": "Lateral Lunge",
+  "category": "accessory",
+  "muscleGroup": "Adductors",
+  "secondaryMuscles": [
+   "Quads",
+   "Glutes"
+  ],
+  "equipment": "Bodyweight",
+  "movementType": "Lunge",
+  "laterality": "unilateral",
+  "sports": [
+   "Fencing",
+   "Badminton",
+   "Tennis"
+  ],
+  "cues": [
+   "Step wide to one side, sit into that hip keeping the other leg straight, push back to center."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": [
+   "baseball",
+   "softball",
+   "volleyball",
+   "soccer",
+   "ice-hockey",
+   "lacrosse",
+   "field-hockey",
+   "track-throws",
+   "tennis",
+   "golf"
+  ]
+ },
+ {
+  "slug": "lateral-raise",
+  "name": "Lateral Raise",
+  "category": "accessory",
+  "muscleGroup": "Shoulders",
+  "secondaryMuscles": [
+   "Traps"
+  ],
+  "equipment": "Dumbbell",
+  "movementType": "Activation",
+  "laterality": "bilateral",
+  "sports": [],
+  "cues": [
+   "Slight bend in the elbows, raise arms out to shoulder height, control the descent."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": []
+ },
+ {
+  "slug": "lateral-shuffle",
+  "name": "Lateral Shuffle",
+  "category": "conditioning",
+  "muscleGroup": "Glutes",
+  "secondaryMuscles": [
+   "Quads",
+   "Adductors",
+   "Calves"
+  ],
+  "equipment": "Bodyweight",
+  "movementType": "Lunge",
+  "laterality": "bilateral",
+  "sports": [
+   "Basketball",
+   "Soccer",
+   "Football",
+   "Ice Hockey",
+   "Tennis",
+   "Badminton"
+  ],
+  "cues": [
+   "Low athletic stance, shuffle laterally without crossing your feet or letting your hips rise.",
+   "Defensive-footwork conditioning, stay low and reactive rather than covering ground fast and upright."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": [
+   "football",
+   "basketball",
+   "volleyball",
+   "soccer",
+   "ice-hockey",
+   "field-hockey",
+   "track-throws",
+   "tennis"
+  ]
+ },
+ {
+  "slug": "leg-extension",
+  "name": "Leg Extension",
+  "category": "accessory",
+  "muscleGroup": "Quads",
+  "secondaryMuscles": [],
+  "equipment": "Machine",
+  "movementType": "Press",
+  "laterality": "bilateral",
+  "sports": [],
+  "cues": [
+   "Pad against the shins, extend knees fully without swinging, pause at the top."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": []
+ },
+ {
+  "slug": "leg-press",
+  "name": "Leg Press",
+  "category": "strength",
+  "muscleGroup": "Quads",
+  "secondaryMuscles": [
+   "Glutes",
+   "Hamstrings"
+  ],
+  "equipment": "Machine",
+  "movementType": "Squat",
+  "laterality": "bilateral",
+  "sports": [],
+  "cues": [
+   "Feet shoulder-width on the platform, lower until knees reach 90°, press through the whole foot."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": [
+   "rowing"
+  ]
+ },
+ {
+  "slug": "leg-swings-front-back-and-side",
+  "name": "Leg Swings (Front-Back and Side)",
+  "category": "mobility",
+  "muscleGroup": "Hip Flexors",
+  "secondaryMuscles": [
+   "Hamstrings",
+   "Adductors",
+   "Glutes"
+  ],
+  "equipment": "Bodyweight",
+  "movementType": "Mobility",
+  "laterality": "unilateral",
+  "sports": [],
+  "cues": [
+   "Hold a wall or rail for balance and swing one straight leg forward and back 10-15 times, then side to side across the body.",
+   "Keep the standing knee soft and the trunk still, and let the range grow a little each swing."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": [
+   "baseball",
+   "softball",
+   "football",
+   "basketball",
+   "volleyball",
+   "wrestling",
+   "soccer",
+   "ice-hockey",
+   "lacrosse",
+   "field-hockey",
+   "rugby",
+   "track-sprints",
+   "track-jumps",
+   "track-throws",
+   "cross-country",
+   "swimming",
+   "rowing",
+   "tennis",
+   "golf",
+   "cheer-and-dance"
+  ]
+ },
+ {
+  "slug": "lying-leg-curl",
+  "name": "Lying Leg Curl",
+  "category": "accessory",
+  "muscleGroup": "Hamstrings",
+  "secondaryMuscles": [
+   "Calves"
+  ],
+  "equipment": "Machine",
+  "movementType": "Pull",
+  "laterality": "bilateral",
+  "sports": [],
+  "cues": [
+   "Pad against the ankles, curl heels toward glutes, control the negative."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": [
+   "track-sprints"
+  ]
+ },
+ {
+  "slug": "machine-chest-fly",
+  "name": "Machine Chest Fly",
+  "category": "accessory",
+  "muscleGroup": "Chest",
+  "secondaryMuscles": [
+   "Shoulders"
+  ],
+  "equipment": "Machine",
+  "movementType": "Push",
+  "laterality": "bilateral",
+  "sports": [],
+  "cues": [
+   "Elbows slightly bent, bring the pads together in front of the chest, control the return."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": []
+ },
+ {
+  "slug": "machine-chest-press",
+  "name": "Machine Chest Press",
+  "category": "strength",
+  "muscleGroup": "Chest",
+  "secondaryMuscles": [
+   "Shoulders",
+   "Triceps"
+  ],
+  "equipment": "Machine",
+  "movementType": "Push",
+  "laterality": "bilateral",
+  "sports": [],
+  "cues": [
+   "Set the seat so handles sit at chest height, press straight out without locking the elbows hard, control the return."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": []
+ },
+ {
+  "slug": "machine-hack-squat",
+  "name": "Machine Hack Squat",
+  "category": "strength",
+  "muscleGroup": "Quads",
+  "secondaryMuscles": [
+   "Glutes"
+  ],
+  "equipment": "Machine",
+  "movementType": "Squat",
+  "laterality": "bilateral",
+  "sports": [],
+  "cues": [
+   "Fixed-path squat sled with the back supported, squat to depth without the balance/bracing demand of a free-standing squat."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": []
+ },
+ {
+  "slug": "machine-shoulder-press",
+  "name": "Machine Shoulder Press",
+  "category": "strength",
+  "muscleGroup": "Shoulders",
+  "secondaryMuscles": [
+   "Triceps"
+  ],
+  "equipment": "Machine",
+  "movementType": "Press",
+  "laterality": "bilateral",
+  "sports": [],
+  "cues": [
+   "Press the handles straight overhead without arching the back, control the descent."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": []
+ },
+ {
+  "slug": "man-maker",
+  "name": "Man Maker",
+  "category": "conditioning",
+  "muscleGroup": "Full Body",
+  "secondaryMuscles": [
+   "Chest",
+   "Back",
+   "Shoulders",
+   "Quads",
+   "Glutes",
+   "Core"
+  ],
+  "equipment": "Dumbbell",
+  "movementType": "Combination",
+  "laterality": "bilateral",
+  "sports": [],
+  "cues": [
+   "From a plank with hands on dumbbells: row each arm once, perform a push-up, jump the feet up outside the hands, stand and curl the dumbbells to the shoulders, then press overhead.",
+   "The most complete combination exercise in this library, five distinct patterns in one rep, so it's built entirely for conditioning-format work; nobody should be chasing a load PR on this."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": []
+ },
+ {
+  "slug": "mcgill-curl-up",
+  "name": "McGill Curl-Up",
+  "category": "accessory",
+  "muscleGroup": "Abs",
+  "secondaryMuscles": [
+   "Core"
+  ],
+  "equipment": "Bodyweight",
+  "movementType": "Isometric",
+  "laterality": "bilateral",
+  "sports": [],
+  "cues": [
+   "One knee bent, hands under the low back, lift head and shoulders slightly keeping the spine rigid, hold."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": [
+   "swimming",
+   "rowing"
+  ]
+ },
+ {
+  "slug": "med-ball-chest-pass",
+  "name": "Med Ball Chest Pass",
+  "category": "plyometric",
+  "muscleGroup": "Chest",
+  "secondaryMuscles": [
+   "Triceps",
+   "Shoulders",
+   "Core"
+  ],
+  "equipment": "Medicine Ball",
+  "movementType": "Push",
+  "laterality": "bilateral",
+  "sports": [],
+  "cues": [
+   "Explosively throw the ball from the chest to a wall or partner, catching the return and resetting immediately for the next rep."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": [
+   "baseball",
+   "softball",
+   "football",
+   "basketball",
+   "ice-hockey",
+   "lacrosse",
+   "field-hockey",
+   "rugby",
+   "track-throws",
+   "swimming",
+   "golf"
+  ]
+ },
+ {
+  "slug": "med-ball-overhead-throw",
+  "name": "Med Ball Overhead Throw",
+  "category": "plyometric",
+  "muscleGroup": "Shoulders",
+  "secondaryMuscles": [
+   "Core",
+   "Triceps"
+  ],
+  "equipment": "Medicine Ball",
+  "movementType": "Press",
+  "laterality": "bilateral",
+  "sports": [],
+  "cues": [
+   "Load the ball behind the head and throw it forward and down (or up against a wall) with full-body extension, explosive overhead power, not a strict press."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": [
+   "volleyball",
+   "wrestling",
+   "soccer",
+   "track-sprints",
+   "track-jumps",
+   "track-throws",
+   "tennis",
+   "cheer-and-dance"
+  ]
+ },
+ {
+  "slug": "medicine-ball-rotational-throw",
+  "name": "Medicine Ball Rotational Throw",
+  "category": "conditioning",
+  "muscleGroup": "Obliques",
+  "secondaryMuscles": [
+   "Core",
+   "Shoulders"
+  ],
+  "equipment": "Medicine Ball",
+  "movementType": "Rotation",
+  "laterality": "unilateral",
+  "sports": [
+   "Baseball",
+   "Softball",
+   "Golf",
+   "Tennis",
+   "Lacrosse",
+   "Boxing",
+   "MMA"
+  ],
+  "cues": [
+   "Rotate away from a wall then explosively throw the ball into it, catch and repeat.",
+   "Do the full set on one side, then turn around and do the same number on the other, the prescription is per side."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": [
+   "baseball",
+   "softball",
+   "wrestling",
+   "ice-hockey",
+   "lacrosse",
+   "field-hockey",
+   "track-throws",
+   "tennis",
+   "golf"
+  ]
+ },
+ {
+  "slug": "medicine-ball-scoop-toss",
+  "name": "Medicine Ball Scoop Toss",
+  "category": "conditioning",
+  "muscleGroup": "Hips",
+  "secondaryMuscles": [
+   "Core",
+   "Shoulders",
+   "Glutes"
+  ],
+  "equipment": "Medicine Ball",
+  "movementType": "Rotation",
+  "laterality": "unilateral",
+  "sports": [
+   "Baseball",
+   "Softball"
+  ],
+  "cues": [
+   "Ball loaded at the back hip during your stride, then fire it into a wall or partner by sequencing hips before shoulders.",
+   "Trains the hip-shoulder separation baseball hitting and throwing both rely on, let the legs and hips start the throw, not the arms."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": [
+   "baseball",
+   "softball",
+   "track-throws",
+   "golf"
+  ]
+ },
+ {
+  "slug": "medicine-ball-slam",
+  "name": "Medicine Ball Slam",
+  "category": "conditioning",
+  "muscleGroup": "Core",
+  "secondaryMuscles": [
+   "Shoulders",
+   "Lats"
+  ],
+  "equipment": "Medicine Ball",
+  "movementType": "Rotation",
+  "laterality": "bilateral",
+  "sports": [
+   "Baseball",
+   "Softball",
+   "Football",
+   "Basketball",
+   "Wrestling",
+   "MMA",
+   "Boxing",
+   "Rugby"
+  ],
+  "cues": [
+   "Raise the ball overhead and slam it down as hard as possible, catch the bounce and reset."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": []
+ },
+ {
+  "slug": "mountain-climber",
+  "name": "Mountain Climber",
+  "category": "conditioning",
+  "muscleGroup": "Core",
+  "secondaryMuscles": [
+   "Hip Flexors",
+   "Shoulders"
+  ],
+  "equipment": "Bodyweight",
+  "movementType": "Activation",
+  "laterality": "bilateral",
+  "sports": [],
+  "cues": [
+   "In a plank, drive knees toward the chest alternating quickly while keeping the hips level."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": []
+ },
+ {
+  "slug": "muscle-clean",
+  "name": "Muscle Clean",
+  "category": "olympic",
+  "muscleGroup": "Shoulders",
+  "secondaryMuscles": [
+   "Back",
+   "Traps",
+   "Core"
+  ],
+  "equipment": "Barbell",
+  "movementType": "Pull",
+  "laterality": "bilateral",
+  "sports": [
+   "Olympic Weightlifting"
+  ],
+  "cues": [
+   "Pull the bar from the floor to the front rack with no re-bend under it, exposes a weak finish/turnover in the clean's pull."
+  ],
+  "caution": null,
+  "camera": "olympic",
+  "validatedMovementSlug": null,
+  "inSportPrograms": []
+ },
+ {
+  "slug": "muscle-snatch",
+  "name": "Muscle Snatch",
+  "category": "olympic",
+  "muscleGroup": "Shoulders",
+  "secondaryMuscles": [
+   "Back",
+   "Traps",
+   "Core"
+  ],
+  "equipment": "Barbell",
+  "movementType": "Pull",
+  "laterality": "bilateral",
+  "sports": [
+   "Olympic Weightlifting"
+  ],
+  "cues": [
+   "Pull the bar from the floor to overhead lockout with zero re-bend of the knees under it, a pure pull-and-press strength drill for the snatch."
+  ],
+  "caution": null,
+  "camera": "olympic",
+  "validatedMovementSlug": null,
+  "inSportPrograms": []
+ },
+ {
+  "slug": "neck-bridge",
+  "name": "Neck Bridge",
+  "category": "mobility",
+  "muscleGroup": "Neck",
+  "secondaryMuscles": [
+   "Traps",
+   "Lower Back"
+  ],
+  "equipment": "Bodyweight",
+  "movementType": "Isometric",
+  "laterality": "bilateral",
+  "sports": [
+   "Wrestling",
+   "Football",
+   "MMA",
+   "Martial Arts",
+   "Rugby"
+  ],
+  "cues": [
+   "Supporting weight on the head and feet only, arch the back and hold, then rock gently forward and back.",
+   "Builds the neck strength wrestling and football collisions demand, start with short holds (20-30s) supported by the hands before removing hand support, and never load this with added weight until neck strength is well established."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": []
+ },
+ {
+  "slug": "neck-extension-hold",
+  "name": "Neck Extension Hold",
+  "category": "accessory",
+  "muscleGroup": "Neck",
+  "secondaryMuscles": [
+   "Traps"
+  ],
+  "equipment": "Bodyweight",
+  "movementType": "Isometric",
+  "laterality": "bilateral",
+  "sports": [],
+  "cues": [
+   "Sit or stand tall with the hands clasped behind the head.",
+   "Press the head gently back into the hands while the hands push back, so nothing moves.",
+   "Hold for five to ten seconds and build the effort over weeks."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": [
+   "football",
+   "wrestling",
+   "ice-hockey",
+   "lacrosse",
+   "rugby"
+  ]
+ },
+ {
+  "slug": "neck-flexion-hold",
+  "name": "Neck Flexion Hold",
+  "category": "accessory",
+  "muscleGroup": "Neck",
+  "secondaryMuscles": [],
+  "equipment": "Bodyweight",
+  "movementType": "Isometric",
+  "laterality": "bilateral",
+  "sports": [
+   "Wrestling",
+   "MMA",
+   "Martial Arts",
+   "Football",
+   "Rugby"
+  ],
+  "cues": [
+   "Gentle manual resistance against the forehead, hold a neutral neck position."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": [
+   "football",
+   "wrestling",
+   "ice-hockey",
+   "rugby"
+  ]
+ },
+ {
+  "slug": "neck-lateral-flexion-hold",
+  "name": "Neck Lateral Flexion Hold",
+  "category": "accessory",
+  "muscleGroup": "Neck",
+  "secondaryMuscles": [],
+  "equipment": "Bodyweight",
+  "movementType": "Isometric",
+  "laterality": "unilateral",
+  "sports": [
+   "Wrestling",
+   "MMA",
+   "Martial Arts",
+   "Football",
+   "Rugby"
+  ],
+  "cues": [
+   "Gentle manual resistance against the side of the head, hold without shrugging."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": [
+   "football",
+   "wrestling",
+   "rugby"
+  ]
+ },
+ {
+  "slug": "nordic-hamstring-curl",
+  "name": "Nordic Hamstring Curl",
+  "category": "accessory",
+  "muscleGroup": "Hamstrings",
+  "secondaryMuscles": [
+   "Glutes",
+   "Calves",
+   "Lower Back"
+  ],
+  "equipment": "Bodyweight",
+  "movementType": "Isometric",
+  "laterality": "bilateral",
+  "sports": [
+   "Soccer",
+   "Ice Hockey",
+   "Field Hockey",
+   "Football",
+   "Track & Field",
+   "Basketball"
+  ],
+  "cues": [
+   "Anchor ankles, lower torso as slowly as possible, catch yourself at the bottom."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": [
+   "baseball",
+   "softball",
+   "football",
+   "basketball",
+   "volleyball",
+   "soccer",
+   "ice-hockey",
+   "lacrosse",
+   "field-hockey",
+   "rugby",
+   "track-sprints",
+   "track-jumps",
+   "cross-country"
+  ]
+ },
+ {
+  "slug": "open-book-stretch",
+  "name": "Open Book Stretch",
+  "category": "mobility",
+  "muscleGroup": "Core",
+  "secondaryMuscles": [
+   "Back"
+  ],
+  "equipment": "Bodyweight",
+  "movementType": "Mobility",
+  "laterality": "unilateral",
+  "sports": [],
+  "cues": [
+   "Lying on your side with knees bent, rotate the top arm open across the body, follow it with your eyes, keep knees together."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": [
+   "golf"
+  ]
+ },
+ {
+  "slug": "overhead-carry",
+  "name": "Overhead Carry",
+  "category": "strength",
+  "muscleGroup": "Full Body",
+  "secondaryMuscles": [
+   "Shoulders",
+   "Core"
+  ],
+  "equipment": "Dumbbell",
+  "movementType": "Carry",
+  "laterality": "bilateral",
+  "sports": [],
+  "cues": [
+   "Press the load overhead, walk a set distance keeping the arms locked out directly above the shoulders, a real overhead-stability and bracing test."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": [
+   "cheer-and-dance"
+  ]
+ },
+ {
+  "slug": "overhead-squat",
+  "name": "Overhead Squat",
+  "category": "olympic",
+  "muscleGroup": "Quads",
+  "secondaryMuscles": [
+   "Glutes",
+   "Shoulders",
+   "Core",
+   "Adductors"
+  ],
+  "equipment": "Barbell",
+  "movementType": "Squat",
+  "laterality": "bilateral",
+  "sports": [
+   "Olympic Weightlifting"
+  ],
+  "cues": [
+   "Bar locked out overhead in a wide snatch grip, squat to full depth while keeping the bar stacked over the mid-foot.",
+   "Trains the exact receiving position the snatch demands, ankle, hip, thoracic, and shoulder mobility all limit this before strength does, so don't load past what clean positions allow."
+  ],
+  "caution": null,
+  "camera": "olympic",
+  "validatedMovementSlug": null,
+  "inSportPrograms": []
+ },
+ {
+  "slug": "overhead-tricep-extension",
+  "name": "Overhead Tricep Extension",
+  "category": "accessory",
+  "muscleGroup": "Triceps",
+  "secondaryMuscles": [],
+  "equipment": "Dumbbell",
+  "movementType": "Push",
+  "laterality": "bilateral",
+  "sports": [],
+  "cues": [
+   "One dumbbell overhead with both hands, lower behind the head bending only the elbows, press back up."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": []
+ },
+ {
+  "slug": "pallof-press",
+  "name": "Pallof Press",
+  "category": "accessory",
+  "muscleGroup": "Core",
+  "secondaryMuscles": [
+   "Obliques",
+   "Shoulders"
+  ],
+  "equipment": "Band",
+  "movementType": "Rotation",
+  "laterality": "unilateral",
+  "sports": [
+   "Baseball",
+   "Softball",
+   "Golf",
+   "Tennis",
+   "Ice Hockey",
+   "Boxing",
+   "MMA",
+   "Diving"
+  ],
+  "cues": [
+   "Band anchored to your side, press straight out and resist rotating toward it."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": [
+   "baseball",
+   "softball",
+   "football",
+   "basketball",
+   "volleyball",
+   "soccer",
+   "ice-hockey",
+   "field-hockey",
+   "rugby",
+   "track-sprints",
+   "track-throws",
+   "swimming",
+   "rowing",
+   "tennis",
+   "golf"
+  ]
+ },
+ {
+  "slug": "pause-back-squat",
+  "name": "Pause Back Squat",
+  "category": "strength",
+  "muscleGroup": "Quads",
+  "secondaryMuscles": [
+   "Glutes",
+   "Hamstrings",
+   "Core"
+  ],
+  "equipment": "Barbell",
+  "movementType": "Squat",
+  "laterality": "bilateral",
+  "sports": [],
+  "cues": [
+   "Squat to depth and hold 2-3 seconds at the bottom before driving up, removes the stretch reflex and exposes a weak bottom position."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": []
+ },
+ {
+  "slug": "pause-clean",
+  "name": "Pause Clean",
+  "category": "olympic",
+  "muscleGroup": "Back",
+  "secondaryMuscles": [
+   "Traps",
+   "Hamstrings",
+   "Glutes",
+   "Quads"
+  ],
+  "equipment": "Barbell",
+  "movementType": "Pull",
+  "laterality": "bilateral",
+  "sports": [
+   "Olympic Weightlifting"
+  ],
+  "cues": [
+   "Pause 1-2 seconds just above the knee mid-pull before finishing the clean, exposes and fixes a rushed or early-arriving position off the floor."
+  ],
+  "caution": null,
+  "camera": "olympic",
+  "validatedMovementSlug": null,
+  "inSportPrograms": []
+ },
+ {
+  "slug": "paused-bench-press",
+  "name": "Paused Bench Press",
+  "category": "strength",
+  "muscleGroup": "Chest",
+  "secondaryMuscles": [
+   "Shoulders",
+   "Triceps",
+   "Core"
+  ],
+  "equipment": "Barbell",
+  "movementType": "Push",
+  "laterality": "bilateral",
+  "sports": [
+   "Powerlifting"
+  ],
+  "cues": [
+   "Lower to the chest and hold a dead stop for 1-2 seconds, no bounce, before pressing up.",
+   "Trains the exact no-touch-and-go standard used in competition, and builds the off-the-chest strength that's the most common bench sticking point."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": []
+ },
+ {
+  "slug": "pendlay-row",
+  "name": "Pendlay Row",
+  "category": "strength",
+  "muscleGroup": "Back",
+  "secondaryMuscles": [
+   "Lats",
+   "Biceps",
+   "Traps"
+  ],
+  "equipment": "Barbell",
+  "movementType": "Pull",
+  "laterality": "bilateral",
+  "sports": [
+   "Rowing"
+  ],
+  "cues": [
+   "Bar starts dead on the floor each rep, torso near-parallel, row explosively to the lower ribs."
+  ],
+  "caution": null,
+  "camera": "bar",
+  "validatedMovementSlug": "pendlay-row",
+  "inSportPrograms": [
+   "rugby",
+   "track-throws",
+   "rowing"
+  ]
+ },
+ {
+  "slug": "pigeon-stretch",
+  "name": "Pigeon Stretch",
+  "category": "mobility",
+  "muscleGroup": "Hip Flexors",
+  "secondaryMuscles": [
+   "Glutes"
+  ],
+  "equipment": "Bodyweight",
+  "movementType": "Mobility",
+  "laterality": "unilateral",
+  "sports": [],
+  "cues": [
+   "Front shin angled across the body, back leg extended straight behind, sink the hips down and hold."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": []
+ },
+ {
+  "slug": "pike-push-up",
+  "name": "Pike Push-Up",
+  "category": "accessory",
+  "muscleGroup": "Shoulders",
+  "secondaryMuscles": [
+   "Triceps",
+   "Chest"
+  ],
+  "equipment": "Bodyweight",
+  "movementType": "Push",
+  "laterality": "bilateral",
+  "sports": [],
+  "cues": [
+   "Hips high in an inverted-V, lower the head toward the floor between the hands, press back up."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": []
+ },
+ {
+  "slug": "plank",
+  "name": "Plank",
+  "category": "accessory",
+  "muscleGroup": "Core",
+  "secondaryMuscles": [
+   "Abs",
+   "Shoulders",
+   "Glutes"
+  ],
+  "equipment": "Bodyweight",
+  "movementType": "Isometric",
+  "laterality": "bilateral",
+  "sports": [],
+  "cues": [
+   "Straight line from head to heels, brace core, don't let hips sag."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": []
+ },
+ {
+  "slug": "planned-45-degree-cut",
+  "name": "Planned 45-Degree Cut",
+  "category": "conditioning",
+  "muscleGroup": "Quads",
+  "secondaryMuscles": [
+   "Glutes",
+   "Adductors",
+   "Calves"
+  ],
+  "equipment": "Cones",
+  "movementType": "Lunge",
+  "laterality": "bilateral",
+  "sports": [],
+  "cues": [
+   "Run at moderate speed to a cone and cut away at 45 degrees.",
+   "Lower the hips a step before the plant, put the plant foot under the hip with the knee over the toes, and keep the chest over the plant leg as you push off.",
+   "Add speed only when the cut looks the same at every pace."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": [
+   "football",
+   "basketball",
+   "volleyball",
+   "soccer",
+   "ice-hockey",
+   "lacrosse",
+   "field-hockey",
+   "rugby"
+  ]
+ },
+ {
+  "slug": "plate-pinch-hold",
+  "name": "Plate Pinch Hold",
+  "category": "accessory",
+  "muscleGroup": "Forearms",
+  "secondaryMuscles": [],
+  "equipment": "Plate",
+  "movementType": "Isometric",
+  "laterality": "bilateral",
+  "sports": [],
+  "cues": [
+   "Pinch two smooth-sided plates together between the fingers and thumb, hold for max time without the plates slipping apart."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": [
+   "wrestling"
+  ]
+ },
+ {
+  "slug": "power-clean",
+  "name": "Power Clean",
+  "category": "olympic",
+  "muscleGroup": "Full Body",
+  "secondaryMuscles": [
+   "Quads",
+   "Glutes",
+   "Traps",
+   "Back",
+   "Core"
+  ],
+  "equipment": "Barbell",
+  "movementType": "Pull",
+  "laterality": "bilateral",
+  "sports": [
+   "Olympic Weightlifting",
+   "Football",
+   "Rugby"
+  ],
+  "cues": [
+   "Pull the bar from the floor and receive it in a front-rack quarter squat, stand to finish."
+  ],
+  "caution": null,
+  "camera": "olympic",
+  "validatedMovementSlug": null,
+  "inSportPrograms": [
+   "football",
+   "wrestling",
+   "ice-hockey",
+   "lacrosse",
+   "field-hockey",
+   "rugby",
+   "track-sprints",
+   "track-jumps",
+   "track-throws",
+   "rowing"
+  ]
+ },
+ {
+  "slug": "power-snatch",
+  "name": "Power Snatch",
+  "category": "olympic",
+  "muscleGroup": "Shoulders",
+  "secondaryMuscles": [
+   "Back",
+   "Glutes",
+   "Hamstrings",
+   "Traps"
+  ],
+  "equipment": "Barbell",
+  "movementType": "Pull",
+  "laterality": "bilateral",
+  "sports": [
+   "Olympic Weightlifting"
+  ],
+  "cues": [
+   "Pull from the floor and receive overhead in a partial-depth squat, well above parallel, the speed/power regression of the full snatch."
+  ],
+  "caution": null,
+  "camera": "olympic",
+  "validatedMovementSlug": null,
+  "inSportPrograms": [
+   "track-throws"
+  ]
+ },
+ {
+  "slug": "preacher-curl",
+  "name": "Preacher Curl",
+  "category": "accessory",
+  "muscleGroup": "Biceps",
+  "secondaryMuscles": [
+   "Forearms"
+  ],
+  "equipment": "Barbell",
+  "movementType": "Pull",
+  "laterality": "bilateral",
+  "sports": [],
+  "cues": [
+   "Arms braced on the pad, curl without letting the elbows lift, full stretch at the bottom."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": []
+ },
+ {
+  "slug": "pro-agility-shuttle",
+  "name": "Pro Agility Shuttle",
+  "category": "conditioning",
+  "muscleGroup": "Quads",
+  "secondaryMuscles": [
+   "Glutes",
+   "Hamstrings",
+   "Calves",
+   "Core"
+  ],
+  "equipment": "Bodyweight",
+  "movementType": "Lunge",
+  "laterality": "bilateral",
+  "sports": [
+   "Football",
+   "Basketball",
+   "Soccer",
+   "Baseball",
+   "Softball",
+   "Lacrosse",
+   "Badminton",
+   "Rugby"
+  ],
+  "cues": [
+   "The 5-10-5: start in the middle of three lines 5 yards apart, sprint 5 yards to one side and touch the line, change direction and sprint 10 yards to the far line and touch it, then sprint back 5 yards through the start.",
+   "Score the cut, not just the sprint speed."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": []
+ },
+ {
+  "slug": "prone-90-90-ball-drops",
+  "name": "Prone 90/90 Ball Drops",
+  "category": "plyometric",
+  "muscleGroup": "Shoulders",
+  "secondaryMuscles": [
+   "Back"
+  ],
+  "equipment": "Medicine Ball",
+  "movementType": "Rotation",
+  "laterality": "unilateral",
+  "sports": [],
+  "cues": [
+   "Lie face down on a bench with the arm out at shoulder height and the elbow bent to 90 degrees, holding a small, light ball.",
+   "Let the ball drop a short way and catch it quickly, keeping the arm in place.",
+   "Keep the sets short and stop when the catches slow down."
+  ],
+  "caution": "Return-to-training work: a clinician decides when to start it and when to move on.",
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": []
+ },
+ {
+  "slug": "prone-press-up",
+  "name": "Prone Press-Up",
+  "category": "mobility",
+  "muscleGroup": "Lower Back",
+  "secondaryMuscles": [],
+  "equipment": "Bodyweight",
+  "movementType": "Mobility",
+  "laterality": "bilateral",
+  "sports": [],
+  "cues": [
+   "Lying face down, press the upper body up through the arms while letting the hips stay on the floor, extending through the low back."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": []
+ },
+ {
+  "slug": "prone-t-raise",
+  "name": "Prone T-Raise",
+  "category": "accessory",
+  "muscleGroup": "Shoulders",
+  "secondaryMuscles": [
+   "Back",
+   "Traps"
+  ],
+  "equipment": "Dumbbell",
+  "movementType": "Activation",
+  "laterality": "bilateral",
+  "sports": [
+   "Baseball",
+   "Softball",
+   "Volleyball",
+   "Swimming",
+   "Tennis",
+   "Water Polo",
+   "Badminton"
+  ],
+  "cues": [
+   "Face down on an incline bench, raise light weights out to the sides in a T shape, pause at the top."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": [
+   "swimming"
+  ]
+ },
+ {
+  "slug": "prone-y-raise",
+  "name": "Prone Y-Raise",
+  "category": "accessory",
+  "muscleGroup": "Shoulders",
+  "secondaryMuscles": [
+   "Back",
+   "Traps"
+  ],
+  "equipment": "Dumbbell",
+  "movementType": "Activation",
+  "laterality": "bilateral",
+  "sports": [
+   "Baseball",
+   "Softball",
+   "Volleyball",
+   "Swimming",
+   "Tennis",
+   "Water Polo",
+   "Badminton"
+  ],
+  "cues": [
+   "Face down on an incline bench, raise light weights overhead in a Y shape, squeeze shoulder blades down and back."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": [
+   "track-throws",
+   "swimming"
+  ]
+ },
+ {
+  "slug": "pull-up",
+  "name": "Pull-Up",
+  "category": "accessory",
+  "muscleGroup": "Lats",
+  "secondaryMuscles": [
+   "Biceps",
+   "Back",
+   "Forearms",
+   "Core"
+  ],
+  "equipment": "Bodyweight",
+  "movementType": "Pull",
+  "laterality": "bilateral",
+  "sports": [],
+  "cues": [
+   "Full hang to chin over bar, control the descent."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": [
+   "baseball",
+   "softball",
+   "football",
+   "basketball",
+   "volleyball",
+   "wrestling",
+   "soccer",
+   "rugby",
+   "track-sprints",
+   "track-jumps",
+   "track-throws",
+   "cross-country",
+   "swimming",
+   "rowing",
+   "tennis",
+   "golf"
+  ]
+ },
+ {
+  "slug": "push-jerk",
+  "name": "Push Jerk",
+  "category": "olympic",
+  "muscleGroup": "Shoulders",
+  "secondaryMuscles": [
+   "Triceps",
+   "Quads",
+   "Core"
+  ],
+  "equipment": "Barbell",
+  "movementType": "Press",
+  "laterality": "bilateral",
+  "sports": [
+   "Olympic Weightlifting"
+  ],
+  "cues": [
+   "Dip and drive the bar off the front rack, catching it overhead in a quarter-squat, the jerk's leg-drive-assisted overhead lockout."
+  ],
+  "caution": null,
+  "camera": "olympic",
+  "validatedMovementSlug": null,
+  "inSportPrograms": []
+ },
+ {
+  "slug": "push-press",
+  "name": "Push Press",
+  "category": "strength",
+  "muscleGroup": "Shoulders",
+  "secondaryMuscles": [
+   "Triceps",
+   "Quads",
+   "Core"
+  ],
+  "equipment": "Barbell",
+  "movementType": "Press",
+  "laterality": "bilateral",
+  "sports": [
+   "Olympic Weightlifting"
+  ],
+  "cues": [
+   "Dip through the knees, drive the bar overhead with leg drive, lock out overhead."
+  ],
+  "caution": null,
+  "camera": "bar",
+  "validatedMovementSlug": null,
+  "inSportPrograms": [
+   "football",
+   "basketball",
+   "soccer",
+   "ice-hockey",
+   "rugby",
+   "track-jumps",
+   "track-throws"
+  ]
+ },
+ {
+  "slug": "push-up",
+  "name": "Push-Up",
+  "category": "accessory",
+  "muscleGroup": "Chest",
+  "secondaryMuscles": [
+   "Shoulders",
+   "Triceps",
+   "Core"
+  ],
+  "equipment": "Bodyweight",
+  "movementType": "Push",
+  "laterality": "bilateral",
+  "sports": [],
+  "cues": [
+   "Straight line from head to heels, lower chest to the floor, press back up."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": [
+   "baseball",
+   "softball",
+   "football",
+   "basketball",
+   "volleyball",
+   "wrestling",
+   "soccer",
+   "ice-hockey",
+   "lacrosse",
+   "field-hockey",
+   "rugby",
+   "track-sprints",
+   "track-jumps",
+   "track-throws",
+   "cross-country",
+   "rowing",
+   "tennis",
+   "golf",
+   "cheer-and-dance"
+  ]
+ },
+ {
+  "slug": "push-up-to-shoulder-tap",
+  "name": "Push-Up to Shoulder Tap",
+  "category": "conditioning",
+  "muscleGroup": "Full Body",
+  "secondaryMuscles": [
+   "Chest",
+   "Shoulders",
+   "Core",
+   "Obliques"
+  ],
+  "equipment": "Bodyweight",
+  "movementType": "Combination",
+  "laterality": "bilateral",
+  "sports": [],
+  "cues": [
+   "Perform a push-up, then from the top of a plank tap one hand to the opposite shoulder without letting the hips rotate, alternating sides.",
+   "A no-equipment combination that pairs a push pattern with anti-rotation core control, easy to scale down to knees for a true beginner."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": [
+   "rugby"
+  ]
+ },
+ {
+  "slug": "quadruped-thoracic-rotation",
+  "name": "Quadruped Thoracic Rotation",
+  "category": "mobility",
+  "muscleGroup": "Core",
+  "secondaryMuscles": [
+   "Back",
+   "Shoulders"
+  ],
+  "equipment": "Bodyweight",
+  "movementType": "Rotation",
+  "laterality": "unilateral",
+  "sports": [],
+  "cues": [
+   "On all fours, hand behind your head, rotate the elbow up toward the ceiling then thread it under the body."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": [
+   "baseball",
+   "softball",
+   "football",
+   "basketball",
+   "volleyball",
+   "wrestling",
+   "soccer",
+   "ice-hockey",
+   "lacrosse",
+   "field-hockey",
+   "rugby",
+   "track-sprints",
+   "track-jumps",
+   "track-throws",
+   "swimming",
+   "tennis",
+   "golf",
+   "cheer-and-dance"
+  ]
+ },
+ {
+  "slug": "quadruped-wrist-rocks",
+  "name": "Quadruped Wrist Rocks",
+  "category": "mobility",
+  "muscleGroup": "Forearms",
+  "secondaryMuscles": [
+   "Shoulders"
+  ],
+  "equipment": "Bodyweight",
+  "movementType": "Mobility",
+  "laterality": "bilateral",
+  "sports": [],
+  "cues": [
+   "On hands and knees with the hands under the shoulders, gently rock the body forward and back over the hands.",
+   "Repeat with the fingers turned out, then with the backs of the hands down, staying in a comfortable range."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": [
+   "tennis",
+   "golf",
+   "cheer-and-dance"
+  ]
+ },
+ {
+  "slug": "rack-pull",
+  "name": "Rack Pull",
+  "category": "strength",
+  "muscleGroup": "Back",
+  "secondaryMuscles": [
+   "Hamstrings",
+   "Glutes",
+   "Traps",
+   "Forearms"
+  ],
+  "equipment": "Barbell",
+  "movementType": "Hinge",
+  "laterality": "bilateral",
+  "sports": [
+   "Powerlifting"
+  ],
+  "cues": [
+   "Bar set just below the knee in a rack, hinge and pull to full lockout, control the return."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": []
+ },
+ {
+  "slug": "rear-delt-fly",
+  "name": "Rear Delt Fly",
+  "category": "accessory",
+  "muscleGroup": "Shoulders",
+  "secondaryMuscles": [
+   "Back",
+   "Traps"
+  ],
+  "equipment": "Dumbbell",
+  "movementType": "Activation",
+  "laterality": "bilateral",
+  "sports": [],
+  "cues": [
+   "Hinge forward, raise arms out to the sides squeezing the shoulder blades, control the return."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": [
+   "football",
+   "track-throws"
+  ]
+ },
+ {
+  "slug": "renegade-row",
+  "name": "Renegade Row",
+  "category": "accessory",
+  "muscleGroup": "Back",
+  "secondaryMuscles": [
+   "Core",
+   "Shoulders",
+   "Lats"
+  ],
+  "equipment": "Dumbbell",
+  "movementType": "Pull",
+  "laterality": "unilateral",
+  "sports": [],
+  "cues": [
+   "From a plank on two dumbbells, row one dumbbell to the ribs while bracing hard against rotation, then switch sides."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": []
+ },
+ {
+  "slug": "repeated-broad-jump",
+  "name": "Repeated Broad Jump",
+  "category": "plyometric",
+  "muscleGroup": "Quads",
+  "secondaryMuscles": [
+   "Glutes",
+   "Calves"
+  ],
+  "equipment": "Bodyweight",
+  "movementType": "Squat",
+  "laterality": "bilateral",
+  "sports": [],
+  "cues": [
+   "Chain 3-5 broad jumps back to back with minimal ground contact time between them, reactive horizontal power, not single-jump distance."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": [
+   "soccer",
+   "track-sprints"
+  ]
+ },
+ {
+  "slug": "reverse-barbell-curl",
+  "name": "Reverse Barbell Curl",
+  "category": "accessory",
+  "muscleGroup": "Forearms",
+  "secondaryMuscles": [
+   "Biceps"
+  ],
+  "equipment": "Barbell",
+  "movementType": "Pull",
+  "laterality": "bilateral",
+  "sports": [],
+  "cues": [
+   "Overhand grip, curl the bar to the shoulders, shifts emphasis onto the forearms and brachialis versus a standard underhand curl."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": []
+ },
+ {
+  "slug": "reverse-crunch",
+  "name": "Reverse Crunch",
+  "category": "accessory",
+  "muscleGroup": "Abs",
+  "secondaryMuscles": [],
+  "equipment": "Bodyweight",
+  "movementType": "Isometric",
+  "laterality": "bilateral",
+  "sports": [],
+  "cues": [
+   "Lying on the back, curl the hips and knees up toward the chest using the lower abs, not momentum, then control the descent."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": []
+ },
+ {
+  "slug": "reverse-hyper",
+  "name": "Reverse Hyper",
+  "category": "accessory",
+  "muscleGroup": "Lower Back",
+  "secondaryMuscles": [
+   "Glutes",
+   "Hamstrings"
+  ],
+  "equipment": "Machine",
+  "movementType": "Hinge",
+  "laterality": "bilateral",
+  "sports": [],
+  "cues": [
+   "Hips on the pad, swing the legs from hanging up to parallel using the glutes and low back, control the descent."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": []
+ },
+ {
+  "slug": "reverse-lunge",
+  "name": "Reverse Lunge",
+  "category": "accessory",
+  "muscleGroup": "Quads",
+  "secondaryMuscles": [
+   "Glutes",
+   "Hamstrings"
+  ],
+  "equipment": "Dumbbell",
+  "movementType": "Lunge",
+  "laterality": "unilateral",
+  "sports": [
+   "Fencing"
+  ],
+  "cues": [
+   "Step backward into a lunge, front knee tracks over the foot, drive back to standing."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": [
+   "baseball",
+   "softball",
+   "basketball",
+   "volleyball",
+   "soccer",
+   "swimming",
+   "tennis",
+   "golf"
+  ]
+ },
+ {
+  "slug": "reverse-lunge-to-overhead-press",
+  "name": "Reverse Lunge to Overhead Press",
+  "category": "conditioning",
+  "muscleGroup": "Full Body",
+  "secondaryMuscles": [
+   "Quads",
+   "Glutes",
+   "Shoulders",
+   "Core"
+  ],
+  "equipment": "Dumbbell",
+  "movementType": "Combination",
+  "laterality": "unilateral",
+  "sports": [],
+  "cues": [
+   "Step back into a reverse lunge, then press both dumbbells overhead as you return to standing.",
+   "Pairs a single-leg pattern with a shoulder press, the balance demand of the lunge is as much of the training effect here as the muscles worked."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": []
+ },
+ {
+  "slug": "reverse-lunge-with-torso-rotation",
+  "name": "Reverse Lunge with Torso Rotation",
+  "category": "conditioning",
+  "muscleGroup": "Full Body",
+  "secondaryMuscles": [
+   "Quads",
+   "Glutes",
+   "Obliques",
+   "Core"
+  ],
+  "equipment": "Dumbbell",
+  "movementType": "Combination",
+  "laterality": "unilateral",
+  "sports": [],
+  "cues": [
+   "Hold one dumbbell or medicine ball at the chest, step back into a reverse lunge, and rotate the torso toward the front leg at the bottom of the step.",
+   "Pairs a lower-body pattern with rotational core work instead of an arm pattern, a good substitute in this family for a client whose goal is core/rotational control rather than arm work."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": [
+   "golf"
+  ]
+ },
+ {
+  "slug": "romanian-deadlift",
+  "name": "Romanian Deadlift",
+  "category": "strength",
+  "muscleGroup": "Hamstrings",
+  "secondaryMuscles": [
+   "Glutes",
+   "Lower Back",
+   "Forearms"
+  ],
+  "equipment": "Barbell",
+  "movementType": "Hinge",
+  "laterality": "bilateral",
+  "sports": [
+   "Rowing"
+  ],
+  "cues": [
+   "Soft knees, push hips back and lower the bar along your legs, drive hips forward to stand."
+  ],
+  "caution": null,
+  "camera": "bar",
+  "validatedMovementSlug": null,
+  "inSportPrograms": [
+   "football",
+   "basketball",
+   "volleyball",
+   "wrestling",
+   "soccer",
+   "ice-hockey",
+   "lacrosse",
+   "field-hockey",
+   "rugby",
+   "track-jumps",
+   "track-throws",
+   "swimming",
+   "tennis",
+   "cheer-and-dance"
+  ]
+ },
+ {
+  "slug": "rowing-machine-intervals",
+  "name": "Rowing Machine Intervals",
+  "category": "conditioning",
+  "muscleGroup": "Full Body",
+  "secondaryMuscles": [
+   "Back",
+   "Quads",
+   "Biceps",
+   "Core"
+  ],
+  "equipment": "Machine",
+  "movementType": "Activation",
+  "laterality": "bilateral",
+  "sports": [],
+  "cues": [
+   "Legs-back-arms sequence on the drive, arms-back-legs on the recovery, steady rhythm."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": [
+   "rowing"
+  ]
+ },
+ {
+  "slug": "russian-twist",
+  "name": "Russian Twist",
+  "category": "accessory",
+  "muscleGroup": "Obliques",
+  "secondaryMuscles": [
+   "Core",
+   "Hip Flexors"
+  ],
+  "equipment": "Medicine Ball",
+  "movementType": "Rotation",
+  "laterality": "bilateral",
+  "sports": [],
+  "cues": [
+   "Lean back to a stable torso angle, rotate the weight side to side under control."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": []
+ },
+ {
+  "slug": "safety-bar-squat",
+  "name": "Safety Bar Squat",
+  "category": "strength",
+  "muscleGroup": "Quads",
+  "secondaryMuscles": [
+   "Glutes",
+   "Hamstrings",
+   "Core"
+  ],
+  "equipment": "Barbell",
+  "movementType": "Squat",
+  "laterality": "bilateral",
+  "sports": [],
+  "cues": [
+   "Cambered safety-squat bar shifts load slightly forward and frees the hands, squat to depth as with a back squat."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": []
+ },
+ {
+  "slug": "sandbag-carry",
+  "name": "Sandbag Carry",
+  "category": "conditioning",
+  "muscleGroup": "Full Body",
+  "secondaryMuscles": [
+   "Core",
+   "Forearms"
+  ],
+  "equipment": "Sandbag",
+  "movementType": "Carry",
+  "laterality": "bilateral",
+  "sports": [],
+  "cues": [
+   "Carry the sandbag against the chest or on one shoulder for a set distance, bracing against its constant shifting weight."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": []
+ },
+ {
+  "slug": "sandbag-clean",
+  "name": "Sandbag Clean",
+  "category": "conditioning",
+  "muscleGroup": "Full Body",
+  "secondaryMuscles": [
+   "Back",
+   "Glutes",
+   "Hamstrings"
+  ],
+  "equipment": "Sandbag",
+  "movementType": "Pull",
+  "laterality": "bilateral",
+  "sports": [],
+  "cues": [
+   "Pull the sandbag from the floor and catch it at the shoulders in one motion, the shifting load makes this harder to time than a barbell clean."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": [
+   "wrestling"
+  ]
+ },
+ {
+  "slug": "scapular-wall-slide",
+  "name": "Scapular Wall Slide",
+  "category": "mobility",
+  "muscleGroup": "Shoulders",
+  "secondaryMuscles": [
+   "Back"
+  ],
+  "equipment": "Bodyweight",
+  "movementType": "Mobility",
+  "laterality": "bilateral",
+  "sports": [
+   "Baseball",
+   "Softball",
+   "Volleyball",
+   "Swimming",
+   "Tennis",
+   "Olympic Weightlifting",
+   "Water Polo",
+   "Badminton"
+  ],
+  "cues": [
+   "Back and arms flat against a wall in a goalpost position, slide arms overhead keeping contact, slide back down."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": [
+   "baseball",
+   "softball",
+   "football",
+   "basketball",
+   "volleyball",
+   "wrestling",
+   "soccer",
+   "ice-hockey",
+   "lacrosse",
+   "field-hockey",
+   "rugby",
+   "track-sprints",
+   "track-jumps",
+   "track-throws",
+   "swimming",
+   "cheer-and-dance"
+  ]
+ },
+ {
+  "slug": "seated-cable-row",
+  "name": "Seated Cable Row",
+  "category": "accessory",
+  "muscleGroup": "Back",
+  "secondaryMuscles": [
+   "Lats",
+   "Biceps",
+   "Traps"
+  ],
+  "equipment": "Cable",
+  "movementType": "Pull",
+  "laterality": "bilateral",
+  "sports": [
+   "Rowing"
+  ],
+  "cues": [
+   "Sit tall, row the handle to your torso, squeeze shoulder blades without leaning back."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": []
+ },
+ {
+  "slug": "seated-calf-raise",
+  "name": "Seated Calf Raise",
+  "category": "accessory",
+  "muscleGroup": "Calves",
+  "secondaryMuscles": [
+   "Ankle"
+  ],
+  "equipment": "Machine",
+  "movementType": "Press",
+  "laterality": "bilateral",
+  "sports": [],
+  "cues": [
+   "Knees bent under the pad, drive through the balls of the feet, slow negative."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": []
+ },
+ {
+  "slug": "seated-leg-curl",
+  "name": "Seated Leg Curl",
+  "category": "accessory",
+  "muscleGroup": "Hamstrings",
+  "secondaryMuscles": [],
+  "equipment": "Machine",
+  "movementType": "Pull",
+  "laterality": "bilateral",
+  "sports": [],
+  "cues": [
+   "Seated with the pad against the lower calves, curl down and under the seat, control the return."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": []
+ },
+ {
+  "slug": "seated-straddle-stretch",
+  "name": "Seated Straddle Stretch",
+  "category": "mobility",
+  "muscleGroup": "Adductors",
+  "secondaryMuscles": [
+   "Hamstrings"
+  ],
+  "equipment": "Bodyweight",
+  "movementType": "Mobility",
+  "laterality": "bilateral",
+  "sports": [],
+  "cues": [
+   "Seated with legs spread wide, hinge forward from the hips keeping the back flat and reach toward the floor."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": []
+ },
+ {
+  "slug": "self-resisted-4-way-neck-isometrics",
+  "name": "Self-Resisted 4-Way Neck Isometrics",
+  "category": "accessory",
+  "muscleGroup": "Neck",
+  "secondaryMuscles": [
+   "Traps"
+  ],
+  "equipment": "Bodyweight",
+  "movementType": "Isometric",
+  "laterality": "bilateral",
+  "sports": [],
+  "cues": [
+   "With one hand on the forehead, press the head forward into the hand without letting it move and hold for five seconds.",
+   "Repeat with the hand on the back of the head and on each side.",
+   "Keep the effort moderate."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": [
+   "football",
+   "wrestling",
+   "soccer",
+   "ice-hockey",
+   "lacrosse",
+   "rugby"
+  ]
+ },
+ {
+  "slug": "serratus-wall-slide",
+  "name": "Serratus Wall Slide",
+  "category": "mobility",
+  "muscleGroup": "Shoulders",
+  "secondaryMuscles": [
+   "Core"
+  ],
+  "equipment": "Bodyweight",
+  "movementType": "Activation",
+  "laterality": "bilateral",
+  "sports": [
+   "Baseball",
+   "Softball",
+   "Volleyball",
+   "Swimming",
+   "Tennis",
+   "Water Polo",
+   "Badminton"
+  ],
+  "cues": [
+   "Forearms on the wall, push through the forearms to round the upper back, protracting the shoulder blades."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": [
+   "swimming",
+   "rowing"
+  ]
+ },
+ {
+  "slug": "shoulder-cars",
+  "name": "Shoulder CARs",
+  "category": "mobility",
+  "muscleGroup": "Shoulders",
+  "secondaryMuscles": [],
+  "equipment": "Bodyweight",
+  "movementType": "Mobility",
+  "laterality": "unilateral",
+  "sports": [],
+  "cues": [
+   "Slowly circle one arm through its full available shoulder range, keeping the torso still and the movement controlled throughout."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": [
+   "wrestling",
+   "swimming",
+   "tennis",
+   "golf",
+   "cheer-and-dance"
+  ]
+ },
+ {
+  "slug": "shuttle-run",
+  "name": "Shuttle Run",
+  "category": "conditioning",
+  "muscleGroup": "Quads",
+  "secondaryMuscles": [
+   "Hamstrings",
+   "Calves",
+   "Core"
+  ],
+  "equipment": "Bodyweight",
+  "movementType": "Activation",
+  "laterality": "bilateral",
+  "sports": [],
+  "cues": [
+   "Sprint to each line and back at maximum effort, decelerate under control at each turn."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": []
+ },
+ {
+  "slug": "side-plank",
+  "name": "Side Plank",
+  "category": "accessory",
+  "muscleGroup": "Obliques",
+  "secondaryMuscles": [
+   "Core",
+   "Glutes",
+   "Shoulders"
+  ],
+  "equipment": "Bodyweight",
+  "movementType": "Isometric",
+  "laterality": "unilateral",
+  "sports": [],
+  "cues": [
+   "Stack feet, prop up on one elbow, hold a straight line from head to feet."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": [
+   "baseball",
+   "softball",
+   "football",
+   "basketball",
+   "volleyball",
+   "wrestling",
+   "soccer",
+   "ice-hockey",
+   "lacrosse",
+   "field-hockey",
+   "track-sprints",
+   "track-jumps",
+   "track-throws",
+   "cross-country",
+   "swimming",
+   "rowing",
+   "tennis",
+   "golf",
+   "cheer-and-dance"
+  ]
+ },
+ {
+  "slug": "side-lying-dumbbell-external-rotation",
+  "name": "Side-Lying Dumbbell External Rotation",
+  "category": "accessory",
+  "muscleGroup": "Shoulders",
+  "secondaryMuscles": [
+   "Back"
+  ],
+  "equipment": "Dumbbell",
+  "movementType": "Rotation",
+  "laterality": "unilateral",
+  "sports": [],
+  "cues": [
+   "Lie on your side with a small towel between the top elbow and your ribs and the elbow bent to 90 degrees.",
+   "Keeping the elbow pinned, turn the forearm up toward the ceiling, then lower it slowly.",
+   "Use a light weight and move only at the shoulder."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": [
+   "baseball",
+   "softball",
+   "track-throws",
+   "swimming"
+  ]
+ },
+ {
+  "slug": "side-lying-hip-abduction",
+  "name": "Side-Lying Hip Abduction",
+  "category": "accessory",
+  "muscleGroup": "Glutes",
+  "secondaryMuscles": [],
+  "equipment": "Bodyweight",
+  "movementType": "Activation",
+  "laterality": "unilateral",
+  "sports": [],
+  "cues": [
+   "Lie on your side with the bottom knee bent and the top leg straight in line with the body.",
+   "Lift the top leg up and slightly back with the toes pointing forward, then lower it slowly.",
+   "Keep the hips stacked rather than rolling back."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": [
+   "ice-hockey",
+   "cross-country",
+   "golf",
+   "cheer-and-dance"
+  ]
+ },
+ {
+  "slug": "single-arm-dumbbell-row",
+  "name": "Single-Arm Dumbbell Row",
+  "category": "strength",
+  "muscleGroup": "Back",
+  "secondaryMuscles": [
+   "Lats",
+   "Biceps",
+   "Core"
+  ],
+  "equipment": "Dumbbell",
+  "movementType": "Pull",
+  "laterality": "unilateral",
+  "sports": [],
+  "cues": [
+   "Brace on a bench, row the dumbbell to your hip, keep the torso still."
+  ],
+  "caution": null,
+  "camera": "bar",
+  "validatedMovementSlug": null,
+  "inSportPrograms": [
+   "baseball",
+   "softball",
+   "football",
+   "basketball",
+   "volleyball",
+   "soccer",
+   "ice-hockey",
+   "lacrosse",
+   "rugby",
+   "track-throws",
+   "tennis",
+   "golf",
+   "cheer-and-dance"
+  ]
+ },
+ {
+  "slug": "single-arm-landmine-press",
+  "name": "Single-Arm Landmine Press",
+  "category": "strength",
+  "muscleGroup": "Shoulders",
+  "secondaryMuscles": [
+   "Triceps",
+   "Chest",
+   "Core"
+  ],
+  "equipment": "Landmine",
+  "movementType": "Press",
+  "laterality": "unilateral",
+  "sports": [],
+  "cues": [
+   "Press the landmine sleeve from the shoulder up and slightly forward along its arc, a shoulder-friendly angled press, good for an athlete who can't tolerate a straight overhead path."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": [
+   "basketball",
+   "volleyball",
+   "track-sprints",
+   "track-jumps",
+   "swimming",
+   "tennis",
+   "golf"
+  ]
+ },
+ {
+  "slug": "single-arm-overhead-press",
+  "name": "Single-Arm Overhead Press",
+  "category": "strength",
+  "muscleGroup": "Shoulders",
+  "secondaryMuscles": [
+   "Triceps",
+   "Core"
+  ],
+  "equipment": "Dumbbell",
+  "movementType": "Press",
+  "laterality": "unilateral",
+  "sports": [],
+  "cues": [
+   "Press one dumbbell overhead to lockout, resisting the urge to lean away, real anti-lateral-flexion core demand alongside the shoulder work."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": []
+ },
+ {
+  "slug": "single-leg-balance-on-foam-or-wobble-board",
+  "name": "Single-Leg Balance on Foam or Wobble Board",
+  "category": "mobility",
+  "muscleGroup": "Ankle",
+  "secondaryMuscles": [
+   "Calves",
+   "Glutes",
+   "Core"
+  ],
+  "equipment": "Bodyweight",
+  "movementType": "Isometric",
+  "laterality": "unilateral",
+  "sports": [],
+  "cues": [
+   "Stand on one foot on a foam pad or wobble board with the knee slightly bent and the hips level.",
+   "Hold for about 30 seconds, keeping the board as still as you can.",
+   "Make it harder by turning the head, closing the eyes, or reaching with the free leg."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": [
+   "softball",
+   "football",
+   "basketball",
+   "volleyball",
+   "wrestling",
+   "soccer",
+   "ice-hockey",
+   "lacrosse",
+   "field-hockey",
+   "rugby",
+   "track-sprints",
+   "track-jumps",
+   "track-throws",
+   "cross-country",
+   "tennis",
+   "cheer-and-dance"
+  ]
+ },
+ {
+  "slug": "single-leg-balance-reach",
+  "name": "Single-Leg Balance Reach",
+  "category": "mobility",
+  "muscleGroup": "Ankle",
+  "secondaryMuscles": [
+   "Glutes",
+   "Core"
+  ],
+  "equipment": "Bodyweight",
+  "movementType": "Isometric",
+  "laterality": "unilateral",
+  "sports": [
+   "Volleyball",
+   "Basketball",
+   "Soccer",
+   "Ice Hockey",
+   "Gymnastics",
+   "Diving",
+   "Skiing",
+   "Snowboarding"
+  ],
+  "cues": [
+   "Balance on one leg, reach the free foot out to tap the floor in front, to the side, and behind, resetting balance each time."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": [
+   "baseball",
+   "softball",
+   "cheer-and-dance"
+  ]
+ },
+ {
+  "slug": "single-leg-balance-with-ball-catch",
+  "name": "Single-Leg Balance with Ball Catch",
+  "category": "mobility",
+  "muscleGroup": "Ankle",
+  "secondaryMuscles": [
+   "Calves",
+   "Glutes",
+   "Core"
+  ],
+  "equipment": "Medicine Ball",
+  "movementType": "Isometric",
+  "laterality": "unilateral",
+  "sports": [],
+  "cues": [
+   "Balance on one foot with the knee soft while a partner tosses a light ball to different sides.",
+   "Catch it and toss it back without the free foot touching down.",
+   "Move the tosses farther from the body as the balance gets steadier."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": [
+   "basketball",
+   "volleyball",
+   "lacrosse",
+   "field-hockey",
+   "track-sprints",
+   "track-jumps",
+   "cheer-and-dance"
+  ]
+ },
+ {
+  "slug": "single-leg-calf-raise",
+  "name": "Single-Leg Calf Raise",
+  "category": "accessory",
+  "muscleGroup": "Calves",
+  "secondaryMuscles": [],
+  "equipment": "Bodyweight",
+  "movementType": "Push",
+  "laterality": "unilateral",
+  "sports": [],
+  "cues": [
+   "One foot on a step, rise onto the toes through full range, control the descent into a deep stretch below the step."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": [
+   "basketball",
+   "volleyball",
+   "soccer",
+   "lacrosse",
+   "field-hockey",
+   "track-sprints",
+   "track-jumps",
+   "cross-country",
+   "tennis",
+   "cheer-and-dance"
+  ]
+ },
+ {
+  "slug": "single-leg-forward-hop-and-stick",
+  "name": "Single-Leg Forward Hop and Stick",
+  "category": "plyometric",
+  "muscleGroup": "Quads",
+  "secondaryMuscles": [
+   "Glutes",
+   "Hamstrings",
+   "Calves"
+  ],
+  "equipment": "Bodyweight",
+  "movementType": "Lunge",
+  "laterality": "unilateral",
+  "sports": [],
+  "cues": [
+   "Hop forward a short distance on one leg and land on the same leg, bending at the hip and knee with the knee pointing over the toes.",
+   "Hold the landing still for two to three seconds, then reset.",
+   "Go farther only when every landing is controlled."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": [
+   "basketball",
+   "lacrosse",
+   "field-hockey",
+   "track-jumps",
+   "cross-country"
+  ]
+ },
+ {
+  "slug": "single-leg-hip-thrust",
+  "name": "Single-Leg Hip Thrust",
+  "category": "accessory",
+  "muscleGroup": "Glutes",
+  "secondaryMuscles": [
+   "Hamstrings"
+  ],
+  "equipment": "Bodyweight",
+  "movementType": "Hinge",
+  "laterality": "unilateral",
+  "sports": [],
+  "cues": [
+   "Shoulders on a bench, one foot planted and the other leg extended, drive the hips up through the planted leg."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": []
+ },
+ {
+  "slug": "single-leg-hop",
+  "name": "Single-Leg Hop",
+  "category": "plyometric",
+  "muscleGroup": "Calves",
+  "secondaryMuscles": [
+   "Quads",
+   "Glutes"
+  ],
+  "equipment": "Bodyweight",
+  "movementType": "Squat",
+  "laterality": "unilateral",
+  "sports": [],
+  "cues": [
+   "Hop repeatedly on one leg for height or distance, resetting balance briefly between each hop."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": [
+   "baseball",
+   "softball",
+   "basketball",
+   "volleyball",
+   "soccer",
+   "ice-hockey",
+   "track-sprints",
+   "track-jumps",
+   "cross-country",
+   "tennis",
+   "cheer-and-dance"
+  ]
+ },
+ {
+  "slug": "single-leg-hop-for-distance-test",
+  "name": "Single-Leg Hop for Distance (Test)",
+  "category": "plyometric",
+  "muscleGroup": "Quads",
+  "secondaryMuscles": [
+   "Glutes",
+   "Hamstrings",
+   "Calves"
+  ],
+  "equipment": "Bodyweight",
+  "movementType": "Lunge",
+  "laterality": "unilateral",
+  "sports": [],
+  "cues": [
+   "Stand on one leg behind a line, hop forward as far as you can and land on the same leg, holding the landing for two seconds.",
+   "Measure from the line to the heel.",
+   "Test both legs and repeat a few times on each."
+  ],
+  "caution": "Return-to-training work: a clinician decides when to start it and when to move on.",
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": []
+ },
+ {
+  "slug": "single-leg-landing-hold",
+  "name": "Single-Leg Landing Hold",
+  "category": "plyometric",
+  "muscleGroup": "Quads",
+  "secondaryMuscles": [
+   "Glutes",
+   "Hamstrings",
+   "Ankle"
+  ],
+  "equipment": "Bodyweight",
+  "movementType": "Squat",
+  "laterality": "unilateral",
+  "sports": [
+   "Volleyball",
+   "Basketball",
+   "Soccer",
+   "Ice Hockey",
+   "Snowboarding",
+   "Skiing"
+  ],
+  "cues": [
+   "Step off a low box and land on one leg, holding the landing for 2-3s, knee tracking over the toes, no inward collapse.",
+   "Neuromuscular landing-mechanics work for jump-sport knee/ACL health, not a power exercise, keep the box low and the focus on control."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": []
+ },
+ {
+  "slug": "single-leg-leg-extension",
+  "name": "Single-Leg Leg Extension",
+  "category": "accessory",
+  "muscleGroup": "Quads",
+  "secondaryMuscles": [],
+  "equipment": "Machine",
+  "movementType": "Push",
+  "laterality": "unilateral",
+  "sports": [],
+  "cues": [
+   "One leg at a time, extend the knee against the pad to full lockout, control the descent, exposes a side-to-side quad strength gap."
+  ],
+  "caution": "Return-to-training work: a clinician decides when to start it and when to move on.",
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": []
+ },
+ {
+  "slug": "single-leg-leg-press",
+  "name": "Single-Leg Leg Press",
+  "category": "accessory",
+  "muscleGroup": "Quads",
+  "secondaryMuscles": [
+   "Glutes"
+  ],
+  "equipment": "Machine",
+  "movementType": "Squat",
+  "laterality": "unilateral",
+  "sports": [],
+  "cues": [
+   "One foot on the platform, press through the full leg to lockout, control the descent, unilateral loading on a fixed, supported path."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": []
+ },
+ {
+  "slug": "single-leg-rdl-to-row",
+  "name": "Single-Leg RDL to Row",
+  "category": "conditioning",
+  "muscleGroup": "Full Body",
+  "secondaryMuscles": [
+   "Hamstrings",
+   "Glutes",
+   "Back",
+   "Core"
+  ],
+  "equipment": "Dumbbell",
+  "movementType": "Combination",
+  "laterality": "unilateral",
+  "sports": [],
+  "cues": [
+   "Balance on one leg, hinge forward until the torso is roughly parallel to the floor, and row the dumbbell to the ribs before standing back up.",
+   "Combines a single-leg balance/hinge pattern with a back row, a demanding stability challenge on top of the two muscle groups worked."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": []
+ },
+ {
+  "slug": "single-leg-romanian-deadlift",
+  "name": "Single-Leg Romanian Deadlift",
+  "category": "accessory",
+  "muscleGroup": "Hamstrings",
+  "secondaryMuscles": [
+   "Glutes",
+   "Lower Back",
+   "Core"
+  ],
+  "equipment": "Dumbbell",
+  "movementType": "Hinge",
+  "laterality": "unilateral",
+  "sports": [
+   "Skiing",
+   "Cycling",
+   "Fencing"
+  ],
+  "cues": [
+   "Hinge over one leg as the other extends back for balance, keep hips square, return to standing."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": [
+   "baseball",
+   "softball",
+   "football",
+   "basketball",
+   "volleyball",
+   "soccer",
+   "ice-hockey",
+   "lacrosse",
+   "field-hockey",
+   "track-sprints",
+   "track-jumps",
+   "cross-country",
+   "rowing",
+   "tennis",
+   "golf",
+   "cheer-and-dance"
+  ]
+ },
+ {
+  "slug": "skater-squat",
+  "name": "Skater Squat",
+  "category": "accessory",
+  "muscleGroup": "Quads",
+  "secondaryMuscles": [
+   "Glutes",
+   "Hamstrings",
+   "Ankle"
+  ],
+  "equipment": "Bodyweight",
+  "movementType": "Squat",
+  "laterality": "unilateral",
+  "sports": [
+   "Ice Hockey",
+   "Basketball",
+   "Soccer",
+   "Skiing",
+   "Snowboarding"
+  ],
+  "cues": [
+   "Single-leg squat with the back leg trailing behind and across, touching the heel down lightly for balance.",
+   "Builds the single-leg strength a skating stride depends on, hold a wall or rail if balance is the limiter, not the leg strength."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": []
+ },
+ {
+  "slug": "ski-erg-intervals",
+  "name": "Ski Erg Intervals",
+  "category": "conditioning",
+  "muscleGroup": "Full Body",
+  "secondaryMuscles": [
+   "Back",
+   "Shoulders",
+   "Triceps"
+  ],
+  "equipment": "Ski Erg",
+  "movementType": "Pull",
+  "laterality": "bilateral",
+  "sports": [],
+  "cues": [
+   "Drive both handles down and back using the hips and lats, not just the arms, for the prescribed work interval."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": []
+ },
+ {
+  "slug": "skull-crusher",
+  "name": "Skull Crusher",
+  "category": "accessory",
+  "muscleGroup": "Triceps",
+  "secondaryMuscles": [],
+  "equipment": "EZ-Bar",
+  "movementType": "Push",
+  "laterality": "bilateral",
+  "sports": [],
+  "cues": [
+   "Lower the bar toward the forehead by bending only the elbows, press back to lockout."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": []
+ },
+ {
+  "slug": "sled-drag",
+  "name": "Sled Drag",
+  "category": "conditioning",
+  "muscleGroup": "Hamstrings",
+  "secondaryMuscles": [
+   "Glutes",
+   "Calves",
+   "Core"
+  ],
+  "equipment": "Machine",
+  "movementType": "Carry",
+  "laterality": "bilateral",
+  "sports": [
+   "Football",
+   "Wrestling",
+   "MMA",
+   "Rugby",
+   "Rowing"
+  ],
+  "cues": [
+   "Harness or rope attached to the sled, walk backward or forward driving through the legs."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": [
+   "wrestling"
+  ]
+ },
+ {
+  "slug": "sled-push",
+  "name": "Sled Push",
+  "category": "conditioning",
+  "muscleGroup": "Quads",
+  "secondaryMuscles": [
+   "Glutes",
+   "Calves",
+   "Core"
+  ],
+  "equipment": "Machine",
+  "movementType": "Push",
+  "laterality": "bilateral",
+  "sports": [
+   "Football",
+   "Wrestling",
+   "MMA",
+   "Rugby"
+  ],
+  "cues": [
+   "Low shin angle, drive through the balls of the feet with short powerful steps."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": [
+   "football",
+   "ice-hockey"
+  ]
+ },
+ {
+  "slug": "sled-row",
+  "name": "Sled Row",
+  "category": "conditioning",
+  "muscleGroup": "Full Body",
+  "secondaryMuscles": [
+   "Back",
+   "Biceps"
+  ],
+  "equipment": "Sled",
+  "movementType": "Pull",
+  "laterality": "bilateral",
+  "sports": [],
+  "cues": [
+   "Facing the sled with the straps in hand, drop into a low stance and row hand-over-hand to pull the sled in."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": []
+ },
+ {
+  "slug": "sled-sprint",
+  "name": "Sled Sprint",
+  "category": "conditioning",
+  "muscleGroup": "Full Body",
+  "secondaryMuscles": [
+   "Quads",
+   "Glutes",
+   "Calves"
+  ],
+  "equipment": "Sled",
+  "movementType": "Carry",
+  "laterality": "bilateral",
+  "sports": [
+   "Football",
+   "Track & Field",
+   "Rugby"
+  ],
+  "cues": [
+   "Sprint forward against the sled's resistance, staying low and driving hard through each step for the full distance."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": [
+   "track-sprints"
+  ]
+ },
+ {
+  "slug": "sleeper-stretch",
+  "name": "Sleeper Stretch",
+  "category": "mobility",
+  "muscleGroup": "Shoulders",
+  "secondaryMuscles": [],
+  "equipment": "Bodyweight",
+  "movementType": "Mobility",
+  "laterality": "unilateral",
+  "sports": [
+   "Baseball",
+   "Softball",
+   "Volleyball",
+   "Swimming",
+   "Tennis",
+   "Water Polo",
+   "Badminton"
+  ],
+  "cues": [
+   "Lying on your side, pin the upper arm at 90°, gently press the forearm toward the floor to stretch the back of the shoulder."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": [
+   "tennis"
+  ]
+ },
+ {
+  "slug": "snatch",
+  "name": "Snatch",
+  "category": "olympic",
+  "muscleGroup": "Full Body",
+  "secondaryMuscles": [
+   "Quads",
+   "Glutes",
+   "Traps",
+   "Shoulders",
+   "Back",
+   "Core"
+  ],
+  "equipment": "Barbell",
+  "movementType": "Pull",
+  "laterality": "bilateral",
+  "sports": [
+   "Olympic Weightlifting"
+  ],
+  "cues": [
+   "Wide grip, pull the bar from the floor to overhead in one continuous motion."
+  ],
+  "caution": null,
+  "camera": "olympic",
+  "validatedMovementSlug": null,
+  "inSportPrograms": []
+ },
+ {
+  "slug": "snatch-balance",
+  "name": "Snatch Balance",
+  "category": "olympic",
+  "muscleGroup": "Shoulders",
+  "secondaryMuscles": [
+   "Quads",
+   "Core"
+  ],
+  "equipment": "Barbell",
+  "movementType": "Squat",
+  "laterality": "bilateral",
+  "sports": [
+   "Olympic Weightlifting"
+  ],
+  "cues": [
+   "Dip-drive the bar off the back and drop under it into a full overhead squat, pure receiving-position and overhead-stability drill."
+  ],
+  "caution": null,
+  "camera": "olympic",
+  "validatedMovementSlug": null,
+  "inSportPrograms": []
+ },
+ {
+  "slug": "snatch-pull",
+  "name": "Snatch Pull",
+  "category": "olympic",
+  "muscleGroup": "Full Body",
+  "secondaryMuscles": [
+   "Quads",
+   "Glutes",
+   "Traps",
+   "Back",
+   "Core"
+  ],
+  "equipment": "Barbell",
+  "movementType": "Pull",
+  "laterality": "bilateral",
+  "sports": [
+   "Olympic Weightlifting"
+  ],
+  "cues": [
+   "Snatch grip, pull the bar from the floor to full triple extension and a high shrug without dropping under it.",
+   "Trains the pulling strength and speed behind the snatch at loads that can exceed the full lift, without the catch."
+  ],
+  "caution": null,
+  "camera": "olympic",
+  "validatedMovementSlug": null,
+  "inSportPrograms": []
+ },
+ {
+  "slug": "snatch-grip-deadlift",
+  "name": "Snatch-Grip Deadlift",
+  "category": "strength",
+  "muscleGroup": "Hamstrings",
+  "secondaryMuscles": [
+   "Glutes",
+   "Back",
+   "Traps"
+  ],
+  "equipment": "Barbell",
+  "movementType": "Hinge",
+  "laterality": "bilateral",
+  "sports": [
+   "Olympic Weightlifting"
+  ],
+  "cues": [
+   "Wide snatch-width grip increases range of motion and back/trap demand, pull from the floor keeping the bar close, hips and shoulders rising together."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": []
+ },
+ {
+  "slug": "snatch-grip-high-pull",
+  "name": "Snatch-Grip High Pull",
+  "category": "olympic",
+  "muscleGroup": "Back",
+  "secondaryMuscles": [
+   "Traps",
+   "Hamstrings",
+   "Glutes"
+  ],
+  "equipment": "Barbell",
+  "movementType": "Pull",
+  "laterality": "bilateral",
+  "sports": [
+   "Olympic Weightlifting"
+  ],
+  "cues": [
+   "Pull the bar from the floor to chest height leading with the elbows, wide snatch grip, builds the pull's finish without a receiving position."
+  ],
+  "caution": null,
+  "camera": "olympic",
+  "validatedMovementSlug": null,
+  "inSportPrograms": []
+ },
+ {
+  "slug": "spanish-squat-isometric",
+  "name": "Spanish Squat (Isometric)",
+  "category": "accessory",
+  "muscleGroup": "Quads",
+  "secondaryMuscles": [
+   "Glutes"
+  ],
+  "equipment": "Band",
+  "movementType": "Isometric",
+  "laterality": "bilateral",
+  "sports": [],
+  "cues": [
+   "Loop a heavy band around a fixed post and behind both knees, step back until it is tight, and sit back into a squat with the shins upright.",
+   "Hold for 30-45 seconds with the chest up and the weight through the heels."
+  ],
+  "caution": "Return-to-training work: a clinician decides when to start it and when to move on.",
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": [
+   "track-jumps"
+  ]
+ },
+ {
+  "slug": "split-jerk",
+  "name": "Split Jerk",
+  "category": "olympic",
+  "muscleGroup": "Shoulders",
+  "secondaryMuscles": [
+   "Triceps",
+   "Quads",
+   "Glutes",
+   "Core"
+  ],
+  "equipment": "Barbell",
+  "movementType": "Press",
+  "laterality": "bilateral",
+  "sports": [
+   "Olympic Weightlifting"
+  ],
+  "cues": [
+   "From the front rack, dip and drive the bar overhead while splitting one foot forward and one back to receive it locked out, then recover the feet together.",
+   "The jerk half of the clean & jerk, trained on its own so the drive and footwork can be grooved at heavier loads than the full lift allows."
+  ],
+  "caution": null,
+  "camera": "olympic",
+  "validatedMovementSlug": null,
+  "inSportPrograms": []
+ },
+ {
+  "slug": "sprawl",
+  "name": "Sprawl",
+  "category": "conditioning",
+  "muscleGroup": "Full Body",
+  "secondaryMuscles": [
+   "Core",
+   "Glutes",
+   "Quads",
+   "Shoulders"
+  ],
+  "equipment": "Bodyweight",
+  "movementType": "Hinge",
+  "laterality": "bilateral",
+  "sports": [
+   "Wrestling",
+   "MMA",
+   "Martial Arts"
+  ],
+  "cues": [
+   "From standing, snap the hips back and drop the chest to the floor into a front-plank position, then explosively recover to standing.",
+   "The core takedown-defense reaction in wrestling and MMA, train it for speed off the hips, not just as a conditioning finisher."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": [
+   "wrestling"
+  ]
+ },
+ {
+  "slug": "sprint-to-stop-deceleration-drill",
+  "name": "Sprint-to-Stop Deceleration Drill",
+  "category": "conditioning",
+  "muscleGroup": "Quads",
+  "secondaryMuscles": [
+   "Glutes",
+   "Hamstrings",
+   "Calves"
+  ],
+  "equipment": "Cones",
+  "movementType": "Lunge",
+  "laterality": "bilateral",
+  "sports": [],
+  "cues": [
+   "Accelerate over 5-10 m to a cone, then stop within two or three steps by lowering the hips and taking short, quick braking steps.",
+   "Finish balanced in an athletic stance and hold it.",
+   "Build the entry speed over the set."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": [
+   "baseball",
+   "softball",
+   "football",
+   "basketball",
+   "volleyball",
+   "soccer",
+   "lacrosse",
+   "field-hockey",
+   "rugby",
+   "tennis"
+  ]
+ },
+ {
+  "slug": "squat-jump",
+  "name": "Squat Jump",
+  "category": "plyometric",
+  "muscleGroup": "Quads",
+  "secondaryMuscles": [
+   "Glutes",
+   "Calves"
+  ],
+  "equipment": "Bodyweight",
+  "movementType": "Squat",
+  "laterality": "bilateral",
+  "sports": [],
+  "cues": [
+   "From a static squat with no countermovement, jump for max height, landing soft back into the squat position."
+  ],
+  "caution": null,
+  "camera": "jump",
+  "validatedMovementSlug": null,
+  "inSportPrograms": [
+   "football",
+   "wrestling",
+   "soccer",
+   "ice-hockey",
+   "lacrosse",
+   "field-hockey",
+   "rugby",
+   "track-sprints",
+   "track-jumps",
+   "track-throws",
+   "cross-country",
+   "swimming",
+   "rowing",
+   "tennis",
+   "cheer-and-dance"
+  ]
+ },
+ {
+  "slug": "squat-jump-to-stick",
+  "name": "Squat Jump to Stick",
+  "category": "plyometric",
+  "muscleGroup": "Quads",
+  "secondaryMuscles": [
+   "Glutes",
+   "Calves",
+   "Core"
+  ],
+  "equipment": "Bodyweight",
+  "movementType": "Squat",
+  "laterality": "bilateral",
+  "sports": [],
+  "cues": [
+   "Jump for height and land completely still, holding the landing position for a full 2 seconds, landing mechanics and deceleration control, not the jump itself."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": [
+   "baseball",
+   "softball",
+   "basketball",
+   "volleyball",
+   "soccer",
+   "tennis",
+   "cheer-and-dance"
+  ]
+ },
+ {
+  "slug": "squat-with-woodchopper",
+  "name": "Squat with Woodchopper",
+  "category": "conditioning",
+  "muscleGroup": "Full Body",
+  "secondaryMuscles": [
+   "Quads",
+   "Glutes",
+   "Obliques",
+   "Core"
+  ],
+  "equipment": "Dumbbell",
+  "movementType": "Combination",
+  "laterality": "bilateral",
+  "sports": [],
+  "cues": [
+   "Squat to depth holding one dumbbell with both hands at one hip, then as you stand rotate the weight diagonally up and across to the opposite shoulder.",
+   "Trades an arm pattern for rotational core work while keeping the same lower-body/upper-body combination structure as the rest of this family."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": []
+ },
+ {
+  "slug": "standing-calf-raise",
+  "name": "Standing Calf Raise",
+  "category": "accessory",
+  "muscleGroup": "Calves",
+  "secondaryMuscles": [
+   "Ankle"
+  ],
+  "equipment": "Machine",
+  "movementType": "Press",
+  "laterality": "bilateral",
+  "sports": [
+   "Cycling"
+  ],
+  "cues": [
+   "Full stretch at the bottom, rise onto toes, pause at the top."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": [
+   "football"
+  ]
+ },
+ {
+  "slug": "standing-quad-stretch",
+  "name": "Standing Quad Stretch",
+  "category": "mobility",
+  "muscleGroup": "Quads",
+  "secondaryMuscles": [],
+  "equipment": "Bodyweight",
+  "movementType": "Mobility",
+  "laterality": "unilateral",
+  "sports": [],
+  "cues": [
+   "Pull one heel toward the glute, keeping the knees together and hips square, and hold."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": []
+ },
+ {
+  "slug": "step-down",
+  "name": "Step-Down",
+  "category": "accessory",
+  "muscleGroup": "Quads",
+  "secondaryMuscles": [
+   "Glutes",
+   "Ankle"
+  ],
+  "equipment": "Bodyweight",
+  "movementType": "Squat",
+  "laterality": "unilateral",
+  "sports": [],
+  "cues": [
+   "Stand on a box, lower the free leg to lightly tap the floor with control, drive back up through the standing leg."
+  ],
+  "caution": "Return-to-training work: a clinician decides when to start it and when to move on.",
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": [
+   "cheer-and-dance"
+  ]
+ },
+ {
+  "slug": "step-up-to-shoulder-press",
+  "name": "Step-Up to Shoulder Press",
+  "category": "conditioning",
+  "muscleGroup": "Full Body",
+  "secondaryMuscles": [
+   "Quads",
+   "Glutes",
+   "Hamstrings",
+   "Shoulders"
+  ],
+  "equipment": "Dumbbell",
+  "movementType": "Combination",
+  "laterality": "unilateral",
+  "sports": [],
+  "cues": [
+   "Drive through the lead heel to step up onto a box, pressing both dumbbells overhead as you reach the top; step down with control.",
+   "One of the most common combination-exercise pairings for a time-efficient circuit, a full step-up drive plus a full shoulder press in one rep, without needing max load on either."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": []
+ },
+ {
+  "slug": "stir-the-pot",
+  "name": "Stir the Pot",
+  "category": "accessory",
+  "muscleGroup": "Core",
+  "secondaryMuscles": [],
+  "equipment": "Bodyweight",
+  "movementType": "Isometric",
+  "laterality": "bilateral",
+  "sports": [],
+  "cues": [
+   "Forearms on a stability ball in a plank, draw small circles with the elbows while bracing the whole torso against the ball's instability."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": []
+ },
+ {
+  "slug": "straight-arm-pulldown",
+  "name": "Straight-Arm Pulldown",
+  "category": "accessory",
+  "muscleGroup": "Lats",
+  "secondaryMuscles": [
+   "Core",
+   "Triceps"
+  ],
+  "equipment": "Cable",
+  "movementType": "Pull",
+  "laterality": "bilateral",
+  "sports": [],
+  "cues": [
+   "Arms straight, pull the bar down to the thighs using the lats, control the return."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": [
+   "swimming"
+  ]
+ },
+ {
+  "slug": "suitcase-carry",
+  "name": "Suitcase Carry",
+  "category": "strength",
+  "muscleGroup": "Forearms",
+  "secondaryMuscles": [
+   "Core",
+   "Obliques",
+   "Traps"
+  ],
+  "equipment": "Dumbbell",
+  "movementType": "Carry",
+  "laterality": "unilateral",
+  "sports": [
+   "Wrestling",
+   "MMA",
+   "Martial Arts"
+  ],
+  "cues": [
+   "One heavy dumbbell at your side, walk tall without leaning, resist tipping."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": [
+   "lacrosse",
+   "field-hockey",
+   "rowing",
+   "golf"
+  ]
+ },
+ {
+  "slug": "sumo-deadlift",
+  "name": "Sumo Deadlift",
+  "category": "strength",
+  "muscleGroup": "Hamstrings",
+  "secondaryMuscles": [
+   "Glutes",
+   "Adductors",
+   "Quads",
+   "Lower Back",
+   "Traps"
+  ],
+  "equipment": "Barbell",
+  "movementType": "Hinge",
+  "laterality": "bilateral",
+  "sports": [
+   "Powerlifting"
+  ],
+  "cues": [
+   "Wide stance, hands inside the knees, drive through the floor keeping the chest tall."
+  ],
+  "caution": null,
+  "camera": "bar",
+  "validatedMovementSlug": null,
+  "inSportPrograms": []
+ },
+ {
+  "slug": "sumo-deadlift-high-pull",
+  "name": "Sumo Deadlift High Pull",
+  "category": "conditioning",
+  "muscleGroup": "Full Body",
+  "secondaryMuscles": [
+   "Glutes",
+   "Adductors",
+   "Hamstrings",
+   "Shoulders",
+   "Traps"
+  ],
+  "equipment": "Kettlebell",
+  "movementType": "Combination",
+  "laterality": "bilateral",
+  "sports": [],
+  "cues": [
+   "Wide stance, hinge to grip the kettlebell between the feet, then stand explosively and pull it up along the body to chin height, elbows out.",
+   "A classic conditioning-format staple precisely because it links a wide-stance hip hinge to an explosive upper-body pull in one continuous, heart-rate-driving motion."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": []
+ },
+ {
+  "slug": "superman-hold",
+  "name": "Superman Hold",
+  "category": "mobility",
+  "muscleGroup": "Lower Back",
+  "secondaryMuscles": [
+   "Glutes",
+   "Shoulders"
+  ],
+  "equipment": "Bodyweight",
+  "movementType": "Isometric",
+  "laterality": "bilateral",
+  "sports": [],
+  "cues": [
+   "Lying face down, lift arms and legs off the floor, hold and breathe."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": []
+ },
+ {
+  "slug": "supine-windshield-wipers",
+  "name": "Supine Windshield Wipers",
+  "category": "mobility",
+  "muscleGroup": "Obliques",
+  "secondaryMuscles": [
+   "Core",
+   "Hip Flexors"
+  ],
+  "equipment": "Bodyweight",
+  "movementType": "Mobility",
+  "laterality": "bilateral",
+  "sports": [],
+  "cues": [
+   "Lying on the back with knees bent and lifted, rock both knees side to side under control, keeping the shoulders flat."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": []
+ },
+ {
+  "slug": "t-bar-row",
+  "name": "T-Bar Row",
+  "category": "strength",
+  "muscleGroup": "Back",
+  "secondaryMuscles": [
+   "Lats",
+   "Biceps",
+   "Traps"
+  ],
+  "equipment": "Barbell",
+  "movementType": "Pull",
+  "laterality": "bilateral",
+  "sports": [
+   "Rowing"
+  ],
+  "cues": [
+   "Chest over the bar, row to the sternum keeping the torso still, control the descent."
+  ],
+  "caution": null,
+  "camera": "bar",
+  "validatedMovementSlug": null,
+  "inSportPrograms": []
+ },
+ {
+  "slug": "tall-clean",
+  "name": "Tall Clean",
+  "category": "olympic",
+  "muscleGroup": "Shoulders",
+  "secondaryMuscles": [
+   "Back",
+   "Traps"
+  ],
+  "equipment": "Barbell",
+  "movementType": "Pull",
+  "laterality": "bilateral",
+  "sports": [
+   "Olympic Weightlifting"
+  ],
+  "cues": [
+   "Start from a fully tall, extended position with the bar at the hip and drop straight under it into the front rack, pure turnover-under-the-bar speed drill."
+  ],
+  "caution": null,
+  "camera": "olympic",
+  "validatedMovementSlug": null,
+  "inSportPrograms": []
+ },
+ {
+  "slug": "tall-snatch",
+  "name": "Tall Snatch",
+  "category": "olympic",
+  "muscleGroup": "Shoulders",
+  "secondaryMuscles": [
+   "Back",
+   "Traps"
+  ],
+  "equipment": "Barbell",
+  "movementType": "Pull",
+  "laterality": "bilateral",
+  "sports": [
+   "Olympic Weightlifting"
+  ],
+  "cues": [
+   "Start from a fully tall, extended position and drop straight under the bar into an overhead squat receive, pure turnover speed drill."
+  ],
+  "caution": null,
+  "camera": "olympic",
+  "validatedMovementSlug": null,
+  "inSportPrograms": []
+ },
+ {
+  "slug": "tibialis-raise",
+  "name": "Tibialis Raise",
+  "category": "accessory",
+  "muscleGroup": "Ankle",
+  "secondaryMuscles": [
+   "Calves"
+  ],
+  "equipment": "Bodyweight",
+  "movementType": "Activation",
+  "laterality": "bilateral",
+  "sports": [],
+  "cues": [
+   "Heels on a small platform, lift toes as high as possible keeping heels down, slow lower."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": [
+   "basketball",
+   "soccer",
+   "track-sprints",
+   "cross-country"
+  ]
+ },
+ {
+  "slug": "tire-flip",
+  "name": "Tire Flip",
+  "category": "conditioning",
+  "muscleGroup": "Full Body",
+  "secondaryMuscles": [
+   "Quads",
+   "Back",
+   "Glutes"
+  ],
+  "equipment": "Tire",
+  "movementType": "Hinge",
+  "laterality": "bilateral",
+  "sports": [],
+  "cues": [
+   "Hinge down, drive the tire up off the ground, then push through underneath it to flip it forward."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": []
+ },
+ {
+  "slug": "trap-bar-squat",
+  "name": "Trap Bar Squat",
+  "category": "strength",
+  "muscleGroup": "Quads",
+  "secondaryMuscles": [
+   "Glutes",
+   "Hamstrings"
+  ],
+  "equipment": "Trap Bar",
+  "movementType": "Squat",
+  "laterality": "bilateral",
+  "sports": [],
+  "cues": [
+   "Stand inside the trap bar, squat to depth, the neutral grip and centered load make this the easiest bar-loaded squat pattern to teach."
+  ],
+  "caution": null,
+  "camera": "bar",
+  "validatedMovementSlug": null,
+  "inSportPrograms": [
+   "rugby"
+  ]
+ },
+ {
+  "slug": "tricep-rope-pushdown",
+  "name": "Tricep Rope Pushdown",
+  "category": "accessory",
+  "muscleGroup": "Triceps",
+  "secondaryMuscles": [
+   "Shoulders"
+  ],
+  "equipment": "Cable",
+  "movementType": "Push",
+  "laterality": "bilateral",
+  "sports": [],
+  "cues": [
+   "Elbows pinned to sides, press rope down and apart, control the return."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": [
+   "football"
+  ]
+ },
+ {
+  "slug": "tuck-jump",
+  "name": "Tuck Jump",
+  "category": "plyometric",
+  "muscleGroup": "Quads",
+  "secondaryMuscles": [
+   "Core",
+   "Hip Flexors",
+   "Calves"
+  ],
+  "equipment": "Bodyweight",
+  "movementType": "Squat",
+  "laterality": "bilateral",
+  "sports": [
+   "Volleyball",
+   "Basketball",
+   "Track & Field"
+  ],
+  "cues": [
+   "Jump straight up, drive both knees to the chest, and land soft with knees tracking over the toes before resetting.",
+   "A landing-mechanics and reactive-power drill for jump-sport athletes, prioritize a controlled landing over jump height."
+  ],
+  "caution": null,
+  "camera": "jump",
+  "validatedMovementSlug": null,
+  "inSportPrograms": []
+ },
+ {
+  "slug": "turkish-get-up",
+  "name": "Turkish Get-Up",
+  "category": "strength",
+  "muscleGroup": "Core",
+  "secondaryMuscles": [
+   "Shoulders",
+   "Glutes",
+   "Quads"
+  ],
+  "equipment": "Kettlebell",
+  "movementType": "Isometric",
+  "laterality": "unilateral",
+  "sports": [
+   "Wrestling",
+   "MMA",
+   "Martial Arts"
+  ],
+  "cues": [
+   "From lying to standing while keeping a weight locked out overhead the entire time, reverse to return to the floor."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": [
+   "rugby"
+  ]
+ },
+ {
+  "slug": "v-up",
+  "name": "V-Up",
+  "category": "accessory",
+  "muscleGroup": "Abs",
+  "secondaryMuscles": [
+   "Hip Flexors"
+  ],
+  "equipment": "Bodyweight",
+  "movementType": "Activation",
+  "laterality": "bilateral",
+  "sports": [],
+  "cues": [
+   "Lying flat, simultaneously raise straight legs and torso to touch hands to feet, lower with control."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": []
+ },
+ {
+  "slug": "w-raise",
+  "name": "W-Raise",
+  "category": "accessory",
+  "muscleGroup": "Shoulders",
+  "secondaryMuscles": [
+   "Traps"
+  ],
+  "equipment": "Dumbbell",
+  "movementType": "Push",
+  "laterality": "bilateral",
+  "sports": [],
+  "cues": [
+   "Raise both dumbbells out and up into a W shape, squeezing the shoulder blades together at the top, light load, real shoulder-health accessory work."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": []
+ },
+ {
+  "slug": "walking-knee-hug-to-lunge",
+  "name": "Walking Knee Hug to Lunge",
+  "category": "mobility",
+  "muscleGroup": "Glutes",
+  "secondaryMuscles": [
+   "Hip Flexors",
+   "Quads",
+   "Hamstrings"
+  ],
+  "equipment": "Bodyweight",
+  "movementType": "Mobility",
+  "laterality": "unilateral",
+  "sports": [],
+  "cues": [
+   "Step forward and pull one knee to the chest for a moment, then step that foot out into a long lunge with the back knee just above the floor.",
+   "Stand up through the front foot and repeat on the other side, walking 10-15 m."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": [
+   "football",
+   "basketball",
+   "volleyball",
+   "wrestling",
+   "soccer",
+   "ice-hockey",
+   "lacrosse",
+   "field-hockey",
+   "rugby",
+   "track-sprints",
+   "track-jumps",
+   "track-throws",
+   "cross-country",
+   "cheer-and-dance"
+  ]
+ },
+ {
+  "slug": "walking-lunge",
+  "name": "Walking Lunge",
+  "category": "accessory",
+  "muscleGroup": "Quads",
+  "secondaryMuscles": [
+   "Glutes",
+   "Hamstrings",
+   "Adductors",
+   "Core"
+  ],
+  "equipment": "Dumbbell",
+  "movementType": "Lunge",
+  "laterality": "unilateral",
+  "sports": [
+   "Fencing"
+  ],
+  "cues": [
+   "Step forward into a lunge, drive through the front heel to bring the back foot through to the next step."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": [
+   "football",
+   "rugby"
+  ]
+ },
+ {
+  "slug": "wall-ball",
+  "name": "Wall Ball",
+  "category": "conditioning",
+  "muscleGroup": "Quads",
+  "secondaryMuscles": [
+   "Glutes",
+   "Shoulders",
+   "Core"
+  ],
+  "equipment": "Medicine Ball",
+  "movementType": "Squat",
+  "laterality": "bilateral",
+  "sports": [],
+  "cues": [
+   "Squat with the ball at the chest, stand and throw it to a target on the wall, catch and repeat."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": []
+ },
+ {
+  "slug": "wall-sit",
+  "name": "Wall Sit",
+  "category": "accessory",
+  "muscleGroup": "Quads",
+  "secondaryMuscles": [
+   "Glutes",
+   "Core"
+  ],
+  "equipment": "Bodyweight",
+  "movementType": "Isometric",
+  "laterality": "bilateral",
+  "sports": [
+   "Skiing",
+   "Snowboarding",
+   "Cycling"
+  ],
+  "cues": [
+   "Back flat against a wall, thighs parallel to the floor, hold.",
+   "Builds the isometric quad endurance skiing's tuck/turn position and cycling's sustained pedal-stroke both demand."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": []
+ },
+ {
+  "slug": "wall-sprint-drill",
+  "name": "Wall Sprint Drill",
+  "category": "mobility",
+  "muscleGroup": "Hip Flexors",
+  "secondaryMuscles": [
+   "Quads",
+   "Calves"
+  ],
+  "equipment": "Bodyweight",
+  "movementType": "Isometric",
+  "laterality": "unilateral",
+  "sports": [
+   "Track & Field",
+   "Football",
+   "Soccer",
+   "Basketball"
+  ],
+  "cues": [
+   "Lean into a wall at a steep forward angle, hands supporting at shoulder height, and cycle the legs through sprint drive mechanics without traveling forward.",
+   "Teaches front-side mechanics and pushing back into the ground, the acceleration-phase posture every field-sport sprint starts from."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": [
+   "track-sprints"
+  ]
+ },
+ {
+  "slug": "warm-up-jog-with-direction-changes",
+  "name": "Warm-Up Jog with Direction Changes",
+  "category": "conditioning",
+  "muscleGroup": "Full Body",
+  "secondaryMuscles": [
+   "Calves",
+   "Quads"
+  ],
+  "equipment": "Bodyweight",
+  "movementType": "Mobility",
+  "laterality": "bilateral",
+  "sports": [],
+  "cues": [
+   "Jog easily around a few cones for three to five minutes, changing direction at each one: forward, sideways, then backward.",
+   "Keep the pace easy enough to talk; the point is to get warm, not tired."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": [
+   "baseball",
+   "softball",
+   "football",
+   "basketball",
+   "volleyball",
+   "wrestling",
+   "soccer",
+   "ice-hockey",
+   "lacrosse",
+   "field-hockey",
+   "rugby",
+   "track-sprints",
+   "track-jumps",
+   "track-throws",
+   "cross-country",
+   "swimming",
+   "rowing",
+   "tennis",
+   "golf",
+   "cheer-and-dance"
+  ]
+ },
+ {
+  "slug": "weighted-sit-up",
+  "name": "Weighted Sit-Up",
+  "category": "accessory",
+  "muscleGroup": "Abs",
+  "secondaryMuscles": [],
+  "equipment": "Medicine Ball",
+  "movementType": "Isometric",
+  "laterality": "bilateral",
+  "sports": [],
+  "cues": [
+   "Holding a plate or ball to the chest, sit up to full flexion and control the descent back down."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": []
+ },
+ {
+  "slug": "worlds-greatest-stretch",
+  "name": "World's Greatest Stretch",
+  "category": "mobility",
+  "muscleGroup": "Hip Flexors",
+  "secondaryMuscles": [
+   "Hamstrings",
+   "Adductors",
+   "Core",
+   "Shoulders"
+  ],
+  "equipment": "Bodyweight",
+  "movementType": "Mobility",
+  "laterality": "unilateral",
+  "sports": [
+   "Olympic Weightlifting",
+   "Diving"
+  ],
+  "cues": [
+   "Lunge forward, drop back hand to floor, rotate front elbow to the sky, hold 2s."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": [
+   "baseball",
+   "softball",
+   "football",
+   "basketball",
+   "volleyball",
+   "wrestling",
+   "soccer",
+   "ice-hockey",
+   "lacrosse",
+   "field-hockey",
+   "rugby",
+   "track-sprints",
+   "track-jumps",
+   "track-throws",
+   "cross-country",
+   "swimming",
+   "rowing",
+   "tennis",
+   "golf",
+   "cheer-and-dance"
+  ]
+ },
+ {
+  "slug": "wrist-extensor-stretch",
+  "name": "Wrist Extensor Stretch",
+  "category": "mobility",
+  "muscleGroup": "Forearms",
+  "secondaryMuscles": [],
+  "equipment": "Bodyweight",
+  "movementType": "Mobility",
+  "laterality": "unilateral",
+  "sports": [],
+  "cues": [
+   "Arm extended, palm down, gently pull the hand down and back until you feel a stretch on top of the forearm."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": []
+ },
+ {
+  "slug": "wrist-flexor-stretch",
+  "name": "Wrist Flexor Stretch",
+  "category": "mobility",
+  "muscleGroup": "Forearms",
+  "secondaryMuscles": [],
+  "equipment": "Bodyweight",
+  "movementType": "Mobility",
+  "laterality": "unilateral",
+  "sports": [],
+  "cues": [
+   "Arm extended, palm up, gently pull fingers back with the other hand until you feel a stretch."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": []
+ },
+ {
+  "slug": "wrist-roller",
+  "name": "Wrist Roller",
+  "category": "accessory",
+  "muscleGroup": "Forearms",
+  "secondaryMuscles": [],
+  "equipment": "Plate",
+  "movementType": "Pull",
+  "laterality": "bilateral",
+  "sports": [],
+  "cues": [
+   "Roll a weighted rope up onto a bar by alternating wrist flexion, then reverse to lower it back down under control."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": [
+   "baseball",
+   "softball",
+   "ice-hockey"
+  ]
+ },
+ {
+  "slug": "z-press",
+  "name": "Z Press",
+  "category": "strength",
+  "muscleGroup": "Shoulders",
+  "secondaryMuscles": [
+   "Triceps",
+   "Core"
+  ],
+  "equipment": "Barbell",
+  "movementType": "Press",
+  "laterality": "bilateral",
+  "sports": [],
+  "cues": [
+   "Seated on the floor with legs straight out, no back support, press overhead with zero leg or torso assistance, pure shoulder strength and bracing."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": []
+ },
+ {
+  "slug": "zercher-squat",
+  "name": "Zercher Squat",
+  "category": "strength",
+  "muscleGroup": "Quads",
+  "secondaryMuscles": [
+   "Glutes",
+   "Core",
+   "Back"
+  ],
+  "equipment": "Barbell",
+  "movementType": "Squat",
+  "laterality": "bilateral",
+  "sports": [],
+  "cues": [
+   "Bar cradled in the crooks of the elbows, squat to depth keeping the torso upright against the front-loaded bar."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": []
+ },
+ {
+  "slug": "zottman-curl",
+  "name": "Zottman Curl",
+  "category": "accessory",
+  "muscleGroup": "Biceps",
+  "secondaryMuscles": [
+   "Forearms"
+  ],
+  "equipment": "Dumbbell",
+  "movementType": "Pull",
+  "laterality": "bilateral",
+  "sports": [],
+  "cues": [
+   "Curl up with palms facing up, rotate palms down at the top, lower slowly for the forearm-focused negative."
+  ],
+  "caution": null,
+  "camera": "none",
+  "validatedMovementSlug": null,
+  "inSportPrograms": []
+ }
+]
