@@ -27744,7 +27744,7 @@ ${catalog}`;
     });
   },
 
-  async getClipsForDetectorTraining(limit: number) {
+  async getClipsForDetectorTraining(limit: number, viewerId?: number) {
     return db
       .select({
         setId: workoutSetEntries.id,
@@ -27779,12 +27779,23 @@ ${catalog}`;
       // footage identifies the person whatever the label on the row says. So: research consent
       // on file, tracking not opted out, and an adult -- a minor's clip never reaches this list,
       // whatever their guardian relayed (2026-10-24 audit).
+      //
+      // AND THE VIEWER'S OWN CLIPS (2026-12-17). Research consent is an athlete's decision about
+      // other people using their footage, and the route that records it is athlete-only, so an
+      // admin who films their own training could never list their own sets here. The person
+      // pulling the frames IS the person in them; that is not a research use of somebody else's
+      // video. Only the viewer's own rows are let through, and only while they have not opted out.
       .where(
         and(
           isNotNull(workoutSetEntries.formCheckVideoUrl),
-          eq(users.researchDataConsent, true),
           eq(users.trackingOptOut, false),
-          sql`${users.dateOfBirth} IS NOT NULL AND ${users.dateOfBirth} <= (current_date - interval '18 years')`,
+          or(
+            and(
+              eq(users.researchDataConsent, true),
+              sql`${users.dateOfBirth} IS NOT NULL AND ${users.dateOfBirth} <= (current_date - interval '18 years')`,
+            ),
+            viewerId != null ? eq(workoutLogs.athleteId, viewerId) : sql`false`,
+          ),
         ),
       )
       .orderBy(desc(workoutSetEntries.videoUploadedAt))

@@ -2317,7 +2317,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     // Research-consenting adults who have not opted out, and nothing else -- the filter is in
     // the query. Logged like every other admin read of a person's footage; the row names the
     // clip ids and not the athletes, which the response does not carry either.
-    const rows = await storage.getClipsForDetectorTraining(limit);
+    const rows = await storage.getClipsForDetectorTraining(limit, currentUser(req).id);
     await storage.logRecordAccess({
       userId: currentUser(req).id,
       actionType: "viewed",
