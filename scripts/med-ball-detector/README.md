@@ -283,3 +283,33 @@ coremltools 8.3 in a Python 3.12 environment with torch 2.5.0 (the system Python
 native coremltools library and cannot write the weights). `COREML_BOX_LONG_EDGE_RELATIVE_MAD`
 is **not** changed: the val split shares videos with train, so a filmed take's
 `objectGate.plateBoxToExpectedRatio` is what earns a lower number.
+
+### The 2026-12-17 comparison on held-out videos: nothing beat what shipped
+
+`prepare_dataset.py` now holds out whole videos (14 videos, 56 photos, every class present), so no
+model is scored on frames of a video it trained on. Four YOLOv8n models were trained on Roboflow's
+GPUs (project "Forge Equipment Detector v3", COCO start, Roboflow's default ultralytics
+augmentation: flip, mosaic, scale 0.5, translate 0.1, hue/saturation/brightness), each class order
+fixed with `reorder_classes.py`, scored on `val` (56) and `val_phone` (56). Plate: long-edge median
+/ relMAD / recall.
+
+| model | plate (val) | plate (phone) | barbell recall (val, 29 boxes) |
+|---|---|---|---|
+| real photos, 100 epochs | 1.007 / 0.031 / 76% | 1.007 / 0.031 / 76% | 72% |
+| real photos, 300 epochs | 1.003 / 0.027 / 77% | 1.005 / 0.030 / 75% | 59% |
+| + 600 synthetic + 271 empty gym, 100 epochs | 1.013 / 0.031 / 76% | 1.012 / 0.033 / 76% | 86% |
+| + 600 synthetic + 271 empty gym, 300 epochs | 0.998 / 0.036 / 75% | 1.002 / 0.031 / 73% | 66% |
+| shipped (976), NOT comparable: trained on frames of these videos | 0.998 / 0.018 / 87% | | 90% |
+
+What it says:
+* **On videos it has never seen, the detector finds about three plates in four, boxed the right size
+  on average (within 1%), with a spread of about 3%.** The shipped model's 87% was flattered by the
+  old split; its recipe is the one in the table, so about 75% is its honest number too.
+* **The synthetic plates and empty-gym crops do not move plate detection on new videos.** Every
+  difference in the table is inside the run-to-run scatter (barbell recall swings 59-86% between two
+  runs of one recipe, on 29 boxes).
+* **Baseball 29% and tennis ball 0%** on the held-out videos for every model: those classes do not
+  carry over to a new scene from the handful of videos they have.
+* **Nothing shipped.** No candidate beat the current model. What adds information is new SCENES:
+  frames from Scott's own filmed sets (`import_frames.py`, reviewed first) and the takes where the
+  plate was boxed the wrong size (the training page lists them first), not more of the same photos.
