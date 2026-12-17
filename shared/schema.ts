@@ -10413,6 +10413,12 @@ export const trackingDiagnosticsSchema = z.object({
                 multiCamFormats: z.number().optional(),
                 maxMultiCamFps: z.number().optional(),
                 multiCamFormatsWithDepth: z.number().optional(),
+                // The LiDAR camera on its own (2026-12-17): can it give 120fps video with depth?
+                formatsWithDepth: z.number().optional(),
+                maxFpsWithDepth: z.number().optional(),
+                formatsWithDepthAt120: z.number().optional(),
+                sizeAtMaxFpsWithDepth: z.string().max(40).optional(),
+                maxFpsAnyFormat: z.number().optional(),
               }),
             )
             .optional(),

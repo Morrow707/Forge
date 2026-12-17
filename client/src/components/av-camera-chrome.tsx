@@ -59,7 +59,7 @@ export function AvCameraChrome({
         if (cancelled) return;
         const sorted = [...result].sort((a, b) => (LENS_ORDER[a.id] ?? 1) - (LENS_ORDER[b.id] ?? 1));
         setLenses(sorted);
-        // The lens the camera opened on (DEFAULT_AV_LENS, 0.5x), else the main lens.
+        // The lens the camera opened on (DEFAULT_AV_LENS, 1x since 2026-12-17), else the main lens.
         const wide =
           sorted.find((l) => l.id === DEFAULT_AV_LENS) ?? sorted.find((l) => l.id === "wide") ?? sorted[0];
         if (wide) {

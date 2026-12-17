@@ -6948,6 +6948,24 @@ private final class AvMultiCamProbe: NSObject, AVCaptureVideoDataOutputSampleBuf
             var entry: [String: Any] = ["multiCamFormats": multi.count, "maxMultiCamFps": maxFps]
             if shortName(device.deviceType) == "lidar" {
                 entry["multiCamFormatsWithDepth"] = multi.filter { !$0.supportedDepthDataFormats.isEmpty }.count
+                // ON ITS OWN, NOT BESIDE ANOTHER CAMERA (2026-12-17, Scott: "make 1x the default again.
+                // That way we can run 120 for accuracy and lidar"). Whether the LiDAR camera alone can
+                // give video at 120fps WITH depth, read off its own formats rather than assumed.
+                let withDepth = device.formats.filter { !$0.supportedDepthDataFormats.isEmpty }
+                let fpsOf: (AVCaptureDevice.Format) -> Double = { $0.videoSupportedFrameRateRanges.map { $0.maxFrameRate }.max() ?? 0 }
+                let topFps = withDepth.map(fpsOf).max() ?? 0
+                entry["formatsWithDepth"] = withDepth.count
+                entry["maxFpsWithDepth"] = topFps
+                entry["formatsWithDepthAt120"] = withDepth.filter { fpsOf($0) >= 120 }.count
+                if let biggest = withDepth.filter({ fpsOf($0) >= topFps }).max(by: {
+                    let a = CMVideoFormatDescriptionGetDimensions($0.formatDescription)
+                    let b = CMVideoFormatDescriptionGetDimensions($1.formatDescription)
+                    return Int(a.width) * Int(a.height) < Int(b.width) * Int(b.height)
+                }) {
+                    let d = CMVideoFormatDescriptionGetDimensions(biggest.formatDescription)
+                    entry["sizeAtMaxFpsWithDepth"] = "\(d.width)x\(d.height)"
+                }
+                entry["maxFpsAnyFormat"] = device.formats.map(fpsOf).max() ?? 0
             }
             perDevice[shortName(device.deviceType)] = entry
         }

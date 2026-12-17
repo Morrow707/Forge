@@ -475,11 +475,12 @@ export async function requestAvCameraPermission(): Promise<boolean> {
 // orientation "landscape" rotates BOTH the preview and the recording connections -- see
 // AvBodyTrackingPlugin.swift's captureOrientation for why the sprint tracker is the one caller
 // that wants it, and why a portrait-locked UI is an acceptable trade only there.
-/** THE CAMERA OPENS ON 0.5x (Scott, 2026-11-24: "I want .5 to be the default view on the
- * camera"). The athlete can still switch to any lens or zoom; every take records which one it
- * was filmed on (captureDeviceInfo.lens, lensSwitches, zoomFactor). A phone with no ultra-wide
- * opens on its main lens (AvBodyTrackingPlugin.pickCaptureDevice falls back). */
-export const DEFAULT_AV_LENS = "ultraWide";
+/** THE CAMERA OPENS ON 1x AGAIN (Scott, 2026-12-17: "60fps will drop our accuracy ... let's just
+ * make 1x the default again. That way we can run 120 for accuracy and lidar"). It opened on 0.5x
+ * from 2026-11-24; an iPhone running 0.5x and LiDAR together is capped at 60fps, and LiDAR's depth
+ * camera is built on the 1x lens. The athlete can still switch to any lens or zoom; every take
+ * records which one it was filmed on (captureDeviceInfo.lens, lensSwitches, zoomFactor). */
+export const DEFAULT_AV_LENS = "wide";
 
 export async function startAvPreview(
   rect: PreviewRect,
@@ -588,7 +589,19 @@ export type AvMultiCamReport = {
   deviceSets?: string[][];
   ultraWideWithLidar?: boolean;
   ultraWideWithWide?: boolean;
-  devices?: Record<string, { multiCamFormats?: number; maxMultiCamFps?: number; multiCamFormatsWithDepth?: number }>;
+  devices?: Record<
+    string,
+    {
+      multiCamFormats?: number;
+      maxMultiCamFps?: number;
+      multiCamFormatsWithDepth?: number;
+      formatsWithDepth?: number;
+      maxFpsWithDepth?: number;
+      formatsWithDepthAt120?: number;
+      sizeAtMaxFpsWithDepth?: string;
+      maxFpsAnyFormat?: number;
+    }
+  >;
   live?: {
     ran?: boolean;
     note?: string;

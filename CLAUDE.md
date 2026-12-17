@@ -4311,8 +4311,8 @@ halves before splitting anything else:
   one-arm lift's working shoulder is no longer in the torso-stillness anchor (it deleted the top of
   every left-row pull); the export records the lens actually filmed on (a 0.5x tap was recorded as
   "wide"); the rep-count toast is gone; overwatch's learning replay follows the phone and learns from
-  every recorded take. **The camera opens on 0.5x since
-  `6a1b57f7` (Scott's call, `DEFAULT_AV_LENS`); every lens still works and each take records its lens
+  every recorded take. **The camera opened on 0.5x from
+  `6a1b57f7` to 2026-12-17 and opens on 1x again since (Scott's call both times, `DEFAULT_AV_LENS`); every lens still works and each take records its lens
   and zoom.** Same commit: reopening a day sent null over every earlier set's trace FILE and deleted
   it (the 11-24 press and bench); the screen omits it now and the server keeps a file when the null
   arrives beside the same bar path. See docs/camera-tracking-notes.md, STATUS BOARD.
@@ -9506,3 +9506,8 @@ knows Smith Machine, Safety Squat Bar, Flywheel, GHD, Stability Ball, Slider, Hu
   most will need three more takes to settle again. `a-take-teaches-the-skeleton-once.itest.ts` (removing the check gives
   five copies of one reading). A reading that disagrees with a SETTLED bone is still refused at 3%; with the copies gone a
   bone settles on three real takes, not one.
+- **2026-12-17: THE CAMERA OPENS ON 1x AGAIN.** Scott: "60fps will drop our accuracy ... let's just make 1x the default
+  again. That way we can run 120 for accuracy and lidar." His phone runs 0.5x and LiDAR together only at 60fps (the
+  multi-camera probe, `recording.multiCam`). Whether LiDAR's own camera gives 120fps video WITH depth is not known: the
+  probe now records `devices.lidar.maxFpsWithDepth` / `formatsWithDepthAt120` / `sizeAtMaxFpsWithDepth`. Read those on
+  the first export before building LiDAR through the whole take.

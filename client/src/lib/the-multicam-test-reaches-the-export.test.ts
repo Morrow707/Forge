@@ -16,7 +16,7 @@ const report: AvMultiCamReport = {
   deviceSets: [["lidar", "ultraWide"], ["ultraWide", "wide"]],
   ultraWideWithLidar: true,
   ultraWideWithWide: true,
-  devices: { ultraWide: { multiCamFormats: 6, maxMultiCamFps: 60 }, lidar: { multiCamFormats: 3, maxMultiCamFps: 30, multiCamFormatsWithDepth: 3 } },
+  devices: { ultraWide: { multiCamFormats: 6, maxMultiCamFps: 60 }, lidar: { multiCamFormats: 3, maxMultiCamFps: 30, multiCamFormatsWithDepth: 3, formatsWithDepth: 9, maxFpsWithDepth: 60, formatsWithDepthAt120: 0, sizeAtMaxFpsWithDepth: "1920x1080", maxFpsAnyFormat: 120 } },
   live: {
     ran: true,
     note: "0.5x video and LiDAR depth ran together",
