@@ -9459,3 +9459,9 @@ knows Smith Machine, Safety Squat Bar, Flywheel, GHD, Stability Ball, Slider, Hu
   told you twice leave nothing open." `.claude/settings.json` runs `scripts/hooks/no-open-findings.mjs` whenever a session
   tries to end a turn: a last message that reports something as open, unfixed or waiting on another take is refused unless
   each such item is a line starting "NO FIX:" with what was tried, the measurement, and what the next take must record.
+- **2026-12-17: BUILD 976 CARRIES A RETRAINED OBJECT DETECTOR** (`8f174d51`; 975 was its pre-flight). Trained on
+  the cleaned outlines (249 scrap outlines and the plate tree labelled as a barbell removed) plus 600 synthetic
+  plates (`synth_plates.py`, real plates cut from our own photos, exactly tight boxes). On the 41 held-out photos
+  its box size matches the old model's within noise and it finds plates 87% of the time against 83%. No camera
+  constant moved. What proves it: `objectGate.plateBoxToExpectedRatio` and `objectDetection` on the next filmed
+  bar lift. Comparison table in `scripts/med-ball-detector/README.md`.
