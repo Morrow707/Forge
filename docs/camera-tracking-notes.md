@@ -16,6 +16,14 @@ See the RULE #1 section at the top of CLAUDE.md for the full statement.
 
 ## STATUS BOARD -- READ THIS FIRST ON ANY CALIBRATION DAY (updated 2026-12-17, round forty-two: back squat, RDL, box jump)
 
+**THE LEGS ARE PINNED UNTIL THEY ARE FILMED AGAIN (Scott, 2026-12-17: "make sure the fixes you did today last until
+Monday. They haven't been and we've been going in circles").** `the-legs-hold-until-they-are-filmed-again.test.ts`
+replays every 12-17 squat and RDL take and fails if its reps, range, mean or peak move, or if a leg lift's own settings
+change (values in `__fixtures__/legs-on-record-2026-12-17.json`; box jump counts in `round-forty-two.test.ts`). An
+upper-body round that changes a SHARED rule (segmenter, count-trim, blend, smoothing) and turns it red has moved the legs:
+either keep the change off the legs, or, if it is right for them too, re-record the number and say which leg take moved
+and by how much. Never re-record it to get green.
+
 **2026-12-17, ROUND FORTY-TWO: FIVE SETS EACH OF BACK SQUAT 135x5, RDL 135x8, BOX JUMP ONTO A 30in BOX, BUILD 976, 0.5x.**
 First round filmed as five full sets per lift. OVR rules (Scott): the RDL is "Deadlift", all 8 reps; the box jump is "Jump
 Squat", rep 1 a set-up (reps 2-6). Fixture `ovr-2026-12-17-export.json`, test `round-forty-two.test.ts`, ledger rows

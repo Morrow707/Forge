@@ -9474,3 +9474,8 @@ knows Smith Machine, Safety Squat Bar, Flywheel, GHD, Stability Ball, Slider, Hu
   an empty first take was saved, so the real take's bar path was never sent; Scott's debug console showed it). Steps through the gate: RDL depth 0.28, squat shoulder floor 0.195; box jump
   none (no ledger rows). Ledger rows `2026-12-17-*`, fixture `ovr-2026-12-17-export.json`, test `round-forty-two.test.ts`.
   Five full sets per lift worked: one export download held all 15 captures.
+- **THE LEG TAKES ARE PINNED UNTIL LEGS ARE FILMED AGAIN (Scott, 2026-12-17: "make sure the fixes you did today last
+  until Monday ... we've been going in circles").** `the-legs-hold-until-they-are-filmed-again.test.ts` fails if a change
+  moves any 12-17 squat or RDL take's reps, range, mean or peak, or a leg lift's own settings. On an upper-body day, a red
+  here means a shared rule moved the legs: keep the change off them, or re-record with the take and the amount named in the
+  commit. Never re-record only to get green. Do the same for each day's lifts: pin them until they are filmed again.
