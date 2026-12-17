@@ -1,84 +1,121 @@
 {
- "note": "Round forty-two (2026-12-17): the leg takes' replayed reps, range and speeds, and the leg lifts' own settings. Pinned by the-legs-hold-until-they-are-filmed-again.test.ts. Re-record only with the change that moves them, and say which take moved and by how much.",
- "takes": {
-  "2026-12-17-back-squat-set-1": {
-   "reps": 5,
-   "romCm": 73.9,
-   "mean": 0.78,
-   "peak": 1.15
+  "note": "Round forty-two (2026-12-17): the leg takes' replayed reps, range and speeds, and the leg lifts' own settings. Pinned by the-legs-hold-until-they-are-filmed-again.test.ts. Re-record only with the change that moves them, and say which take moved and by how much. boxJumps: each 12-17 box jump set's jumps onto the 30in box (cm), replayed with the landing gate armed.",
+  "takes": {
+    "2026-12-17-back-squat-set-1": {
+      "reps": 5,
+      "romCm": 73.9,
+      "mean": 0.78,
+      "peak": 1.15
+    },
+    "2026-12-17-back-squat-set-2": {
+      "reps": 5,
+      "romCm": 73.2,
+      "mean": 0.84,
+      "peak": 1.23
+    },
+    "2026-12-17-back-squat-set-3": {
+      "reps": 5,
+      "romCm": 74,
+      "mean": 0.94,
+      "peak": 1.31
+    },
+    "2026-12-17-back-squat-set-4": {
+      "reps": 5,
+      "romCm": 68.8,
+      "mean": 0.89,
+      "peak": 1.24
+    },
+    "2026-12-17-back-squat-set-5": {
+      "reps": 5,
+      "romCm": 67,
+      "mean": 0.87,
+      "peak": 1.22
+    },
+    "2026-12-17-romanian-deadlift-set-1": {
+      "reps": 8,
+      "romCm": 60.6,
+      "mean": 0.74,
+      "peak": 1.28
+    },
+    "2026-12-17-romanian-deadlift-set-2": {
+      "reps": 8,
+      "romCm": 63.2,
+      "mean": 1.01,
+      "peak": 1.69
+    },
+    "2026-12-17-romanian-deadlift-set-3": {
+      "reps": 8,
+      "romCm": 50.5,
+      "mean": 0.89,
+      "peak": 1.47
+    },
+    "2026-12-17-romanian-deadlift-set-4": {
+      "reps": 8,
+      "romCm": 44.9,
+      "mean": 0.71,
+      "peak": 1.17
+    }
   },
-  "2026-12-17-back-squat-set-2": {
-   "reps": 5,
-   "romCm": 73.2,
-   "mean": 0.84,
-   "peak": 1.23
+  "settings": {
+    "Back Squat": {
+      "heightRulerUncertainty": 0.18,
+      "biacromialToleranceFraction": 0.195,
+      "depthRulerUncertainty": 0.8,
+      "driveOnsetFraction": 0.01,
+      "velocitySmoothingMs": 130,
+      "speedLineFit": 1
+    },
+    "Romanian Deadlift": {
+      "depthRulerUncertainty": 0.28,
+      "driveOnsetFraction": 0,
+      "maxPeakToMeanRatio": 1.66,
+      "biacromialToleranceFraction": 0.16,
+      "body3DCorrectedUncertainty": 0.09,
+      "maxArmLengthMismatch": 0.15,
+      "plateOverHandsDisputeGrips": 0.08,
+      "earnedPlateJoins": 1
+    },
+    "Box Jump": {
+      "boxRulerUncertainty": 0.07,
+      "heightRulerUncertainty": 0.05,
+      "body3DCorrectedUncertainty": 0.2
+    }
   },
-  "2026-12-17-back-squat-set-3": {
-   "reps": 5,
-   "romCm": 74,
-   "mean": 0.94,
-   "peak": 1.31
-  },
-  "2026-12-17-back-squat-set-4": {
-   "reps": 5,
-   "romCm": 68.8,
-   "mean": 0.89,
-   "peak": 1.24
-  },
-  "2026-12-17-back-squat-set-5": {
-   "reps": 5,
-   "romCm": 67,
-   "mean": 0.87,
-   "peak": 1.22
-  },
-  "2026-12-17-romanian-deadlift-set-1": {
-   "reps": 8,
-   "romCm": 60.6,
-   "mean": 0.74,
-   "peak": 1.28
-  },
-  "2026-12-17-romanian-deadlift-set-2": {
-   "reps": 8,
-   "romCm": 63.2,
-   "mean": 1.01,
-   "peak": 1.69
-  },
-  "2026-12-17-romanian-deadlift-set-3": {
-   "reps": 8,
-   "romCm": 50.5,
-   "mean": 0.89,
-   "peak": 1.47
-  },
-  "2026-12-17-romanian-deadlift-set-4": {
-   "reps": 8,
-   "romCm": 44.9,
-   "mean": 0.71,
-   "peak": 1.17
+  "boxJumps": {
+    "2026-12-17-box-jump-set-1": [
+      72.3,
+      71.1,
+      67.6,
+      71.9,
+      73.1
+    ],
+    "2026-12-17-box-jump-set-2": [
+      79.4,
+      77.9,
+      72.5,
+      72.1,
+      74.2
+    ],
+    "2026-12-17-box-jump-set-3": [
+      84.1,
+      83.9,
+      84.9,
+      83.9,
+      85.5
+    ],
+    "2026-12-17-box-jump-set-4": [
+      86.6,
+      91.7,
+      87.6,
+      89.4,
+      86.4
+    ],
+    "2026-12-17-box-jump-set-5": [
+      74.7,
+      80.3,
+      79.4,
+      75.4,
+      76.6
+    ]
   }
- },
- "settings": {
-  "Back Squat": {
-   "heightRulerUncertainty": 0.18,
-   "biacromialToleranceFraction": 0.195,
-   "depthRulerUncertainty": 0.8,
-   "driveOnsetFraction": 0.01,
-   "velocitySmoothingMs": 130,
-   "speedLineFit": 1
-  },
-  "Romanian Deadlift": {
-   "depthRulerUncertainty": 0.28,
-   "driveOnsetFraction": 0,
-   "maxPeakToMeanRatio": 1.66,
-   "biacromialToleranceFraction": 0.16,
-   "body3DCorrectedUncertainty": 0.09,
-   "maxArmLengthMismatch": 0.15,
-   "plateOverHandsDisputeGrips": 0.08,
-   "earnedPlateJoins": 1
-  },
-  "Box Jump": {
-   "boxRulerUncertainty": 0.07,
-   "heightRulerUncertainty": 0.05,
-   "body3DCorrectedUncertainty": 0.2
-  }
- }
 }
