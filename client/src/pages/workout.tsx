@@ -10,6 +10,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { AppShell } from "@/components/app-shell";
 import { VelocityZonePanel } from "@/components/velocity-zone-panel";
 import { SetComparisonLine } from "@/components/set-comparison-line";
+import { DepthNoteLine } from "@/components/depth-note-line";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent } from "@/components/ui/card";
@@ -3925,6 +3926,14 @@ function ExerciseLogContent({
                   </button>
                 )}
             </div>
+          )}
+          {item.kind === "exercise" && (
+            <DepthNoteLine
+              exerciseId={item.exerciseId}
+              sets={item.sets}
+              date={date}
+              weightUnit={item.weightUnit}
+            />
           )}
           {item.kind === "exercise" && item.weightMode === "numeric" && (
             <SetComparisonLine

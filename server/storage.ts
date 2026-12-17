@@ -26536,6 +26536,34 @@ ${catalog}`;
    * left out of the peers, so the answer does not move with whether this set has saved yet, and
    * an account ticked out of the comparisons still sees its own line.
    */
+  /** The depth note's other half (shared/depth-note.ts): the average range of motion of this
+   *  person's filmed sets of ONE exercise on the most recent day before `beforeDate` that has any.
+   *  Own rows only; the exercise is matched the way the day screen matches it (the set's snapshot
+   *  first, then the program row, then the corrective). */
+  async getPreviousRangeOfMotion(
+    userId: number,
+    exerciseId: number,
+    beforeDate: string,
+  ): Promise<{ date: string; romCm: number } | null> {
+    const result = await db.execute<{ date: string; rom_cm: number }>(sql`
+      SELECT wl.date::text AS date, AVG(wse.rom_cm)::real AS rom_cm
+      FROM workout_set_entries wse
+      JOIN workout_log_entries wle ON wle.id = wse.log_entry_id
+      JOIN workout_logs wl ON wl.id = wle.workout_log_id
+      LEFT JOIN program_exercises pe ON pe.id = wle.program_exercise_id
+      LEFT JOIN assignment_correctives ac ON ac.id = wle.corrective_id
+      WHERE wl.athlete_id = ${userId}
+        AND wl.date < ${beforeDate}
+        AND wse.rom_cm > 0
+        AND COALESCE(wle.exercise_id, pe.exercise_id, ac.exercise_id) = ${exerciseId}
+      GROUP BY wl.date
+      ORDER BY wl.date DESC
+      LIMIT 1
+    `);
+    const row = result.rows?.[0];
+    return row && Number(row.rom_cm) > 0 ? { date: row.date, romCm: Number(row.rom_cm) } : null;
+  },
+
   async getSetComparisonForUser(
     userId: number,
     input: { exerciseId: number; weightLbs: number; reps: number; date: string },

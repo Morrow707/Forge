@@ -9487,3 +9487,12 @@ knows Smith Machine, Safety Squat Bar, Flywheel, GHD, Stability Ball, Slider, Hu
   untouched. A bug in the rule code is fixed once for every lift, and must keep every pinned take green:
   `the-legs-hold-until-they-are-filmed-again.test.ts` (12-17) and `the-upper-body-holds-until-it-is-filmed-again.test.ts`
   (12-15). When a day's lifts are filmed again, re-pin them from that day's export.
+  `a-bench-change-never-moves-the-legs.test.ts` proves it, not in theory: it pushes eight bench-only settings far
+  off, the bench takes move, and every squat, RDL, press and row take reads exactly the same. The bench stays locked
+  until it is filmed again (Tuesday, Scott, 2026-12-17).
+- **2026-12-17: THE DEPTH NOTE.** Scott: "Hey we noticed you were 6 inches higher this week on back squat". Under a
+  filmed exercise on the workout screen, one grey line: "Range of motion 6 in less than last time (Dec 17)" plus the
+  camera caveat (`client/src/components/depth-note-line.tsx`, rule in `shared/depth-note.ts`, last session from
+  `GET /api/athlete/previous-range-of-motion` / `storage.getPreviousRangeOfMotion`: own sets, same exercise only, the
+  most recent earlier day with filmed sets). Says nothing unless the change is 15% of last time AND 5cm, so camera
+  scatter is never a note. Inches for a lbs lifter, cm for kg. `the-depth-note-reads-the-last-session.itest.ts`.

@@ -7221,6 +7221,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
     reps: z.coerce.number().int().positive().max(100),
     date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
   });
+  // The depth note: the last session's range of motion on this exercise, the caller's own sets.
+  app.get("/api/athlete/previous-range-of-motion", requireRole(["athlete", "coach", "admin"]), async (req, res) => {
+    const user = currentUser(req);
+    const exerciseId = Number(req.query.exerciseId);
+    const date = String(req.query.date ?? "");
+    if (!Number.isInteger(exerciseId) || exerciseId <= 0 || !/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+      return res.status(400).json({ message: "exerciseId and a YYYY-MM-DD date are required" });
+    }
+    res.json({ previous: await storage.getPreviousRangeOfMotion(user.id, exerciseId, date) });
+  });
+
   app.get("/api/athlete/set-comparison", requireRole(["athlete", "coach", "admin"]), async (req, res) => {
     const user = currentUser(req);
     const parsed = setComparisonQuerySchema.safeParse(req.query);
