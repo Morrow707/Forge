@@ -24,7 +24,18 @@ type Clip = {
   uploadedAt: string | null;
   /** The moments the detector was sure of on this take, with their boxes (detector-teaching.ts). */
   teachingFrames?: TeachingFrame[];
+  /** The plate's box over the size a plate would be at this take's own scale (objectGate). */
+  plateBoxToExpectedRatio?: number | null;
 };
+
+/** How far a take's plate box was from the right size, as a share: 1.3 and 0.7 are both 0.3 off. */
+export function plateBoxMiss(ratio: number | null | undefined): number | null {
+  if (typeof ratio !== "number" || !Number.isFinite(ratio) || ratio <= 0) return null;
+  return Math.abs(Math.log(ratio));
+}
+
+/** Off by more than 15% either way: a take worth labelling by hand. */
+export const PLATE_BOX_OFF = Math.log(1.15);
 
 type TeachingFrame = Pick<DetectorTeachingFrame, "clipT" | "label" | "classIndex" | "cx" | "cy" | "w" | "h" | "confidence">;
 
@@ -51,9 +62,17 @@ export function DetectorTrainingFrames() {
   const [busySetId, setBusySetId] = useState<number | null>(null);
   const [progress, setProgress] = useState(0);
 
+  const [worstBoxFirst, setWorstBoxFirst] = useState(false);
   const { data, isLoading, isError } = useQuery<{ clips: Clip[] }>({
     queryKey: ["/api/admin/detector-training-clips?limit=40"],
   });
+  // THE TAKES THE DETECTOR GOT WRONG TEACH IT THE MOST. Sorted by how far the plate's box was from
+  // a plate's real size; a take with no reading keeps its place after every take that has one.
+  const clips = data
+    ? worstBoxFirst
+      ? [...data.clips].sort((a, b) => (plateBoxMiss(b.plateBoxToExpectedRatio) ?? -1) - (plateBoxMiss(a.plateBoxToExpectedRatio) ?? -1))
+      : data.clips
+    : [];
 
   // SURE FRAMES COME WITH THEIR LABEL: the box the detector drew at 90% or more, with the body
   // agreeing, written as a YOLO label beside each picture. A person still looks at each before it
@@ -162,8 +181,19 @@ export function DetectorTrainingFrames() {
         )}
 
         {data && data.clips.length > 0 && (
+          <label className="flex items-center gap-2 text-xs">
+            <input
+              type="checkbox"
+              checked={worstBoxFirst}
+              onChange={(e) => setWorstBoxFirst(e.target.checked)}
+            />
+            {t("Takes where the plate was boxed the wrong size first (pull these and draw the boxes by hand)")}
+          </label>
+        )}
+
+        {data && data.clips.length > 0 && (
           <div className="divide-y divide-border rounded-md border border-border">
-            {data.clips.map((clip) => (
+            {clips.map((clip) => (
               <div key={clip.seq} className="flex items-center justify-between gap-3 p-2">
                 <div className="min-w-0">
                   <p className="truncate font-medium">{t.exercise(clip.exerciseName)}</p>
@@ -171,6 +201,17 @@ export function DetectorTrainingFrames() {
                     {clip.date} · {t("set {n}", { n: clip.setNumber ?? "?" })} · {clip.athlete}
                     {clip.trackingLevel ? ` · ${clip.trackingLevel}` : ""}
                   </p>
+                  {typeof clip.plateBoxToExpectedRatio === "number" && (
+                    <p
+                      className={
+                        (plateBoxMiss(clip.plateBoxToExpectedRatio) ?? 0) > PLATE_BOX_OFF
+                          ? "text-xs text-destructive"
+                          : "text-xs text-muted-foreground"
+                      }
+                    >
+                      {t("Plate box {ratio}x the right size", { ratio: clip.plateBoxToExpectedRatio.toFixed(2) })}
+                    </p>
+                  )}
                 </div>
                 <div className="flex shrink-0 flex-wrap justify-end gap-1.5">
                   {(clip.teachingFrames?.length ?? 0) > 0 && (

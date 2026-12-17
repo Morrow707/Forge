@@ -38,8 +38,11 @@ def main() -> None:
     # --name picks the run folder under runs/, so a second recipe (2026-12-16: the cleaned labels
     # plus synthetic plates) trains beside the first instead of over it.
     run_name = sys.argv[sys.argv.index("--name") + 1] if "--name" in sys.argv else "detect"
-    if not DATASET_YAML.exists():
-        print(f"{DATASET_YAML} doesn't exist -- run prepare_dataset.py first.")
+    # --data picks another dataset yaml, e.g. a baseline that lists the real photos only, so two
+    # recipes are compared on the same held-out videos (2026-12-17).
+    dataset_yaml = Path(sys.argv[sys.argv.index("--data") + 1]).resolve() if "--data" in sys.argv else DATASET_YAML
+    if not dataset_yaml.exists():
+        print(f"{dataset_yaml} doesn't exist -- run prepare_dataset.py first.")
         sys.exit(1)
 
     try:
@@ -50,7 +53,7 @@ def main() -> None:
 
     model = YOLO("yolov8n.pt")
     model.train(
-        data=str(DATASET_YAML),
+        data=str(dataset_yaml),
         epochs=EPOCHS,
         imgsz=IMAGE_SIZE,
         batch=BATCH_SIZE,

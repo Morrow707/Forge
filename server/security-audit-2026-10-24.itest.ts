@@ -331,7 +331,13 @@ describe("what other people are shown", () => {
     const sure = { t: 1.2, clipT: 1.1, label: "plate", classIndex: 1, cx: 0.6, cy: 0.5, w: 0.1, h: 0.1, confidence: 0.95 };
     await db
       .update(workoutSetEntries)
-      .set({ trackingDiagnostics: { recording: { detectorTeaching: { frames: [sure, { ...sure, clipT: 2, cx: 1.7 }] } } } as never })
+      .set({
+        trackingDiagnostics: {
+          recording: { detectorTeaching: { frames: [sure, { ...sure, clipT: 2, cx: 1.7 }] } },
+          // How far off the plate's box was rides with the clip, so the worst takes can be labelled first.
+          calibration: { objectGate: { plateBoxToExpectedRatio: 1.42 } },
+        } as never,
+      })
       .where(eq(workoutSetEntries.formCheckVideoUrl, consentingAdult));
     const client = await loginAs(server.baseUrl, admin);
     const res = await client.get("/api/admin/detector-training-clips");
@@ -341,6 +347,7 @@ describe("what other people are shown", () => {
     for (const excluded of [consentingMinor, optedOut, noConsent]) expect(urls).not.toContain(excluded);
     const { t: _apple, ...expected } = sure;
     expect(res.body.clips[0].teachingFrames).toEqual([expected]);
+    expect(res.body.clips[0].plateBoxToExpectedRatio).toBe(1.42);
   });
 });
 

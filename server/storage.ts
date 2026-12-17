@@ -27758,6 +27758,12 @@ ${catalog}`;
         // The frames the detector was sure of on this take, with their boxes (client/src/lib/
         // detector-teaching.ts): times and numbers only, read out of the take's own diagnostics.
         teaching: sql<unknown>`${workoutSetEntries.trackingDiagnostics}->'recording'->'detectorTeaching'`,
+        // HOW FAR OFF THE PLATE'S BOX WAS on this take (calibration.objectGate, 2026-10-09): its
+        // long edge over the size a plate would be at the take's own scale. Far from 1 marks the
+        // takes worth labelling by hand -- the frames the detector gets wrong teach it the most.
+        // A json column, so the type is checked before the cast: a non-number reads null, never
+        // an error that would empty the whole list.
+        plateBoxToExpectedRatio: sql<number | null>`CASE WHEN json_typeof(${workoutSetEntries.trackingDiagnostics}->'calibration'->'objectGate'->'plateBoxToExpectedRatio') = 'number' THEN (${workoutSetEntries.trackingDiagnostics}->'calibration'->'objectGate'->>'plateBoxToExpectedRatio')::float8 END`,
       })
       .from(workoutSetEntries)
       .innerJoin(workoutLogEntries, eq(workoutSetEntries.logEntryId, workoutLogEntries.id))

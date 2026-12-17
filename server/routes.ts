@@ -2343,6 +2343,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
         videoUrl: r.videoUrl,
         uploadedAt: r.uploadedAt,
         teachingFrames: teachingFramesOf(r.teaching),
+        plateBoxToExpectedRatio:
+          typeof r.plateBoxToExpectedRatio === "number" && Number.isFinite(r.plateBoxToExpectedRatio)
+            ? r.plateBoxToExpectedRatio
+            : null,
       })),
     });
   });

@@ -156,6 +156,8 @@ server/uploads/
 # photos + Claude's labels) IS committed, this is just what those two
 # scripts produce from it.
 scripts/med-ball-detector/dataset/
+# Frames from filmed sets show a person: never in this public repository (import_frames.py).
+training-data/med-ball/own-frames/
 scripts/med-ball-detector/runs/
 scripts/med-ball-detector/datasets/
 scripts/med-ball-detector/synth_preview.jpg

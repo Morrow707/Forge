@@ -16,6 +16,7 @@ multi-object labeling task for the dense kettlebell/dumbbell rack photos.
 """
 
 import hashlib
+import re
 import json
 import shutil
 import sys
@@ -25,6 +26,9 @@ DETECTOR_DIR = Path(__file__).resolve().parent
 REPO_ROOT = DETECTOR_DIR.parent.parent
 RAW_DIR = REPO_ROOT / "training-data" / "med-ball" / "raw"
 LABELS_DIR = REPO_ROOT / "training-data" / "med-ball" / "labels"
+#: Frames from Scott's own filmed sets (import_frames.py). Git-ignored: they show a person. Used only
+#: once a person has drawn every object in the frame and set "reviewed": true.
+OWN_FRAMES_DIR = REPO_ROOT / "training-data" / "med-ball" / "own-frames"
 DATASET_DIR = DETECTOR_DIR / "dataset"
 
 # med_ball validated first per the original explicit decision to prove out
@@ -65,12 +69,26 @@ CLASS_NAMES = ["med_ball", "plate", "baseball", "golf_ball", "tennis_ball", "ket
 VAL_FRACTION = 0.15
 IMAGE_EXTENSIONS = {".jpg", ".jpeg", ".png", ".heic"}
 
+#: The held-out split is decided per VIDEO, never per photo (2026-12-17). A clip's still and its
+#: frames show the same plates in the same light from nearly the same spot, and the old per-photo
+#: hash put frames of one clip on both sides, so every model scored well on photos it had
+#: half-seen. The salt was chosen by class coverage alone (every class present in the held-out
+#: videos), BEFORE any model was scored on the split. Changing it re-deals every photo: do that only
+#: with a written reason, and retrain every model being compared.
+VAL_SPLIT_SALT = "video-v3:"
+
+
+def video_of(filename: str) -> str:
+    """IMG_0031_frame2.jpg and IMG_0031.jpg are one video: IMG_0031. CLIP_1a2b3c4d_4200.jpg (an
+    imported filmed set, import_frames.py) is the video CLIP_1a2b3c4d. Any other name is its own video."""
+    match = re.match(r"(IMG_\d+|CLIP_[0-9a-f]{8})", filename)
+    return match.group(1) if match else Path(filename).stem
+
 
 def val_split_for(filename: str) -> bool:
-    """Deterministic hash-based split -- adding more labeled photos later
-    never reshuffles a photo that was already assigned to train into val
-    or vice versa, since each filename's assignment depends only on itself."""
-    digest = hashlib.sha256(filename.encode("utf-8")).hexdigest()
+    """Deterministic, per video: adding a photo never moves an existing one, and every photo of a
+    video lands on the same side as the rest of that video."""
+    digest = hashlib.sha256((VAL_SPLIT_SALT + video_of(filename)).encode("utf-8")).hexdigest()
     return (int(digest[:8], 16) / 0xFFFFFFFF) < VAL_FRACTION
 
 
@@ -81,6 +99,15 @@ def main() -> None:
 
     raw_files = {p.stem: p for p in RAW_DIR.iterdir() if p.suffix.lower() in IMAGE_EXTENSIONS}
     label_files = sorted(LABELS_DIR.glob("*.json"))
+    own_waiting = 0
+    if (OWN_FRAMES_DIR / "labels").exists():
+        for own_label in sorted((OWN_FRAMES_DIR / "labels").glob("*.json")):
+            if json.loads(own_label.read_text(encoding="utf-8")).get("reviewed") is True:
+                label_files.append(own_label)
+                for img in (OWN_FRAMES_DIR / "raw").glob(own_label.stem + ".*"):
+                    raw_files[img.stem] = img
+            else:
+                own_waiting += 1
 
     if DATASET_DIR.exists():
         shutil.rmtree(DATASET_DIR)
@@ -122,7 +149,7 @@ def main() -> None:
         label_dest.write_text("\n".join(lines) + ("\n" if lines else ""), encoding="utf-8")
         prepared += 1
 
-    unlabeled = [name for name in raw_files if name not in {p.stem for p in label_files}]
+    unlabeled = [name for name in raw_files if name not in {p.stem for p in label_files} and not name.startswith("CLIP_")]
 
     dataset_yaml = DATASET_DIR / "dataset.yaml"
     dataset_yaml.write_text(
@@ -137,6 +164,8 @@ def main() -> None:
     if unlabeled:
         print(f"{len(unlabeled)} raw photo(s) still have no label file yet: {', '.join(sorted(unlabeled)[:10])}"
               + (" ..." if len(unlabeled) > 10 else ""))
+    if own_waiting:
+        print(f"{own_waiting} imported filmed-set frame(s) left out until reviewed (own-frames/labels, \"reviewed\": true)")
     if skipped_missing_image:
         print(f"{len(skipped_missing_image)} label file(s) had no matching raw photo: "
               f"{', '.join(skipped_missing_image[:10])}")

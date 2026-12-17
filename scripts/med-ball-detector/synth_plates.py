@@ -22,11 +22,10 @@ What a synthetic image is:
     to the side), rotated in the image plane, recoloured slightly, and blurred along a random
     direction (a moving bar). Its box is the tight box of the drawn pixels.
 
-HELD-OUT DATA STAYS HELD OUT. The val split leaks frames of one video into train (prepare_dataset.py
-splits by filename hash; CLAUDE.md records it), so a plate cut from a training frame could be the
-same physical plate, in the same light, as a val frame. Plates are therefore cut only from VIDEOS
-with no frame in val, and synthetic images go to train only, so the val numbers measure the
-detector on plates it never saw pasted.
+HELD-OUT DATA STAYS HELD OUT. Since 2026-12-17 prepare_dataset.py holds out whole videos, so no
+video has frames on both sides; plates are still cut only from videos with no frame in val (the
+check stays in case the split rule changes again), and synthetic images go to train only, so the
+val numbers measure the detector on plates it never saw pasted.
 
 Run after prepare_dataset.py (and degrade_for_phones.py, if used) and before train.py:
     python3 synth_plates.py --count 600            # writes into dataset/images/train
