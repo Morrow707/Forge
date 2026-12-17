@@ -264,3 +264,22 @@ on images stretched to a square.
   `--preview` writes a contact sheet and touches nothing.
 * **It ships only if it wins** on box size on the real val photos (`validate_box_size.py`),
   against a model trained the same way without it.
+
+### The 2026-12-16 comparison, and what shipped
+
+Three models, 100 epochs each, scored with `validate_box_size.py` on the cleaned val split and
+`val_phone` (41 images; 302 plates, 38 barbells). Long-edge ratio median / relMAD / recall:
+
+| model | plate (val) | plate (phone) | barbell (val) | barbell (phone) |
+|---|---|---|---|---|
+| old labels (as shipped in 827) | 0.993 / 0.030 / 83% | 0.995 / 0.027 / 83% | 1.007 / 0.023 / 92% | 1.005 / 0.020 / 92% |
+| cleaned labels | 0.993 / 0.025 / 83% | 0.995 / 0.027 / 84% | 1.012 / 0.017 / 92% | 1.015 / 0.015 / 92% |
+| cleaned + 600 synthetic | 0.991 / 0.028 / 87% | 0.992 / 0.026 / 87% | 1.010 / 0.018 / 95% | 1.013 / 0.020 / 92% |
+
+Box size is the same within the noise of 41 images; the synthetic model finds about four more
+plates in a hundred. Its worst single plate box is 2.10x (phone) against the old model's 1.93x.
+**The synthetic model shipped** on Scott's word ("yes ship it", 2026-12-17), converted with
+coremltools 8.3 in a Python 3.12 environment with torch 2.5.0 (the system Python 3.13 has no
+native coremltools library and cannot write the weights). `COREML_BOX_LONG_EDGE_RELATIVE_MAD`
+is **not** changed: the val split shares videos with train, so a filmed take's
+`objectGate.plateBoxToExpectedRatio` is what earns a lower number.
