@@ -9529,4 +9529,6 @@ knows Smith Machine, Safety Squat Bar, Flywheel, GHD, Stability Ball, Slider, Hu
   MediaPipe's wrists. **It votes in nothing**: `the-third-skeleton-never-votes.test.ts` fails if any file but the ones that
   build, carry or declare it names it. A failure or a slow phone records why; the take saves as before. Whether the leg
   ruler earns a vote is decided on the accuracy ledger, not on the two takes that motivated it. Not run on a phone.
+  **Build 982** (beta, `24dd89b6`) carries it. The vite 6.4.5 -> 6.4.6 audit fix after it (`ee3fab2a`) passed `verify_build`
+  as run 983 and rides the next beta.
 
