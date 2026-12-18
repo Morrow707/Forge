@@ -185,6 +185,12 @@ const GLOBAL_BY_DESIGN = new Set([
   "/api/claim/:code/signup",
   "/api/guardian-invites/:token",
   "/api/guardian-invites/:token/claim",
+  // THE OWN-CLIP READER (server/own-clip-reader.ts). There is no session: the key in the
+  // x-clip-reader-key header is the credential, and there is exactly one account it can read,
+  // the one OWN_CLIP_READER_USER_ID names on the server, while that account is an admin. The URL id
+  // is resolved in SQL against that account (wl.athlete_id = the configured id), so another
+  // person's set id answers 404; the-own-clip-reader-sees-one-account.itest.ts proves it.
+  "/api/own-clip-reader/clips/:entryId/video",
 ]);
 
 const SOURCES = routeSourceFiles();

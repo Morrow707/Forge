@@ -383,6 +383,7 @@ import {
 import { readCheck } from "@shared/anvil-reading";
 import { searchProgramsFromQueryParam } from "@shared/program-search";
 import { fetchAnvilContext } from "./anvil-state-source";
+import { registerOwnClipReaderRoutes } from "./own-clip-reader";
 import {
   anvilRange,
   anvilRawCheck,
@@ -2311,6 +2312,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       return parsed.success ? [parsed.data] : [];
     });
   };
+
+  // The calibration account's own set videos, read by a key and nothing else: server/own-clip-reader.ts.
+  registerOwnClipReaderRoutes(app);
 
   app.get("/api/admin/detector-training-clips", requireRole("admin"), async (req, res) => {
     const limit = Math.min(Math.max(parseInt(String(req.query.limit ?? "40"), 10) || 40, 1), 200);
