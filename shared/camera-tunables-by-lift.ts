@@ -466,7 +466,7 @@ export const FITTED_OVERRIDES: Record<string, Partial<CameraTunables>> = {
     maxPeakToMeanRatio: 1.58,
   },
   "Bench Press": { body3DCorrectedUncertainty: 0.29, depthRulerUncertainty: 0.11, driveOnsetFraction: 0.01, lowVisibilityWristFloor: 0.1, maxPeakToMeanRatio: 1.45, biacromialToleranceFraction: 0.18, plateScaleBias: 1.06 },
-  "Single-Arm Dumbbell Row": { depthRulerUncertainty: 0.8, driveOnsetFraction: 0, biacromialToleranceFraction: 0.25, body3DCorrectedUncertainty: 0.196, velocitySmoothingMs: 240, maxPeakToMeanRatio: 1.6 },
+  "Single-Arm Dumbbell Row": { depthRulerUncertainty: 0.85, driveOnsetFraction: 0, biacromialToleranceFraction: 0.25, body3DCorrectedUncertainty: 0.196, velocitySmoothingMs: 240, maxPeakToMeanRatio: 1.6 },
 };
 
 /** THE VELOCITY OVERRIDES REMOVED ON 2026-11-05, AND WHY -- kept as data so the next reader does
@@ -1107,6 +1107,7 @@ export const FITTED_OVERRIDE_EVIDENCE: Record<string, string> = {
     "0.04, and +33.1% and +4.6% at 0.03; both takes move toward the sensor, no rep count moves, and " +
     "the peak does not move. 0.02 is the next step.",
   "Single-Arm Dumbbell Row":
+    "2026-12-18, round forty-three (RULE #7), five pairs, right first, build 984, 70lb, 8 a side, every side 8 of 8. OVR (Scott): sets 1-2 right skip rep 1 and left the last 8, set 3 skips the half rep, set 4 skips rep 1, set 5 8 and 8. Range within 7% on all ten sides (average 2.6%), right-arm mean -9% to +3%, left-arm mean +1% to +18% (its middle pulls read 10-15% long). STEP through the gate: depthRulerUncertainty 0.8 -> 0.85, average 8.98% -> 8.96%, wobble 13.83% -> 13.81%, held out 8.96%, over 41 sets; 0.9 and 1.0 also pass and are the next steps. " +
     "2026-12-15, the step gate: depthRulerUncertainty 0.65 -> 0.8 across every row set on record. Average 11.16% -> 11.04%, wobble 15.61% -> 15.56%, held out 11.04%, over 31 sets. 2026-12-15, round forty-one (RULE #7), set 2 right then left, build 959, 70lb, 8 a side. OVR (Pendlay Row) 17 reps, " +
     "the 0.27 rep 9 a set-up: right reps 1-8 48.10cm, 0.915, 1.486; left reps 10-17 45.91cm, 0.911, 1.460. Forge right " +
     "48.2cm (+0.2%), 0.93, 1.47; left 47.7cm (+3.9%), 0.97, 1.55. LiDAR led both at the feet and carries the scale, so the " +

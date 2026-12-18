@@ -49,12 +49,12 @@ const SIX_DIGITS = 6;
 const CM_PER_M = 100;
 const RAW_LIDAR_SCALE = 0.003433741414168391;
 const RAW_LIDAR_UNCERTAINTY = 0.06;
-const ROW_TAKES_AT_THE_FEET = 8; // two this round, two more on 2026-12-11, two more on 2026-12-15, two more with its set 2
+const ROW_TAKES_AT_THE_FEET = 18; // ten more on 2026-12-18 (round forty-three); two this round, two more on 2026-12-11, two more on 2026-12-15, two more with its set 2
 const OVERSIZED_RATIO = 1.6;
 const PICKUP_ABOVE_HANG = 0.2;
 const BENCH_DEPTH = 0.11;
 const PRESS_3D = 0.07; // round thirty-seven (2026-12-11) stepped it from this round's 0.06
-const ROW_DEPTH = 0.8; // 0.8 from the step gate (2026-12-15)
+const ROW_DEPTH = 0.85; // 0.85 round forty-three's step gate (2026-12-18); 0.8 from the step gate (2026-12-15)
 const REPLAY_UNDER_SHIPPED = 0.75;
 const COMMENT_STARTS = ["//", "/*", "*"];
 

@@ -69,7 +69,7 @@
    "maxPeakToMeanRatio": 1.58
   },
   "Single-Arm Dumbbell Row": {
-   "depthRulerUncertainty": 0.8,
+   "depthRulerUncertainty": 0.85,
    "driveOnsetFraction": 0,
    "biacromialToleranceFraction": 0.25,
    "body3DCorrectedUncertainty": 0.196,

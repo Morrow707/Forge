@@ -91,6 +91,14 @@
       "from": 0.2,
       "to": 0.195,
       "why": "Round forty-two. Average 2.03% -> 2.01%, wobble 2.48% -> 2.48%, held out 2.01%, over 27 sets."
+    },
+    {
+      "date": "2026-12-18",
+      "lift": "Single-Arm Dumbbell Row",
+      "field": "depthRulerUncertainty",
+      "from": 0.8,
+      "to": 0.85,
+      "why": "Round forty-three. Average 8.98% -> 8.96%, wobble 13.83% -> 13.81%, held out 8.96%, over 41 sets."
     }
   ]
 }
