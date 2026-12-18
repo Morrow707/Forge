@@ -36,7 +36,7 @@ set 5 8 and 8. Press skips its first 3 reps (its OVR screens not yet in). Fixtur
   row take: LiDAR at the working wrist beside the half-shoulder model.
 - **RTMPose's 8s budget is a timer and it ran late:** row left sets 7 and 9 waited 83s and 161s (readMs), every other take
   ~8s at ~100 frames. The take is held while it runs; while the camera is up for the next take the timer is throttled.
-  Fix not built yet: the take should not wait on a recorded-only skeleton past its budget on a wall-clock check.
+  FIXED the same day: the budget waits in 250ms steps on performance.now() (third-skeleton-runner.ts).
 - Camera fixes this day: 1x start no longer black (`dd3b4a68`, build 984, confirmed on the phone); a take that finishes late
   no longer closes the next take's camera (`f4197697`, not yet on a phone).
 
