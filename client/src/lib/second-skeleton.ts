@@ -149,7 +149,7 @@ type Point = { x: number; y: number };
 type Read = Map<string, { x: number; y: number; confidence: number }>;
 
 // Vision's normalized picture has y pointing UP from the bottom; MediaPipe's points DOWN from the top.
-const TRANSFORMS: Record<SkeletonTransform, (p: Point) => Point> = {
+export const TRANSFORMS: Record<SkeletonTransform, (p: Point) => Point> = {
   same: (p) => ({ x: p.x, y: 1 - p.y }),
   mirrored: (p) => ({ x: 1 - p.x, y: 1 - p.y }),
   upside_down: (p) => ({ x: 1 - p.x, y: p.y }),

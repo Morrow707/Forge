@@ -1050,6 +1050,7 @@ export function AvBarTrackerDialog({
       const result = await stopRecordingAndAnalyze({
         // The lift's learned way of reading MediaPipe beside Apple's skeleton (second-skeleton-learning.ts).
         liftName: exerciseName ?? undefined,
+        bodyModel: (bodyModel ?? null) as StoredBodyModel | null,
         onAnalysisProgress: (percent) => onAnalysisProgress?.(forSetNumber, percent),
         trackingMode: coreMlTrackingMode,
         // Overwatch's three thresholds for THIS lift -- see arbiterTunables above. Sent at Stop

@@ -1,5 +1,6 @@
 import type { DetectorTeaching } from "./detector-teaching";
 import type { SecondSkeletonRunReport } from "./second-skeleton-runner";
+import type { ThirdSkeletonReport } from "./third-skeleton";
 import { registerPlugin } from "@capacitor/core";
 import { Capacitor } from "@capacitor/core";
 
@@ -241,6 +242,8 @@ export type AvAnalysisResult = {
   bodiesInView?: { mostInOneFrame?: number; framesWithSeveral?: number; framesObjectNamedAthlete?: number; handoversByObject?: number; handoversByCentre?: number; body3DOfAnotherPerson?: number; handsOfAnotherPerson?: number; choices?: number[][]; afterTheTake?: { people?: number; framesWithSeveralPeople?: number; scores?: { handTravel?: number; atTheObjectShare?: number | null; frames?: number; followedByPhoneShare?: number }[]; framesSwapped?: number; framesLifterMissing?: number; changedThePerson?: boolean } | null };
   /** MediaPipe beside Apple's body tracker, 2026-12-06. See second-skeleton-runner.ts. */
   secondSkeleton?: SecondSkeletonRunReport;
+  /** RTMPose, a third skeleton, 2026-12-18. Recorded only. See third-skeleton.ts. */
+  thirdSkeleton?: ThirdSkeletonReport;
   /** The detector's sure frames, marked for training, 2026-12-06. See detector-teaching.ts. */
   detectorTeaching?: DetectorTeaching;
   // Vision's own raw normalized (0-1, bottom-left-origin) convention, same as PoseJoint.y

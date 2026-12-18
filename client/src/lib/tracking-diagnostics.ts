@@ -1,5 +1,6 @@
 import type { DetectorTeaching } from "./detector-teaching";
 import type { SecondSkeletonRunReport } from "./second-skeleton-runner";
+import type { ThirdSkeletonReport } from "./third-skeleton";
 import { measureFrameSampling, measureTraceSampling, type TraceSampling } from "./trace-sampling";
 import type { PoseFrame as NativePoseFrame, AvMultiCamReport } from "@/lib/native-av-preview";
 import { estimateImplementDiameterM, isPlausibleMedBallSize } from "@/lib/pose-tracking";
@@ -325,6 +326,8 @@ export type TrackingDiagnostics = {
     bodiesInView?: { mostInOneFrame?: number; framesWithSeveral?: number; framesObjectNamedAthlete?: number; handoversByObject?: number; handoversByCentre?: number; body3DOfAnotherPerson?: number; handsOfAnotherPerson?: number; choices?: number[][]; afterTheTake?: { people?: number; framesWithSeveralPeople?: number; scores?: { handTravel?: number; atTheObjectShare?: number | null; frames?: number; followedByPhoneShare?: number }[]; framesSwapped?: number; framesLifterMissing?: number; changedThePerson?: boolean } | null };
     /** MediaPipe beside Apple's body tracker, 2026-12-06. See second-skeleton-runner.ts. */
     secondSkeleton?: SecondSkeletonRunReport;
+    /** RTMPose, a third skeleton, 2026-12-18. Recorded only. See third-skeleton.ts. */
+    thirdSkeleton?: ThirdSkeletonReport;
     /** The detector's sure frames, marked for training, 2026-12-06. See detector-teaching.ts. */
     detectorTeaching?: DetectorTeaching;
     // Box-jump-only -- see shared/schema.ts's trackingDiagnosticsSchema comment on this same
@@ -1219,6 +1222,8 @@ export function buildTrackingDiagnostics(args: {
     bodiesInView?: { mostInOneFrame?: number; framesWithSeveral?: number; framesObjectNamedAthlete?: number; handoversByObject?: number; handoversByCentre?: number; body3DOfAnotherPerson?: number; handsOfAnotherPerson?: number; choices?: number[][]; afterTheTake?: { people?: number; framesWithSeveralPeople?: number; scores?: { handTravel?: number; atTheObjectShare?: number | null; frames?: number; followedByPhoneShare?: number }[]; framesSwapped?: number; framesLifterMissing?: number; changedThePerson?: boolean } | null };
     /** MediaPipe beside Apple's body tracker, 2026-12-06. See second-skeleton-runner.ts. */
     secondSkeleton?: SecondSkeletonRunReport;
+    /** RTMPose, a third skeleton, 2026-12-18. Recorded only. See third-skeleton.ts. */
+    thirdSkeleton?: ThirdSkeletonReport;
     /** The detector's sure frames, marked for training, 2026-12-06. See detector-teaching.ts. */
     detectorTeaching?: DetectorTeaching;
     // See shared/schema.ts's trackingDiagnosticsSchema for why each of these is here. All six

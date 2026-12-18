@@ -10645,6 +10645,43 @@ export const trackingDiagnosticsSchema = z.object({
             .optional(),
         })
         .optional(),
+      /** RTMPose, a third skeleton beside Apple's and MediaPipe's, 2026-12-18. RECORDED ONLY: no
+       *  scale, rep or shown number reads it. See client/src/lib/third-skeleton.ts. */
+      thirdSkeleton: z
+        .object({
+          model: z.string().max(80).optional(),
+          ran: z.boolean().optional(),
+          unavailableBecause: z.string().max(500).nullable().optional(),
+          durationMs: z.number().optional(),
+          readMs: z.number().optional(),
+          modelLoadMs: z.number().nullable().optional(),
+          readsPlanned: z.number().optional(),
+          framesRead: z.number().optional(),
+          framesWithBox: z.number().optional(),
+          cutShortByBudget: z.boolean().optional(),
+          transform: z.string().max(20).optional(),
+          clockOffsetSeconds: z.number().optional(),
+          readIntervalSeconds: z.number().nullable().optional(),
+          bothWristsSeenShare: z.number().nullable().optional(),
+          longestUnseenSeconds: z.record(z.string().max(40), z.number().nullable()).optional(),
+          legRuler: z
+            .object({
+              leftUnits: z.number().nullable().optional(),
+              rightUnits: z.number().nullable().optional(),
+              bothUnits: z.number().nullable().optional(),
+              frames: z.number().optional(),
+            })
+            .optional(),
+          rememberedLegMetres: z.number().nullable().optional(),
+          legRulerScale: z.number().nullable().optional(),
+          wristAgreement: z
+            .object({
+              withApple: z.object({ medianTorso: z.number().nullable(), pairs: z.number() }).optional(),
+              withMediapipe: z.object({ medianTorso: z.number().nullable(), pairs: z.number() }).optional(),
+            })
+            .optional(),
+        })
+        .optional(),
       /** The object detector's sure frames, marked for training, 2026-12-06. See client/src/lib/detector-teaching.ts. */
       detectorTeaching: z
         .object({

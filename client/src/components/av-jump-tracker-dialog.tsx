@@ -223,6 +223,7 @@ export function AvJumpTrackerDialog({
       const result = await stopRecordingAndAnalyze({
         // The lift's learned way of reading MediaPipe beside Apple's skeleton (second-skeleton-learning.ts).
         liftName: exerciseName ?? undefined,
+        bodyModel: (bodyModel ?? null) as StoredBodyModel | null,
       arbiterTunables,
         onAnalysisProgress: (percent) => onAnalysisProgress?.(forSetNumber, percent),
         detectBox: usesBox === true,

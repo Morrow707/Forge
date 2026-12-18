@@ -28,6 +28,9 @@ import { buildSkeletonReplayFrames } from "@/lib/vision-body-landmarks";
 import type { PoseFrame } from "@/lib/pose-tracking";
 import { salvageFailedAnalysis } from "@/lib/stalled-analysis-salvage";
 import { describeSecondSkeleton, startSecondSkeleton } from "@/lib/second-skeleton-runner";
+import { startThirdSkeleton } from "@/lib/third-skeleton-runner";
+import { describeThirdSkeleton, rememberedLegMetresFrom } from "@/lib/third-skeleton";
+import type { StoredBodyModel } from "@shared/athlete-body-model";
 import { readInTurn, takeBeingRead, takesAwaitingTheirRead } from "@/lib/take-read-queue";
 import { learnedSecondSkeletonFor } from "@shared/second-skeleton-learning";
 import { detectorTeachingFrames } from "@/lib/detector-teaching";
@@ -429,6 +432,8 @@ export function useAvBodyTracking(active: boolean, orientation?: "portrait" | "l
     onAnalysisProgress?: (percent: number) => void;
     /** The exercise or drill filmed: picks the lift's learned settings for the second skeleton. */
     liftName?: string;
+    /** The athlete's remembered bones (users.bodyModel), for the third skeleton's leg ruler. Recorded only. */
+    bodyModel?: StoredBodyModel | null;
   }): Promise<
     | {
         blob: Blob;
@@ -467,6 +472,8 @@ export function useAvBodyTracking(active: boolean, orientation?: "portrait" | "l
     onAnalysisProgress?: (percent: number) => void;
     /** The exercise or drill filmed: picks the lift's learned settings for the second skeleton. */
     liftName?: string;
+    /** The athlete's remembered bones (users.bodyModel), for the third skeleton's leg ruler. Recorded only. */
+    bodyModel?: StoredBodyModel | null;
   }): Promise<
     | {
         blob: Blob;
@@ -532,6 +539,11 @@ export function useAvBodyTracking(active: boolean, orientation?: "portrait" | "l
     // soon as it exists. Loaded on demand, so MediaPipe never enters the app's first download.
     const secondSkeleton = startSecondSkeleton(blobPromise, async (url) =>
       (await import("./video-pose-analysis")).openPoseVideoSession(url, { severalPeople: true }),
+    );
+    // THE THIRD SKELETON (RTMPose, 2026-12-18) opens its model and the saved copy here too, so loading
+    // overlaps Apple's read; it reads once Apple's frames are in. RECORD ONLY: see third-skeleton.ts.
+    const thirdSkeleton = startThirdSkeleton(blobPromise, async (url) =>
+      (await import("./rtmpose-reader")).openRtmposeReader(url),
     );
     // The picture's size, from any frame Apple sends, for frames MediaPipe fills where Apple saw nobody.
     let frameSize: { width: number; height: number } | null = null;
@@ -604,6 +616,7 @@ export function useAvBodyTracking(active: boolean, orientation?: "portrait" | "l
           });
       if (!salvaged) {
         secondSkeleton.abandon();
+        thirdSkeleton.abandon();
         // AFTER the blob read, never before: deleting the original out from under an in-flight
         // re-encode is how a failed analysis would also cost the video.
         void blobPromise.catch(() => {}).then(() => deleteAvRecording(path));
@@ -647,11 +660,8 @@ export function useAvBodyTracking(active: boolean, orientation?: "portrait" | "l
     // and searches the moments Apple lost the lifter. See second-skeleton.ts. Never refuses: on any
     // failure Apple's frames come back exactly as they were, with the reason recorded.
     const liveSize = liveFrames.find((f) => f.frameWidth > 0);
-    const second = await secondSkeleton.finish(
-      lifterFrames,
-      frameSize ?? (liveSize ? { width: liveSize.frameWidth, height: liveSize.frameHeight } : null),
-      learnedSecondSkeletonFor(options?.liftName),
-    );
+    const appleFrameSize = frameSize ?? (liveSize ? { width: liveSize.frameWidth, height: liveSize.frameHeight } : null);
+    const second = await secondSkeleton.finish(lifterFrames, appleFrameSize, learnedSecondSkeletonFor(options?.liftName));
     const rawFrames = second.frames;
     // THE OBJECT DETECTOR'S SURE FRAMES, marked for training (detector-teaching.ts): read off
     // Apple's own frames, where the detector ran, on the saved clip's clock.
@@ -662,6 +672,19 @@ export function useAvBodyTracking(active: boolean, orientation?: "portrait" | "l
       detectorTeaching: detectorTeachingFrames(lifterFrames, options?.trackingMode, clipOffset),
     };
     logDebug("CAM", describeSecondSkeleton(second.report));
+    // THE THIRD SKELETON READS NOW, inside its own budget, on Apple's own frames (never the joined
+    // ones) and on MediaPipe's picture and clock. Its report goes into the diagnostics and nowhere
+    // else: the take's frames, reps and scale are exactly what they would be without it.
+    const third = await thirdSkeleton.finish({
+      appleFrames: lifterFrames,
+      frameSize: appleFrameSize,
+      transform: second.report.agreement.usable ? (second.report.agreement.transform ?? "same") : "same",
+      clockOffsetSeconds: clipOffset,
+      mediapipeFrames: second.mediapipeFrames,
+      rememberedLegMetres: rememberedLegMetresFrom(options?.bodyModel),
+    });
+    recordingStats = { ...recordingStats, thirdSkeleton: third };
+    logDebug("CAM", describeThirdSkeleton(third));
     if (salvagedFrames) {
       setAnalyzedFrames(rawFrames.length);
     } else if (recordingStats.analysisPath === "live") {

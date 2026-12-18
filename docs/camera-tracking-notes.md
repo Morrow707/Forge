@@ -16,6 +16,16 @@ See the RULE #1 section at the top of CLAUDE.md for the full statement.
 
 ## STATUS BOARD -- READ THIS FIRST ON ANY CALIBRATION DAY (updated 2026-12-17, round forty-two: back squat, RDL, box jump)
 
+**2026-12-18: RTMPOSE IS A THIRD SKELETON ON EVERY NATIVE TRACKER'S SAVED CLIP. RECORDED ONLY; IT DOES NOT VOTE YET.**
+After Apple and MediaPipe, RTMPose-m (body7, `client/public/models/rtmpose-m-body7.onnx`, 27MB) reads the saved copy
+cropped around Apple's joints, inside an 8s budget (`third-skeleton-runner.ts`), and writes `recording.thirdSkeleton`:
+reads made, both-wrists-seen share, longest unseen per joint, the leg ruler (hip-knee + knee-ankle, median, in trace
+units), `legRulerScale` (remembered thigh + shin over it, only once both bones have settled) and its wrists against
+Apple's and MediaPipe's. Nothing reads it (`the-third-skeleton-never-votes.test.ts`). Why: on two 0.5x RDL sets it saw both
+wrists on 73-76% of frames where MediaPipe saw 16-25%, and the leg ruler read -4.0/-4.3% where the shipped scale read
++14.8/+1.2% (two takes: Rule #6). Next: read `legRulerScale` beside the shipped scale on the ledger; read `framesRead` and
+`readMs` on the first phone take (8s at ~200ms a read is about 40 reads). Not run on a phone.
+
 **THE LEGS ARE PINNED UNTIL THEY ARE FILMED AGAIN (Scott, 2026-12-17: "make sure the fixes you did today last until
 Monday. They haven't been and we've been going in circles").** `the-legs-hold-until-they-are-filmed-again.test.ts`
 replays every 12-17 squat and RDL take and fails if its reps, range, mean or peak move, or if a leg lift's own settings

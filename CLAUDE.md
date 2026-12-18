@@ -9520,3 +9520,13 @@ knows Smith Machine, Safety Squat Bar, Flywheel, GHD, Stability Ball, Slider, Hu
   added by the session's network proxy (request_credential for forgeperformancesystems.com), so it is never in the repo,
   a log or a chat. Every read is in the record-access log. Clips pulled for a test stay in the session scratchpad and are
   deleted after; never into the repo or Roboflow. `the-own-clip-reader-sees-one-account.itest.ts`. Server only.
+- **2026-12-18: RTMPOSE, A THIRD SKELETON, RECORDED ONLY.** Scott approved. Every native tracker's saved clip is read by
+  RTMPose-m (OpenMMLab, Apache-2.0; `client/public/models/rtmpose-m-body7.onnx`, weights stored float16, see the README
+  beside it) after Apple and MediaPipe, cropped around Apple's joints, in an 8s budget, through onnxruntime-web
+  (`third-skeleton.ts` pure, `third-skeleton-runner.ts`, `rtmpose-reader.ts` loaded on demand, started in
+  `use-av-body-tracking.ts`). It writes `recording.thirdSkeleton` (schema declared): wrists seen, longest unseen per joint,
+  the leg ruler in trace units, `legRulerScale` once thigh and shin have settled, and agreement with Apple's and
+  MediaPipe's wrists. **It votes in nothing**: `the-third-skeleton-never-votes.test.ts` fails if any file but the ones that
+  build, carry or declare it names it. A failure or a slow phone records why; the take saves as before. Whether the leg
+  ruler earns a vote is decided on the accuracy ledger, not on the two takes that motivated it. Not run on a phone.
+
