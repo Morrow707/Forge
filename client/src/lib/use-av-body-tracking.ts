@@ -275,7 +275,9 @@ export function useAvBodyTracking(active: boolean, orientation?: "portrait" | "l
       // Deliberately narrow: this is the capture geometry and the white-balance/focus modes
       // beside it, not the per-frame telemetry, which would bury the console in seconds.
       for (const line of lines) {
-        if (!/^(activeFormat set:|focus\/exposure mode set:)/.test(line)) continue;
+        // And the Record-time camera events (2026-12-18, build 982's black take): the LiDAR
+        // pause, the camera coming back, an interruption, a session error. Each happens once a take.
+        if (!/^(activeFormat set:|focus\/exposure mode set:|lidar:|capture session interrupted|AVCaptureSessionRuntimeError|multicam test)/.test(line)) continue;
         if (mirroredDiagRef.current.has(line)) continue;
         mirroredDiagRef.current.add(line);
         logDebug("CAM", line);

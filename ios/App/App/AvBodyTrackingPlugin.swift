@@ -597,6 +597,13 @@ public class AvBodyTrackingPlugin: CAPPlugin, CAPBridgedPlugin, AVCaptureFileOut
                 self, selector: #selector(self.handleRuntimeError(_:)),
                 name: .AVCaptureSessionRuntimeError, object: session
             )
+            // WHY THE PREVIEW WENT BLACK (2026-12-18, build 982: black from Record to Stop, no
+            // video). An interruption had no observer, so nothing could say whether another
+            // session took the camera. Records only.
+            NotificationCenter.default.addObserver(
+                self, selector: #selector(self.handleInterruption(_:)),
+                name: .AVCaptureSessionWasInterrupted, object: session
+            )
 
             self.applyHighestFrameRate(to: captureDevice)
             self.applyContinuousFocusAndExposure(to: captureDevice)
@@ -661,6 +668,14 @@ public class AvBodyTrackingPlugin: CAPPlugin, CAPBridgedPlugin, AVCaptureFileOut
         notifyListeners("sessionError", data: ["message": message])
     }
 
+    /// The wait before asking a camera that did not restart after the LiDAR pause to start again.
+    private static let cameraRestartRetrySeconds: TimeInterval = 0.3
+
+    @objc private func handleInterruption(_ notification: Notification) {
+        let raw = (notification.userInfo?[AVCaptureSessionInterruptionReasonKey] as? NSNumber)?.intValue ?? -1
+        logDiag("capture session interrupted: reason=\(raw)")
+    }
+
     @objc func stop(_ call: CAPPluginCall) {
         DispatchQueue.main.async {
             self.telemetryTimer?.invalidate()
@@ -688,6 +703,7 @@ public class AvBodyTrackingPlugin: CAPPlugin, CAPBridgedPlugin, AVCaptureFileOut
             }
             if let session = self.session {
                 NotificationCenter.default.removeObserver(self, name: .AVCaptureSessionRuntimeError, object: session)
+                NotificationCenter.default.removeObserver(self, name: .AVCaptureSessionWasInterrupted, object: session)
                 Self.sessionQueue.async {
                     session.stopRunning()
                 }
@@ -1706,15 +1722,49 @@ public class AvBodyTrackingPlugin: CAPPlugin, CAPBridgedPlugin, AVCaptureFileOut
                     // The dialog may have closed during the scan: never restart a session that
                     // stop() has already torn down.
                     let stillCurrent = DispatchQueue.main.sync { self.session === session }
-                    // The 0.5x-with-LiDAR test, once per app launch, while the main session is
-                    // already paused for the scan (see AvMultiCamProbe). Never stops the take.
-                    if stillCurrent, AvMultiCamProbe.liveResult == nil {
-                        let live = AvMultiCamProbe().runLiveTry()
-                        AvMultiCamProbe.liveResult = live
-                        let note = live["note"] as? String ?? ""
-                        DispatchQueue.main.async { self.logDiag("multicam test: \(note) \(live)") }
+                    // THE LIVE 0.5x-WITH-LiDAR TRY NO LONGER RUNS HERE (2026-12-18). Build 982, first
+                    // take after a launch, camera on 1x: the preview went black and no video was
+                    // recorded. The try opened the 0.5x camera and the LiDAR camera, which shares
+                    // the 1x sensor, in a second session in the middle of the athlete's take. Its
+                    // answer was already in (0.5x beside LiDAR runs at 60fps on this phone), and a
+                    // test may never cost a take (Rule #1). The phone's camera list is still
+                    // recorded at every take (AvMultiCamProbe.capabilities, reads only).
+                    if stillCurrent {
+                        // GIVE THE 1x SENSOR BACK BEFORE THE CAMERA STARTS AGAIN (2026-12-18). The
+                        // LiDAR camera is built on the 1x sensor and the scan set its own format on
+                        // it. Started on 0.5x, filming never touched that sensor; started on 1x
+                        // (build 982), the preview went black from Record to Stop and no video
+                        // was saved. The filming format is put back unconditionally, while the
+                        // camera is still stopped, not only when the format object differs.
+                        if let device = device, let savedFormat = savedFormat {
+                            do {
+                                try device.lockForConfiguration()
+                                device.activeFormat = savedFormat
+                                if let d = savedMinDuration { device.activeVideoMinFrameDuration = d }
+                                if let d = savedMaxDuration { device.activeVideoMaxFrameDuration = d }
+                                if let z = savedZoom { device.videoZoomFactor = z }
+                                device.unlockForConfiguration()
+                            } catch {
+                                DispatchQueue.main.async {
+                                    self.logDiag("lidar: could not give the filming format back: \(error.localizedDescription)")
+                                }
+                            }
+                        }
+                        session.startRunning()
+                        // A camera that did not come back gets one more try before the take
+                        // starts: a take filmed into a stopped camera saves no video (Rule #1).
+                        if !session.isRunning {
+                            Thread.sleep(forTimeInterval: Self.cameraRestartRetrySeconds)
+                            session.startRunning()
+                        }
+                        // Said out loud: whether the filming camera really came back after the
+                        // LiDAR pause, so a black take names its cause in the debug console.
+                        let running = session.isRunning
+                        let interrupted = session.isInterrupted
+                        DispatchQueue.main.async {
+                            self.logDiag("lidar: filming camera restarted running=\(running) interrupted=\(interrupted) after \(note)")
+                        }
                     }
-                    if stillCurrent { session.startRunning() }
                     DispatchQueue.main.async {
                         self.activeLidarScan = nil
                         guard stillCurrent else {

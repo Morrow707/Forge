@@ -51,11 +51,13 @@ describe("the 0.5x-with-LiDAR test", () => {
     expect(preview).toMatch(/lidarScene, multiCam \} \}/);
   });
 
-  it("runs the live try inside the floor scan's pause, before the main session starts again", () => {
-    const at = SWIFT.indexOf("AvMultiCamProbe().runLiveTry()");
-    const restart = SWIFT.indexOf("if stillCurrent { session.startRunning() }");
-    expect(at).toBeGreaterThan(0);
-    expect(restart).toBeGreaterThan(at);
+  // Build 982, 2026-12-18: run at the first take of a launch with the camera on 1x, the live try
+  // left the preview black and the take recorded no video. A test may never cost a take, so
+  // nothing on the recording path may start it (comments stripped, so this note cannot hide one).
+  it("is never started during a take", () => {
+    const code = SWIFT.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\/\/.*$/gm, "");
+    expect(code).not.toMatch(/\.runLiveTry\(\)/);
+    expect(code).toMatch(/if stillCurrent \{[\s\S]*?session\.startRunning\(\)/);
   });
 
   it("guards every add with its canAdd check, so a refusal is a sentence and never a crash", () => {
