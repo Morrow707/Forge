@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { startThirdSkeleton, THIRD_SKELETON_BUDGET_MS, type ThirdSkeletonReader } from "./third-skeleton-runner";
+import { BUDGET_POLL_MS, startThirdSkeleton, THIRD_SKELETON_BUDGET_MS, type ThirdSkeletonReader } from "./third-skeleton-runner";
 import { COCO_KEYPOINTS, type Crop } from "./third-skeleton";
 import type { PoseFrame as NativePoseFrame } from "./native-av-preview";
 
@@ -118,6 +118,31 @@ describe("the third skeleton's runner", () => {
       expect(report.cutShortByBudget).toBe(true);
       expect(report.framesRead).toBe(FAST_READS);
     } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("ends within one poll of the deadline when the timers run late (row left sets 7 and 9, 12-18: 83s and 161s)", async () => {
+    vi.useFakeTimers();
+    try {
+      const fake = fakeReader(() => new Promise(() => {}));
+      const run = startThirdSkeleton(Promise.resolve(new Blob()), fake.open);
+      await vi.advanceTimersByTimeAsync(1);
+      let settled = false;
+      const done = run.finish(input()).then((r) => {
+        settled = true;
+        return r;
+      });
+      await vi.advanceTimersByTimeAsync(BUDGET_POLL_MS);
+      // The phone's clock moved past the budget while no timer fired (a busy phone).
+      const now = performance.now();
+      const later = now + THIRD_SKELETON_BUDGET_MS + STOP_GRACE_MS + 1;
+      vi.spyOn(performance, "now").mockReturnValue(later);
+      await vi.advanceTimersByTimeAsync(BUDGET_POLL_MS + 1);
+      expect(settled).toBe(true);
+      expect((await done).cutShortByBudget).toBe(true);
+    } finally {
+      vi.restoreAllMocks();
       vi.useRealTimers();
     }
   });

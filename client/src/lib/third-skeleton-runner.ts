@@ -64,6 +64,14 @@ export type ThirdSkeletonRun = {
 
 const message = (err: unknown) => (err instanceof Error ? err.message : String(err));
 const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
+/** THE BUDGET IS THE PHONE'S CLOCK, NOT ONE TIMER (2026-12-18). A single 10s setTimeout ran late
+ *  while the phone was busy (the camera up for the next take): row left sets 7 and 9 waited 83s and
+ *  161s for a recorded-only skeleton. Waiting in short steps that each re-read performance.now()
+ *  ends within one step of the deadline however late the timers fire. */
+export const BUDGET_POLL_MS = 250;
+async function untilClock(at: number): Promise<void> {
+  while (performance.now() < at) await sleep(Math.min(BUDGET_POLL_MS, Math.max(0, at - performance.now())));
+}
 
 /** A report with nothing read, and why. */
 export function emptyThirdSkeletonReport(
@@ -142,7 +150,7 @@ export function startThirdSkeleton(
       const elapsed = () => Math.round(performance.now() - startedAt);
       const empty = (why: string) => emptyThirdSkeletonReport(why, elapsed(), input.transform, input.clockOffsetSeconds);
       try {
-        const opened = await Promise.race([opening, sleep(THIRD_SKELETON_BUDGET_MS).then(() => "not ready")]);
+        const opened = await Promise.race([opening, untilClock(finishAt + THIRD_SKELETON_BUDGET_MS).then(() => "not ready")]);
         if (opened === "not ready") {
           abandoned = true;
           cleanUp();
@@ -167,7 +175,7 @@ export function startThirdSkeleton(
           if (!crop) return false;
           framesWithBox += 1;
           const keypoints = await active.readAt(t - input.clockOffsetSeconds, crop);
-          if (stopped) return true;
+          if (stopped || performance.now() > deadline + STOP_GRACE_MS) return true;
           framesRead += 1;
           if (keypoints) reads.push({ t, keypoints });
           return false;
@@ -175,7 +183,7 @@ export function startThirdSkeleton(
         const msLeft = Math.max(0, deadline - performance.now());
         const cutShort = await Promise.race([
           reading,
-          sleep(msLeft + STOP_GRACE_MS).then(() => {
+          untilClock(performance.now() + msLeft + STOP_GRACE_MS).then(() => {
             stopped = true;
             return true;
           }),
