@@ -99,6 +99,14 @@
       "from": 0.8,
       "to": 0.85,
       "why": "Round forty-three. Average 8.98% -> 8.96%, wobble 13.83% -> 13.81%, held out 8.96%, over 41 sets."
+    },
+    {
+      "date": "2026-12-18",
+      "lift": "Dumbbell Shoulder Press",
+      "field": "heightRulerUncertainty",
+      "from": 0.4,
+      "to": 0.42,
+      "why": "Round forty-three. Average 9.32% -> 9.29%, wobble 9.28% -> 9.27%, held out 9.29%, over 22 sets."
     }
   ]
 }

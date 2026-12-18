@@ -459,7 +459,7 @@ export const FITTED_OVERRIDES: Record<string, Partial<CameraTunables>> = {
   "Pendlay Row": { depthRulerUncertainty: 0.6 },
   "Dumbbell Shoulder Press": {
     biacromialToleranceFraction: 0.8,
-    heightRulerUncertainty: 0.4,
+    heightRulerUncertainty: 0.42,
     depthRulerUncertainty: 0.8,
     body3DCorrectedUncertainty: 0.07,
     driveOnsetFraction: 0,
@@ -872,6 +872,7 @@ export const FITTED_OVERRIDE_EVIDENCE: Record<string, string> = {
     "correction. Replayed through reconcileScaleEstimates on all four; no squat, RDL or bench row " +
     "moves, since each reads its own record.",
   "Dumbbell Shoulder Press":
+    "2026-12-18, round forty-three (RULE #7), five sets, 30lb x8, build 984, every set 8 of 8. OVR (Push Press, 11 reps, the first 3 set-up on Scott's word) reps 4-11. Range +13.2/+13.0/-0.4/+8.5/+15.9% with the rep-by-rep shape matching the sensor; LiDAR applied its learned version (lidar-dumbbell-shoulder-press-v1). STEP through the gate: heightRulerUncertainty 0.4 -> 0.42, average 9.32% -> 9.29%, wobble 9.28% -> 9.27%, held out 9.29%, over 22 sets; 0.45 also passes and is the next step. " +
     "2026-12-15, the step gate: biacromialToleranceFraction 0.4 -> 0.8 across every press set on record. Average 9.35% -> 9.06%, wobble 10.02% -> 9.98%, held out 9.06%, over 17 sets. 2026-12-15, round forty-one (RULE #7), set 2, build 959, 30lb. OVR (Push Press) reps 4-11 (the first 3 set-ups): 53.34cm, " +
     "0.925, 1.441. As filmed 7 of 8 at 64-68cm each, 66.1cm (+23.9%), 1.17, 1.85: press 1 rose glued to the clean and the " +
     "set-down read as two more reps; the count-met rescue refused the candidate that cut both (8, nearer the count) because it " +

@@ -62,7 +62,7 @@
   },
   "Dumbbell Shoulder Press": {
    "biacromialToleranceFraction": 0.8,
-   "heightRulerUncertainty": 0.4,
+   "heightRulerUncertainty": 0.42,
    "depthRulerUncertainty": 0.8,
    "body3DCorrectedUncertainty": 0.07,
    "driveOnsetFraction": 0,

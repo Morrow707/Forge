@@ -55,7 +55,7 @@ const BENCH_DRIVE_ONSET = 0.01; // 0.03 until round thirty-five (2026-12-08)
 const ROW_DEPTH_UNCERTAINTY = 0.4;
 const ROW_DRIVE_ONSET = 0.02;
 const PRESS_SHOULDER_TOLERANCE = 0.8; // 0.8 from the step gate (2026-12-15); 0.4 round fourteen
-const PRESS_HEIGHT_UNCERTAINTY = 0.4;
+const PRESS_HEIGHT_UNCERTAINTY = 0.42; // 0.42 round forty-three (2026-12-18); 0.4 before
 const PRESS_DEPTH_UNCERTAINTY = 0.8; // 0.8 from round forty-one (2026-12-15)
 const PRESS_DRIVE_ONSET = 0.02;
 // Round nineteen (2026-11-17) moved the bench's 3D-pose uncertainty 0.25 -> 0.35; only its window stands.
@@ -73,8 +73,8 @@ const PRESS_OWN = {
 };
 /** liveErrorPct on each ledger row at the lift's own record (as filmed in the comment). */
 const BENCH_11_10_LIVE = -0.41; // -0.41 after round forty (bench shoulder floor 0.18); 0.27 after round thirty-six (bench depth 0.11); 1.35 before
-const PRESS_11_10_LIVE = 21.05; // 21.05 after the step gate (press shoulder floor 0.8); 21.61 after round forty-one (press depth 0.8); 21.79 after round thirty-seven (press 3D 0.07); 21.27 after round thirty-six (press 3D 0.06); 20.63 before
-const PRESS_11_06_LIVE = 14.97; // 14.97 after the step gate (press shoulder floor 0.8); 16.45 after round forty-one (press depth 0.8); 16.53 after round thirty-seven (press 3D 0.07); 15.74 after round thirty-six (press 3D 0.06); 14.76 before
+const PRESS_11_10_LIVE = 20.98; // 21.05 before round forty-three's press height 0.42; 21.05 after the step gate (press shoulder floor 0.8); 21.61 after round forty-one (press depth 0.8); 21.79 after round thirty-seven (press 3D 0.07); 21.27 after round thirty-six (press 3D 0.06); 20.63 before
+const PRESS_11_06_LIVE = 14.89; // 14.97 before round forty-three's press height 0.42; 14.97 after the step gate (press shoulder floor 0.8); 16.45 after round forty-one (press depth 0.8); 16.53 after round thirty-seven (press 3D 0.07); 15.74 after round thirty-six (press 3D 0.06); 14.76 before
 const ROW_LEFT_11_10_LIVE = -10.15; // -10.29 before round forty-three's row depth 0.85; -10.29 after the step gate (row depth 0.8); -10.89 after round forty-one's 3D 0.196; -10.58 after round thirty-three; -10.87 after thirty-two's depth 0.6; -11.23 after thirty-one's 3D 0.198; -10.93 after twenty-nine's shoulder floor 0.25; -9.5 after twenty-eight's shoulder floor 0.24; -10.93 after twenty-seven's depth 0.55; -10.57 after twenty-six's 0.25; -9.0; -4.38 after round fourteen, -2.65 after sixteen, -6.08 after nineteen's shoulder floor 0.22, -7.66 after twenty's 0.23, -9.15 after twenty-one's 0.24
 const ROW_RIGHT_11_10_LIVE = 3.67; // 3.67 after the step gate (row depth 0.8); 3.51 after round forty-one's 3D 0.196; 3.81 after round thirty-three; +3.73 after thirty-two's depth 0.6; +3.64 after thirty-one's 3D 0.198; +3.93 after twenty-nine; +5.18 after twenty-eight; +3.93 after twenty-seven; +4.02 after twenty-six; +9.2; +10.53 after round fourteen, +11.0 after sixteen, +7.98 after nineteen, +6.59 after twenty, +5.27 after twenty-one
 const LIVE_ERROR_PCT: Record<string, number> = {

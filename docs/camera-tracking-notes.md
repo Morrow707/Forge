@@ -34,6 +34,11 @@ set 5 8 and 8. Press skips its first 3 reps (its OVR screens not yet in). Fixtur
   (41 sets, 8.98% -> 8.96%). The left arm's middle pulls read 7-16% long while the right matches (pair 5 right +0.6%): no
   ruler setting separates the arms (LiDAR at the feet leads both) and the left has scattered -12% to +9% across days. Next
   row take: LiDAR at the working wrist beside the half-shoulder model.
+- **Dumbbell press (OVR "Push Press", 11 reps, first 3 skipped): every set 8 of 8, rep shape matches the sensor.** Range
+  +13.2/+13.0/-0.4/+8.5/+15.9%, mean +5..+20%, peak +6..+27%: a size error on four of five sets. Step through the gate:
+  heightRulerUncertainty 0.4 -> 0.42 (22 sets, 9.32% -> 9.29%; 0.45 also passes). The phone APPLIED the press's learned LiDAR
+  version, so its ledger rows carry LiDAR's raw reading (scaleBeforeLearning) and lidarVersionAsFilmed -- the corrected
+  value with the version set would apply it twice (+40-50%).
 - **RTMPose's 8s budget is a timer and it ran late:** row left sets 7 and 9 waited 83s and 161s (readMs), every other take
   ~8s at ~100 frames. The take is held while it runs; while the camera is up for the next take the timer is throttled.
   FIXED the same day: the budget waits in 250ms steps on performance.now() (third-skeleton-runner.ts).

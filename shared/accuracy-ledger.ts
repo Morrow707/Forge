@@ -1135,7 +1135,7 @@ export const ACCURACY_LEDGER: readonly LedgerRow[] = [
     shippedScaleX1000: 2.979875841056815,
     reportedRomCm: 85.6,
     sensorRomCm: 58.24,
-    liveErrorPct: 14.97,
+    liveErrorPct: 14.89,
     notes:
       "35lb x8 beside the OVR (its \"Push Press\" x10, reps 1-2 the set-up and ignored on Scott's word), " +
       "live path, 7 of 8, the first dumbbell press ever paired. Range of motion +47.0% as filmed and " +
@@ -1198,7 +1198,7 @@ export const ACCURACY_LEDGER: readonly LedgerRow[] = [
     shippedScaleX1000: 3.011823293512697,
     reportedRomCm: 80,
     sensorRomCm: 54.61,
-    liveErrorPct: 21.05,
+    liveErrorPct: 20.98,
     notes:
       "30lb beside the OVR (its \"Push Press\" x12, reps 1-4 the set-up and ignored on Scott's word: \"the .91 " +
       "seems like the start\"), live path, 8 of 8. Range of motion +46.5% as filmed -- the same +47% as 11-06, " +
@@ -1299,7 +1299,7 @@ export const ACCURACY_LEDGER: readonly LedgerRow[] = [
     shippedScaleX1000: 3.5634683803538096,
     reportedRomCm: 59.1,
     sensorRomCm: 53.7,
-    liveErrorPct: 0.55,
+    liveErrorPct: 0.48,
     notes:
       "30lb beside the OVR (its \"Push Press\" x11; the first rows are set-up and the set starts at the 0.92 rep " +
       "on Scott's word, which leaves eight, the eight logged), the first press on round fourteen's record " +
@@ -1325,7 +1325,7 @@ export const ACCURACY_LEDGER: readonly LedgerRow[] = [
     shippedScaleX1000: 2.92842384910565,
     reportedRomCm: 60.8,
     sensorRomCm: 53.91,
-    liveErrorPct: 5.79,
+    liveErrorPct: 5.71,
     notes:
       "30lb beside the OVR (its \"Push Press\" x11; the first three set-up on Scott's word, the eight from the 1.07 rep " +
       "read), build 732, live path, 7 of 8. Range of motion +12.8% as filmed. The 3D pair again the lowest " +
@@ -1693,7 +1693,7 @@ liveErrorPct: -0.38,
     shippedScaleX1000: 3.078943028685303,
     reportedRomCm: 62.5,
     sensorRomCm: 57.28,
-    liveErrorPct: 5.85,
+    liveErrorPct: 5.78,
     notes:
       "30lb x 8; the OVR (labelled Push Press) counted 11 and its first 3 are setup reps (Scott), so reps 4-11: range 22.55in, mean 1.02, peak 1.59. Forge found 7 of 8 reps; range 62.5cm against 57.28cm (+9.1% as filmed), " +
       "mean 1.11, peak 2. Round nineteen.",
@@ -2267,7 +2267,7 @@ liveErrorPct: -0.38,
     shippedScaleX1000: 3.71340390851876,
     reportedRomCm: 60.1,
     sensorRomCm: 53.76,
-    liveErrorPct: 11.55,
+    liveErrorPct: 11.47,
     notes:
       "Set 3 at 0.5x on build 838, 30lb x 10 with 2 set-up reps: OVR reps 3-10, 21.16in = 53.76cm, mean 1.01, peak 1.53. Range 60.1cm " +
       "(+11.8% as filmed), mean 1.16, peak 1.73, 7 of 8, file path, 8 dropouts. The depth ruler read 1.59x the bones after the lens fix " +
@@ -2339,7 +2339,7 @@ liveErrorPct: -0.38,
     shippedScaleX1000: 3.2405300578468898,
     reportedRomCm: 65.6,
     sensorRomCm: 53.47,
-    liveErrorPct: 22.7,
+    liveErrorPct: 22.58,
     notes:
       "Set 4 at 0.5x on build 840, 30lb x12 with 4 set-up reps: OVR reps 5-12, 21.05in = 53.47cm, mean 1.03, peak 1.57. Range 65.6cm " +
       "(+22.7% as filmed), mean 1.32, peak 1.96, 8 of 8, file path. Every ruler read above the scale the sensor needs. " +
@@ -2822,7 +2822,7 @@ liveErrorPct: -0.38,
     shippedScaleX1000: 3.377894393533609,
     reportedRomCm: 59.1,
     sensorRomCm: 53.37,
-    liveErrorPct: 8.92,
+    liveErrorPct: 8.86,
     notes:
       "Round thirty-six, 30lb dumbbells, set 2, build 929. OVR 13 reps: the first 3 and the last are not the set (Scott), reps 4-12, " +
       "21.01in = 53.37cm, mean 0.962, peak 1.428. Nine working reps were done and 8 logged, so Forge kept 8: 59.1cm (+10.7%), mean " +
@@ -3970,6 +3970,142 @@ liveErrorPct: -0.38,
       "Round forty-three, 70lb x 8, right arm, pair 5, 8 of 8. OVR (Scott's rules: right first; sets 1-2 right skip rep 1 " +
       "and left the last 8; set 3 skips the half rep; set 4 skips rep 1; set 5 8 and 8) 54.51cm, mean 1.110, peak 1.740. " +
       "Forge 54.5cm, mean 1.09, peak 1.73, at the working hand's scale.",
+  },
+  // ROUND FORTY-THREE, 2026-12-18, DUMBBELL SHOULDER PRESS 30lb x8, FIVE SETS, BUILD 984.
+  {
+    id: "2026-12-18-dumbbell-shoulder-press-set-1",
+    date: "2026-12-18",
+    build: 984,
+    exercise: "Dumbbell Shoulder Press",
+    filmedOnCommit: "dd3b4a68",
+    candidates: [
+      { source: "lidar", scaleX1000: 1.9542973419853167 },
+      { source: "body_3d", scaleX1000: 2.42087 },
+      { source: "depth", scaleX1000: 2.8805 },
+      { source: "body_model", scaleX1000: 2.4471 },
+      { source: "height", scaleX1000: 3.19944 },
+      { source: "shoulder_width", scaleX1000: 3.28302 },
+    ],
+    uncertaintiesAsFilmed: { lidar: 0.12910478844333642, body_3d: 0.07, depth: 0.8, body_model: 0.3, height: 0.4, shoulder_width: 0.8 },
+    heightRulerVotedAsFilmed: true,
+    shoulderSpanSpreadFraction: 0.079,
+    lidarReadAt: "over_the_feet",
+    lidarVersionAsFilmed: "lidar-dumbbell-shoulder-press-v1",
+    shippedScaleX1000: 2.4863820981680798,
+    reportedRomCm: 55.3,
+    sensorRomCm: 48.86,
+    liveErrorPct: 13.11,
+    notes:
+      "Round forty-three, 30lb x 8, set 1, 8 of 8. OVR (Push Press, 11 reps, the first 3 set-up on Scott's word) reps 4-11 " +
+      "48.86cm, mean 1.002, peak 1.475. Forge 55.3cm, mean 1.19, peak 1.84.",
+  },
+  {
+    id: "2026-12-18-dumbbell-shoulder-press-set-2",
+    date: "2026-12-18",
+    build: 984,
+    exercise: "Dumbbell Shoulder Press",
+    filmedOnCommit: "dd3b4a68",
+    candidates: [
+      { source: "lidar", scaleX1000: 2.2586153616611093 },
+      { source: "body_3d", scaleX1000: 2.82879 },
+      { source: "depth", scaleX1000: 3.35197 },
+      { source: "body_model", scaleX1000: 2.7204 },
+      { source: "height", scaleX1000: 3.56653 },
+      { source: "shoulder_width", scaleX1000: 3.32177 },
+    ],
+    uncertaintiesAsFilmed: { lidar: 0.09253363129850334, body_3d: 0.07, depth: 0.8, body_model: 0.3, height: 0.4, shoulder_width: 0.8 },
+    heightRulerVotedAsFilmed: true,
+    shoulderSpanSpreadFraction: 0.097,
+    lidarReadAt: "over_the_feet",
+    lidarVersionAsFilmed: "lidar-dumbbell-shoulder-press-v1",
+    shippedScaleX1000: 2.9080021861273213,
+    reportedRomCm: 57.7,
+    sensorRomCm: 51.05,
+    liveErrorPct: 13.03,
+    notes:
+      "Round forty-three, 30lb x 8, set 2, 8 of 8. OVR (Push Press, 11 reps, the first 3 set-up on Scott's word) reps 4-11 " +
+      "51.05cm, mean 1.012, peak 1.490. Forge 57.7cm, mean 1.16, peak 1.84.",
+  },
+  {
+    id: "2026-12-18-dumbbell-shoulder-press-set-3",
+    date: "2026-12-18",
+    build: 984,
+    exercise: "Dumbbell Shoulder Press",
+    filmedOnCommit: "dd3b4a68",
+    candidates: [
+      { source: "lidar", scaleX1000: 2.436684027541453 },
+      { source: "body_3d", scaleX1000: 2.80281 },
+      { source: "depth", scaleX1000: 3.8299 },
+      { source: "body_model", scaleX1000: 2.84964 },
+      { source: "height", scaleX1000: 3.69475 },
+      { source: "shoulder_width", scaleX1000: 3.73103 },
+    ],
+    uncertaintiesAsFilmed: { lidar: 0.09455969866776034, body_3d: 0.07, depth: 0.8, body_model: 0.3, height: 0.4, shoulder_width: 0.8 },
+    heightRulerVotedAsFilmed: true,
+    shoulderSpanSpreadFraction: 0.094,
+    lidarReadAt: "over_the_feet",
+    lidarVersionAsFilmed: "lidar-dumbbell-shoulder-press-v1",
+    shippedScaleX1000: 2.980427530478349,
+    reportedRomCm: 51.1,
+    sensorRomCm: 51.31,
+    liveErrorPct: -0.41,
+    notes:
+      "Round forty-three, 30lb x 8, set 3, 8 of 8. OVR (Push Press, 11 reps, the first 3 set-up on Scott's word) reps 4-11 " +
+      "51.31cm, mean 1.070, peak 1.589. Forge 51.1cm, mean 1.12, peak 1.68.",
+  },
+  {
+    id: "2026-12-18-dumbbell-shoulder-press-set-4",
+    date: "2026-12-18",
+    build: 984,
+    exercise: "Dumbbell Shoulder Press",
+    filmedOnCommit: "dd3b4a68",
+    candidates: [
+      { source: "lidar", scaleX1000: 1.9046892476350337 },
+      { source: "body_3d", scaleX1000: 2.60638 },
+      { source: "depth", scaleX1000: 3.10654 },
+      { source: "body_model", scaleX1000: 2.52887 },
+      { source: "height", scaleX1000: 3.21211 },
+      { source: "shoulder_width", scaleX1000: 3.31923 },
+    ],
+    uncertaintiesAsFilmed: { lidar: 0.10349415874340838, body_3d: 0.07, depth: 0.8, body_model: 0.3, height: 0.4, shoulder_width: 0.8 },
+    heightRulerVotedAsFilmed: true,
+    shoulderSpanSpreadFraction: 0.074,
+    lidarReadAt: "over_the_feet",
+    lidarVersionAsFilmed: "lidar-dumbbell-shoulder-press-v1",
+    shippedScaleX1000: 2.6030790668587396,
+    reportedRomCm: 55.1,
+    sensorRomCm: 50.77,
+    liveErrorPct: 8.53,
+    notes:
+      "Round forty-three, 30lb x 8, set 4, 8 of 8. OVR (Push Press, 11 reps, the first 3 set-up on Scott's word) reps 4-11 " +
+      "50.77cm, mean 1.089, peak 1.586. Forge 55.1cm, mean 1.25, peak 1.95.",
+  },
+  {
+    id: "2026-12-18-dumbbell-shoulder-press-set-5",
+    date: "2026-12-18",
+    build: 984,
+    exercise: "Dumbbell Shoulder Press",
+    filmedOnCommit: "dd3b4a68",
+    candidates: [
+      { source: "lidar", scaleX1000: 2.340815893679022 },
+      { source: "body_3d", scaleX1000: 2.90636 },
+      { source: "depth", scaleX1000: 3.59481 },
+      { source: "body_model", scaleX1000: 2.84138 },
+      { source: "height", scaleX1000: 3.7353 },
+      { source: "shoulder_width", scaleX1000: 3.60163 },
+    ],
+    uncertaintiesAsFilmed: { lidar: 0.11471337836216351, body_3d: 0.07, depth: 0.8, body_model: 0.3, height: 0.4, shoulder_width: 0.8 },
+    heightRulerVotedAsFilmed: true,
+    shoulderSpanSpreadFraction: 0.091,
+    lidarReadAt: "over_the_feet",
+    lidarVersionAsFilmed: "lidar-dumbbell-shoulder-press-v1",
+    shippedScaleX1000: 2.9841705358890525,
+    reportedRomCm: 60.5,
+    sensorRomCm: 52.2,
+    liveErrorPct: 15.84,
+    notes:
+      "Round forty-three, 30lb x 8, set 5, 8 of 8. OVR (Push Press, 11 reps, the first 3 set-up on Scott's word) reps 4-11 " +
+      "52.20cm, mean 1.050, peak 1.565. Forge 60.5cm, mean 1.26, peak 1.99.",
   },
 ];
 
