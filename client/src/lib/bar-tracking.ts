@@ -89,7 +89,7 @@ export function workingHandForUnilateral(
 /** `repaired`: this point was drawn by a repair step, not read by a camera -- "s" the
  *  acceleration-spike repair, "x" an excursion that came back (2026-12-08). The 12-08 bench trace
  *  was 43% straight lines and nothing in the export said which step drew them. */
-export type TrackedPoint = { t: number; x: number; y: number; z: number; confidence?: number; source?: BarPointSource; equipmentY?: number; equipmentRawY?: number; repaired?: "s" | "x" };
+export type TrackedPoint = { t: number; x: number; y: number; z: number; confidence?: number; source?: BarPointSource; equipmentY?: number; equipmentRawY?: number; leftY?: number; rightY?: number; repaired?: "s" | "x" };
 
 // One entry per rep that had enough clean per-side pose data to trust a
 // left/right comparison -- see pose-tracking.ts's computeLegDriveAsymmetry.
@@ -243,7 +243,7 @@ export type RepBreakdown = {
  *  nothing in the export could say which points were carried -- this is that number. */
 /** `ey`: where the earned equipment put the bar on a frame the hands also answered (round
  *  twenty-three, 2026-11-20). Recorded, never used; see barPathPointSchema. */
-export type PathTracePoint = { t: number; x: number; y: number; c?: number; s?: BarPointSource; ey?: number; py?: number; r?: "s" | "x" };
+export type PathTracePoint = { t: number; x: number; y: number; c?: number; s?: BarPointSource; ey?: number; py?: number; ly?: number; ry?: number; r?: "s" | "x" };
 
 export type RepMetrics = {
   // Nullable because a lift can have a rep whose peak velocity is genuinely not measurable
@@ -428,6 +428,10 @@ export function buildPathTrace(
       // The equipment's own centre along the lift, earned or not (`ey` is only what an EARNED
       // box implies for the bar). Same origin and unit as y.
       ...(p.equipmentRawY != null ? { py: Math.round((p.equipmentRawY - origin.y) * 1000) / 10 } : {}),
+      // Each wrist on its own, same origin and unit as y (2026-12-18): when one side is hidden the
+      // set can be read from the side the camera saw clearly (chooseBarTrack).
+      ...(p.leftY != null ? { ly: Math.round((p.leftY - origin.y) * 1000) / 10 } : {}),
+      ...(p.rightY != null ? { ry: Math.round((p.rightY - origin.y) * 1000) / 10 } : {}),
       ...(p.repaired ? { r: p.repaired } : {}),
     }));
 }
@@ -1965,8 +1969,36 @@ export function repDistanceSpread(metrics: { repBreakdown: { romCm: number }[] }
 export const PLATE_TRACK_MIN_SHARE = 0.5;
 export const PLATE_TRACK_MIN_OFFSET_FRAMES = 15;
 
+/** ONE CLEAR SIDE IS ENOUGH (Scott, 2026-12-18: "You shouldn't need both wrists ... It should be
+ *  done for every body part for every lift"). Filmed from the foot of the bench at an angle, one
+ *  wrist went behind the knees at the bottom of every press and the camera guessed it; averaged
+ *  with the seen wrist, the two-hand point read reps of 26-68cm on a 35cm press (12-18 set 3). Read
+ *  from the seen wrist alone the same take read 23-28cm a rep. So when the two-hand reps are this
+ *  uneven, overwatch also reads the set from each wrist alone, moved onto the bar by the median
+ *  offset where both were seen, and keeps the track that meets the logged count with reps more
+ *  alike. Nothing is refused (Rule #1); a take whose hands read steadily is unchanged. */
+export const HANDS_UNEVEN_REP_SPREAD = 0.5;
+
+export function sideTrackPoints(points: TrackedPoint[], side: "left" | "right"): { points: TrackedPoint[]; offsetFrames: number } | null {
+  const own = (p: TrackedPoint) => (side === "left" ? p.leftY : p.rightY);
+  const offsets = points
+    .filter((p) => p.source === "b" && p.leftY != null && p.rightY != null)
+    .map((p) => p.y - (own(p) as number))
+    .sort((a, b) => a - b);
+  const withSide = points.filter((p) => own(p) != null);
+  if (offsets.length < PLATE_TRACK_MIN_OFFSET_FRAMES || withSide.length < points.length * PLATE_TRACK_MIN_SHARE) return null;
+  const offset = offsets[Math.floor(offsets.length / 2)];
+  return {
+    points: withSide.map((p) => ({ ...p, y: (own(p) as number) + offset, source: "w" as BarPointSource })),
+    offsetFrames: offsets.length,
+  };
+}
+
 export type BarTrackChoice = {
-  chosen: "hands" | "plate";
+  chosen: "hands" | "plate" | "left_wrist" | "right_wrist";
+  /** Each wrist read alone (2026-12-18); absent when the trace carried no per-wrist record. */
+  sideReps?: { left: number | null; right: number | null };
+  sideRepSpread?: { left: number | null; right: number | null };
   handsReps: number;
   plateReps: number | null;
   handsRepSpread: number | null;
@@ -2003,19 +2035,41 @@ export function chooseBarTrack(
     plateRepSpread: null,
     plateOffsetFrames: 0,
   };
-  if (loggedReps == null || loggedReps <= 0 || handsReps === loggedReps) return { metrics: hands, points, choice: base };
-  const plate = plateTrackPoints(points);
-  if (!plate) return { metrics: hands, points, choice: base };
-  const plateMetrics = summarize(plate.points);
-  const plateReps = plateMetrics?.repBreakdown.length ?? 0;
-  const plateRepSpread = plateMetrics ? repDistanceSpread(plateMetrics) : null;
-  const choice = { ...base, plateReps, plateRepSpread, plateOffsetFrames: plate.offsetFrames };
-  const plateWins =
-    plateMetrics != null &&
-    plateReps === loggedReps &&
-    (hands == null || (plateRepSpread != null && base.handsRepSpread != null && plateRepSpread < base.handsRepSpread));
-  return plateWins
-    ? { metrics: plateMetrics, points: plate.points, choice: { ...choice, chosen: "plate" } }
+  const handsUneven = base.handsRepSpread != null && base.handsRepSpread > HANDS_UNEVEN_REP_SPREAD;
+  if (loggedReps == null || loggedReps <= 0 || (handsReps === loggedReps && !handsUneven)) return { metrics: hands, points, choice: base };
+  let choice: BarTrackChoice = base;
+  let best: { metrics: RepMetrics; points: TrackedPoint[]; chosen: BarTrackChoice["chosen"]; spread: number } | null = null;
+  const consider = (metrics: RepMetrics | null, pts: TrackedPoint[], chosen: BarTrackChoice["chosen"], spread: number | null) => {
+    if (!metrics || spread == null || metrics.repBreakdown.length !== loggedReps) return;
+    if (best == null || spread < best.spread) best = { metrics, points: pts, chosen, spread };
+  };
+  if (handsReps !== loggedReps) {
+    const plate = plateTrackPoints(points);
+    if (plate) {
+      const plateMetrics = summarize(plate.points);
+      const plateReps = plateMetrics?.repBreakdown.length ?? 0;
+      const plateRepSpread = plateMetrics ? repDistanceSpread(plateMetrics) : null;
+      choice = { ...choice, plateReps, plateRepSpread, plateOffsetFrames: plate.offsetFrames };
+      consider(plateMetrics, plate.points, "plate", plateRepSpread);
+    }
+  }
+  const sideReps: { left: number | null; right: number | null } = { left: null, right: null };
+  const sideRepSpread: { left: number | null; right: number | null } = { left: null, right: null };
+  let anySide = false;
+  for (const side of ["left", "right"] as const) {
+    const track = sideTrackPoints(points, side);
+    if (!track) continue;
+    anySide = true;
+    const m = summarize(track.points);
+    sideReps[side] = m?.repBreakdown.length ?? 0;
+    sideRepSpread[side] = m ? repDistanceSpread(m) : null;
+    consider(m, track.points, side === "left" ? "left_wrist" : "right_wrist", sideRepSpread[side]);
+  }
+  if (anySide) choice = { ...choice, sideReps, sideRepSpread };
+  const chosen = best as { metrics: RepMetrics; points: TrackedPoint[]; chosen: BarTrackChoice["chosen"]; spread: number } | null;
+  const wins = chosen != null && (hands == null || (base.handsRepSpread != null && chosen.spread < base.handsRepSpread));
+  return wins && chosen
+    ? { metrics: chosen.metrics, points: chosen.points, choice: { ...choice, chosen: chosen.chosen } }
     : { metrics: hands, points, choice };
 }
 

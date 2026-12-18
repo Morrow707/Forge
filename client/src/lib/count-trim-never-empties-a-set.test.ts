@@ -146,6 +146,12 @@ describe("the count-trim removes surplus and never a set", () => {
     // chooseTheLifter blanked when the lifter came apart in two pieces with a second person in view
     // (fixed the same round: a piece sharing few frames with the lifter is the lifter).
     "ovr-2026-12-04-export.json:2026-12-04 Bench Press set 1": 5,
+    // Round forty-three (2026-12-18, the bench filmed from the foot end at an angle): set 4 finds 7
+    // of 8. One wrist was behind the knees at the bottom of every press, the hands' reps read
+    // 25-59cm, and the first press was a 1.5s stay at the chest the segmenter took as a lead-in.
+    // The left wrist alone reads that take at 6 steady reps; the new per-wrist record (ly/ry) is
+    // what lets the next take be read from the seen side (chooseBarTrack).
+    "ovr-2026-12-18-export.json:2026-12-18-bench-set-4": 7,
   };
 
   it.each(

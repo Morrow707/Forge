@@ -9691,6 +9691,10 @@ export const barPathPointSchema = z.object({
   // The equipment's own centre along the lift on this frame, earned or not, same units and
   // origin as y (2026-12-08): the bench could not say whether its plate or its wrists were wrong.
   py: z.number().optional(),
+  // Each wrist on its own on this frame, same units and origin as y (2026-12-18): a set filmed
+  // with one wrist hidden is read from the side the camera saw clearly (chooseBarTrack).
+  ly: z.number().optional(),
+  ry: z.number().optional(),
   // Drawn by a repair step, not read by a camera: "s" spike repair, "x" an excursion that came
   // back (bar-tracking.ts, 2026-12-08).
   r: z.enum(["s", "x"]).optional(),
@@ -10957,12 +10961,14 @@ export const trackingDiagnosticsSchema = z.object({
       // Which track overwatch read the set from, 2026-12-15 (chooseBarTrack in bar-tracking.ts).
       barTrack: z
         .object({
-          chosen: z.enum(["hands", "plate"]),
+          chosen: z.enum(["hands", "plate", "left_wrist", "right_wrist"]),
           handsReps: z.number(),
           plateReps: z.number().nullable(),
           handsRepSpread: z.number().nullable(),
           plateRepSpread: z.number().nullable(),
           plateOffsetFrames: z.number(),
+          sideReps: z.object({ left: z.number().nullable(), right: z.number().nullable() }).optional(),
+          sideRepSpread: z.object({ left: z.number().nullable(), right: z.number().nullable() }).optional(),
         })
         .optional(),
       handChecks: z

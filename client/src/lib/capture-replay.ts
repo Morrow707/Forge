@@ -163,6 +163,9 @@ function toTrackedPoints(trace: PathTracePoint[]): TrackedPoint[] {
     // reads neither.
     ...(p.s ? { source: p.s } : {}),
     ...(p.py != null ? { equipmentRawY: p.py / TRACE_CM_PER_METRE } : {}),
+    // Each wrist on its own (2026-12-18), so the replay can read a one-clear-side set as the phone does.
+    ...(p.ly != null ? { leftY: p.ly / TRACE_CM_PER_METRE } : {}),
+    ...(p.ry != null ? { rightY: p.ry / TRACE_CM_PER_METRE } : {}),
   }));
 }
 

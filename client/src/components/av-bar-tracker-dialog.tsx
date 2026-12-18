@@ -2485,6 +2485,11 @@ export function AvBarTrackerDialog({
           // The equipment's own centre on this frame, earned or not, so its path can be read
           // against the hands' offline (the 12-08 bench could not say which of the two was wrong).
           ...(equipmentPoint ? { equipmentRawY: verticalSign * equipmentPoint.y } : {}),
+          // Each wrist on its own, so overwatch can read the set from the side it saw clearly when
+          // the other was hidden (chooseBarTrack, 2026-12-18). Not on a one-arm lift (the point is
+          // already the working hand) or a bar on the back (the shoulders carry it).
+          ...(!unilateralWorkingHand && !barOnBack && fusedLeft ? { leftY: verticalSign * fusedLeft.y } : {}),
+          ...(!unilateralWorkingHand && !barOnBack && fusedRight ? { rightY: verticalSign * fusedRight.y } : {}),
         };
         const prevPoint = trace[trace.length - 1];
         if (prevPoint) {
