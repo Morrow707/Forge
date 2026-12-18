@@ -9514,7 +9514,7 @@ knows Smith Machine, Safety Squat Bar, Flywheel, GHD, Stability Ball, Slider, Hu
 - **2026-12-18: THE OWN-CLIP READER: THE CALIBRATION ACCOUNT'S OWN SET VIDEOS, READ BY A KEY.** Scott: "can you build that
   in that just my one admin video storage you can see?" `server/own-clip-reader.ts`:
   `GET /api/own-clip-reader/clips?from&to` lists that account's own sets with a video, and
-  `GET /api/own-clip-reader/clips/:entryId/video` streams one. It is OFF (404) unless both `OWN_CLIP_READER_KEY` (20+
+  `GET /api/own-clip-reader/clips/:entryId/video` streams one. It is OFF (404) unless both `OWN_CLIP_READER_KEY` (12+
   characters, a secret Scott makes) and `OWN_CLIP_READER_USER_ID` are set on Render, and it reads only that account, only
   while it is an admin; another person's set id answers 404 in SQL. The key travels in the `x-clip-reader-key` header,
   added by the session's network proxy (request_credential for forgeperformancesystems.com), so it is never in the repo,

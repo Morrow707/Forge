@@ -31,7 +31,7 @@ import { UPLOADS_ROOT } from "./uploaded-files";
  * record-access log. Unset either variable and redeploy to turn it off.
  */
 export const OWN_CLIP_READER_HEADER = "x-clip-reader-key";
-const MIN_KEY_LENGTH = 20;
+const MIN_KEY_LENGTH = 12;
 const READS_PER_MINUTE = 30;
 const MINUTE_MS = 60_000;
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
