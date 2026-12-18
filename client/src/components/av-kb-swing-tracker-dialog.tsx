@@ -42,6 +42,7 @@ import {
 } from "@/lib/pose-tracking";
 import { summarizeKbSwingSet, MAX_PLAUSIBLE_KB_SWING_SPEED_MPS, type KbSwingSetMetrics } from "@/lib/kb-swing-tracking";
 import { MIN_TRACKING_CONFIDENCE, type TrackedPoint } from "@/lib/bar-tracking";
+import { chooseJointPairTrack } from "@/lib/one-clear-side";
 import { videoFilenameForBlob } from "@/lib/video-recording";
 import { analysisFailedDiagnostics, buildTrackingDiagnostics, type TrackingDiagnostics } from "@/lib/tracking-diagnostics";
 
@@ -118,6 +119,7 @@ export function AvKbSwingTrackerDialog({
   onAnalysisStarted,
   onProcessingSettled,
   videoContext,
+  targetReps,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -127,6 +129,10 @@ export function AvKbSwingTrackerDialog({
    *  dialog read for its whole life before 2026-10-20, so a caller that forgets the prop loses
    *  the separation and nothing else. */
   exerciseName?: string | null;
+  /** The swings prescribed for this set, so overwatch can read the set from the wrist it saw
+   *  clearly when the two-wrist read is uneven (chooseJointPairTrack). Optional: without it the
+   *  per-wrist choice is recorded only. */
+  targetReps?: number;
   heightIn?: number | null;
   recordVideo?: boolean;
   /** The active MovementProfile for this capture mode, when an admin has applied one --
@@ -520,7 +526,13 @@ export function AvKbSwingTrackerDialog({
         const y = leftOk && rightOk ? (leftWrist.y + rightWrist.y) / 2 : leftOk ? leftWrist.y : rightWrist.y;
         const z = leftOk && rightOk ? (leftWrist.z + rightWrist.z) / 2 : leftOk ? leftWrist.z : rightWrist.z;
         const confidence = leftOk && rightOk ? Math.min(leftWrist.visibility, rightWrist.visibility) : leftOk ? leftWrist.visibility : rightWrist.visibility;
-        trace.push({ t: f.timestamp * 1000, x, y, z, confidence });
+        // Each wrist on its own, so overwatch can read the set from the wrist it saw clearly when
+        // the other was hidden or misread (chooseJointPairTrack, 2026-12-18).
+        trace.push({
+          t: f.timestamp * 1000, x, y, z, confidence,
+          ...(leftOk ? { leftY: leftWrist.y } : {}),
+          ...(rightOk ? { rightY: rightWrist.y } : {}),
+        });
       }
 
       const t = f.timestamp * 1000;
@@ -536,7 +548,18 @@ export function AvKbSwingTrackerDialog({
       else if (rightBell) bellPoints.push(rightBell);
     }
 
-    const wristMetrics = summarizeKbSwingSet(trace, heightIn, movementProfile);
+    // ONE CLEAR WRIST IS ENOUGH (2026-12-18). When the two-wrist swings are uneven, overwatch also
+    // reads the set from each wrist alone and keeps one only when it finds the same swings with
+    // heights more alike. A take whose wrists read steadily is unchanged.
+    const wristTrack = chooseJointPairTrack(
+      trace,
+      summarizeKbSwingSet(trace, heightIn, movementProfile),
+      (pts) => summarizeKbSwingSet(pts, heightIn, movementProfile),
+      (m) => m.repBreakdown.map((r) => r.heightCm),
+      "wrists", targetReps ?? null,
+    );
+    const wristMetrics = wristTrack.metrics;
+    const jointPairTrack = wristTrack.choice;
     if (!wristMetrics) {
       const message = "Couldn't get a clean read on this take. The clip is saved.";
       await saveEmptyAndWarn(
@@ -552,6 +575,7 @@ export function AvKbSwingTrackerDialog({
           objectLock: recordingStats.objectLock ?? null,
           objectLockSecondary: recordingStats.objectLockSecondary ?? null,
           calibration: { scaleFactor, ...scaleDiagnostics, ...calibrationFrames },
+          jointPairTrack,
         }),
         uploadPromise,
       );
@@ -609,6 +633,7 @@ export function AvKbSwingTrackerDialog({
         objectLock: recordingStats.objectLock ?? null,
         objectLockSecondary: recordingStats.objectLockSecondary ?? null,
         calibration: { scaleFactor, ...scaleDiagnostics, ...calibrationFrames },
+        jointPairTrack,
       }),
     };
 

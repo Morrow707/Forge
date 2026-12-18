@@ -896,6 +896,9 @@ export type TrackingDiagnostics = {
   /** WHAT THE JUMP STATE MACHINE DECIDED, in take order -- see jump-tracking.ts's
    *  JumpSegmentationEvent. Five logged box jumps came back as two with nothing to say why. */
   jumpEvents?: { t: number; kind: string; value?: number }[] | null;
+  /** WHICH SIDE OF A JOINT PAIR THE SET WAS READ FROM (2026-12-18) -- see one-clear-side.ts. The
+   *  jump's ankles and the kettlebell's wrists; null when the trace carried no per-side record. */
+  jointPairTrack?: import("./one-clear-side").JointPairChoice | null;
   /** WHY EACH FAULT RULE DECIDED WHAT IT DID -- see FormFaultEvidence in pose-tracking.ts. The
    *  ones that fired carry what they measured and what they were judged against; the ones that
    *  were held back carry why. Diagnostics only; nothing here reaches an athlete. */
@@ -1258,6 +1261,7 @@ export function buildTrackingDiagnostics(args: {
   repConsistency?: TrackingDiagnostics["repConsistency"];
   cameraView?: TrackingDiagnostics["cameraView"];
   jumpEvents?: TrackingDiagnostics["jumpEvents"];
+  jointPairTrack?: TrackingDiagnostics["jointPairTrack"];
   // Straight off AvAnalysisResult -- see the objectLock field's own comment above.
   objectLock?: ObjectLockDiagnostics | null;
   objectLockSecondary?: ObjectLockDiagnostics | null;
@@ -1285,6 +1289,7 @@ export function buildTrackingDiagnostics(args: {
     repConsistency: args.repConsistency ?? null,
     cameraView: args.cameraView ?? null,
     jumpEvents: args.jumpEvents ?? null,
+    ...(args.jointPairTrack ? { jointPairTrack: args.jointPairTrack } : {}),
     scaleFree: args.scaleFree ?? null,
     message: args.message ?? null,
     recording: args.recording ?? null,

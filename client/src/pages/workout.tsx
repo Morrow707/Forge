@@ -4917,6 +4917,7 @@ function ExerciseLogContent({
                 return (
                   <AvKbSwingTrackerDialog
                     exerciseName={item.exerciseName}
+                    targetReps={parseTargetReps(item.prescribedReps)}
                     open={trackingSet !== null}
                     onOpenChange={(open) => !open && setTrackingSet(null)}
                     heightIn={user?.heightIn}
@@ -5084,6 +5085,7 @@ function ExerciseLogContent({
             return (
               <AvJumpTrackerDialog
                 exerciseName={item.exerciseName}
+                targetReps={parseTargetReps(item.prescribedReps)}
                 bodyModel={(user as { bodyModel?: any })?.bodyModel ?? null}
                 open={trackingSet !== null}
                 onOpenChange={(open) => !open && setTrackingSet(null)}

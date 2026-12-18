@@ -29,6 +29,7 @@ import {
 import { firstMoveForExercise, romBucketForExercise } from "./exercise-camera-profile";
 import { cameraTunablesFor } from "@shared/camera-tunables-by-lift";
 import { summarizeJumpSet, type JumpSetMetrics } from "./jump-tracking";
+import { chooseJointPairTrack, type JointPairChoice } from "./one-clear-side";
 import {
   implausibleRangeOfMotion,
   implausibleBarPathDeviation,
@@ -94,6 +95,8 @@ export type ReplayResult = {
   repSources: { repNumber: number; inferredFraction: number; sideFlips: number; points: number }[] | null;
   /** Which track overwatch read the set from (chooseBarTrack). Absent on a jump. */
   barTrack?: BarTrackChoice;
+  /** Which ankle a jump was read from (chooseJointPairTrack); absent without a per-ankle record. */
+  jointPairTrack?: JointPairChoice;
 };
 
 function repSourcesFor(trace: PathTracePoint[], reps: { repNumber: number; startT: number; endT: number }[]) {
@@ -204,7 +207,17 @@ export function replayCapture(capture: StoredCapture): ReplayResult {
   // 178cm. The last is a seventy-inch vertical. Treat a replayed jump height as evidence the
   // pipeline RAN, not as a measurement.
   if (isJumpCapture(capture)) {
-    const jumpMetrics = summarizeJumpSet(points, capture.heightIn);
+    // One clear ankle (2026-12-18): read as the phone does, from the ankle it saw clearly when
+    // the two-ankle jumps are uneven. A trace without the per-ankle record (ly/ry) is unchanged.
+    const ankleTrack = chooseJointPairTrack(
+      points,
+      summarizeJumpSet(points, capture.heightIn),
+      (pts) => summarizeJumpSet(pts, capture.heightIn),
+      (m) => m.repBreakdown.map((r) => r.peakHeightCm),
+      "ankles",
+      capture.loggedReps ?? null,
+    );
+    const jumpMetrics = ankleTrack.metrics;
     const jumpReps = jumpMetrics?.repBreakdown.length ?? 0;
     const jumpLogged = capture.loggedReps ?? null;
     return {
@@ -219,6 +232,7 @@ export function replayCapture(capture: StoredCapture): ReplayResult {
       // Both plausibility gates are anthropometric limits on a BAR's travel. A jump has its own
       // outlier check inside summarizeJumpSet, so there is nothing honest to say here.
       romProblem: null,
+      ...(ankleTrack.choice ? { jointPairTrack: ankleTrack.choice } : {}),
     };
   }
 

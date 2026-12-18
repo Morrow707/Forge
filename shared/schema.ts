@@ -10869,6 +10869,20 @@ export const trackingDiagnosticsSchema = z.object({
   limbMeasurementSource: z.string().nullable().optional(),
   // The lift the bones were measured on; the model is kept per lift.
   limbMeasurementLift: z.string().nullable().optional(),
+  // Which side of a joint pair the set was read from, 2026-12-18 (one-clear-side.ts): the jump's
+  // ankles, the kettlebell's wrists. Absent when the trace carried no per-side record.
+  jointPairTrack: z
+    .object({
+      joint: z.string(),
+      chosen: z.enum(["both", "left", "right"]),
+      bothReps: z.number(),
+      bothRepSpread: z.number().nullable(),
+      sideReps: z.object({ left: z.number().nullable(), right: z.number().nullable() }),
+      sideRepSpread: z.object({ left: z.number().nullable(), right: z.number().nullable() }),
+      framesWithSide: z.object({ left: z.number(), right: z.number(), both: z.number() }),
+    })
+    .nullable()
+    .optional(),
   // What the jump state machine decided, in take order -- see jump-tracking.ts.
   jumpEvents: z
     .array(

@@ -44,6 +44,7 @@ import {
 import { summarizeJumpSet, type JumpSetMetrics, type JumpSegmentationEvent } from "@/lib/jump-tracking";
 import type { CaptureDeviceInfo, PoseFrame as NativePoseFrame } from "@/lib/native-av-preview";
 import { interpolateOcclusionGap, type TrackedPoint } from "@/lib/bar-tracking";
+import { chooseJointPairTrack } from "@/lib/one-clear-side";
 import { videoFilenameForBlob } from "@/lib/video-recording";
 import { analysisFailedDiagnostics, buildTrackingDiagnostics } from "@/lib/tracking-diagnostics";
 
@@ -112,6 +113,7 @@ export function AvJumpTrackerDialog({
   formFaultThresholds,
   jumpHeightOutlierPercent,
   bodyModel,
+  targetReps,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -125,6 +127,10 @@ export function AvJumpTrackerDialog({
    *  the take's rulers agree -- the jump tracker never did either before 2026-11-23, so a jump
    *  could not learn a single limb. */
   bodyModel?: AthleteBodyModel | null;
+  /** The jumps prescribed for this set, so overwatch can read the set from the ankle it saw
+   *  clearly when the two-ankle read is uneven (chooseJointPairTrack). Optional: without it the
+   *  per-ankle choice is recorded only. */
+  targetReps?: number;
   heightIn?: number | null;
   movementType?: string | null;
   equipment?: string | null;
@@ -767,7 +773,14 @@ export function AvJumpTrackerDialog({
       const lOk = visible(lAnkle);
       const rOk = visible(rAnkle);
       const confidence = lOk && rOk ? Math.min(lAnkle.visibility, rAnkle.visibility) : lOk ? lAnkle.visibility : rOk ? rAnkle.visibility : 0;
-      const trackedPoint: TrackedPoint = { t: f.t, x: point.x, y: point.y, z: point.z, confidence };
+      // Each ankle on its own, so overwatch can read the set from the ankle it saw clearly when
+      // the other was hidden or misread (chooseJointPairTrack, 2026-12-18). Recorded in the
+      // pathTrace as ly/ry by buildPathTrace.
+      const trackedPoint: TrackedPoint = {
+        t: f.t, x: point.x, y: point.y, z: point.z, confidence,
+        ...(lOk ? { leftY: lAnkle.y } : {}),
+        ...(rOk ? { rightY: rAnkle.y } : {}),
+      };
       const prevPoint = trace[trace.length - 1];
       if (prevPoint) {
         for (const gapPoint of interpolateOcclusionGap(prevPoint, trackedPoint, JUMP_OCCLUSION_MAX_GAP_MS))
@@ -845,15 +858,22 @@ export function AvJumpTrackerDialog({
       return gaps[Math.floor(gaps.length / 2)];
     })();
     const jumpEvents: JumpSegmentationEvent[] = [];
-    const metrics = summarizeJumpSet(
-      trace,
-      heightIn,
-      jumpHeightOutlierPercent ?? undefined,
-      boxTopWorldY,
-      frameIntervalSeconds,
-      jumpEvents,
-      { usesBox: usesBox === true, boxHeightCm: boxHeightIn && boxHeightIn > 0 ? boxHeightIn * 2.54 : null, hipTrace },
+    const jumpOptions = { usesBox: usesBox === true, boxHeightCm: boxHeightIn && boxHeightIn > 0 ? boxHeightIn * 2.54 : null, hipTrace };
+    const summarizeJumpTrace = (points: TrackedPoint[], events?: JumpSegmentationEvent[]) =>
+      summarizeJumpSet(points, heightIn, jumpHeightOutlierPercent ?? undefined, boxTopWorldY, frameIntervalSeconds, events, jumpOptions);
+    const bothAnklesMetrics = summarizeJumpTrace(trace, jumpEvents);
+    // ONE CLEAR ANKLE IS ENOUGH (2026-12-18). When the two-ankle jumps are uneven, overwatch also
+    // reads the set from each ankle alone and keeps one only when it finds the same jumps with
+    // heights more alike. A take whose ankles read steadily is unchanged.
+    const ankleTrack = chooseJointPairTrack(
+      trace, bothAnklesMetrics, (pts) => summarizeJumpTrace(pts), (m) => m.repBreakdown.map((r) => r.peakHeightCm), "ankles", targetReps ?? null,
     );
+    if (ankleTrack.choice && ankleTrack.choice.chosen !== "both") {
+      jumpEvents.length = 0;
+      summarizeJumpTrace(ankleTrack.points, jumpEvents);
+    }
+    const metrics = ankleTrack.metrics;
+    const jointPairTrack = ankleTrack.choice;
     // THE 3D ANKLE RULER, READ FROM THE SAME TAKE. Computed from nativeRawFrames, which carry the
     // camera-space 3D joints the native plugin emits (cx/cy/cz, metres in the lens's frame) --
     // nothing here touches the 2D trace or the numbers summarizeJumpSet just produced. The 2D
@@ -883,6 +903,7 @@ export function AvJumpTrackerDialog({
         calibration: { scaleFactor, ...jumpCalibrationDiagnostics, ...calibrationFrames, ...boxTopDiagnostics, bodyModel: bodyModelDiagnostics },
         ...limbTeaching,
         jumpEvents,
+        jointPairTrack,
       });
       const emptyMetrics: JumpSetMetrics = { ...EMPTY_JUMP_METRICS, captureDeviceInfo, trackingDiagnostics: diagnostics };
       if (recordVideo && uploadPromise) {
@@ -984,6 +1005,7 @@ export function AvJumpTrackerDialog({
         typedBoxHeightCm: boxHeightIn && boxHeightIn > 0 ? Math.round(boxHeightIn * 2.54 * 10) / 10 : null,
       },
       jumpEvents,
+      jointPairTrack,
     });
 
     // See av-bar-tracker-dialog.tsx's own comment on this same check -- readerStatus "failed"
