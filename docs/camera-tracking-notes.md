@@ -16,6 +16,30 @@ See the RULE #1 section at the top of CLAUDE.md for the full statement.
 
 ## STATUS BOARD -- READ THIS FIRST ON ANY CALIBRATION DAY (updated 2026-12-17, round forty-two: back squat, RDL, box jump)
 
+**2026-12-18, ROUND FORTY-THREE: BENCH (FOOT END, AT AN ANGLE, ON PURPOSE), DUMBBELL PRESS, SINGLE-ARM ROW, BUILD 984.**
+OVR rules (Scott): row right first; sets 1-2 right skip rep 1 and left the last 8; set 3 skips the half rep; set 4 skips rep 1;
+set 5 8 and 8. Press skips its first 3 reps (its OVR screens not yet in). Fixture `ovr-2026-12-18-export.json`.
+- **Bench, filmed from the foot of the bench at an angle so one wrist is always in view (Scott: "You shouldn't need both
+  wrists").** The hidden wrist goes behind the knees at the bottom of every press; averaged in, the reps read 26-68cm on a 35cm
+  press (set 3 +37%). FIX (`fad10c3b`): every trace point records each wrist (`ly`/`ry`) and chooseBarTrack reads the set from
+  one wrist when the two-hand reps are uneven (spread > 0.5) and the wrist meets the count with steadier reps. Set 3 rebuilt
+  from its bodyWitnessTrace: 8 reps of 27-34cm, -16%. Extended to the jump's ankles and the kettlebell's wrists (`8c2274bc`,
+  `one-clear-side.ts`). TRIED AND DOES NOT WORK (do not retry): the whole set from the plate (loses a rep: the plate drops
+  out at the top/bottom), the plate on disputed or low-confidence frames, MAD-filtered plate, dropping MediaPipe/interp/lone
+  points -- none beat the as-filmed reading on all five sets. NO BENCH STEP: ten values across five fields fail the gate.
+  OPEN WITH EVIDENCE: the size reads 15-20% short (set 1, both hands clean: -20%; the plate track at the same scale +6%):
+  the hands never reach the bottom in the picture. The next foot-end bench needs ly/ry (now recorded) and the plate locked.
+  Set 4 counts 7 of 8 (a 1.5s stay at the chest before press 1); set 5's rep 1 was hidden by a walk-by.
+- **Row: every side 8 of 8, range within 7% (average 2.6%).** Step through the gate: depthRulerUncertainty 0.8 -> 0.85
+  (41 sets, 8.98% -> 8.96%). The left arm's middle pulls read 7-16% long while the right matches (pair 5 right +0.6%): no
+  ruler setting separates the arms (LiDAR at the feet leads both) and the left has scattered -12% to +9% across days. Next
+  row take: LiDAR at the working wrist beside the half-shoulder model.
+- **RTMPose's 8s budget is a timer and it ran late:** row left sets 7 and 9 waited 83s and 161s (readMs), every other take
+  ~8s at ~100 frames. The take is held while it runs; while the camera is up for the next take the timer is throttled.
+  Fix not built yet: the take should not wait on a recorded-only skeleton past its budget on a wall-clock check.
+- Camera fixes this day: 1x start no longer black (`dd3b4a68`, build 984, confirmed on the phone); a take that finishes late
+  no longer closes the next take's camera (`f4197697`, not yet on a phone).
+
 **2026-12-18: RTMPOSE IS A THIRD SKELETON ON EVERY NATIVE TRACKER'S SAVED CLIP. RECORDED ONLY; IT DOES NOT VOTE YET.**
 After Apple and MediaPipe, RTMPose-m (body7, `client/public/models/rtmpose-m-body7.onnx`, 27MB) reads the saved copy
 cropped around Apple's joints, inside an 8s budget (`third-skeleton-runner.ts`), and writes `recording.thirdSkeleton`:
