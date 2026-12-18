@@ -1,6 +1,6 @@
 import { runMetricsStep, useCountedCapture } from "@/lib/metrics-step-salvage";
 import { applyLearnedLidar, lidarReadAtOf } from "@shared/lidar-learning";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { readBodyModel, type StoredBodyModel, type AthleteBodyModel } from "@shared/athlete-body-model";
 import { measureLimbSpansInUnits, measureLimbsInMetres } from "@/lib/measure-limbs";
 import { declareObjectSystem } from "@shared/capture-object-system";
@@ -168,6 +168,19 @@ export function AvJumpTrackerDialog({
     cameraTunablesFor(exerciseName, null, TRACKER_FOR_TRACKING_LEVEL.jump ?? "jump"),
   );
   const [saving, setSaving] = useState(false);
+
+  // A TAKE THAT FINISHES LATE NEVER CLOSES THE NEXT TAKE'S CAMERA (2026-12-18) -- see
+  // AvBarTrackerDialog's closeAfterTake. Every close after Stop closes only when the camera has
+  // not been opened again since the last Stop.
+  const cameraOpenedCountRef = useRef(0);
+  const cameraOpenedAtLastStopRef = useRef(0);
+  useEffect(() => {
+    if (open) cameraOpenedCountRef.current += 1;
+  }, [open]);
+  function closeAfterTake() {
+    if (cameraOpenedCountRef.current !== cameraOpenedAtLastStopRef.current) return;
+    onOpenChange(false);
+  }
   const [uploadProgress, setUploadProgress] = useState(0);
 
   // See AvBarTrackerDialog's own identical helper for why this wraps setUploadProgress
@@ -207,6 +220,7 @@ export function AvJumpTrackerDialog({
   }, [open]);
 
   async function stopTracking() {
+    cameraOpenedAtLastStopRef.current = cameraOpenedCountRef.current;
     // Captured once, up front -- see AvBarTrackerDialog's own identical comment on why every
     // callback below uses this value for the whole lifetime of this one Stop, never the
     // `setNumber` prop's possibly-since-changed live value.
@@ -302,7 +316,7 @@ export function AvJumpTrackerDialog({
               forSetNumber,
             );
         setSaving(false);
-        onOpenChange(false);
+        closeAfterTake();
         return;
       }
       await runMetricsStep({
@@ -650,7 +664,7 @@ export function AvJumpTrackerDialog({
           } else {
             onCapture(emptyMetrics, result.url, forSetNumber);
           }
-          onOpenChange(false);
+          closeAfterTake();
         } catch (err) {
           const detail = err instanceof ApiError ? err.message : err instanceof Error ? err.message : String(err);
           toast.error(translate("Couldn't calibrate, and the video didn't save either: {detail}", { detail }));
@@ -667,7 +681,7 @@ export function AvJumpTrackerDialog({
           // and a refused one did not -- exactly backwards, since the refused take is the one
           // whose diagnostics somebody needs to read.
           onCapture(emptyMetrics, undefined, forSetNumber);
-          onOpenChange(false);
+          closeAfterTake();
         } finally {
           setSaving(false);
         }
@@ -692,7 +706,7 @@ export function AvJumpTrackerDialog({
           translate("Couldn't set real-world scale on this take, so distances aren't shown. Everything the camera did measure is saved."),
         );
         onCapture(emptyMetrics, undefined, forSetNumber);
-        onOpenChange(false);
+        closeAfterTake();
         setSaving(false);
       }
       return;
@@ -891,12 +905,12 @@ export function AvJumpTrackerDialog({
           } else {
             onCapture(emptyMetrics, result.url, forSetNumber);
           }
-          onOpenChange(false);
+          closeAfterTake();
         } catch (err) {
           const detail = err instanceof ApiError ? err.message : err instanceof Error ? err.message : String(err);
           toast.error(translate("Couldn't get a clean read, and the video didn't save either: {detail}", { detail }));
           onCapture(emptyMetrics, undefined, forSetNumber);
-          onOpenChange(false);
+          closeAfterTake();
         } finally {
           setSaving(false);
         }
@@ -919,7 +933,7 @@ export function AvJumpTrackerDialog({
          */
         toast.error(translate("Couldn't get a clean read on this take. Everything the camera did measure is saved."));
         onCapture(emptyMetrics, undefined, forSetNumber);
-        onOpenChange(false);
+        closeAfterTake();
         setSaving(false);
       }
       return;
@@ -1038,7 +1052,7 @@ export function AvJumpTrackerDialog({
 
     if (!recordVideo) {
       onCapture(metrics, undefined, forSetNumber, null);
-      onOpenChange(false);
+      closeAfterTake();
       return;
     }
 
@@ -1048,7 +1062,7 @@ export function AvJumpTrackerDialog({
     // follows as a second call with the SAME metrics object, which the workout screen attaches
     // only while this take is still the set's latest.
     onCapture(metrics, undefined, forSetNumber, skeletonFrames);
-    onOpenChange(false);
+    closeAfterTake();
 
     // uploadPromise is always set by now -- onBlobReady (stopTracking above) unconditionally
     // starts it whenever recordVideo is true, and recordVideo is true on every path that

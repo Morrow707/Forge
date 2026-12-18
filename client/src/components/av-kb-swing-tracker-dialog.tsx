@@ -176,6 +176,19 @@ export function AvKbSwingTrackerDialog({
     if (forSetNumber != null) onProcessingSettled?.(forSetNumber);
   };
   const [saving, setSaving] = useState(false);
+
+  // A TAKE THAT FINISHES LATE NEVER CLOSES THE NEXT TAKE'S CAMERA (2026-12-18) -- see
+  // AvBarTrackerDialog's closeAfterTake. Every close after Stop closes only when the camera has
+  // not been opened again since the last Stop.
+  const cameraOpenedCountRef = useRef(0);
+  const cameraOpenedAtLastStopRef = useRef(0);
+  useEffect(() => {
+    if (open) cameraOpenedCountRef.current += 1;
+  }, [open]);
+  function closeAfterTake() {
+    if (cameraOpenedCountRef.current !== cameraOpenedAtLastStopRef.current) return;
+    onOpenChange(false);
+  }
   const [uploadProgress, setUploadProgress] = useState(0);
 
   const {
@@ -229,7 +242,7 @@ export function AvKbSwingTrackerDialog({
         } else {
           onCapture(emptyMetrics, result.url);
         }
-        onOpenChange(false);
+        closeAfterTake();
       } catch (err) {
         const detail = err instanceof ApiError ? err.message : err instanceof Error ? err.message : String(err);
         toast.error(t("{message} And the video didn't save either: {detail}", { message: t(message), detail }));
@@ -246,7 +259,7 @@ export function AvKbSwingTrackerDialog({
         // and a refused one did not -- exactly backwards, since the refused take is the one
         // whose diagnostics somebody needs to read.
         onCapture(emptyMetrics);
-        onOpenChange(false);
+        closeAfterTake();
       } finally {
         setSaving(false);
       }
@@ -256,11 +269,12 @@ export function AvKbSwingTrackerDialog({
       // to upload still produced a diagnostics record, and dropping it here left the set looking
       // as though the camera had never run. This branch only ever toasted.
       onCapture(emptyMetrics);
-      onOpenChange(false);
+      closeAfterTake();
     }
   }
 
   async function stopTracking() {
+    cameraOpenedAtLastStopRef.current = cameraOpenedCountRef.current;
     // Starts the upload the instant the recording exists rather than after analysis also
     // finishes, so the two run concurrently -- see use-av-body-tracking.ts's own onBlobReady
     // comment. saveEmptyAndWarn and finishWithRecording's own success path both just await
@@ -343,7 +357,7 @@ export function AvKbSwingTrackerDialog({
         salvagedVideoUrl,
       );
       setSaving(false);
-      onOpenChange(false);
+      closeAfterTake();
       return;
     }
     await runMetricsStep({
@@ -600,7 +614,7 @@ export function AvKbSwingTrackerDialog({
 
     if (!recordVideo) {
       onCapture(metrics, undefined, null);
-      onOpenChange(false);
+      closeAfterTake();
       return;
     }
 
@@ -625,11 +639,11 @@ export function AvKbSwingTrackerDialog({
       } else {
         onCapture(metrics, result.url, skeletonFrames);
       }
-      onOpenChange(false);
+      closeAfterTake();
     } catch (err) {
       toast.error(err instanceof ApiError ? err.message : translate("Saved the set, but the clip failed to upload"));
       onCapture(metrics, undefined, skeletonFrames);
-      onOpenChange(false);
+      closeAfterTake();
     } finally {
       setSaving(false);
     }

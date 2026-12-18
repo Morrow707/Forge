@@ -1,6 +1,6 @@
 import { runMetricsStep, useCountedCapture } from "@/lib/metrics-step-salvage";
 import { applyLearnedLidar, lidarReadAtOf } from "@shared/lidar-learning";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { declareObjectSystem } from "@shared/capture-object-system";
 import { logDebug } from "@/lib/debug-console";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
@@ -719,6 +719,21 @@ export function AvBarTrackerDialog({
   const [saving, setSaving] = useState(false);
   const [uploadProgress, setUploadProgress] = useState(0);
 
+  // A TAKE THAT FINISHES LATE NEVER CLOSES THE NEXT TAKE'S CAMERA (2026-12-18). Scott filmed a
+  // single-arm row's right side, stopped, and reopened the camera for the left while the right was
+  // still being read; ~35s later the right's save path closed the dialog, which ended the left
+  // take mid-set with no video. Every close after Stop goes through closeAfterTake, which closes
+  // only when the camera has not been opened again since the last Stop.
+  const cameraOpenedCountRef = useRef(0);
+  const cameraOpenedAtLastStopRef = useRef(0);
+  useEffect(() => {
+    if (open) cameraOpenedCountRef.current += 1;
+  }, [open]);
+  function closeAfterTake() {
+    if (cameraOpenedCountRef.current !== cameraOpenedAtLastStopRef.current) return;
+    onOpenChange(false);
+  }
+
   // Wraps setUploadProgress so every progress tick also reaches the parent, keyed to whichever
   // set this specific upload belongs to -- see onUploadProgress's own comment on why the
   // parent needs this once this dialog itself has closed.
@@ -903,7 +918,7 @@ export function AvBarTrackerDialog({
       try {
         toast.error(t("{message} (Video uploading for your coach.)", { message: t(message) }));
         onCapture(emptyMetrics, undefined, forSetNumber);
-        onOpenChange(false);
+        closeAfterTake();
         uploadInBackground(uploadPromise, videoContext ?? { label: exerciseName });
       } catch (err) {
         const detail = err instanceof ApiError ? err.message : err instanceof Error ? err.message : String(err);
@@ -921,7 +936,7 @@ export function AvBarTrackerDialog({
         // and a refused one did not -- exactly backwards, since the refused take is the one
         // whose diagnostics somebody needs to read.
         onCapture(emptyMetrics, undefined, forSetNumber);
-        onOpenChange(false);
+        closeAfterTake();
       } finally {
         setSaving(false);
       }
@@ -931,7 +946,7 @@ export function AvBarTrackerDialog({
       // to upload still produced a diagnostics record, and dropping it here left the set looking
       // as though the camera had never run. This branch only ever toasted.
       onCapture(emptyMetrics, undefined, forSetNumber);
-      onOpenChange(false);
+      closeAfterTake();
     }
   }
 
@@ -968,12 +983,12 @@ export function AvBarTrackerDialog({
     const withDiagnostics: RepMetrics = { ...metrics, captureDeviceInfo, trackingDiagnostics };
     if (recordVideo && uploadPromise) {
       onCapture(withDiagnostics, undefined, forSetNumber, skeletonFrames);
-      onOpenChange(false);
+      closeAfterTake();
       uploadInBackground(uploadPromise, videoContext ?? { label: exerciseName });
       return;
     }
     onCapture(withDiagnostics, undefined, forSetNumber, null);
-    onOpenChange(false);
+    closeAfterTake();
   }
 
   async function saveScaleFreeAndWarn(
@@ -1015,20 +1030,20 @@ export function AvBarTrackerDialog({
         // the clip attaches itself when it lands. See uploadInBackground.
         toast.warning(t("{message} (Video uploading for your coach.)", { message: full }));
         onCapture(metrics, undefined, forSetNumber, skeletonFrames);
-        onOpenChange(false);
+        closeAfterTake();
         uploadInBackground(uploadPromise, videoContext ?? { label: exerciseName });
       } catch (err) {
         const detail = err instanceof ApiError ? err.message : err instanceof Error ? err.message : String(err);
         toast.error(t("{message} And the video didn't save either: {detail}", { message: full, detail }));
         onCapture(metrics, undefined, forSetNumber);
-        onOpenChange(false);
+        closeAfterTake();
       } finally {
         setSaving(false);
       }
     } else {
       toast.warning(full);
       onCapture(metrics, undefined, forSetNumber);
-      onOpenChange(false);
+      closeAfterTake();
       setSaving(false);
     }
   }
@@ -1041,6 +1056,7 @@ export function AvBarTrackerDialog({
     // finishes, so they can legitimately be tracking a different set by the time any of this
     // settles.
     const forSetNumber = setNumber;
+    cameraOpenedAtLastStopRef.current = cameraOpenedCountRef.current;
     try {
       // Starts the upload the instant the recording exists rather than after analysis also
       // finishes, so the two run concurrently -- see use-av-body-tracking.ts's own onBlobReady
@@ -1141,7 +1157,7 @@ export function AvBarTrackerDialog({
           forSetNumber,
         );
         setSaving(false);
-        onOpenChange(false);
+        closeAfterTake();
         return;
       }
       await runMetricsStep({
@@ -3371,7 +3387,7 @@ export function AvBarTrackerDialog({
       // No video saved this set -- skeleton replay has nothing to overlay, so there's nothing
       // worth attaching here (skeletonFrames without a video is orphaned data).
       onCapture(metrics, undefined, forSetNumber, null);
-      onOpenChange(false);
+      closeAfterTake();
       return;
     }
 
@@ -3387,7 +3403,7 @@ export function AvBarTrackerDialog({
     // as a second call with the SAME metrics object, which the screen attaches only while this
     // take is still the set's latest (a retake in between keeps the retake).
     onCapture(metrics, undefined, forSetNumber, skeletonFrames);
-    onOpenChange(false);
+    closeAfterTake();
 
     // uploadPromise is always set here -- onBlobReady (stopTracking above) unconditionally
     // starts it whenever recordVideo is true, and the early return above already covers
