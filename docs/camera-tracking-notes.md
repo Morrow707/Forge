@@ -16,6 +16,21 @@ See the RULE #1 section at the top of CLAUDE.md for the full statement.
 
 ## STATUS BOARD -- READ THIS FIRST ON ANY CALIBRATION DAY (updated 2026-12-17, round forty-two: back squat, RDL, box jump)
 
+**2026-12-19: STAY AT 120FPS; LIDAR STAYS ONE READING AT RECORD. THE ROBOFLOW DETECTORS DO NOT SHIP.** Scott asked for
+overwatch to give LiDAR or the object the right of way frame by frame, by confidence. The phone's own camera list, read off
+every 12-18 take (`recording.multiCam.devices.lidar`): depth at 60fps at most, `formatsWithDepthAt120: 0`. So LiDAR every
+frame means filming at 60fps, and Scott chose to stay at 120 (2026-12-19). Do not re-propose LiDAR through the take at 120:
+the phone cannot. LiDAR stays the floor reading taken at Record, voting in the scale; on the 12-18 bench every ruler joined it
+and the scale with and without LiDAR differed 0.2-0.8% (press 1.4-4.8%). Per-frame choice already exists for the bar's
+POSITION (wrists or plate per frame). DETECTOR: tested the shipped model, four Roboflow v3 models and one model fine-tuned on
+our 1,291 training photos plus Roboflow's 869 generated pictures, on the 56 held-out photos and on 836 frames of the 20 12-18
+videos. Roboflow's "real" photos are our own (all 532, the 56 test photos among them), so the only new data was the generated
+set. Shipped: plates 239/249, box spread 0.020, kettlebells 46/48; videos bench 75%, press 99%, row 22%. Best Roboflow
+(`full`): plates 189/249 matched, spread 0.031, kettlebells 27/48; videos 98/100/46%. Combined: plates 227/249, spread 0.022;
+videos 81/99/20%. None shipped. The row's real fault, seen on a contact sheet: the hex dumbbell in the hand goes unboxed on most
+frames, and the shipped model boxes the dark shirt as a plate at 0.84-0.93. NO FIX: needs ~60 of Scott's own row frames
+labelled (held dumbbell boxed, shirt as a negative) in Roboflow, then a retrain judged on the same 20 videos and 56 photos.
+
 **2026-12-18, ROUND FORTY-THREE: BENCH (FOOT END, AT AN ANGLE, ON PURPOSE), DUMBBELL PRESS, SINGLE-ARM ROW, BUILD 984.**
 OVR rules (Scott): row right first; sets 1-2 right skip rep 1 and left the last 8; set 3 skips the half rep; set 4 skips rep 1;
 set 5 8 and 8. Press skips its first 3 reps (its OVR screens not yet in). Fixture `ovr-2026-12-18-export.json`.
