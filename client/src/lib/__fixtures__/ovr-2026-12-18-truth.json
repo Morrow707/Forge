@@ -1,0 +1,110 @@
+{
+ "about": "OVR bar-sensor truth for the 2026-12-18 session (build 984), read off Scott's OVR screens, with his rules for which OVR reps count. Pairs with ovr-2026-12-18-export.json by setId. Range of motion in cm, velocities in m/s, averaged over the reps that count.",
+ "rules": {
+  "bench": "Bench Press 135x8, filmed from the foot of the bench at an angle on purpose. All 8 OVR reps count. Peak velocity was not read for this session.",
+  "dumbbell-press": "Dumbbell Shoulder Press 30lb x8. The OVR calls it 'Push Press'. Skip the first 3 OVR reps of every set (set-up reps).",
+  "single-arm-row": "Single-Arm Dumbbell Row 70lb x8 each arm. The OVR calls it 'Pendlay Row'. Right arm always first. Set 1: skip the first rep for right, left is the last 8. Set 2: same. Set 3: skip the 0.5 m/s rep. Set 4: skip the first rep. Set 5: 8 and 8. Each row capture's setId names its side."
+ },
+ "sets": {
+  "2026-12-18-bench-set-1": {
+   "romCm": 35.81,
+   "meanVelocityMps": 0.78,
+   "peakVelocityMps": null
+  },
+  "2026-12-18-bench-set-2": {
+   "romCm": 37.08,
+   "meanVelocityMps": 0.8,
+   "peakVelocityMps": null
+  },
+  "2026-12-18-bench-set-3": {
+   "romCm": 35.05,
+   "meanVelocityMps": 0.81,
+   "peakVelocityMps": null
+  },
+  "2026-12-18-bench-set-4": {
+   "romCm": 37.34,
+   "meanVelocityMps": 0.84,
+   "peakVelocityMps": null
+  },
+  "2026-12-18-bench-set-5": {
+   "romCm": 38.1,
+   "meanVelocityMps": 0.85,
+   "peakVelocityMps": null
+  },
+  "2026-12-18-dumbbell-press-set-1": {
+   "romCm": 48.86,
+   "meanVelocityMps": 1.0025,
+   "peakVelocityMps": 1.475
+  },
+  "2026-12-18-dumbbell-press-set-2": {
+   "romCm": 51.05,
+   "meanVelocityMps": 1.0125,
+   "peakVelocityMps": 1.49
+  },
+  "2026-12-18-dumbbell-press-set-3": {
+   "romCm": 51.31,
+   "meanVelocityMps": 1.07,
+   "peakVelocityMps": 1.5888
+  },
+  "2026-12-18-dumbbell-press-set-4": {
+   "romCm": 50.77,
+   "meanVelocityMps": 1.0888,
+   "peakVelocityMps": 1.5862
+  },
+  "2026-12-18-dumbbell-press-set-5": {
+   "romCm": 52.2,
+   "meanVelocityMps": 1.05,
+   "peakVelocityMps": 1.565
+  },
+  "2026-12-18-single-arm-row-set-1-left": {
+   "romCm": 46.74,
+   "meanVelocityMps": 0.91,
+   "peakVelocityMps": 1.455
+  },
+  "2026-12-18-single-arm-row-set-2-right": {
+   "romCm": 43.85,
+   "meanVelocityMps": 0.8812,
+   "peakVelocityMps": 1.3913
+  },
+  "2026-12-18-single-arm-row-set-3-left": {
+   "romCm": 42.61,
+   "meanVelocityMps": 0.8925,
+   "peakVelocityMps": 1.4263
+  },
+  "2026-12-18-single-arm-row-set-4-right": {
+   "romCm": 49.69,
+   "meanVelocityMps": 1.05,
+   "peakVelocityMps": 1.67
+  },
+  "2026-12-18-single-arm-row-set-5-left": {
+   "romCm": 45.12,
+   "meanVelocityMps": 0.9587,
+   "peakVelocityMps": 1.5037
+  },
+  "2026-12-18-single-arm-row-set-6-right": {
+   "romCm": 54.55,
+   "meanVelocityMps": 1.0913,
+   "peakVelocityMps": 1.7188
+  },
+  "2026-12-18-single-arm-row-set-7-left": {
+   "romCm": 46.7,
+   "meanVelocityMps": 0.9612,
+   "peakVelocityMps": 1.5237
+  },
+  "2026-12-18-single-arm-row-set-8-right": {
+   "romCm": 56.74,
+   "meanVelocityMps": 1.11,
+   "peakVelocityMps": 1.78
+  },
+  "2026-12-18-single-arm-row-set-9-left": {
+   "romCm": 48.42,
+   "meanVelocityMps": 1.0263,
+   "peakVelocityMps": 1.6438
+  },
+  "2026-12-18-single-arm-row-set-10-right": {
+   "romCm": 54.51,
+   "meanVelocityMps": 1.11,
+   "peakVelocityMps": 1.74
+  }
+ }
+}
