@@ -9532,3 +9532,10 @@ knows Smith Machine, Safety Squat Bar, Flywheel, GHD, Stability Ball, Slider, Hu
   **Build 982** (beta, `24dd89b6`) carries it. The vite 6.4.5 -> 6.4.6 audit fix after it (`ee3fab2a`) passed `verify_build`
   as run 983 and rides the next beta.
 
+- **2026-12-20: THE BUILD TO FILM ON IS 985** (`271c72a4`, a single beta run, uploaded: round forty-three -- each wrist
+  recorded on every trace point (`ly`/`ry`) and the set read from the clearly seen wrist when two-hand reps are uneven
+  (`chooseBarTrack`), the plate box's long edge on every trace point (`pe`), a late-finishing take no longer closing the
+  next camera, LiDAR at the working wrist on one-arm lifts, row depth 0.85, press height 0.42; 984 on `dd3b4a68` was the 1x
+  black-screen fix before it). Not run on a phone. The plan it feeds (lifter lock, plate locked while alone, frame-by-frame
+  handoff by confidence) and the 12-18 findings are in docs/camera-tracking-notes.md and
+  `client/src/lib/__fixtures__/ovr-2026-12-18-truth.json`. Read the run list before trusting this number.
