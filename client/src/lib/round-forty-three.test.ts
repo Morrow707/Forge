@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import fixture from "./__fixtures__/ovr-2026-12-18-export.json";
 import { barPathPointSchema } from "@shared/schema";
-import { HANDS_UNEVEN_REP_SPREAD, chooseBarTrack, sideTrackPoints, type RepMetrics, type TrackedPoint } from "./bar-tracking";
+import { HANDS_UNEVEN_REP_SPREAD, buildPathTrace, chooseBarTrack, sideTrackPoints, type RepMetrics, type TrackedPoint } from "./bar-tracking";
 import { replayCapture, type StoredCapture } from "./capture-replay";
 
 /** ROUND FORTY-THREE, 2026-12-18: bench 135x8 filmed from the foot of the bench at an angle, on purpose
@@ -132,5 +132,27 @@ describe("the per-wrist record survives the save and is written by the phone", (
       .replace(/^\s*\/\/.*$/gm, "");
     expect(dialog).toMatch(/leftY: verticalSign \* fusedLeft\.y/);
     expect(dialog).toMatch(/rightY: verticalSign \* fusedRight\.y/);
+  });
+});
+
+describe("the plate's box size rides on every trace point (2026-12-20)", () => {
+  it("the schema keeps pe", () => {
+    expect(barPathPointSchema.parse({ t: 1, x: 0, y: 2, py: 3, pe: 44.5 })).toMatchObject({ py: 3, pe: 44.5 });
+  });
+
+  it("the trace writes the box edge in the same unit as y, and the replay reads it back", () => {
+    const trace = buildPathTrace([
+      { t: 0, x: 0, y: 0, z: 0, source: "b", equipmentRawY: 0.1, equipmentEdge: 0.45 },
+      { t: 33, x: 0, y: 0.01, z: 0, source: "b", equipmentRawY: 0.11, equipmentEdge: 0.3 },
+    ], { x: 0, y: 0 });
+    expect(trace.map((p) => p.pe)).toEqual([45, 30]);
+  });
+
+  it("the bar dialog records the box's long edge beside its centre", () => {
+    const dialog = readFileSync(new URL("../components/av-bar-tracker-dialog.tsx", import.meta.url), "utf8")
+      .replace(/\/\*[\s\S]*?\*\//g, "")
+      .replace(/^\s*\/\/.*$/gm, "");
+    expect(dialog).toMatch(/Math\.max\(equipmentBox\.box\.width \* f\.frameWidth, equipmentBox\.box\.height \* f\.frameHeight\) \* effectiveScale/);
+    expect(dialog).toMatch(/equipmentEdge != null \? \{ equipmentEdge \}/);
   });
 });

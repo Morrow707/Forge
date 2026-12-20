@@ -9691,6 +9691,9 @@ export const barPathPointSchema = z.object({
   // The equipment's own centre along the lift on this frame, earned or not, same units and
   // origin as y (2026-12-08): the bench could not say whether its plate or its wrists were wrong.
   py: z.number().optional(),
+  // The equipment box's long edge on this frame, same units as y (2026-12-20): a plate read well
+  // under its real size was partly hidden, so its centre is not the plate's centre.
+  pe: z.number().optional(),
   // Each wrist on its own on this frame, same units and origin as y (2026-12-18): a set filmed
   // with one wrist hidden is read from the side the camera saw clearly (chooseBarTrack).
   ly: z.number().optional(),

@@ -2263,6 +2263,11 @@ export function AvBarTrackerDialog({
       const equipmentPoint = equipmentPointRaw
         ? { x: equipmentPointRaw.x * effectiveScale, y: equipmentPointRaw.y * effectiveScale, confidence: equipmentPointRaw.confidence }
         : null;
+      // The box's long edge at this take's scale, recorded beside its centre (2026-12-20): on the
+      // 12-18 foot-end bench the plate's box swung 2x inside one set as the knees hid part of it.
+      const equipmentEdge = equipmentBox
+        ? Math.max(equipmentBox.box.width * f.frameWidth, equipmentBox.box.height * f.frameHeight) * effectiveScale
+        : null;
 
       const rejectionsBefore = rejectionEvents.length;
       const leftSide = fuseSide(worldLm, "left", leftImplement, prevFusedLeft, leftVelocitySamples, t, coreMlPoint, f);
@@ -2485,6 +2490,7 @@ export function AvBarTrackerDialog({
           // The equipment's own centre on this frame, earned or not, so its path can be read
           // against the hands' offline (the 12-08 bench could not say which of the two was wrong).
           ...(equipmentPoint ? { equipmentRawY: verticalSign * equipmentPoint.y } : {}),
+          ...(equipmentEdge != null ? { equipmentEdge } : {}),
           // Each wrist on its own, so overwatch can read the set from the side it saw clearly when
           // the other was hidden (chooseBarTrack, 2026-12-18). Not on a one-arm lift (the point is
           // already the working hand) or a bar on the back (the shoulders carry it).

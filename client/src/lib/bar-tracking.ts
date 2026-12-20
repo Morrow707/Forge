@@ -89,7 +89,7 @@ export function workingHandForUnilateral(
 /** `repaired`: this point was drawn by a repair step, not read by a camera -- "s" the
  *  acceleration-spike repair, "x" an excursion that came back (2026-12-08). The 12-08 bench trace
  *  was 43% straight lines and nothing in the export said which step drew them. */
-export type TrackedPoint = { t: number; x: number; y: number; z: number; confidence?: number; source?: BarPointSource; equipmentY?: number; equipmentRawY?: number; leftY?: number; rightY?: number; repaired?: "s" | "x" };
+export type TrackedPoint = { t: number; x: number; y: number; z: number; confidence?: number; source?: BarPointSource; equipmentY?: number; equipmentRawY?: number; equipmentEdge?: number; leftY?: number; rightY?: number; repaired?: "s" | "x" };
 
 // One entry per rep that had enough clean per-side pose data to trust a
 // left/right comparison -- see pose-tracking.ts's computeLegDriveAsymmetry.
@@ -243,7 +243,7 @@ export type RepBreakdown = {
  *  nothing in the export could say which points were carried -- this is that number. */
 /** `ey`: where the earned equipment put the bar on a frame the hands also answered (round
  *  twenty-three, 2026-11-20). Recorded, never used; see barPathPointSchema. */
-export type PathTracePoint = { t: number; x: number; y: number; c?: number; s?: BarPointSource; ey?: number; py?: number; ly?: number; ry?: number; r?: "s" | "x" };
+export type PathTracePoint = { t: number; x: number; y: number; c?: number; s?: BarPointSource; ey?: number; py?: number; pe?: number; ly?: number; ry?: number; r?: "s" | "x" };
 
 export type RepMetrics = {
   // Nullable because a lift can have a rep whose peak velocity is genuinely not measurable
@@ -428,6 +428,9 @@ export function buildPathTrace(
       // The equipment's own centre along the lift, earned or not (`ey` is only what an EARNED
       // box implies for the bar). Same origin and unit as y.
       ...(p.equipmentRawY != null ? { py: Math.round((p.equipmentRawY - origin.y) * 1000) / 10 } : {}),
+      // The equipment box's long edge on this frame, same unit as y (2026-12-20): a plate read at
+      // well under its real size was partly hidden, and its centre is not the plate's centre.
+      ...(p.equipmentEdge != null ? { pe: Math.round(p.equipmentEdge * 1000) / 10 } : {}),
       // Each wrist on its own, same origin and unit as y (2026-12-18): when one side is hidden the
       // set can be read from the side the camera saw clearly (chooseBarTrack).
       ...(p.leftY != null ? { ly: Math.round((p.leftY - origin.y) * 1000) / 10 } : {}),

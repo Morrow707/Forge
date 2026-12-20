@@ -16,6 +16,19 @@ See the RULE #1 section at the top of CLAUDE.md for the full statement.
 
 ## STATUS BOARD -- READ THIS FIRST ON ANY CALIBRATION DAY (updated 2026-12-17, round forty-two: back squat, RDL, box jump)
 
+**2026-12-20: THE PLATE FILLING THE BENCH'S HAND GAPS WAS TRIED ON ALL FIVE 12-18 SETS AND DOES NOT SHIP.** Scott's frame-by-frame
+idea: where both skeletons lose the hand, the plate carries the bar, moved onto it by its offset from the hands on clearly seen
+frames nearby. As filmed: -19.6 / +1.4 / +36.9 / -21.5 / +9.4% range. Gap = a carried, filled or repaired point: best window (2s)
+-19.0 / +1.4 / -7.6 / -22.6 (6 of 8) / -2.6. Gap also = a "both hands" point with one wrist under 0.5 (78-123 such points a
+set): set 3 swings to +24 / +226 / +48% with 5-7 reps by window. Not robust, so nothing changed in the app. CAUSE, from
+`objectLock.frames`: the plate's box long edge swings 2x inside one set (set 3: 62-145 px p10-p90; set 4 up to 612), and its
+offset from the hands wanders 20-28 trace units on sets 3-5. The knees hide part of the plate on some frames; a part-hidden
+box's centre is not the plate's centre. MediaPipe cannot fill those frames either: it fills a joint only at 0.5 and up, and
+filled 0-2 wrist frames per bench set (wrist blind time unchanged, 1.17s on set 1). FIX FOR THE NEXT TAKE: every bar trace point
+now carries `pe`, the plate box's long edge at the take's scale (a whole 45cm plate reads about 45). NO FIX until a bench filmed
+on a build with `pe`: use the plate's position only on frames where its box is near full size, and test that on the five sets
+against the OVR before it touches the app.
+
 **2026-12-19: STAY AT 120FPS; LIDAR STAYS ONE READING AT RECORD. THE ROBOFLOW DETECTORS DO NOT SHIP.** Scott asked for
 overwatch to give LiDAR or the object the right of way frame by frame, by confidence. The phone's own camera list, read off
 every 12-18 take (`recording.multiCam.devices.lidar`): depth at 60fps at most, `formatsWithDepthAt120: 0`. So LiDAR every
