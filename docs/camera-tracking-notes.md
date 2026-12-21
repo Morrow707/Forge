@@ -16,7 +16,7 @@ See the RULE #1 section at the top of CLAUDE.md for the full statement.
 
 ## STATUS BOARD -- READ THIS FIRST ON ANY CALIBRATION DAY (updated 2026-12-21, the spotter lock and the row's dumbbell frames)
 
-**2026-12-21, LATER STILL: THE SPOTTER LOCK, AND 38 ROW FRAMES IN ROBOFLOW (Scott: "Build three from before then build the
+**2026-12-21, LATER STILL: THE SPOTTER LOCK, AND 61 ROW FRAMES IN ROBOFLOW (Scott: "Build three from before then build the
 spotter lock and test it"). NO TAKE WAS FILMED. NOT RUN ON A PHONE.**
 - **The spotter lock** (`client/src/lib/the-lifter-among-several-people.ts`, shared, all eight trackers). When two or more
   people have their hands on the object and follow it (holding on at least half their measured frames, hand height moving
@@ -32,13 +32,14 @@ spotter lock and test it"). NO TAKE WAS FILMED. NOT RUN ON A PHONE.**
   guess. NO FIX for proof on a real spotter: no clip on record has a second person with hands on the bar (tried: the
   twenty 12-18 clips, none has one). The next bench filmed with a spotter's hands on the bar is the test; read
   `afterTheTake.decidedBy` and the rep count on it.
-- **Row dumbbell frames.** 38 frames from the ten 12-18 row clips, each with one box around the whole dumbbell, are in the
-  Roboflow project forge-equipment-detector-v3 under the tag `row-2026-12-18-to-check` (uploaded 38, annotated 38). Asked
-  for about 60; 86 candidates were boxed by machine and 48 were thrown out by eye because the box covered one head or the
-  wrong thing. The 38 are the easy views (side-on, both heads visible; about 9 on the floor, about 29 in hand). The hard
-  views (end-on, against the black shirt) are NOT among them and still need boxing by hand in Roboflow. No training run was
-  started: Scott checks the boxes first, and a run uses his Roboflow credits. A new model ships only if it holds the
-  held-out photo numbers (plate 0.994, barbell 1.013 box size).
+- **Row dumbbell frames.** 61 frames from the ten 12-18 row clips, each with one box around the whole dumbbell, are in the
+  Roboflow project forge-equipment-detector-v3 under the tag `row-2026-12-18-to-check` (two uploads: 38 then 23, every one
+  uploaded and annotated; two boxes that touch the right edge of the picture were trimmed to it by Roboflow). The first 38
+  were boxed by machine and kept by eye (side-on, both heads visible). The other 23 were boxed by hand on a 40-pixel grid
+  and checked on a sheet with the boxes drawn: 15 of them are the dumbbell in hand against the black shirt, the view the
+  detector misses. Not among them: end-on views with one head hidden (two candidates were left out because the far head
+  could not be seen). No training run was started: Scott checks the boxes first, and a run uses his Roboflow credits. A
+  new model ships only if it holds the held-out photo numbers (plate 0.994, barbell 1.013 box size).
 - The per-frame handoff between each wrist and the plate is still not built (NO FIX line in the entry below stands for
   that half).
 

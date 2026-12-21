@@ -9560,5 +9560,5 @@ knows Smith Machine, Safety Squat Bar, Flywheel, GHD, Stability Ball, Slider, Hu
   more people hold the bar and follow it, the lifter is the one under it (shoulders at or below the hands), not the one
   whose hands travelled most (`the-lifter-among-several-people.ts`; export fields `afterTheTake.handsAtTheBar` /
   `decidedBy`, per person `followsTheObject` / `shouldersOverHands`). Synthetic frames only; no clip on record has a
-  spotter. 38 row frames with whole-dumbbell boxes are in Roboflow (forge-equipment-detector-v3, tag
+  spotter. 61 row frames with whole-dumbbell boxes are in Roboflow (forge-equipment-detector-v3, tag
   `row-2026-12-18-to-check`) for Scott to check; no training run was started.
