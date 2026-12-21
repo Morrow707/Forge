@@ -61,6 +61,7 @@ export function plateRulerShortfall(
 ): string | null {
   const ruler = report?.ruler ?? null;
   if (!report || !ruler) return report?.unavailableBecause ?? "no moving plate found on the saved clip";
+  if (!report.coversWholeTake) return "the read of the saved clip did not reach the end of the take";
   if (!plate || plate.reps === 0) return "the plate's path did not break into reps";
   if (ruler.followed < ruler.reads * PLATE_RULER_MIN_FOLLOWED_SHARE) return "the plate was followed on too few reads";
   if (ruler.travelHeights < PLATE_RULER_MIN_TRAVEL_HEIGHTS) return "the plate barely moved";

@@ -69,6 +69,9 @@ export type PlateReaderReport = {
   regionReads: number;
   regionMs: number;
   cutShortByBudget: boolean;
+  /** Whether the whole-picture pass reached the end of the clip. When it did not, what was read
+   *  covers only the start of the take and is never the set's numbers (plate-ruler-read.ts). */
+  coversWholeTake: boolean;
   region: Region | null;
   /** Which pass the bar path was built from: the pass around the plate once it has read at least
    *  as many moments as the whole-picture pass, the whole-picture pass before that. */
@@ -114,6 +117,7 @@ export function emptyPlateReaderReport(unavailableBecause: string | null, durati
     regionReads: 0,
     regionMs: 0,
     cutShortByBudget: false,
+    coversWholeTake: false,
     region: null,
     builtFrom: null,
     ruler: null,
@@ -163,6 +167,7 @@ type Progress = {
   seed: Map<number, PlateRead>;
   region: Map<number, PlateRead>;
   seedMs: number;
+  seedDone: boolean;
   regionMs: number;
   regionStartedAt: number | null;
   where: Region | null;
@@ -188,7 +193,7 @@ export function startPlateReader(
     reader: null,
     openedAt: null,
   };
-  const progress: Progress = { planned: 0, seed: new Map(), region: new Map(), seedMs: 0, regionMs: 0, regionStartedAt: null, where: null, clip: null, done: false };
+  const progress: Progress = { planned: 0, seed: new Map(), region: new Map(), seedMs: 0, seedDone: false, regionMs: 0, regionStartedAt: null, where: null, clip: null, done: false };
   const stopped = () => state.abandoned || performance.now() > state.stopAt;
   const cleanUp = () => {
     state.reader?.close();
@@ -229,6 +234,7 @@ export function startPlateReader(
       const seedAt = performance.now();
       await readPass(reader, all.filter((k) => k % SEED_STRIDE === 0), wholePictureRegion(reader.clipWidth, reader.clipHeight), progress.seed);
       progress.seedMs = Math.round(performance.now() - seedAt);
+      progress.seedDone = !stopped();
       progress.where = regionFromSeed(inOrder(progress.seed), reader.clipWidth, reader.clipHeight);
       if (!progress.where) return stopped() ? null : "no plate seen in the take";
       const regionAt = performance.now();
@@ -275,6 +281,7 @@ export function startPlateReader(
           regionReads: progress.region.size,
           regionMs,
           cutShortByBudget: cutShort,
+          coversWholeTake: progress.seedDone,
           region: progress.where,
           builtFrom: track ? builtFrom : null,
           ruler: track ? track.report : null,

@@ -10704,6 +10704,7 @@ export const trackingDiagnosticsSchema = z.object({
           regionReads: z.number().optional(),
           regionMs: z.number().optional(),
           cutShortByBudget: z.boolean().optional(),
+          coversWholeTake: z.boolean().optional(),
           region: z.object({ x: z.number(), y: z.number(), side: z.number() }).nullable().optional(),
           builtFrom: z.enum(["region", "seed"]).nullable().optional(),
           ruler: z

@@ -201,6 +201,7 @@ describe("the plate reader's two passes", () => {
     const out = await run.finish();
     expect(out.report.ran).toBe(true);
     expect(out.report.cutShortByBudget).toBe(false);
+    expect(out.report.coversWholeTake).toBe(true);
     expect(out.report.builtFrom).toBe("region");
     expect(out.report.regionReads).toBe(out.report.readsPlanned);
     expect(out.report.ruler?.travelHeights).toBeGreaterThan(0.5);
@@ -232,7 +233,7 @@ describe("the plate reader's two passes", () => {
 
 describe("overwatch's decision between the plate's reading and the hands'", () => {
   const ruler = { reads: 800, followed: 700, travelHeights: 0.8, heightPx: 140 };
-  const report = { ...emptyPlateReaderReport(null, 1000), ran: true, ruler } as unknown as PlateReaderReport;
+  const report = { ...emptyPlateReaderReport(null, 1000), ran: true, coversWholeTake: true, ruler } as unknown as PlateReaderReport;
   const set = (reps: number, romCm: number) => ({ repBreakdown: Array.from({ length: reps }), romCm, meanVelocityMps: 0.8, peakVelocityMps: 1.1 });
   const decide = (over: Partial<Parameters<typeof decideByPlateRuler>[0]>) =>
     decideByPlateRuler({ leads: true, loggedReps: LOGGED_REPS, hands: set(8, 29), plate: set(8, 37), report, plateDiameterM: PLATE_DIAMETER_M, ...over });
@@ -260,6 +261,10 @@ describe("overwatch's decision between the plate's reading and the hands'", () =
     expect(decide({ report: { ...report, ruler: { ...ruler, travelHeights: 0.1 } } as unknown as PlateReaderReport }).decision.because).toMatch(/barely moved/);
     expect(decide({ plate: set(7, 37) }).decision.because).toMatch(/differ from the logged count/);
     expect(decide({ plate: set(7, 37) }).decision.acted).toBe(false);
+    // A read that stopped partway through the clip saw only the first reps.
+    const partway = decide({ report: { ...report, coversWholeTake: false } as unknown as PlateReaderReport, hands: set(6, 29), plate: set(3, 37) });
+    expect(partway.decision.acted).toBe(false);
+    expect(partway.decision.because).toMatch(/did not reach the end/);
   });
 
   it("still reads from the plate when neither reading met the logged count, and when none was logged", () => {
@@ -291,6 +296,7 @@ describe("the plate reader's records survive the save", () => {
     const plateReader: PlateReaderReport = {
       ...emptyPlateReaderReport(null, 1234),
       ran: true,
+      coversWholeTake: true,
       modelLoadMs: 400,
       readsPlanned: 800,
       seedReads: 200,
