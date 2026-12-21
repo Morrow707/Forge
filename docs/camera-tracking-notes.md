@@ -88,6 +88,10 @@ locks, the frame by frame controls everything"), offline on the 12-21 takes, set
   handoff reads what the hands read. The clip reader calls the edge-on plates "dumbbell" on 157-277 boxes a set and builds no
   usable track. This is the labelled-frames item in the NO FIX line above.
 - The spotter lock: nobody else had hands at the bar on any take (`handsAtTheBar` 0), so it decided nothing.
+- **52 RDL-from-behind frames are in Roboflow** (forge-equipment-detector-v3, tag `rdl-2026-12-21-to-check`, batch "RDL from
+  behind 2026-12-21 (to check)"): sets 1, 3, 4, 5, both plates boxed on every frame, 49 of them frames where the detector
+  missed or misnamed a plate. Boxes were placed by matching and checked by eye; seven deep-bottom frames were boxed by hand.
+  No training run was started; Scott checks them first.
 
 Standings: Back Squat 1.87% over 31 sets, Romanian Deadlift 7.2% over 29.
 
