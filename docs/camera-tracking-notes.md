@@ -71,6 +71,20 @@ can help. If they are even confidence they both win, and then how are we learnin
 - Tests: `frame-handoff.test.ts` (37: the rule, false confidence, rulers and clocks, the five bench sets, the native
   record, the schema, the wiring), `frame-handoff-learning.test.ts` (5). Six mutations caught (even margin, jump check,
   outvote, unmeasured placing, offset recovery, the earned line).
+- **The press is at its floor with the rulers it has, and the dumbbell itself is the next ruler.** Tried on the five
+  12-18 presses: height 0.6-4, shoulder 0.6-1.2, depth 1-3, 3D 0.05-0.12 (best 8.57% -> 8.33% over 22 sets: the ruler
+  settings are saturated); each ruler against the scale the OVR requires (depth +31.7% spread 4.1, LiDAR -14.3% spread
+  4.5, 3D +7.1% spread 6.8: every ruler moves the same way set to set); the 3D wrist depth above and below the shoulders,
+  the LiDAR distance and the foreshortening ratio (none follows the error). What does: the detector's box around the
+  dumbbell near each wrist, read off the saved clips, at the scale the OVR requires is 14.2 / 15.7 / 15.8 / 15.7 /
+  14.9cm, the same object within 4%. As a ruler with its size taken from the other four sets the five read +9.3 / -3.5 /
+  -4.3 / -3.5 / +3.0% (4.7% average against 7.0% live). On the left-arm rows (side-on) it is 25.3 / 25.5 / 24.1 /
+  24.9cm; the right-arm rows have almost no boxes. That was the detector on the clips, not the phone's. Every bar take
+  now records the PHONE'S box (`calibration.heldObject`: long and short edge in pixels, spread, and metres at the take's
+  scale; `held-object-size.ts`; votes in nothing).
+- NO FIX: the dumbbell as a ruler on the press. Tried: the sum above with the clip detector (4.7% held out against
+  7.0%). The next press export must carry `calibration.heldObject` on each set; `longEdgePx` times the scale the OVR
+  requires must agree across the sets within about 4% before a learned dumbbell size may vote.
 - NO FIX: the rule deciding a set's numbers. Tried: the twenty 12-18 takes offline; it matched and did not beat the
   current readings (figures above). The next upper-body export carries `calibration.frameHandoff` with each wrist's own
   height and confidence and the phone's own box on every frame; score `handoff` against `before` and the OVR per lift,

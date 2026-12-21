@@ -633,6 +633,8 @@ export type TrackingDiagnostics = {
     /** Overwatch's frame-by-frame path: which source won each frame, what it overruled, the set
      *  it read, and what each source saw on every frame (frame-handoff-read.ts, 2026-12-21). */
     frameHandoff?: import("./frame-handoff-read").HandoffDecision | null;
+    /** How big the detector boxed the held object on this take (held-object-size.ts, 2026-12-21). */
+    heldObject?: import("./held-object-size").HeldObjectSize | null;
     // EVERY reason the reference-object scale was refused, not just whether it was.
     //
     // "size_vs_grip" is the old size-ratio check. "aspect_ratio" is a box that is not a disc --

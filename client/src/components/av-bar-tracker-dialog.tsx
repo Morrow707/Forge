@@ -1,4 +1,5 @@
 import { decideByPlateRuler, describePlateRulerDecision, type PlateRulerDecision } from "@/lib/plate-ruler-read";
+import { heldObjectSize, type BoxOnFrame, type HeldObjectSize } from "@/lib/held-object-size";
 import { decideByHandoff, describeHandoffDecision, handoffFrameLog, readTakeByHandoff, traceSourceOf, type HandoffDecision, type HandoffFrame } from "@/lib/frame-handoff-read";
 import { PLATE_DIAMETER_M } from "@/lib/plate-ruler";
 import { IMAGE_VERTICAL_AXIS } from "@/lib/bar-tracking";
@@ -1858,6 +1859,7 @@ export function AvBarTrackerDialog({
     const calibrationDiagnostics: {
       plateRuler?: PlateRulerDecision | null;
       frameHandoff?: HandoffDecision | null;
+      heldObject?: HeldObjectSize | null;
       scaleSource: typeof scaleSource;
       scaleCandidates: typeof scaleCandidatesWithWeights;
       scaleOutliers: { source: string; ratioToChosen: number }[];
@@ -1993,6 +1995,8 @@ export function AvBarTrackerDialog({
     // What each source saw on every frame, for overwatch's frame-by-frame rule (frame-handoff.ts).
     // Every frame is kept, including the ones no bar point was built on.
     const handoffFrames: HandoffFrame[] = [];
+    // The detector's box around the object on every frame it had one, for its size (held-object-size.ts).
+    const objectBoxes: BoxOnFrame[] = [];
     const frames: PoseFrame[] = [];
     const tiltReadings: number[] = [];
     const leftVelocitySamples: VelocitySample[] = [];
@@ -2262,6 +2266,16 @@ export function AvBarTrackerDialog({
       // COREML_TRACKING_MODE_BY_EQUIPMENT, same as if this whole feature didn't exist. One point,
       // not per-side -- the detector finds the equipment, not a hand, so both sides check it
       // against the same reading.
+      if (f.coreMlImplement) {
+        objectBoxes.push({
+          width: f.coreMlImplement.width,
+          height: f.coreMlImplement.height,
+          confidence: f.coreMlImplement.confidence,
+          frameWidth: f.frameWidth,
+          frameHeight: f.frameHeight,
+          held: f.coreMlImplement.held,
+        });
+      }
       const coreMlPointRaw = visionCoreMlBoxToPoint(f.coreMlImplement, f);
       const coreMlPoint: ImplementPoint | null = coreMlPointRaw
         ? { ...coreMlPointRaw, x: coreMlPointRaw.x * effectiveScale, y: coreMlPointRaw.y * effectiveScale, z: 0 }
@@ -3158,6 +3172,8 @@ export function AvBarTrackerDialog({
     });
     const metrics = handoffDecided.metrics;
     calibrationDiagnostics.frameHandoff = { ...handoffDecided.decision, frames: handoffFrameLog(handoffFrames, handoffRead) };
+    // How big the held object was boxed, in pixels and at this take's scale. Recorded; votes in nothing.
+    calibrationDiagnostics.heldObject = heldObjectSize(objectBoxes, coreMlTrackingMode ?? null, scaleFactor ?? null);
     logDebug("CAM", describeHandoffDecision(handoffDecided.decision));
     if (!metrics) {
       // "MAKE SURE THE BAR STAYS IN FRAME" WAS A GUESS, AND ON A REAL TAKE IT WAS WRONG.

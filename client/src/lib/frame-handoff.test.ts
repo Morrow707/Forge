@@ -372,3 +372,34 @@ describe("the rule is wired where a take is read", () => {
     expect(dialog).toContain("calibrationDiagnostics.frameHandoff =");
   });
 });
+
+describe("the held object's boxed size is recorded on every bar take", () => {
+  const box = (width: number, confidence = 0.9, held = false) => ({ width, height: width * 0.6, confidence, frameWidth: 1080, frameHeight: 1920, held });
+
+  it("reports the box's edges in pixels and at the take's scale", async () => {
+    const { heldObjectSize } = await import("./held-object-size");
+    const size = heldObjectSize(Array.from({ length: 40 }, (_, i) => box(0.06 + (i % 3) * 0.001)), "dumbbell", 0.0025)!;
+    expect(size.label).toBe("dumbbell");
+    expect(size.frames).toBe(40);
+    expect(size.longEdgePx).toBeCloseTo(0.061 * 0.6 * 1920, 0);
+    expect(size.longEdgeAtTakeScaleM).toBeCloseTo(size.longEdgePx * 0.0025, 3);
+    expect(size.longEdgeSpread).toBeLessThan(0.05);
+  });
+
+  it("counts only boxes the detector was sure of and never a repeated one, and says nothing on too few", async () => {
+    const { heldObjectSize } = await import("./held-object-size");
+    expect(heldObjectSize(Array.from({ length: 40 }, () => box(0.06, 0.3)), "dumbbell", 0.0025)).toBeNull();
+    expect(heldObjectSize(Array.from({ length: 40 }, () => box(0.06, 0.9, true)), "dumbbell", 0.0025)).toBeNull();
+    expect(heldObjectSize(Array.from({ length: 5 }, () => box(0.06)), "dumbbell", 0.0025)).toBeNull();
+    expect(heldObjectSize(Array.from({ length: 40 }, () => box(0.06)), "dumbbell", null)?.longEdgeAtTakeScaleM).toBeNull();
+  });
+
+  it("is written by the bar tracker and kept by the server's schema", async () => {
+    const { heldObjectSize } = await import("./held-object-size");
+    const size = heldObjectSize(Array.from({ length: 40 }, () => box(0.06)), "dumbbell", 0.0025);
+    const calibration = trackingDiagnosticsSchema.shape.calibration.unwrap().unwrap();
+    expect(calibration.partial().parse({ heldObject: size }).heldObject).toEqual(size);
+    const dialog = readFileSync(resolve(__dirname, "../components/av-bar-tracker-dialog.tsx"), "utf8");
+    expect(dialog).toContain("calibrationDiagnostics.heldObject = heldObjectSize(objectBoxes,");
+  });
+});

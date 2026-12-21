@@ -11513,6 +11513,20 @@ export const trackingDiagnosticsSchema = z.object({
       // source won each frame, what was overruled, the set it read beside the earlier reading, and
       // what each source saw on every frame so a take can be run through the rule again offline.
       frameHandoff: frameHandoffRecordSchema,
+      // How big the detector boxed the held object on this take, in picture pixels and at the
+      // take's scale (client/src/lib/held-object-size.ts, 2026-12-21). Recorded only.
+      heldObject: z
+        .object({
+          label: z.string().max(40).nullable(),
+          confidenceAtLeast: z.number(),
+          frames: z.number(),
+          longEdgePx: z.number(),
+          shortEdgePx: z.number(),
+          longEdgeSpread: z.number(),
+          longEdgeAtTakeScaleM: z.number().nullable(),
+        })
+        .optional()
+        .nullable(),
       // See plateRejectedReasons in client/src/lib/tracking-diagnostics.ts. A loose string array
       // rather than an enum on purpose: a new rejection reason must never be the thing that
       // makes an insert fail, and the report renders whatever arrives. The client side is where
