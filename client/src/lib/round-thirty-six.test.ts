@@ -49,7 +49,7 @@ const SIX_DIGITS = 6;
 const CM_PER_M = 100;
 const RAW_LIDAR_SCALE = 0.003433741414168391;
 const RAW_LIDAR_UNCERTAINTY = 0.06;
-const ROW_TAKES_AT_THE_FEET = 18; // ten more on 2026-12-18 (round forty-three); two this round, two more on 2026-12-11, two more on 2026-12-15, two more with its set 2
+const ROW_TAKES_AT_THE_FEET = 10; // the ten of 2026-12-18 at 1x; from 2026-12-21 a lift is taught by the takes filmed through its newest take's lens, and the eight earlier ones at the feet were at 0.5x
 const OVERSIZED_RATIO = 1.6;
 const PICKUP_ABOVE_HANG = 0.2;
 const BENCH_DEPTH = 0.11;
@@ -160,7 +160,11 @@ describe("a learned LiDAR version applies only to the kind of reading it was lea
   });
 
   it("the press and the squat keep theirs for the readings they are taken by", () => {
-    expect(learnedLidarFor(PRESS, LIDAR_VERSIONS, "over_the_feet")?.id).toBe("lidar-dumbbell-shoulder-press-v1");
+    expect(learnedLidarFor(PRESS, LIDAR_VERSIONS, "over_the_feet", "ultraWide")?.id).toBe("lidar-dumbbell-shoulder-press-v1");
+    // 2026-12-21: a version is learned through one lens, and the press has one for each.
+    expect(learnedLidarFor(PRESS, LIDAR_VERSIONS, "over_the_feet", "wide")?.id).toBe("lidar-dumbbell-shoulder-press-v2");
+    // A lift with no version through the reading's lens keeps the one it has.
+    expect(learnedLidarFor("Back Squat", LIDAR_VERSIONS, "over_the_feet", "wide")?.id).toBe("lidar-back-squat-v1");
     expect(learnedLidarFor("Back Squat", LIDAR_VERSIONS, "over_the_feet")?.id).toBe("lidar-back-squat-v1");
     expect(learnedLidarFor(PRESS, LIDAR_VERSIONS, "pose_depth")).toBeNull();
   });
@@ -177,7 +181,7 @@ describe("a learned LiDAR version applies only to the kind of reading it was lea
   it("the bar tracker reads a bent-over one-arm lift at the feet and names the reading's kind", () => {
     const dialog = stripComments(read("client/src/components/av-bar-tracker-dialog.tsx"));
     expect(dialog).toContain('measureAt: unilateralWorkingHand && !postureAllowsHeightCalibration(posture) ? "feet" : "wrists"');
-    expect(dialog).toContain("applyLearnedLidar(lidarRuler.reading, exerciseName, undefined, lidarReadAtOf(lidarRuler.reading))");
+    expect(dialog).toContain("applyLearnedLidar(lidarRuler.reading, exerciseName, undefined, lidarReadAtOf(lidarRuler.reading), lidarLensOf(lidarFovDeg))");
   });
 
   it("the press row replays as filmed with the version the phone applied", () => {

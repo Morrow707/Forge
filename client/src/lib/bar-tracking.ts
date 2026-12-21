@@ -2641,7 +2641,14 @@ export function summarizeTrackedSet(
     // actual travel and it is the number already measuring correctly (the comment above says so,
     // and the sensor agrees). Two windows, two jobs -- the same split this function already
     // makes for the travel window; the mean was reading across both.
-    const driveRomM = Math.abs(ySmoothed[drive.endIdx] - ySmoothed[drive.startIdx]);
+    // AND THE SAME SERIES AS THE RANGE, on a lift whose record says so (driveDistanceFromRaw,
+    // 2026-12-21). The rep's reported range is read off the raw points; this distance was read
+    // off the smoothed ones, which overshoot each turning point, so on every one of the twenty
+    // takes of 2026-12-18 it ran 3.2-6.7% longer than the range and the mean read that much high
+    // against a sensor whose mean is its own range over its own time. Per lift: the squat's
+    // smoothed drive distance is the sensor's (round nine), so the legs keep it.
+    const driveSeries = tune.driveDistanceFromRaw > 0 ? rawY : ySmoothed;
+    const driveRomM = Math.abs(driveSeries[drive.endIdx] - driveSeries[drive.startIdx]);
     const slice = speedsReportedMps.slice(drive.startIdx, drive.endIdx + 1);
     const confidenceSlice = confidences.slice(drive.startIdx, drive.endIdx + 1);
     const mean =

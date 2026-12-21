@@ -204,7 +204,7 @@ describe("LiDAR is taught by the OVR", () => {
   it("applies a lift's version to the reading and says what it was before; any other lift reads as measured", () => {
     const v = LIDAR_VERSIONS[0];
     const reading = { scale: A_SCALE, uncertaintyFraction: A_TIGHT_UNCERTAINTY };
-    const applied = applyLearnedLidar(reading, v.exercise);
+    const applied = applyLearnedLidar(reading, v.exercise, LIDAR_VERSIONS, v.readAt, v.lens);
     expect(applied.learnedVersion).toBe(v.id);
     expect(applied.scale).toBeCloseTo(reading.scale / (1 + v.biasFraction), EXACT_DIGITS);
     expect(applied.scaleBeforeLearning).toBe(reading.scale);

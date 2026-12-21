@@ -14,7 +14,75 @@ check that withholds a number the pipeline already computed is wrong as written:
 
 See the RULE #1 section at the top of CLAUDE.md for the full statement.
 
-## STATUS BOARD -- READ THIS FIRST ON ANY CALIBRATION DAY (updated 2026-12-21, the plate as its own ruler on the bench)
+## STATUS BOARD -- READ THIS FIRST ON ANY CALIBRATION DAY (updated 2026-12-21, press and row: LiDAR per lens, the mean over the raw travel)
+
+**2026-12-21, LATER: PRESS AND ROW (Scott: "Build press and row"). NO TAKE WAS FILMED; MEASURED ON THE 12-18 EXPORT, THE
+EARLIER EXPORTS AND THE SAVED CLIPS. NOT RUN ON A PHONE.**
+
+What was wrong, measured:
+- **Press, scale.** LiDAR leads the scale. Its learned correction for the press was learned on 0.5x takes, where LiDAR
+  read 22-32% under the scale the OVR requires. On the five 1x sets of 12-18 it read 9-21% under, the 0.5x correction
+  was applied anyway, and the range read +13.1 / +13.0 / -0.5 / +8.5 / +15.8%.
+- **Every upper-body lift, mean speed.** A rep's range is read off the raw points; its mean speed divided the
+  SMOOTHED travel by the drive time, and the smoothed travel ran 3.2-6.7% longer than the range on all twenty 12-18
+  takes (the smoother overshoots each turning point). The OVR's mean is its own range over its own time.
+- **Row.** Range is within 6.7% on all ten 12-18 sets (average 2.6%). The left arm's mean read +9.9 / +15.4 / +1.2 /
+  +17.6 / +9.1%.
+
+What is built:
+- **A learned LiDAR version belongs to one lens** (`LidarLens`, `lidarLensOf`, `shared/lidar-learning.ts`). A reading
+  takes the version learned through its own lens when the lift has one, the lift's other version when it has none.
+  The learner (`lidar-learning-score.ts`) teaches a lift from the takes filmed through its newest take's lens. Ledger
+  rows carry `lidarLens` from 12-18; a LiDAR row without it is a 0.5x take (`lidarLensOfRow`). The three places the
+  phone applies a version pass the take's lens (bar dialog, jump dialog, `lidar-floor-witness.ts`).
+  `lidar-dumbbell-shoulder-press-v2` (1x, bias -0.1221) was adopted by the learner: the five 12-18 sets read
+  +8.4 / +7.0 / -5.8 / +3.1 / +10.6% (average 10.17% -> 7.01%; 8.62% held out). Press standing 9.29% -> 8.56% over 22
+  sets. Nothing else adopted: bench, squat, RDL and row all HOLD.
+- **`driveDistanceFromRaw`** (per-lift switch; 1 on Bench Press, Dumbbell Shoulder Press, Single-Arm Dumbbell Row; 0
+  shared and on the legs): the mean's distance is read off the raw points. Reps and ranges do not move. Mean error
+  against the OVR, before -> after:
+  - bench from the plate, five 12-18 clips: +9.0 / +6.3 / +12.3 / +6.0 / +9.4% -> +3.8 / +2.5 / +7.4 / +1.2 / +4.7%
+  - bench from the hands, six earlier sets: average 12.37% -> 9.20% (five closer, one further)
+  - press, five 12-18 sets at the shipped scale: +19.7 / +14.6 / +4.7 / +14.8 / +21.0% -> +14.7 / +9.6 / 0.0 / +9.3 / +16.2%
+  - press, six earlier sets: average 11.50% -> 10.06% (four closer, two further)
+  - row, ten 12-18 sets: average 6.93% -> 5.63%, lean +4.9% -> +0.5%; fourteen earlier sets: 26.42% -> 24.19%
+  The peak moves with it where it was capped at a multiple of the mean.
+
+Works, do not touch: the legs keep the smoothed travel (pinned by the legs test). The row's scale (working-hand ratio).
+
+Known not to work, do not try again:
+- A LiDAR version for the row at 1x (+0.1289): 2.60% -> 10.53% held out. The working-hand scale already takes LiDAR's
+  +8 to +19% at the feet out.
+- The dumbbell's box as a ruler or a depth cue: the box changes size as the dumbbell turns (about 1.4x between the
+  bottom and the top of a left-arm row), and a dumbbell has no standard size.
+- The clip reader's detector on the row: it boxed a dumbbell at 0.25+ on 84 of 210, 5 of 260 and 80 of 203 reads of
+  three row clips. On the press it boxes them on every read, with the rack's dumbbells beside them.
+- Press ruler steps through the gate after v2: 3D 0.1 / 0.15 / 0.25, shoulder 0.4, height 0.4 do not ship; height 0.8
+  (8.57% -> 8.38%) and depth 1.2 (8.57% -> 8.51%) may ship and were left for a filmed take.
+
+Tests re-recorded, each with its reason in the file: the 12-15 upper-body pin (all eight takes: reps and range
+unchanged, mean down 0.01-0.04, peak down 0.01-0.06), the five 12-18 press ledger rows, the press standing, the 10-30
+bench pins (0.84 / 1.18 -> 0.82 / 1.16, 0.93 / 1.38 -> 0.90 / 1.36), round forty (bench mean -6.5%, press mean -3.3%
+of the sensor, were inside 3%) and round forty-one (bench set 2 mean 7.2%, was inside 4%). The 11-06 and 11-10 tests
+replay their claims on the smoothed travel they were made on.
+
+- NO FIX: the row's left-arm mean still reads +3.3 / +9.8 / -4.0 / +13.4 / +4.3% (sets 3 and 7 near +10%). Tried: the
+  rep windows against the raw trace (they match: the stored trace itself goes bottom to top in 0.40-0.475s on set 3
+  where the OVR's range over mean is 0.477s), the trace's confidence (0.81, no fills), the two arms' pairing with the
+  OVR (range fits only the pairing in use). Measured: left-arm drive time is 0.89-1.03 of the OVR's, right-arm
+  1.02-1.11. The next take must record the OVR's per-rep times for the left arm, so the camera's window can be held
+  against the sensor's rep by rep.
+- NO FIX: the last row rep runs into standing up on 4 of 10 sets (64-69cm over 0.72-0.91s). Tried: leaving it out of
+  the set by hand: right sets 6 / 8 / 10 go -9.3 / 0.0 / -1.8% -> -2.8 / +4.4 / +4.5% and left set 1 +9.9 -> +15%, two
+  better and two worse, so no rule was written. The next take must record where the dumbbell stops rising at the top
+  of pull 8 (the OVR's rep 8 time would give it).
+- NO FIX: the row's dumbbell in hand is missed by the detector. Tried: the clip reader's model on three row clips
+  (above). Measured: 5-84 of 203-260 reads. Needs about 60 of Scott's own row frames labelled and a retrain; no take
+  needs to record anything new, the 12-18 clips hold the frames.
+- NO FIX: lifter lock against a spotter, and the per-frame handoff between each wrist and the plate. Tried: nothing;
+  no 12-18 clip has a second person at the bar to test a lock on, and the bench now reads from the plate for the
+  whole set. The next take that would test it is one with a spotter's hands on the bar.
+
 
 **2026-12-21: THE PLATE IS ITS OWN RULER ON THE BENCH. BUILT ON THE FIVE 12-18 BENCH CLIPS, NOT RUN ON A PHONE.** Scott:
 "build everything, then test it and see if you can get numbers down toward 0% from OVR, then upload once." No take was filmed.

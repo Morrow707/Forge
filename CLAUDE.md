@@ -9544,3 +9544,14 @@ knows Smith Machine, Safety Squat Bar, Flywheel, GHD, Stability Ball, Slider, Hu
   **THE BUILD TO FILM ON IS 987** (`06febf1`, 2026-12-21; 986 was its pre-flight on the first commit). The cut-short
   case (the quick pass alone, a slow phone) read +0.3 / -4.3 (7 of 8) / -3.0 / -3.3 / -12.1% on the five clips. First thing
   to read on the next bench export: `recording.plateReader` and `calibration.plateRuler`.
+- **2026-12-21, LATER: PRESS AND ROW. READ THE STATUS BOARD ENTRY FIRST.** No take filmed. (1) **A learned LiDAR version
+  belongs to one lens** (`LidarLens` in shared/lidar-learning.ts; ledger rows carry `lidarLens` from 12-18, older LiDAR
+  rows are 0.5x). The press's 0.5x version over-corrected every 1x set; the learner adopted
+  `lidar-dumbbell-shoulder-press-v2` for 1x: the five 12-18 sets 10.17% -> 7.01% (8.62% held out), standing 9.29% ->
+  8.56% over 22 sets. A lift with no version for the take's lens keeps the one it has. (2) **`driveDistanceFromRaw`**,
+  a per-lift switch, 1 on Bench Press, Dumbbell Shoulder Press and Single-Arm Dumbbell Row, 0 on the legs: a rep's mean
+  speed divides the raw travel, the series its range is read off (the smoothed travel ran 3.2-6.7% long on all twenty
+  12-18 takes). Bench from the plate: mean +6-12% -> +1-7%. Row: lean +4.9% -> +0.5%. Reps and ranges do not move. The
+  12-15 upper-body pin, five press ledger rows and six older velocity assertions were re-recorded with the reason in
+  each file. Not run on a phone. Open, each a NO FIX line on the board: the row's left-arm mean (+10% on two sets), the
+  last row rep running into standing up, the row's dumbbell missed by the detector, the spotter lock.

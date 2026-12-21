@@ -266,6 +266,12 @@ export type CameraTunables = {
    *  that reading earned the take (client/src/lib/plate-ruler-read.ts, 2026-12-21); 0 = both
    *  readings are recorded on the take (calibration.plateRuler) and the hands' stands. */
   plateRulerLeads: number;
+  /** 1 = on this lift a rep's mean speed divides the RAW travel over its drive window by that
+   *  window's time, the same series its reported range is read off; 0 = the smoothed series'
+   *  travel, as every lift read until 2026-12-21. The smoothed series overshoots each turning
+   *  point, so its travel ran 3.2-6.7% longer than the range on all twenty takes of 2026-12-18
+   *  and the mean read that much high against a sensor whose mean is its range over its time. */
+  driveDistanceFromRaw: number;
 };
 
 /** TODAY'S VALUES, and the only place they are written down. Read off the constants they came
@@ -317,6 +323,7 @@ export const SHARED_CAMERA_TUNABLES: Readonly<CameraTunables> = Object.freeze({
   plateScaleBias: 1, // the plate's reading as measured
   speedLineFit: 0, // SPEED_LINE_FIT_OFF
   plateRulerLeads: 0, // recorded only until a lift's own takes earn it
+  driveDistanceFromRaw: 0, // the smoothed travel, until a lift's own takes earn the raw one
 });
 
 /** Which tracker films an identity. The caller knows it -- every tracker dialog names its own
@@ -469,9 +476,10 @@ export const FITTED_OVERRIDES: Record<string, Partial<CameraTunables>> = {
     body3DCorrectedUncertainty: 0.07,
     driveOnsetFraction: 0,
     maxPeakToMeanRatio: 1.58,
+    driveDistanceFromRaw: 1,
   },
-  "Bench Press": { body3DCorrectedUncertainty: 0.29, depthRulerUncertainty: 0.11, driveOnsetFraction: 0.01, lowVisibilityWristFloor: 0.1, maxPeakToMeanRatio: 1.45, biacromialToleranceFraction: 0.18, plateScaleBias: 1.06, plateRulerLeads: 1 },
-  "Single-Arm Dumbbell Row": { depthRulerUncertainty: 0.85, driveOnsetFraction: 0, biacromialToleranceFraction: 0.25, body3DCorrectedUncertainty: 0.196, velocitySmoothingMs: 240, maxPeakToMeanRatio: 1.6 },
+  "Bench Press": { body3DCorrectedUncertainty: 0.29, depthRulerUncertainty: 0.11, driveOnsetFraction: 0.01, lowVisibilityWristFloor: 0.1, maxPeakToMeanRatio: 1.45, biacromialToleranceFraction: 0.18, plateScaleBias: 1.06, plateRulerLeads: 1, driveDistanceFromRaw: 1 },
+  "Single-Arm Dumbbell Row": { depthRulerUncertainty: 0.85, driveOnsetFraction: 0, biacromialToleranceFraction: 0.25, body3DCorrectedUncertainty: 0.196, velocitySmoothingMs: 240, maxPeakToMeanRatio: 1.6, driveDistanceFromRaw: 1 },
 };
 
 /** THE VELOCITY OVERRIDES REMOVED ON 2026-11-05, AND WHY -- kept as data so the next reader does
@@ -877,6 +885,20 @@ export const FITTED_OVERRIDE_EVIDENCE: Record<string, string> = {
     "correction. Replayed through reconcileScaleEstimates on all four; no squat, RDL or bench row " +
     "moves, since each reads its own record.",
   "Dumbbell Shoulder Press":
+    "2026-12-21, LiDAR's own version for the 1x lens and the mean over the raw travel (no take was filmed for either). " +
+    "LiDAR: the press's first learned version was learned on 0.5x takes, where LiDAR read 22-32% under the scale the OVR " +
+    "requires; on the five 1x sets of 2026-12-18 it read 9-21% under, the 0.5x version was applied anyway and the range " +
+    "read +13.1 / +13.0 / -0.5 / +8.5 / +15.8%. A version now belongs to one lens (shared/lidar-learning.ts); " +
+    "lidar-dumbbell-shoulder-press-v2 (bias -0.1221) is the 1x one: +8.4 / +7.0 / -5.8 / +3.1 / +10.6% (average 10.17% -> " +
+    "7.01%; 8.62% held out, each set predicted from the other four), and the lift's average over its 22 sets goes 9.29% -> " +
+    "8.56%. The mean: On all twenty takes of 2026-12-18 the smoothed travel a rep's mean was built on ran 3.2-6.7% longer " +
+    "than the raw range the rep reports (the smoother overshoots each turning point), so the mean read that much high " +
+    "against a sensor whose mean is its own range over its own time. driveDistanceFromRaw 1 reads the mean's distance off " +
+    "the raw points, the series the range is read off. A switch in this lift's own record; the legs keep the smoothed " +
+    "travel (the squat's matched the sensor in round nine). Not filmed for; measured on stored traces. Press, the five " +
+    "12-18 sets at the scale they shipped on: mean +19.7 / +14.6 / +4.7 / +14.8 / +21.0% before, +14.7 / +9.6 / 0.0 / +9.3 " +
+    "/ +16.2% after; the six earlier sets with a stored trace and an OVR mean: average 11.50% -> 10.06%, four closer and " +
+    "two further (the two whose range reads 9% low). " +
     "2026-12-18, round forty-three (RULE #7), five sets, 30lb x8, build 984, every set 8 of 8. OVR (Push Press, 11 reps, the first 3 set-up on Scott's word) reps 4-11. Range +13.2/+13.0/-0.4/+8.5/+15.9% with the rep-by-rep shape matching the sensor; LiDAR applied its learned version (lidar-dumbbell-shoulder-press-v1). STEP through the gate: heightRulerUncertainty 0.4 -> 0.42, average 9.32% -> 9.29%, wobble 9.28% -> 9.27%, held out 9.29%, over 22 sets; 0.45 also passes and is the next step. " +
     "2026-12-15, the step gate: biacromialToleranceFraction 0.4 -> 0.8 across every press set on record. Average 9.35% -> 9.06%, wobble 10.02% -> 9.98%, held out 9.06%, over 17 sets. 2026-12-15, round forty-one (RULE #7), set 2, build 959, 30lb. OVR (Push Press) reps 4-11 (the first 3 set-ups): 53.34cm, " +
     "0.925, 1.441. As filmed 7 of 8 at 64-68cm each, 66.1cm (+23.9%), 1.17, 1.85: press 1 rose glued to the clean and the " +
@@ -1005,6 +1027,15 @@ export const FITTED_OVERRIDE_EVIDENCE: Record<string, string> = {
   // ROUND FOURTEEN, 2026-11-10, build 728 beside the OVR. Costed by
   // client/src/lib/ovr-2026-11-10-every-lift-reads-only-its-own-record.test.ts.
   "Bench Press":
+    "2026-12-21, the mean over the raw travel (no take was filmed for it). On all twenty takes of 2026-12-18 the smoothed " +
+    "travel a rep's mean was built on ran 3.2-6.7% longer than the raw range the rep reports (the smoother overshoots each " +
+    "turning point), so the mean read that much high against a sensor whose mean is its own range over its own time. " +
+    "driveDistanceFromRaw 1 reads the mean's distance off the raw points, the series the range is read off. A switch in " +
+    "this lift's own record; the legs keep the smoothed travel (the squat's matched the sensor in round nine). Not filmed " +
+    "for; measured on stored traces. Bench, the plate's reading of the five 12-18 clips: mean +9.0 / +6.3 / +12.3 / +6.0 / " +
+    "+9.4% of the OVR before, +3.8 / +2.5 / +7.4 / +1.2 / +4.7% after (average 8.6% -> 3.9%), reps and range unchanged. The " +
+    "six earlier bench sets with a stored trace and an OVR mean (11-24 to 12-15, read from the hands): average 12.37% -> " +
+    "9.20%, five closer and one further (12-15 set 1, -2.2% -> -6.5%, a set whose range reads low). " +
     "2026-12-21, the plate as its own ruler (plateRulerLeads 1; no take was filmed for it, it was measured on the five " +
     "saved clips of the 2026-12-18 bench sets). Those five read -19.6 / +1.4 / +36.9 / -21.5 / +9.4% of the OVR's range as " +
     "filmed, with set 4 counted 7 of 8: the wrists are hidden at the chest and the body rulers swing between takes. The " +
@@ -1124,6 +1155,17 @@ export const FITTED_OVERRIDE_EVIDENCE: Record<string, string> = {
     "0.04, and +33.1% and +4.6% at 0.03; both takes move toward the sensor, no rep count moves, and " +
     "the peak does not move. 0.02 is the next step.",
   "Single-Arm Dumbbell Row":
+    "2026-12-21, the mean over the raw travel (no take was filmed for it). On all twenty takes of 2026-12-18 the smoothed " +
+    "travel a rep's mean was built on ran 3.2-6.7% longer than the raw range the rep reports (the smoother overshoots each " +
+    "turning point), so the mean read that much high against a sensor whose mean is its own range over its own time. " +
+    "driveDistanceFromRaw 1 reads the mean's distance off the raw points, the series the range is read off. A switch in " +
+    "this lift's own record; the legs keep the smoothed travel (the squat's matched the sensor in round nine). Not filmed " +
+    "for; measured on stored traces. Row, the ten 12-18 sets: mean error average 6.93% -> 5.63% and lean +4.9% -> +0.5% " +
+    "(the five left-arm sets +9.9 / +15.4 / +1.2 / +17.6 / +9.1% -> +3.3 / +9.8 / -4.0 / +13.4 / +4.3%; the right-arm sets " +
+    "move 3-4 points lower, three of them past the sensor, each with a last rep that runs into standing up). The fourteen " +
+    "earlier row sets with a stored trace and an OVR mean: average 26.42% -> 24.19%, lean +6.1% -> +1.7%. LiDAR's 1x " +
+    "readings on the row (+8 to +19% at the feet) were scored for a version of their own and it does not earn one: the " +
+    "working-hand scale already takes that out (2.6% on range). " +
     "2026-12-18, round forty-three (RULE #7), five pairs, right first, build 984, 70lb, 8 a side, every side 8 of 8. OVR (Scott): sets 1-2 right skip rep 1 and left the last 8, set 3 skips the half rep, set 4 skips rep 1, set 5 8 and 8. Range within 7% on all ten sides (average 2.6%), right-arm mean -9% to +3%, left-arm mean +1% to +18% (its middle pulls read 10-15% long). STEP through the gate: depthRulerUncertainty 0.8 -> 0.85, average 8.98% -> 8.96%, wobble 13.83% -> 13.81%, held out 8.96%, over 41 sets; 0.9 and 1.0 also pass and are the next steps. " +
     "2026-12-15, the step gate: depthRulerUncertainty 0.65 -> 0.8 across every row set on record. Average 11.16% -> 11.04%, wobble 15.61% -> 15.56%, held out 11.04%, over 31 sets. 2026-12-15, round forty-one (RULE #7), set 2 right then left, build 959, 70lb, 8 a side. OVR (Pendlay Row) 17 reps, " +
     "the 0.27 rep 9 a set-up: right reps 1-8 48.10cm, 0.915, 1.486; left reps 10-17 45.91cm, 0.911, 1.460. Forge right " +

@@ -3,7 +3,7 @@ import { PLATE_DIAMETER_M } from "@/lib/plate-ruler";
 import { IMAGE_VERTICAL_AXIS } from "@/lib/bar-tracking";
 import type { PlateReaderResult } from "@/lib/plate-reader-runner";
 import { runMetricsStep, useCountedCapture } from "@/lib/metrics-step-salvage";
-import { applyLearnedLidar, lidarReadAtOf } from "@shared/lidar-learning";
+import { applyLearnedLidar, lidarLensOf, lidarReadAtOf } from "@shared/lidar-learning";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { declareObjectSystem } from "@shared/capture-object-system";
 import { logDebug } from "@/lib/debug-console";
@@ -1634,7 +1634,7 @@ export function AvBarTrackerDialog({
     // LIDAR'S LEARNED READING FOR THIS LIFT (shared/lidar-learning.ts): its habitual error against
     // the OVR taken out, adopted only once it brought this lift's earlier takes closer. No version
     // on record: the reading exactly as measured.
-    const lidarLearned = lidarRuler.reading ? applyLearnedLidar(lidarRuler.reading, exerciseName, undefined, lidarReadAtOf(lidarRuler.reading)) : null;
+    const lidarLearned = lidarRuler.reading ? applyLearnedLidar(lidarRuler.reading, exerciseName, undefined, lidarReadAtOf(lidarRuler.reading), lidarLensOf(lidarFovDeg)) : null;
     const lidarEstimate = lidarLearned
       ? { source: "lidar" as const, scale: lidarLearned.scale, uncertaintyFraction: lidarLearned.uncertaintyFraction }
       : null;

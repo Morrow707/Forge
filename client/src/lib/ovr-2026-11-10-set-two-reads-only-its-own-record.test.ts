@@ -102,8 +102,10 @@ describe("round fifteen: set 2 on round fourteen's record, one more step per lif
       { f: byId(setOne, ROW_1_RIGHT), sensor: s.reportedRight },
     ].forEach(({ f, sensor }) => {
       const rom = sensor.romIn * CM_PER_IN;
-      expect(meanAtTrueScaleErr(f, sensor.meanVelocityMps, rom), f.id)
-        .toBeLessThan(meanAtTrueScaleErr(f, sensor.meanVelocityMps, rom, { driveOnsetFraction: ROW_DRIVE_BEFORE }));
+      // The claim as it was made, under the smoothed travel the mean was built on that day
+      // (driveDistanceFromRaw 0; the raw travel arrived 2026-12-21 and reads about 4% lower).
+      expect(meanAtTrueScaleErr(f, sensor.meanVelocityMps, rom, { driveDistanceFromRaw: 0 }), f.id)
+        .toBeLessThan(meanAtTrueScaleErr(f, sensor.meanVelocityMps, rom, { driveOnsetFraction: ROW_DRIVE_BEFORE, driveDistanceFromRaw: 0 }));
     });
     [ROW_1_LEFT, ROW_1_RIGHT].map((id) => byId(setOne, id)).concat([byId(setTwo, ROW_2_LEFT), byId(setTwo, ROW_2_RIGHT)])
       .forEach((f) => expect(replay(f).repBreakdown.length, f.id).toBe(replay(f, f.exerciseName, { driveOnsetFraction: ROW_DRIVE_BEFORE }).repBreakdown.length));

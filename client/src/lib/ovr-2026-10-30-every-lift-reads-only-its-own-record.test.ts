@@ -64,7 +64,9 @@ const CORRECTED: Record<string, { reps: number; romCm: number; mean: number; pea
   // Set 1's peak moved 1.32 -> 1.18 on 2026-12-11 (round thirty-seven, the bench's own peak cap
   // 1.45): against the sensor's 1.15 that is +15% -> +3%.
   // Round forty: one rep left the chest late; 0.83 -> 0.84 (+22% -> +24% against 0.68).
-  "2026-10-30 Bench Press set 1": { reps: 8, romCm: 37.1, mean: 0.84, peak: 1.18, sensor: S(OVR_BENCH_2026_10_30) },
+  // 2026-12-21: the bench's mean divides the RAW travel (driveDistanceFromRaw), so set 1 reads 0.82 / 1.16
+  // where the smoothed travel read 0.84 / 1.18 (the peak is capped at a multiple of the mean).
+  "2026-10-30 Bench Press set 1": { reps: 8, romCm: 37.1, mean: 0.82, peak: 1.16, sensor: S(OVR_BENCH_2026_10_30) },
   // Round thirty-six (2026-12-08): the lead-in trim reads time as well as distance, so the row's
   // set 2 and the press's set 2 each count the eighth rep the athlete logged (78.4, 1.18, 1.91 at
   // seven on the row; the press's first rep is cut out of its lead-in and left out of the numbers).
@@ -74,7 +76,7 @@ const CORRECTED: Record<string, { reps: number; romCm: number; mean: number; pea
   "2026-10-30 Barbell Shoulder Press set 3": { reps: 8, romCm: 62.2, mean: 0.84, peak: 1.59, sensor: S(OVR_BARBELL_SHOULDER_PRESS_SET3_2026_10_30) },
   // Set 3: 0.95 -> 0.93 the same day.
   // Set 3's peak 1.51 -> 1.38 the same way (sensor 1.14).
-  "2026-10-30 Bench Press set 3": { reps: 7, romCm: 42.0, mean: 0.93, peak: 1.38, sensor: S(OVR_BENCH_SET3_2026_10_30) },
+  "2026-10-30 Bench Press set 3": { reps: 7, romCm: 42.0, mean: 0.9, peak: 1.36, sensor: S(OVR_BENCH_SET3_2026_10_30) },
 };
 
 describe("the 2026-10-30 export replays through each lift's own record", () => {
@@ -106,8 +108,8 @@ describe("the 2026-10-30 export replays through each lift's own record", () => {
     // Round fourteen (2026-11-10) gave the bench a window again, fitted on the corrected labels and
     // dated after the fix; the smoothing and the cap stay gone.
     // A peak cap is back from round thirty-seven (2026-12-11), fitted on the drives: the sensor's own peak over mean.
-    expect(FITTED_OVERRIDES["Bench Press"]).toEqual({ body3DCorrectedUncertainty: 0.29, depthRulerUncertainty: 0.11, driveOnsetFraction: 0.01, lowVisibilityWristFloor: 0.1, maxPeakToMeanRatio: 1.45, biacromialToleranceFraction: 0.18, plateScaleBias: 1.06, plateRulerLeads: 1 }); // the plate leads on the bench from 2026-12-21 // shoulder floor 0.18 and plate bias 1.05 from round forty (2026-12-15), 1.06 from round forty-one // window 0.03 until round thirty-five; depth 0.1 until round thirty-six (2026-12-08)
-    expect(FITTED_OVERRIDE_EVIDENCE["Bench Press"]).toMatch(/^2026-12-21, the plate as its own ruler[\s\S]*2026-12-15, round forty[\s\S]*2026-12-11, round thirty-seven[\s\S]*2026-12-08, round thirty-six[\s\S]*2026-12-08, round thirty-five[\s\S]*2026-12-04, round thirty-three[\s\S]*2026-12-01, round thirty-two[\s\S]*2026-12-01, round thirty-one[\s\S]*2026-11-24, round twenty-seven[\s\S]*2026-11-24, round twenty-six[\s\S]*2026-11-17, round twenty-one[\s\S]*2026-11-17, round nineteen[\s\S]*2026-11-10, round sixteen[\s\S]*2026-11-10, round fifteen[\s\S]*2026-11-10, round fourteen/);
+    expect(FITTED_OVERRIDES["Bench Press"]).toEqual({ body3DCorrectedUncertainty: 0.29, depthRulerUncertainty: 0.11, driveOnsetFraction: 0.01, lowVisibilityWristFloor: 0.1, maxPeakToMeanRatio: 1.45, biacromialToleranceFraction: 0.18, plateScaleBias: 1.06, plateRulerLeads: 1, driveDistanceFromRaw: 1 }); // the plate leads on the bench from 2026-12-21 // shoulder floor 0.18 and plate bias 1.05 from round forty (2026-12-15), 1.06 from round forty-one // window 0.03 until round thirty-five; depth 0.1 until round thirty-six (2026-12-08)
+    expect(FITTED_OVERRIDE_EVIDENCE["Bench Press"]).toMatch(/^2026-12-21, the mean over the raw travel[\s\S]*2026-12-21, the plate as its own ruler[\s\S]*2026-12-15, round forty[\s\S]*2026-12-11, round thirty-seven[\s\S]*2026-12-08, round thirty-six[\s\S]*2026-12-08, round thirty-five[\s\S]*2026-12-04, round thirty-three[\s\S]*2026-12-01, round thirty-two[\s\S]*2026-12-01, round thirty-one[\s\S]*2026-11-24, round twenty-seven[\s\S]*2026-11-24, round twenty-six[\s\S]*2026-11-17, round twenty-one[\s\S]*2026-11-17, round nineteen[\s\S]*2026-11-10, round sixteen[\s\S]*2026-11-10, round fifteen[\s\S]*2026-11-10, round fourteen/);
     expect(FITTED_OVERRIDES["Barbell Shoulder Press"]).toBeUndefined();
     expect(Object.keys(FITTED_OVERRIDES["Pendlay Row"])).toEqual(["depthRulerUncertainty"]);
     for (const [name, bucket] of [["Pendlay Row", "horizontal_press_or_row"], ["Barbell Shoulder Press", "overhead_press"]]) {
@@ -167,7 +169,8 @@ describe("the 2026-10-30 export replays through each lift's own record", () => {
     // +22% at the bench's 0.01 (round thirty-five, 2026-12-08); it was over +25% at 0.03.
     expect(m1.meanVelocityMps! / CORRECTED[s1.id].sensor.mean - 1).toBeGreaterThan(0.18);
     expect(m3.repBreakdown.length).toBe(7);
-    expect(m3.meanVelocityMps! / CORRECTED[s3.id].sensor.mean - 1).toBeGreaterThan(0.4);
+    // +36% over the raw travel (2026-12-21); it was over +40% on the smoothed travel.
+    expect(m3.meanVelocityMps! / CORRECTED[s3.id].sensor.mean - 1).toBeGreaterThan(0.33);
     // the pair round four shipped moves set 1 by four points and leaves it 25% high
     const old1 = replay(s1, { driveOnsetFraction: 0.03, velocitySmoothingMs: 200 });
     expect(old1.meanVelocityMps! / CORRECTED[s1.id].sensor.mean - 1).toBeGreaterThan(0.2);
