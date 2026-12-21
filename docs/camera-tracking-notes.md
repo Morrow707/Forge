@@ -100,9 +100,17 @@ locks, the frame by frame controls everything"), offline on the 12-21 takes, set
   Bench 12-18: 97/91/93/96/87 -> 97/86/87/83/85. The scratchpad copy of the bench plate ruler read sets 1, 2, 4, 5 within 4% of the
   old model's travel with smaller frame-to-frame jumps, and on set 3 followed a small plate that was not the bar's (plate height
   31px against 141px). Roboflow's own held-out scores are level (mAP50 62.9 old, 62.8 new).
-  NO FIX: not swapped. Tried: the comparison above. Measured: one of five bench sets loses the bar's plate with the new model in
-  the scratchpad ruler. Next: run the app's own `plate-ruler.ts` (the plate that moves) on the new model's boxes for the five
-  12-18 bench clips and the 12-21 squat and RDL clips; swap only if all five bench sets hold.
+  **Then run through the app's own `plate-ruler.ts`** (same day). Bench 12-18, range against the OVR before `plateRulerBias`,
+  old -> new model: +3.0 -> +2.2, +3.3 -> +1.9, +4.4 -> +3.9, +2.3 -> +1.5, +3.4 -> +3.1, eight reps on all five with both; the
+  set-3 failure was the scratchpad copy's own follower, not the app's. Squat 12-21 sets 1, 3, 4, 5 from the plate with the new
+  model: -11.9% (4 of 5 reps), -3.9, -4.3, -2.0 (the hands as filmed: +1.6, -0.4, +0.8, +1.7; the old model's plate: +2.6, no
+  track, -1.4, +1.9). RDL 12-21 sets 1, 3, 4, 5 from the plate with the new model: +7.3, -4.1, -3.1, -4.8, eight reps each
+  (as filmed +5.9, -5.5, -8.9, +5.1; the old model gave no usable track). The RDL frames the model was trained on came from
+  those same four clips, so the RDL figures are flattering.
+  NO FIX: not swapped. Tried: both models through the app's plate ruler on five bench, four squat and four RDL clips. Measured:
+  bench level (within 1.4 points, all five hold), squat from the plate worse than the hands on all four sets, RDL from the plate
+  4.8% mean against 6.4% as filmed but on clips the model was trained on. Next leg take must record: the plate reader's boxes
+  on an RDL the model has never seen (`recording.plateReader`, `calibration.plateRuler`), which is the only fair RDL test.
 
 Standings: Back Squat 1.87% over 31 sets, Romanian Deadlift 7.2% over 29.
 
