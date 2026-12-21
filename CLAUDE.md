@@ -9541,3 +9541,6 @@ knows Smith Machine, Safety Squat Bar, Flywheel, GHD, Stability Ball, Slider, Hu
   Chosen on those same five sets, not run on a phone, no Swift change. Test `plate-ruler.test.ts`, fixture
   `plate-reads-2026-12-18-bench.json` (boxes only). Not built from the 12-20 plan: the per-frame wrist/plate handoff, the
   spotter test, the dumbbell lock, the row's detector frames.
+  **THE BUILD TO FILM ON IS 987** (`06febf1`, 2026-12-21; 986 was its pre-flight on the first commit). The cut-short
+  case (the quick pass alone, a slow phone) read +0.3 / -4.3 (7 of 8) / -3.0 / -3.3 / -12.1% on the five clips. First thing
+  to read on the next bench export: `recording.plateReader` and `calibration.plateRuler`.
