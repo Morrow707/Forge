@@ -36,8 +36,19 @@ import type { StoredBodyModel } from "@shared/athlete-body-model";
 import { readInTurn, takeBeingRead, takesAwaitingTheirRead } from "@/lib/take-read-queue";
 import { learnedSecondSkeletonFor } from "@shared/second-skeleton-learning";
 import { detectorTeachingFrames } from "@/lib/detector-teaching";
+import { handoffRecordFromNative } from "@/lib/frame-handoff-native";
 
 const MS_PER_SECOND = 1000;
+
+/** A record that fails to build is a missing record, never a lost take (Rule #1). */
+function safely<T>(build: () => T): T | null {
+  try {
+    return build();
+  } catch (err) {
+    logDebug("CAM", `a diagnostics record could not be built: ${err instanceof Error ? err.message : String(err)}`);
+    return null;
+  }
+}
 
 // Every frame (analyzeAvRecording's own sampleEveryNthFrame default) was never actually
 // necessary -- interpolateOcclusionGap/kalmanSmooth (bar-tracking.ts) work off each frame's
@@ -683,6 +694,9 @@ export function useAvBodyTracking(active: boolean, orientation?: "portrait" | "l
       ...recordingStats,
       secondSkeleton: second.report,
       detectorTeaching: detectorTeachingFrames(lifterFrames, options?.trackingMode, clipOffset),
+      // OVERWATCH'S FRAME-BY-FRAME RULE, ON EVERY TRACKER (frame-handoff-native.ts): each wrist and
+      // the object, who would have won each frame. Recorded; a failure here costs the record only.
+      frameHandoff: safely(() => handoffRecordFromNative(second.frames)),
     };
     logDebug("CAM", describeSecondSkeleton(second.report));
     // THE THIRD SKELETON READS NOW, inside its own budget, on Apple's own frames (never the joined

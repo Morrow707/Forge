@@ -60,7 +60,8 @@
    "biacromialToleranceFraction": 0.18,
    "plateScaleBias": 1.06,
    "plateRulerLeads": 1,
-   "driveDistanceFromRaw": 1
+   "driveDistanceFromRaw": 1,
+   "plateRulerBias": 0.975
   },
   "Dumbbell Shoulder Press": {
    "biacromialToleranceFraction": 0.8,

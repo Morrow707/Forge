@@ -10284,6 +10284,60 @@ const objectLockDiagnosticsSchema = z.object({
   frames: overwatchFrameLogSchema.optional(),
 });
 
+/** Overwatch's frame-by-frame path on a take (client/src/lib/frame-handoff-read.ts). */
+const frameHandoffRecordSchema = z
+  .object({
+    leads: z.boolean(),
+    acted: z.boolean(),
+    because: z.string().max(500),
+    loggedReps: z.number().nullable(),
+    handoff: z.object({ reps: z.number(), romCm: z.number().nullable(), meanVelocityMps: z.number().nullable(), peakVelocityMps: z.number().nullable() }).nullable(),
+    before: z.object({ reps: z.number(), romCm: z.number().nullable(), meanVelocityMps: z.number().nullable(), peakVelocityMps: z.number().nullable() }).nullable(),
+    ruler: z.enum(["clip_object", "take"]).nullable(),
+    share: z.record(z.string(), z.number()),
+    report: z
+      .object({
+        frames: z.number(),
+        wonAlone: z.record(z.string(), z.number()),
+        wonTogether: z.record(z.string(), z.number()),
+        overruled: z.record(z.string(), z.record(z.string(), z.number())),
+        unplaced: z.number(),
+        disputed: z.number(),
+        handoffs: z.number(),
+        rulerRatio: z.record(z.string(), z.number().nullable()),
+        earned: z.record(z.string(), z.object({ agreement: z.number(), earned: z.boolean() })),
+        unmeasured: z.array(z.string().max(40)).max(20),
+        clock: z.record(z.string(), z.object({ shiftMs: z.number(), agreement: z.number(), applied: z.boolean() })),
+        settings: z.object({
+          handTrust: z.number(),
+          objectTrust: z.number(),
+          evenMargin: z.number(),
+          minConfidence: z.number(),
+          maxSpeedMps: z.number(),
+          ruler: z.enum(["hand", "object"]),
+          unitsPerMetre: z.number(),
+        }),
+      })
+      .nullable(),
+    frames: z
+      .object({
+        t: z.array(z.number()).max(1600),
+        leftY: z.array(z.number().nullable()).max(1600),
+        leftC: z.array(z.number().nullable()).max(1600),
+        rightY: z.array(z.number().nullable()).max(1600),
+        rightC: z.array(z.number().nullable()).max(1600),
+        bodyY: z.array(z.number().nullable()).max(1600),
+        bodyC: z.array(z.number().nullable()).max(1600),
+        objectY: z.array(z.number().nullable()).max(1600),
+        objectC: z.array(z.number().nullable()).max(1600),
+        won: z.array(z.string().max(8)).max(1600),
+      })
+      .optional()
+      .nullable(),
+  })
+  .optional()
+  .nullable();
+
 export const trackingDiagnosticsSchema = z.object({
   // HOW WELL THE CAMERA SAMPLED THIS TAKE. Derived from the timestamps the trace already carries
   // and computed identically for every capture mode, so a web tracker, a skill drill and a native
@@ -10734,6 +10788,8 @@ export const trackingDiagnosticsSchema = z.object({
         })
         .optional(),
       /** The object detector's sure frames, marked for training, 2026-12-06. See client/src/lib/detector-teaching.ts. */
+      // The same rule on every native tracker, in picture units (frame-handoff-native.ts).
+      frameHandoff: frameHandoffRecordSchema,
       detectorTeaching: z
         .object({
           confidenceAtLeast: z.number().optional(),
@@ -11453,6 +11509,10 @@ export const trackingDiagnosticsSchema = z.object({
         })
         .optional()
         .nullable(),
+      // Overwatch's frame-by-frame path (client/src/lib/frame-handoff-read.ts, 2026-12-21): which
+      // source won each frame, what was overruled, the set it read beside the earlier reading, and
+      // what each source saw on every frame so a take can be run through the rule again offline.
+      frameHandoff: frameHandoffRecordSchema,
       // See plateRejectedReasons in client/src/lib/tracking-diagnostics.ts. A loose string array
       // rather than an enum on purpose: a new rejection reason must never be the thing that
       // makes an insert fail, and the report renders whatever arrives. The client side is where

@@ -1,4 +1,5 @@
 import { decideByPlateRuler, describePlateRulerDecision, type PlateRulerDecision } from "@/lib/plate-ruler-read";
+import { decideByHandoff, describeHandoffDecision, handoffFrameLog, readTakeByHandoff, traceSourceOf, type HandoffDecision, type HandoffFrame } from "@/lib/frame-handoff-read";
 import { PLATE_DIAMETER_M } from "@/lib/plate-ruler";
 import { IMAGE_VERTICAL_AXIS } from "@/lib/bar-tracking";
 import type { PlateReaderResult } from "@/lib/plate-reader-runner";
@@ -1856,6 +1857,7 @@ export function AvBarTrackerDialog({
     });
     const calibrationDiagnostics: {
       plateRuler?: PlateRulerDecision | null;
+      frameHandoff?: HandoffDecision | null;
       scaleSource: typeof scaleSource;
       scaleCandidates: typeof scaleCandidatesWithWeights;
       scaleOutliers: { source: string; ratioToChosen: number }[];
@@ -1988,6 +1990,9 @@ export function AvBarTrackerDialog({
     const effectiveScale = scaleFactor ?? 1;
 
     const trace: TrackedPoint[] = [];
+    // What each source saw on every frame, for overwatch's frame-by-frame rule (frame-handoff.ts).
+    // Every frame is kept, including the ones no bar point was built on.
+    const handoffFrames: HandoffFrame[] = [];
     const frames: PoseFrame[] = [];
     const tiltReadings: number[] = [];
     const leftVelocitySamples: VelocitySample[] = [];
@@ -2386,6 +2391,20 @@ export function AvBarTrackerDialog({
       // for another stretch, then back -- sustained excursions, not single-frame spikes, so no
       // speed gate or median filter reaches them. That shape is the point changing meaning, and
       // there was no counter anywhere that could say so.
+      {
+        const seenAt = (p: { x: number; y: number; confidence: number } | null) =>
+          p ? { x: p.x, y: verticalSign * p.y, confidence: p.confidence } : null;
+        const ls = barOnBack ? lm(POSE_LANDMARKS.LEFT_SHOULDER) : null;
+        const rs = barOnBack ? lm(POSE_LANDMARKS.RIGHT_SHOULDER) : null;
+        const shoulders = ls && rs
+          ? {
+              x: (ls.x + rs.x) / 2,
+              y: (ls.y + rs.y) / 2,
+              confidence: Math.min(worldLm[POSE_LANDMARKS.LEFT_SHOULDER]?.visibility ?? 1, worldLm[POSE_LANDMARKS.RIGHT_SHOULDER]?.visibility ?? 1),
+            }
+          : null;
+        handoffFrames.push({ t, left: seenAt(fusedLeft), right: seenAt(fusedRight), body: seenAt(shoulders), object: seenAt(equipmentPoint) });
+      }
       if (sideFlipped) barPointSideFlipped++;
       let pointSource: BarPointSource | undefined;
       if (unilateralWorkingHand && combined) pointSource = "w";
@@ -3067,9 +3086,15 @@ export function AvBarTrackerDialog({
     // vertical. Summarized and recorded on every lift that has one; the set's numbers come from
     // it only where this lift's own record lets the plate lead and the read earned the take
     // (plate-ruler-read.ts). Nothing is refused: with no plate read the hands' reading stands.
-    const plateRulerMetrics = plateRead?.track
+    // This lift's own correction to the plate's reading (plateRulerBias): the box runs a little
+    // taller or shorter than the plate on a given view of it.
+    const plateRulerBias = liftTunables.values.plateRulerBias;
+    const plateTrackPoints = plateRead?.track
+      ? plateRead.track.points.map((p) => ({ t: p.t, x: p.x * plateRulerBias, y: p.y * plateRulerBias, confidence: p.confidence }))
+      : null;
+    const plateRulerMetrics = plateTrackPoints
       ? summarizeTrackedSet(
-          plateRead.track.points.map((p) => ({ t: p.t, x: p.x, y: p.y, z: 0, confidence: p.confidence, source: "e" as const })),
+          plateTrackPoints.map((p) => ({ t: p.t, x: p.x, y: p.y, z: 0, confidence: p.confidence, source: "e" as const })),
           loadKg,
           heightIn,
           firstMoveForExercise(exerciseName),
@@ -3088,13 +3113,52 @@ export function AvBarTrackerDialog({
       hands: barTrackRead.metrics,
       plate: plateRulerMetrics,
       report: plateRead?.report ?? null,
-      plateDiameterM: PLATE_DIAMETER_M,
+      plateDiameterM: PLATE_DIAMETER_M * plateRulerBias,
     });
-    const metrics = plateRulerRead.metrics;
     if (plateRead) {
       calibrationDiagnostics.plateRuler = plateRulerRead.decision;
       logDebug("CAM", describePlateRulerDecision(plateRulerRead.decision));
     }
+    // OVERWATCH'S FRAME-BY-FRAME PATH (frame-handoff.ts): each frame goes to the source it trusts
+    // most on that frame, each wrist judged alone, the object beside them, a false confidence
+    // refused. Built and recorded on every take; the set's numbers come from it only where this
+    // lift's own record lets it lead and it earned the take. Nothing is refused (Rule #1).
+    const handoffRead = readTakeByHandoff({
+      frames: handoffFrames,
+      workingHand: unilateralWorkingHand ?? null,
+      bodyCarries: barOnBack,
+      clipObject: plateTrackPoints,
+      clipObjectIsRuler: liftTunables.values.plateRulerLeads > 0,
+      settings: { handTrust: liftTunables.values.handoffHandTrust, objectTrust: liftTunables.values.handoffObjectTrust },
+    });
+    const handoffOnPlateRuler = handoffRead?.ruler === "clip_object";
+    const handoffMetrics = handoffRead
+      ? summarizeTrackedSet(
+          handoffRead.points
+            .filter((p) => p.placed)
+            .map((p) => ({ t: p.t, x: p.x, y: p.y, z: 0, confidence: p.confidence, source: traceSourceOf(p.winners) })),
+          loadKg,
+          heightIn,
+          firstMoveForExercise(exerciseName),
+          [],
+          handoffOnPlateRuler ? 1 : positionScaleCorrection ?? 1,
+          false,
+          romBucketForExercise(exerciseName),
+          handoffOnPlateRuler ? { ...IMAGE_VERTICAL_AXIS } : movementAxis,
+          targetReps ?? null,
+          liftTunables,
+        )
+      : null;
+    const handoffDecided = decideByHandoff({
+      leads: liftTunables.values.frameHandoffLeads > 0,
+      loggedReps: targetReps ?? null,
+      before: plateRulerRead.metrics,
+      handoff: handoffMetrics,
+      read: handoffRead,
+    });
+    const metrics = handoffDecided.metrics;
+    calibrationDiagnostics.frameHandoff = { ...handoffDecided.decision, frames: handoffFrameLog(handoffFrames, handoffRead) };
+    logDebug("CAM", describeHandoffDecision(handoffDecided.decision));
     if (!metrics) {
       // "MAKE SURE THE BAR STAYS IN FRAME" WAS A GUESS, AND ON A REAL TAKE IT WAS WRONG.
       //

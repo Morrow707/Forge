@@ -331,6 +331,8 @@ export type TrackingDiagnostics = {
     plateReader?: import("./plate-reader-runner").PlateReaderReport;
     /** The detector's sure frames, marked for training, 2026-12-06. See detector-teaching.ts. */
     detectorTeaching?: DetectorTeaching;
+    /** Overwatch's frame-by-frame rule on every native tracker (frame-handoff-native.ts). */
+    frameHandoff?: import("./frame-handoff-read").HandoffDecision | null;
     // Box-jump-only -- see shared/schema.ts's trackingDiagnosticsSchema comment on this same
     // field for the full explanation of why it's separate from objectDetection below.
     // See shared/schema.ts's trackingDiagnosticsSchema for why each of these is here. All six
@@ -628,6 +630,9 @@ export type TrackingDiagnostics = {
     /** THE PLATE'S OWN READING BESIDE THE HANDS' (plate-ruler-read.ts, 2026-12-21): both sets of
      *  numbers, which one the set was read from, and why. */
     plateRuler?: import("./plate-ruler-read").PlateRulerDecision | null;
+    /** Overwatch's frame-by-frame path: which source won each frame, what it overruled, the set
+     *  it read, and what each source saw on every frame (frame-handoff-read.ts, 2026-12-21). */
+    frameHandoff?: import("./frame-handoff-read").HandoffDecision | null;
     // EVERY reason the reference-object scale was refused, not just whether it was.
     //
     // "size_vs_grip" is the old size-ratio check. "aspect_ratio" is a box that is not a disc --
@@ -1234,6 +1239,8 @@ export function buildTrackingDiagnostics(args: {
     plateReader?: import("./plate-reader-runner").PlateReaderReport;
     /** The detector's sure frames, marked for training, 2026-12-06. See detector-teaching.ts. */
     detectorTeaching?: DetectorTeaching;
+    /** Overwatch's frame-by-frame rule on every native tracker (frame-handoff-native.ts). */
+    frameHandoff?: import("./frame-handoff-read").HandoffDecision | null;
     // See shared/schema.ts's trackingDiagnosticsSchema for why each of these is here. All six
     // are produced natively on every take and were stripped on every insert until the schema
     // named them.

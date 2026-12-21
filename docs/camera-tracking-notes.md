@@ -14,7 +14,72 @@ check that withholds a number the pipeline already computed is wrong as written:
 
 See the RULE #1 section at the top of CLAUDE.md for the full statement.
 
-## STATUS BOARD -- READ THIS FIRST ON ANY CALIBRATION DAY (updated 2026-12-21, the spotter lock and the row's dumbbell frames)
+## STATUS BOARD -- READ THIS FIRST ON ANY CALIBRATION DAY (updated 2026-12-21, overwatch's frame-by-frame rule and the upper-body pin)
+
+**2026-12-21, EVENING: OVERWATCH GIVES EACH FRAME TO THE SOURCE IT TRUSTS MOST, ON EVERY TRACKER; THE BENCH'S PLATE
+CORRECTION; ALL TWENTY 12-18 UPPER-BODY TAKES PINNED. NO TAKE WAS FILMED. NOT RUN ON A PHONE. ON THE BRANCH ONLY UNTIL
+SCOTT FINISHES FILMING LEGS.** Scott: "It needs to be for everything. For every set, every workout, every exercise ... the
+one with the most confidence wins the frame as long as it's correct, it could be a false confidence claim, so ai overwatch
+can help. If they are even confidence they both win, and then how are we learning to get smarter."
+- **The rule** (`client/src/lib/frame-handoff.ts`, pure, shared). A source is the left wrist, the right wrist, the body
+  point under a bar on the back, the object the phone boxed, or an object read off the saved clip. The path is built from
+  each source's offset to the path, so it does not step when a frame changes hands. Per frame: the highest confidence
+  wins; every source within 0.1 of it wins with it (movement averaged by confidence); a frame nobody can place keeps the
+  last position and is marked (`placed: false`), never dropped; what a source moved while nobody saw the load is recovered
+  when it comes back.
+- **False confidence, refused whatever the number says:** a jump faster than 6 m/s since the source's own last sighting;
+  sitting still while a source overwatch is SURE of (0.5+) moved 4cm in the window; outvoted by the middle of three or
+  more (5cm across a 300ms window); and a source on another ruler has to EARN its place: its movement over the take must
+  agree with the path's ruler at 0.6 correlation or it places nothing unless bridging a gap of 1s at most. A source that
+  cannot be measured against the path's ruler at all places nothing. Tests: a plate on the rack at 0.97 and another
+  lifter's dumbbell at 0.97 never win a frame.
+- **Rulers and clocks:** a source measured by another ruler (a plate by its own 45cm, a box in pixels) is brought to the
+  path's ruler from frames where both were sure and moving; a read of the saved clip is lined up by movement within 300ms.
+- **Where it runs.** The camera hook all eight native trackers share builds the record from the phone's frames in picture
+  units (`frame-handoff-native.ts`, `recording.frameHandoff`): each wrist, the boxed object, who won each frame. The bar
+  tracker runs it again in metres with each wrist alone, the shoulders under a bar on the back, the working hand only on
+  a one-arm lift, the phone's box, and the plate reader's track (`frame-handoff-read.ts`, `calibration.frameHandoff`),
+  summarizes the path, and decides by the lift's own `frameHandoffLeads`. Both records carry a per-frame log (what each
+  source read, its confidence, who won), schema declared, so any take from this build on can be run through the rule
+  again offline.
+- **MEASURED ON THE TWENTY 12-18 TAKES, AND IT LEADS ON NO LIFT YET (`frameHandoffLeads` 0 everywhere).** 8 of 8 on all
+  twenty. Bench (plate's track + the stored hands): range +1.9 / +2.5 / +3.9 / +1.8 / +4.2% against the plate alone
+  +3.0 / +3.3 / +4.4 / +2.3 / +3.4%; held out the plate alone is steadier (0.63% against 1.2%), so the plate alone keeps
+  the bench. Press and row: the hands won nearly every frame and the numbers equal the hands' within a point; the
+  dumbbell reads I could build offline (detector on every second frame, the box nearest the wrist) earned their place on
+  2 of 5 press sets and 3 of 10 row sets. By the rule "a change ships only if it improves sets it was not tuned on" it
+  records and does not decide. The offline test had ONE combined hands trace per take (12-18 exports carry no per-wrist
+  heights or confidences), not what the phone will hand the rule.
+- **How it learns** (`frame-handoff-learning.ts`): each lift's trust in a hand and in the object (`handoffHandTrust`,
+  `handoffObjectTrust`, per lift, 1 today) is tried from 0.5 to 1.5 on that lift's sensor-paired takes, replayed from
+  their frame logs, and changes only when it reads them closer on all takes AND held out, three takes up. 0 takes carry a
+  log today; the first build with this change is where it starts. Not built: the script that reads an export's logs into
+  the learner (the learner and its test are).
+- **Bench plate correction: `plateRulerBias` 0.975** (per lift, 1 elsewhere). The plate's own reading ran long on all five
+  sets: +0.6 / +1.1 / +3.1 / +3.4 / +4.1% in the browser run of the app's reader, +3.0 / +3.3 / +4.4 / +2.3 / +3.4% from
+  the stored reads. Held out: 2.46% -> 1.61% (browser), 3.28% -> 0.63% (stored reads). With it the stored reads give range
+  +0.5 / +0.6 / +1.9 / -0.1 / +0.8% and mean +1.3 / -1.2 / +4.9 / -2.4 / +2.4%. **Expected start for the next bench: range
+  about 1 to 2% from the OVR, not 0.** Chosen on the same five sets it is quoted on; the held-out figure is the honest one.
+- **The pin:** `the-upper-body-of-12-18-holds-until-it-is-filmed-again.test.ts` + `upper-body-on-record-2026-12-18.json`:
+  all twenty takes (bench from the plate's reading with the bias, press and row from their stored traces) and the three
+  lifts' settings. The 12-15 pin's bench settings gained `plateRulerBias` (no 12-15 take moved: it multiplies only the
+  plate reader's track, which no 12-15 take has).
+- **Press and row: no number moved.** Press range on the live pipeline 8.4 / 7.0 / -5.8 / 3.1 / 10.6% (spread 6.5 points
+  against a lean of 4.7: scatter, Rule #6); sweeps of height 0.6-1.0 and depth 1.0-1.5 pass the step gate at 8.57% ->
+  8.36-8.53% over 22 sets and were not applied (0.2 points for a re-record of 22 ledger rows; apply with the next press
+  round). Row range 2.6% average with no lean.
+- Tests: `frame-handoff.test.ts` (37: the rule, false confidence, rulers and clocks, the five bench sets, the native
+  record, the schema, the wiring), `frame-handoff-learning.test.ts` (5). Six mutations caught (even margin, jump check,
+  outvote, unmeasured placing, offset recovery, the earned line).
+- NO FIX: the rule deciding a set's numbers. Tried: the twenty 12-18 takes offline; it matched and did not beat the
+  current readings (figures above). The next upper-body export carries `calibration.frameHandoff` with each wrist's own
+  height and confidence and the phone's own box on every frame; score `handoff` against `before` and the OVR per lift,
+  and switch `frameHandoffLeads` on for a lift only where it is closer held out.
+- NO FIX: the rule in metres on the seven trackers that are not the bar tracker. Tried: nothing in metres; they record it
+  in picture units from the shared hook. Each needs its own source list (a jump's hip, a throw's ball) wired in its dialog;
+  the next export's `recording.frameHandoff` on a jump shows what the wrists and the box read there.
+- NO FIX: proof on a phone. Nothing here has run on one. The next take's debug console line starting "frame handoff:"
+  and `recording.frameHandoff.report` are the first check.
 
 **2026-12-21, LATER STILL: THE SPOTTER LOCK, AND 61 ROW FRAMES IN ROBOFLOW (Scott: "Build three from before then build the
 spotter lock and test it"). NO TAKE WAS FILMED. NOT RUN ON A PHONE.**

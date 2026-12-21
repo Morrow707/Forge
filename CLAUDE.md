@@ -9556,6 +9556,18 @@ knows Smith Machine, Safety Squat Bar, Flywheel, GHD, Stability Ball, Slider, Hu
   each file. Not run on a phone. Open, each a NO FIX line on the board: the row's left-arm mean (+10% on two sets), the
   last row rep running into standing up, the row's dumbbell missed by the detector, the spotter lock.
   **THE BUILD TO FILM ON IS 989** (`426969c`, 2026-12-21; 988 was its pre-flight). It carries 987's bench plate reader as well.
+- **2026-12-21, EVENING: OVERWATCH'S FRAME-BY-FRAME RULE IS BUILT FOR EVERY TRACKER AND LEADS ON NO LIFT YET. READ THE
+  STATUS BOARD ENTRY FIRST.** Scott: "the one with the most confidence wins the frame as long as it's correct ... If they
+  are even confidence they both win". `client/src/lib/frame-handoff.ts` (the rule), `frame-handoff-read.ts` (the bar
+  tracker's sources and the decision), `frame-handoff-native.ts` (the record every native tracker writes from the shared
+  hook), `frame-handoff-learning.ts` (per-lift trust, learned held out). Each wrist is a source of its own; an object has
+  to move with the lift before it may win a frame, however sure the detector is. Per lift: `frameHandoffLeads` (0
+  everywhere: on the twenty 12-18 takes it matched the current readings and did not beat them), `handoffHandTrust`,
+  `handoffObjectTrust`. Export: `calibration.frameHandoff` (bar lifts, in metres, with a per-frame log) and
+  `recording.frameHandoff` (all eight trackers, picture units). Bench: `plateRulerBias` 0.975 (the plate's reading ran
+  2.5-3.3% long on all five 12-18 sets; held out 2.46% -> 1.61%). All twenty 12-18 upper-body takes are pinned
+  (`the-upper-body-of-12-18-holds-until-it-is-filmed-again.test.ts`). Expected start for the next bench: range about 1
+  to 2% from the OVR. Not run on a phone.
 - **2026-12-21, LATER STILL: THE SPOTTER LOCK AND THE ROW'S DUMBBELL FRAMES. READ THE STATUS BOARD ENTRY FIRST.** When two or
   more people hold the bar and follow it, the lifter is the one under it (shoulders at or below the hands), not the one
   whose hands travelled most (`the-lifter-among-several-people.ts`; export fields `afterTheTake.handsAtTheBar` /

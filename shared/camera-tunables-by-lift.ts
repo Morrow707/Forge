@@ -266,6 +266,17 @@ export type CameraTunables = {
    *  that reading earned the take (client/src/lib/plate-ruler-read.ts, 2026-12-21); 0 = both
    *  readings are recorded on the take (calibration.plateRuler) and the hands' stands. */
   plateRulerLeads: number;
+  /** Multiplies the plate's own reading of the saved clip (plate-ruler.ts): the detector's box runs
+   *  a little taller or shorter than the plate on a given lift's view of it. 1 = as measured. */
+  plateRulerBias: number;
+  /** 1 = on this lift the set's numbers come from overwatch's frame-by-frame path
+   *  (client/src/lib/frame-handoff.ts, 2026-12-21) when it earned the take; 0 = that path is
+   *  built and recorded on the take (calibration.frameHandoff) and the earlier reading stands. */
+  frameHandoffLeads: number;
+  /** This lift's learned trust in a hand and in the object when overwatch compares their
+   *  confidence on a frame (frame-handoff.ts): each multiplies that source's confidence. */
+  handoffHandTrust: number;
+  handoffObjectTrust: number;
   /** 1 = on this lift a rep's mean speed divides the RAW travel over its drive window by that
    *  window's time, the same series its reported range is read off; 0 = the smoothed series'
    *  travel, as every lift read until 2026-12-21. The smoothed series overshoots each turning
@@ -323,6 +334,10 @@ export const SHARED_CAMERA_TUNABLES: Readonly<CameraTunables> = Object.freeze({
   plateScaleBias: 1, // the plate's reading as measured
   speedLineFit: 0, // SPEED_LINE_FIT_OFF
   plateRulerLeads: 0, // recorded only until a lift's own takes earn it
+  plateRulerBias: 1, // the plate's own reading as measured
+  frameHandoffLeads: 0, // recorded only until a lift's own takes earn it
+  handoffHandTrust: 1, // a hand's confidence as reported
+  handoffObjectTrust: 1, // the object's confidence as reported
   driveDistanceFromRaw: 0, // the smoothed travel, until a lift's own takes earn the raw one
 });
 
@@ -478,7 +493,7 @@ export const FITTED_OVERRIDES: Record<string, Partial<CameraTunables>> = {
     maxPeakToMeanRatio: 1.58,
     driveDistanceFromRaw: 1,
   },
-  "Bench Press": { body3DCorrectedUncertainty: 0.29, depthRulerUncertainty: 0.11, driveOnsetFraction: 0.01, lowVisibilityWristFloor: 0.1, maxPeakToMeanRatio: 1.45, biacromialToleranceFraction: 0.18, plateScaleBias: 1.06, plateRulerLeads: 1, driveDistanceFromRaw: 1 },
+  "Bench Press": { body3DCorrectedUncertainty: 0.29, depthRulerUncertainty: 0.11, driveOnsetFraction: 0.01, lowVisibilityWristFloor: 0.1, maxPeakToMeanRatio: 1.45, biacromialToleranceFraction: 0.18, plateScaleBias: 1.06, plateRulerLeads: 1, driveDistanceFromRaw: 1, plateRulerBias: 0.975 },
   "Single-Arm Dumbbell Row": { depthRulerUncertainty: 0.85, driveOnsetFraction: 0, biacromialToleranceFraction: 0.25, body3DCorrectedUncertainty: 0.196, velocitySmoothingMs: 240, maxPeakToMeanRatio: 1.6, driveDistanceFromRaw: 1 },
 };
 
@@ -1027,6 +1042,13 @@ export const FITTED_OVERRIDE_EVIDENCE: Record<string, string> = {
   // ROUND FOURTEEN, 2026-11-10, build 728 beside the OVR. Costed by
   // client/src/lib/ovr-2026-11-10-every-lift-reads-only-its-own-record.test.ts.
   "Bench Press":
+    "2026-12-21, the plate ruler's own bias (plateRulerBias 0.975; no take was filmed for it). The plate's own reading of " +
+    "the five 12-18 bench clips ran long on every set: +0.6 / +1.1 / +3.1 / +3.4 / +4.1% of the OVR's range in a real " +
+    "browser running the app's reader (average +2.46%) and +3.0 / +3.3 / +4.4 / +2.3 / +3.4% from the stored reads in the " +
+    "fixture (average +3.28%). Five of five the same way, spread 1.5 and 0.7 points. Held out (each set corrected by the " +
+    "average of the other four): browser 2.46% -> 1.61% average, fixture 3.28% -> 0.63%. 0.975 is the browser's average, " +
+    "the smaller correction; the fixture's five then read +0.4 / +0.7 / +1.8 / -0.3 / +0.8%. It multiplies the plate's " +
+    "track only, so no reading from the hands and no other lift moves. " +
     "2026-12-21, the mean over the raw travel (no take was filmed for it). On all twenty takes of 2026-12-18 the smoothed " +
     "travel a rep's mean was built on ran 3.2-6.7% longer than the raw range the rep reports (the smoother overshoots each " +
     "turning point), so the mean read that much high against a sensor whose mean is its own range over its own time. " +

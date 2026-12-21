@@ -248,6 +248,9 @@ export type AvAnalysisResult = {
   plateReader?: import("./plate-reader-runner").PlateReaderReport;
   /** The detector's sure frames, marked for training, 2026-12-06. See detector-teaching.ts. */
   detectorTeaching?: DetectorTeaching;
+  /** Overwatch's frame-by-frame rule on this take, 2026-12-21: who would have won each frame and
+   *  what each source saw, in picture units. See frame-handoff-native.ts. */
+  frameHandoff?: import("./frame-handoff-read").HandoffDecision | null;
   // Vision's own raw normalized (0-1, bottom-left-origin) convention, same as PoseJoint.y
   // above -- see AvBodyTrackingPlugin.swift's detectBoxTopCandidate for how this is found
   // (VNDetectRectanglesRequest, median across the whole clip) and vision-body-landmarks.ts's
