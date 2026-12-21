@@ -38,10 +38,12 @@ const driveOverRange = (c: StoredCapture, value: number) => {
 };
 
 describe("which lifts read the mean off the raw travel", () => {
-  it("the three upper-body lifts do; the shared record and the legs do not", () => {
+  it("the three upper-body lifts and the squat do; the shared record and the other lifts do not", () => {
     expect(SHARED_CAMERA_TUNABLES.driveDistanceFromRaw).toBe(0);
     UPPER.forEach((lift) => expect(cameraTunablesFor(lift).values.driveDistanceFromRaw, lift).toBe(1));
-    ["Back Squat", "Romanian Deadlift", "Pendlay Row", "Barbell Shoulder Press"].forEach((lift) =>
+    // The squat joined on 2026-12-21 (its four clean sets that day and the five of 12-17).
+    expect(cameraTunablesFor("Back Squat").values.driveDistanceFromRaw).toBe(1);
+    ["Romanian Deadlift", "Pendlay Row", "Barbell Shoulder Press"].forEach((lift) =>
       expect(cameraTunablesFor(lift).values.driveDistanceFromRaw, lift).toBe(0),
     );
   });

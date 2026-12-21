@@ -4,31 +4,31 @@
     "2026-12-17-back-squat-set-1": {
       "reps": 5,
       "romCm": 73.9,
-      "mean": 0.78,
+      "mean": 0.77,
       "peak": 1.15
     },
     "2026-12-17-back-squat-set-2": {
       "reps": 5,
       "romCm": 73.2,
-      "mean": 0.84,
+      "mean": 0.83,
       "peak": 1.23
     },
     "2026-12-17-back-squat-set-3": {
       "reps": 5,
       "romCm": 74,
-      "mean": 0.94,
+      "mean": 0.92,
       "peak": 1.31
     },
     "2026-12-17-back-squat-set-4": {
       "reps": 5,
       "romCm": 68.8,
-      "mean": 0.89,
+      "mean": 0.87,
       "peak": 1.24
     },
     "2026-12-17-back-squat-set-5": {
       "reps": 5,
       "romCm": 67,
-      "mean": 0.87,
+      "mean": 0.85,
       "peak": 1.22
     },
     "2026-12-17-romanian-deadlift-set-1": {
@@ -59,14 +59,15 @@
   "settings": {
     "Back Squat": {
       "heightRulerUncertainty": 0.18,
-      "biacromialToleranceFraction": 0.195,
+      "biacromialToleranceFraction": 0.2,
       "depthRulerUncertainty": 0.8,
       "driveOnsetFraction": 0.01,
       "velocitySmoothingMs": 130,
-      "speedLineFit": 1
+      "speedLineFit": 1,
+      "driveDistanceFromRaw": 1
     },
     "Romanian Deadlift": {
-      "depthRulerUncertainty": 0.28,
+      "depthRulerUncertainty": 0.3,
       "driveOnsetFraction": 0,
       "maxPeakToMeanRatio": 1.66,
       "biacromialToleranceFraction": 0.16,

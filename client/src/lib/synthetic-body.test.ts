@@ -39,6 +39,7 @@ const KNOWN_SIZE_SENSITIVE = new Set([
   "bench-set7-2026-09-29-b573",
   "2026-11-06 Single-Arm Dumbbell Row set 1", // the working-hand midpoint take, 12 phases for 8 reps
   "2026-11-24-bench-press", // Vision lost the body at the chest on every press
+  "2026-12-21-back-squat-set-2", // a second person crossed in front mid-set; 3 of 5 reps on a broken trace
 ]);
 
 const dir = join(process.cwd(), "client/src/lib/__fixtures__");

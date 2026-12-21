@@ -53,6 +53,28 @@ describe("who did the lift, decided after the take", () => {
     expect(out.frames.every((f) => f.otherBodies === undefined)).toBe(true);
   });
 
+  it("a bystander who walks in front of the lifter mid-set does not become the lifter (12-21 deadlift, set 2)", () => {
+    // She stands to the right, fidgeting; at second 6 she walks across in front of the lifter and
+    // stands on the left.
+    const crossFrom = 6 * FPS;
+    const crossFor = 2 * FPS;
+    const bystanderX = (i: number) => 0.8 - 0.6 * Math.min(1, Math.max(0, (i - crossFrom) / crossFor));
+    const frames = Array.from({ length: SECONDS * FPS }, (_, i) => {
+      const athlete = person(0.5, lifting(i));
+      // The same size and height in the picture as the lifter at the moment she passes, so only
+      // where each was headed tells them apart; the phone's own pick slides onto her as she passes.
+      const bystander = person(bystanderX(i), 0.5 + 0.03 * Math.sin(i / 7));
+      const passing = Math.abs(bystanderX(i) - 0.5) < 0.06;
+      return passing ? frame(i, bystander, [athlete]) : frame(i, athlete, [bystander]);
+    });
+    const out = chooseTheLifter(frames);
+    expect(out.choice?.people).toBe(2);
+    expect(out.choice?.scores[0].handTravel).toBeGreaterThan(5);
+    expect(out.choice?.scores[1].handTravel).toBeLessThan(1);
+    // Every frame is the lifter's, before, during and after she passed.
+    out.frames.forEach((f, i) => expect(wristY(f)).toBeCloseTo(0.3 + 0.3 * lifting(i), 6));
+  });
+
   it("a coach walking across the picture is not the lifter: walking moves hands and feet together", () => {
     const frames = Array.from({ length: SECONDS * FPS }, (_, i) => {
       const athlete = person(0.5, lifting(i));
@@ -222,5 +244,13 @@ describe("a spotter with hands on the bar is not the lifter", () => {
     const out = chooseTheLifter(take((i) => frame(i, spotter(i), [benchLifter(i)])));
     expect(out.choice?.handsAtTheBar).toBe(0);
     expect(out.choice?.decidedBy).toBe("hand_travel");
+  });
+});
+
+describe("the path of each person is recorded for a replay", () => {
+  it("is declared in the schema, so the save keeps it", async () => {
+    const { readFileSync } = await import("node:fs");
+    const schema = readFileSync(new URL("../../../shared/schema.ts", import.meta.url), "utf8");
+    expect(schema).toContain("paths: z.array(z.array(z.array(z.number()))).optional()");
   });
 });

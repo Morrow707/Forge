@@ -10616,6 +10616,7 @@ export const trackingDiagnosticsSchema = z.object({
                 .optional(),
               handsAtTheBar: z.number().optional(),
               decidedBy: z.enum(["hand_travel", "under_the_bar"]).optional(),
+              paths: z.array(z.array(z.array(z.number()))).optional(),
               framesSwapped: z.number().optional(),
               framesLifterMissing: z.number().optional(),
               changedThePerson: z.boolean().optional(),

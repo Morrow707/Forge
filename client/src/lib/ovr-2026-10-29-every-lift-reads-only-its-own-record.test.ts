@@ -67,8 +67,12 @@ const CORRECTED: Record<string, { reps: number; romCm: number; mean: number; pea
   // scale-faulted anyway. See FITTED_OVERRIDE_EVIDENCE["Back Squat"].
   // Round twenty-five (2026-11-23): the drive window's ends are read between frames (half a frame
   // at most), 0.81 -> 0.79 against the sensor's 0.80 -- the same distance on the other side.
-  "2026-10-29 Back Squat set 1": { reps: 5, romCm: 71.8, mean: 0.79, peak: 1.16 },
-  "2026-10-19 Back Squat set 2": { reps: 5, romCm: 71.8, mean: 0.86, peak: 1.19 },
+  // 2026-12-21: the squat reads its mean over the raw travel (driveDistanceFromRaw 1);
+  // 0.79 -> 0.77 (the sensor's 0.80: 2.5 points further) and 0.86 -> 0.84. Costed over the fourteen
+  // squat sets with a sensor mean: ten closer, three further (this one, 11-23 and 12-14, about 2.5
+  // points each), 12-21's four from 9.2% to 7.6% and 12-17's five from 2.2% to 0.8%.
+  "2026-10-29 Back Squat set 1": { reps: 5, romCm: 71.8, mean: 0.77, peak: 1.16 },
+  "2026-10-19 Back Squat set 2": { reps: 5, romCm: 71.8, mean: 0.84, peak: 1.19 },
   // Round ten (2026-11-05): the RDL's window is 0 and the rest-at-top rule gives the 10-19 take
   // its eighth rep (the last drive, merged with the stand-and-hold before the bar went down).
   // Round seventeen (2026-11-16): the RDL's own peak cap is 1.75, so both peaks come down.
@@ -119,7 +123,7 @@ describe("the 2026-10-29 export replays through each lift's own record", () => {
   });
 
   it("the squat's own numbers reach the squat traces and not the RDL's", () => {
-    expect(Object.keys(FITTED_OVERRIDES["Back Squat"]).sort()).toEqual(["biacromialToleranceFraction", "depthRulerUncertainty", "driveOnsetFraction", "heightRulerUncertainty", "speedLineFit", "velocitySmoothingMs"]); // shoulder floor since round forty-two, depth since round twenty-five set 4, the fitted-slope speed since round thirty-eight
+    expect(Object.keys(FITTED_OVERRIDES["Back Squat"]).sort()).toEqual(["biacromialToleranceFraction", "depthRulerUncertainty", "driveDistanceFromRaw", "driveOnsetFraction", "heightRulerUncertainty", "speedLineFit", "velocitySmoothingMs"]); // shoulder floor since round forty-two, depth since round twenty-five set 4, the fitted-slope speed since round thirty-eight
     const squat = cameraTunablesFor("Back Squat", "squat");
     expect(squat.values.driveOnsetFraction).toBe(0.01); // 0.02 until round twenty-three (2026-11-20)
     expect(squat.sources.driveOnsetFraction).toBe("fitted");

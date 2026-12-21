@@ -9575,3 +9575,12 @@ knows Smith Machine, Safety Squat Bar, Flywheel, GHD, Stability Ball, Slider, Hu
   spotter. 61 row frames with whole-dumbbell boxes are in Roboflow (forge-equipment-detector-v3, tag
   `row-2026-12-18-to-check`) for Scott to check; no training run was started.
   **THE BUILD TO FILM ON IS 991** (`a931903`, 2026-12-21; 990 was its pre-flight on `fa12592`). It carries 989's press and row work and 987's bench plate reader.
+- **ROUND FORTY-FOUR, 2026-12-21: FIVE SETS EACH OF SQUAT, RDL, BOX JUMP ON BUILD 991 AT 1x. READ THE STATUS BOARD ENTRY FIRST.**
+  OVR rules (Scott): RDL is "Deadlift", all 8 reps; box jump is "Jump Squat", skip rep 1; set 2 of every lift had a second
+  person in the picture on purpose and is not scored. Squat range within 2% and peak within 5% on all four clean sets; its
+  mean read 9.2% high and reads 7.6% with `driveDistanceFromRaw` 1 (12-17's five sets 2.2% -> 0.8%). RDL range -8.9 to +5.9%
+  (scale; no setting earns). The 12-17 scale steps (squat shoulder 0.195, RDL depth 0.28) no longer earn and are withdrawn.
+  New learned LiDAR versions at 1x for squat and RDL. A box jump set with a blank box height reads the set before it. Each
+  person's path is recorded when several are in view. The legs are pinned again from today's sets
+  (`the-legs-of-12-21-hold-until-they-are-filmed-again.test.ts`); the 12-17 pin stays. Four NO FIX lines on the board (RDL
+  scatter, box jump hip peak, squat mean, a person crossing in front). Not run on a phone.

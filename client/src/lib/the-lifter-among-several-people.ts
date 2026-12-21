@@ -25,6 +25,11 @@ import type { PoseFrame, PoseJoint } from "@/lib/native-av-preview";
 
 const LINK_WITHIN_OF_FRAME = 0.18;
 const LINK_WITHIN_SECONDS = 1.5;
+/** How much a difference in size counts beside distance when matching a body to a person: a body
+ *  1.3x the person's size is as bad a match as one a quarter of the link distance away. */
+const LINK_SIZE_WEIGHT = 1;
+/** How fast a person's remembered movement and size follow what was just seen. */
+const LINK_SMOOTHING = 0.2;
 const MIN_JOINT_CONFIDENCE = 0.1;
 /** Hand-height changes under this (in body heights) are landmark jitter and add no travel. */
 const TRAVEL_DEADBAND = 0.04;
@@ -64,9 +69,15 @@ const OVER_THE_BAR_REACH = 1;
 /** A bar is contested once this many people have hands at it. */
 const CONTESTED_FROM_PEOPLE = 2;
 const HALF = 0.5;
+/** A torso shorter than this share of the picture is a misread, not a size. */
+const MIN_TORSO_OF_FRAME = 0.02;
+/** The recorded path keeps one row per this many seconds, and at most this many rows a person. */
+const PATH_EVERY_SECONDS = 0.4;
+const PATH_MAX_ROWS = 150;
+const HAND_NOT_SEEN = -1;
 
 type Point = { x: number; y: number };
-type Body = { joints: PoseJoint[]; centre: Point; handHeight: number | null; holds: boolean | null; chosenByPhone: boolean; handY: number | null; objectY: number | null; reach: number | null };
+type Body = { joints: PoseJoint[]; centre: Point; size: number | null; handHeight: number | null; holds: boolean | null; chosenByPhone: boolean; handY: number | null; objectY: number | null; reach: number | null };
 type Person = {
   id: number;
   last: Point;
@@ -78,9 +89,13 @@ type Person = {
   framesMeasuredAgainstObject: number;
   framesHolding: number;
   byFrame: Map<number, PoseJoint[]>;
+  /** The centre's recent movement per second, and the body's size in the picture (shoulders to hips). */
+  velocity: Point;
+  size: number | null;
   /** Hand height and the object's height on the frames both were seen, and the reach on each. */
   handAndObject: { hand: number; object: number }[];
   reach: number[];
+  path: number[][];
 };
 
 export type LifterChoice = {
@@ -106,6 +121,12 @@ export type LifterChoice = {
   handsAtTheBar?: number;
   /** "under_the_bar" when the spotter lock chose between people at the bar; "hand_travel" otherwise. */
   decidedBy?: "hand_travel" | "under_the_bar";
+  /**
+   * Where each scored person was through the take, same order as `scores`: rows of
+   * [seconds, centre x, centre y, hand height or -1], about two a second. Recorded so a take where
+   * the wrong person was followed can be replayed afterwards. It decides nothing.
+   */
+  paths?: number[][][];
 };
 
 function joint(joints: PoseJoint[], name: string): PoseJoint | null {
@@ -143,7 +164,10 @@ function describe(joints: PoseJoint[], object: { x: number; y: number; width: nu
       : null;
   const objectSize = object ? Math.max(object.width, object.height) : 0;
   const reach = object && wrists && shoulders && objectSize > 0 ? (shoulders.y - wrists.y) / objectSize : null;
-  return { joints, centre, handHeight, holds, chosenByPhone, handY: wrists?.y ?? null, objectY: object?.y ?? null, reach };
+  const hips = meanOf(joints, ["leftHip", "rightHip"]);
+  const torso = shoulders && hips ? Math.hypot(shoulders.x - hips.x, shoulders.y - hips.y) : 0;
+  const size = torso > MIN_TORSO_OF_FRAME ? torso : null;
+  return { joints, centre, size, handHeight, holds, chosenByPhone, handY: wrists?.y ?? null, objectY: object?.y ?? null, reach };
 }
 
 function medianOf(values: number[]): number | null {
@@ -176,26 +200,56 @@ export function chooseTheLifter(frames: PoseFrame[]): { frames: PoseFrame[]; cho
     const bodies = [describe(frame.joints, frame.coreMlImplement, true), ...(frame.otherBodies ?? []).map((j) => describe(j, frame.coreMlImplement, false))].filter(
       (b): b is Body => b != null,
     );
+    // WHO IS WHO WHEN TWO PEOPLE CROSS (2026-12-21). Linking each body to the nearest person
+    // swapped two people the moment one walked in front of the other: on the 12-21 deadlift a
+    // bystander crossed the lifter at 12s and the lifter's second half was scored to her. A body is
+    // now matched on where the person was HEADED (their own recent movement carried forward) and on
+    // their SIZE in the picture (someone nearer the lens is bigger), and the closest pairs in the
+    // whole frame are matched first.
+    const pairs = bodies
+      .flatMap((body, bodyIndex) =>
+        people
+          .filter((p) => frame.timestamp - p.lastSeconds <= LINK_WITHIN_SECONDS)
+          .map((p) => {
+            const dt = frame.timestamp - p.lastSeconds;
+            const headed = { x: p.last.x + p.velocity.x * dt, y: p.last.y + p.velocity.y * dt };
+            const fromLast = Math.hypot(p.last.x - body.centre.x, p.last.y - body.centre.y);
+            const fromHeaded = Math.hypot(headed.x - body.centre.x, headed.y - body.centre.y);
+            const sizeApart = body.size != null && p.size != null && body.size > 0 && p.size > 0 ? Math.abs(Math.log(body.size / p.size)) : 0;
+            return { bodyIndex, p, near: Math.min(fromLast, fromHeaded), cost: fromHeaded / LINK_WITHIN_OF_FRAME + LINK_SIZE_WEIGHT * sizeApart };
+          })
+          .filter((c) => c.near <= LINK_WITHIN_OF_FRAME),
+      )
+      .sort((a, b) => a.cost - b.cost);
     const taken = new Set<number>();
-    for (const body of bodies) {
-      const candidates = people
-        .filter((p) => !taken.has(p.id) && frame.timestamp - p.lastSeconds <= LINK_WITHIN_SECONDS)
-        .map((p) => ({ p, d: Math.hypot(p.last.x - body.centre.x, p.last.y - body.centre.y) }))
-        .filter((c) => c.d <= LINK_WITHIN_OF_FRAME)
-        .sort((a, b) => a.d - b.d);
+    const linked = new Map<number, Person>();
+    pairs.forEach((c) => {
+      if (taken.has(c.p.id) || linked.has(c.bodyIndex)) return;
+      taken.add(c.p.id);
+      linked.set(c.bodyIndex, c.p);
+    });
+    for (const [bodyIndex, body] of bodies.entries()) {
       const person: Person =
-        candidates[0]?.p ??
+        linked.get(bodyIndex) ??
         (() => {
-          const made: Person = { id: people.length, last: body.centre, lastSeconds: frame.timestamp, frames: 0, framesChosenByPhone: 0, travel: 0, anchor: null, framesMeasuredAgainstObject: 0, framesHolding: 0, handAndObject: [], reach: [], byFrame: new Map() };
+          const made: Person = { id: people.length, last: body.centre, lastSeconds: frame.timestamp, frames: 0, framesChosenByPhone: 0, travel: 0, anchor: null, framesMeasuredAgainstObject: 0, framesHolding: 0, handAndObject: [], reach: [], path: [], byFrame: new Map(), velocity: { x: 0, y: 0 }, size: body.size };
           people.push(made);
           return made;
         })();
+      const dt = frame.timestamp - person.lastSeconds;
+      if (dt > 0) {
+        const now = { x: (body.centre.x - person.last.x) / dt, y: (body.centre.y - person.last.y) / dt };
+        person.velocity = { x: person.velocity.x + LINK_SMOOTHING * (now.x - person.velocity.x), y: person.velocity.y + LINK_SMOOTHING * (now.y - person.velocity.y) };
+      }
+      if (body.size != null) person.size = person.size == null ? body.size : person.size + LINK_SMOOTHING * (body.size - person.size);
       taken.add(person.id);
       person.last = body.centre;
       person.lastSeconds = frame.timestamp;
       person.frames += 1;
       if (body.chosenByPhone) person.framesChosenByPhone += 1;
       person.byFrame.set(index, body.joints);
+      const lastRow = person.path[person.path.length - 1];
+      if (person.path.length < PATH_MAX_ROWS && (!lastRow || frame.timestamp - lastRow[0] >= PATH_EVERY_SECONDS)) person.path.push([frame.timestamp, body.centre.x, body.centre.y, body.handHeight ?? HAND_NOT_SEEN]);
       if (body.handHeight != null) {
         // Travel is counted in steps past a deadband, so jitter around one height adds nothing.
         if (person.anchor == null) person.anchor = body.handHeight;
@@ -240,6 +294,7 @@ export function chooseTheLifter(frames: PoseFrame[]): { frames: PoseFrame[]; cho
     });
     lifter.handAndObject.push(...piece.handAndObject);
     lifter.reach.push(...piece.reach);
+    lifter.path = [...lifter.path, ...piece.path].sort((a, b) => a[0] - b[0]).slice(0, PATH_MAX_ROWS);
     lifter.frames += piece.frames;
     lifter.framesChosenByPhone += piece.framesChosenByPhone;
     lifter.travel += piece.travel;
@@ -282,6 +337,7 @@ export function chooseTheLifter(frames: PoseFrame[]): { frames: PoseFrame[]; cho
       changedThePerson: lifter !== byPhone,
       handsAtTheBar: atTheBar.length,
       decidedBy: underTheBar ? "under_the_bar" : "hand_travel",
+      paths: several > 0 ? ranked.filter((p) => p.frames > 0).slice(0, 4).map((p) => p.path.map((row) => row.map(round))) : undefined,
     },
   };
 }

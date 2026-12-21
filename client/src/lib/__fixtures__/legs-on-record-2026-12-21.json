@@ -1,0 +1,91 @@
+{
+  "note": "Round forty-four (2026-12-21, build 991, 1x): the leg takes' replayed reps, range and speeds, and the leg lifts' own settings. Pinned by the-legs-of-12-21-hold-until-they-are-filmed-again.test.ts. Set 2 of each lift had a second person in the picture on purpose and is pinned as it reads (short of its count). Re-record only with the change that moves them, and say which take moved and by how much.",
+  "takes": {
+    "2026-12-21-back-squat-set-1": {
+      "reps": 5,
+      "romCm": 76.1,
+      "mean": 0.7,
+      "peak": 1.01
+    },
+    "2026-12-21-back-squat-set-2": {
+      "reps": 3,
+      "romCm": 45.8,
+      "mean": 0.9,
+      "peak": 1.5
+    },
+    "2026-12-21-back-squat-set-3": {
+      "reps": 5,
+      "romCm": 73.5,
+      "mean": 0.82,
+      "peak": 1.19
+    },
+    "2026-12-21-back-squat-set-4": {
+      "reps": 5,
+      "romCm": 73.3,
+      "mean": 0.92,
+      "peak": 1.26
+    },
+    "2026-12-21-back-squat-set-5": {
+      "reps": 5,
+      "romCm": 72.4,
+      "mean": 0.88,
+      "peak": 1.22
+    },
+    "2026-12-21-romanian-deadlift-set-1": {
+      "reps": 8,
+      "romCm": 53.2,
+      "mean": 0.76,
+      "peak": 1.27
+    },
+    "2026-12-21-romanian-deadlift-set-2": {
+      "reps": 6,
+      "romCm": 45.5,
+      "mean": 1.09,
+      "peak": 1.47
+    },
+    "2026-12-21-romanian-deadlift-set-3": {
+      "reps": 8,
+      "romCm": 53.3,
+      "mean": 0.82,
+      "peak": 1.36
+    },
+    "2026-12-21-romanian-deadlift-set-4": {
+      "reps": 8,
+      "romCm": 50.2,
+      "mean": 0.71,
+      "peak": 1.14
+    },
+    "2026-12-21-romanian-deadlift-set-5": {
+      "reps": 8,
+      "romCm": 57.4,
+      "mean": 0.83,
+      "peak": 1.4
+    }
+  },
+  "settings": {
+    "Back Squat": {
+      "heightRulerUncertainty": 0.18,
+      "biacromialToleranceFraction": 0.2,
+      "depthRulerUncertainty": 0.8,
+      "driveOnsetFraction": 0.01,
+      "velocitySmoothingMs": 130,
+      "speedLineFit": 1,
+      "driveDistanceFromRaw": 1
+    },
+    "Romanian Deadlift": {
+      "depthRulerUncertainty": 0.3,
+      "driveOnsetFraction": 0,
+      "maxPeakToMeanRatio": 1.66,
+      "biacromialToleranceFraction": 0.16,
+      "body3DCorrectedUncertainty": 0.09,
+      "maxArmLengthMismatch": 0.15,
+      "plateOverHandsDisputeGrips": 0.08,
+      "earnedPlateJoins": 1
+    },
+    "Box Jump": {
+      "boxRulerUncertainty": 0.07,
+      "heightRulerUncertainty": 0.05,
+      "body3DCorrectedUncertainty": 0.2
+    }
+  }
+}

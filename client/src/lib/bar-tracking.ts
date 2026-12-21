@@ -1667,6 +1667,20 @@ export function creepStartBeforeRest(
 }
 
 /**
+ * WHERE THE DRIVE ENDED AFTER THE BAR CAME WITHIN REACH OF ITS REST (2026-12-21). Walking forward
+ * from the arrival, the lift goes on for as long as the bar is still moving at this lift's own share
+ * of the rep's peak or more (`restDriveEndFraction`); the first slower sample is where it ended. A
+ * bar that arrives slower than that ends at the arrival, as before.
+ */
+export function driveEndAfterArrival(speeds: number[], arrivalIdx: number, phaseEndIdx: number, peakSpeed: number, fractionOfPeak: number): number {
+  if (!(peakSpeed > 0) || !(fractionOfPeak > 0)) return arrivalIdx;
+  const stillDriving = (i: number) => Math.abs(speeds[i]) >= fractionOfPeak * peakSpeed;
+  let end = arrivalIdx;
+  while (end + 1 <= phaseEndIdx && stillDriving(end + 1)) end++;
+  return end;
+}
+
+/**
  * A REP STARTS THE LAST TIME THE BAR LEAVES THE BOTTOM (round forty, 2026-12-15).
  *
  * Bench rep 1 read 0.29 m/s against the OVR's 0.61: the bar reached the chest at 10.17s, the hands
@@ -2543,10 +2557,23 @@ export function summarizeTrackedSet(
     // A CREEP INTO THE HOLD IS NOT PART OF THE PULL (2026-12-14, the RDL's eighth rep: at lockout
     // 0.75s after the bottom, then 7cm of creep over 1.2s before the bar was still, so the rep
     // read 1.58s and 0.32 m/s against the OVR's 0.78s and 0.62). Reporting end only.
-    const reportEndIdx =
+    const creepEndIdx =
       restReportEndIdx === phase.endIdx
         ? restReportEndIdx
         : creepStartBeforeRest(speedsReportedMps, rawT, restPeak.peakIdx, restReportEndIdx, restPeak.peak);
+    // THE LIFT RUNS TO WHERE THE BAR STOPS DRIVING, NOT TO WHERE IT COMES WITHIN FOUR MARGINS OF ITS
+    // REST (2026-12-21). The arrival is the first sample inside four travel margins of the hold, so
+    // a bar still rising at a third of its peak speed was cut 3-4cm and about 0.12s short: the last
+    // squat of all four clean 12-21 sets read 0.77-1.02s against the OVR's 0.90-1.13s. Only where
+    // the rest cut the rep and no creep was found.
+    // NO LIFT TURNS IT ON (restDriveEndFraction is 0 everywhere): at 0.1 the squat's mean read 6.6%
+    // off the OVR on 12-21 against 7.6% without it, and 1.4% against 0.8% on the five 12-17 sets.
+    const reportEndIdx =
+      tune.restDriveEndFraction > 0 && creepEndIdx === restReportEndIdx && restReportEndIdx !== phase.endIdx
+        ? driveEndAfterArrival(speedsReportedMps, restReportEndIdx, phase.endIdx, restPeak.peak, tune.restDriveEndFraction)
+        : creepEndIdx;
+    // The rep's REPORTED range still reads to the arrival: on the four clean 12-21 squats reading it
+    // to the drive's end took the range from 1.1% to 1.5% off the OVR on average.
     const heldAtTopSeconds = restIdx == null ? 0 : (points[phase.endIdx].t - points[restIdx].t) / 1000;
     /** Seconds the REPORTED window would otherwise have spent standing at the top -- the short
      *  rest above, which `heldAtTopSeconds` cannot show because it only ever counts the confirmed

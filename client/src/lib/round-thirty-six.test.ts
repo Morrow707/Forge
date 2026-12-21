@@ -163,9 +163,11 @@ describe("a learned LiDAR version applies only to the kind of reading it was lea
     expect(learnedLidarFor(PRESS, LIDAR_VERSIONS, "over_the_feet", "ultraWide")?.id).toBe("lidar-dumbbell-shoulder-press-v1");
     // 2026-12-21: a version is learned through one lens, and the press has one for each.
     expect(learnedLidarFor(PRESS, LIDAR_VERSIONS, "over_the_feet", "wide")?.id).toBe("lidar-dumbbell-shoulder-press-v2");
-    // A lift with no version through the reading's lens keeps the one it has.
-    expect(learnedLidarFor("Back Squat", LIDAR_VERSIONS, "over_the_feet", "wide")?.id).toBe("lidar-back-squat-v1");
-    expect(learnedLidarFor("Back Squat", LIDAR_VERSIONS, "over_the_feet")?.id).toBe("lidar-back-squat-v1");
+    // The squat has one for each lens since its 12-21 sets at 1x taught v2.
+    expect(learnedLidarFor("Back Squat", LIDAR_VERSIONS, "over_the_feet", "wide")?.id).toBe("lidar-back-squat-v2");
+    expect(learnedLidarFor("Back Squat", LIDAR_VERSIONS, "over_the_feet", "ultraWide")?.id).toBe("lidar-back-squat-v1");
+    // With no lens named the lift's newest answers, as it always did.
+    expect(learnedLidarFor("Back Squat", LIDAR_VERSIONS, "over_the_feet")?.id).toBe("lidar-back-squat-v2");
     expect(learnedLidarFor(PRESS, LIDAR_VERSIONS, "pose_depth")).toBeNull();
   });
 

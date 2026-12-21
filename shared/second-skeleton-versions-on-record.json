@@ -433,6 +433,104 @@
         "heldOutGapBefore": 0.0362,
         "heldOutGapAfter": 0.0179
       }
+    },
+    {
+      "id": "ss-box-jump-v3",
+      "exercise": "Box Jump",
+      "date": "2026-12-21",
+      "jointOffsets": {
+        "rightElbow": {
+          "dx": -0.0243,
+          "dy": 0.0302
+        },
+        "leftElbow": {
+          "dx": -0.0301,
+          "dy": 0.0378
+        },
+        "rightKnee": {
+          "dx": -0.0387,
+          "dy": 0.0193
+        },
+        "nose": {
+          "dx": -0.0146,
+          "dy": 0
+        },
+        "leftEye": {
+          "dx": -0.0254,
+          "dy": 0.0297
+        },
+        "rightEye": {
+          "dx": -0.0027,
+          "dy": -0.0073
+        },
+        "leftKnee": {
+          "dx": -0.0401,
+          "dy": 0.0714
+        },
+        "leftEar": {
+          "dx": -0.0618,
+          "dy": 0.038
+        },
+        "rightEar": {
+          "dx": -0.0014,
+          "dy": 0
+        }
+      },
+      "agreementMaxErrorTorso": 0.1131,
+      "evidence": {
+        "takes": 9,
+        "heldOutGapBefore": 0.0389,
+        "heldOutGapAfter": 0.0236
+      }
+    },
+    {
+      "id": "ss-romanian-deadlift-v3",
+      "exercise": "Romanian Deadlift",
+      "date": "2026-12-21",
+      "jointOffsets": {
+        "leftWrist": {
+          "dx": -0.0536,
+          "dy": 0.0567
+        },
+        "nose": {
+          "dx": 0,
+          "dy": 0
+        },
+        "leftEye": {
+          "dx": -0.0067,
+          "dy": 0.0274
+        },
+        "rightEye": {
+          "dx": 0,
+          "dy": 0.0319
+        },
+        "rightEar": {
+          "dx": 0,
+          "dy": 0
+        },
+        "leftElbow": {
+          "dx": -0.0648,
+          "dy": 0.0126
+        },
+        "leftEar": {
+          "dx": 0,
+          "dy": 0.0414
+        },
+        "rightKnee": {
+          "dx": -0.035,
+          "dy": 0.0323
+        },
+        "leftKnee": {
+          "dx": -0.0498,
+          "dy": 0.0664
+        }
+      },
+      "agreementMaxErrorTorso": 0.1145,
+      "evidence": {
+        "takes": 8,
+        "heldOutGapBefore": 0.048,
+        "heldOutGapAfter": 0.0304
+      }
     }
   ]
 }

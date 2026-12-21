@@ -89,6 +89,36 @@
         "heldOutMeanAbsErrorPct": 8.62,
         "allInMeanAbsErrorPct": 7.01
       }
+    },
+    {
+      "id": "lidar-back-squat-v2",
+      "exercise": "Back Squat",
+      "date": "2026-12-21",
+      "lens": "wide",
+      "readAt": "over_the_feet",
+      "biasFraction": -0.0712,
+      "uncertaintyFloor": 0.06,
+      "evidence": {
+        "takes": 4,
+        "meanAbsErrorPctBefore": 1.6,
+        "heldOutMeanAbsErrorPct": 1.09,
+        "allInMeanAbsErrorPct": 0.8
+      }
+    },
+    {
+      "id": "lidar-romanian-deadlift-v2",
+      "exercise": "Romanian Deadlift",
+      "date": "2026-12-21",
+      "lens": "wide",
+      "readAt": "pose_depth",
+      "biasFraction": 0.0444,
+      "uncertaintyFloor": 0.06,
+      "evidence": {
+        "takes": 4,
+        "meanAbsErrorPctBefore": 6.34,
+        "heldOutMeanAbsErrorPct": 6.25,
+        "allInMeanAbsErrorPct": 6.23
+      }
     }
   ]
 }

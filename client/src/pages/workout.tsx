@@ -1,3 +1,4 @@
+import { boxHeightInchesFromSets } from "@/lib/box-height-for-set";
 import { useEffect, useRef, useState, type TouchEvent } from "react";
 import { msg, useT } from "@/i18n";
 import { TranslatableText } from "@/components/translatable-text";
@@ -264,12 +265,14 @@ function boxHeightInchesFor(
   item: { sets: { setNumber: number; boxHeight: string | null; boxHeightUnit: BoxHeightUnit | null }[] },
   setNumber: number | null,
 ): number | null {
-  const row = item.sets.find((s) => s.setNumber === setNumber) ?? item.sets[0];
-  if (!row?.boxHeight) return null;
-  const value = Number.parseFloat(row.boxHeight);
-  if (!Number.isFinite(value) || value <= 0) return null;
-  return row.boxHeightUnit === "m" ? value * 39.3701 : value;
+  // THE SET BEING FILMED, AND WHEN ITS OWN BOX IS BLANK, THE BOX OF ANOTHER SET (2026-12-21). The
+  // fallback used to apply only when the set's row was missing. On the 12-21 box jumps set 2's row
+  // existed with no box typed on it, so the take was read with no box at all: no box ruler, and a
+  // 61cm jump reported at 82.7cm. The athlete jumps onto the same box all set; the nearest set
+  // before this one that has a box typed is used, then any set that has one.
+  return boxHeightInchesFromSets(item.sets, setNumber);
 }
+
 
 type LastPerformance = {
   date: string;

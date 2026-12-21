@@ -266,6 +266,10 @@ export type CameraTunables = {
    *  that reading earned the take (client/src/lib/plate-ruler-read.ts, 2026-12-21); 0 = both
    *  readings are recorded on the take (calibration.plateRuler) and the hands' stands. */
   plateRulerLeads: number;
+  /** On this lift a rep the bar's rest cut short is reported to where the bar stopped moving at this
+   *  share of the rep's peak speed (bar-tracking.ts driveEndAfterArrival, 2026-12-21); 0 = to where
+   *  it came within reach of its rest. */
+  restDriveEndFraction: number;
   /** Multiplies the plate's own reading of the saved clip (plate-ruler.ts): the detector's box runs
    *  a little taller or shorter than the plate on a given lift's view of it. 1 = as measured. */
   plateRulerBias: number;
@@ -335,6 +339,7 @@ export const SHARED_CAMERA_TUNABLES: Readonly<CameraTunables> = Object.freeze({
   speedLineFit: 0, // SPEED_LINE_FIT_OFF
   plateRulerLeads: 0, // recorded only until a lift's own takes earn it
   plateRulerBias: 1, // the plate's own reading as measured
+  restDriveEndFraction: 0, // the arrival, until a lift's own takes earn the drive's end
   frameHandoffLeads: 0, // recorded only until a lift's own takes earn it
   handoffHandTrust: 1, // a hand's confidence as reported
   handoffObjectTrust: 1, // the object's confidence as reported
@@ -480,8 +485,8 @@ export const FITTED_OVERRIDES: Record<string, Partial<CameraTunables>> = {
   // SCALE numbers (ruler uncertainties) survive 2026-11-05; every VELOCITY number fitted before
   // it was fitted on the lowering and is gone -- see VELOCITY_OVERRIDES_REMOVED_2026_11_05 and
   // the-concentric-is-the-way-up.test.ts.
-  "Romanian Deadlift": { depthRulerUncertainty: 0.28, driveOnsetFraction: 0, maxPeakToMeanRatio: 1.66, biacromialToleranceFraction: 0.16, body3DCorrectedUncertainty: 0.09, maxArmLengthMismatch: 0.15, plateOverHandsDisputeGrips: 0.08, earnedPlateJoins: 1 },
-  "Back Squat": { heightRulerUncertainty: 0.18, biacromialToleranceFraction: 0.195, depthRulerUncertainty: 0.8, driveOnsetFraction: 0.01, velocitySmoothingMs: 130, speedLineFit: 1 },
+  "Romanian Deadlift": { depthRulerUncertainty: 0.3, driveOnsetFraction: 0, maxPeakToMeanRatio: 1.66, biacromialToleranceFraction: 0.16, body3DCorrectedUncertainty: 0.09, maxArmLengthMismatch: 0.15, plateOverHandsDisputeGrips: 0.08, earnedPlateJoins: 1 },
+  "Back Squat": { heightRulerUncertainty: 0.18, biacromialToleranceFraction: 0.2, depthRulerUncertainty: 0.8, driveOnsetFraction: 0.01, velocitySmoothingMs: 130, speedLineFit: 1, driveDistanceFromRaw: 1 },
   "Box Jump": { boxRulerUncertainty: 0.07, heightRulerUncertainty: 0.05, body3DCorrectedUncertainty: 0.2 },
   "Pendlay Row": { depthRulerUncertainty: 0.6 },
   "Dumbbell Shoulder Press": {
@@ -614,6 +619,16 @@ export const FITTED_OVERRIDE_EVIDENCE: Record<string, string> = {
     "about -0.1%, peak -7.3%. Set 1 is unchanged (its box ruler stepped out of the cluster). 0.08 is " +
     "the next step. No box-jump ledger row exists yet; the next filmed box jump is its test.",
   "Back Squat":
+    "2026-12-21, round forty-four, five sets of 135x5 on build 991 at 1x (set 2 had a second person walk across in front and is not " +
+    "scored): range +1.6/-0.4/+0.8/+1.7%, peak +4.3/-0.8/-3.1/0.0%, mean +5.7/+13.4/+8.9/+8.7% as the settings stood. Step: " +
+    "driveDistanceFromRaw 1, so a rep's mean divides the raw travel, the series its range is read off. Mean over the four sets " +
+    "9.2% -> 7.6%, and over the five 12-17 sets 2.2% -> 0.8%. Older takes: 11-05 set 1 +3.4 -> +2.2%, set 2 +3.7 -> +1.2%; three " +
+    "further by about 2.5 points (10-29 set 1, 11-23, 12-14). TRIED AND NOT TAKEN: restDriveEndFraction 0.1 (the rep runs on past " +
+    "the arrival while the bar still moves at a tenth of its peak) read 12-21 6.6% and 12-17 1.4%, better on the day it was " +
+    "written for and worse on the other; it stays 0. WITHDRAWN: the 12-17 step biacromialToleranceFraction 0.195 no longer beats " +
+    "0.2 over 31 sets (a tie to 0.01%), so it is 0.2 again. No scale step earns: 0.18-0.21 shoulder, 0.16-0.2 height, 0.6-1.2 " +
+    "depth, 0.15-0.25 3D all sit within 0.01% of 1.97% or worse. The squat's first learned LiDAR version at 1x " +
+    "(lidar-back-squat-v2, -7.1%): the four sets 1.6% -> 1.09% held out. " +
     "2026-12-17, round forty-two (RULE #7), five sets of 135x5 on build 976, 0.5x, all 5 of 5: range +1.2/-1.3/-1.0/-2.2/-3.6%, " +
     "mean +3.7/+0.7/+2.0/-0.7/+1.4%, peak +0.5/-0.2/-2.1/-3.1/-1.4% against the OVR. Step: biacromialToleranceFraction 0.2 -> " +
     "0.195 (its first own value), the step the gate passes with the lowest average: 27 squat sets 2.03% -> 2.01%, wobble 2.48% -> " +
@@ -768,6 +783,11 @@ export const FITTED_OVERRIDE_EVIDENCE: Record<string, string> = {
     "high ones, about +0.8% on the blend, replayed on all six squat ledger rows and no other lift's. " +
     "Not a refit of HEIGHT_RULER_UNCERTAINTY, which is shared and was fitted on a squat AND an RDL.",
   "Romanian Deadlift":
+    "2026-12-21, round forty-four, five sets of 135x8 on build 991 at 1x, filmed from behind (set 2 had a second person in the " +
+    "picture and is not scored): range +5.9/-5.5/-8.9/+5.1% on the ledger. No step earns over 29 sets (average 7.2%, wobble " +
+    "8.9%): depth 0.26-0.35, 3D 0.085-0.1, shoulder floor 0.15-0.18 all tie or raise the wobble. WITHDRAWN: the 12-17 step " +
+    "depthRulerUncertainty 0.28 raised the wobble 8.85% -> 8.86% with these sets in, so it is 0.3 again. A learned LiDAR version at " +
+    "1x (lidar-romanian-deadlift-v2, +4.4%): 6.34% -> 6.25% held out. " +
     "2026-12-17, round forty-two (RULE #7), five sets of 135x8 on build 976, 0.5x, all 8 of 8. OVR 57.59/61.47/56.18/53.92/" +
     "56.36cm; phone as filmed +5.23/+3.30/-9.09/-16.76/+14.74% on range. Step: depthRulerUncertainty 0.3 -> 0.28, the one RDL " +
     "scale step the gate passes: 25 RDL sets 7.35% -> 7.34%, wobble 9.15% -> 9.15%, held out 7.34%; today's five +5.35/+3.36/" +

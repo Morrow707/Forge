@@ -14,7 +14,65 @@ check that withholds a number the pipeline already computed is wrong as written:
 
 See the RULE #1 section at the top of CLAUDE.md for the full statement.
 
-## STATUS BOARD -- READ THIS FIRST ON ANY CALIBRATION DAY (updated 2026-12-21, overwatch's frame-by-frame rule and the upper-body pin)
+## STATUS BOARD -- READ THIS FIRST ON ANY CALIBRATION DAY (updated 2026-12-21, round forty-four: the legs at 1x and the 12-21 leg pin)
+
+**2026-12-21, ROUND FORTY-FOUR: FIVE SETS EACH OF BACK SQUAT 135x5, RDL 135x8, BOX JUMP ONTO A 24in BOX, BUILD 991, 1x.**
+OVR rules (Scott): the RDL is "Deadlift" on the OVR, all 8 reps; the box jump is "Jump Squat", 6 reps, rep 1 is a set-up
+(reps 2-6). Set 2 of every lift had a second person in the picture on purpose and is not scored. Fixture
+`ovr-2026-12-21-export.json`, truth `ovr-2026-12-21-truth.json`, ledger rows `2026-12-21-*` (squat and RDL sets 1, 3, 4, 5),
+pin `the-legs-of-12-21-hold-until-they-are-filmed-again.test.ts`.
+
+As filmed, against the OVR (sets 1, 3, 4, 5):
+| lift | range | mean | peak |
+|---|---|---|---|
+| Back Squat | +1.6 / -0.4 / +0.8 / +1.7% | +5.7 / +13.4 / +8.9 / +8.7% | +4.3 / -0.8 / -3.1 / 0.0% |
+| RDL (from behind) | +5.9 / -5.5 / -8.9 / +5.1% | +7.6 / -5.2 / -9.1 / +9.2% | +5.9 / -8.3 / -13.7 / +6.5% |
+| Box Jump (height onto the box) | +2.1 / -4.6 / +1.2 / +2.2% | | hip peak +2.7 / -8.1 / -13.2 / -13.1% |
+
+WORKS, KEEP:
+- **Squat mean over the raw travel** (`driveDistanceFromRaw` 1 on the Back Squat): the four sets 9.2% -> 7.6%, the five 12-17
+  sets 2.2% -> 0.8%. Three older takes read about 2.5 points further (10-29 set 1, 11-23, 12-14); recorded in their tests.
+- **The squat's first learned LiDAR version at 1x** (`lidar-back-squat-v2`): 1.6% -> 1.09% held out on the four sets. The RDL's
+  (`lidar-romanian-deadlift-v2`) is marginal: 6.34% -> 6.25%.
+- **A plate voted in a squat's scale for the first time** (one 12-21 set; `witness-memory-on-record.json`).
+- **A box jump set whose own box height is blank reads the set before it** (`client/src/lib/box-height-for-set.ts`). Set 2 read
+  +19.5% with `boxRise.outcome: "no_box_height"`.
+- **Each person's path through the take is recorded** when several people are in view
+  (`recording.bodiesInView.afterTheTake.paths`: seconds, centre, hand height, about two rows a second).
+- **People are linked frame to frame by where they were heading and how big they are in the picture**, closest pairs first
+  (`the-lifter-among-several-people.ts`). It passes every existing case and gives fewer broken pieces on the rebuilt 12-21
+  clips (3 people against 4 on the box jump).
+
+TRIED, DOES NOT WORK, DO NOT RE-TRY BLIND:
+- `restDriveEndFraction` 0.1 on the squat (the rep runs past the arrival while the bar still moves): 12-21 7.6% -> 6.6%, 12-17
+  0.8% -> 1.4%. The rule is in the code and off for every lift.
+- Reading the squat's reported range to the drive's end: 1.1% -> 1.5% off the OVR.
+- Squat scale steps (shoulder 0.18-0.21, height 0.16-0.2, depth 0.6-1.2, 3D 0.15-0.25): all within 0.01% of 1.97% over 31 sets.
+- RDL scale steps (depth 0.26-0.35, 3D 0.085-0.1, shoulder floor 0.15-0.18): tie or raise the wobble over 29 sets.
+- The 12-17 steps (squat shoulder 0.195, RDL depth 0.28) stopped earning with these sets in and are WITHDRAWN (0.2 and 0.3);
+  `shared/setting-steps-on-record.json` keeps them under `withdrawn`.
+- The RDL from the plate: the clip's plate reader finds a plate on 184 of 392 reads from behind and builds no track; the
+  phone's plate centre does not move with the hands (agreement 0 to 0.14), so the frame handoff reads the hands.
+
+NO FIX (Rule #2):
+- NO FIX: RDL range scatter (-8.9% to +5.9%, speeds follow it one for one, so it is scale). Tried: every scale setting above,
+  the plate ruler, the frame handoff. Measured: no setting changes the average by more than 0.02%; the plate is seen on under
+  half the reads from behind. The next take must record: nothing new on the phone; it needs RDL-from-behind plate frames
+  labelled so the plate reader can follow the plate (the plate is 45cm and in view the whole pull).
+- NO FIX: box jump hip peak -8 to -13% on sets 3-5 with the height right. Tried: reading it against the box ratio and the
+  floor scale. Measured: LiDAR put the athlete 2.62m away on set 1 and about 2.2m on sets 3-5 while the scale the OVR needs
+  stayed near 0.0030 a unit. The next take must record: LiDAR through the take, or the floor scan's lens height against the
+  standing height on each set (`calibration.lidarFloor.lensHeightFrom` is in the export; five more sets decide it).
+- NO FIX: squat mean +4 to +12% at 1x with range and peak inside 4%. Tried: the window (0, 0.01), the raw travel (kept), the
+  drive's end (not kept). Measured: set 3's first two reps run 0.91s against the OVR's 1.15s, the slow start out of the hole
+  is missing from the window. The next take must record: nothing new; `bodyWitnessTrace` hips against the bar on those reps.
+- NO FIX: a second person crossing in front (set 2: squat 3 of 5, RDL 6 of 8, box jump +19.5% before the box fix). Tried:
+  rebuilding all three clips' people offline (another pose model, every second frame) and replaying the choice with the old
+  and the new linking. Measured: both pick the lifter on the rebuilt frames, so the failure is in what Apple's tracker saw
+  while one body hid the other, which cannot be re-run off the phone. The next take must record: the people's paths (added
+  this round), which replay the phone's own linking.
+
+Standings: Back Squat 1.87% over 31 sets, Romanian Deadlift 7.2% over 29.
 
 **2026-12-21, EVENING: OVERWATCH GIVES EACH FRAME TO THE SOURCE IT TRUSTS MOST, ON EVERY TRACKER; THE BENCH'S PLATE
 CORRECTION; ALL TWENTY 12-18 UPPER-BODY TAKES PINNED. NO TAKE WAS FILMED. NOT RUN ON A PHONE. ON THE BRANCH ONLY UNTIL
