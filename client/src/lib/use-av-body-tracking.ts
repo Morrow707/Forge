@@ -28,8 +28,9 @@ import { buildSkeletonReplayFrames } from "@/lib/vision-body-landmarks";
 import type { PoseFrame } from "@/lib/pose-tracking";
 import { salvageFailedAnalysis } from "@/lib/stalled-analysis-salvage";
 import { describeSecondSkeleton, startSecondSkeleton } from "@/lib/second-skeleton-runner";
+import { cameraTunablesFor } from "@shared/camera-tunables-by-lift";
 import { startThirdSkeleton } from "@/lib/third-skeleton-runner";
-import { PLATE_READER_TRACKING_MODES, describePlateReader, startPlateReader, type PlateReaderResult } from "@/lib/plate-reader-runner";
+import { PLATE_READER_BUDGET_MS, PLATE_READER_RECORD_ONLY_BUDGET_MS, PLATE_READER_TRACKING_MODES, describePlateReader, startPlateReader, type PlateReaderResult } from "@/lib/plate-reader-runner";
 import { describeThirdSkeleton, rememberedLegMetresFrom } from "@/lib/third-skeleton";
 import type { StoredBodyModel } from "@shared/athlete-body-model";
 import { readInTurn, takeBeingRead, takesAwaitingTheirRead } from "@/lib/take-read-queue";
@@ -699,7 +700,10 @@ export function useAvBodyTracking(active: boolean, orientation?: "portrait" | "l
     logDebug("CAM", describeThirdSkeleton(third));
     // THE PLATE READER REPORTS NOW, inside its own budget. Its bar path is handed to the tracker
     // beside the hands'; which one the set is read from is the tracker's decision, per lift.
-    const plateRead: PlateReaderResult | null = plateReader ? await plateReader.finish() : null;
+    const plateLeads = options?.liftName != null && cameraTunablesFor(options.liftName).values.plateRulerLeads > 0;
+    const plateRead: PlateReaderResult | null = plateReader
+      ? await plateReader.finish(plateLeads ? PLATE_READER_BUDGET_MS : PLATE_READER_RECORD_ONLY_BUDGET_MS)
+      : null;
     if (plateRead) {
       recordingStats = { ...recordingStats, plateReader: plateRead.report };
       logDebug("CAM", describePlateReader(plateRead.report));

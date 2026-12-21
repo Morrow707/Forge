@@ -31,19 +31,27 @@ See the RULE #1 section at the top of CLAUDE.md for the full statement.
   left the plate (a passer-by, the re-rack) and smooths read-to-read jitter where reads are a frame apart.
 - **What it reads, through the app's own rep code.** In headless Chromium running the app's reader on the five clips: 8 of 8
   on all five; range +1.1 / +0.6 / +4.1 / +3.1 / +3.4%. From every second frame +1.9 to +5.8%; from every fourth -2.9 to +0.4%;
-  from pass 1 alone -3.3 to -0.3%, all 8 of 8. Mean speed +6 to +13% at full rate (-4 to +1% from pass 1 alone).
+  all 8 of 8. Mean speed +6 to +13% at full rate.
+- **Cut short (the slow-phone case), in the same browser with 34s per clip:** pass 1 finished, pass 2 did not, so the path was
+  built from pass 1 alone: +0.3 / -4.3 (7 of 8) / -3.0 / -3.3 / -12.1% (one rep read 24cm). Weaker than the full read. Set 2's
+  plate was followed on 56% of reads, under the 60% line, so there the hands' reading would have stood. A read whose pass 1
+  did not reach the end of the clip is never used (`coversWholeTake`).
 - **Who decides.** `plate-ruler-read.ts`: both readings are summarized and recorded on every lift with plates on a bar
   (`calibration.plateRuler`: plate and hands reps, range, mean, peak, which acted, why). The set's numbers come from the plate
   only where the lift's own record says so (`plateRulerLeads`, Bench Press 1, every other lift 0) AND the read earned the take
   (followed on 60% of reads, travelled 0.3 plate heights, and not short of the logged count when the hands met it). Otherwise
   the hands' reading stands exactly as before. `recording.plateReader` records how much was read and how long it took.
 - **WORKS, do not touch:** following the moving plate; top edge + own height as ruler; the two-pass read.
+- **Bug found by the cut-short test, fixed:** pass 1's boxes are 72-105px wide for one plate from read to read, and the
+  follower's 15% width line lost the plate as it left the rack on set 4 (no track at all). Pass 1's reads are followed with a
+  35% line (`COARSE_FOLLOW_WIDTH_FRACTION`); pass 2's keep 15%.
 - **KNOWN NOT TO WORK, do not retry:** depth from the box's size frame by frame (too noisy, made every set worse); a median
   over reads more than a frame apart (cuts real travel: -3 to -6% at half rate); the box CENTRE as the bar (the knees hide the
   bottom of the plate; the top edge stays in view).
 - **Caveats, plainly.** The thresholds were chosen looking at these same five sets, all one session, one camera spot: there is
   no held-out bench with video. The browser here read 8 frames a second; a phone's rate is unknown, and the take waits at most
-  12s for it after Apple's read (`PLATE_READER_BUDGET_MS`), so a phone may build from fewer reads than the test did. The model is
+  20s for it after Apple's read where the plate leads (`PLATE_READER_BUDGET_MS`) and 6s where it only records, so a phone
+  may build from fewer reads than the full test did. The model is
   not the phone's CoreML model. Squat and RDL run the reader and record both readings; nothing acts there.
 - **NEXT, read on Tuesday's bench export first:** `recording.plateReader` (seedReads, regionReads of readsPlanned, regionMs,
   cutShortByBudget, builtFrom) and `calibration.plateRuler` (acted, because, plate vs hands) against the OVR.

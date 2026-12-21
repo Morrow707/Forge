@@ -54,6 +54,10 @@ const MIN_REST_READS = 8;
  *  fraction of the resting height (its bottom may be hidden) and no taller than this multiple of
  *  its recent whole height. */
 const FOLLOW_WIDTH_FRACTION = 0.15;
+/** The same, for boxes read off the whole picture at low detail (plate-reader-runner.ts pass 1):
+ *  a plate 35px tall is boxed 72 to 105px wide at clip scale from one read to the next (12-18
+ *  set 4, where the tighter line lost the plate as it left the rack). */
+const COARSE_FOLLOW_WIDTH_FRACTION = 0.35;
 const FOLLOW_MIN_HEIGHT_FRACTION = 0.3;
 const FOLLOW_MAX_HEIGHT_FRACTION = 1.08;
 /** How fast the plate's remembered size follows the boxes it is seen in. */
@@ -217,11 +221,12 @@ export type ReadBounds = { x: number; y: number; width: number; height: number }
 const cutByEdge = (b: PlateBox, bounds: ReadBounds | null) =>
   bounds != null && (b.y1 <= bounds.y + EDGE_MARGIN_PX || b.y2 >= bounds.y + bounds.height - EDGE_MARGIN_PX);
 
-function nearestPlateSizedBox(boxes: PlateBox[], rest: RestingPlate, at: Cursor, t: number, bounds: ReadBounds | null, plateDiameterM: number): PlateBox | null {
+function nearestPlateSizedBox(boxes: PlateBox[], rest: RestingPlate, at: Cursor, t: number, bounds: ReadBounds | null, plateDiameterM: number, coarse: boolean): PlateBox | null {
   const dt = Math.abs(t - at.t);
   const lost = dt > LOST_AFTER_SECONDS;
   const reach = lost ? REACQUIRE_REACH_HEIGHTS * at.h : at.h * (FOLLOW_SLACK_HEIGHTS + (FOLLOW_MAX_SPEED_MPS / plateDiameterM) * dt);
-  const widthFraction = lost ? REACQUIRE_WIDTH_FRACTION : FOLLOW_WIDTH_FRACTION;
+  const followWidth = coarse ? COARSE_FOLLOW_WIDTH_FRACTION : FOLLOW_WIDTH_FRACTION;
+  const widthFraction = lost ? Math.max(REACQUIRE_WIDTH_FRACTION, followWidth) : followWidth;
   const minHeight = lost ? REACQUIRE_MIN_HEIGHT_FRACTION * at.h : FOLLOW_MIN_HEIGHT_FRACTION * rest.h;
   const maxHeight = (lost ? REACQUIRE_MAX_HEIGHT_FRACTION : FOLLOW_MAX_HEIGHT_FRACTION) * at.h;
   const within = boxes
@@ -238,7 +243,7 @@ function nearestPlateSizedBox(boxes: PlateBox[], rest: RestingPlate, at: Cursor,
  *  the plate-sized box nearest where the plate last was. "Plate-sized" is the plate's own recent
  *  size, not its size at rest: it grows a few percent as it comes off the rack toward the lens,
  *  and a torso boxed as a plate beside it is a fifth wider on the first frame it appears. */
-export function followPlate(reads: PlateRead[], rest: RestingPlate, bounds: ReadBounds | null = null, plateDiameterM = PLATE_DIAMETER_M): Followed {
+export function followPlate(reads: PlateRead[], rest: RestingPlate, bounds: ReadBounds | null = null, plateDiameterM = PLATE_DIAMETER_M, coarse = false): Followed {
   const n = reads.length;
   const out: Followed = { top: Array(n).fill(null), bottom: Array(n).fill(null), cx: Array(n).fill(null), c: Array(n).fill(null) };
   const start = median(rest.readIndexes);
@@ -248,7 +253,7 @@ export function followPlate(reads: PlateRead[], rest: RestingPlate, bounds: Read
   [forwards, backwards].forEach((order) => {
     order.reduce<Cursor>(
       (at, i) => {
-        const pick = nearestPlateSizedBox(reads[i].boxes, rest, at, reads[i].t, bounds, plateDiameterM);
+        const pick = nearestPlateSizedBox(reads[i].boxes, rest, at, reads[i].t, bounds, plateDiameterM, coarse);
         if (!pick) return at;
         out.top[i] = pick.y1;
         out.bottom[i] = pick.y2;
@@ -325,11 +330,11 @@ function lineFit(xs: number[], ys: number[]): { slope: number; intercept: number
 /** Two reads this close are neighbours for the jitter filter: one frame of a 24fps clip or faster. */
 const JITTER_NEIGHBOUR_MS = 45;
 
-export function plateRulerTrack(reads: PlateRead[], bounds: ReadBounds | null = null, plateDiameterM = PLATE_DIAMETER_M): PlateRulerTrack | null {
+export function plateRulerTrack(reads: PlateRead[], bounds: ReadBounds | null = null, plateDiameterM = PLATE_DIAMETER_M, coarse = false): PlateRulerTrack | null {
   if (reads.length < MIN_REST_READS) return null;
   const rests = restingPlates(reads, bounds);
   const candidates = rests.map((rest) => {
-    const f = followPlate(reads, rest, bounds, plateDiameterM);
+    const f = followPlate(reads, rest, bounds, plateDiameterM, coarse);
     const ghostly = ghostReads(reads, rest, f);
     const blank = (i: number) => {
       f.top[i] = null;

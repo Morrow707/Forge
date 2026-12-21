@@ -17,6 +17,7 @@ import {
 } from "./plate-ruler";
 import {
   PLATE_READER_BUDGET_MS,
+  PLATE_READER_RECORD_ONLY_BUDGET_MS,
   emptyPlateReaderReport,
   regionFromSeed,
   regionReadOrder,
@@ -226,8 +227,18 @@ describe("the plate reader's two passes", () => {
     expect(out.report.unavailableBecause).toBe("no saved copy");
   });
 
-  it("waits no longer than its budget plus the grace", () => {
-    expect(PLATE_READER_BUDGET_MS).toBeLessThanOrEqual(15000);
+  it("waits 20 seconds at most where the plate leads and 6 where it only records", () => {
+    expect(PLATE_READER_BUDGET_MS).toBeLessThanOrEqual(20000);
+    expect(PLATE_READER_RECORD_ONLY_BUDGET_MS).toBeLessThanOrEqual(6000);
+  });
+
+  it("stops at its budget and says the read was cut short", async () => {
+    const set = FIXTURE[BENCH_SETS[1]];
+    const run = startPlateReader(Promise.resolve(new Blob(["clip"])), async () => fakeReader(set, 5));
+    const out = await run.finish(300);
+    expect(out.report.cutShortByBudget).toBe(true);
+    expect(out.report.coversWholeTake).toBe(false);
+    expect(out.report.durationMs).toBeLessThan(4000);
   });
 });
 

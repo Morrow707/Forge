@@ -10,11 +10,13 @@
  *  2. A SQUARE AROUND THAT PLATE's rest, at the same input size, so the plate is four times larger
  *     to the detector. Visited coarse to fine, so a pass cut short still spans the take.
  *
- * The take waits at most PLATE_READER_BUDGET_MS after Apple is done (plus a grace for the read in
+ * The take waits at most PLATE_READER_BUDGET_MS after Apple is done where the plate leads, and
+ * PLATE_READER_RECORD_ONLY_BUDGET_MS where it only records (plus a grace for the read in
  * progress); what was read by then is what is used. Nothing here can refuse a take (Rule #1): any
  * failure records why and the take saves exactly as it would have without it.
  */
 import {
+  PLATE_DIAMETER_M,
   plateReadRegion,
   plateRulerTraceCm,
   plateRulerTrack,
@@ -29,7 +31,10 @@ import {
 export const PLATE_READER_MODEL_NAME = "forge-equipment-detector-v3-2-yolov8n";
 /** How long the take waits for the plate reader once Apple's read is done. Uncalibrated: the first
  *  phone takes' `regionMs` and `regionReads` say what a phone manages in it. */
-export const PLATE_READER_BUDGET_MS = 12000;
+export const PLATE_READER_BUDGET_MS = 20000;
+/** The wait on a lift where the plate's reading is recorded and does not lead: short, because no
+ *  number the athlete sees is waiting on it. */
+export const PLATE_READER_RECORD_ONLY_BUDGET_MS = 6000;
 /** Once the budget is spent, the read in progress gets this long before the take moves on. */
 const STOP_GRACE_MS = 2000;
 /** The saved copy's frame rate, near enough: one read is planned per frame. */
@@ -92,7 +97,7 @@ export type PlateReaderResult = {
 export type PlateReaderRun = {
   abandon: () => void;
   /** Waits inside the budget, then reports. Never throws. */
-  finish: () => Promise<PlateReaderResult>;
+  finish: (budgetMs?: number) => Promise<PlateReaderResult>;
 };
 
 const message = (err: unknown) => (err instanceof Error ? err.message : String(err));
@@ -156,7 +161,7 @@ export function regionReadOrder(count: number): number[] {
 /** Where the pass around the plate looks: around the plate that moved; with no moving plate found,
  *  around the plate seen most; null when no plate was seen at all. */
 export function regionFromSeed(seed: PlateRead[], clipWidth: number, clipHeight: number): Region | null {
-  const moving = plateRulerTrack(seed);
+  const moving = plateRulerTrack(seed, null, PLATE_DIAMETER_M, true);
   if (moving) return plateReadRegion(moving.report.rest, clipWidth, clipHeight);
   const [resting] = restingPlates(seed);
   return resting ? plateReadRegion({ centreX: resting.cx, top: resting.top, height: resting.h }, clipWidth, clipHeight) : null;
@@ -253,10 +258,10 @@ export function startPlateReader(
       state.abandoned = true;
       cleanUp();
     },
-    async finish() {
+    async finish(budgetMs = PLATE_READER_BUDGET_MS) {
       const elapsed = () => Math.round(performance.now() - startedAt);
       try {
-        state.stopAt = performance.now() + PLATE_READER_BUDGET_MS;
+        state.stopAt = performance.now() + budgetMs;
         const failed = await Promise.race([work, untilClock(() => state.stopAt + STOP_GRACE_MS).then(() => null)]);
         const cutShort = !progress.done && !failed;
         // Anything still in flight stops writing into the maps from here.
@@ -267,7 +272,8 @@ export function startPlateReader(
         const bounds: ReadBounds | null = useRegion && progress.where
           ? { x: progress.where.x, y: progress.where.y, width: progress.where.side, height: progress.where.side }
           : null;
-        const track = reads.length ? plateRulerTrack(reads, bounds) : null;
+        // The whole-picture reads are followed with the looser size line they need.
+        const track = reads.length ? plateRulerTrack(reads, bounds, PLATE_DIAMETER_M, !useRegion) : null;
         const builtFrom = useRegion ? "region" : "seed";
         const regionMs = progress.regionMs || (progress.regionStartedAt != null ? Math.round(performance.now() - progress.regionStartedAt) : 0);
         const seedMs = progress.seedMs || (state.openedAt != null ? Math.round(performance.now() - state.openedAt) : 0);

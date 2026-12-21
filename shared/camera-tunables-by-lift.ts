@@ -1011,7 +1011,7 @@ export const FITTED_OVERRIDE_EVIDENCE: Record<string, string> = {
     "detector read on every frame of the saved clip boxes the plate tightly; following the plate that MOVES, taking its top " +
     "edge as the bar and its own 45cm height as the ruler (client/src/lib/plate-ruler.ts), the same five read +0.6 / +1.1 / " +
     "+3.1 / +3.4 / +4.1% in a real browser running the app's own reader, 8 of 8 on all five; +1.9 to +5.8% from every " +
-    "second frame and -2.9 to +0.4% from every fourth (a read cut short by its budget). Mean speed reads +6 to +13% (the " +
+    "second frame; with the detailed pass cut short (the quick pass alone) +0.3 / -4.3 (7 of 8) / -3.0 / -3.3 / -12.1%. Mean speed reads +6 to +13% (the " +
     "rep's time window reads about one frame short); not fitted. The plate's reading is the set's numbers only when it " +
     "earned the take (plate-ruler-read.ts); otherwise the hands' reading stands as before. NOT RUN ON A PHONE: how many " +
     "frames a phone reads inside the budget is unknown, and the thresholds were chosen looking at these same five sets, " +
