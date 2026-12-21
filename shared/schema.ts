@@ -10689,6 +10689,45 @@ export const trackingDiagnosticsSchema = z.object({
             .optional(),
         })
         .optional(),
+      /** The detector on the saved copy of the take, 2026-12-21: how much it read and the plate it
+       *  followed. See client/src/lib/plate-reader-runner.ts and plate-ruler.ts. */
+      plateReader: z
+        .object({
+          model: z.string().max(80).optional(),
+          ran: z.boolean().optional(),
+          unavailableBecause: z.string().max(500).nullable().optional(),
+          durationMs: z.number().optional(),
+          modelLoadMs: z.number().nullable().optional(),
+          readsPlanned: z.number().optional(),
+          seedReads: z.number().optional(),
+          seedMs: z.number().optional(),
+          regionReads: z.number().optional(),
+          regionMs: z.number().optional(),
+          cutShortByBudget: z.boolean().optional(),
+          region: z.object({ x: z.number(), y: z.number(), side: z.number() }).nullable().optional(),
+          builtFrom: z.enum(["region", "seed"]).nullable().optional(),
+          ruler: z
+            .object({
+              reads: z.number(),
+              followed: z.number(),
+              restingPlates: z.number(),
+              movingPlates: z.number(),
+              rest: z.object({ reads: z.number(), centreX: z.number(), top: z.number(), width: z.number(), height: z.number() }),
+              moved: z.number(),
+              whole: z.number(),
+              heightPx: z.number(),
+              heightFit: z.object({ slope: z.number(), intercept: z.number() }),
+              travelHeights: z.number(),
+              aspect: z.number(),
+              medianConfidence: z.number(),
+              longestGapSeconds: z.number(),
+              ghostReadsDropped: z.number(),
+              strayReadsDropped: z.number(),
+            })
+            .nullable()
+            .optional(),
+        })
+        .optional(),
       /** The object detector's sure frames, marked for training, 2026-12-06. See client/src/lib/detector-teaching.ts. */
       detectorTeaching: z
         .object({
@@ -11391,6 +11430,21 @@ export const trackingDiagnosticsSchema = z.object({
           joined: z.boolean(),
           scaleBefore: z.number().nullable(),
           scaleAfter: z.number().nullable(),
+        })
+        .optional()
+        .nullable(),
+      // The plate's own reading of the set beside the hands' (client/src/lib/plate-ruler-read.ts, 2026-12-21).
+      plateRuler: z
+        .object({
+          leads: z.boolean(),
+          acted: z.boolean(),
+          because: z.string().max(500),
+          loggedReps: z.number().nullable(),
+          plate: z.object({ reps: z.number(), romCm: z.number().nullable(), meanVelocityMps: z.number().nullable(), peakVelocityMps: z.number().nullable() }).nullable(),
+          hands: z.object({ reps: z.number(), romCm: z.number().nullable(), meanVelocityMps: z.number().nullable(), peakVelocityMps: z.number().nullable() }).nullable(),
+          followedShare: z.number().nullable(),
+          travelHeights: z.number().nullable(),
+          plateMetresPerPixel: z.number().nullable(),
         })
         .optional()
         .nullable(),

@@ -29,6 +29,7 @@ import type { PoseFrame } from "@/lib/pose-tracking";
 import { salvageFailedAnalysis } from "@/lib/stalled-analysis-salvage";
 import { describeSecondSkeleton, startSecondSkeleton } from "@/lib/second-skeleton-runner";
 import { startThirdSkeleton } from "@/lib/third-skeleton-runner";
+import { PLATE_READER_TRACKING_MODES, describePlateReader, startPlateReader, type PlateReaderResult } from "@/lib/plate-reader-runner";
 import { describeThirdSkeleton, rememberedLegMetresFrom } from "@/lib/third-skeleton";
 import type { StoredBodyModel } from "@shared/athlete-body-model";
 import { readInTurn, takeBeingRead, takesAwaitingTheirRead } from "@/lib/take-read-queue";
@@ -445,6 +446,7 @@ export function useAvBodyTracking(active: boolean, orientation?: "portrait" | "l
         recordingStats: AvAnalysisResult;
         /** MediaPipe's own read of the saved copy, in its own picture (see second-skeleton-runner.ts). */
         secondSkeletonFrames: PoseFrame[];
+        plateRead: PlateReaderResult | null;
       }
     | null
   > {
@@ -485,6 +487,7 @@ export function useAvBodyTracking(active: boolean, orientation?: "portrait" | "l
         recordingStats: AvAnalysisResult;
         /** MediaPipe's own read of the saved copy, in its own picture (see second-skeleton-runner.ts). */
         secondSkeletonFrames: PoseFrame[];
+        plateRead: PlateReaderResult | null;
       }
     | null
   > {
@@ -547,6 +550,12 @@ export function useAvBodyTracking(active: boolean, orientation?: "portrait" | "l
     const thirdSkeleton = startThirdSkeleton(blobPromise, async (url) =>
       (await import("./rtmpose-reader")).openRtmposeReader(url),
     );
+    // THE PLATE READER (2026-12-21) starts here too, on a lift that asked the detector for a plate:
+    // the detector on the saved copy, every frame it can reach in its budget, so the plate's own
+    // height can be the ruler (plate-ruler.ts). Never refuses a take.
+    const plateReader = PLATE_READER_TRACKING_MODES.includes(options?.trackingMode ?? "")
+      ? startPlateReader(blobPromise, async (url) => (await import("./plate-reader")).openPlateReader(url))
+      : null;
     // The picture's size, from any frame Apple sends, for frames MediaPipe fills where Apple saw nobody.
     let frameSize: { width: number; height: number } | null = null;
 
@@ -619,6 +628,7 @@ export function useAvBodyTracking(active: boolean, orientation?: "portrait" | "l
       if (!salvaged) {
         secondSkeleton.abandon();
         thirdSkeleton.abandon();
+        plateReader?.abandon();
         // AFTER the blob read, never before: deleting the original out from under an in-flight
         // re-encode is how a failed analysis would also cost the video.
         void blobPromise.catch(() => {}).then(() => deleteAvRecording(path));
@@ -687,6 +697,13 @@ export function useAvBodyTracking(active: boolean, orientation?: "portrait" | "l
     });
     recordingStats = { ...recordingStats, thirdSkeleton: third };
     logDebug("CAM", describeThirdSkeleton(third));
+    // THE PLATE READER REPORTS NOW, inside its own budget. Its bar path is handed to the tracker
+    // beside the hands'; which one the set is read from is the tracker's decision, per lift.
+    const plateRead: PlateReaderResult | null = plateReader ? await plateReader.finish() : null;
+    if (plateRead) {
+      recordingStats = { ...recordingStats, plateReader: plateRead.report };
+      logDebug("CAM", describePlateReader(plateRead.report));
+    }
     if (salvagedFrames) {
       setAnalyzedFrames(rawFrames.length);
     } else if (recordingStats.analysisPath === "live") {
@@ -715,7 +732,7 @@ export function useAvBodyTracking(active: boolean, orientation?: "portrait" | "l
       return null;
     }
     void deleteAvRecording(path);
-    return { blob, rawFrames, skeletonFrames, captureDeviceInfo, recordingStats, secondSkeletonFrames: second.mediapipeFrames };
+    return { blob, rawFrames, skeletonFrames, captureDeviceInfo, recordingStats, secondSkeletonFrames: second.mediapipeFrames, plateRead };
   }
 
   // Cancels THIS dialog's takes: the one being read is interrupted, one still waiting its turn

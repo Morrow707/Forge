@@ -9531,4 +9531,13 @@ knows Smith Machine, Safety Squat Bar, Flywheel, GHD, Stability Ball, Slider, Hu
   ruler earns a vote is decided on the accuracy ledger, not on the two takes that motivated it. Not run on a phone.
   **Build 982** (beta, `24dd89b6`) carries it. The vite 6.4.5 -> 6.4.6 audit fix after it (`ee3fab2a`) passed `verify_build`
   as run 983 and rides the next beta.
-
+- **2026-12-21: THE BENCH IS READ FROM THE PLATE, MEASURED BY ITS OWN HEIGHT. READ THE STATUS BOARD ENTRY FIRST.** A plate
+  reader runs the detector on the saved clip in the web view (`plate-reader.ts`, `plate-reader-runner.ts`, model
+  `client/public/models/plate-reader.onnx`), `plate-ruler.ts` follows the plate that moves and turns its top edge and its own
+  45cm height into a bar path in metres, and `plate-ruler-read.ts` decides between that reading and the hands'. Per lift:
+  `plateRulerLeads` (Bench Press 1, every other lift 0; both readings are recorded on every plate lift as
+  `calibration.plateRuler`, the read itself as `recording.plateReader`). On the five 12-18 bench clips, in a real browser:
+  8 of 8 on all five, range +0.6 to +4.1% of the OVR (as filmed -21.5 to +36.9%, one set 7 of 8); mean speed +6 to +13%.
+  Chosen on those same five sets, not run on a phone, no Swift change. Test `plate-ruler.test.ts`, fixture
+  `plate-reads-2026-12-18-bench.json` (boxes only). Not built from the 12-20 plan: the per-frame wrist/plate handoff, the
+  spotter test, the dumbbell lock, the row's detector frames.

@@ -244,6 +244,8 @@ export type AvAnalysisResult = {
   secondSkeleton?: SecondSkeletonRunReport;
   /** RTMPose, a third skeleton, 2026-12-18. Recorded only. See third-skeleton.ts. */
   thirdSkeleton?: ThirdSkeletonReport;
+  /** The detector on the saved copy, 2026-12-21. See plate-reader-runner.ts. */
+  plateReader?: import("./plate-reader-runner").PlateReaderReport;
   /** The detector's sure frames, marked for training, 2026-12-06. See detector-teaching.ts. */
   detectorTeaching?: DetectorTeaching;
   // Vision's own raw normalized (0-1, bottom-left-origin) convention, same as PoseJoint.y

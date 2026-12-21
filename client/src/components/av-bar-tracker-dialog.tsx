@@ -1,3 +1,7 @@
+import { decideByPlateRuler, describePlateRulerDecision, type PlateRulerDecision } from "@/lib/plate-ruler-read";
+import { PLATE_DIAMETER_M } from "@/lib/plate-ruler";
+import { IMAGE_VERTICAL_AXIS } from "@/lib/bar-tracking";
+import type { PlateReaderResult } from "@/lib/plate-reader-runner";
 import { runMetricsStep, useCountedCapture } from "@/lib/metrics-step-salvage";
 import { applyLearnedLidar, lidarReadAtOf } from "@shared/lidar-learning";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -1163,7 +1167,7 @@ export function AvBarTrackerDialog({
       await runMetricsStep({
         run: () =>
           finishWithRecording(
-            result.blob, result.rawFrames, result.skeletonFrames, result.captureDeviceInfo, result.recordingStats, uploadPromise, forSetNumber,
+            result.blob, result.rawFrames, result.skeletonFrames, result.captureDeviceInfo, result.recordingStats, uploadPromise, forSetNumber, result.plateRead,
           ),
         handedUp: () => handedUpFor(forSetNumber),
         framesRead: result.rawFrames.length,
@@ -1209,6 +1213,8 @@ export function AvBarTrackerDialog({
     },
     uploadPromise: Promise<{ status: "uploaded"; url: string } | { status: "queued" }> | null,
     forSetNumber: number,
+    // The plate's own reading of the saved clip (plate-reader-runner.ts); null on a lift with no plates.
+    plateRead: PlateReaderResult | null = null,
   ) {
     const calibrationInput = rawFrames.map((f) => ({ worldLandmarks: visionJointsToWorldLandmarks(f) }));
     // Athlete-height calibration measures head-to-ankle and calls it standing height. That
@@ -1849,6 +1855,7 @@ export function AvBarTrackerDialog({
       };
     });
     const calibrationDiagnostics: {
+      plateRuler?: PlateRulerDecision | null;
       scaleSource: typeof scaleSource;
       scaleCandidates: typeof scaleCandidatesWithWeights;
       scaleOutliers: { source: string; ratioToChosen: number }[];
@@ -3054,8 +3061,40 @@ export function AvBarTrackerDialog({
     // OVERWATCH READS THE SET FROM THE PLATE'S OWN TRACK when the hands' track missed the logged
     // count and the plate's met it with reps more alike (chooseBarTrack). Nothing is refused.
     const barTrackRead = chooseBarTrack(trace, targetReps ?? null, summarizeSet);
-    const metrics = barTrackRead.metrics;
     barTrackChoice = barTrackRead.choice;
+    // THE PLATE'S OWN READING OF THE SET (plate-ruler.ts): the detector's boxes on the saved clip,
+    // measured by the plate's own height, so it carries its own scale (correction 1) and its own
+    // vertical. Summarized and recorded on every lift that has one; the set's numbers come from
+    // it only where this lift's own record lets the plate lead and the read earned the take
+    // (plate-ruler-read.ts). Nothing is refused: with no plate read the hands' reading stands.
+    const plateRulerMetrics = plateRead?.track
+      ? summarizeTrackedSet(
+          plateRead.track.points.map((p) => ({ t: p.t, x: p.x, y: p.y, z: 0, confidence: p.confidence, source: "e" as const })),
+          loadKg,
+          heightIn,
+          firstMoveForExercise(exerciseName),
+          [],
+          1,
+          false,
+          romBucketForExercise(exerciseName),
+          { ...IMAGE_VERTICAL_AXIS },
+          targetReps ?? null,
+          liftTunables,
+        )
+      : null;
+    const plateRulerRead = decideByPlateRuler({
+      leads: liftTunables.values.plateRulerLeads > 0,
+      loggedReps: targetReps ?? null,
+      hands: barTrackRead.metrics,
+      plate: plateRulerMetrics,
+      report: plateRead?.report ?? null,
+      plateDiameterM: PLATE_DIAMETER_M,
+    });
+    const metrics = plateRulerRead.metrics;
+    if (plateRead) {
+      calibrationDiagnostics.plateRuler = plateRulerRead.decision;
+      logDebug("CAM", describePlateRulerDecision(plateRulerRead.decision));
+    }
     if (!metrics) {
       // "MAKE SURE THE BAR STAYS IN FRAME" WAS A GUESS, AND ON A REAL TAKE IT WAS WRONG.
       //

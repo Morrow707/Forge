@@ -262,6 +262,10 @@ export type CameraTunables = {
   /** 1 = this lift's reported speed is the slope of a line fitted through the positions in the
    *  smoothing window (bar-tracking.ts slopeSpeeds); 0 = the moving-average difference. */
   speedLineFit: number;
+  /** 1 = on this lift the set's numbers come from the plate's own reading of the saved clip when
+   *  that reading earned the take (client/src/lib/plate-ruler-read.ts, 2026-12-21); 0 = both
+   *  readings are recorded on the take (calibration.plateRuler) and the hands' stands. */
+  plateRulerLeads: number;
 };
 
 /** TODAY'S VALUES, and the only place they are written down. Read off the constants they came
@@ -312,6 +316,7 @@ export const SHARED_CAMERA_TUNABLES: Readonly<CameraTunables> = Object.freeze({
   earnedPlateJoins: 0, // recorded only until a lift's own takes earn it
   plateScaleBias: 1, // the plate's reading as measured
   speedLineFit: 0, // SPEED_LINE_FIT_OFF
+  plateRulerLeads: 0, // recorded only until a lift's own takes earn it
 });
 
 /** Which tracker films an identity. The caller knows it -- every tracker dialog names its own
@@ -465,7 +470,7 @@ export const FITTED_OVERRIDES: Record<string, Partial<CameraTunables>> = {
     driveOnsetFraction: 0,
     maxPeakToMeanRatio: 1.58,
   },
-  "Bench Press": { body3DCorrectedUncertainty: 0.29, depthRulerUncertainty: 0.11, driveOnsetFraction: 0.01, lowVisibilityWristFloor: 0.1, maxPeakToMeanRatio: 1.45, biacromialToleranceFraction: 0.18, plateScaleBias: 1.06 },
+  "Bench Press": { body3DCorrectedUncertainty: 0.29, depthRulerUncertainty: 0.11, driveOnsetFraction: 0.01, lowVisibilityWristFloor: 0.1, maxPeakToMeanRatio: 1.45, biacromialToleranceFraction: 0.18, plateScaleBias: 1.06, plateRulerLeads: 1 },
   "Single-Arm Dumbbell Row": { depthRulerUncertainty: 0.85, driveOnsetFraction: 0, biacromialToleranceFraction: 0.25, body3DCorrectedUncertainty: 0.196, velocitySmoothingMs: 240, maxPeakToMeanRatio: 1.6 },
 };
 
@@ -1000,6 +1005,17 @@ export const FITTED_OVERRIDE_EVIDENCE: Record<string, string> = {
   // ROUND FOURTEEN, 2026-11-10, build 728 beside the OVR. Costed by
   // client/src/lib/ovr-2026-11-10-every-lift-reads-only-its-own-record.test.ts.
   "Bench Press":
+    "2026-12-21, the plate as its own ruler (plateRulerLeads 1; no take was filmed for it, it was measured on the five " +
+    "saved clips of the 2026-12-18 bench sets). Those five read -19.6 / +1.4 / +36.9 / -21.5 / +9.4% of the OVR's range as " +
+    "filmed, with set 4 counted 7 of 8: the wrists are hidden at the chest and the body rulers swing between takes. The " +
+    "detector read on every frame of the saved clip boxes the plate tightly; following the plate that MOVES, taking its top " +
+    "edge as the bar and its own 45cm height as the ruler (client/src/lib/plate-ruler.ts), the same five read +0.6 / +1.1 / " +
+    "+3.1 / +3.4 / +4.1% in a real browser running the app's own reader, 8 of 8 on all five; +1.9 to +5.8% from every " +
+    "second frame and -2.9 to +0.4% from every fourth (a read cut short by its budget). Mean speed reads +6 to +13% (the " +
+    "rep's time window reads about one frame short); not fitted. The plate's reading is the set's numbers only when it " +
+    "earned the take (plate-ruler-read.ts); otherwise the hands' reading stands as before. NOT RUN ON A PHONE: how many " +
+    "frames a phone reads inside the budget is unknown, and the thresholds were chosen looking at these same five sets, " +
+    "so Tuesday 2026-12-22's bench is its first real test. No other lift reads this switch. " +
     "2026-12-15, round forty-one (RULE #7), set 2, build 959, 135x8. OVR 36.83cm, 0.776, 1.109. As filmed 7 of 8 at 17-36cm " +
     "each, 25.2cm (-31.6%), 0.67: the wrists were lost or misread at the chest on every press while the plate rode the bar " +
     "(BUG, fixed as a shared rule: chooseBarTrack reads the set from the plate's own track when the hands miss the count and " +

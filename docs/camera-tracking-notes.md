@@ -14,7 +14,47 @@ check that withholds a number the pipeline already computed is wrong as written:
 
 See the RULE #1 section at the top of CLAUDE.md for the full statement.
 
-## STATUS BOARD -- READ THIS FIRST ON ANY CALIBRATION DAY (updated 2026-12-17, round forty-two: back squat, RDL, box jump)
+## STATUS BOARD -- READ THIS FIRST ON ANY CALIBRATION DAY (updated 2026-12-21, the plate as its own ruler on the bench)
+
+**2026-12-21: THE PLATE IS ITS OWN RULER ON THE BENCH. BUILT ON THE FIVE 12-18 BENCH CLIPS, NOT RUN ON A PHONE.** Scott:
+"build everything, then test it and see if you can get numbers down toward 0% from OVR, then upload once." No take was filmed.
+- **What was wrong.** On the phone the detector runs only on searches and Vision's tracker carries the box between them, loosely
+  (the box's size swings 2x in a set, the 12-20 entry below), and one plate per frame is kept. The hands hide at the chest. So
+  the bench's bar path came from guessed wrists and its scale from body rulers: -19.6 / +1.4 / +36.9 / -21.5 / +9.4% range on
+  the five 12-18 sets, set 4 counted 7 of 8.
+- **What is built.** A plate reader on the SAVED 720p clip, in the web view, like the second and third skeletons
+  (`plate-reader.ts`, `plate-reader-runner.ts`; model `client/public/models/plate-reader.onnx`, a YOLOv8n from our Roboflow
+  project, see its README; no Swift change). Pass 1 reads the whole picture at 320 on every fourth frame and finds the plate
+  that MOVES (a rack's plates rest; the bar's plate travels). Pass 2 reads a square around that plate on every frame, coarse to
+  fine. `plate-ruler.ts` follows the plate, takes its TOP EDGE as the bar and its own 45cm height as the ruler (height fitted
+  against position on whole-box frames, so a plate that changes size as it rises is handled), drops stretches where the box
+  left the plate (a passer-by, the re-rack) and smooths read-to-read jitter where reads are a frame apart.
+- **What it reads, through the app's own rep code.** In headless Chromium running the app's reader on the five clips: 8 of 8
+  on all five; range +1.1 / +0.6 / +4.1 / +3.1 / +3.4%. From every second frame +1.9 to +5.8%; from every fourth -2.9 to +0.4%;
+  from pass 1 alone -3.3 to -0.3%, all 8 of 8. Mean speed +6 to +13% at full rate (-4 to +1% from pass 1 alone).
+- **Who decides.** `plate-ruler-read.ts`: both readings are summarized and recorded on every lift with plates on a bar
+  (`calibration.plateRuler`: plate and hands reps, range, mean, peak, which acted, why). The set's numbers come from the plate
+  only where the lift's own record says so (`plateRulerLeads`, Bench Press 1, every other lift 0) AND the read earned the take
+  (followed on 60% of reads, travelled 0.3 plate heights, and not short of the logged count when the hands met it). Otherwise
+  the hands' reading stands exactly as before. `recording.plateReader` records how much was read and how long it took.
+- **WORKS, do not touch:** following the moving plate; top edge + own height as ruler; the two-pass read.
+- **KNOWN NOT TO WORK, do not retry:** depth from the box's size frame by frame (too noisy, made every set worse); a median
+  over reads more than a frame apart (cuts real travel: -3 to -6% at half rate); the box CENTRE as the bar (the knees hide the
+  bottom of the plate; the top edge stays in view).
+- **Caveats, plainly.** The thresholds were chosen looking at these same five sets, all one session, one camera spot: there is
+  no held-out bench with video. The browser here read 8 frames a second; a phone's rate is unknown, and the take waits at most
+  12s for it after Apple's read (`PLATE_READER_BUDGET_MS`), so a phone may build from fewer reads than the test did. The model is
+  not the phone's CoreML model. Squat and RDL run the reader and record both readings; nothing acts there.
+- **NEXT, read on Tuesday's bench export first:** `recording.plateReader` (seedReads, regionReads of readsPlanned, regionMs,
+  cutShortByBudget, builtFrom) and `calibration.plateRuler` (acted, because, plate vs hands) against the OVR.
+- NO FIX: bench mean speed reads +6 to +13% from the plate at full rate. Tried: the size fit on and off (0.3 points), the
+  jitter filter (range -2.5 points, mean -1). Measured: each rep's time window reads 0.42-0.44s against the OVR's 0.45-0.46s,
+  about one 37ms frame short, with the last rep of each set running on into the rack (42-45cm against 37). The next take must
+  record the OVR's per-rep durations (range over mean per rep) so the window's start and end can be placed against them.
+- NO FIX: the per-frame handoff between wrists and plate with each wrist judged alone, the spotter test for the lifter, the
+  dumbbell lock for press and row, and the row's detector frames were in the plan agreed 2026-12-20 and are not built. Tried:
+  nothing yet; the bench plate reader took the day. The next takes need nothing new recorded for these: the 12-18 press and
+  row clips are enough to build and score them.
 
 **2026-12-20: THE PLATE FILLING THE BENCH'S HAND GAPS WAS TRIED ON ALL FIVE 12-18 SETS AND DOES NOT SHIP.** Scott's frame-by-frame
 idea: where both skeletons lose the hand, the plate carries the bar, moved onto it by its offset from the hands on clearly seen

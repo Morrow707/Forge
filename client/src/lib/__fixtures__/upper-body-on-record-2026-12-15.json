@@ -58,7 +58,8 @@
    "lowVisibilityWristFloor": 0.1,
    "maxPeakToMeanRatio": 1.45,
    "biacromialToleranceFraction": 0.18,
-   "plateScaleBias": 1.06
+   "plateScaleBias": 1.06,
+   "plateRulerLeads": 1
   },
   "Dumbbell Shoulder Press": {
    "biacromialToleranceFraction": 0.8,

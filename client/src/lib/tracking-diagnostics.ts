@@ -328,6 +328,7 @@ export type TrackingDiagnostics = {
     secondSkeleton?: SecondSkeletonRunReport;
     /** RTMPose, a third skeleton, 2026-12-18. Recorded only. See third-skeleton.ts. */
     thirdSkeleton?: ThirdSkeletonReport;
+    plateReader?: import("./plate-reader-runner").PlateReaderReport;
     /** The detector's sure frames, marked for training, 2026-12-06. See detector-teaching.ts. */
     detectorTeaching?: DetectorTeaching;
     // Box-jump-only -- see shared/schema.ts's trackingDiagnosticsSchema comment on this same
@@ -624,6 +625,9 @@ export type TrackingDiagnostics = {
       scaleBefore: number | null;
       scaleAfter: number | null;
     } | null;
+    /** THE PLATE'S OWN READING BESIDE THE HANDS' (plate-ruler-read.ts, 2026-12-21): both sets of
+     *  numbers, which one the set was read from, and why. */
+    plateRuler?: import("./plate-ruler-read").PlateRulerDecision | null;
     // EVERY reason the reference-object scale was refused, not just whether it was.
     //
     // "size_vs_grip" is the old size-ratio check. "aspect_ratio" is a box that is not a disc --
@@ -1227,6 +1231,7 @@ export function buildTrackingDiagnostics(args: {
     secondSkeleton?: SecondSkeletonRunReport;
     /** RTMPose, a third skeleton, 2026-12-18. Recorded only. See third-skeleton.ts. */
     thirdSkeleton?: ThirdSkeletonReport;
+    plateReader?: import("./plate-reader-runner").PlateReaderReport;
     /** The detector's sure frames, marked for training, 2026-12-06. See detector-teaching.ts. */
     detectorTeaching?: DetectorTeaching;
     // See shared/schema.ts's trackingDiagnosticsSchema for why each of these is here. All six
