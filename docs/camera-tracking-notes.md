@@ -92,6 +92,17 @@ locks, the frame by frame controls everything"), offline on the 12-21 takes, set
   behind 2026-12-21 (to check)"): sets 1, 3, 4, 5, both plates boxed on every frame, 49 of them frames where the detector
   missed or misnamed a plate. Boxes were placed by matching and checked by eye; seven deep-bottom frames were boxed by hand.
   No training run was started; Scott checks them first.
+- **The retrained detector (`forge-equipment-detector-v3-3-yolov8n-t1`, trained 2026-12-21 on all 1,516 photos) is NOT in the app.**
+  Compared with the plate reader's current model (`v3-2-yolov8n-t1`) on every fifth frame of clips, full frame at 640, confidence 0.25.
+  Frames with a plate found, old -> new: RDL 12-21 set 2 from behind (no labelled frames from it) 69% -> 100%, called a dumbbell
+  19% -> 0%; squat 12-21 sets 1 and 3: 87% -> 100% and 30% -> 100% (same room as the labelled RDL frames, so partly seen);
+  RDL and squat 12-17: 100% both. Row 12-15 (unseen day), frames with a dumbbell found: 66 -> 49, 27 -> 53, 12 -> 40, 32 -> 90.
+  Bench 12-18: 97/91/93/96/87 -> 97/86/87/83/85. The scratchpad copy of the bench plate ruler read sets 1, 2, 4, 5 within 4% of the
+  old model's travel with smaller frame-to-frame jumps, and on set 3 followed a small plate that was not the bar's (plate height
+  31px against 141px). Roboflow's own held-out scores are level (mAP50 62.9 old, 62.8 new).
+  NO FIX: not swapped. Tried: the comparison above. Measured: one of five bench sets loses the bar's plate with the new model in
+  the scratchpad ruler. Next: run the app's own `plate-ruler.ts` (the plate that moves) on the new model's boxes for the five
+  12-18 bench clips and the 12-21 squat and RDL clips; swap only if all five bench sets hold.
 
 Standings: Back Squat 1.87% over 31 sets, Romanian Deadlift 7.2% over 29.
 
