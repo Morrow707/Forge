@@ -72,6 +72,23 @@ NO FIX (Rule #2):
   while one body hid the other, which cannot be re-run off the phone. The next take must record: the people's paths (added
   this round), which replay the phone's own linking.
 
+THE BENCH'S TESTING RUN ON THE LEGS (Scott: "the same testing you did with bench with the new things you built in, the
+locks, the frame by frame controls everything"), offline on the 12-21 takes, sets 1, 3, 4, 5:
+| reading | squat range | squat mean | RDL range |
+|---|---|---|---|
+| as it reads now (body / hands) | +1.6 / -0.4 / +0.8 / +1.7% | +4.2 / +12.0 / +7.7 / +6.3% | +5.9 / -5.5 / -8.9 / +5.1% |
+| frame handoff (phone's own sources) | +2.0 / +1.5 / +2.4 / +1.5% | -4.8 / +9.3 / +3.0 / +6.3% | +5.9 / -5.9 / -8.9 / +5.2% |
+| plate ruler (clip reader, the plate's own 45cm) | +2.6 / no track / -1.4 / +1.9% | | no track on any set |
+- Squat: the phone's plate EARNED its place on sets 1, 3 and 4 (it moved with the body, agreement 0.80-0.89) and won or
+  shared 400-550 frames a set; on set 5 it was seen on 101 of 588 points and did not earn. The handoff reads the range a
+  little further (1.1% -> 1.9% on average), the mean a little nearer (7.6% -> 5.9%), and counts 4 of 5 on set 5 on the stored
+  trace. It does not beat the body's reading, so `frameHandoffLeads` stays 0 on the squat. The plate ruler reads sets 1, 4, 5
+  within 2.6% and builds no track on set 3 (plate on 246 of 422 reads), so `plateRulerLeads` stays 0 too.
+- RDL from behind: the phone's plate centre never earned (agreement -0.01 to 0.14), so every frame went to the hands and the
+  handoff reads what the hands read. The clip reader calls the edge-on plates "dumbbell" on 157-277 boxes a set and builds no
+  usable track. This is the labelled-frames item in the NO FIX line above.
+- The spotter lock: nobody else had hands at the bar on any take (`handsAtTheBar` 0), so it decided nothing.
+
 Standings: Back Squat 1.87% over 31 sets, Romanian Deadlift 7.2% over 29.
 
 **2026-12-21, EVENING: OVERWATCH GIVES EACH FRAME TO THE SOURCE IT TRUSTS MOST, ON EVERY TRACKER; THE BENCH'S PLATE
