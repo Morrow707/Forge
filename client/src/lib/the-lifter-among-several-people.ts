@@ -38,8 +38,35 @@ const FALLBACK_SHOULDER_WIDTH = 0.15;
  *  frame left the second piece out, and its 298 frames were blanked. 5 reps of 8. */
 const MAX_SHARED_FRAME_SHARE_OF_A_PIECE = 0.1;
 
+/* THE SPOTTER LOCK (2026-12-21). Scott: "I might have other people in frame, maybe a spotter
+ * holding the bar too ... how is it telling who is lifting". Hand travel and a hand at the object
+ * cannot tell a lifter from a spotter whose hands ride the bar: both hold it and both follow it.
+ * And hand travel is measured against the person's own feet, so a lifter lying on a bench with
+ * the feet out of sight scores none and the spotter standing over them wins outright.
+ *
+ * So when two or more people have HANDS AT THE BAR (a hand at the object on most of their frames,
+ * and hands that rise and fall with it), the one UNDER it is the lifter: a lifter's shoulders are
+ * below the hands (bench, press) or level with them (the bar on the back), a spotter reaches down
+ * to it from above. The reach is measured in the object's own size, so it does not depend on how
+ * far away anybody stands. When that does not separate them (both under, or both over), the
+ * choice stays with hand travel as before and the take says the bar was contested. Nothing is
+ * refused either way. NO FILMED TAKE HAS A SPOTTER IN IT: every number here is a first guess, and
+ * each person's two measurements are recorded on the take so a real one can set them. */
+const AT_THE_BAR_HOLDING_SHARE = 0.5;
+const AT_THE_BAR_FOLLOWS = 0.7;
+const AT_THE_BAR_MIN_FRAMES = 15;
+/** The object has to have moved this far (of the frame) for "follows it" to mean anything. */
+const OBJECT_MOVED_AT_LEAST = 0.02;
+/** Shoulders above the hands by at most this many object sizes: under the bar. */
+const UNDER_THE_BAR_REACH = 0.4;
+/** Shoulders above the hands by at least this many object sizes: reaching down to it. */
+const OVER_THE_BAR_REACH = 1;
+/** A bar is contested once this many people have hands at it. */
+const CONTESTED_FROM_PEOPLE = 2;
+const HALF = 0.5;
+
 type Point = { x: number; y: number };
-type Body = { joints: PoseJoint[]; centre: Point; handHeight: number | null; holds: boolean | null; chosenByPhone: boolean };
+type Body = { joints: PoseJoint[]; centre: Point; handHeight: number | null; holds: boolean | null; chosenByPhone: boolean; handY: number | null; objectY: number | null; reach: number | null };
 type Person = {
   id: number;
   last: Point;
@@ -51,18 +78,34 @@ type Person = {
   framesMeasuredAgainstObject: number;
   framesHolding: number;
   byFrame: Map<number, PoseJoint[]>;
+  /** Hand height and the object's height on the frames both were seen, and the reach on each. */
+  handAndObject: { hand: number; object: number }[];
+  reach: number[];
 };
 
 export type LifterChoice = {
   people: number;
   framesWithSeveralPeople: number;
   /** Hand travel in body heights and the share of frames at the object, per person, best first. */
-  scores: { handTravel: number; atTheObjectShare: number | null; frames: number; followedByPhoneShare: number }[];
+  scores: {
+    handTravel: number;
+    atTheObjectShare: number | null;
+    frames: number;
+    followedByPhoneShare: number;
+    /** How closely the hands rose and fell with the object (1 = exactly), where it moved. */
+    followsTheObject?: number | null;
+    /** Shoulders above the hands, in object sizes (below 0: the hands are above the shoulders). */
+    shouldersOverHands?: number | null;
+  }[];
   /** Frames whose body was swapped from the phone's choice to the lifter. */
   framesSwapped: number;
   /** Frames the lifter was not seen in, left with no body. */
   framesLifterMissing: number;
   changedThePerson: boolean;
+  /** How many people had hands at the bar (holding it and following it). Two or more: contested. */
+  handsAtTheBar?: number;
+  /** "under_the_bar" when the spotter lock chose between people at the bar; "hand_travel" otherwise. */
+  decidedBy?: "hand_travel" | "under_the_bar";
 };
 
 function joint(joints: PoseJoint[], name: string): PoseJoint | null {
@@ -98,7 +141,29 @@ function describe(joints: PoseJoint[], object: { x: number; y: number; width: nu
           return Math.hypot(dx, dy) <= HOLDS_WITHIN_SHOULDER_WIDTHS * shoulderWidth;
         })
       : null;
-  return { joints, centre, handHeight, holds, chosenByPhone };
+  const objectSize = object ? Math.max(object.width, object.height) : 0;
+  const reach = object && wrists && shoulders && objectSize > 0 ? (shoulders.y - wrists.y) / objectSize : null;
+  return { joints, centre, handHeight, holds, chosenByPhone, handY: wrists?.y ?? null, objectY: object?.y ?? null, reach };
+}
+
+function medianOf(values: number[]): number | null {
+  if (values.length === 0) return null;
+  const sorted = [...values].sort((a, b) => a - b);
+  return sorted[Math.floor((sorted.length - 1) * HALF)];
+}
+
+/** How closely the hands rose and fell with the object: their correlation, where the object moved. */
+function followsTheObject(samples: { hand: number; object: number }[]): number | null {
+  if (samples.length < AT_THE_BAR_MIN_FRAMES) return null;
+  const mean = (pick: (s: { hand: number; object: number }) => number) => samples.reduce((sum, s) => sum + pick(s), 0) / samples.length;
+  const handMean = mean((s) => s.hand);
+  const objectMean = mean((s) => s.object);
+  const objects = samples.map((s) => s.object);
+  if (Math.max(...objects) - Math.min(...objects) < OBJECT_MOVED_AT_LEAST) return null;
+  const cross = samples.reduce((sum, s) => sum + (s.hand - handMean) * (s.object - objectMean), 0);
+  const squares = (pick: (s: { hand: number; object: number }) => number, centre: number) => samples.reduce((sum, s) => sum + (pick(s) - centre) * (pick(s) - centre), 0);
+  const spread = Math.sqrt(squares((s) => s.hand, handMean) * squares((s) => s.object, objectMean));
+  return spread > 0 ? cross / spread : null;
 }
 
 export function chooseTheLifter(frames: PoseFrame[]): { frames: PoseFrame[]; choice: LifterChoice | null } {
@@ -121,7 +186,7 @@ export function chooseTheLifter(frames: PoseFrame[]): { frames: PoseFrame[]; cho
       const person: Person =
         candidates[0]?.p ??
         (() => {
-          const made: Person = { id: people.length, last: body.centre, lastSeconds: frame.timestamp, frames: 0, framesChosenByPhone: 0, travel: 0, anchor: null, framesMeasuredAgainstObject: 0, framesHolding: 0, byFrame: new Map() };
+          const made: Person = { id: people.length, last: body.centre, lastSeconds: frame.timestamp, frames: 0, framesChosenByPhone: 0, travel: 0, anchor: null, framesMeasuredAgainstObject: 0, framesHolding: 0, handAndObject: [], reach: [], byFrame: new Map() };
           people.push(made);
           return made;
         })();
@@ -143,11 +208,22 @@ export function chooseTheLifter(frames: PoseFrame[]): { frames: PoseFrame[]; cho
         person.framesMeasuredAgainstObject += 1;
         if (body.holds) person.framesHolding += 1;
       }
+      if (body.handY != null && body.objectY != null) person.handAndObject.push({ hand: body.handY, object: body.objectY });
+      if (body.reach != null && body.holds) person.reach.push(body.reach);
     }
   });
 
   const scoreOf = (p: Person) => p.travel * (1 + (p.framesMeasuredAgainstObject > 0 ? p.framesHolding / p.framesMeasuredAgainstObject : 0));
-  const ranked = [...people].sort((a, b) => scoreOf(b) - scoreOf(a));
+  const byTravel = [...people].sort((a, b) => scoreOf(b) - scoreOf(a));
+  // THE SPOTTER LOCK: see the constants above.
+  const atTheBar = byTravel.filter((p) => {
+    const holding = p.framesMeasuredAgainstObject > 0 ? p.framesHolding / p.framesMeasuredAgainstObject : 0;
+    return holding >= AT_THE_BAR_HOLDING_SHARE && (followsTheObject(p.handAndObject) ?? 0) >= AT_THE_BAR_FOLLOWS;
+  });
+  const under = atTheBar.filter((p) => (medianOf(p.reach) ?? Number.POSITIVE_INFINITY) <= UNDER_THE_BAR_REACH);
+  const over = atTheBar.filter((p) => (medianOf(p.reach) ?? Number.NEGATIVE_INFINITY) >= OVER_THE_BAR_REACH);
+  const underTheBar = atTheBar.length >= CONTESTED_FROM_PEOPLE && under.length > 0 && over.length > 0 ? under[0] : null;
+  const ranked = underTheBar ? [underTheBar, ...byTravel.filter((p) => p !== underTheBar)] : byTravel;
   // ONE PERSON, POSSIBLY IN PIECES. Vision loses a body for a moment and the link breaks, so the
   // lifter can be two or three "people" end to end. One person is never in a frame twice: a piece
   // that shares no frame with the lifter so far is the same lifter, and is folded in. A piece that
@@ -162,6 +238,8 @@ export function chooseTheLifter(frames: PoseFrame[]): { frames: PoseFrame[]; cho
     piece.byFrame.forEach((joints, index) => {
       if (!lifter.byFrame.has(index)) lifter.byFrame.set(index, joints);
     });
+    lifter.handAndObject.push(...piece.handAndObject);
+    lifter.reach.push(...piece.reach);
     lifter.frames += piece.frames;
     lifter.framesChosenByPhone += piece.framesChosenByPhone;
     lifter.travel += piece.travel;
@@ -196,10 +274,14 @@ export function chooseTheLifter(frames: PoseFrame[]): { frames: PoseFrame[]; cho
         atTheObjectShare: p.framesMeasuredAgainstObject > 0 ? round(p.framesHolding / p.framesMeasuredAgainstObject) : null,
         frames: p.frames,
         followedByPhoneShare: round(p.framesChosenByPhone / p.frames),
+        followsTheObject: ((v) => (v == null ? null : round(v)))(followsTheObject(p.handAndObject)),
+        shouldersOverHands: ((v) => (v == null ? null : round(v)))(medianOf(p.reach)),
       })),
       framesSwapped,
       framesLifterMissing,
       changedThePerson: lifter !== byPhone,
+      handsAtTheBar: atTheBar.length,
+      decidedBy: underTheBar ? "under_the_bar" : "hand_travel",
     },
   };
 }

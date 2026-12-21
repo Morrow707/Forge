@@ -14,7 +14,33 @@ check that withholds a number the pipeline already computed is wrong as written:
 
 See the RULE #1 section at the top of CLAUDE.md for the full statement.
 
-## STATUS BOARD -- READ THIS FIRST ON ANY CALIBRATION DAY (updated 2026-12-21, press and row: LiDAR per lens, the mean over the raw travel)
+## STATUS BOARD -- READ THIS FIRST ON ANY CALIBRATION DAY (updated 2026-12-21, the spotter lock and the row's dumbbell frames)
+
+**2026-12-21, LATER STILL: THE SPOTTER LOCK, AND 38 ROW FRAMES IN ROBOFLOW (Scott: "Build three from before then build the
+spotter lock and test it"). NO TAKE WAS FILMED. NOT RUN ON A PHONE.**
+- **The spotter lock** (`client/src/lib/the-lifter-among-several-people.ts`, shared, all eight trackers). When two or more
+  people have their hands on the object and follow it (holding on at least half their measured frames, hand height moving
+  with the object's, correlation 0.7 or more, at least 15 frames), hand travel cannot tell them apart. The lifter is then
+  the one UNDER the bar: shoulders at or below the hands (median reach 0.4 of the object's size or less), against a person
+  whose shoulders are a full object size or more above their hands. It acts only when the bar has someone under it AND
+  someone over it; two people both under, or both over, fall back to hand travel as before. Nothing is refused.
+- Recorded on every take with several people: `recording.bodiesInView.afterTheTake.handsAtTheBar`, `.decidedBy`
+  ("hand_travel" or "under_the_bar"), and per person `followsTheObject` and `shouldersOverHands` (schema declared).
+- Tested on synthetic frames only (six cases in `the-lifter-among-several-people.test.ts`: the phone followed the spotter
+  and is swapped back, the phone followed the lifter and nothing is swapped, hands-off spotter, two under one bar, a lone
+  deadlifter, no object). Two mutations caught (lock off: 2 fail; thresholds removed: 3 fail). Every threshold is a first
+  guess. NO FIX for proof on a real spotter: no clip on record has a second person with hands on the bar (tried: the
+  twenty 12-18 clips, none has one). The next bench filmed with a spotter's hands on the bar is the test; read
+  `afterTheTake.decidedBy` and the rep count on it.
+- **Row dumbbell frames.** 38 frames from the ten 12-18 row clips, each with one box around the whole dumbbell, are in the
+  Roboflow project forge-equipment-detector-v3 under the tag `row-2026-12-18-to-check` (uploaded 38, annotated 38). Asked
+  for about 60; 86 candidates were boxed by machine and 48 were thrown out by eye because the box covered one head or the
+  wrong thing. The 38 are the easy views (side-on, both heads visible; about 9 on the floor, about 29 in hand). The hard
+  views (end-on, against the black shirt) are NOT among them and still need boxing by hand in Roboflow. No training run was
+  started: Scott checks the boxes first, and a run uses his Roboflow credits. A new model ships only if it holds the
+  held-out photo numbers (plate 0.994, barbell 1.013 box size).
+- The per-frame handoff between each wrist and the plate is still not built (NO FIX line in the entry below stands for
+  that half).
 
 **2026-12-21, LATER: PRESS AND ROW (Scott: "Build press and row"). NO TAKE WAS FILMED; MEASURED ON THE 12-18 EXPORT, THE
 EARLIER EXPORTS AND THE SAVED CLIPS. NOT RUN ON A PHONE.**
@@ -79,9 +105,8 @@ replay their claims on the smoothed travel they were made on.
 - NO FIX: the row's dumbbell in hand is missed by the detector. Tried: the clip reader's model on three row clips
   (above). Measured: 5-84 of 203-260 reads. Needs about 60 of Scott's own row frames labelled and a retrain; no take
   needs to record anything new, the 12-18 clips hold the frames.
-- NO FIX: lifter lock against a spotter, and the per-frame handoff between each wrist and the plate. Tried: nothing;
-  no 12-18 clip has a second person at the bar to test a lock on, and the bench now reads from the plate for the
-  whole set. The next take that would test it is one with a spotter's hands on the bar.
+- NO FIX: the per-frame handoff between each wrist and the plate. Tried: nothing; the bench now reads from the plate
+  for the whole set. (The spotter lock was built later the same day, see the entry above.)
 
 
 **2026-12-21: THE PLATE IS ITS OWN RULER ON THE BENCH. BUILT ON THE FIVE 12-18 BENCH CLIPS, NOT RUN ON A PHONE.** Scott:

@@ -10554,10 +10554,14 @@ export const trackingDiagnosticsSchema = z.object({
                     atTheObjectShare: z.number().nullable().optional(),
                     frames: z.number().optional(),
                     followedByPhoneShare: z.number().optional(),
+                    followsTheObject: z.number().nullable().optional(),
+                    shouldersOverHands: z.number().nullable().optional(),
                   }),
                 )
                 .max(4)
                 .optional(),
+              handsAtTheBar: z.number().optional(),
+              decidedBy: z.enum(["hand_travel", "under_the_bar"]).optional(),
               framesSwapped: z.number().optional(),
               framesLifterMissing: z.number().optional(),
               changedThePerson: z.boolean().optional(),

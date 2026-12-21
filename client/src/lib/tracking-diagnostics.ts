@@ -323,7 +323,7 @@ export type TrackingDiagnostics = {
     maxTracedGapSeconds?: number;
     /** Per-wrist unseen time; see AvAnalysisResult.wristGaps in native-av-preview.ts. */
     wristGaps?: { left?: number; right?: number; either?: number; working?: number; workingSide?: string };
-    bodiesInView?: { mostInOneFrame?: number; framesWithSeveral?: number; framesObjectNamedAthlete?: number; handoversByObject?: number; handoversByCentre?: number; body3DOfAnotherPerson?: number; handsOfAnotherPerson?: number; choices?: number[][]; afterTheTake?: { people?: number; framesWithSeveralPeople?: number; scores?: { handTravel?: number; atTheObjectShare?: number | null; frames?: number; followedByPhoneShare?: number }[]; framesSwapped?: number; framesLifterMissing?: number; changedThePerson?: boolean } | null };
+    bodiesInView?: { mostInOneFrame?: number; framesWithSeveral?: number; framesObjectNamedAthlete?: number; handoversByObject?: number; handoversByCentre?: number; body3DOfAnotherPerson?: number; handsOfAnotherPerson?: number; choices?: number[][]; afterTheTake?: { people?: number; framesWithSeveralPeople?: number; scores?: { handTravel?: number; atTheObjectShare?: number | null; frames?: number; followedByPhoneShare?: number; followsTheObject?: number | null; shouldersOverHands?: number | null }[]; framesSwapped?: number; framesLifterMissing?: number; changedThePerson?: boolean; handsAtTheBar?: number; decidedBy?: "hand_travel" | "under_the_bar" } | null };
     /** MediaPipe beside Apple's body tracker, 2026-12-06. See second-skeleton-runner.ts. */
     secondSkeleton?: SecondSkeletonRunReport;
     /** RTMPose, a third skeleton, 2026-12-18. Recorded only. See third-skeleton.ts. */
@@ -1226,7 +1226,7 @@ export function buildTrackingDiagnostics(args: {
     maxTracedGapSeconds?: number;
     /** Per-wrist unseen time; see AvAnalysisResult.wristGaps in native-av-preview.ts. */
     wristGaps?: { left?: number; right?: number; either?: number; working?: number; workingSide?: string };
-    bodiesInView?: { mostInOneFrame?: number; framesWithSeveral?: number; framesObjectNamedAthlete?: number; handoversByObject?: number; handoversByCentre?: number; body3DOfAnotherPerson?: number; handsOfAnotherPerson?: number; choices?: number[][]; afterTheTake?: { people?: number; framesWithSeveralPeople?: number; scores?: { handTravel?: number; atTheObjectShare?: number | null; frames?: number; followedByPhoneShare?: number }[]; framesSwapped?: number; framesLifterMissing?: number; changedThePerson?: boolean } | null };
+    bodiesInView?: { mostInOneFrame?: number; framesWithSeveral?: number; framesObjectNamedAthlete?: number; handoversByObject?: number; handoversByCentre?: number; body3DOfAnotherPerson?: number; handsOfAnotherPerson?: number; choices?: number[][]; afterTheTake?: { people?: number; framesWithSeveralPeople?: number; scores?: { handTravel?: number; atTheObjectShare?: number | null; frames?: number; followedByPhoneShare?: number; followsTheObject?: number | null; shouldersOverHands?: number | null }[]; framesSwapped?: number; framesLifterMissing?: number; changedThePerson?: boolean; handsAtTheBar?: number; decidedBy?: "hand_travel" | "under_the_bar" } | null };
     /** MediaPipe beside Apple's body tracker, 2026-12-06. See second-skeleton-runner.ts. */
     secondSkeleton?: SecondSkeletonRunReport;
     /** RTMPose, a third skeleton, 2026-12-18. Recorded only. See third-skeleton.ts. */

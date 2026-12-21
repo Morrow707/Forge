@@ -9556,3 +9556,9 @@ knows Smith Machine, Safety Squat Bar, Flywheel, GHD, Stability Ball, Slider, Hu
   each file. Not run on a phone. Open, each a NO FIX line on the board: the row's left-arm mean (+10% on two sets), the
   last row rep running into standing up, the row's dumbbell missed by the detector, the spotter lock.
   **THE BUILD TO FILM ON IS 989** (`426969c`, 2026-12-21; 988 was its pre-flight). It carries 987's bench plate reader as well.
+- **2026-12-21, LATER STILL: THE SPOTTER LOCK AND THE ROW'S DUMBBELL FRAMES. READ THE STATUS BOARD ENTRY FIRST.** When two or
+  more people hold the bar and follow it, the lifter is the one under it (shoulders at or below the hands), not the one
+  whose hands travelled most (`the-lifter-among-several-people.ts`; export fields `afterTheTake.handsAtTheBar` /
+  `decidedBy`, per person `followsTheObject` / `shouldersOverHands`). Synthetic frames only; no clip on record has a
+  spotter. 38 row frames with whole-dumbbell boxes are in Roboflow (forge-equipment-detector-v3, tag
+  `row-2026-12-18-to-check`) for Scott to check; no training run was started.
