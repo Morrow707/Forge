@@ -9562,3 +9562,4 @@ knows Smith Machine, Safety Squat Bar, Flywheel, GHD, Stability Ball, Slider, Hu
   `decidedBy`, per person `followsTheObject` / `shouldersOverHands`). Synthetic frames only; no clip on record has a
   spotter. 61 row frames with whole-dumbbell boxes are in Roboflow (forge-equipment-detector-v3, tag
   `row-2026-12-18-to-check`) for Scott to check; no training run was started.
+  **THE BUILD TO FILM ON IS 991** (`a931903`, 2026-12-21; 990 was its pre-flight on `fa12592`). It carries 989's press and row work and 987's bench plate reader.
