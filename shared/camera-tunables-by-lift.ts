@@ -501,7 +501,7 @@ export const FITTED_OVERRIDES: Record<string, Partial<CameraTunables>> = {
     depthRulerUncertainty: 0.8,
     body3DCorrectedUncertainty: 0.08,
     driveOnsetFraction: 0,
-    maxPeakToMeanRatio: 1.58,
+    maxPeakToMeanRatio: 1.52,
     driveDistanceFromRaw: 1,
   },
   "Bench Press": { body3DCorrectedUncertainty: 0.29, depthRulerUncertainty: 0.105, driveOnsetFraction: 0.01, lowVisibilityWristFloor: 0.1, maxPeakToMeanRatio: 1.45, biacromialToleranceFraction: 0.18, plateScaleBias: 1.06, plateRulerLeads: 1, driveDistanceFromRaw: 1, plateRulerBias: 0.975 },
@@ -936,6 +936,23 @@ export const FITTED_OVERRIDE_EVIDENCE: Record<string, string> = {
     "correction. Replayed through reconcileScaleEstimates on all four; no squat, RDL or bench row " +
     "moves, since each reads its own record.",
   "Dumbbell Shoulder Press":
+    "2026-12-22, round forty-five, later the same day, PEAK CAP: maxPeakToMeanRatio 1.58 -> 1.52, judged on every press take with a stored " +
+    "trace and an OVR peak (22 takes, 11-06 to 12-22), not on one day. What the replay showed first: the raw peak reads " +
+    "+36% on average with the cap lifted (as much as +105%), so on this lift EVERY rep's peak is the cap times its mean, " +
+    "and the cap is the OVR's own peak-over-mean or it is nothing. The OVR's ratio over the 22 takes: mean 1.533, median " +
+    "1.511 (1.44 to 1.70; 1.485 median on the eleven takes from 12-08). The phone's ratio against the OVR's, take by take: " +
+    "at 1.58 it runs +3.06% high (mean miss 4.50%), at 1.52 -0.54% (3.38%), at 1.50 -1.72% (3.36%). Peak against the " +
+    "OVR over the 22: mean miss 16.20% -> 13.16%, bias +14.45% -> +10.43%; held out (the cap chosen on the other 21 by " +
+    "the ratio, then read on the take left out) 12.80%. No rep count, range or mean moves on any take (the cap touches " +
+    "the peak only). Per take, peak before -> after, 11-06 +52.3 -> +46.4; 11-10 +41.8 / +19.6 / +18.2 -> +36.6 / +15.1 / " +
+    "+13.8; 11-17 +9.4 -> +5.0; 12-01 -11.0 / +5.2 -> -14.4 / +1.5; 12-04 +5.0 -> +1.4; 12-08 +18.3 -> +13.4; 12-11 -7.5 " +
+    "-> -11.0; 12-15 -0.8 / +25.6 -> -4.5 / +20.7; 12-18 +22.7 / +17.4 / +5.1 / +17.3 / +23.3 -> +18.6 / +13.4 / +2.6 / " +
+    "+13.5 / +18.2; 12-22 +11.6 / +16.9 / +7.9 / +13.3 / +6.0 -> +7.8 / +13.3 / +3.7 / +8.8 / +5.3 (the three takes that " +
+    "read low on the peak read lower: they read low on range and mean by the same amount, which is scale, not the cap). " +
+    "NOT taken, each swept on the same 22: a lower cap chosen on the peak itself (1.40 gives 9.14%, and every lower value " +
+    "is better still, because it would be paying for the +13% scale and mean miss with a peak read too low); the fitted-" +
+    "slope speed the squat uses (speedLineFit 1: 15.90%, and 25.23% with the cap lifted); smoothing 130 / 200 / 240ms " +
+    "(16.53 / 16.38 / 15.85%). The earlier steps 1.5 -> 1.52 -> 1.55 -> 1.58 (12-01, 12-08, 12-15) each followed one take. " +
     "2026-12-22, round forty-five (RULE #7), five sets, 30lb x8, build 1000 at 1x, every set 8 of 8: sets 1-2 in a jacket, " +
     "3-4 in shirt and shorts, set 5 with a second person in the picture (Scott, on purpose). OVR (Push Press, 10-11 reps, " +
     "the last 8 count). Range as filmed +3.2 / +7.4 / +3.8 / +4.7 / +20.8%, mean +2.9 / +11.9 / +2.1 / +4.5 / +18.9%, peak " +
