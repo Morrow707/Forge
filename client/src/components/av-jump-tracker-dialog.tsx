@@ -574,7 +574,7 @@ export function AvJumpTrackerDialog({
         ankleHeightM: lidarRuler.reading ? Math.round(lidarRuler.reading.ankleHeightM * 1000) / 1000 : null,
         rayDownwardComponent: lidarRuler.reading ? Math.round(lidarRuler.reading.rayDownwardComponent * 1000) / 1000 : null,
         anchoredOn: lidarRuler.reading?.anchoredOn ?? null,
-        ...sceneRecord(lidarRuler),
+        ...sceneRecord(lidarRuler, recordingStats.lidarFloor ?? null),
         ...lensRecord(lidarRuler.reading),
         uncertaintyFraction: lidarRuler.reading ? Math.round(lidarRuler.reading.uncertaintyFraction * 1000) / 1000 : null,
         learnedVersion: lidarLearned?.learnedVersion ?? null,

@@ -808,6 +808,8 @@ export type TrackingDiagnostics = {
       feetSpotAnkleDepthM?: number | null;
       feetSpotCellsUsed?: number | null;
       sceneGrid?: { cols: number; rows: number; depthsM: number[]; tanHalfAcross: number; tanHalfDown: number; frames: number } | null;
+      /** This take's floor scan beside the take before it (lidar-take-to-take.ts). Recorded only. */
+      previousTake?: { cameraHeightM: number; secondsAgo: number; lensHeightOverPrevious: number } | null;
       /** A second look at the floor at this take's Record, beside the first: recorded, never voting. */
       recheck?: {
         scan?: { cameraHeightM: number; floorShare: number; spreadM: number; frames: number } | null;
@@ -1321,7 +1323,7 @@ export function buildTrackingDiagnostics(args: {
     ...(args.jointPairTrack ? { jointPairTrack: args.jointPairTrack } : {}),
     scaleFree: args.scaleFree ?? null,
     message: args.message ?? null,
-    recording: args.recording ?? null,
+    recording: recordingWithoutASecondHandoffLog(args.recording ?? null, args.calibration ?? null),
     bodyPose: summarizeBodyPose(args.rawFrames),
     objectDetection: summarizeObjectDetection(
       args.rawFrames, args.calibration?.scaleFactor ?? null, args.trackingMode ?? null,
@@ -1330,6 +1332,21 @@ export function buildTrackingDiagnostics(args: {
     objectLockSecondary: args.objectLockSecondary ?? null,
     calibration: args.calibration ?? null,
   };
+}
+
+/**
+ * ONE FRAME-BY-FRAME HANDOFF LOG PER TAKE (2026-12-22). The camera hook logs every tracker's
+ * frames in picture units; the bar tracker logs the same frames again in centimetres, and that
+ * second log is the one a bar take is replayed and scored from. Saving both was about half of a
+ * take's record. Where the calibration log exists the recording one is dropped; its decision,
+ * shares and report stay. A tracker with no calibration log keeps its recording log.
+ */
+export function recordingWithoutASecondHandoffLog<R extends { frameHandoff?: { frames?: unknown } | null }>(
+  recording: R | null,
+  calibration: { frameHandoff?: { frames?: unknown } | null } | null,
+): R | null {
+  if (!recording?.frameHandoff?.frames || !calibration?.frameHandoff?.frames) return recording;
+  return { ...recording, frameHandoff: { ...recording.frameHandoff, frames: null } };
 }
 
 /** Why a stop came back with no analysis at all -- see use-av-body-tracking.ts. */

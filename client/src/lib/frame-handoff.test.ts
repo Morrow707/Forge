@@ -15,6 +15,7 @@ import {
   SOURCE_RIGHT,
   decideByHandoff,
   framesFromLog,
+  unpackHandoffLog,
   handoffFrameLog,
   handoffSources,
   readTakeByHandoff,
@@ -335,7 +336,7 @@ describe("every native tracker records the rule", () => {
     expect(record?.leads).toBe(false);
     expect(record?.report?.frames).toBe(FRAMES);
     expect(record?.report?.wonAlone.left).toBeGreaterThan(FRAMES * 0.8);
-    expect(record?.frames?.t).toHaveLength(FRAMES);
+    expect(record?.frames ? unpackHandoffLog(record.frames).t : []).toHaveLength(FRAMES);
     expect(record?.report?.settings.unitsPerMetre).toBeCloseTo(0.4, 1);
   });
 

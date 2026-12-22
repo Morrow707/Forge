@@ -159,8 +159,105 @@ export function handoffFrameLog(frames: HandoffFrame[], read: HandoffRead | null
   };
 }
 
-/** The log back into frames (x is not logged: 0), for the replay harness. */
-export function framesFromLog(log: HandoffFrameLog): HandoffFrame[] {
+/**
+ * THE SAME LOG, PACKED FOR SAVING (2026-12-22). The parallel lists were 18 to 44KB of JSON a take
+ * and were saved twice (once by the camera hook in picture units, once by the bar tracker in
+ * centimetres), which was about half of every take's record on the day Scott's phone ran out of
+ * offline storage. Nothing is thinned: every frame is kept. Heights are whole tenths of a
+ * centimetre and confidences whole hundredths (what the lists already held), written as
+ * comma-separated numbers with an empty slot where the source was not seen and an empty string
+ * when it never was; the clock and the winners are run-length lists ("856:25" is 856 steps of
+ * 25ms; "24:,16:l,3:lr" is 24 frames nobody won, 16 the left hand won, 3 both hands).
+ */
+export type PackedHandoffFrameLog = {
+  v: 2;
+  /** Frames logged. */
+  n: number;
+  /** First frame's time in ms, then the steps between frames as runs. */
+  t0: number;
+  dt: string;
+  leftY: string;
+  leftC: string;
+  rightY: string;
+  rightC: string;
+  bodyY: string;
+  bodyC: string;
+  objectY: string;
+  objectC: string;
+  won: string;
+};
+
+const RUN_SEPARATOR = ",";
+const RUN_COUNT_SEPARATOR = ":";
+
+function packRuns(values: (string | number)[]): string {
+  const runs: string[] = [];
+  let i = 0;
+  while (i < values.length) {
+    let j = i;
+    while (j < values.length && values[j] === values[i]) j++;
+    runs.push(`${j - i}${RUN_COUNT_SEPARATOR}${values[i]}`);
+    i = j;
+  }
+  return runs.join(RUN_SEPARATOR);
+}
+
+function unpackRuns(packed: string): string[] {
+  if (!packed) return [];
+  return packed.split(RUN_SEPARATOR).flatMap((run) => {
+    const at = run.indexOf(RUN_COUNT_SEPARATOR);
+    return Array.from({ length: Number(run.slice(0, at)) }, () => run.slice(at + 1));
+  });
+}
+
+const packList = (values: (number | null)[], scale: number) =>
+  values.every((v) => v == null) ? "" : values.map((v) => (v == null ? "" : String(Math.round(v * scale)))).join(RUN_SEPARATOR);
+
+const unpackList = (packed: string, scale: number, n: number): (number | null)[] => {
+  if (!packed) return Array.from({ length: n }, () => null);
+  return packed.split(RUN_SEPARATOR).map((v) => (v === "" ? null : Number(v) / scale));
+};
+
+export function packHandoffLog(log: HandoffFrameLog): PackedHandoffFrameLog {
+  return {
+    v: 2,
+    n: log.t.length,
+    t0: log.t[0] ?? 0,
+    dt: packRuns(log.t.slice(1).map((t, i) => t - log.t[i])),
+    leftY: packList(log.leftY, TENTHS),
+    leftC: packList(log.leftC, HUNDREDTHS),
+    rightY: packList(log.rightY, TENTHS),
+    rightC: packList(log.rightC, HUNDREDTHS),
+    bodyY: packList(log.bodyY, TENTHS),
+    bodyC: packList(log.bodyC, HUNDREDTHS),
+    objectY: packList(log.objectY, TENTHS),
+    objectC: packList(log.objectC, HUNDREDTHS),
+    won: packRuns(log.won),
+  };
+}
+
+/** Either form of a saved log back into the parallel lists: takes before 2026-12-22 saved the lists. */
+export function unpackHandoffLog(stored: HandoffFrameLog | PackedHandoffFrameLog): HandoffFrameLog {
+  if (!("v" in stored)) return stored;
+  const t: number[] = stored.n > 0 ? [stored.t0] : [];
+  for (const step of unpackRuns(stored.dt)) t.push(t[t.length - 1] + Number(step));
+  return {
+    t,
+    leftY: unpackList(stored.leftY, TENTHS, stored.n),
+    leftC: unpackList(stored.leftC, HUNDREDTHS, stored.n),
+    rightY: unpackList(stored.rightY, TENTHS, stored.n),
+    rightC: unpackList(stored.rightC, HUNDREDTHS, stored.n),
+    bodyY: unpackList(stored.bodyY, TENTHS, stored.n),
+    bodyC: unpackList(stored.bodyC, HUNDREDTHS, stored.n),
+    objectY: unpackList(stored.objectY, TENTHS, stored.n),
+    objectC: unpackList(stored.objectC, HUNDREDTHS, stored.n),
+    won: unpackRuns(stored.won),
+  };
+}
+
+/** The log back into frames (x is not logged: 0), for the replay harness. Takes either saved form. */
+export function framesFromLog(stored: HandoffFrameLog | PackedHandoffFrameLog): HandoffFrame[] {
+  const log = unpackHandoffLog(stored);
   const seen = (y: number | null | undefined, c: number | null | undefined): SeenPoint | null =>
     y == null || c == null ? null : { x: 0, y: y / CM_PER_M, confidence: c };
   return log.t.map((t, i) => ({
@@ -196,7 +293,7 @@ export type HandoffDecision = {
   share: Record<string, number>;
   report: HandoffReport | null;
   /** What each source read on each frame and who won it (handoffFrameLog). */
-  frames?: HandoffFrameLog | null;
+  frames?: HandoffFrameLog | PackedHandoffFrameLog | null;
 };
 
 const PLACES = 1000;

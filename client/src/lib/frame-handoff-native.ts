@@ -10,7 +10,7 @@
  * number. Nothing is refused (Rule #1).
  */
 import type { PoseFrame as NativePoseFrame } from "./native-av-preview";
-import { handoffFrameLog, readTakeByHandoff, sourceShares, type HandoffDecision, type HandoffFrame } from "./frame-handoff-read";
+import { handoffFrameLog, packHandoffLog, readTakeByHandoff, sourceShares, type HandoffDecision, type HandoffFrame } from "./frame-handoff-read";
 
 /** A torso (shoulders to hips) is about half a metre: enough of a ruler for the rule's lines. */
 export const TORSO_METRES = 0.5;
@@ -79,6 +79,6 @@ export function handoffRecordFromNative(frames: NativePoseFrame[]): HandoffDecis
     ruler: read.ruler,
     share: sourceShares(read.report),
     report: read.report,
-    frames: handoffFrameLog(handoffFrames, read),
+    frames: packHandoffLog(handoffFrameLog(handoffFrames, read)),
   };
 }
