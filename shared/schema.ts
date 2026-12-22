@@ -10504,6 +10504,22 @@ export const trackingDiagnosticsSchema = z.object({
       // The file read was interrupted (the app left the screen mid-analysis) and resumed.
       readerResumes: z.number().optional(),
       readerSecondsWaitingForForeground: z.number().optional(),
+      // Depth through the whole take, 2026-12-22 (AvDepthThroughTake in the plugin,
+      // client/src/lib/depth-through-take.ts): the distance LiDAR read at each wrist, ankle,
+      // shoulder, hip and the object's box on every live frame of a 1x take. Records only.
+      depthThroughTake: z
+        .object({
+          depthFrames: z.number(),
+          samples: z.number(),
+          map: z.string(),
+          note: z.string().optional(),
+          medianAgeS: z.number().optional(),
+          tanHalfAcross: z.number().optional(),
+          points: z.record(z.string(), z.object({ seen: z.number(), medianM: z.number(), p10M: z.number(), p90M: z.number(), widthOfViewM: z.number().optional() })),
+          t: z.array(z.number()).optional(),
+          series: z.record(z.string(), z.array(z.number())).optional(),
+        })
+        .optional(),
       // The 0.5x-with-LiDAR test, 2026-12-15 (AvMultiCamProbe in AvBodyTrackingPlugin.swift):
       // which camera pairs the phone can run at once and one live try. Records only.
       multiCam: z

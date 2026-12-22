@@ -1,4 +1,5 @@
 import type { DetectorTeaching } from "./detector-teaching";
+import { depthEveryFrameWanted, summarizeDepthTrack, type AvDepthTrack, type DepthThroughTakeRecord } from "./depth-through-take";
 import type { SecondSkeletonRunReport } from "./second-skeleton-runner";
 import type { ThirdSkeletonReport } from "./third-skeleton";
 import { registerPlugin } from "@capacitor/core";
@@ -369,7 +370,7 @@ interface AvBodyTrackingPlugin {
     cameraPermission: "authorized" | "denied" | "restricted" | "notDetermined" | "unknown";
   }>;
   requestCameraPermission(): Promise<{ granted: boolean }>;
-  start(options: PreviewRect & { lens?: string; orientation?: "portrait" | "landscape" }): Promise<void>;
+  start(options: PreviewRect & { lens?: string; orientation?: "portrait" | "landscape"; depthEveryFrame?: boolean }): Promise<void>;
   stop(): Promise<void>;
   updateRect(rect: PreviewRect): Promise<void>;
   listLenses(): Promise<{ lenses: LensInfo[] }>;
@@ -418,6 +419,8 @@ interface AvBodyTrackingPlugin {
     lidarRecheckUnavailableBecause?: string;
     lidarRecheckScene?: AvLidarScene;
     multiCam?: AvMultiCamReport;
+    /** Depth read through the whole take, when the camera was opened with it (depth-through-take.ts). */
+    depthTrack?: AvDepthTrack;
   }>;
   /** A smaller copy for upload -- see stopAvRecording. Resolves the ORIGINAL path with
    *  compressed:false when it could not run, so a caller never has to branch on failure. */
@@ -504,7 +507,15 @@ export async function startAvPreview(
   lens?: string,
   orientation?: "portrait" | "landscape",
 ): Promise<void> {
-  await AvBodyTracking.start({ ...plainRect(rect), lens: lens ?? DEFAULT_AV_LENS, orientation });
+  // Depth through the take is asked for only when the switch is on (depth-through-take.ts); the
+  // phone ignores it on any lens but 1x and on a phone with no LiDAR.
+  const depthEveryFrame = depthEveryFrameWanted();
+  await AvBodyTracking.start({
+    ...plainRect(rect),
+    lens: lens ?? DEFAULT_AV_LENS,
+    orientation,
+    ...(depthEveryFrame ? { depthEveryFrame: true } : {}),
+  });
 }
 
 export async function stopAvPreview(): Promise<void> {
@@ -601,6 +612,8 @@ export type AvCameraTilt = {
   lidarRecheckScene?: AvLidarScene;
   /** The 0.5x-with-LiDAR test: what the phone says it can run together, and one live try. */
   multiCam?: AvMultiCamReport;
+  /** Depth read at the wrists, ankles and object through the take. Records only. */
+  depthThroughTake?: DepthThroughTakeRecord;
 };
 
 /** What AvMultiCamProbe answered: the phone's own list of camera pairs it can run at once, and
@@ -643,6 +656,7 @@ export async function stopAvRecordingToPath(): Promise<{ path: string; uploadPat
   const { path, uploadPath, ...tilt } = await AvBodyTracking.stopRecording();
   const { cameraPitchDeg, cameraRollDeg, cameraTiltSamples, lidarFloor, lidarFloorUnavailableBecause, lidarScene, multiCam } = tilt;
   const { lidarRecheck, lidarRecheckUnavailableBecause, lidarRecheckScene } = tilt;
+  const depthThroughTake = summarizeDepthTrack(tilt.depthTrack) ?? undefined;
   return {
     path,
     uploadPath,
@@ -657,6 +671,7 @@ export async function stopAvRecordingToPath(): Promise<{ path: string; uploadPat
       lidarRecheckUnavailableBecause,
       lidarRecheckScene,
       multiCam,
+      ...(depthThroughTake ? { depthThroughTake } : {}),
     },
   };
 }

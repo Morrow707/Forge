@@ -479,7 +479,15 @@ public class AvBodyTrackingPlugin: CAPPlugin, CAPBridgedPlugin, AVCaptureFileOut
             self.logDiag("rect: \(rect)")
 
             let lensPreference = call.getString("lens") ?? "wide"
-            guard let captureDevice = self.pickCaptureDevice(preferring: lensPreference) else {
+            // DEPTH THROUGH THE TAKE (see AvDepthThroughTake): only when asked, only on 1x, only
+            // where the phone has LiDAR. The LiDAR camera IS the 1x sensor with depth beside it.
+            var depthDevice: AVCaptureDevice?
+            if call.getBool("depthEveryFrame") == true, lensPreference == "wide", #available(iOS 15.4, *) {
+                depthDevice = AVCaptureDevice.default(.builtInLiDARDepthCamera, for: .video, position: .back)
+                if depthDevice == nil { self.logDiag("depth: asked for, but this phone has no LiDAR camera") }
+            }
+            self.depthThroughTake = nil
+            guard let captureDevice = depthDevice ?? self.pickCaptureDevice(preferring: lensPreference) else {
                 self.logDiag("FAILED: no capture device available")
                 self.applyInterfaceOrientationLock(landscape: false)
                 call.reject("No camera device available")
@@ -606,6 +614,7 @@ public class AvBodyTrackingPlugin: CAPPlugin, CAPBridgedPlugin, AVCaptureFileOut
             )
 
             self.applyHighestFrameRate(to: captureDevice)
+            if depthDevice != nil { self.enableDepthThroughTake(on: captureDevice, session: session) }
             self.applyContinuousFocusAndExposure(to: captureDevice)
             // AFTER applyHighestFrameRate, not before: that call is what chooses activeFormat,
             // and sizing against the pre-selection format would ask the hardware to scale to a
@@ -701,6 +710,8 @@ public class AvBodyTrackingPlugin: CAPPlugin, CAPBridgedPlugin, AVCaptureFileOut
                 self.discardFinishedRecording = true
                 _ = self.stopGravitySampling()
             }
+            self.depthThroughTake?.detach()
+            self.depthThroughTake = nil
             if let session = self.session {
                 NotificationCenter.default.removeObserver(self, name: .AVCaptureSessionRuntimeError, object: session)
                 NotificationCenter.default.removeObserver(self, name: .AVCaptureSessionWasInterrupted, object: session)
@@ -846,6 +857,13 @@ public class AvBodyTrackingPlugin: CAPPlugin, CAPBridgedPlugin, AVCaptureFileOut
         }
         DispatchQueue.main.async {
             session.beginConfiguration()
+            // Depth through the take belongs to the LiDAR camera; another lens films without it.
+            if let through = self.depthThroughTake {
+                through.detach()
+                session.removeOutput(through.output)
+                self.depthThroughTake = nil
+                self.logDiag("depth: off, the lens was changed")
+            }
             if let oldInput = self.currentInput {
                 session.removeInput(oldInput)
             }
@@ -1027,6 +1045,82 @@ public class AvBodyTrackingPlugin: CAPPlugin, CAPBridgedPlugin, AVCaptureFileOut
     /// to the 16:9 path below unchanged, which is what every build before this one used.
     private let targetAspect: Double = 4.0 / 3.0
     private let aspectTolerance: Double = 0.02
+
+    /// Depth through the take, when this camera session was opened with it (see AvDepthThroughTake).
+    private var depthThroughTake: AvDepthThroughTake?
+
+    /// Puts the LiDAR camera on a 60fps format that carries depth and adds the depth output.
+    /// Any step that cannot be done is logged and the camera films as it was (Rule #1).
+    private func enableDepthThroughTake(on device: AVCaptureDevice, session: AVCaptureSession) {
+        func isFloatDepth(_ f: AVCaptureDevice.Format) -> Bool {
+            CMFormatDescriptionGetMediaSubType(f.formatDescription) == kCVPixelFormatType_DepthFloat32
+        }
+        func runsSixty(_ f: AVCaptureDevice.Format) -> Bool {
+            f.videoSupportedFrameRateRanges.contains { $0.minFrameRate <= 60 && $0.maxFrameRate >= 60 }
+        }
+        let current = CMVideoFormatDescriptionGetDimensions(device.activeFormat.formatDescription)
+        let withDepth = device.formats.filter { runsSixty($0) && !$0.supportedDepthDataFormats.isEmpty }
+        guard !withDepth.isEmpty else {
+            logDiag("depth: no 60fps format with depth on the LiDAR camera -- filming without it")
+            return
+        }
+        // Nearest to the shape and size the filming format already has, and no bigger than 1920.
+        func score(_ f: AVCaptureDevice.Format) -> Double {
+            let d = CMVideoFormatDescriptionGetDimensions(f.formatDescription)
+            let aspectGap = abs(Double(d.width) / Double(max(1, d.height)) - Double(current.width) / Double(max(1, current.height)))
+            let sizeGap = abs(Double(d.width) - Double(min(current.width, 1920))) / 1920
+            return aspectGap * 10 + sizeGap + (d.width > 1920 ? 5 : 0) + (f.isVideoBinned ? 0.5 : 0)
+        }
+        guard let chosen = withDepth.min(by: { score($0) < score($1) }),
+              let depthFormat = chosen.supportedDepthDataFormats.last(where: { isFloatDepth($0) })
+                ?? chosen.supportedDepthDataFormats.last else {
+            logDiag("depth: no usable depth format -- filming without it")
+            return
+        }
+        let through = AvDepthThroughTake()
+        through.portrait = captureOrientation == .portrait
+        session.beginConfiguration()
+        guard session.canAddOutput(through.output) else {
+            session.commitConfiguration()
+            logDiag("depth: the camera refused the depth output -- filming without it")
+            return
+        }
+        session.addOutput(through.output)
+        through.output.isFilteringEnabled = true
+        through.output.alwaysDiscardsLateDepthData = true
+        session.commitConfiguration()
+        do {
+            try device.lockForConfiguration()
+            device.activeFormat = chosen
+            let frameDuration = CMTime(value: 1, timescale: 60)
+            device.activeVideoMinFrameDuration = frameDuration
+            device.activeVideoMaxFrameDuration = frameDuration
+            device.activeDepthDataFormat = depthFormat
+            device.unlockForConfiguration()
+        } catch {
+            session.beginConfiguration()
+            session.removeOutput(through.output)
+            session.commitConfiguration()
+            logDiag("depth: could not set the depth format (\(error.localizedDescription)) -- filming without it")
+            return
+        }
+        activeCaptureFrameRate = 60
+        through.videoFormat = chosen
+        through.depthFormat = depthFormat
+        through.attach()
+        depthThroughTake = through
+        let d = CMVideoFormatDescriptionGetDimensions(chosen.formatDescription)
+        let dd = CMVideoFormatDescriptionGetDimensions(depthFormat.formatDescription)
+        logDiag("depth: on for the whole take -- video \(d.width)x\(d.height) at 60fps, depth \(dd.width)x\(dd.height)")
+    }
+
+    /// After anything that set the sensor's format while depth through the take is on (the floor
+    /// scan borrows the same sensor): the depth format goes back with it. Caller holds the lock.
+    private func restoreDepthFormatIfNeeded(on device: AVCaptureDevice) {
+        guard let through = depthThroughTake, let depthFormat = through.depthFormat,
+              device.activeFormat.supportedDepthDataFormats.contains(where: { $0 === depthFormat }) else { return }
+        device.activeDepthDataFormat = depthFormat
+    }
 
     private func applyHighestFrameRate(to device: AVCaptureDevice) {
         func dims(_ format: AVCaptureDevice.Format) -> CMVideoDimensions {
@@ -1756,6 +1850,7 @@ public class AvBodyTrackingPlugin: CAPPlugin, CAPBridgedPlugin, AVCaptureFileOut
                                 if let d = savedMinDuration { device.activeVideoMinFrameDuration = d }
                                 if let d = savedMaxDuration { device.activeVideoMaxFrameDuration = d }
                                 if let z = savedZoom { device.videoZoomFactor = z }
+                                self.restoreDepthFormatIfNeeded(on: device)
                                 device.unlockForConfiguration()
                             } catch {
                                 DispatchQueue.main.async {
@@ -1793,6 +1888,7 @@ public class AvBodyTrackingPlugin: CAPPlugin, CAPBridgedPlugin, AVCaptureFileOut
                                 if let d = savedMinDuration { device.activeVideoMinFrameDuration = d }
                                 if let d = savedMaxDuration { device.activeVideoMaxFrameDuration = d }
                                 if let z = savedZoom { device.videoZoomFactor = z }
+                                self.restoreDepthFormatIfNeeded(on: device)
                                 device.unlockForConfiguration()
                             } catch {
                                 self.logDiag("lidar: could not restore the filming format: \(error.localizedDescription)")
@@ -1846,6 +1942,7 @@ public class AvBodyTrackingPlugin: CAPPlugin, CAPBridgedPlugin, AVCaptureFileOut
         Self.markPathActive(outputURL.path)
         Self.rememberFieldOfView(activeFieldOfViewDeg, forPath: outputURL.path)
         startGravitySampling()
+        depthThroughTake?.beginTake()
 
         // LIVE ANALYSIS IS OPT-IN PER TAKE, AND SILENCE MEANS NO.
         //
@@ -2133,6 +2230,10 @@ public class AvBodyTrackingPlugin: CAPPlugin, CAPBridgedPlugin, AVCaptureFileOut
             }
             // The 0.5x-with-LiDAR test: what this phone says it can do, and the live try once a
             // launch has run one (AvMultiCamProbe). Records only.
+            if let depthTrack = self.depthThroughTake?.endTake() {
+                result["depthTrack"] = depthTrack
+                self.logDiag("depth: \(depthTrack["samples"] ?? 0) reading(s) from \(depthTrack["depthFrames"] ?? 0) depth frame(s) this take")
+            }
             var multiCam = AvMultiCamProbe.capabilities()
             if let live = AvMultiCamProbe.liveResult { multiCam["live"] = live }
             result["multiCam"] = multiCam
@@ -2262,6 +2363,8 @@ public class AvBodyTrackingPlugin: CAPPlugin, CAPBridgedPlugin, AVCaptureFileOut
             // stop, which threw every live frame away before it could be used).
             var tagged = data
             tagged["source"] = "live"
+            // Already on liveAnalysisQueue; the depth reader takes its own lock.
+            self?.depthThroughTake?.record(frame: data, presentationSeconds: presentationSeconds)
             self?.notifyListeners("poseFrame", data: tagged)
         }
     }
@@ -7020,6 +7123,177 @@ private final class AvLidarFloorScan: NSObject, AVCaptureDepthDataOutputDelegate
         let done = completion
         completion = nil
         done?(result, note)
+    }
+}
+
+// DEPTH THROUGH THE WHOLE TAKE (2026-12-22). Scott: "Why don't we get depth? We can't track the
+// bars depth on object and the wrist depth on body detectors? And I want both" / "Build depth and
+// put it in". Until now LiDAR was read for one second before filming (AvLidarFloorScan). When the
+// caller asks (`depthEveryFrame`, 1x only), the take is filmed on the LiDAR camera itself, which is
+// the 1x sensor with depth beside it, at 60 frames a second (this phone gives no depth at 120),
+// and every frame the live analysis reads also reads the distance at each wrist, each ankle and
+// the object's box. It records and decides nothing (Rule #1, Rule #3): the client writes the
+// scale these distances give beside the scale that shipped. Every step is behind its own check,
+// and a failure leaves the camera filming as it would have without depth.
+// Uncompiled when written and not run on a phone.
+private final class AvDepthThroughTake: NSObject, AVCaptureDepthDataOutputDelegate {
+    let output = AVCaptureDepthDataOutput()
+    private let queue = DispatchQueue(label: "forge.depthThroughTake")
+    private let lock = NSLock()
+    /// The newest depth picture, metres, row-major in the sensor's own layout.
+    private var latest: [Float32] = []
+    private var latestWidth = 0
+    private var latestHeight = 0
+    private var latestSeconds = 0.0
+    private var tanHalfWidth = 0.0
+    private var tanHalfHeight = 0.0
+    private var depthFrames = 0
+    /// Whether the video is upright in portrait (the depth map stays in the sensor's landscape).
+    var portrait = true
+    /// The depth format chosen at set-up, so a floor scan that borrows the sensor can put it back.
+    var depthFormat: AVCaptureDevice.Format?
+    var videoFormat: AVCaptureDevice.Format?
+    var setUpNote = "ok"
+
+    private var recording = false
+    private var times: [Double] = []
+    private var ages: [Double] = []
+    private var series: [String: [Double]] = [:]
+    private static let names = ["leftWrist", "rightWrist", "leftAnkle", "rightAnkle", "leftShoulder", "rightShoulder", "leftHip", "rightHip", "object"]
+    private static let maxSamples = 4000
+    private static let minDepthM: Float32 = 0.2
+    private static let maxDepthM: Float32 = 8.0
+
+    func attach() { output.setDelegate(self, callbackQueue: queue) }
+    func detach() { output.setDelegate(nil, callbackQueue: nil) }
+
+    func depthDataOutput(
+        _ output: AVCaptureDepthDataOutput,
+        didOutput depthData: AVDepthData,
+        timestamp: CMTime,
+        connection: AVCaptureConnection
+    ) {
+        let depth = depthData.depthDataType == kCVPixelFormatType_DepthFloat32
+            ? depthData : depthData.converting(toDepthDataType: kCVPixelFormatType_DepthFloat32)
+        let map = depth.depthDataMap
+        CVPixelBufferLockBaseAddress(map, .readOnly)
+        defer { CVPixelBufferUnlockBaseAddress(map, .readOnly) }
+        let width = CVPixelBufferGetWidth(map)
+        let height = CVPixelBufferGetHeight(map)
+        let rowBytes = CVPixelBufferGetBytesPerRow(map)
+        guard let base = CVPixelBufferGetBaseAddress(map), width > 0, height > 0 else { return }
+        var copy = [Float32](repeating: 0, count: width * height)
+        for v in 0..<height {
+            let row = base.advanced(by: v * rowBytes).assumingMemoryBound(to: Float32.self)
+            for u in 0..<width { copy[v * width + u] = row[u] }
+        }
+        var thw = 0.0, thh = 0.0
+        if let cal = depth.cameraCalibrationData {
+            let k = cal.intrinsicMatrix
+            let ref = cal.intrinsicMatrixReferenceDimensions
+            if k.columns.0.x > 0, k.columns.1.y > 0 {
+                thw = (Double(ref.width) / 2) / Double(k.columns.0.x)
+                thh = (Double(ref.height) / 2) / Double(k.columns.1.y)
+            }
+        }
+        lock.lock()
+        latest = copy
+        latestWidth = width
+        latestHeight = height
+        latestSeconds = CMTimeGetSeconds(timestamp)
+        if thw > 0 { tanHalfWidth = thw; tanHalfHeight = thh }
+        depthFrames += 1
+        lock.unlock()
+    }
+
+    func beginTake() {
+        lock.lock()
+        recording = true
+        times = []
+        ages = []
+        series = [:]
+        depthFrames = 0
+        lock.unlock()
+    }
+
+    /// The median valid depth in a small patch around a point of the UPRIGHT picture
+    /// (x right, y down, both 0-1), or -1. Caller holds the lock.
+    private func depthAt(x: Double, yDown: Double, halfPatch: Int) -> Double {
+        guard latestWidth > 0, latestHeight > 0, x >= 0, x <= 1, yDown >= 0, yDown <= 1 else { return -1 }
+        // In portrait the upright picture is the sensor's landscape turned a quarter turn:
+        // upright (x, y) is sensor (y, 1 - x). Same rule as AvLidarFloorScan.buildScene.
+        let u = portrait ? yDown : x
+        let v = portrait ? 1 - x : yDown
+        let cu = min(latestWidth - 1, max(0, Int(u * Double(latestWidth))))
+        let cv = min(latestHeight - 1, max(0, Int(v * Double(latestHeight))))
+        var values: [Float32] = []
+        for dv in -halfPatch...halfPatch {
+            let pv = cv + dv
+            if pv < 0 || pv >= latestHeight { continue }
+            for du in -halfPatch...halfPatch {
+                let pu = cu + du
+                if pu < 0 || pu >= latestWidth { continue }
+                let z = latest[pv * latestWidth + pu]
+                if z.isFinite && z >= Self.minDepthM && z <= Self.maxDepthM { values.append(z) }
+            }
+        }
+        guard values.count >= 3 else { return -1 }
+        values.sort()
+        return Double(values[values.count / 2])
+    }
+
+    /// One analysed frame: read the distance at each named joint and at the object's box.
+    /// `frame` is the dictionary processFrame hands the client (Vision's bottom-left origin).
+    func record(frame: [String: Any], presentationSeconds: Double) {
+        lock.lock()
+        defer { lock.unlock() }
+        guard recording, latestWidth > 0, times.count < Self.maxSamples else { return }
+        var row: [String: Double] = [:]
+        if let joints = frame["joints"] as? [[String: Any]] {
+            for joint in joints {
+                guard let name = joint["name"] as? String, Self.names.contains(name),
+                      let x = joint["x"] as? Double, let y = joint["y"] as? Double else { continue }
+                row[name] = depthAt(x: x, yDown: 1 - y, halfPatch: 2)
+            }
+        }
+        if let box = frame["coreMlImplement"] as? [String: Any],
+           let x = box["x"] as? Double, let y = box["y"] as? Double {
+            row["object"] = depthAt(x: x, yDown: 1 - y, halfPatch: 3)
+        }
+        times.append((frame["timestamp"] as? Double) ?? presentationSeconds)
+        ages.append(presentationSeconds - latestSeconds)
+        for name in Self.names {
+            let value = row[name] ?? -1
+            series[name, default: []].append((value * 1000).rounded() / 1000)
+        }
+    }
+
+    /// What the take recorded, and stops recording. Nil when no sample was taken.
+    func endTake() -> [String: Any]? {
+        lock.lock()
+        defer { lock.unlock() }
+        recording = false
+        var out: [String: Any] = [
+            "depthFrames": depthFrames,
+            "samples": times.count,
+            "mapWidth": latestWidth,
+            "mapHeight": latestHeight,
+            "portrait": portrait,
+            "note": setUpNote,
+        ]
+        if tanHalfWidth > 0 {
+            // Along the upright picture's width and height, as AvLidarFloorScan.Scene gives them.
+            out["tanHalfAcross"] = portrait ? tanHalfHeight : tanHalfWidth
+            out["tanHalfDown"] = portrait ? tanHalfWidth : tanHalfHeight
+        }
+        if !times.isEmpty {
+            out["t"] = times.map { ($0 * 1000).rounded() / 1000 }
+            out["ageS"] = ages.map { ($0 * 1000).rounded() / 1000 }
+            for name in Self.names {
+                if let values = series[name], values.contains(where: { $0 > 0 }) { out[name] = values }
+            }
+        }
+        return out
     }
 }
 

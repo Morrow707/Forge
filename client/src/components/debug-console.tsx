@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { depthEveryFrameWanted, setDepthEveryFrameWanted } from "@/lib/depth-switch";
 import { useLocation } from "wouter";
 import { Bug, X, Trash2 } from "lucide-react";
 import {
@@ -55,6 +56,9 @@ export function DebugConsole() {
   // relaunches after the 400 recent lines have rolled over. See debug-console.ts.
   const [keptEntries, setKeptEntries] = useState<DebugEntry[]>([]);
   const [showKept, setShowKept] = useState(false);
+  // Depth through the whole take (depth-through-take.ts): kept on this phone, read when the
+  // camera next opens. 1x only; the take is filmed at 60 frames a second while it is on.
+  const [depthOn, setDepthOn] = useState(() => depthEveryFrameWanted());
   useEffect(() => subscribeKeptDebug(setKeptEntries), []);
 
   // THE BUILD NUMBER, BECAUSE "IS THIS FIX EVEN INSTALLED" KEPT BEING THE QUESTION.
@@ -117,6 +121,18 @@ export function DebugConsole() {
               {buildLabel ? <span className="ml-2 text-primary">{buildLabel}</span> : null}
             </span>
             <div className="flex items-center gap-1">
+              <button
+                type="button"
+                onClick={() => {
+                  const next = !depthOn;
+                  setDepthEveryFrameWanted(next);
+                  setDepthOn(next);
+                }}
+                aria-pressed={depthOn}
+                className={`h-7 rounded-full px-2 font-mono text-[10px] ${depthOn ? "bg-primary text-primary-foreground" : "bg-white/10"}`}
+              >
+                {depthOn ? t("Depth: on") : t("Depth: off")}
+              </button>
               <button
                 type="button"
                 onClick={() => setShowKept((k) => !k)}

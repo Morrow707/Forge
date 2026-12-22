@@ -1,4 +1,5 @@
 import type { DetectorTeaching } from "./detector-teaching";
+import type { DepthThroughTakeRecord } from "./depth-through-take";
 import type { SecondSkeletonRunReport } from "./second-skeleton-runner";
 import type { ThirdSkeletonReport } from "./third-skeleton";
 import { measureFrameSampling, measureTraceSampling, type TraceSampling } from "./trace-sampling";
@@ -268,6 +269,8 @@ export type TrackingDiagnostics = {
     readerSecondsWaitingForForeground?: number;
     /** The 0.5x-with-LiDAR test (AvMultiCamProbe). Records only. */
     multiCam?: AvMultiCamReport;
+    /** Depth read through the whole take (depth-through-take.ts). Records only. */
+    depthThroughTake?: DepthThroughTakeRecord;
     // See shared/schema.ts's trackingDiagnosticsSchema comment on this pair -- which of the
     // two feeders produced the trace, and what the live one dropped to stay out of the
     // recording's way.
@@ -1197,6 +1200,8 @@ export function buildTrackingDiagnostics(args: {
     readerSecondsWaitingForForeground?: number;
     /** The 0.5x-with-LiDAR test (AvMultiCamProbe). Records only. */
     multiCam?: AvMultiCamReport;
+    /** Depth read through the whole take (depth-through-take.ts). Records only. */
+    depthThroughTake?: DepthThroughTakeRecord;
     // See shared/schema.ts's trackingDiagnosticsSchema comment on this pair -- which of the
     // two feeders produced the trace, and what the live one dropped to stay out of the
     // recording's way.

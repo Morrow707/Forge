@@ -14,7 +14,49 @@ check that withholds a number the pipeline already computed is wrong as written:
 
 See the RULE #1 section at the top of CLAUDE.md for the full statement.
 
-## STATUS BOARD -- READ THIS FIRST ON ANY CALIBRATION DAY (updated 2026-12-22, round forty-five: the upper body at 1x in a jacket, in shirt and shorts, and with a second person; the 12-22 upper-body pin)
+## STATUS BOARD -- READ THIS FIRST ON ANY CALIBRATION DAY (updated 2026-12-22 evening, depth through the take built; round forty-five: the upper body at 1x in a jacket, in shirt and shorts, and with a second person; the 12-22 upper-body pin)
+
+**2026-12-22, EVENING: DEPTH THROUGH THE WHOLE TAKE IS BUILT (RECORDS ONLY), AND FOUR SIDE FIXES. No take filmed.**
+Scott: "Why don't we get depth? We can't track the bars depth on object and the wrist depth on body detectors? And I
+want both" / "Build depth and put it in I can test other exercises tomorrow. And then squat on Thursday".
+- **Depth through the take.** With the debug console's "Depth" button on (kept on the phone, off by default), a 1x take is
+  filmed on the LiDAR camera at 60 frames a second (this phone gives no depth at 120) and the phone reads the distance at
+  each wrist, ankle, shoulder, hip and the object's box on every frame the live analysis reads (`AvDepthThroughTake` in
+  the plugin). Export: `recording.depthThroughTake` (per point: frames seen, median, 10th/90th percentile, the metres the
+  picture's width spans at that distance; plus up to 300 readings a point in millimetres). IT VOTES IN NOTHING
+  (`depth-through-take.test.ts`). The floor scan still runs first and puts the depth format back after it. Another lens
+  films without depth. A take read from its file (not live) has no depth readings. The Swift is not yet run on a phone;
+  the first take is its test. Read first: the debug console's "depth:" lines, then `depthThroughTake.points`, then the
+  object's and the wrists' distance against `lidarFloor.distanceM`.
+- **A held lock is followed while the body is suspect** (`aa425f95`, build check 1005 passed). Desktop stand-in on the five
+  12-22 bench clips (OpenCV's CSRT follower from the last frame the phone held the lock; not Apple's tracker, not the
+  phone): 1,010 of 1,010 abstained frames followed, about 1px from the detector. Read by the plate's own 45cm height the
+  sets give -1.4%, +4.7%, +3.1%, +0.8%, -7.6% (8, 8, 8, 8, 6 reps) against -45.7%, -35.6%, -7.4%, +3.6%, -7.0% as saved.
+  At the hands' scale the near plate reads 10-24% long: do not read a live plate track at the hands' scale.
+- **Dumbbell press peak cap 1.58 -> 1.52** (the OVR's own peak over mean, median 1.511 over 22 takes): peak miss 16.20% ->
+  13.16%, held out 12.80%; no rep, range or mean moved. Do not retry: a lower cap chosen on the peak, fitted-slope speed
+  on the press (15.90%), press smoothing 130/200/240ms, the resting plate height as the bench ruler (12-18 sets +7 to +9%).
+- **Saves send only what changed**: a set's camera record rides once and is omitted after the server confirmed it (the
+  server keeps the stored record on an absent key); a waiting save is built when sent; an unchanged silent save is skipped;
+  every save logs "save asked by". On the 12-22 export: about 2.0-2.6MB a save before, at most about 0.3MB plus the new
+  take after. **The debug console keeps** 300 failure, queue and VIDEO lines across relaunches (the "Kept" button).
+- **The lock's per-frame record is saved packed** (485KB -> 209KB over the 12-22 takes). **Press set 5 (+20.8%) was scale**,
+  not the wrong person: LiDAR's feet distance read 2.551m against about 2.43m on sets 3-4.
+- NO FIX: depth during the lift is unproven. Tried: built and unit-tested; the Swift compiled only in the build check.
+  Measured: nothing on a phone. The next take must record `recording.depthThroughTake` with the switch on.
+- NO FIX: the live plate has no reading at the plate's own height on the phone. Tried: the desktop stand-in above.
+  Measured: -1.4 / +4.7 / +0.8% by own height against +24.4 / +14.4% at the hands' scale. The next take must record the
+  lock box's height on every reported frame and plate points on frames with no hands point.
+- NO FIX: bench set 3's plate box reads 4.7% tall while pressing (pressing/rest 1.095 against 1.027-1.056 on seven other
+  sets). Tried: frames at chest and lockout, width against height. Measured: cause not found. The next take must record
+  the plate box's resting and pressing height and its distance from the frame edge.
+- NO FIX: the sensor's last bench rep includes travel to the rack along the lens. Tried: reading it as vertical travel and
+  from the plate shrinking. Measured: -3.9 points on set 3, about -0.5 on sets 4-5. The next take must record the plate
+  box height frame by frame through the last rep.
+- NO FIX: the RDL plate reading is not ready (12-21 3.8% against 6.4% as filmed; 12-17 9.2% against 9.8%, every set low).
+  Tried: second look, merged full-frame boxes, pitch correction. The next take must record the plate box on every frame.
+- NO FIX: which callers made the second doubled save (two 2818KB saves 3s apart). Tried: read every caller. Measured: not
+  established. The next filming day must record the new "save asked by" lines.
 
 **2026-12-22, ROUND FORTY-FIVE: FIVE SETS OF BENCH 135x8, FIVE OF DUMBBELL PRESS 30x8, FIVE PAIRS OF THE SINGLE-ARM ROW
 70x8 (RIGHT ARM FIRST), BUILD 1000, 1x.** Sets 1-2 were filmed in a jacket on purpose, sets 3-4 in shirt and shorts, set 5

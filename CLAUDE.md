@@ -9613,3 +9613,10 @@ knows Smith Machine, Safety Squat Bar, Flywheel, GHD, Stability Ball, Slider, Hu
   (`the-upper-body-of-12-22-holds-until-it-is-filmed-again.test.ts`); the 12-18 and 12-15 pins stay. Eight NO FIX lines on
   the board. The build to film on is still 1000: runs 1002 and 1003 were `verify_build` only, so none of the day's fixes
   is on TestFlight.
+- **2026-12-22, EVENING: DEPTH THROUGH THE WHOLE TAKE IS BUILT AND RECORDS ONLY. READ THE STATUS BOARD ENTRY FIRST.** Scott:
+  "Build depth and put it in". The debug console has a "Depth" button (kept on the phone, off by default). On, a 1x take is
+  filmed on the LiDAR camera at 60 frames a second and the distance at each wrist, ankle, shoulder, hip and the object's
+  box is read on every live frame (`AvDepthThroughTake` in the plugin, `client/src/lib/depth-through-take.ts`, export
+  `recording.depthThroughTake`). It votes in nothing until it is scored against the OVR. Same evening: dumbbell press peak
+  cap 1.52, saves send only what changed, the debug console keeps failure lines, the lock's per-frame record is packed.
+  Not run on a phone.
