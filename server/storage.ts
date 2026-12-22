@@ -25038,6 +25038,12 @@ ${catalog}`;
       // Each set's own RPE as stored before this save, so a client that does not send the field
       // (one from before per-set RPE existed) keeps what is there. See workoutSetEntries.rpe.
       const priorRpeByKey = new Map<string, number>();
+      // Each set's camera record as stored before this save (2026-12-22). The screen stops
+      // sending a take's record once the server has confirmed it -- it was 80 to 200KB a take,
+      // re-sent for every set on every save of the day -- so an ABSENT trackingDiagnostics key
+      // means "keep what you have", exactly as an absent trace key does. An explicit null still
+      // clears it and a new take replaces it.
+      const priorDiagnosticsByKey = new Map<string, unknown>();
       if (log) {
         const priorEntries = await tx.query.workoutLogEntries.findMany({
           where: eq(workoutLogEntries.workoutLogId, log.id),
@@ -25062,6 +25068,7 @@ ${catalog}`;
           const exerciseKey = pe.programExerciseId != null ? `pe:${pe.programExerciseId}` : `c:${pe.correctiveId}`;
           for (const s of pe.sets as any[]) {
             if (typeof s.rpe === "number") priorRpeByKey.set(`${exerciseKey}:${s.setNumber}`, s.rpe);
+            if (s.trackingDiagnostics != null) priorDiagnosticsByKey.set(`${exerciseKey}:${s.setNumber}`, s.trackingDiagnostics);
             if (s.formCheckVideoUrl) {
               priorVideoByKey.set(`${exerciseKey}:${s.setNumber}`, {
                 url: s.formCheckVideoUrl,
@@ -25576,7 +25583,10 @@ ${catalog}`;
                 horizontalLoadDistanceYards: s.horizontalLoadDistanceYards ?? null,
                 horizontalLoadAvgSpeedYardsPerSec: s.horizontalLoadAvgSpeedYardsPerSec ?? null,
                 captureDeviceInfo: s.captureDeviceInfo ?? null,
-                trackingDiagnostics: s.trackingDiagnostics ?? null,
+                trackingDiagnostics:
+                  "trackingDiagnostics" in (s as Record<string, unknown>)
+                    ? (s.trackingDiagnostics ?? null)
+                    : ((priorDiagnosticsByKey.get(`${exerciseKey}:${s.setNumber}`) as typeof s.trackingDiagnostics) ?? null),
                 skeletonFrames: traceByKey.get(s.setNumber)?.skeletonFrames ?? null,
                 skeletonFramesPath: traceByKey.get(s.setNumber)?.skeletonFramesPath ?? null,
               };

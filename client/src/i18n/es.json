@@ -7662,5 +7662,8 @@
   "When a coach assigns the program, Forge shows each athlete the version for their position.": "Cuando un entrenador asigna el programa, Forge muestra a cada atleta la versión de su posición.",
   "Each {kind} version on its own page:": "Cada versión según {kind}, en su propia página:",
   "Range of motion {amount} {unit} less than last time ({when})": "Rango de movimiento {amount} {unit} menos que la última vez ({when})",
-  "Range of motion {amount} {unit} more than last time ({when})": "Rango de movimiento {amount} {unit} más que la última vez ({when})"
+  "Range of motion {amount} {unit} more than last time ({when})": "Rango de movimiento {amount} {unit} más que la última vez ({when})",
+  "Recent": "Recientes",
+  "Kept ({count})": "Guardadas ({count})",
+  "KEPT: failures, held or queued saves, every video result. {count} lines, newest last.": "GUARDADAS: fallos, guardados retenidos o en cola, cada resultado de video. {count} líneas, la más nueva al final."
 }

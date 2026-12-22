@@ -119,7 +119,12 @@ describe("the screen that locks out the global flush can still rescue its own da
       if (code[i] === "}" && --depth === 0) { end = i; break; }
     }
     const body = code.slice(open, end);
-    expect(body).toMatch(/"barPathTrace" in patch[\s\S]*capturePersistedRef\.current\.delete\(captureKey\(key, setNumber\)\)/);
+    // Restated 2026-12-22. The mark used to be DELETED here; a mark is now about one take of the
+    // set (the key carries a count), so a new take raises the count and every mark made for an
+    // earlier take stops applying -- including one a save still in flight makes a moment later,
+    // which a delete could not undo. The rule is the same: a new capture is never treated as held.
+    expect(body).toMatch(/"barPathTrace" in patch[\s\S]*noteNewTake\(captureVersionRef\.current, key, setNumber\)/);
+    expect(code).toMatch(/const captureKey = \(itemKey: string, setNumber: number\) => captureToken\(captureVersionRef\.current, itemKey, setNumber\)/);
   });
 });
 
