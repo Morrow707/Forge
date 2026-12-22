@@ -193,6 +193,18 @@ locks, the frame by frame controls everything"), offline on the 12-21 takes, set
   - NO FIX: the near plate is lost at lockout in front of the rack plates (12-17 gym spot). Tried: still-background removal.
     Measured: followed only while the bar is low. 12-17 stays held back from training, so the next leg take filmed in that
     spot must supply the frames to label.
+  - SECOND PASS, same night (scratchpad `barline/v2.py`, `final.py`). Scott refused moving the OVR or filming from elsewhere:
+    never ask for either. The pixel-edge finder was dropped; the reader takes a SECOND LOOK on a 320 crop round each plate on
+    every frame and the box top is the path (the box is 0.99 of the plate). That finds the plate in front of the rack plates
+    at lockout on 90, 81, 97, 99 and 64% of lockout frames on the five 12-17 clips (0.87-0.97 confidence) with no training.
+    Reps are the longest run of evenly spaced pulls: 8 of 8 on all nine scored clips. Range against the OVR, both plates:
+    12-21 sets 1, 3, 4, 5 +6.8, -1.0, -6.0, +2.0 (mean miss 3.9% against 6.3% as filmed); 12-17 -4.3, -17.2, -11.5, -6.4,
+    -8.8 (9.6% against 9.8%). All nine 7.1% against 8.3%. NOT in the app: it ties on 12-17 and is about +-5% a set.
+    Still wrong: the second look loses the other plate at the bottom (about 20% of bottom frames on 12-21, so that plate's
+    reps rest on a rigid-bar prediction about 3cm high; the cure is merging the full-frame reads with the second look, not
+    built); dumbbell-class boxes must be accepted and are not clean; every 12-17 set reads low (the phone was pitched 12-14
+    degrees that day, worth at most 3 points, not applied); 12-17 set 2 reads 51cm with boxes right by eye where the OVR
+    says 61.5cm.
 - **2026-12-22 (night): LIDAR'S FLOOR READING GETS A SECOND METHOD, A SECOND LOOK AND A KEPT PICTURE; THE CAMERA LEARNS
   THE ATHLETE'S DUMBBELLS. ALL RECORD-ONLY: NO TAKE'S NUMBER MOVES.** Scott: "Why does it matter where the phone sits? ...
   lidars first read? It's reading the space", then "Build all in order". LiDAR's floor reading scatters about 15% between
