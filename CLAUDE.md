@@ -9588,7 +9588,23 @@ knows Smith Machine, Safety Squat Bar, Flywheel, GHD, Stability Ball, Slider, Hu
   RECORD-ONLY. READ THE STATUS BOARD ENTRY FIRST.** (1) `lidarFloorDepthAtFeet` reads the floor's depth at the feet
   straight off the Record depth picture (`lidarFloor.feetSpotAnkleDepthM`, beside `distanceM`). (2) The depth picture
   is saved with the take (`lidarFloor.sceneGrid`). (3) A later take of one open camera scans the floor again at Record
-  (`lidarFloor.recheck`); the first scan still gives the distance. Not at Stop: a new camera pause there is unproven and
+  (`lidarFloor.recheck`); the first scan still gives the distance. CORRECTED the same day (round forty-five): every set
+  opens its own camera, so this never fires; `lidarFloor.previousTake` is the take-to-take comparison. Not at Stop: a new camera pause there is unproven and
   could collide with the next take. (4) `shared/held-object-memory.ts`: each take teaches the size of the dumbbell at
   that weight into `users.bodyModel.heldObjects`, once per take; the phone records the scale that size gives
   (`calibration.heldObject.learned`). None of it votes until it is scored against the OVR. Not run on a phone.
+- **ROUND FORTY-FIVE, 2026-12-22: FIVE SETS OF BENCH, FIVE OF DUMBBELL PRESS, FIVE PAIRS OF THE SINGLE-ARM ROW ON BUILD 1000
+  AT 1x. READ THE STATUS BOARD ENTRY FIRST.** Sets 1-2 in a jacket, 3-4 in shirt and shorts, set 5 with a second person in
+  the picture; nothing left out (Scott: "we don't know what an athlete will be wearing but we have to be prepared for
+  anything"). OVR rules (Scott): bench all 8 reps; press ("Push Press") the last 8 OVR reps of each set; row ("Pendlay
+  Row") drops every rep under 0.8 m/s, the first 8 kept are the right arm, the rest the left, set 3's left is OVR reps
+  10-16. Range as saved: bench jacket -45.7% and a 3-of-8 set, shirt -7.4 / +3.6%, second person -7.0%; press +3.2 to +7.4%
+  on sets 1-4, +20.8% with the second person; row -3.3 to +12.7%, every take 8 of 8. Fixed the same day ("Fix storage
+  first", "Fix all in order"): per-set RPE and right side first (`db36f186`), offline storage (`4e716c55`, `62af869b`), the
+  bench plate reading (`548dd36d`), record size and the LiDAR take-to-take record (`5a0a89ee`). Steps through the gate:
+  bench depth 0.105, press 3D 0.08, row depth 0.9. Standings: bench 6.26% over 16 sets (was 6.49% over 14), press 8.30%
+  over 27 (8.56% over 22), row 8.30% over 51 (8.96% over 41). 17 ledger rows `2026-12-22-*` (bench sets 1, 2, 5 have none:
+  their ranges were not made by the blended scale). All twenty takes are pinned
+  (`the-upper-body-of-12-22-holds-until-it-is-filmed-again.test.ts`); the 12-18 and 12-15 pins stay. Eight NO FIX lines on
+  the board. The build to film on is still 1000: runs 1002 and 1003 were `verify_build` only, so none of the day's fixes
+  is on TestFlight.

@@ -178,7 +178,7 @@ describe("MediaPipe is taught by the joints both skeletons were sure of", () => 
   });
 });
 
-const BENCH_LIDAR_TAKES = 6; // 4 until the 2026-12-15 bench (round forty), 6 with its set 2 (round forty-one)
+const BENCH_LIDAR_TAKES = 2; // 2 after round forty-five (2026-12-22, the bench's two scale takes of 2026-12-22 are its first at 1x read by the pose depth, and a lift is taught by the takes of its newest take's lens and kind of reading); 6 before; 4 until the 2026-12-15 bench (round forty), 6 with its set 2 (round forty-one)
 
 describe("LiDAR is taught by the OVR", () => {
   it("every version on record brings its lift's takes closer to the OVR than LiDAR as read", () => {

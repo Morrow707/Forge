@@ -1,5 +1,5 @@
 {
- "about": "The reps, range (cm), mean and peak speed (m/s) each upper-body take of 2026-12-18 reads on today's pipeline: the bench from the plate's own reading of the stored reads (plate-reads-2026-12-18-bench.json, with the bench's plateRulerBias), the dumbbell press and the single-arm row from their stored traces as filmed. Pinned 2026-12-21.",
+ "about": "The reps, range (cm), mean and peak speed (m/s) each upper-body take of 2026-12-18 reads on today's pipeline: the bench from the plate's own reading of the stored reads (plate-reads-2026-12-18-bench.json, with the bench's plateRulerBias), the dumbbell press and the single-arm row from their stored traces as filmed. Pinned 2026-12-21. Settings re-recorded 2026-12-22 (round forty-five, each through the step gate): Bench Press depthRulerUncertainty 0.11 -> 0.105, Dumbbell Shoulder Press body3DCorrectedUncertainty 0.07 -> 0.08, Single-Arm Dumbbell Row depthRulerUncertainty 0.85 -> 0.9. These are scale settings; the pinned takes replay from stored traces at the scale they were filmed at and none of their reps, ranges or speeds moved.",
  "takes": {
   "2026-12-18-bench-set-1": {
    "reps": 8,
@@ -125,7 +125,7 @@
  "settings": {
   "Bench Press": {
    "body3DCorrectedUncertainty": 0.29,
-   "depthRulerUncertainty": 0.11,
+   "depthRulerUncertainty": 0.105,
    "driveOnsetFraction": 0.01,
    "lowVisibilityWristFloor": 0.1,
    "maxPeakToMeanRatio": 1.45,
@@ -139,13 +139,13 @@
    "biacromialToleranceFraction": 0.8,
    "heightRulerUncertainty": 0.42,
    "depthRulerUncertainty": 0.8,
-   "body3DCorrectedUncertainty": 0.07,
+   "body3DCorrectedUncertainty": 0.08,
    "driveOnsetFraction": 0,
    "maxPeakToMeanRatio": 1.58,
    "driveDistanceFromRaw": 1
   },
   "Single-Arm Dumbbell Row": {
-   "depthRulerUncertainty": 0.85,
+   "depthRulerUncertainty": 0.9,
    "driveOnsetFraction": 0,
    "biacromialToleranceFraction": 0.25,
    "body3DCorrectedUncertainty": 0.196,

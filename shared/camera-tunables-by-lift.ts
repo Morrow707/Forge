@@ -499,13 +499,13 @@ export const FITTED_OVERRIDES: Record<string, Partial<CameraTunables>> = {
     biacromialToleranceFraction: 0.8,
     heightRulerUncertainty: 0.42,
     depthRulerUncertainty: 0.8,
-    body3DCorrectedUncertainty: 0.07,
+    body3DCorrectedUncertainty: 0.08,
     driveOnsetFraction: 0,
     maxPeakToMeanRatio: 1.58,
     driveDistanceFromRaw: 1,
   },
-  "Bench Press": { body3DCorrectedUncertainty: 0.29, depthRulerUncertainty: 0.11, driveOnsetFraction: 0.01, lowVisibilityWristFloor: 0.1, maxPeakToMeanRatio: 1.45, biacromialToleranceFraction: 0.18, plateScaleBias: 1.06, plateRulerLeads: 1, driveDistanceFromRaw: 1, plateRulerBias: 0.975 },
-  "Single-Arm Dumbbell Row": { depthRulerUncertainty: 0.85, driveOnsetFraction: 0, biacromialToleranceFraction: 0.25, body3DCorrectedUncertainty: 0.196, velocitySmoothingMs: 240, maxPeakToMeanRatio: 1.6, driveDistanceFromRaw: 1 },
+  "Bench Press": { body3DCorrectedUncertainty: 0.29, depthRulerUncertainty: 0.105, driveOnsetFraction: 0.01, lowVisibilityWristFloor: 0.1, maxPeakToMeanRatio: 1.45, biacromialToleranceFraction: 0.18, plateScaleBias: 1.06, plateRulerLeads: 1, driveDistanceFromRaw: 1, plateRulerBias: 0.975 },
+  "Single-Arm Dumbbell Row": { depthRulerUncertainty: 0.9, driveOnsetFraction: 0, biacromialToleranceFraction: 0.25, body3DCorrectedUncertainty: 0.196, velocitySmoothingMs: 240, maxPeakToMeanRatio: 1.6, driveDistanceFromRaw: 1 },
 };
 
 /** THE VELOCITY OVERRIDES REMOVED ON 2026-11-05, AND WHY -- kept as data so the next reader does
@@ -936,6 +936,13 @@ export const FITTED_OVERRIDE_EVIDENCE: Record<string, string> = {
     "correction. Replayed through reconcileScaleEstimates on all four; no squat, RDL or bench row " +
     "moves, since each reads its own record.",
   "Dumbbell Shoulder Press":
+    "2026-12-22, round forty-five (RULE #7), five sets, 30lb x8, build 1000 at 1x, every set 8 of 8: sets 1-2 in a jacket, " +
+    "3-4 in shirt and shorts, set 5 with a second person in the picture (Scott, on purpose). OVR (Push Press, 10-11 reps, " +
+    "the last 8 count). Range as filmed +3.2 / +7.4 / +3.8 / +4.7 / +20.8%, mean +2.9 / +11.9 / +2.1 / +4.5 / +18.9%, peak " +
+    "+13.9 / +16.2 / +7.9 / +11.8 / +6.7%. LiDAR applied its 1x version (lidar-dumbbell-shoulder-press-v2). Set 5: the 3D " +
+    "bone ruler read 3.196 against 2.92-3.02 on sets 1-4 and the lifter was swapped on 203 frames; not fixed, see the " +
+    "status board. STEP through the gate: body3DCorrectedUncertainty 0.07 -> 0.08, average 8.46% -> 8.3%, wobble 8.77% -> " +
+    "8.7%, held out 8.3%, over 27 sets (0.09 and 0.1 also pass; one small step). " +
     "2026-12-21, LiDAR's own version for the 1x lens and the mean over the raw travel (no take was filmed for either). " +
     "LiDAR: the press's first learned version was learned on 0.5x takes, where LiDAR read 22-32% under the scale the OVR " +
     "requires; on the five 1x sets of 2026-12-18 it read 9-21% under, the 0.5x version was applied anyway and the range " +
@@ -1078,6 +1085,16 @@ export const FITTED_OVERRIDE_EVIDENCE: Record<string, string> = {
   // ROUND FOURTEEN, 2026-11-10, build 728 beside the OVR. Costed by
   // client/src/lib/ovr-2026-11-10-every-lift-reads-only-its-own-record.test.ts.
   "Bench Press":
+    "2026-12-22, round forty-five (RULE #7), five sets, 135x8, build 1000 at 1x: sets 1-2 in a jacket, 3-4 in shirt and " +
+    "shorts, set 5 with a second person in the picture. As filmed: range -45.7 / -35.6 / -7.4 / +3.6 / -7.0%; set 2 saved 3 " +
+    "of 8 reps. The plate reader was cut short by its time budget on all five sets; set 1 shipped the hands at half range " +
+    "(wrists lost under the jacket on 256 of 545 frames) beside a plate reading of 34.8cm, set 2 shipped a 3-rep plate " +
+    "reading, sets 3 and 4 reported no moving plate and were read from the hands. Fixed as rules in 548dd36d (the plate " +
+    "reader reads first and alone, a plate reading never wins with a count further from the logged one, stale pictures " +
+    "dropped); on a desktop browser the five clips then read -3.5 / +1.6 / -7.1 / -1.5 / -0.7%, 8 of 8, not yet on a phone. " +
+    "Only sets 3 and 4 are ledger rows (the other three ranges were not made by the blended scale). STEP through the gate: " +
+    "depthRulerUncertainty 0.11 -> 0.105, average 6.36% -> 6.26%, wobble 8.5% -> 8.4%, held out 6.26%, over 16 sets. No " +
+    "step was fitted to the jacket sets. " +
     "2026-12-21, the plate ruler's own bias (plateRulerBias 0.975; no take was filmed for it). The plate's own reading of " +
     "the five 12-18 bench clips ran long on every set: +0.6 / +1.1 / +3.1 / +3.4 / +4.1% of the OVR's range in a real " +
     "browser running the app's reader (average +2.46%) and +3.0 / +3.3 / +4.4 / +2.3 / +3.4% from the stored reads in the " +
@@ -1213,6 +1230,12 @@ export const FITTED_OVERRIDE_EVIDENCE: Record<string, string> = {
     "0.04, and +33.1% and +4.6% at 0.03; both takes move toward the sensor, no rep count moves, and " +
     "the peak does not move. 0.02 is the next step.",
   "Single-Arm Dumbbell Row":
+    "2026-12-22, round forty-five (RULE #7), five pairs, 70lb x8 each arm, build 1000 at 1x, all ten takes 8 of 8: pairs " +
+    "1-2 in a jacket, 3-4 in shirt and shorts, pair 5 with a second person in the picture. OVR (Pendlay Row; reps under 0.8 " +
+    "m/s dropped, right arm first). Range as filmed, right +9.8 / +2.7 / +2.7 / +3.9 / +4.0%, left -1.1 / -3.3 / +5.5 / " +
+    "+10.8 / +12.7%. The right take of each pair was filmed first and every take's measured hand agreed with the declared " +
+    "side. STEP through the gate: depthRulerUncertainty 0.85 -> 0.9, average 8.32% -> 8.3%, wobble 13.06% -> 13.04%, held " +
+    "out 8.3%, over 51 sets. " +
     "2026-12-21, the mean over the raw travel (no take was filmed for it). On all twenty takes of 2026-12-18 the smoothed " +
     "travel a rep's mean was built on ran 3.2-6.7% longer than the raw range the rep reports (the smoother overshoots each " +
     "turning point), so the mean read that much high against a sensor whose mean is its own range over its own time. " +

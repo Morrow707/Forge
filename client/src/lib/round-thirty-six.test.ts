@@ -49,12 +49,12 @@ const SIX_DIGITS = 6;
 const CM_PER_M = 100;
 const RAW_LIDAR_SCALE = 0.003433741414168391;
 const RAW_LIDAR_UNCERTAINTY = 0.06;
-const ROW_TAKES_AT_THE_FEET = 10; // the ten of 2026-12-18 at 1x; from 2026-12-21 a lift is taught by the takes filmed through its newest take's lens, and the eight earlier ones at the feet were at 0.5x
+const ROW_TAKES_AT_THE_FEET = 20; // 20 after round forty-five (2026-12-22, the ten row takes of 2026-12-22 at 1x join the ten of 12-18); 10 before; the ten of 2026-12-18 at 1x; from 2026-12-21 a lift is taught by the takes filmed through its newest take's lens, and the eight earlier ones at the feet were at 0.5x
 const OVERSIZED_RATIO = 1.6;
 const PICKUP_ABOVE_HANG = 0.2;
-const BENCH_DEPTH = 0.11;
-const PRESS_3D = 0.07; // round thirty-seven (2026-12-11) stepped it from this round's 0.06
-const ROW_DEPTH = 0.85; // 0.85 round forty-three's step gate (2026-12-18); 0.8 from the step gate (2026-12-15)
+const BENCH_DEPTH = 0.105; // 0.105 after round forty-five (2026-12-22, bench depth 0.105); 0.11 before
+const PRESS_3D = 0.08; // 0.08 after round forty-five (2026-12-22, press 3D 0.08); 0.07 before; round thirty-seven (2026-12-11) stepped it from this round's 0.06
+const ROW_DEPTH = 0.9; // 0.9 after round forty-five (2026-12-22, row depth 0.9); 0.85 before; 0.85 round forty-three's step gate (2026-12-18); 0.8 from the step gate (2026-12-15)
 const REPLAY_UNDER_SHIPPED = 0.75;
 const COMMENT_STARTS = ["//", "/*", "*"];
 

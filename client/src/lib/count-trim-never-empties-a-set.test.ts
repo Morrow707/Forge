@@ -158,6 +158,12 @@ describe("the count-trim removes surplus and never a set", () => {
     // The left wrist alone reads that take at 6 steady reps; the new per-wrist record (ly/ry) is
     // what lets the next take be read from the seen side (chooseBarTrack).
     "ovr-2026-12-18-export.json:2026-12-18-bench-set-4": 7,
+    // Round forty-five (2026-12-22, the bench in a jacket): set 2 saved 3 of 8 as filmed. The phone
+    // read the plate from stale pictures and took a 3-rep plate reading over the hands; the stored
+    // trace is what was saved. Fixed as a rule the same day (548dd36d: the plate reading has to meet
+    // the count before it leads); whether the phone's stale plate pictures are cured is not proven
+    // until the next bench is filmed.
+    "ovr-2026-12-22-export.json:2026-12-22-bench-set-2": 3,
   };
 
   it.each(
