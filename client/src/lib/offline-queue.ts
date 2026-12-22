@@ -166,6 +166,13 @@ function trySetQueue(entries: PendingLog[]): boolean {
  * right trade: a lost day cache means a screen renders empty until the
  * connection comes back, a lost log means a workout the athlete actually
  * did never reaches the server. */
+/** Clears what is kept only to paint screens sooner (day snapshots, the saved query cache), for a
+ *  caller outside this module that needs the room for something that cannot be made again: the
+ *  video queue's pointer to a clip on disk. True when anything was removed. */
+export function clearSavedScreens(): boolean {
+  return evictDayCaches();
+}
+
 function evictDayCaches(): boolean {
   let removedAny = false;
   try {

@@ -10325,19 +10325,39 @@ const frameHandoffRecordSchema = z
         }),
       })
       .nullable(),
+    // Two saved forms. The parallel lists are what takes before 2026-12-22 sent; the packed form
+    // (PackedHandoffFrameLog in client/src/lib/frame-handoff-read.ts) is the same frames at about
+    // a third of the bytes. Both are declared so neither is stripped.
     frames: z
-      .object({
-        t: z.array(z.number()).max(1600),
-        leftY: z.array(z.number().nullable()).max(1600),
-        leftC: z.array(z.number().nullable()).max(1600),
-        rightY: z.array(z.number().nullable()).max(1600),
-        rightC: z.array(z.number().nullable()).max(1600),
-        bodyY: z.array(z.number().nullable()).max(1600),
-        bodyC: z.array(z.number().nullable()).max(1600),
-        objectY: z.array(z.number().nullable()).max(1600),
-        objectC: z.array(z.number().nullable()).max(1600),
-        won: z.array(z.string().max(8)).max(1600),
-      })
+      .union([
+        z.object({
+          t: z.array(z.number()).max(1600),
+          leftY: z.array(z.number().nullable()).max(1600),
+          leftC: z.array(z.number().nullable()).max(1600),
+          rightY: z.array(z.number().nullable()).max(1600),
+          rightC: z.array(z.number().nullable()).max(1600),
+          bodyY: z.array(z.number().nullable()).max(1600),
+          bodyC: z.array(z.number().nullable()).max(1600),
+          objectY: z.array(z.number().nullable()).max(1600),
+          objectC: z.array(z.number().nullable()).max(1600),
+          won: z.array(z.string().max(8)).max(1600),
+        }),
+        z.object({
+          v: z.literal(2),
+          n: z.number().int().min(0).max(1600),
+          t0: z.number(),
+          dt: z.string().max(20000),
+          leftY: z.string().max(20000),
+          leftC: z.string().max(20000),
+          rightY: z.string().max(20000),
+          rightC: z.string().max(20000),
+          bodyY: z.string().max(20000),
+          bodyC: z.string().max(20000),
+          objectY: z.string().max(20000),
+          objectC: z.string().max(20000),
+          won: z.string().max(20000),
+        }),
+      ])
       .optional()
       .nullable(),
   })
@@ -11490,6 +11510,11 @@ export const trackingDiagnosticsSchema = z.object({
               tanHalfDown: z.number(),
               frames: z.number(),
             })
+            .optional()
+            .nullable(),
+          // This take's floor scan beside the take before it (client/src/lib/lidar-take-to-take.ts).
+          previousTake: z
+            .object({ cameraHeightM: z.number(), secondsAgo: z.number(), lensHeightOverPrevious: z.number() })
             .optional()
             .nullable(),
           recheck: z

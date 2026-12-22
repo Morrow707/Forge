@@ -14,6 +14,7 @@
  * LiDAR on the phone gives a null estimate and a record that says why, and the take reads from
  * the other rulers as it did before (Rule #1).
  */
+import { FIRST_SCAN_OF_THIS_CAMERA, floorScanAgainstPreviousTake } from "./lidar-take-to-take";
 import { applyLearnedLidar, lidarLensOf, lidarReadAtOf } from "@shared/lidar-learning";
 import { fovDegFromActiveFormat } from "./body-3d-ruler";
 import { lidarFloorScale, type LidarFloorScan } from "./lidar-floor-ruler";
@@ -89,7 +90,7 @@ export function lidarFloorWitness(input: {
     handsMeasuredAt: reading?.handsMeasuredAt ?? null,
     measuredAt: reading?.measuredAt ?? null,
     anchoredOn: reading?.anchoredOn ?? null,
-    ...sceneRecord(ruler),
+    ...sceneRecord(ruler, input.recording?.lidarFloor ?? null),
     ...lensRecord(reading),
     uncertaintyFraction: reading ? round3(reading.uncertaintyFraction) : null,
     learnedVersion: learned?.learnedVersion ?? null,
@@ -125,9 +126,12 @@ export function sceneRecord(ruler: {
     feetSpot: { floorDepthM: number; ankleDepthM: number; cellsUsed: number; framesUsed: number } | null;
     sceneGrid: SceneGrid | null;
   } | null;
-}) {
+}, firstScan?: { cameraHeightM: number } | null) {
   const again = ruler.recheck;
   return {
+    // THIS TAKE'S OWN SCAN BESIDE THE TAKE BEFORE IT (lidar-take-to-take.ts). Every set opens its
+    // own camera and scans the floor afresh, so this is the comparison the second look was for.
+    previousTake: firstScan ? floorScanAgainstPreviousTake(firstScan.cameraHeightM) : null,
     // THE SECOND LOOK AT THE FLOOR (2026-12-22), on a later take of one open camera: what it found
     // and the distance it would have given, beside the first look's. Recorded, never voting.
     recheck: again
@@ -140,7 +144,11 @@ export function sceneRecord(ruler: {
           feetSpotAnkleDepthM: again.feetSpot ? round3(again.feetSpot.ankleDepthM) : null,
           sceneGrid: storedGrid(again.sceneGrid),
         }
-      : null,
+      : firstScan
+        ? // No second look ran, and the record says why instead of being absent: this take's scan
+          // was the first of its camera, so there was nothing earlier in this camera to look beside.
+          { scan: null, unavailableBecause: FIRST_SCAN_OF_THIS_CAMERA, lensHeightOverFirst: null, distanceM: null, distanceOverFirst: null, feetSpotAnkleDepthM: null, sceneGrid: null }
+        : null,
     sceneDistanceM: ruler.scene ? round3(ruler.scene.distanceM) : null,
     sceneMedianInWindowM: ruler.scene ? round3(ruler.scene.medianInWindowM) : null,
     sceneCellsUsed: ruler.scene?.cellsUsed ?? null,

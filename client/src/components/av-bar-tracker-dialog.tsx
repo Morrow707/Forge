@@ -1,7 +1,7 @@
 import { decideByPlateRuler, describePlateRulerDecision, type PlateRulerDecision } from "@/lib/plate-ruler-read";
 import { heldObjectSize, type BoxOnFrame, type HeldObjectSize } from "@/lib/held-object-size";
 import { heldObjectKey, readHeldObject, type HeldObjectMemory } from "@shared/held-object-memory";
-import { decideByHandoff, describeHandoffDecision, handoffFrameLog, readTakeByHandoff, traceSourceOf, type HandoffDecision, type HandoffFrame } from "@/lib/frame-handoff-read";
+import { decideByHandoff, describeHandoffDecision, handoffFrameLog, packHandoffLog, readTakeByHandoff, traceSourceOf, type HandoffDecision, type HandoffFrame } from "@/lib/frame-handoff-read";
 import { PLATE_DIAMETER_M } from "@/lib/plate-ruler";
 import { IMAGE_VERTICAL_AXIS } from "@/lib/bar-tracking";
 import type { PlateReaderResult } from "@/lib/plate-reader-runner";
@@ -2846,7 +2846,7 @@ export function AvBarTrackerDialog({
         poseDepthRatioToFeet: lidarRuler.reading?.poseDepthRatioToFeet != null ? Math.round(lidarRuler.reading.poseDepthRatioToFeet * 1000) / 1000 : null,
         handsMeasuredAt: lidarRuler.reading?.handsMeasuredAt ?? null,
         anchoredOn: lidarRuler.reading?.anchoredOn ?? null,
-        ...sceneRecord(lidarRuler),
+        ...sceneRecord(lidarRuler, recordingStats.lidarFloor ?? null),
         ...lensRecord(lidarRuler.reading),
         uncertaintyFraction: lidarRuler.reading ? Math.round(lidarRuler.reading.uncertaintyFraction * 1000) / 1000 : null,
         learnedVersion: lidarLearned?.learnedVersion ?? null,
@@ -3181,7 +3181,7 @@ export function AvBarTrackerDialog({
       read: handoffRead,
     });
     const metrics = handoffDecided.metrics;
-    calibrationDiagnostics.frameHandoff = { ...handoffDecided.decision, frames: handoffFrameLog(handoffFrames, handoffRead) };
+    calibrationDiagnostics.frameHandoff = { ...handoffDecided.decision, frames: packHandoffLog(handoffFrameLog(handoffFrames, handoffRead)) };
     // How big the held object was boxed, in pixels and at this take's scale. Recorded; votes in nothing.
     const heldSize = heldObjectSize(objectBoxes, coreMlTrackingMode ?? null, scaleFactor ?? null);
     // THE ATHLETE'S OWN DUMBBELL, FROM THE CAMERA'S MEMORY (shared/held-object-memory.ts): what its
