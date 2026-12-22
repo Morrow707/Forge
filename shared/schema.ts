@@ -11465,6 +11465,20 @@ export const trackingDiagnosticsSchema = z.object({
           sceneDistanceM: z.number().optional().nullable(),
           sceneMedianInWindowM: z.number().optional().nullable(),
           sceneCellsUsed: z.number().optional().nullable(),
+          feetSpotFloorDepthM: z.number().optional().nullable(),
+          feetSpotAnkleDepthM: z.number().optional().nullable(),
+          feetSpotCellsUsed: z.number().optional().nullable(),
+          sceneGrid: z
+            .object({
+              cols: z.number(),
+              rows: z.number(),
+              depthsM: z.array(z.number()).max(2000),
+              tanHalfAcross: z.number(),
+              tanHalfDown: z.number(),
+              frames: z.number(),
+            })
+            .optional()
+            .nullable(),
           floorRefusedBecause: z.string().max(60).optional().nullable(),
           uncertaintyFraction: z.number().optional().nullable(),
           /** The lift's learned LiDAR version applied to this reading, and the scale before it (shared/lidar-learning.ts). */

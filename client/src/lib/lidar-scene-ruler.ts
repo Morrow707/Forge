@@ -134,3 +134,106 @@ export function lidarSceneDistance(input: {
     medianInWindowM: median(depths),
   };
 }
+
+/**
+ * THE FLOOR WHERE THE FEET STAND, READ STRAIGHT OFF THE DEPTH PICTURE (2026-12-22).
+ *
+ * Scott: "Why does it matter where the phone sits? ... lidars first read? It's reading the space".
+ * The floor ruler works the feet's distance out: the scan gives the lens's height, the ankle's
+ * place in the picture gives a ray, and the ray is met with the floor. A lens height that is off
+ * moves that distance, and the reading scatters between takes. But the floor is where it is
+ * whether the athlete stands on it yet or not, and the depth picture taken at Record looked at it
+ * with the athlete behind the phone. So this reads the floor's depth at the place in the picture
+ * the ankles later stand, with no lens height and no ray: a second, direct reading of the same
+ * distance.
+ *
+ * THE ANKLE IS ABOVE THE FLOOR. The ray through the ankle's pixel meets the floor a little behind
+ * the foot. Along that ray the ankle sits (lens height - ankle height) / lens height of the way to
+ * the floor point, so the ankle's depth is the floor's depth times that share. The lens height
+ * enters only through this small correction: a 3% error in it moves the answer about 0.15%.
+ *
+ * WHAT IT IS NOT. Unproven: no take has saved its depth picture yet, so it has never been held
+ * against the sensor. The grid is coarse (24 by 32 cells), so the depth is read between the four
+ * cells around the ankles. It is RECORDED beside the floor ruler's distance on every take that has
+ * both and votes in nothing (Rule #1, Rule #3). Feet hidden, feet outside the depth camera's view,
+ * or cells with no depth: it answers nothing.
+ */
+const ANKLES = [POSE_LANDMARKS.LEFT_ANKLE, POSE_LANDMARKS.RIGHT_ANKLE] as const;
+/** The four cells around the ankles have to agree this closely to be one floor, not a floor and a
+ *  rack foot, cell beside cell in one row. */
+const FLOOR_CELLS_BAND = 0.25;
+const FLOOR_MIN_CELLS = 3;
+
+export type LidarFeetSpotReading = {
+  /** The floor's depth at the ankles' place in the picture, metres. */
+  floorDepthM: number;
+  /** The ankles' own depth: the floor's, brought up the ray to ankle height. */
+  ankleDepthM: number;
+  /** Cells with a depth among the four around the ankles. */
+  cellsUsed: number;
+  /** Frames the ankles' place was taken from. */
+  framesUsed: number;
+};
+
+export function lidarFloorDepthAtFeet(input: {
+  scene: AvLidarScene | null | undefined;
+  fovDeg: number | null | undefined;
+  frames: NativePoseFrame[];
+  /** The lens's height above the floor and the ankle joint's, metres, for the ray correction. */
+  cameraHeightM: number | null | undefined;
+  ankleHeightM: number;
+}): LidarFeetSpotReading | null {
+  const { scene, fovDeg, frames, cameraHeightM, ankleHeightM } = input;
+  if (!scene || !fovDeg || !(fovDeg > 0) || !cameraHeightM || !(cameraHeightM > ankleHeightM)) return null;
+  if (!(scene.cols > 0 && scene.rows > 0) || scene.depthsM.length !== scene.cols * scene.rows) return null;
+  if (!(scene.tanHalfAcross > 0 && scene.tanHalfDown > 0)) return null;
+  const seen = frames
+    .filter((f) => f.tracked && f.frameWidth > 0 && f.frameHeight > 0)
+    .map((f) => {
+      const lm = visionJointsToNormalizedLandmarks(f);
+      const ankles = ANKLES.map((i) => lm[i]).filter((p) => p != null && (p.visibility ?? 0) >= MIN_LANDMARK_VISIBILITY);
+      if (ankles.length < TWO) return null;
+      return { f, x: (ankles[0].x + ankles[1].x) * HALF, y: (ankles[0].y + ankles[1].y) * HALF };
+    })
+    .filter((r): r is { f: NativePoseFrame; x: number; y: number } => r != null);
+  if (seen.length < MIN_FRAMES) return null;
+  // Where the feet stand across the take: the middle of the ankles' place, frame by frame.
+  const x = median(seen.map((r) => r.x).sort((a, b) => a - b));
+  const y = median(seen.map((r) => r.y).sort((a, b) => a - b));
+  const { frameWidth, frameHeight } = seen[0].f;
+  const at = toGrid(x, y, frameWidth, frameHeight, fovDeg, scene);
+  // Cell centres sit at (c + 0.5) / cols: the place between the four centres around the ankles.
+  const gx = at.u * scene.cols - HALF;
+  const gy = at.v * scene.rows - HALF;
+  if (gx < 0 || gy < 0 || gx > scene.cols - 1 || gy > scene.rows - 1) return null;
+  const c0 = Math.min(scene.cols - TWO, Math.floor(gx));
+  const r0 = Math.min(scene.rows - TWO, Math.floor(gy));
+  const corners = [
+    { c: c0, r: r0 },
+    { c: c0 + 1, r: r0 },
+    { c: c0, r: r0 + 1 },
+    { c: c0 + 1, r: r0 + 1 },
+  ]
+    .map((k) => ({ r: k.r, z: scene.depthsM[k.r * scene.cols + k.c], w: (1 - Math.abs(gx - k.c)) * (1 - Math.abs(gy - k.r)) }))
+    .filter((k) => Number.isFinite(k.z) && k.z >= MIN_DISTANCE_M && k.w > 0);
+  if (corners.length < FLOOR_MIN_CELLS) return null;
+  // One floor, not a floor and a rack foot: the cells of one row are the same distance down the
+  // room, so they have to agree. Rows are NOT compared: a floor seen at a low angle is far deeper
+  // one row up, and that is the floor, not a fault.
+  const rowsDisagree = [r0, r0 + 1].some((r) => {
+    const inRow = corners.filter((k) => k.r === r).map((k) => k.z);
+    return inRow.length === TWO && Math.max(...inRow) > Math.min(...inRow) * (1 + FLOOR_CELLS_BAND);
+  });
+  if (rowsDisagree) return null;
+  // Between cells the depth is read as ONE OVER the depth: on a flat floor that is a straight line
+  // down the picture (depth = lens height / the ray's slope), so the reading between two rows is
+  // exact, where reading the depth itself runs long.
+  const weight = corners.reduce((sum, k) => sum + k.w, 0);
+  const floorDepthM = weight / corners.reduce((sum, k) => sum + k.w / k.z, 0);
+  return {
+    floorDepthM,
+    ankleDepthM: (floorDepthM * (cameraHeightM - ankleHeightM)) / cameraHeightM,
+    cellsUsed: corners.length,
+    framesUsed: seen.length,
+  };
+}

@@ -803,6 +803,11 @@ export type TrackingDiagnostics = {
       sceneDistanceM?: number | null;
       sceneMedianInWindowM?: number | null;
       sceneCellsUsed?: number | null;
+      /** The floor's depth at the place the feet stand, read off the depth picture; and the picture. */
+      feetSpotFloorDepthM?: number | null;
+      feetSpotAnkleDepthM?: number | null;
+      feetSpotCellsUsed?: number | null;
+      sceneGrid?: { cols: number; rows: number; depthsM: number[]; tanHalfAcross: number; tanHalfDown: number; frames: number } | null;
       floorRefusedBecause?: string | null;
       uncertaintyFraction?: number | null;
       /** The lift's learned LiDAR version applied, and the scale before it (shared/lidar-learning.ts). */

@@ -107,14 +107,42 @@ export function lidarFloorWitness(input: {
 }
 
 /** The scene's own numbers for the `calibration.lidarFloor` block, on every take that has them. */
-export function sceneRecord(ruler: { scene?: { distanceM: number; cellsUsed: number; medianInWindowM: number } | null; floorRefusedBecause?: string | null }) {
+export function sceneRecord(ruler: {
+  scene?: { distanceM: number; cellsUsed: number; medianInWindowM: number } | null;
+  floorRefusedBecause?: string | null;
+  feetSpot?: { floorDepthM: number; ankleDepthM: number; cellsUsed: number; framesUsed: number } | null;
+  sceneGrid?: { cols: number; rows: number; depthsM: number[]; tanHalfAcross: number; tanHalfDown: number; frames: number } | null;
+}) {
+  const grid = ruler.sceneGrid;
   return {
     sceneDistanceM: ruler.scene ? round3(ruler.scene.distanceM) : null,
     sceneMedianInWindowM: ruler.scene ? round3(ruler.scene.medianInWindowM) : null,
     sceneCellsUsed: ruler.scene?.cellsUsed ?? null,
     floorRefusedBecause: ruler.floorRefusedBecause ?? null,
+    // The floor's depth at the place the feet stand, read straight off the depth picture
+    // (lidarFloorDepthAtFeet): held beside `distanceM` on every take. Recorded, never voting.
+    feetSpotFloorDepthM: ruler.feetSpot ? round3(ruler.feetSpot.floorDepthM) : null,
+    feetSpotAnkleDepthM: ruler.feetSpot ? round3(ruler.feetSpot.ankleDepthM) : null,
+    feetSpotCellsUsed: ruler.feetSpot?.cellsUsed ?? null,
+    // THE DEPTH PICTURE ITSELF, numbers only (2026-12-22). Until now a take kept three numbers
+    // read off it and threw the picture away, so no new way of reading it could be tried on a take
+    // already filmed. About 770 depths to the centimetre.
+    sceneGrid:
+      grid && grid.cols > 0 && grid.rows > 0 && grid.depthsM.length === grid.cols * grid.rows && grid.depthsM.length <= MAX_SCENE_CELLS
+        ? {
+            cols: grid.cols,
+            rows: grid.rows,
+            depthsM: grid.depthsM.map((z) => (Number.isFinite(z) && z > 0 ? Math.round(z * CENTIMETRES) / CENTIMETRES : 0)),
+            tanHalfAcross: grid.tanHalfAcross,
+            tanHalfDown: grid.tanHalfDown,
+            frames: grid.frames,
+          }
+        : null,
   };
 }
+const CENTIMETRES = 100;
+/** Larger than any grid the phone sends (24 by 32); a picture past it is not stored. */
+const MAX_SCENE_CELLS = 2000;
 
 /** Which lens height gave the distance, and what the athlete's standing height says it is, for the
  *  `calibration.lidarFloor` block (lensHeightFromStanding in lidar-floor-ruler.ts). */

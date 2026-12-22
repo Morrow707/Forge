@@ -23,7 +23,13 @@
 import { visionJointsToNormalizedLandmarks } from "./vision-body-landmarks";
 import { POSE_LANDMARKS } from "./pose-tracking";
 import type { AvLidarScene, PoseFrame as NativePoseFrame } from "./native-av-preview";
-import { LIDAR_SCENE_RULER_UNCERTAINTY, lidarSceneDistance, type LidarSceneReading } from "./lidar-scene-ruler";
+import {
+  LIDAR_SCENE_RULER_UNCERTAINTY,
+  lidarFloorDepthAtFeet,
+  lidarSceneDistance,
+  type LidarFeetSpotReading,
+  type LidarSceneReading,
+} from "./lidar-scene-ruler";
 
 /** What the native floor scan reports. */
 export type LidarFloorScan = {
@@ -483,6 +489,11 @@ type LidarFloorResult = {
   scene?: LidarSceneReading | null;
   /** Why the floor could not give the reading, on a take the scene answered instead. */
   floorRefusedBecause?: LidarFloorRefusal | null;
+  /** The floor's depth read straight off the depth picture at the place the feet stand
+   *  (lidarFloorDepthAtFeet): a second reading of the feet's distance. Recorded, never voting. */
+  feetSpot?: LidarFeetSpotReading | null;
+  /** The depth picture itself, so the take can be read again later by a better method. */
+  sceneGrid?: AvLidarScene | null;
 };
 
 /** THE LIDAR RULER. The floor anchors it wherever it can (feet, then the head on an upright lift).
@@ -491,9 +502,18 @@ type LidarFloorResult = {
 export function lidarFloorScale(input: LidarFloorInput): LidarFloorResult {
   const floor = floorAnchoredScale(input);
   const scene = lidarSceneDistance({ scene: input.scene, fovDeg: input.fovDeg, frames: input.frames });
-  if (floor.reading || !scene || !input.fovDeg) return { ...floor, scene };
+  const feetSpot = lidarFloorDepthAtFeet({
+    scene: input.scene,
+    fovDeg: input.fovDeg,
+    frames: input.frames,
+    cameraHeightM: input.scan?.cameraHeightM,
+    ankleHeightM:
+      input.heightIn && input.heightIn > 0 ? input.heightIn * METRES_PER_INCH * ANKLE_HEIGHT_FRACTION_OF_STATURE : DEFAULT_ANKLE_HEIGHT_M,
+  });
+  const recorded = { scene, feetSpot, sceneGrid: input.scene ?? null };
+  if (floor.reading || !scene || !input.fovDeg) return { ...floor, ...recorded };
   const first = input.frames.find((f) => f.tracked && f.frameWidth > 0 && f.frameHeight > 0);
-  if (!first) return { ...floor, scene };
+  if (!first) return { ...floor, ...recorded };
   const toHands = input.measureAt === "wrists" ? depthRatioToFeet(input.frames, TORSO_3D, wristsToMeasure(input.workingHand)) : null;
   const metresPerPixelPerMetre = (TWO * Math.tan(input.fovDeg * DEG_TO_RAD * HALF)) / Math.max(first.frameWidth, first.frameHeight);
   return {
@@ -511,7 +531,7 @@ export function lidarFloorScale(input: LidarFloorInput): LidarFloorResult {
     },
     refusedBecause: null,
     readingIfAdmitted: floor.readingIfAdmitted,
-    scene,
+    ...recorded,
     floorRefusedBecause: floor.refusedBecause,
   };
 }
