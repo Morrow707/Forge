@@ -39,7 +39,13 @@ describe("a save carries the new capture and not the confirmed ones", () => {
   it("a set is marked persisted ONLY on a synced save", () => {
     // The whole safety of omitting rests here. If this ever fires on an unsynced save, a set's
     // frames would be omitted from the retry that was supposed to rescue them.
-    const marker = src.indexOf("capturePersistedRef.current.add");
+    // Two places mark a capture held since 2026-12-22, and each has to be one of these two:
+    // the day the server JUST SENT (hydration, from a fresh fetch), and a save the server
+    // confirmed. This case holds the second; the first is held just below.
+    const marks = src.split("capturePersistedRef.current.add").length - 1;
+    expect(marks).toBe(2);
+    expect(src).toMatch(/WHAT THE SERVER JUST SENT, THE SERVER HAS[\s\S]{0,900}capturePersistedRef\.current\.add\(captureKey\(it\.key, st\.setNumber\)\)/);
+    const marker = src.indexOf("for (const key of carried) capturePersistedRef.current.add");
     expect(marker).toBeGreaterThan(-1);
     // Widened 2026-10-06: the fallback for a replayed payload sits between the guard and the
     // marking, so the window has to clear it. The guard itself is unchanged.
