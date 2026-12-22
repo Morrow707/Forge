@@ -63,6 +63,47 @@ FIXED TODAY, in the order Scott gave ("Fix storage first", then "Fix all in orde
 - Bench set 2's stored trace counts 3 of 8 and is listed as a known under-count in
   `count-trim-never-empties-a-set.test.ts`, with the rule that now prevents it named beside it.
 
+ADDENDUM, 2026-12-22 (evening): IS THE PHONE'S LIVE PLATE TRACK A NET UNDER THE BENCH'S PLATE READER? MEASURED: NOT YET.
+Scott: "I'll wear a jacket again on Friday to start, how do we start at 3.5% and not jump to 40% again". After `548dd36d`
+the bench still falls back to the hands alone when the saved-clip plate reader returns nothing AND the wrists are weak.
+The only other plate source on the phone is the live detector's plate (`py` on every trace point, the track
+`chooseBarTrack` already reads when the hands miss the count). From stored records, not a phone run; range against the
+OVR, reps in brackets:
+
+| Take | wrists unseen | trace points with the live plate | shipped | live plate alone | frame handoff | clip plate |
+|---|---|---|---|---|---|---|
+| 12-22 s1 jacket | 256 of 545 | 43 of 457 | -45.7% (8) | no set (2 reps) | -40.3% (2) | -6.5% (3) |
+| 12-22 s2 jacket | 56 of 322 | not in the record | -35.6% (3) | not in the record | -99.5% (2) | -35.6% (3) |
+| 12-22 s3 | 78 of 662 | 556 of 586 | -7.4% (8) | +15.6% (8) | -14.0% (9) | none found |
+| 12-22 s4 | 34 of 792 | 30 of 649 | +3.6% (8) | no set | +3.6% (8) | none found |
+| 12-22 s5 person | 53 of 540 | not in the record | -7.1% (8) | not in the record | -8.9% (8) | -7.1% (8) |
+| 12-18 s1 | 108 of 598 | 380 of 576 | -19.6% (8) | +5.6% (7) | | |
+| 12-18 s2 | 61 of 503 | 402 of 402 | +1.4% (8) | +1.1% (8) | | |
+| 12-18 s3 | 175 of 466 | 335 of 452 | +65.8% (8) | +4.4% (7) | | |
+| 12-18 s4 | 110 of 483 | 56 of 466 | +30.7% (7) | no set | | |
+| 12-18 s5 | 194 of 466 | 288 of 365 | +4.5% (8) | +2.1% (7) | | |
+
+- WORKS, where the phone reported the plate on most of the trace: the live plate alone reads the range within 6% on four
+  of five such takes. It counts 7 of 8 on three of them, and reads +15.6% on 12-22 set 3 where the hands read -7.4%, so
+  it may not lead a clean set.
+- DOES NOT WORK as a net under a jacket: on the jacket set it is on 43 of 457 trace points. CAUSE, read in
+  `AvBodyTrackingPlugin.swift`: on a frame where overwatch calls the body unsure and a lock is held, the phone returns no
+  plate at all ("if trackingRequest != nil { return nil }"). The body was called unsure on 416 of 1,028 frames on set 1
+  (jacket) and 667 of 958 on set 4 (shirt), and the plate reached 79 of 545 and 83 of 792 analysed frames; on set 3 it was
+  4 of 989 frames unsure and the plate reached 641 of 662. The plate is muted exactly when the hands are worst.
+- The frame handoff is not a net either: 2 reps on both jacket sets.
+- NO RULE SHIPPED, no number moved, no pin re-recorded. SHIPPED: `calibration.livePlateTrack` on every bar take (trace
+  points, how many carry the live plate, and the set read from the live plate alone), because the stored trace loses the
+  live plate whenever the clip's plate reading replaces it (12-22 sets 2 and 5). Test
+  `the-live-plate-is-not-a-net-under-a-jacket-yet.test.ts` holds the measurement and pins the Swift premise, so the day
+  the phone reports the plate on body-unsure frames that test goes red and the net is measured again.
+- With the clip plate reader forced to nothing on the jacket sets, before and after this change read the same: set 1
+  20.2cm (-45.7%, the hands), set 2 the hands' 6 reps of 15.8cm (-58.6%).
+- NEXT, in Swift (not compiled here, so not done in this pass): on a body-unsure frame with a held lock, keep advancing
+  the tracker and REPORT the box, marked unjudged, without judging or breaking the lock. The body's ruler is needed to
+  judge a plate reading, not to make one; the same argument the file already makes for a fresh detection with no lock.
+NO FIX: a jacket bench with an empty clip plate read still falls back to weak hands. Tried: the live plate track and the frame handoff as a net, on ten bench takes. Measured: live plate on 43 of 457 trace points under the jacket (no set), frame handoff 2 reps; forced-empty jacket sets read -45.7% and -58.6%. The next take must record: `calibration.livePlateTrack` (share and reading) and `recording.plateReader` on a jacket bench, on a build where the phone reports the plate on body-unsure frames.
+
 CORRECTION to the 12-22 (night) entry below: the second LiDAR look was written for "a later take of one open camera".
 Every set opens its own camera, so every take is the first scan of its camera and the second look fired on none of the
 20 takes. It never will in the app as it is. The comparison between takes is `lidarFloor.previousTake` now (each take's

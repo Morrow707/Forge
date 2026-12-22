@@ -11590,6 +11590,18 @@ export const trackingDiagnosticsSchema = z.object({
         })
         .optional()
         .nullable(),
+      // The phone's live plate track read as a set (plate-ruler-read.ts livePlateTrackRecord,
+      // 2026-12-22): how much of the trace carried it and what it reads. Recorded only.
+      livePlateTrack: z
+        .object({
+          points: z.number(),
+          withPlate: z.number(),
+          share: z.number().nullable(),
+          reading: z.object({ reps: z.number(), romCm: z.number().nullable(), meanVelocityMps: z.number().nullable(), peakVelocityMps: z.number().nullable() }).nullable(),
+          unavailableBecause: z.string().max(200).nullable(),
+        })
+        .optional()
+        .nullable(),
       // Overwatch's frame-by-frame path (client/src/lib/frame-handoff-read.ts, 2026-12-21): which
       // source won each frame, what was overruled, the set it read beside the earlier reading, and
       // what each source saw on every frame so a take can be run through the rule again offline.

@@ -79,6 +79,34 @@ export type PlateRulerDecision = {
 const reading = (m: SummarizedSet | null): SetReading | null =>
   m ? { reps: m.repBreakdown.length, romCm: round(m.romCm), meanVelocityMps: round(m.meanVelocityMps), peakVelocityMps: round(m.peakVelocityMps) } : null;
 
+/** THE PHONE'S LIVE PLATE TRACK, READ AS A SET AND RECORDED (2026-12-22). Not a rule: it decides
+ *  nothing. Scott benched in a jacket and asked how the next jacket bench "starts at 3.5% and does
+ *  not jump to 40% again" if the saved-clip plate read comes back empty. The one other plate source
+ *  on the phone is the live detector's plate, carried on the trace beside the hands (chooseBarTrack
+ *  already reads the set from it when the hands miss the count). Measured on ten bench takes it is
+ *  not a net yet: where the phone reported the plate on most frames it read the range within 1 to
+ *  6% on four of five (and +15.6% on the fifth), but under the jacket it was on 43 of 457 trace
+ *  points, because the phone reports no plate on a frame where it called the body unsure (416 of
+ *  1,028 frames on that take). So every bar take now records how much of the trace carried the live
+ *  plate and what the set reads from it, which the stored record lost whenever the clip's plate
+ *  reading replaced the trace. */
+export type LivePlateTrackRecord = {
+  /** Trace points in the hands' reading, and how many of them carry the live plate's centre. */
+  points: number;
+  withPlate: number;
+  share: number | null;
+  /** The set read from the live plate alone, moved onto the bar; null when it was on too few points. */
+  reading: SetReading | null;
+  unavailableBecause: string | null;
+};
+
+export function livePlateTrackRecord(input: { points: number; withPlate: number; metrics: SummarizedSet | null }): LivePlateTrackRecord {
+  const share = input.points > 0 ? round(input.withPlate / input.points) : null;
+  const read = reading(input.metrics);
+  const why = input.withPlate === 0 ? "the phone reported no plate on this take" : "the phone reported the plate on too few frames to read a set from it";
+  return { points: input.points, withPlate: input.withPlate, share, reading: read, unavailableBecause: read ? null : why };
+}
+
 /** The first reason the plate's reading has not earned the set, or null when it has. */
 export function plateRulerShortfall(
   report: PlateReaderReport | null,

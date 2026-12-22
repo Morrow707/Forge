@@ -630,6 +630,8 @@ export type TrackingDiagnostics = {
     /** THE PLATE'S OWN READING BESIDE THE HANDS' (plate-ruler-read.ts, 2026-12-21): both sets of
      *  numbers, which one the set was read from, and why. */
     plateRuler?: import("./plate-ruler-read").PlateRulerDecision | null;
+    /** The phone's live plate track read as a set, recorded beside the hands (2026-12-22). Decides nothing. */
+    livePlateTrack?: import("./plate-ruler-read").LivePlateTrackRecord | null;
     /** Overwatch's frame-by-frame path: which source won each frame, what it overruled, the set
      *  it read, and what each source saw on every frame (frame-handoff-read.ts, 2026-12-21). */
     frameHandoff?: import("./frame-handoff-read").HandoffDecision | null;

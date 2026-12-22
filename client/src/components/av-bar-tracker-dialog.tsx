@@ -1,4 +1,4 @@
-import { decideByPlateRuler, describePlateRulerDecision, type PlateRulerDecision } from "@/lib/plate-ruler-read";
+import { decideByPlateRuler, describePlateRulerDecision, livePlateTrackRecord, type LivePlateTrackRecord, type PlateRulerDecision } from "@/lib/plate-ruler-read";
 import { heldObjectSize, type BoxOnFrame, type HeldObjectSize } from "@/lib/held-object-size";
 import { heldObjectKey, readHeldObject, type HeldObjectMemory } from "@shared/held-object-memory";
 import { decideByHandoff, describeHandoffDecision, handoffFrameLog, packHandoffLog, readTakeByHandoff, traceSourceOf, type HandoffDecision, type HandoffFrame } from "@/lib/frame-handoff-read";
@@ -117,6 +117,7 @@ import {
 import {
   summarizeTrackedSet,
   chooseBarTrack,
+  plateTrackPoints as livePlateTrackPoints,
   type BarTrackChoice,
   interpolateOcclusionGap,
   barPointFromSides,
@@ -1863,6 +1864,7 @@ export function AvBarTrackerDialog({
     });
     const calibrationDiagnostics: {
       plateRuler?: PlateRulerDecision | null;
+      livePlateTrack?: LivePlateTrackRecord | null;
       frameHandoff?: HandoffDecision | null;
       heldObject?: HeldObjectSize | null;
       scaleSource: typeof scaleSource;
@@ -3103,6 +3105,16 @@ export function AvBarTrackerDialog({
     // count and the plate's met it with reps more alike (chooseBarTrack). Nothing is refused.
     const barTrackRead = chooseBarTrack(trace, targetReps ?? null, summarizeSet);
     barTrackChoice = barTrackRead.choice;
+    // The phone's live plate, read as a set and RECORDED beside the hands (decides nothing): how
+    // much of the trace carried it and what it reads. See livePlateTrackRecord.
+    const livePlate = livePlateTrackPoints(trace);
+    if (calibrationDiagnostics) {
+      calibrationDiagnostics.livePlateTrack = livePlateTrackRecord({
+        points: trace.length,
+        withPlate: trace.filter((p) => p.equipmentRawY != null).length,
+        metrics: livePlate ? summarizeSet(livePlate.points) : null,
+      });
+    }
     // THE PLATE'S OWN READING OF THE SET (plate-ruler.ts): the detector's boxes on the saved clip,
     // measured by the plate's own height, so it carries its own scale (correction 1) and its own
     // vertical. Summarized and recorded on every lift that has one; the set's numbers come from
