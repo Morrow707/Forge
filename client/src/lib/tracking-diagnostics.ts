@@ -5,7 +5,7 @@ import { measureFrameSampling, measureTraceSampling, type TraceSampling } from "
 import type { PoseFrame as NativePoseFrame, AvMultiCamReport } from "@/lib/native-av-preview";
 import { estimateImplementDiameterM, isPlausibleMedBallSize } from "@/lib/pose-tracking";
 import type { CaptureObjectSystem } from "@shared/capture-object-system";
-import type { OverwatchFrameLog } from "@shared/overwatch-learning";
+import { isPackedOverwatchFrameLog, packOverwatchFrameLog, type StoredOverwatchFrameLog } from "@shared/overwatch-learning";
 
 // Client-side mirror of trackingDiagnosticsSchema in shared/schema.ts -- kept in sync by hand,
 // same pattern CaptureDeviceInfo (native-av-preview.ts) already uses rather than importing the
@@ -209,9 +209,18 @@ export type ObjectLockDiagnostics = {
   framesFrozen: number;
   maxAcceptedDistanceInYardsticks?: number;
   yardstickSource?: string;
-  /** What overwatch measured per box this take (AvOverwatchFrameLog), learned from between takes. */
-  frames?: OverwatchFrameLog;
+  /** What overwatch measured per box this take (AvOverwatchFrameLog), learned from between takes.
+   *  The phone hands over plain lists; the saved record holds them packed (lockForTheRecord). */
+  frames?: StoredOverwatchFrameLog;
 };
+
+/** The object lock's record as it is saved: the same counts, with the per-box log packed. Every
+ *  box is kept (shared/overwatch-learning.ts says how); only the spelling is shorter. */
+export function lockForTheRecord(lock: ObjectLockDiagnostics | null | undefined): ObjectLockDiagnostics | null {
+  if (!lock) return null;
+  if (!lock.frames || isPackedOverwatchFrameLog(lock.frames)) return lock;
+  return { ...lock, frames: packOverwatchFrameLog(lock.frames) };
+}
 
 export type TrackingDiagnostics = {
   outcome: TrackingOutcome;
@@ -1328,8 +1337,8 @@ export function buildTrackingDiagnostics(args: {
     objectDetection: summarizeObjectDetection(
       args.rawFrames, args.calibration?.scaleFactor ?? null, args.trackingMode ?? null,
     ),
-    objectLock: args.objectLock ?? null,
-    objectLockSecondary: args.objectLockSecondary ?? null,
+    objectLock: lockForTheRecord(args.objectLock),
+    objectLockSecondary: lockForTheRecord(args.objectLockSecondary),
     calibration: args.calibration ?? null,
   };
 }

@@ -9,6 +9,8 @@ import {
   type LearnableTake,
   type LiftLearning,
   type OverwatchFrameLog,
+  type StoredOverwatchFrameLog,
+  unpackOverwatchFrameLog,
   type OverwatchSettings,
 } from "@shared/overwatch-learning";
 import { errorPctFor } from "./ledger-replay";
@@ -40,8 +42,8 @@ type LoggedCapture = {
   trackingDiagnostics: {
     calibration: { scaleFactor?: number };
     objectSystem?: { coreMlClass?: string | null; secondaryCoreMlClass?: string | null };
-    objectLock?: { frames?: OverwatchFrameLog } | null;
-    objectLockSecondary?: { frames?: OverwatchFrameLog } | null;
+    objectLock?: { frames?: StoredOverwatchFrameLog } | null;
+    objectLockSecondary?: { frames?: StoredOverwatchFrameLog } | null;
   };
 };
 
@@ -72,9 +74,14 @@ function fixtureCaptures(): LoggedCapture[] {
 /** The plate's per-frame log on this capture, from whichever detector was asked for a plate. */
 export function plateFrameLog(capture: LoggedCapture): OverwatchFrameLog | null {
   const sys = capture.trackingDiagnostics.objectSystem;
-  if (sys?.coreMlClass === PLATE) return capture.trackingDiagnostics.objectLock?.frames ?? null;
-  if (sys?.secondaryCoreMlClass === PLATE) return capture.trackingDiagnostics.objectLockSecondary?.frames ?? null;
-  return null;
+  // Saved packed since 2026-12-22 (shared/overwatch-learning.ts); older takes hold the plain lists.
+  const stored =
+    sys?.coreMlClass === PLATE
+      ? capture.trackingDiagnostics.objectLock?.frames
+      : sys?.secondaryCoreMlClass === PLATE
+        ? capture.trackingDiagnostics.objectLockSecondary?.frames
+        : null;
+  return stored ? unpackOverwatchFrameLog(stored) : null;
 }
 
 function captureForRow(row: LedgerRow, captures: readonly LoggedCapture[]): LoggedCapture | null {
