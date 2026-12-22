@@ -62,8 +62,14 @@ import { join } from "node:path";
 const DIST = join(__dirname, "..", "..", "..", "dist", "public");
 const built = existsSync(join(DIST, "index.html"));
 
-const EAGER_BUDGET_BYTES = 588 * 1024;
-const EAGER_BUDGET_GZIP_BYTES = 179 * 1024;
+// RAISED 2026-12-22, raw 588 -> 590 kB (measured 603,907 bytes; it was 602,110, two bytes under the
+// old line): the offline storage fixes. offline-queue.ts and video-offline-store.ts run at start
+// (a waiting set or clip is re-sent the moment the app opens), so the code that clears saved
+// screens before a set or a clip can lose anything, and says what filled the store, loads with
+// them: +1,797 bytes. Scott's phone dropped a set's trace and four videos for want of it.
+const EAGER_BUDGET_BYTES = 590 * 1024;
+// Gzip 179 -> 180 kB with the same change (measured 183,403 bytes gzipped, 107 over the old line).
+const EAGER_BUDGET_GZIP_BYTES = 180 * 1024;
 
 /** Chunks that must never be on the first paint, and what each one is. */
 const MUST_BE_LAZY: Array<[string, string]> = [
