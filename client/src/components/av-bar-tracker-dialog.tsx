@@ -3065,7 +3065,10 @@ export function AvBarTrackerDialog({
 
     const liftTunables = cameraTunablesFor(exerciseName, romBucketForExercise(exerciseName));
     const faultEvidence: FormFaultEvidence[] = [];
-    const summarizeSet = (points: TrackedPoint[]) => summarizeTrackedSet(
+    // The hands' trace read at a given scale correction: the take's own, and (plate-ruler-read.ts)
+    // the take's own times the plate's ruler when the plate says the hands' ruler is wrong.
+    const summarizeSet = (points: TrackedPoint[]) => summarizeSetAtScale(points, positionScaleCorrection ?? 1);
+    const summarizeSetAtScale = (points: TrackedPoint[], scaleCorrection: number) => summarizeTrackedSet(
       points,
       loadKg,
       heightIn,
@@ -3075,7 +3078,7 @@ export function AvBarTrackerDialog({
       // overhead press, which the movementType taxonomy could never supply.
       firstMoveForExercise(exerciseName),
       rejectionEvents,
-      positionScaleCorrection ?? 1,
+      scaleCorrection,
       false,
       // The rep gate now comes from this movement's own range of motion rather than one flat
       // 20cm for every lift -- see repAmplitudeGateCm. Same bucket implausibleRangeOfMotion is
@@ -3133,6 +3136,8 @@ export function AvBarTrackerDialog({
       plate: plateRulerMetrics,
       report: plateRead?.report ?? null,
       plateDiameterM: PLATE_DIAMETER_M * plateRulerBias,
+      remeasureHands: (factor) =>
+        chooseBarTrack(trace, targetReps ?? null, (points) => summarizeSetAtScale(points, (positionScaleCorrection ?? 1) * factor)).metrics,
     });
     if (plateRead) {
       calibrationDiagnostics.plateRuler = plateRulerRead.decision;

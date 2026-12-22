@@ -19,11 +19,31 @@ export const PLATE_RULER_MIN_FOLLOWED_SHARE = 0.6;
 /** And travelled at least this many of its own heights: a plate that never moved is a rack's. */
 export const PLATE_RULER_MIN_TRAVEL_HEIGHTS = 0.3;
 
+/**
+ * THE BAR IS ONE PIECE OF STEEL (2026-12-22). The plate and the hands ride the same bar, so over a
+ * set they travel the same distance. When the hands' reading says each rep was much shorter or
+ * much longer than the plate's own, one of the two rulers is wrong, and the plate's is the one
+ * whose size is known. Outside this band the two readings are not the same set.
+ */
+export const HANDS_AGREE_WITH_PLATE_LOW = 0.75;
+export const HANDS_AGREE_WITH_PLATE_HIGH = 1.33;
+/** The plate's own reps have to be this alike (largest minus smallest, over the middle one) and at
+ *  least this many before its range is taken as the bar's true travel. */
+export const PLATE_REPS_ALIKE = 0.25;
+export const PLATE_MIN_REPS_FOR_RULER = 3;
+
 const PLACES = 1000;
+const PAIR = 2;
 const round = (v: number | null | undefined) => (v == null || !Number.isFinite(v) ? null : Math.round(v * PLACES) / PLACES);
 
 /** What either reading says about the set: only what the comparison needs. */
 export type SetReading = { reps: number; romCm: number | null; meanVelocityMps: number | null; peakVelocityMps: number | null };
+/** Which rule decided the set: recorded with every take that had a plate read. */
+export type PlateRulerRule =
+  | "plate_reads_the_set"
+  | "hands_read_the_set"
+  | "hands_count_plate_ruler"
+  | "plate_does_not_lead_on_this_lift";
 
 /** Loose on purpose: RepMetrics satisfies it without this module importing bar-tracking. */
 export type SummarizedSet = {
@@ -40,6 +60,13 @@ export type PlateRulerDecision = {
   acted: boolean;
   /** Why it acted, or the first reason it did not. */
   because: string;
+  /** Which rule decided (2026-12-22). */
+  rule?: PlateRulerRule;
+  /** With `hands_count_plate_ruler`: what the hands' trace was multiplied by, and what it then read. */
+  handsRemeasuredBy?: number | null;
+  handsRemeasured?: SetReading | null;
+  /** The spread of the plate's own reps: (largest - smallest) / middle. */
+  plateRepSpread?: number | null;
   loggedReps: number | null;
   plate: SetReading | null;
   hands: SetReading | null;
@@ -65,13 +92,60 @@ export function plateRulerShortfall(
   if (!plate || plate.reps === 0) return "the plate's path did not break into reps";
   if (ruler.followed < ruler.reads * PLATE_RULER_MIN_FOLLOWED_SHARE) return "the plate was followed on too few reads";
   if (ruler.travelHeights < PLATE_RULER_MIN_TRAVEL_HEIGHTS) return "the plate barely moved";
+  // THE COUNT (2026-12-22). The plate's reading is never the set when its rep count is further from
+  // the count the athlete logged than the hands' is. Turning it away only when the hands have the
+  // count exactly lets a plate that found 3 of 8 take a set from hands that found 6.
   const counted = loggedReps != null && loggedReps > 0;
-  if (counted && plate.reps !== loggedReps && hands != null && hands.reps === loggedReps) {
-    return "the plate's reps differ from the logged count and the hands' met it";
+  if (counted && hands != null && hands.reps > 0 && Math.abs(plate.reps - loggedReps) > Math.abs(hands.reps - loggedReps)) {
+    return "the plate's rep count is further from the logged count than the hands'";
   }
   return null;
 }
 
+/** Why the plate cannot serve as the RULER for the hands' reading, or null when it can: the same
+ *  support the plate needs to read the set, less the count, plus reps that are alike. */
+export function plateAsRulerShortfall(report: PlateReaderReport | null, plate: SetReading | null, plateRepSpread: number | null): string | null {
+  const ruler = report?.ruler ?? null;
+  if (!report || !ruler) return "no moving plate found on the saved clip";
+  if (!report.coversWholeTake) return "the read of the saved clip did not reach the end of the take";
+  if (!plate || plate.reps < PLATE_MIN_REPS_FOR_RULER || plate.romCm == null) return "the plate's path gave too few reps to be a ruler";
+  if (ruler.followed < ruler.reads * PLATE_RULER_MIN_FOLLOWED_SHARE) return "the plate was followed on too few reads";
+  if (plateRepSpread == null || plateRepSpread > PLATE_REPS_ALIKE) return "the plate's own reps are not alike";
+  return null;
+}
+
+const repRanges = (m: SummarizedSet | null): number[] =>
+  (m?.repBreakdown ?? [])
+    .map((r) => (r as { romCm?: unknown } | null | undefined)?.romCm)
+    .filter((v): v is number => typeof v === "number" && Number.isFinite(v) && v > 0);
+
+/** (largest - smallest) / middle of a reading's reps, or null with fewer than two. */
+export function repSpread(m: SummarizedSet | null): number | null {
+  const sorted = repRanges(m).sort((a, b) => a - b);
+  if (sorted.length < PAIR) return null;
+  const middle = sorted[Math.floor(sorted.length / PAIR)];
+  return middle > 0 ? round((sorted[sorted.length - 1] - sorted[0]) / middle) : null;
+}
+
+function ruleThatDecided(acted: boolean, remeasured: boolean, handsStand: boolean): PlateRulerRule {
+  if (acted) return "plate_reads_the_set";
+  if (remeasured) return "hands_count_plate_ruler";
+  return handsStand ? "hands_read_the_set" : "plate_does_not_lead_on_this_lift";
+}
+
+/**
+ * THE DECISION, IN ORDER:
+ *  1. The plate's reading is the set when this lift lets the plate lead and the read earned it
+ *     (plateRulerShortfall): it covered the take, followed the plate, and its rep count is no
+ *     further from the logged count than the hands'.
+ *  2. Otherwise the hands' reading is the set. But the hands "meeting the count" is not enough to
+ *     trust their SIZE: when the plate's own reps are alike and the hands' reps are much shorter or
+ *     longer than the plate's, the hands' trace is read again with the plate as its ruler (the
+ *     count and the rep timing stay the hands', the distance is the plate's). 2026-12-22 bench set
+ *     1: eight hand "reps" of 11 to 15cm beside a plate that travelled 35cm.
+ *  3. With no usable plate, the hands' reading stands exactly as before.
+ * Nothing is refused at any step (Rule #1), and which rule decided is recorded.
+ */
 export function decideByPlateRuler<M extends SummarizedSet>(input: {
   leads: boolean;
   loggedReps: number | null | undefined;
@@ -79,6 +153,8 @@ export function decideByPlateRuler<M extends SummarizedSet>(input: {
   plate: M | null;
   report: PlateReaderReport | null;
   plateDiameterM: number;
+  /** The hands' trace read again with its distances multiplied by `factor`. */
+  remeasureHands?: (factor: number) => M | null;
 }): { metrics: M | null; decision: PlateRulerDecision } {
   const loggedReps = input.loggedReps ?? null;
   const plate = reading(input.plate);
@@ -87,10 +163,35 @@ export function decideByPlateRuler<M extends SummarizedSet>(input: {
   const shortfall = plateRulerShortfall(input.report, plate, hands, loggedReps);
   const acted = input.leads && shortfall == null && input.plate != null;
   const earned = input.leads ? "the plate's own reading earned the set" : "earned, and this lift's record does not let the plate lead yet";
+  const plateRepSpread = repSpread(input.plate);
+
+  // Rule 2: the hands' count, the plate's ruler.
+  const ratio = hands?.romCm != null && plate?.romCm != null && hands.romCm > 0 ? plate.romCm / hands.romCm : null;
+  const handsDisagree = ratio != null && (1 / ratio < HANDS_AGREE_WITH_PLATE_LOW || 1 / ratio > HANDS_AGREE_WITH_PLATE_HIGH);
+  const rulerShortfall = plateAsRulerShortfall(input.report, plate, plateRepSpread);
+  const mayRemeasure = input.leads && !acted && handsDisagree && rulerShortfall == null && input.remeasureHands != null && input.hands != null;
+  const remeasured = mayRemeasure && ratio != null ? (input.remeasureHands?.(ratio) ?? null) : null;
+  const remeasuredReading = reading(remeasured);
+  // The re-read is kept only when it did not lose the count the hands had.
+  const counted = loggedReps != null && loggedReps > 0;
+  const keepsCount =
+    remeasuredReading != null &&
+    remeasuredReading.reps > 0 &&
+    (!counted || hands == null || Math.abs(remeasuredReading.reps - (loggedReps as number)) <= Math.abs(hands.reps - (loggedReps as number)));
+  const useRemeasured = mayRemeasure && remeasured != null && keepsCount;
+
+  const rule = ruleThatDecided(acted, useRemeasured, input.leads || shortfall != null);
+  const because = useRemeasured
+    ? `${shortfall ?? "the hands' reading stands"}; the hands' reps were ${hands?.romCm ?? "-"}cm beside the plate's ${plate?.romCm ?? "-"}cm, so the hands' trace was measured with the plate's ruler`
+    : (shortfall ?? earned);
   const decision: PlateRulerDecision = {
     leads: input.leads,
     acted,
-    because: shortfall ?? earned,
+    because,
+    rule,
+    handsRemeasuredBy: useRemeasured ? round(ratio) : null,
+    handsRemeasured: useRemeasured ? remeasuredReading : null,
+    plateRepSpread,
     loggedReps,
     plate,
     hands,
@@ -98,11 +199,19 @@ export function decideByPlateRuler<M extends SummarizedSet>(input: {
     travelHeights: ruler ? ruler.travelHeights : null,
     plateMetresPerPixel: ruler && ruler.heightPx > 0 ? Math.round((input.plateDiameterM / ruler.heightPx) * PLACES * PLACES) / (PLACES * PLACES) : null,
   };
-  return { metrics: acted ? input.plate : input.hands, decision };
+  const chosen: Record<PlateRulerRule, M | null> = {
+    plate_reads_the_set: input.plate,
+    hands_count_plate_ruler: remeasured,
+    hands_read_the_set: input.hands,
+    plate_does_not_lead_on_this_lift: input.hands,
+  };
+  return { metrics: chosen[rule], decision };
 }
 
 /** A sentence for the debug console. */
 export function describePlateRulerDecision(d: PlateRulerDecision): string {
   const show = (r: SetReading | null) => (r ? `${r.reps} reps, ${r.romCm ?? "-"}cm, ${r.meanVelocityMps ?? "-"} m/s` : "nothing");
-  return `plate ruler: ${d.acted ? "the set is read from the plate" : "the set is read from the hands"} (${d.because}); plate ${show(d.plate)}; hands ${show(d.hands)}`;
+  const fromHands = d.rule === "hands_count_plate_ruler" ? "the hands' reps are measured with the plate's ruler" : "the set is read from the hands";
+  const how = d.acted ? "the set is read from the plate" : fromHands;
+  return `plate ruler: ${how} (${d.because}); plate ${show(d.plate)}; hands ${show(d.hands)}`;
 }

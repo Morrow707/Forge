@@ -25,7 +25,10 @@ const hook = stripComments(readFileSync(join(process.cwd(), "client/src/lib/use-
 
 describe("the second skeleton runs for every native tracker", () => {
   it("starts with the saved copy", () => {
-    expect(hook).toContain("startSecondSkeleton(blobPromise,");
+    // The saved copy, handed over at once on every lift but one where the plate leads, where the
+    // plate reader has the clip first (2026-12-22, one clip reader at a time).
+    expect(hook).toContain("startSecondSkeleton(skeletonBlob,");
+    expect(hook).toMatch(/const skeletonBlob = plateLeadsHere && plateReader \? Promise\.all\(\[blobPromise, plateReader\.idle\]\)\.then\(\(\[ready\]\) => ready\) : blobPromise;/);
   });
 
   it("is joined before the replay frames are built, and the take's frames are the joined ones", () => {

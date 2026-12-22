@@ -33,6 +33,38 @@ const SEEK_TIMEOUT_MS = 2000;
 const SAME_TIME_SECONDS = 1e-4;
 // YOLO's letterbox grey, for the part of a region that lies off the picture.
 const PAD_FILL = "#727272";
+// A STALE PICTURE IS NOT A READ (2026-12-22). On the phone the first bench filmed with this reader
+// saw the plate away from its rest on 40 of 512 reads where the same clip, read on a desktop
+// browser in the same order, shows it away on 141 of 470: the view said "seeked" and the canvas
+// was handed the picture from before the seek. Two different frames from a camera never come out
+// byte for byte the same (sensor grain, the encoder), so a picture identical to the last one read,
+// at a different moment, is the old picture. It is asked for again after a short wait, twice, and
+// if it is still the old picture the moment is left unread and counted, never recorded as a read.
+const STALE_FIRST_WAIT_MS = 30;
+const STALE_SECOND_WAIT_MS = 90;
+const STALE_RETRY_WAITS_MS = [STALE_FIRST_WAIT_MS, STALE_SECOND_WAIT_MS];
+const FINGERPRINT_STRIDE = 53;
+const FNV_OFFSET = 2166136261;
+const FNV_PRIME = 16777619;
+
+/** A cheap fingerprint of a drawn picture: every FINGERPRINT_STRIDE-th byte, FNV-1a. */
+export function pictureFingerprint(pixels: Uint8ClampedArray | Uint8Array): number {
+  const samples = Array.from({ length: Math.ceil(pixels.length / FINGERPRINT_STRIDE) }, (_, i) => pixels[i * FINGERPRINT_STRIDE]);
+  return samples.reduce((h, byte) => Math.imul(h ^ byte, FNV_PRIME), FNV_OFFSET) >>> 0;
+}
+
+export type PlateReaderStats = { reads: number; staleRetries: number; staleDropped: number; seekTimeouts: number };
+
+/**
+ * Whether a picture just drawn is the one from before the seek: the same bytes as the last picture
+ * read, for the same square at the same size, asked for at a different moment.
+ */
+export function isStalePicture(
+  last: { fingerprint: number; t: number; key: string } | null,
+  now: { fingerprint: number; t: number; key: string },
+): boolean {
+  return last != null && last.key === now.key && last.fingerprint === now.fingerprint && Math.abs(last.t - now.t) > SAME_TIME_SECONDS;
+}
 
 let sessionPromise: Promise<ort.InferenceSession> | null = null;
 
@@ -71,6 +103,8 @@ export type PlateReader = {
   /** Every plate box in `region` at clip time `t`, in clip pixels, read at `inputSize` squared;
    *  null when the moment could not be read (a seek that failed). */
   readAt: (t: number, region: ReadRegion, inputSize: number) => Promise<PlateBox[] | null>;
+  /** What the reads cost and how many were the picture from before the seek. */
+  stats?: () => PlateReaderStats;
   close: () => void;
 };
 
@@ -115,24 +149,49 @@ export async function openPlateReader(url: string): Promise<PlateReader> {
     if (!ctx) throw new Error("No 2D canvas for the plate reader.");
     const inputName = session.inputNames[0];
     const outputName = session.outputNames[0];
-    const readAt = async (t: number, region: ReadRegion, inputSize: number): Promise<PlateBox[] | null> => {
-      if (!(await seekTo(Math.max(0, Math.min(t, video.duration || t))))) return null;
-      if (canvas.width !== inputSize) {
-        canvas.width = inputSize;
-        canvas.height = inputSize;
-      }
+    const stats: PlateReaderStats = { reads: 0, staleRetries: 0, staleDropped: 0, seekTimeouts: 0 };
+    let lastPicture: { fingerprint: number; t: number; key: string } | null = null;
+    const draw = (region: ReadRegion, inputSize: number) => {
       const perPixel = inputSize / region.side;
       ctx.fillStyle = PAD_FILL;
       ctx.fillRect(0, 0, inputSize, inputSize);
       ctx.drawImage(video, -region.x * perPixel, -region.y * perPixel, clipWidth * perPixel, clipHeight * perPixel);
-      const pixels = ctx.getImageData(0, 0, inputSize, inputSize).data;
+      return ctx.getImageData(0, 0, inputSize, inputSize).data;
+    };
+    const readAt = async (t: number, region: ReadRegion, inputSize: number): Promise<PlateBox[] | null> => {
+      const at = Math.max(0, Math.min(t, video.duration || t));
+      if (!(await seekTo(at))) {
+        stats.seekTimeouts += 1;
+        return null;
+      }
+      if (canvas.width !== inputSize) {
+        canvas.width = inputSize;
+        canvas.height = inputSize;
+      }
+      const key = `${region.x},${region.y},${region.side},${inputSize}`;
+      // The picture, asked for again after each wait while it is still the one from before the seek.
+      const freshPicture = async (waits: number[]): Promise<{ pixels: Uint8ClampedArray; picture: { fingerprint: number; t: number; key: string } }> => {
+        const pixels = draw(region, inputSize);
+        const picture = { fingerprint: pictureFingerprint(pixels), t: at, key };
+        if (!isStalePicture(lastPicture, picture) || waits.length === 0) return { pixels, picture };
+        stats.staleRetries += 1;
+        await new Promise<void>((resolve) => setTimeout(resolve, waits[0]));
+        return freshPicture(waits.slice(1));
+      };
+      const { pixels, picture } = await freshPicture(STALE_RETRY_WAITS_MS);
+      if (isStalePicture(lastPicture, picture)) {
+        stats.staleDropped += 1;
+        return null;
+      }
+      lastPicture = picture;
+      stats.reads += 1;
       const tensor = new ort.Tensor("float32", rgbaToPlanar(pixels, inputSize), [BATCH, CHANNELS, inputSize, inputSize]);
       const out = await session.run({ [inputName]: tensor });
       const result = out[outputName];
       const anchors = result.dims[result.dims.length - 1];
       return decodePlateBoxes(result.data as Float32Array, anchors, PLATE_READER_CLASSES.length, PLATE_CLASS_INDEX, inputSize, region);
     };
-    return { clipWidth, clipHeight, duration: Number.isFinite(video.duration) ? video.duration : 0, readAt, close };
+    return { clipWidth, clipHeight, duration: Number.isFinite(video.duration) ? video.duration : 0, readAt, stats: () => ({ ...stats }), close };
   } catch (err) {
     close();
     throw err;

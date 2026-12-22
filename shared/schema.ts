@@ -10771,6 +10771,13 @@ export const trackingDiagnosticsSchema = z.object({
           regionMs: z.number().optional(),
           cutShortByBudget: z.boolean().optional(),
           coversWholeTake: z.boolean().optional(),
+          // Reads that were the picture from before the seek, seeks never answered, and whether a
+          // leading plate got its even read (2026-12-22, plate-reader.ts / plate-reader-runner.ts).
+          staleRetries: z.number().optional(),
+          staleDropped: z.number().optional(),
+          seekTimeouts: z.number().optional(),
+          evenReadDone: z.boolean().optional(),
+          waitedPastBudgetMs: z.number().optional(),
           region: z.object({ x: z.number(), y: z.number(), side: z.number() }).nullable().optional(),
           builtFrom: z.enum(["region", "seed"]).nullable().optional(),
           ruler: z
@@ -11550,6 +11557,11 @@ export const trackingDiagnosticsSchema = z.object({
           followedShare: z.number().nullable(),
           travelHeights: z.number().nullable(),
           plateMetresPerPixel: z.number().nullable(),
+          // Which rule decided, and the hands' trace re-read with the plate's ruler (2026-12-22).
+          rule: z.string().max(60).optional(),
+          handsRemeasuredBy: z.number().nullable().optional(),
+          handsRemeasured: z.object({ reps: z.number(), romCm: z.number().nullable(), meanVelocityMps: z.number().nullable(), peakVelocityMps: z.number().nullable() }).nullable().optional(),
+          plateRepSpread: z.number().nullable().optional(),
         })
         .optional()
         .nullable(),

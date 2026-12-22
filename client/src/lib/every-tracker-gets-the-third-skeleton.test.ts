@@ -26,7 +26,7 @@ const hook = lib("use-av-body-tracking.ts");
 
 describe("the third skeleton runs for every native tracker", () => {
   it("starts with the saved copy, loading its reader on demand", () => {
-    expect(hook).toContain("startThirdSkeleton(blobPromise,");
+    expect(hook).toContain("startThirdSkeleton(skeletonBlob,");
     expect(hook).toContain('await import("./rtmpose-reader")');
   });
 

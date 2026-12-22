@@ -30,7 +30,7 @@ import { salvageFailedAnalysis } from "@/lib/stalled-analysis-salvage";
 import { describeSecondSkeleton, startSecondSkeleton } from "@/lib/second-skeleton-runner";
 import { cameraTunablesFor } from "@shared/camera-tunables-by-lift";
 import { startThirdSkeleton } from "@/lib/third-skeleton-runner";
-import { PLATE_READER_BUDGET_MS, PLATE_READER_RECORD_ONLY_BUDGET_MS, PLATE_READER_TRACKING_MODES, describePlateReader, startPlateReader, type PlateReaderResult } from "@/lib/plate-reader-runner";
+import { PLATE_READER_BUDGET_MS, PLATE_READER_LEAD_MAX_MS, PLATE_READER_RECORD_ONLY_BUDGET_MS, PLATE_READER_TRACKING_MODES, describePlateReader, startPlateReader, type PlateReaderResult } from "@/lib/plate-reader-runner";
 import { describeThirdSkeleton, rememberedLegMetresFrom } from "@/lib/third-skeleton";
 import type { StoredBodyModel } from "@shared/athlete-body-model";
 import { readInTurn, takeBeingRead, takesAwaitingTheirRead } from "@/lib/take-read-queue";
@@ -552,16 +552,6 @@ export function useAvBodyTracking(active: boolean, orientation?: "portrait" | "l
     // second handler only stops the browser reporting it as unhandled in the window between the
     // two, which is now long enough to matter.
     blobPromise.catch(() => {});
-    // THE SECOND SKELETON STARTS HERE, beside Apple's file read: MediaPipe reads the saved copy as
-    // soon as it exists. Loaded on demand, so MediaPipe never enters the app's first download.
-    const secondSkeleton = startSecondSkeleton(blobPromise, async (url) =>
-      (await import("./video-pose-analysis")).openPoseVideoSession(url, { severalPeople: true }),
-    );
-    // THE THIRD SKELETON (RTMPose, 2026-12-18) opens its model and the saved copy here too, so loading
-    // overlaps Apple's read; it reads once Apple's frames are in. RECORD ONLY: see third-skeleton.ts.
-    const thirdSkeleton = startThirdSkeleton(blobPromise, async (url) =>
-      (await import("./rtmpose-reader")).openRtmposeReader(url),
-    );
     // THE PLATE READER (2026-12-21) starts here too, on a lift that asked the detector for a plate:
     // the detector on the saved copy, every frame it can reach in its budget, so the plate's own
     // height can be the ruler (plate-ruler.ts). Never refuses a take.
@@ -572,6 +562,26 @@ export function useAvBodyTracking(active: boolean, orientation?: "portrait" | "l
           options?.liftName != null ? cameraTunablesFor(options.liftName).values.plateFirstLookInput : undefined,
         )
       : null;
+    // ONE CLIP READER AT A TIME WHERE THE PLATE LEADS (2026-12-22). On the first bench filmed with
+    // the plate reader, it shared the phone's video decoder with MediaPipe's and RTMPose's own
+    // reads of the same clip: it was cut short on all five sets, one set got 11 reads in a minute,
+    // and its pictures were often the one from before the seek. On a lift whose set may be read
+    // from the plate, the two skeleton readers open the clip only once the plate reader has
+    // stopped reading it. They still run, inside their own budgets (Rule #3: nothing is switched
+    // off); on every other lift all three start together exactly as before.
+    const plateLeadsHere = plateReader != null && options?.liftName != null && cameraTunablesFor(options.liftName).values.plateRulerLeads > 0;
+    const skeletonBlob = plateLeadsHere && plateReader ? Promise.all([blobPromise, plateReader.idle]).then(([ready]) => ready) : blobPromise;
+    skeletonBlob.catch(() => {});
+    // THE SECOND SKELETON STARTS HERE, beside Apple's file read: MediaPipe reads the saved copy as
+    // soon as it exists. Loaded on demand, so MediaPipe never enters the app's first download.
+    const secondSkeleton = startSecondSkeleton(skeletonBlob, async (url) =>
+      (await import("./video-pose-analysis")).openPoseVideoSession(url, { severalPeople: true }),
+    );
+    // THE THIRD SKELETON (RTMPose, 2026-12-18) opens its model and the saved copy here too, so loading
+    // overlaps Apple's read; it reads once Apple's frames are in. RECORD ONLY: see third-skeleton.ts.
+    const thirdSkeleton = startThirdSkeleton(skeletonBlob, async (url) =>
+      (await import("./rtmpose-reader")).openRtmposeReader(url),
+    );
     // The picture's size, from any frame Apple sends, for frames MediaPipe fills where Apple saw nobody.
     let frameSize: { width: number; height: number } | null = null;
 
@@ -689,6 +699,12 @@ export function useAvBodyTracking(active: boolean, orientation?: "portrait" | "l
     // failure Apple's frames come back exactly as they were, with the reason recorded.
     const liveSize = liveFrames.find((f) => f.frameWidth > 0);
     const appleFrameSize = frameSize ?? (liveSize ? { width: liveSize.frameWidth, height: liveSize.frameHeight } : null);
+    // WHERE THE PLATE LEADS, ITS READ IS COLLECTED FIRST: inside its budget, and past it (up to
+    // PLATE_READER_LEAD_MAX_MS) until the pass around the plate has covered the whole clip evenly.
+    // Only then do the skeleton readers get the clip. Never refuses: at the limit it reports what
+    // it has.
+    const plateReadEarly: PlateReaderResult | null =
+      plateReader && plateLeadsHere ? await plateReader.finish(PLATE_READER_BUDGET_MS, PLATE_READER_LEAD_MAX_MS) : null;
     const second = await secondSkeleton.finish(lifterFrames, appleFrameSize, learnedSecondSkeletonFor(options?.liftName));
     const rawFrames = second.frames;
     // THE OBJECT DETECTOR'S SURE FRAMES, marked for training (detector-teaching.ts): read off
@@ -718,10 +734,8 @@ export function useAvBodyTracking(active: boolean, orientation?: "portrait" | "l
     logDebug("CAM", describeThirdSkeleton(third));
     // THE PLATE READER REPORTS NOW, inside its own budget. Its bar path is handed to the tracker
     // beside the hands'; which one the set is read from is the tracker's decision, per lift.
-    const plateLeads = options?.liftName != null && cameraTunablesFor(options.liftName).values.plateRulerLeads > 0;
-    const plateRead: PlateReaderResult | null = plateReader
-      ? await plateReader.finish(plateLeads ? PLATE_READER_BUDGET_MS : PLATE_READER_RECORD_ONLY_BUDGET_MS)
-      : null;
+    const plateRead: PlateReaderResult | null =
+      plateReadEarly ?? (plateReader ? await plateReader.finish(PLATE_READER_RECORD_ONLY_BUDGET_MS) : null);
     if (plateRead) {
       recordingStats = { ...recordingStats, plateReader: plateRead.report };
       logDebug("CAM", describePlateReader(plateRead.report));

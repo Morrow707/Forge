@@ -270,7 +270,7 @@ describe("overwatch's decision between the plate's reading and the hands'", () =
     expect(decide({ report: null }).decision.because).toMatch(/no moving plate/);
     expect(decide({ report: { ...report, ruler: { ...ruler, followed: 300 } } as unknown as PlateReaderReport }).decision.because).toMatch(/too few reads/);
     expect(decide({ report: { ...report, ruler: { ...ruler, travelHeights: 0.1 } } as unknown as PlateReaderReport }).decision.because).toMatch(/barely moved/);
-    expect(decide({ plate: set(7, 37) }).decision.because).toMatch(/differ from the logged count/);
+    expect(decide({ plate: set(7, 37) }).decision.because).toMatch(/further from the logged count than the hands'/);
     expect(decide({ plate: set(7, 37) }).decision.acted).toBe(false);
     // A read that stopped partway through the clip saw only the first reps.
     const partway = decide({ report: { ...report, coversWholeTake: false } as unknown as PlateReaderReport, hands: set(6, 29), plate: set(3, 37) });
