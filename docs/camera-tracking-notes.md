@@ -159,6 +159,41 @@ locks, the frame by frame controls everything"), offline on the 12-21 takes, set
   480 and 32 at 640 with the same model. Not changed tonight because a filming day follows and a 480 or 640 first look costs
   2.25 or 4 times the read time, which has not been timed on a phone. The next plate-lift take must record the first pass's
   time per read (`recording.plateReader`) so the larger first look can be costed.
+- **2026-12-22 (night): LIDAR'S FLOOR READING GETS A SECOND METHOD, A SECOND LOOK AND A KEPT PICTURE; THE CAMERA LEARNS
+  THE ATHLETE'S DUMBBELLS. ALL RECORD-ONLY: NO TAKE'S NUMBER MOVES.** Scott: "Why does it matter where the phone sits? ...
+  lidars first read? It's reading the space", then "Build all in order". LiDAR's floor reading scatters about 15% between
+  takes and leads the scale, so this builds the evidence to fix it without guessing.
+  - **The floor where the feet stand** (`lidarFloorDepthAtFeet`, lidar-scene-ruler.ts): the depth picture taken at Record
+    is read at the place in the picture the ankles later stand, between cells as one over the depth (exact on a flat
+    floor), then brought up the ray to ankle height. It needs the lens height only for that small step (5% off moves it
+    under 0.5%), where the floor ruler's distance moves one for one with it. Export: `calibration.lidarFloor.
+    feetSpotAnkleDepthM` / `feetSpotFloorDepthM` / `feetSpotCellsUsed`, to hold against `distanceM`. Answers nothing when
+    the feet are unseen, outside the depth camera's view, or something stands in the cells.
+  - **The depth picture is kept with the take** (`lidarFloor.sceneGrid`, 24 by 32 depths to the centimetre, about 4KB):
+    until now a take kept three numbers read off it, so no new method could be tried on a take already filmed.
+  - **A second look** (Swift, `lastLidarRecheck`): a later take of one open camera used to reuse the first take's scan.
+    It now scans again at Record (the same pause the first take already takes, up to 1.5s; pass
+    `lidarFloorRecheck: false` to turn it off). The FIRST reading still gives the take its distance. Export:
+    `lidarFloor.recheck` (`scan`, `lensHeightOverFirst`, `distanceM`, `distanceOverFirst`, `feetSpotAnkleDepthM`,
+    `sceneGrid`). Scott approved a look at Stop; it is at Record instead because that pause is proven on the phone and a
+    new pause at Stop could collide with the next take being started while the last is read. The first take of an open
+    camera has one look only.
+  - **The athlete's own dumbbells** (`shared/held-object-memory.ts`): a take that boxed a dumbbell, kettlebell or med ball
+    and had a scale adds one reading of its length to `users.bodyModel.heldObjects["dumbbell@15.9kg"]` (server, once per
+    take, 25 readings kept, the middle is the size). Once three takes agree within 8% the phone records what that size
+    says the take's scale is: `calibration.heldObject.learned` (`sizeM`, `takes`, `settled`, `scale`, `overTakeScale`).
+    Nothing is typed. The size is taught by each take's own scale, so it is only as good as the rulers that taught it.
+  - **What to read on the next export:** `feetSpotAnkleDepthM / distanceM` on every LiDAR take (near 1 means the two
+    methods agree; which one sits nearer the OVR's scale decides which leads); `recheck.lensHeightOverFirst` across a
+    session (how much the scan itself scatters with the tripod unmoved); `heldObject.learned.overTakeScale` on the press
+    and row once three takes have taught.
+  - NO FIX: none of this has run on a phone. The Swift change was not compiled here; `verify_build` is its check, and the
+    first export must show `lidarFloor.sceneGrid` and, from the second take of an open camera, `lidarFloor.recheck`.
+  - NO FIX: no take has a saved depth picture yet, so the feet-spot reading has not been held against the OVR. Tried:
+    the method on a made-up flat floor (within 1% at 2 to 4m, both lenses). The next LiDAR takes must record
+    `sceneGrid` and `feetSpotAnkleDepthM` beside an OVR screen.
+  - Tests: `lidar-scene-ruler.test.ts` (22), `shared/held-object-memory.test.ts`,
+    `server/the-camera-learns-the-athletes-dumbbells.itest.ts` (removing the once-per-take check reds it).
 - **SHIPPED 2026-12-22 ON SCOTT'S WORD ("Actually no ship it now"): a per-lift first look for the plate reader, and the
   app-crop model.** `plateFirstLookInput` (shared/camera-tunables-by-lift.ts): 320 everywhere, 480 on Back Squat and Romanian
   Deadlift, the two lifts where the plate's reading is recorded only (`plateRulerLeads` 0). The locked look stays 320.

@@ -433,6 +433,7 @@ import {
   deleteSetTraceFile,
   deleteAthleteTraceDir,
 } from "./set-trace-files";
+import { heldObjectKey, learnHeldObject, type HeldObjectMemory } from "@shared/held-object-memory";
 import { learnFromTake, learnFromTakeForLift, learnSkeletonFromTake, markTakeTaught, takeAlreadyTaught, takeTeachingKey, type BodyModelWithHistory } from "./body-model-learning";
 import { scaleSourceIsAnchored, type AnchoredScaleSource } from "@shared/load-velocity-profile";
 import { LBS_PER_KG } from "@shared/weight-units";
@@ -25584,6 +25585,7 @@ ${catalog}`;
                   calibration?: {
                     scaleSource?: string | null;
                     bodySkeleton?: { taught?: { metres?: Record<string, number> | null; source?: string | null; lift?: string | null } | null } | null;
+                    heldObject?: { label?: string | null; loadKg?: number | null; longEdgeAtTakeScaleM?: number | null; longEdgeSpread?: number | null } | null;
                   };
                 }
               | null
@@ -25613,6 +25615,27 @@ ${catalog}`;
                 if (next) await tx.update(users).set({ bodyModel: markTakeTaught(next, key) }).where(eq(users.id, athleteId));
               } catch (err) {
                 console.error("Could not fold limb measurements into the athlete's skeleton", err);
+              }
+            }
+            // THE ATHLETE'S OWN DUMBBELLS (shared/held-object-memory.ts): a take that boxed the
+            // object in the hand adds one reading of its length to the camera's memory of that
+            // object at that weight. Its own write, once per take, best-effort like the bones.
+            const held = d?.calibration?.heldObject;
+            const heldKey = heldObjectKey(held?.label, held?.loadKg);
+            if (held && heldKey && held.longEdgeAtTakeScaleM != null) {
+              try {
+                const [current] = await tx.select({ bodyModel: users.bodyModel }).from(users).where(eq(users.id, athleteId));
+                const model = (current?.bodyModel ?? null) as (BodyModelWithHistory & { heldObjects?: HeldObjectMemory }) | null;
+                const key = takeTeachingKey("heldObject", input.date, exerciseKey, s.setNumber, { [heldKey]: held.longEdgeAtTakeScaleM });
+                const learned = takeAlreadyTaught(model, key) ? null : learnHeldObject(model?.heldObjects, heldKey, held);
+                if (learned) {
+                  await tx
+                    .update(users)
+                    .set({ bodyModel: markTakeTaught({ ...(model ?? {}), heldObjects: learned }, key) })
+                    .where(eq(users.id, athleteId));
+                }
+              } catch (err) {
+                console.error("Could not fold the held object's size into the camera's memory", err);
               }
             }
             if (!d?.limbMeasurementsM) continue;

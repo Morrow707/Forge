@@ -9584,3 +9584,11 @@ knows Smith Machine, Safety Squat Bar, Flywheel, GHD, Stability Ball, Slider, Hu
   person's path is recorded when several are in view. The legs are pinned again from today's sets
   (`the-legs-of-12-21-hold-until-they-are-filmed-again.test.ts`); the 12-17 pin stays. Four NO FIX lines on the board (RDL
   scatter, box jump hip peak, squat mean, a person crossing in front). Not run on a phone.
+- **2026-12-22: LIDAR'S FLOOR READING IS BEING CHECKED THREE WAYS, AND THE CAMERA LEARNS THE ATHLETE'S DUMBBELLS. ALL
+  RECORD-ONLY. READ THE STATUS BOARD ENTRY FIRST.** (1) `lidarFloorDepthAtFeet` reads the floor's depth at the feet
+  straight off the Record depth picture (`lidarFloor.feetSpotAnkleDepthM`, beside `distanceM`). (2) The depth picture
+  is saved with the take (`lidarFloor.sceneGrid`). (3) A later take of one open camera scans the floor again at Record
+  (`lidarFloor.recheck`); the first scan still gives the distance. Not at Stop: a new camera pause there is unproven and
+  could collide with the next take. (4) `shared/held-object-memory.ts`: each take teaches the size of the dumbbell at
+  that weight into `users.bodyModel.heldObjects`, once per take; the phone records the scale that size gives
+  (`calibration.heldObject.learned`). None of it votes until it is scored against the OVR. Not run on a phone.

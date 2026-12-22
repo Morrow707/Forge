@@ -1,5 +1,6 @@
 import { decideByPlateRuler, describePlateRulerDecision, type PlateRulerDecision } from "@/lib/plate-ruler-read";
 import { heldObjectSize, type BoxOnFrame, type HeldObjectSize } from "@/lib/held-object-size";
+import { heldObjectKey, readHeldObject, type HeldObjectMemory } from "@shared/held-object-memory";
 import { decideByHandoff, describeHandoffDecision, handoffFrameLog, readTakeByHandoff, traceSourceOf, type HandoffDecision, type HandoffFrame } from "@/lib/frame-handoff-read";
 import { PLATE_DIAMETER_M } from "@/lib/plate-ruler";
 import { IMAGE_VERTICAL_AXIS } from "@/lib/bar-tracking";
@@ -40,7 +41,7 @@ import {
 import { framesAtTheLift, measureLegVisibility, measureLimbsInMetres, measureLimbSpansInUnits, type LegVisibility } from "@/lib/measure-limbs";
 import { measureBodyLoss } from "@/lib/body-loss";
 import { lidarFloorScale, type LidarFloorScan } from "@/lib/lidar-floor-ruler";
-import { lensRecord, sceneRecord } from "@/lib/lidar-floor-witness";
+import { lensRecord, lidarRecheckOf, sceneRecord } from "@/lib/lidar-floor-witness";
 import { DEPTH_RULER_BIAS, DEPTH_RULER_UNCERTAINTY, body3DScaleFromFrames, depthRulerScale, fovDegFromActiveFormat } from "@/lib/body-3d-ruler";
 import { measureAxisForeshortening } from "@/lib/axis-foreshortening";
 import { ASSUMED_STATURE_IN, body3DCandidate } from "@/lib/body-scale-fallback";
@@ -1212,6 +1213,9 @@ export function AvBarTrackerDialog({
       lidarFloor?: LidarFloorScan;
       lidarFloorUnavailableBecause?: string;
       lidarScene?: import("@/lib/native-av-preview").AvLidarScene;
+      lidarRecheck?: import("@/lib/lidar-floor-ruler").LidarFloorScan;
+      lidarRecheckUnavailableBecause?: string;
+      lidarRecheckScene?: import("@/lib/native-av-preview").AvLidarScene;
     },
     uploadPromise: Promise<{ status: "uploaded"; url: string } | { status: "queued" }> | null,
     forSetNumber: number,
@@ -1608,6 +1612,7 @@ export function AvBarTrackerDialog({
     const lidarRuler = lidarFloorScale({
       scan: recordingStats.lidarFloor ?? null,
       scene: recordingStats.lidarScene ?? null,
+      recheck: lidarRecheckOf(recordingStats),
       pitchDeg: recordingStats.cameraPitchDeg ?? null,
       rollDeg: recordingStats.cameraRollDeg ?? null,
       fovDeg: lidarFovDeg,
@@ -3173,7 +3178,22 @@ export function AvBarTrackerDialog({
     const metrics = handoffDecided.metrics;
     calibrationDiagnostics.frameHandoff = { ...handoffDecided.decision, frames: handoffFrameLog(handoffFrames, handoffRead) };
     // How big the held object was boxed, in pixels and at this take's scale. Recorded; votes in nothing.
-    calibrationDiagnostics.heldObject = heldObjectSize(objectBoxes, coreMlTrackingMode ?? null, scaleFactor ?? null);
+    const heldSize = heldObjectSize(objectBoxes, coreMlTrackingMode ?? null, scaleFactor ?? null);
+    // THE ATHLETE'S OWN DUMBBELL, FROM THE CAMERA'S MEMORY (shared/held-object-memory.ts): what its
+    // learned length says this take's scale is, beside the scale the take used. Recorded only.
+    const heldKey = heldObjectKey(coreMlTrackingMode ?? null, loadKg ?? null);
+    calibrationDiagnostics.heldObject = heldSize
+      ? {
+          ...heldSize,
+          loadKg: loadKg ?? null,
+          learned: readHeldObject(
+            (bodyModel as { heldObjects?: HeldObjectMemory } | null | undefined)?.heldObjects,
+            heldKey,
+            heldSize.longEdgePx,
+            scaleFactor ?? null,
+          ),
+        }
+      : null;
     logDebug("CAM", describeHandoffDecision(handoffDecided.decision));
     if (!metrics) {
       // "MAKE SURE THE BAR STAYS IN FRAME" WAS A GUESS, AND ON A REAL TAKE IT WAS WRONG.

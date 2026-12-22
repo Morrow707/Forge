@@ -11479,6 +11479,28 @@ export const trackingDiagnosticsSchema = z.object({
             })
             .optional()
             .nullable(),
+          recheck: z
+            .object({
+              scan: z.object({ cameraHeightM: z.number(), floorShare: z.number(), spreadM: z.number(), frames: z.number() }).optional().nullable(),
+              unavailableBecause: z.string().max(200).optional().nullable(),
+              lensHeightOverFirst: z.number().optional().nullable(),
+              distanceM: z.number().optional().nullable(),
+              distanceOverFirst: z.number().optional().nullable(),
+              feetSpotAnkleDepthM: z.number().optional().nullable(),
+              sceneGrid: z
+            .object({
+              cols: z.number(),
+              rows: z.number(),
+              depthsM: z.array(z.number()).max(2000),
+              tanHalfAcross: z.number(),
+              tanHalfDown: z.number(),
+              frames: z.number(),
+            })
+            .optional()
+            .nullable(),
+            })
+            .optional()
+            .nullable(),
           floorRefusedBecause: z.string().max(60).optional().nullable(),
           uncertaintyFraction: z.number().optional().nullable(),
           /** The lift's learned LiDAR version applied to this reading, and the scale before it (shared/lidar-learning.ts). */
@@ -11540,6 +11562,19 @@ export const trackingDiagnosticsSchema = z.object({
           shortEdgePx: z.number(),
           longEdgeSpread: z.number(),
           longEdgeAtTakeScaleM: z.number().nullable(),
+          loadKg: z.number().optional().nullable(),
+          learned: z
+            .object({
+              key: z.string().max(60),
+              sizeM: z.number(),
+              takes: z.number(),
+              spread: z.number(),
+              settled: z.boolean(),
+              scale: z.number().nullable(),
+              overTakeScale: z.number().nullable(),
+            })
+            .optional()
+            .nullable(),
         })
         .optional()
         .nullable(),

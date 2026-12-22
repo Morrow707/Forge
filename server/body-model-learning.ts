@@ -155,7 +155,7 @@ export function learnSkeletonFromTake(
 export const MAX_TAUGHT_TAKE_KEYS = 600;
 
 export function takeTeachingKey(
-  store: "skeleton" | "memory",
+  store: "skeleton" | "memory" | "heldObject",
   date: string,
   exerciseKey: string,
   setNumber: number,

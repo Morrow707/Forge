@@ -202,6 +202,10 @@ export type AvAnalysisResult = {
   lidarFloor?: { cameraHeightM: number; floorShare: number; spreadM: number; frames: number };
   lidarFloorUnavailableBecause?: string;
   lidarScene?: AvLidarScene;
+  /** A second floor look taken at this take's Record, when the first came from an earlier take. */
+  lidarRecheck?: { cameraHeightM: number; floorShare: number; spreadM: number; frames: number };
+  lidarRecheckUnavailableBecause?: string;
+  lidarRecheckScene?: AvLidarScene;
   /** The 0.5x-with-LiDAR test (AvMultiCamProbe in AvBodyTrackingPlugin.swift). Records only. */
   multiCam?: AvMultiCamReport;
   liveFallbackReason?: string;
@@ -408,6 +412,9 @@ interface AvBodyTrackingPlugin {
     lidarFloor?: { cameraHeightM: number; floorShare: number; spreadM: number; frames: number };
     lidarFloorUnavailableBecause?: string;
     lidarScene?: AvLidarScene;
+    lidarRecheck?: { cameraHeightM: number; floorShare: number; spreadM: number; frames: number };
+    lidarRecheckUnavailableBecause?: string;
+    lidarRecheckScene?: AvLidarScene;
     multiCam?: AvMultiCamReport;
   }>;
   /** A smaller copy for upload -- see stopAvRecording. Resolves the ORIGINAL path with
@@ -586,6 +593,10 @@ export type AvCameraTilt = {
   lidarFloorUnavailableBecause?: string;
   /** LiDAR's depth picture of the scene from the same scan. */
   lidarScene?: AvLidarScene;
+  /** A second floor look taken at this take's Record (AvBodyTrackingPlugin.swift, lastLidarRecheck). */
+  lidarRecheck?: { cameraHeightM: number; floorShare: number; spreadM: number; frames: number };
+  lidarRecheckUnavailableBecause?: string;
+  lidarRecheckScene?: AvLidarScene;
   /** The 0.5x-with-LiDAR test: what the phone says it can run together, and one live try. */
   multiCam?: AvMultiCamReport;
 };
@@ -627,9 +638,25 @@ export type AvMultiCamReport = {
 };
 
 export async function stopAvRecordingToPath(): Promise<{ path: string; uploadPath?: string; tilt: AvCameraTilt }> {
-  const { path, uploadPath, cameraPitchDeg, cameraRollDeg, cameraTiltSamples, lidarFloor, lidarFloorUnavailableBecause, lidarScene, multiCam } =
-    await AvBodyTracking.stopRecording();
-  return { path, uploadPath, tilt: { cameraPitchDeg, cameraRollDeg, cameraTiltSamples, lidarFloor, lidarFloorUnavailableBecause, lidarScene, multiCam } };
+  const { path, uploadPath, ...tilt } = await AvBodyTracking.stopRecording();
+  const { cameraPitchDeg, cameraRollDeg, cameraTiltSamples, lidarFloor, lidarFloorUnavailableBecause, lidarScene, multiCam } = tilt;
+  const { lidarRecheck, lidarRecheckUnavailableBecause, lidarRecheckScene } = tilt;
+  return {
+    path,
+    uploadPath,
+    tilt: {
+      cameraPitchDeg,
+      cameraRollDeg,
+      cameraTiltSamples,
+      lidarFloor,
+      lidarFloorUnavailableBecause,
+      lidarScene,
+      lidarRecheck,
+      lidarRecheckUnavailableBecause,
+      lidarRecheckScene,
+      multiCam,
+    },
+  };
 }
 
 /** Turns a stopped recording's path into the Blob a coach watches.

@@ -1677,6 +1677,12 @@ public class AvBodyTrackingPlugin: CAPPlugin, CAPBridgedPlugin, AVCaptureFileOut
     /// from the floor result because a scan that saw no floor still saw the scene.
     private var lastLidarScene: AvLidarFloorScan.Scene?
     private var cachedLidarScene: (session: AVCaptureSession, scene: AvLidarFloorScan.Scene)?
+    /// THE SECOND LOOK (2026-12-22). A later take of one open camera used to reuse the first
+    /// take's floor reading and never look again, so nothing could say whether that one reading
+    /// was a good one. It now scans again at Record, with the athlete at the phone and the floor
+    /// clear, exactly as the first take did. The FIRST reading still gives the take its distance
+    /// (no number moves); the new one is sent beside it so the two can be held against each other.
+    private var lastLidarRecheck: (result: AvLidarFloorScan.Result?, note: String, scene: AvLidarFloorScan.Scene?)?
 
     @objc func startRecording(_ call: CAPPluginCall) {
         guard let movieOutput = self.movieOutput else {
@@ -1689,11 +1695,17 @@ public class AvBodyTrackingPlugin: CAPPlugin, CAPBridgedPlugin, AVCaptureFileOut
         }
         lastLidarScan = nil
         lastLidarScene = nil
+        lastLidarRecheck = nil
+        var recheckOnly = false
         if call.getBool("lidarFloorScan") == true, let cached = cachedLidarScan, cached.session === self.session {
             lastLidarScan = (cached.result, "reused from this camera session")
             if let scene = cachedLidarScene, scene.session === self.session { lastLidarScene = scene.scene }
-            beginRecording(call)
-            return
+            // Look again unless the caller says not to, or a scan is already under way.
+            guard call.getBool("lidarFloorRecheck") != false, AvLidarFloorScan.isAvailable, activeLidarScan == nil else {
+                beginRecording(call)
+                return
+            }
+            recheckOnly = true
         }
         // THE FOURTH SYSTEM'S ONE READING -- see AvLidarFloorScan. Only when the caller asks and
         // the phone has LiDAR; the main session pauses for the scan (two sessions cannot hold the
@@ -1714,7 +1726,8 @@ public class AvBodyTrackingPlugin: CAPPlugin, CAPBridgedPlugin, AVCaptureFileOut
         let savedMaxDuration = device?.activeVideoMaxFrameDuration
         let scan = AvLidarFloorScan(motion: motionManager, portrait: captureOrientation == .portrait)
         activeLidarScan = scan
-        logDiag("lidar: measuring the floor before recording")
+        let isRecheck = recheckOnly
+        logDiag(isRecheck ? "lidar: looking at the floor again before recording" : "lidar: measuring the floor before recording")
         Self.sessionQueue.async {
             session.stopRunning()
             scan.run(timeout: Self.lidarScanTimeoutSeconds) { result, note in
@@ -1784,6 +1797,19 @@ public class AvBodyTrackingPlugin: CAPPlugin, CAPBridgedPlugin, AVCaptureFileOut
                             } catch {
                                 self.logDiag("lidar: could not restore the filming format: \(error.localizedDescription)")
                             }
+                        }
+                        if isRecheck {
+                            // The first reading stays the take's reading; this one rides beside it.
+                            self.lastLidarRecheck = (result, note, scan.scene)
+                            if let r = result {
+                                self.logDiag(String(
+                                    format: "lidar: second look, camera %.3fm above the floor (floor %.0f%% of view, spread %.3fm)",
+                                    r.cameraHeightM, r.floorShare * 100, r.spreadM))
+                            } else {
+                                self.logDiag("lidar: second look found no floor -- \(note)")
+                            }
+                            self.beginRecording(call)
+                            return
                         }
                         if let scene = scan.scene {
                             self.lastLidarScene = scene
@@ -2082,6 +2108,28 @@ public class AvBodyTrackingPlugin: CAPPlugin, CAPBridgedPlugin, AVCaptureFileOut
                     "tanHalfDown": (scene.tanHalfDown * 10000).rounded() / 10000,
                     "frames": scene.frames,
                 ]
+            }
+            if let again = self.lastLidarRecheck {
+                if let r = again.result {
+                    result["lidarRecheck"] = [
+                        "cameraHeightM": (r.cameraHeightM * 1000).rounded() / 1000,
+                        "floorShare": (r.floorShare * 1000).rounded() / 1000,
+                        "spreadM": (r.spreadM * 1000).rounded() / 1000,
+                        "frames": r.frames,
+                    ]
+                } else {
+                    result["lidarRecheckUnavailableBecause"] = again.note
+                }
+                if let scene = again.scene {
+                    result["lidarRecheckScene"] = [
+                        "cols": scene.cols,
+                        "rows": scene.rows,
+                        "depthsM": scene.depthsM.map { ($0 * 100).rounded() / 100 },
+                        "tanHalfAcross": (scene.tanHalfAcross * 10000).rounded() / 10000,
+                        "tanHalfDown": (scene.tanHalfDown * 10000).rounded() / 10000,
+                        "frames": scene.frames,
+                    ]
+                }
             }
             // The 0.5x-with-LiDAR test: what this phone says it can do, and the live try once a
             // launch has run one (AvMultiCamProbe). Records only.

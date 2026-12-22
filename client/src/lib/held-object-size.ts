@@ -14,6 +14,8 @@
  * same sum can be done with the instrument that would vote: the box's long and short edge in
  * picture pixels and, at the take's scale, in metres. It records and votes in nothing.
  */
+import type { HeldObjectLearnedReading } from "@shared/held-object-memory";
+
 export type BoxOnFrame = { width: number; height: number; confidence: number; frameWidth: number; frameHeight: number; held?: boolean };
 
 export type HeldObjectSize = {
@@ -29,6 +31,10 @@ export type HeldObjectSize = {
   longEdgeSpread: number;
   /** The long edge at this take's scale, metres. Null when the take had no scale. */
   longEdgeAtTakeScaleM: number | null;
+  /** The weight on the object this take, so the server can file the reading under the right object. */
+  loadKg?: number | null;
+  /** What the camera's memory of this object says (shared/held-object-memory.ts). Recorded; votes in nothing. */
+  learned?: HeldObjectLearnedReading | null;
 };
 
 /** A box the detector was this sure of counts. */

@@ -2,7 +2,8 @@ import { describe, it, expect } from "vitest";
 import { lidarFloorDepthAtFeet, lidarSceneDistance, LIDAR_SCENE_RULER_UNCERTAINTY } from "./lidar-scene-ruler";
 import { lidarFloorScale } from "./lidar-floor-ruler";
 import type { AvLidarScene, PoseFrame } from "./native-av-preview";
-import { sceneRecord } from "./lidar-floor-witness";
+import { lidarRecheckOf, sceneRecord } from "./lidar-floor-witness";
+import { readFileSync } from "node:fs";
 import { trackingDiagnosticsSchema } from "@shared/schema";
 
 /**
@@ -241,5 +242,72 @@ describe("the floor's depth where the feet stand, read off the depth picture", (
     expect((kept.sceneGrid as { depthsM: number[] }).depthsM).toHaveLength(COLS * ROWS);
     // A picture that is not the size it says it is is not stored.
     expect(sceneRecord({ sceneGrid: { ...floorScene(), cols: COLS + 1 } }).sceneGrid).toBeNull();
+  });
+});
+
+/**
+ * THE SECOND LOOK AT THE FLOOR (2026-12-22). On a later take of one open camera the phone scans
+ * the floor again at Record. The first look still gives the take its distance; the second is read
+ * by the same methods and recorded beside it.
+ */
+describe("a second look at the floor, on a later take of one open camera", () => {
+  const SCAN = { cameraHeightM: LENS_M, floorShare: 0.4, spreadM: 0.01, frames: SCAN_FRAMES };
+  const AGAIN = { ...SCAN, cameraHeightM: LENS_M * LENS_HEIGHT_OFF_BY };
+  const THREE_DECIMALS = 3;
+  const base = () => ({
+    scan: SCAN,
+    scene: floorScene(),
+    pitchDeg: 0,
+    rollDeg: 0,
+    fovDeg: WIDE_FOV_DEG,
+    frames: ankleFrames(BENCH_M, WIDE_FOV_DEG),
+    heightIn: null,
+  });
+
+  it("is read by the same methods and moves no number of the take", () => {
+    const alone = lidarFloorScale(base());
+    const both = lidarFloorScale({ ...base(), recheck: { scan: AGAIN, scene: floorScene(AGAIN.cameraHeightM) } });
+    expect(alone.reading).not.toBeNull();
+    expect(both.reading).toEqual(alone.reading);
+    expect(alone.recheck).toBeNull();
+    expect(both.recheck!.lensHeightOverFirst).toBeCloseTo(LENS_HEIGHT_OFF_BY, THREE_DECIMALS);
+    // A lens read 5% higher puts the same feet about 5% farther away by the floor ruler ...
+    expect(both.recheck!.distanceOverFirst).toBeGreaterThan(1 + ONE_PERCENT);
+    // ... and the picture's own floor at the feet says how far that second scan really saw them.
+    expect(both.recheck!.feetSpot!.ankleDepthM / both.recheck!.distanceM!).toBeCloseTo(1, TWO_DECIMALS);
+  });
+
+  it("says why when the second look found no floor, and is absent on a take that had its own first look", () => {
+    const none = lidarFloorScale({ ...base(), recheck: lidarRecheckOf({ lidarRecheckUnavailableBecause: "saw no floor" }) });
+    expect(none.recheck).toMatchObject({ scan: null, unavailableBecause: "saw no floor", distanceM: null, lensHeightOverFirst: null });
+    expect(lidarRecheckOf({})).toBeNull();
+    expect(lidarRecheckOf(null)).toBeNull();
+  });
+
+  it("survives the save", () => {
+    const ruler = lidarFloorScale({ ...base(), recheck: lidarRecheckOf({ lidarRecheck: AGAIN, lidarRecheckScene: floorScene(AGAIN.cameraHeightM) }) });
+    const record = sceneRecord(ruler);
+    const calibration = trackingDiagnosticsSchema.shape.calibration.unwrap().unwrap();
+    const kept = calibration.partial().parse({
+      lidarFloor: { scan: null, unavailableBecause: null, scale: null, distanceM: null, framesUsed: null, ankleHeightM: null, refusedBecause: null, fovDeg: null, ratioTo: {}, ...record },
+    }).lidarFloor as { recheck: Record<string, unknown> };
+    expect(kept.recheck).toEqual(record.recheck);
+    expect(kept.recheck.distanceOverFirst).toBeGreaterThan(1);
+  });
+
+  it("on the phone, the second look never replaces the first reading (the Swift source, comments stripped)", () => {
+    const swift = readFileSync("ios/App/App/AvBodyTrackingPlugin.swift", "utf8")
+      .split("\n")
+      .filter((line) => !line.trim().startsWith("//"))
+      .join("\n");
+    const branch = swift.indexOf("if isRecheck {");
+    const firstWrite = swift.indexOf("self.lastLidarScan = (r, note)");
+    expect(branch).toBeGreaterThan(0);
+    // The second look's branch comes before the code that stores a first reading, and leaves by itself.
+    expect(branch).toBeLessThan(firstWrite);
+    const body = swift.slice(branch, firstWrite);
+    expect(body).toContain("self.lastLidarRecheck = (result, note, scan.scene)");
+    expect(body).toContain("self.beginRecording(call)\n                            return");
+    expect(body).not.toContain("cachedLidarScan =");
   });
 });

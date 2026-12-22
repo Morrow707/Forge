@@ -48,7 +48,8 @@ describe("the 0.5x-with-LiDAR test", () => {
     const hook = readFileSync(new URL("./use-av-body-tracking.ts", import.meta.url), "utf8");
     expect(hook).toMatch(/tilt\.multiCam\)/);
     const preview = readFileSync(new URL("./native-av-preview.ts", import.meta.url), "utf8");
-    expect(preview).toMatch(/lidarScene, multiCam \} \}/);
+    // Inside the `tilt` object stopRecording's answer is handed back in, whatever sits beside it.
+    expect(preview).toMatch(/tilt: \{[^}]*\bmultiCam\b[^}]*\}/);
   });
 
   // Build 982, 2026-12-18: run at the first take of a launch with the camera on 1x, the live try

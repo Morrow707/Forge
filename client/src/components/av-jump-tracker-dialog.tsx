@@ -24,7 +24,7 @@ import { AvCameraChrome } from "@/components/av-camera-chrome";
 import { visionJointsToWorldLandmarks, visionBoxTopToWorldY } from "@/lib/vision-body-landmarks";
 import { bodyScaleFallbacks, lastResortScale } from "@/lib/body-scale-fallback";
 import { lidarFloorScale, type LidarFloorScan } from "@/lib/lidar-floor-ruler";
-import { lensRecord, sceneRecord } from "@/lib/lidar-floor-witness";
+import { lensRecord, lidarRecheckOf, sceneRecord } from "@/lib/lidar-floor-witness";
 import { fovDegFromActiveFormat } from "@/lib/body-3d-ruler";
 import {
   deriveJumpPoint, deriveHipPoint,
@@ -372,6 +372,9 @@ export function AvJumpTrackerDialog({
       lidarFloor?: LidarFloorScan;
       lidarFloorUnavailableBecause?: string;
       lidarScene?: import("@/lib/native-av-preview").AvLidarScene;
+      lidarRecheck?: import("@/lib/lidar-floor-ruler").LidarFloorScan;
+      lidarRecheckUnavailableBecause?: string;
+      lidarRecheckScene?: import("@/lib/native-av-preview").AvLidarScene;
     },
     uploadPromise: Promise<{ status: "uploaded"; url: string } | { status: "queued" }> | null,
     forSetNumber: number,
@@ -457,6 +460,7 @@ export function AvJumpTrackerDialog({
     const lidarRuler = lidarFloorScale({
       scan: recordingStats.lidarFloor ?? null,
       scene: recordingStats.lidarScene ?? null,
+      recheck: lidarRecheckOf(recordingStats),
       pitchDeg: recordingStats.cameraPitchDeg ?? null,
       rollDeg: recordingStats.cameraRollDeg ?? null,
       fovDeg: lidarFovDeg,

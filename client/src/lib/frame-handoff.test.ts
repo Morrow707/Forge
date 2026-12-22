@@ -400,6 +400,7 @@ describe("the held object's boxed size is recorded on every bar take", () => {
     const calibration = trackingDiagnosticsSchema.shape.calibration.unwrap().unwrap();
     expect(calibration.partial().parse({ heldObject: size }).heldObject).toEqual(size);
     const dialog = readFileSync(resolve(__dirname, "../components/av-bar-tracker-dialog.tsx"), "utf8");
-    expect(dialog).toContain("calibrationDiagnostics.heldObject = heldObjectSize(objectBoxes,");
+    expect(dialog).toContain("heldObjectSize(objectBoxes,");
+    expect(dialog).toContain("calibrationDiagnostics.heldObject = heldSize");
   });
 });

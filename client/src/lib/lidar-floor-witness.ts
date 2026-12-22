@@ -25,6 +25,9 @@ export type LidarFloorCapture = {
   lidarFloor?: LidarFloorScan;
   lidarFloorUnavailableBecause?: string;
   lidarScene?: AvLidarScene;
+  lidarRecheck?: LidarFloorScan;
+  lidarRecheckUnavailableBecause?: string;
+  lidarRecheckScene?: AvLidarScene;
   cameraPitchDeg?: number;
   cameraRollDeg?: number;
 };
@@ -65,6 +68,7 @@ export function lidarFloorWitness(input: {
     feetStayOnTheFloor: input.feetStayOnTheFloor,
     standsTall: input.standsTall ?? input.standsUpright,
     scene: input.recording?.lidarScene ?? null,
+    recheck: lidarRecheckOf(input.recording),
   });
   const reading = ruler.reading;
   const learned = reading ? applyLearnedLidar(reading, input.exercise, undefined, lidarReadAtOf(reading), lidarLensOf(fovDeg)) : null;
@@ -111,10 +115,32 @@ export function sceneRecord(ruler: {
   scene?: { distanceM: number; cellsUsed: number; medianInWindowM: number } | null;
   floorRefusedBecause?: string | null;
   feetSpot?: { floorDepthM: number; ankleDepthM: number; cellsUsed: number; framesUsed: number } | null;
-  sceneGrid?: { cols: number; rows: number; depthsM: number[]; tanHalfAcross: number; tanHalfDown: number; frames: number } | null;
+  sceneGrid?: SceneGrid | null;
+  recheck?: {
+    scan: { cameraHeightM: number; floorShare: number; spreadM: number; frames: number } | null | undefined;
+    unavailableBecause: string | null;
+    lensHeightOverFirst: number | null;
+    distanceM: number | null;
+    distanceOverFirst: number | null;
+    feetSpot: { floorDepthM: number; ankleDepthM: number; cellsUsed: number; framesUsed: number } | null;
+    sceneGrid: SceneGrid | null;
+  } | null;
 }) {
-  const grid = ruler.sceneGrid;
+  const again = ruler.recheck;
   return {
+    // THE SECOND LOOK AT THE FLOOR (2026-12-22), on a later take of one open camera: what it found
+    // and the distance it would have given, beside the first look's. Recorded, never voting.
+    recheck: again
+      ? {
+          scan: again.scan ?? null,
+          unavailableBecause: again.unavailableBecause,
+          lensHeightOverFirst: again.lensHeightOverFirst != null ? round3(again.lensHeightOverFirst) : null,
+          distanceM: again.distanceM != null ? round3(again.distanceM) : null,
+          distanceOverFirst: again.distanceOverFirst != null ? round3(again.distanceOverFirst) : null,
+          feetSpotAnkleDepthM: again.feetSpot ? round3(again.feetSpot.ankleDepthM) : null,
+          sceneGrid: storedGrid(again.sceneGrid),
+        }
+      : null,
     sceneDistanceM: ruler.scene ? round3(ruler.scene.distanceM) : null,
     sceneMedianInWindowM: ruler.scene ? round3(ruler.scene.medianInWindowM) : null,
     sceneCellsUsed: ruler.scene?.cellsUsed ?? null,
@@ -127,17 +153,20 @@ export function sceneRecord(ruler: {
     // THE DEPTH PICTURE ITSELF, numbers only (2026-12-22). Until now a take kept three numbers
     // read off it and threw the picture away, so no new way of reading it could be tried on a take
     // already filmed. About 770 depths to the centimetre.
-    sceneGrid:
-      grid && grid.cols > 0 && grid.rows > 0 && grid.depthsM.length === grid.cols * grid.rows && grid.depthsM.length <= MAX_SCENE_CELLS
-        ? {
-            cols: grid.cols,
-            rows: grid.rows,
-            depthsM: grid.depthsM.map((z) => (Number.isFinite(z) && z > 0 ? Math.round(z * CENTIMETRES) / CENTIMETRES : 0)),
-            tanHalfAcross: grid.tanHalfAcross,
-            tanHalfDown: grid.tanHalfDown,
-            frames: grid.frames,
-          }
-        : null,
+    sceneGrid: storedGrid(ruler.sceneGrid),
+  };
+}
+type SceneGrid = { cols: number; rows: number; depthsM: number[]; tanHalfAcross: number; tanHalfDown: number; frames: number };
+/** The depth picture as it is stored: depths to the centimetre, and only a picture that is the size it says it is. */
+function storedGrid(grid: SceneGrid | null | undefined): SceneGrid | null {
+  if (!grid || !(grid.cols > 0 && grid.rows > 0) || grid.depthsM.length !== grid.cols * grid.rows || grid.depthsM.length > MAX_SCENE_CELLS) return null;
+  return {
+    cols: grid.cols,
+    rows: grid.rows,
+    depthsM: grid.depthsM.map((z) => (Number.isFinite(z) && z > 0 ? Math.round(z * CENTIMETRES) / CENTIMETRES : 0)),
+    tanHalfAcross: grid.tanHalfAcross,
+    tanHalfDown: grid.tanHalfDown,
+    frames: grid.frames,
   };
 }
 const CENTIMETRES = 100;
@@ -153,5 +182,25 @@ export function lensRecord(
     lensHeightFrom: reading?.lensHeightFrom ?? null,
     lensHeightFromStandingM: reading?.lensHeightFromStandingM != null ? round3(reading.lensHeightFromStandingM) : null,
     scanOverStandingRatio: reading?.scanOverStandingRatio != null ? round3(reading.scanOverStandingRatio) : null,
+  };
+}
+
+/** The second floor look the phone sent with this take, as the floor ruler takes it; null when the
+ *  take's floor reading was its own first look. */
+export function lidarRecheckOf(
+  recording:
+    | {
+        lidarRecheck?: { cameraHeightM: number; floorShare: number; spreadM: number; frames: number };
+        lidarRecheckUnavailableBecause?: string;
+        lidarRecheckScene?: SceneGrid;
+      }
+    | null
+    | undefined,
+) {
+  if (!recording || (!recording.lidarRecheck && !recording.lidarRecheckUnavailableBecause && !recording.lidarRecheckScene)) return null;
+  return {
+    scan: recording.lidarRecheck ?? null,
+    scene: recording.lidarRecheckScene ?? null,
+    unavailableBecause: recording.lidarRecheckUnavailableBecause ?? null,
   };
 }

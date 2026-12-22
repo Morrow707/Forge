@@ -808,6 +808,16 @@ export type TrackingDiagnostics = {
       feetSpotAnkleDepthM?: number | null;
       feetSpotCellsUsed?: number | null;
       sceneGrid?: { cols: number; rows: number; depthsM: number[]; tanHalfAcross: number; tanHalfDown: number; frames: number } | null;
+      /** A second look at the floor at this take's Record, beside the first: recorded, never voting. */
+      recheck?: {
+        scan?: { cameraHeightM: number; floorShare: number; spreadM: number; frames: number } | null;
+        unavailableBecause?: string | null;
+        lensHeightOverFirst?: number | null;
+        distanceM?: number | null;
+        distanceOverFirst?: number | null;
+        feetSpotAnkleDepthM?: number | null;
+        sceneGrid?: { cols: number; rows: number; depthsM: number[]; tanHalfAcross: number; tanHalfDown: number; frames: number } | null;
+      } | null;
       floorRefusedBecause?: string | null;
       uncertaintyFraction?: number | null;
       /** The lift's learned LiDAR version applied, and the scale before it (shared/lidar-learning.ts). */
