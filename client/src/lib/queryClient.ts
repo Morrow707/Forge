@@ -318,8 +318,17 @@ export const persister = createSyncStoragePersister({
   // (client/src/entry-prerender.tsx), where there is no window; the persister then persists
   // nothing, which is what a render with no browser should do.
   storage: typeof window === "undefined" ? undefined : window.localStorage,
-  key: "forge-query-cache",
+  key: "forge-query-cache", // QUERY_CACHE_STORAGE_KEY
 });
+
+/** The workout screen's day read: `[<api base>/day, assignmentId, programDayId, date]`. */
+export function isWorkoutDayQuery(queryKey: readonly unknown[]): boolean {
+  const head = queryKey[0];
+  return typeof head === "string" && head.endsWith("/day");
+}
+
+/** The key the saved query cache lives under; offline-queue.ts clears it when a set needs the room. */
+export const QUERY_CACHE_STORAGE_KEY = "forge-query-cache";
 
 export const persistOptions = {
   persister,
@@ -346,7 +355,14 @@ export const persistOptions = {
     // reload/cold-launch asking the server fresh -- one cheap GET, and
     // the one query in the app where "instant paint from a maybe-stale
     // cache" is worse than the loading spinner it would otherwise skip.
+    //
+    // THE WORKOUT DAY IS NOT SAVED HERE EITHER (2026-12-22). A day's read carries every set's
+    // camera record, 80 to 200KB a take, and offline-queue.ts already keeps its own copy of the day
+    // (saveDayCache) for the workout screen to draw offline. Saving it here too put a second copy
+    // of a 20-take day in a store that holds about 5MB in all, and when that store is full a set
+    // that has to wait for the network cannot even park its pointer: Scott's phone showed "Ran
+    // out of offline storage" in the middle of a filming session. See isWorkoutDayQuery.
     shouldDehydrateQuery: (query: Query) =>
-      query.queryKey[0] !== "/api/auth/me" && query.state.status === "success",
+      query.queryKey[0] !== "/api/auth/me" && !isWorkoutDayQuery(query.queryKey) && query.state.status === "success",
   },
 };
