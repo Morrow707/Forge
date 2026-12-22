@@ -1,5 +1,5 @@
 {
- "note": "Round forty-one (2026-12-15): the upper-body takes' replayed reps, range and speeds, and the upper-body lifts' own settings. Pinned by the-upper-body-holds-until-it-is-filmed-again.test.ts. Re-record only with the change that moves them, and say which take moved and by how much. Settings re-recorded 2026-12-22 (round forty-five, each through the step gate): Bench Press depthRulerUncertainty 0.11 -> 0.105, Dumbbell Shoulder Press body3DCorrectedUncertainty 0.07 -> 0.08, Single-Arm Dumbbell Row depthRulerUncertainty 0.85 -> 0.9. These are scale settings; the pinned takes replay from stored traces at the scale they were filmed at and none of their reps, ranges or speeds moved.",
+ "note": "Round forty-one (2026-12-15): the upper-body takes' replayed reps, range and speeds, and the upper-body lifts' own settings. Pinned by the-upper-body-holds-until-it-is-filmed-again.test.ts. Re-record only with the change that moves them, and say which take moved and by how much. Settings re-recorded 2026-12-22 (round forty-five, each through the step gate): Bench Press depthRulerUncertainty 0.11 -> 0.105, Dumbbell Shoulder Press body3DCorrectedUncertainty 0.07 -> 0.08, Single-Arm Dumbbell Row depthRulerUncertainty 0.85 -> 0.9. These are scale settings; the pinned takes replay from stored traces at the scale they were filmed at and none of their reps, ranges or speeds moved. RE-RECORDED 2026-12-22 (later the same day) for the Dumbbell Shoulder Press only: its peak cap went 1.58 -> 1.52 (judged on all 22 press takes with an OVR peak; FITTED_OVERRIDE_EVIDENCE has every take), so each press take's peak and the press's setting are re-recorded. No rep count, range or mean moved, and no bench or row figure moved.",
  "takes": {
   "2026-12-15-row-right-set-2": {
    "reps": 8,
@@ -17,7 +17,7 @@
    "reps": 8,
    "romCm": 50.9,
    "mean": 0.84,
-   "peak": 1.33
+   "peak": 1.28
   },
   "2026-12-15-bench-set-1": {
    "reps": 8,
@@ -29,7 +29,7 @@
    "reps": 8,
    "romCm": 66.1,
    "mean": 1.14,
-   "peak": 1.81
+   "peak": 1.74
   },
   "2026-12-15-bench-set-2": {
    "reps": 8,
@@ -69,7 +69,7 @@
    "depthRulerUncertainty": 0.8,
    "body3DCorrectedUncertainty": 0.08,
    "driveOnsetFraction": 0,
-   "maxPeakToMeanRatio": 1.58,
+   "maxPeakToMeanRatio": 1.52,
    "driveDistanceFromRaw": 1
   },
   "Single-Arm Dumbbell Row": {
