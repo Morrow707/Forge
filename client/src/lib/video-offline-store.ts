@@ -7,6 +7,7 @@ import { App } from "@capacitor/app";
 import { apiRequest, uploadWithProgress, ApiError } from "@/lib/queryClient";
 import { toast } from "sonner";
 import { logDebug } from "@/lib/debug-console";
+import { clearSavedScreens, storageUsageSummary } from "@/lib/offline-queue";
 
 // Persists a recorded video to native disk the moment an athlete taps Save,
 // before the upload even starts. Until now the blob only ever lived in
@@ -262,19 +263,71 @@ export async function persistVideoForUpload(
     queuedBecause,
     ownerId: getQueueOwner(),
   };
-  if (!writeManifest([...readManifest(), entry])) {
-    // The bytes are already on disk and nothing now points at them, so take
-    // them back off rather than leaving an unreachable file behind, and tell
-    // the caller the video was not queued instead of letting it promise the
-    // athlete an upload that can never happen.
-    try {
-      await Filesystem.deleteFile({ path, directory: VIDEO_DIR });
-    } catch {
-      // Nothing more to try; the throw below is still the honest answer.
-    }
-    throw new Error("Couldn't save this video on your device, storage may be full.");
+  // A FULL STORE NEVER COSTS A RECORDING (2026-12-22). This used to DELETE the clip and throw when
+  // the pointer could not be written, on the reasoning that an unreferenced file is unreachable.
+  // On build 1000 the phone's small store was full of saved screens, four dumbbell press takes
+  // were filmed (840 to 1,202 frames written each) and none of the four clips ever reached the
+  // server. A recording is the only copy there is, so three things now stand between it and
+  // that: the entry is also written beside the clip as a file (the flush adopts any clip whose
+  // pointer is missing), saved screens are cleared and the pointer tried again, and if it is
+  // still refused the clip STAYS on disk and is reported queued, because it is.
+  await writeSidecar(entry);
+  let pointerStored = writeManifest([...readManifest(), entry]);
+  if (!pointerStored) {
+    logDebug("VIDEO", `queue pointer refused (${entry.label}); storage holds ${storageUsageSummary()}`);
+    pointerStored = clearSavedScreens() && writeManifest([...readManifest(), entry]);
+    logDebug(
+      "VIDEO",
+      pointerStored
+        ? `queue pointer stored after clearing saved screens (${entry.label})`
+        : `queue pointer still refused (${entry.label}); the clip stays on this phone and uploads from its own record`,
+    );
   }
   return id;
+}
+
+const SIDECAR_SUFFIX = ".json";
+
+/** The entry, written beside its clip. Best-effort: the manifest is still the first record. */
+async function writeSidecar(entry: PendingVideoUpload): Promise<void> {
+  try {
+    await Filesystem.writeFile({
+      path: `${entry.path}${SIDECAR_SUFFIX}`,
+      data: btoa(unescape(encodeURIComponent(JSON.stringify(entry)))),
+      directory: VIDEO_DIR,
+      recursive: true,
+    });
+  } catch (err) {
+    logDebug("VIDEO", `could not write the clip's own record (${entry.label}): ${String(err)}`);
+  }
+}
+
+/** The manifest plus every clip on disk whose pointer never made it into the manifest. */
+async function manifestWithAdoptedClips(): Promise<PendingVideoUpload[]> {
+  const manifest = readManifest();
+  const known = new Set(manifest.map((e) => e.id));
+  const adopted: PendingVideoUpload[] = [];
+  try {
+    const listing = await Filesystem.readdir({ path: VIDEO_DIR_PATH, directory: VIDEO_DIR });
+    for (const file of listing.files) {
+      const name = typeof file === "string" ? file : file.name;
+      if (!name.endsWith(SIDECAR_SUFFIX) || known.has(name.slice(0, -SIDECAR_SUFFIX.length))) continue;
+      try {
+        const raw = await Filesystem.readFile({ path: `${VIDEO_DIR_PATH}/${name}`, directory: VIDEO_DIR });
+        const entry = JSON.parse(decodeURIComponent(escape(atob(raw.data as string)))) as PendingVideoUpload;
+        if (entry?.id && entry.path) adopted.push(entry);
+      } catch {
+        // An unreadable record is left where it is; the next flush tries again.
+      }
+    }
+  } catch {
+    // No directory yet: nothing was ever queued.
+  }
+  if (adopted.length === 0) return manifest;
+  logDebug("VIDEO", `flush: adopted ${adopted.length} clip(s) on disk that had no queue pointer`);
+  const merged = [...manifest, ...adopted];
+  if (!writeManifest(merged) && clearSavedScreens()) writeManifest(merged);
+  return merged;
 }
 
 /** Call once the upload for a persisted video actually succeeds, so it
@@ -285,12 +338,16 @@ export async function clearPersistedVideo(id: string | null) {
   if (!id) return;
   const entry = readManifest().find((e) => e.id === id);
   writeManifest(readManifest().filter((e) => e.id !== id));
-  if (!entry) return;
-  try {
-    await Filesystem.deleteFile({ path: entry.path, directory: VIDEO_DIR });
-  } catch {
-    // Already gone, or never actually finished writing -- either way,
-    // nothing left to clean up.
+  // The path is the id's own, so a clip that was adopted from its record on disk (no manifest
+  // entry ever stored) is cleaned up the same way, along with that record.
+  const path = entry?.path ?? `${VIDEO_DIR_PATH}/${id}`;
+  for (const target of [path, `${path}${SIDECAR_SUFFIX}`]) {
+    try {
+      await Filesystem.deleteFile({ path: target, directory: VIDEO_DIR });
+    } catch {
+      // Already gone, or never actually finished writing -- either way,
+      // nothing left to clean up.
+    }
   }
 }
 
@@ -585,7 +642,7 @@ async function runVideoFlush() {
     if (held > 0) logDebug("VIDEO", `flush: ${held} queued clip(s) waiting for Wi-Fi`);
     return;
   }
-  const manifest = readManifest();
+  const manifest = await manifestWithAdoptedClips();
   if (manifest.length > 0) logDebug("VIDEO", `flush: ${manifest.length} queued clip(s)`);
   for (const entry of manifest) {
     // Recorded by a different account on this device. Waits for them.
