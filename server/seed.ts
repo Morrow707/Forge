@@ -3313,6 +3313,14 @@ async function main() {
       // Standing Long Jump left this list on 2026-11-22: the library review merged it into Broad
       // Jump (and Drop Jump into Depth Jump), so the kept name is the one that is filmed.
       "Squat Jump", "Tuck Jump", "Lateral Bound",
+      // Med ball throws, added 2026-12-22 on Scott's word: they were already in the library and
+      // had no camera option. Filmed by the med ball tracker, which reads the
+      // ball's release speed; its numbers have been beside a sensor once and are uncalibrated.
+      // The slam is left off: the ball is thrown into the floor, so there is no release speed.
+      "Med Ball Chest Pass", "Med Ball Overhead Throw", "Medicine Ball Rotational Throw",
+      "Medicine Ball Scoop Toss", "Rotational Med Ball Scoop Throw", "Med Ball Kneeling Chest Pass", "Med Ball Running Chest Pass",
+      "Med Ball Kneeling Overhead Throw", "Med Ball Kneeling Overhead Mini Throws to Wall", "Med Ball Approach Overhead Throw",
+      "Med Ball Drop to Overhead Throw", "Med Ball High Drop to Overhead Throw", "Med Ball Altitude Drop to Overhead Throw", "Med Ball Partner High Drop to Overhead Throw",
     ]);
     const videoRestrictedNames = new Set(
       [...seedExercises, ...combinationExercises, ...expansionExercises, ...libraryReviewExercises, ...exlibExercises]

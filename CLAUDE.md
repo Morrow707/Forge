@@ -9620,3 +9620,8 @@ knows Smith Machine, Safety Squat Bar, Flywheel, GHD, Stability Ball, Slider, Hu
   `recording.depthThroughTake`). It votes in nothing until it is scored against the OVR. Same evening: dumbbell press peak
   cap 1.52, saves send only what changed, the debug console keeps failure lines, the lock's per-frame record is packed.
   Not run on a phone.
+- **2026-12-22: FOURTEEN MED BALL THROWS CAN BE FILMED (67 filmable exercises, 267 filmable things).** Scott: "they
+  already exist as exercises just give me the option to track them with video". Added to
+  `CANONICAL_VIDEO_ELIGIBLE_NAMES` in server/seed.ts (chest passes, overhead throws, rotational and scoop throws); the
+  seed promotes them on deploy, and the med ball tracker films them (`resolveTrackingMode`). Medicine Ball Slam is left
+  off (no release speed). The tracker has been beside a sensor once and is uncalibrated.
