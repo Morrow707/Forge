@@ -194,3 +194,4 @@ __pycache__/
 
 # Anvil simulation worlds: ~12MB, regenerated deterministically by tools/anvil-sim/build.sh
 tools/anvil-sim/*.json
+.claude/worktrees/
