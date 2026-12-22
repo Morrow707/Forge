@@ -1,5 +1,5 @@
 {
-  "note": "Round forty-four (2026-12-21, build 991, 1x): the leg takes' replayed reps, range and speeds, and the leg lifts' own settings. Pinned by the-legs-of-12-21-hold-until-they-are-filmed-again.test.ts. Set 2 of each lift had a second person in the picture on purpose and is pinned as it reads (short of its count). Re-record only with the change that moves them, and say which take moved and by how much.",
+  "note": "Round forty-four (2026-12-21, build 991, 1x): the leg takes' replayed reps, range and speeds, and the leg lifts' own settings. Pinned by the-legs-of-12-21-hold-until-they-are-filmed-again.test.ts. Set 2 of each lift had a second person in the picture on purpose and is pinned as it reads (short of its count). Re-record only with the change that moves them, and say which take moved and by how much. Re-recorded 2026-12-22: Back Squat and Romanian Deadlift gained plateFirstLookInput 480 (the plate reader's first look at the saved clip; the plate's reading is recorded only on both lifts, so no take's reps, range, mean or peak moved).",
   "takes": {
     "2026-12-21-back-squat-set-1": {
       "reps": 5,
@@ -70,7 +70,8 @@
       "driveOnsetFraction": 0.01,
       "velocitySmoothingMs": 130,
       "speedLineFit": 1,
-      "driveDistanceFromRaw": 1
+      "driveDistanceFromRaw": 1,
+      "plateFirstLookInput": 480
     },
     "Romanian Deadlift": {
       "depthRulerUncertainty": 0.3,
@@ -80,7 +81,8 @@
       "body3DCorrectedUncertainty": 0.09,
       "maxArmLengthMismatch": 0.15,
       "plateOverHandsDisputeGrips": 0.08,
-      "earnedPlateJoins": 1
+      "earnedPlateJoins": 1,
+      "plateFirstLookInput": 480
     },
     "Box Jump": {
       "boxRulerUncertainty": 0.07,

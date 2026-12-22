@@ -44,7 +44,8 @@ const SEED_STRIDE = 4;
 const HALF_STRIDE = 2;
 /** The longest take it plans reads for; a longer one is read over its first this-many seconds. */
 const MAX_SECONDS = 90;
-/** The detector's input, in pixels a side, for both passes. */
+/** The detector's input, in pixels a side: the locked look always, and the first look unless the
+ *  lift asks for a larger one (`plateFirstLookInput`, shared/camera-tunables-by-lift.ts). */
 export const PLATE_READER_INPUT = 320;
 /** The object classes a lift asks the phone's detector for when it has plates on a bar. */
 export const PLATE_READER_TRACKING_MODES: readonly string[] = ["plate", "barbell"];
@@ -70,6 +71,8 @@ export type PlateReaderReport = {
   /** The whole-picture pass. */
   seedReads: number;
   seedMs: number;
+  /** The first look's size in pixels a side, so its time per read can be costed against the locked look's. */
+  seedInput: number;
   /** The pass around the plate. */
   regionReads: number;
   regionMs: number;
@@ -119,6 +122,7 @@ export function emptyPlateReaderReport(unavailableBecause: string | null, durati
     readsPlanned: 0,
     seedReads: 0,
     seedMs: 0,
+    seedInput: PLATE_READER_INPUT,
     regionReads: 0,
     regionMs: 0,
     cutShortByBudget: false,
@@ -189,6 +193,7 @@ const inOrder = (reads: Map<number, PlateRead>) => Array.from(reads.values()).so
 export function startPlateReader(
   blobPromise: Promise<Blob>,
   openReader: (url: string) => Promise<PlateClipReader>,
+  firstLookInput: number = PLATE_READER_INPUT,
 ): PlateReaderRun {
   const startedAt = performance.now();
   const state: { stopAt: number; abandoned: boolean; url: string | null; reader: PlateClipReader | null; openedAt: number | null } = {
@@ -212,12 +217,13 @@ export function startPlateReader(
     indexes: number[],
     region: Region,
     into: Map<number, PlateRead>,
+    inputSize: number,
   ): Promise<void> => {
     await indexes.reduce<Promise<void>>(async (prev, k) => {
       await prev;
       if (stopped()) return;
       const t = k / READ_HZ;
-      const boxes = await reader.readAt(t, region, PLATE_READER_INPUT);
+      const boxes = await reader.readAt(t, region, inputSize);
       if (boxes && !stopped()) into.set(k, { t, boxes });
     }, Promise.resolve());
   };
@@ -237,14 +243,14 @@ export function startPlateReader(
       progress.planned = Math.max(0, Math.floor(Math.min(reader.duration, MAX_SECONDS) * READ_HZ));
       const all = Array.from({ length: progress.planned }, (_, k) => k);
       const seedAt = performance.now();
-      await readPass(reader, all.filter((k) => k % SEED_STRIDE === 0), wholePictureRegion(reader.clipWidth, reader.clipHeight), progress.seed);
+      await readPass(reader, all.filter((k) => k % SEED_STRIDE === 0), wholePictureRegion(reader.clipWidth, reader.clipHeight), progress.seed, firstLookInput);
       progress.seedMs = Math.round(performance.now() - seedAt);
       progress.seedDone = !stopped();
       progress.where = regionFromSeed(inOrder(progress.seed), reader.clipWidth, reader.clipHeight);
       if (!progress.where) return stopped() ? null : "no plate seen in the take";
       const regionAt = performance.now();
       progress.regionStartedAt = regionAt;
-      await readPass(reader, regionReadOrder(progress.planned), progress.where, progress.region);
+      await readPass(reader, regionReadOrder(progress.planned), progress.where, progress.region, PLATE_READER_INPUT);
       progress.regionMs = Math.round(performance.now() - regionAt);
       progress.done = !stopped();
       return null;
@@ -284,6 +290,7 @@ export function startPlateReader(
           readsPlanned: progress.planned,
           seedReads: progress.seed.size,
           seedMs,
+          seedInput: firstLookInput,
           regionReads: progress.region.size,
           regionMs,
           cutShortByBudget: cutShort,

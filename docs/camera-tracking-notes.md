@@ -159,6 +159,14 @@ locks, the frame by frame controls everything"), offline on the 12-21 takes, set
   480 and 32 at 640 with the same model. Not changed tonight because a filming day follows and a 480 or 640 first look costs
   2.25 or 4 times the read time, which has not been timed on a phone. The next plate-lift take must record the first pass's
   time per read (`recording.plateReader`) so the larger first look can be costed.
+- **BUILT, HELD ON THE DEVELOPMENT BRANCH UNTIL AFTER THE 12-22 FILMING: a per-lift first look for the plate reader.**
+  `plateFirstLookInput` (shared/camera-tunables-by-lift.ts): 320 everywhere, 480 on Back Squat and Romanian Deadlift, the two
+  lifts where the plate's reading is recorded only (`plateRulerLeads` 0), so no number an athlete sees moves. The locked look
+  stays 320. `recording.plateReader.seedInput` records the size beside `seedMs` and `seedReads`. The shipped model file itself
+  (`client/public/models/plate-reader.onnx`), fed a square letterbox the way the app feeds it, finds 0, 9 and 14 of the 34
+  held-back squat plates at 320, 480 and 640. Test `the-plate-readers-first-look.test.ts`. Not on main, not in a build, not run
+  on a phone; the model in the app is unchanged (`v3-2`). Swapping in `v3-5` is what takes 480 from 9-10 to 28 of 34, and
+  it is a separate decision.
 
 Standings: Back Squat 1.87% over 31 sets, Romanian Deadlift 7.2% over 29.
 

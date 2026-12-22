@@ -175,6 +175,8 @@ describe("the per-lift numbers are a copy of today's numbers", () => {
     // The plate's own reading as measured, and overwatch's frame-by-frame path recorded and not
     // leading, with each source's confidence as reported, on any lift without its own numbers (2026-12-21).
     expect(SHARED_CAMERA_TUNABLES.plateRulerBias).toBe(1);
+    // The plate reader's first look is the size of its locked look on every lift without its own (2026-12-22).
+    expect(SHARED_CAMERA_TUNABLES.plateFirstLookInput).toBe(320);
     expect(SHARED_CAMERA_TUNABLES.frameHandoffLeads).toBe(0);
     expect(SHARED_CAMERA_TUNABLES.handoffHandTrust).toBe(1);
     expect(SHARED_CAMERA_TUNABLES.handoffObjectTrust).toBe(1);

@@ -10760,6 +10760,7 @@ export const trackingDiagnosticsSchema = z.object({
           readsPlanned: z.number().optional(),
           seedReads: z.number().optional(),
           seedMs: z.number().optional(),
+          seedInput: z.number().optional(),
           regionReads: z.number().optional(),
           regionMs: z.number().optional(),
           cutShortByBudget: z.boolean().optional(),

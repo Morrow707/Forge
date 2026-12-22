@@ -190,7 +190,7 @@ describe("the 2026-11-05 export replays through each lift's own record", () => {
     expect(own.values.driveOnsetFraction).toBe(0);
     expect(own.sources.driveOnsetFraction).toBe("fitted");
     expect(own.values.velocitySmoothingMs).toBe(VELOCITY_SMOOTHING_MS);
-    expect(Object.keys(FITTED_OVERRIDES["Romanian Deadlift"]).sort()).toEqual(["biacromialToleranceFraction", "body3DCorrectedUncertainty", "depthRulerUncertainty", "driveOnsetFraction", "earnedPlateJoins", "maxArmLengthMismatch", "maxPeakToMeanRatio", "plateOverHandsDisputeGrips"]); // the two hand checks since round thirty-eight, the earned plate since thirty-nine
+    expect(Object.keys(FITTED_OVERRIDES["Romanian Deadlift"]).sort()).toEqual(["biacromialToleranceFraction", "body3DCorrectedUncertainty", "depthRulerUncertainty", "driveOnsetFraction", "earnedPlateJoins", "maxArmLengthMismatch", "maxPeakToMeanRatio", "plateFirstLookInput", "plateOverHandsDisputeGrips"]); // the two hand checks since round thirty-eight, the earned plate since thirty-nine
     const s = OVR_ROMANIAN_DEADLIFT_2026_11_05.sensor.reported;
     const m = replay(byId(RDL));
     expect(m.meanVelocityMps! / s.meanVelocityMps - 1).toBeCloseTo(0.161, 2);

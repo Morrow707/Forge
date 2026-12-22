@@ -270,6 +270,11 @@ export type CameraTunables = {
    *  share of the rep's peak speed (bar-tracking.ts driveEndAfterArrival, 2026-12-21); 0 = to where
    *  it came within reach of its rest. */
   restDriveEndFraction: number;
+  /** The plate reader's first look at the saved clip: the whole picture squeezed to this many pixels
+   *  a side (plate-reader-runner.ts). 320 = the same size as its locked look. On a lift filmed from
+   *  behind the plate is edge-on and about 25 by 8 pixels at 320, which no model finds; measured on
+   *  the held-back 12-17 squat frames, 2026-12-22 (docs/camera-tracking-notes.md). A multiple of 32. */
+  plateFirstLookInput: number;
   /** Multiplies the plate's own reading of the saved clip (plate-ruler.ts): the detector's box runs
    *  a little taller or shorter than the plate on a given lift's view of it. 1 = as measured. */
   plateRulerBias: number;
@@ -339,6 +344,7 @@ export const SHARED_CAMERA_TUNABLES: Readonly<CameraTunables> = Object.freeze({
   speedLineFit: 0, // SPEED_LINE_FIT_OFF
   plateRulerLeads: 0, // recorded only until a lift's own takes earn it
   plateRulerBias: 1, // the plate's own reading as measured
+  plateFirstLookInput: 320, // PLATE_READER_INPUT: the first look the size of the locked look
   restDriveEndFraction: 0, // the arrival, until a lift's own takes earn the drive's end
   frameHandoffLeads: 0, // recorded only until a lift's own takes earn it
   handoffHandTrust: 1, // a hand's confidence as reported
@@ -485,8 +491,8 @@ export const FITTED_OVERRIDES: Record<string, Partial<CameraTunables>> = {
   // SCALE numbers (ruler uncertainties) survive 2026-11-05; every VELOCITY number fitted before
   // it was fitted on the lowering and is gone -- see VELOCITY_OVERRIDES_REMOVED_2026_11_05 and
   // the-concentric-is-the-way-up.test.ts.
-  "Romanian Deadlift": { depthRulerUncertainty: 0.3, driveOnsetFraction: 0, maxPeakToMeanRatio: 1.66, biacromialToleranceFraction: 0.16, body3DCorrectedUncertainty: 0.09, maxArmLengthMismatch: 0.15, plateOverHandsDisputeGrips: 0.08, earnedPlateJoins: 1 },
-  "Back Squat": { heightRulerUncertainty: 0.18, biacromialToleranceFraction: 0.2, depthRulerUncertainty: 0.8, driveOnsetFraction: 0.01, velocitySmoothingMs: 130, speedLineFit: 1, driveDistanceFromRaw: 1 },
+  "Romanian Deadlift": { depthRulerUncertainty: 0.3, driveOnsetFraction: 0, maxPeakToMeanRatio: 1.66, biacromialToleranceFraction: 0.16, body3DCorrectedUncertainty: 0.09, maxArmLengthMismatch: 0.15, plateOverHandsDisputeGrips: 0.08, earnedPlateJoins: 1, plateFirstLookInput: 480 },
+  "Back Squat": { heightRulerUncertainty: 0.18, biacromialToleranceFraction: 0.2, depthRulerUncertainty: 0.8, driveOnsetFraction: 0.01, velocitySmoothingMs: 130, speedLineFit: 1, driveDistanceFromRaw: 1, plateFirstLookInput: 480 },
   "Box Jump": { boxRulerUncertainty: 0.07, heightRulerUncertainty: 0.05, body3DCorrectedUncertainty: 0.2 },
   "Pendlay Row": { depthRulerUncertainty: 0.6 },
   "Dumbbell Shoulder Press": {
@@ -619,6 +625,11 @@ export const FITTED_OVERRIDE_EVIDENCE: Record<string, string> = {
     "about -0.1%, peak -7.3%. Set 1 is unchanged (its box ruler stepped out of the cluster). 0.08 is " +
     "the next step. No box-jump ledger row exists yet; the next filmed box jump is its test.",
   "Back Squat":
+    "2026-12-22, plateFirstLookInput 480 (no take filmed; held-back frames): the plate reader's first look squeezes the whole " +
+    "picture to 320 and found 1 to 8 of 34 edge-on bar plates on the 2026-12-17 squats (scripts/med-ball-detector/heldout); " +
+    "at 480 the same four models find 10, 21, 21 and 28, at 640 14, 32, 27 and 32. The plate's reading is recorded only on " +
+    "this lift (plateRulerLeads 0), so no number moves; 480 is the cheaper step (about 2.25 times a 320 read, not timed on " +
+    "a phone: read recording.plateReader seedMs / seedReads / seedInput on the next take). " +
     "2026-12-21, round forty-four, five sets of 135x5 on build 991 at 1x (set 2 had a second person walk across in front and is not " +
     "scored): range +1.6/-0.4/+0.8/+1.7%, peak +4.3/-0.8/-3.1/0.0%, mean +5.7/+13.4/+8.9/+8.7% as the settings stood. Step: " +
     "driveDistanceFromRaw 1, so a rep's mean divides the raw travel, the series its range is read off. Mean over the four sets " +
@@ -783,6 +794,11 @@ export const FITTED_OVERRIDE_EVIDENCE: Record<string, string> = {
     "high ones, about +0.8% on the blend, replayed on all six squat ledger rows and no other lift's. " +
     "Not a refit of HEIGHT_RULER_UNCERTAINTY, which is shared and was fitted on a squat AND an RDL.",
   "Romanian Deadlift":
+    "2026-12-22, plateFirstLookInput 480 (no take filmed; held-back frames): the plate reader's first look squeezes the whole " +
+    "picture to 320 and found 1 to 8 of 34 edge-on bar plates on the 2026-12-17 squats (scripts/med-ball-detector/heldout); " +
+    "at 480 the same four models find 10, 21, 21 and 28, at 640 14, 32, 27 and 32. The plate's reading is recorded only on " +
+    "this lift (plateRulerLeads 0), so no number moves; 480 is the cheaper step (about 2.25 times a 320 read, not timed on " +
+    "a phone: read recording.plateReader seedMs / seedReads / seedInput on the next take). " +
     "2026-12-21, round forty-four, five sets of 135x8 on build 991 at 1x, filmed from behind (set 2 had a second person in the " +
     "picture and is not scored): range +5.9/-5.5/-8.9/+5.1% on the ledger. No step earns over 29 sets (average 7.2%, wobble " +
     "8.9%): depth 0.26-0.35, 3D 0.085-0.1, shoulder floor 0.15-0.18 all tie or raise the wobble. WITHDRAWN: the 12-17 step " +

@@ -566,7 +566,11 @@ export function useAvBodyTracking(active: boolean, orientation?: "portrait" | "l
     // the detector on the saved copy, every frame it can reach in its budget, so the plate's own
     // height can be the ruler (plate-ruler.ts). Never refuses a take.
     const plateReader = PLATE_READER_TRACKING_MODES.includes(options?.trackingMode ?? "")
-      ? startPlateReader(blobPromise, async (url) => (await import("./plate-reader")).openPlateReader(url))
+      ? startPlateReader(
+          blobPromise,
+          async (url) => (await import("./plate-reader")).openPlateReader(url),
+          options?.liftName != null ? cameraTunablesFor(options.liftName).values.plateFirstLookInput : undefined,
+        )
       : null;
     // The picture's size, from any frame Apple sends, for frames MediaPipe fills where Apple saw nobody.
     let frameSize: { width: number; height: number } | null = null;
