@@ -159,6 +159,40 @@ locks, the frame by frame controls everything"), offline on the 12-21 takes, set
   480 and 32 at 640 with the same model. Not changed tonight because a filming day follows and a 480 or 640 first look costs
   2.25 or 4 times the read time, which has not been timed on a phone. The next plate-lift take must record the first pass's
   time per read (`recording.plateReader`) so the larger first look can be costed.
+- **2026-12-22 (late night): THE RDL READ FROM THE PLATES, TESTED ON TEN CLIPS, NOT SHIPPED. NO APP CHANGE.** Scott: "Why
+  can't you find the plates on RDLs? It's attached to the bar on the floor", then "go back over the videos and try to find
+  the bar and plates". Scratchpad work only (`barline/proper.py`, not in the repo); the clips were 12-17 (240114-240118) and
+  12-21 (259468-259472).
+  - WORKS: the shipped reader already boxes the bar's plates at 0.8-0.9 confidence. Taking the two like-sized plates either
+    side of the body that MOVE, and ignoring every plate that never moves, follows the bar on 96-100% of reads on all five
+    12-21 clips (second-person set included). Removing the still background (a per-pixel median of the clip) makes the far
+    plate followable on 12-17.
+  - DOES NOT WORK, do not retry: searching along the line through the wrists (the pose puts the wrists near the knees at
+    the bottom of a pull from behind). Reading the plate's bottom edge from pixels (black on a dark floor). A median filter
+    over reads taken every third frame (the saved clips are about 23 frames a second, so that is 0.6s and flattens every
+    turnaround; read EVERY frame).
+  - WITHDRAWN, both said to Scott the same night and both wrong: "the box is 4% taller than the plate on the RDL" and "2% on
+    the bench". They came from an edge finder that averaged across the plate's curved top; read as a silhouette at lockout the
+    box is 0.99 of the plate on all eight 12-21 tracks. Carry no box correction to any lift. `plateRulerBias` 0.975 stands.
+  - MEASURED (range against the OVR, each plate by its own height, top edge from pixels, every frame). 12-21 sets 1, 3, 4, 5:
+    left plate +6.8, -3.0, -5.5, +3.2; right +10.2, -3.7, -9.9, +4.1; both +8.5, -3.4, -8.2, +3.6; as filmed +5.9, -5.5,
+    -8.9, +5.1. Mean miss: left 4.6%, right 7.0%, both 5.9%, as filmed 6.4%. 12-17, near plate only: -3.1, -18.6 (bottoms
+    clipped, not trusted), -8.8, -6.0, -7.9 (5 of 8 reps, not trusted) against +5.2, +3.3, -9.1, -16.8, +14.7 as filmed.
+  - WHAT IT MEANS: the set-to-set swing is the same by plate as by hands, in size and direction, and the plate is a 45cm
+    ruler at the bar, so the RDL scatter is NOT scale (this corrects the 12-21 entry's "so it is scale"). Phone pitch was
+    under 5 degrees on every 12-21 set. The right plate travels 2-5cm further than the left on every set (the bar is not
+    level through the pull); the OVR box sits on the floor by the left foot (Scott) and the left plate follows the OVR rep
+    for rep on three of four sets (0.87, 0.93, 0.87), though the right plate's reading is also the noisier one.
+  - Build 1000 (`e337648`, 999 its pre-flight) is on TestFlight with the night's LiDAR and dumbbell recordings.
+  - NO FIX: the RDL swings set to set by plate and by hands alike. Tried: both plates, each by its own height, real top
+    edges, every frame. Measured: the two rows above. The next RDL take must record each plate's travel per rep beside the
+    OVR's per-rep ranges, and one set with the OVR moved to the right side would settle the left/right question.
+  - NO FIX: the plate reading is not precise enough to lead the RDL (about +-5% a set). Tried: the proper build on nine
+    clips. Measured: top edge about 12px (4cm) high at the bottom of some pulls, the box-top fallback never engaging, one
+    false rep at the start of 259472, 5 of 8 reps on 240118. Next pass: fix those four and re-score the same nine clips.
+  - NO FIX: the near plate is lost at lockout in front of the rack plates (12-17 gym spot). Tried: still-background removal.
+    Measured: followed only while the bar is low. 12-17 stays held back from training, so the next leg take filmed in that
+    spot must supply the frames to label.
 - **2026-12-22 (night): LIDAR'S FLOOR READING GETS A SECOND METHOD, A SECOND LOOK AND A KEPT PICTURE; THE CAMERA LEARNS
   THE ATHLETE'S DUMBBELLS. ALL RECORD-ONLY: NO TAKE'S NUMBER MOVES.** Scott: "Why does it matter where the phone sits? ...
   lidars first read? It's reading the space", then "Build all in order". LiDAR's floor reading scatters about 15% between
