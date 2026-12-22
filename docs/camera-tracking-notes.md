@@ -111,6 +111,15 @@ locks, the frame by frame controls everything"), offline on the 12-21 takes, set
   bench level (within 1.4 points, all five hold), squat from the plate worse than the hands on all four sets, RDL from the plate
   4.8% mean against 6.4% as filmed but on clips the model was trained on. Next leg take must record: the plate reader's boxes
   on an RDL the model has never seen (`recording.plateReader`, `calibration.plateRuler`), which is the only fair RDL test.
+  **The fair RDL test was run the same night on the five 12-17 RDL clips** (a day neither model was trained on; full frame at
+  640, every third frame). With `MAX_RESTING_PLATES` 4 the ruler returns no track on all five with both models: the four slots
+  fill with plates on the rack, which rest in every read, and the bar's plate is never followed. With the cap at 12 (tried and
+  reverted) both models give a track and both are unusable: old -82.5 (1 rep), -22.2, -59.0, -11.8, -38.6%; new -32.8, no reps,
+  -24.6, -21.0 (1 rep), -58.1% (as filmed +5.2, +3.3, -9.1, -16.8, +14.7). So the 12-21 RDL result does not carry to another day.
+  NO FIX: the plate cannot measure the RDL yet with either model. Tried: more resting plates followed (cap 12). Measured: the
+  five figures above. Not tried: the app's two-pass read (a square round the plate at 320), which this test did not copy. The
+  next RDL take must record `recording.plateReader` (the region it chose and its boxes) so the follower can be replayed on what
+  the phone really read.
 
 Standings: Back Squat 1.87% over 31 sets, Romanian Deadlift 7.2% over 29.
 
