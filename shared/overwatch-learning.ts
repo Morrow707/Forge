@@ -75,6 +75,110 @@ export type OverwatchFrameLog = {
   dropped: number;
 };
 
+/* THE LOG IS SAVED PACKED (2026-12-22). As the phone writes it, it is nine number lists with one
+ * entry per box, and on a long take it was the largest part of the take's saved record (61.6KB on
+ * one press set), in a store the phone has little of. Packed, every box is still there: the frame
+ * and kind lists as runs, "not measurable" as an empty slot, and each measurement as a whole
+ * number at the precision the phone wrote it (thousandths, and hundredths for the confidence). Unpacking gives back the same lists, so the
+ * replay below judges a packed log exactly as it judged the unpacked one. */
+export type PackedOverwatchFrameLog = {
+  v: number;
+  packed: 1;
+  /** boxes in the log */
+  n: number;
+  f: string;
+  k: string;
+  e: string;
+  s: string;
+  d: string;
+  r: string;
+  c: string;
+  y: string;
+  dropped: number;
+};
+export type StoredOverwatchFrameLog = OverwatchFrameLog | PackedOverwatchFrameLog;
+
+const LIST_SEPARATOR = ",";
+const RUN_MARK = "*";
+const NOT_MEASURABLE = -1;
+const THOUSANDTHS = 1000;
+const HUNDREDTHS = 100;
+
+/** Tokens as runs: "6*9,1,*3" is nine 6s, a 1, three empty slots. */
+function packRuns(tokens: readonly string[]): string {
+  const parts: string[] = [];
+  let i = 0;
+  while (i < tokens.length) {
+    let j = i;
+    while (j + 1 < tokens.length && tokens[j + 1] === tokens[i]) j += 1;
+    const count = j - i + 1;
+    parts.push(count > 1 ? `${tokens[i]}${RUN_MARK}${count}` : tokens[i]);
+    i = j + 1;
+  }
+  return parts.join(LIST_SEPARATOR);
+}
+
+function unpackRuns(packed: string, n: number): string[] {
+  if (n === 0) return [];
+  return packed.split(LIST_SEPARATOR).flatMap((part) => {
+    const [token, count] = part.split(RUN_MARK);
+    return Array.from({ length: count ? Number(count) : 1 }, () => token);
+  });
+}
+
+const packWhole = (values: readonly number[]) => packRuns(values.map((v) => `${v}`));
+const unpackWhole = (packed: string, n: number) => unpackRuns(packed, n).map(Number);
+
+/** Measurements as whole numbers at `scale` per unit; an empty slot is "not measurable". */
+function packMeasured(values: readonly number[], scale: number): string {
+  return packRuns(values.map((v) => (v === NOT_MEASURABLE ? "" : `${Math.round(v * scale)}`)));
+}
+
+function unpackMeasured(packed: string, scale: number, n: number): number[] {
+  return unpackRuns(packed, n).map((v) => (v === "" ? NOT_MEASURABLE : Number(v) / scale));
+}
+
+export function isPackedOverwatchFrameLog(log: StoredOverwatchFrameLog): log is PackedOverwatchFrameLog {
+  return (log as PackedOverwatchFrameLog).packed === 1;
+}
+
+export function packOverwatchFrameLog(log: OverwatchFrameLog): PackedOverwatchFrameLog {
+  return {
+    v: log.v,
+    packed: 1,
+    n: log.f.length,
+    // Frame numbers only ever stand still or step forward, so the steps repeat and pack as runs.
+    f: packWhole(log.f.map((frame, i) => (i === 0 ? frame : frame - log.f[i - 1]))),
+    k: packWhole(log.k),
+    e: packMeasured(log.e, THOUSANDTHS),
+    s: packMeasured(log.s, THOUSANDTHS),
+    d: packMeasured(log.d, THOUSANDTHS),
+    r: packMeasured(log.r, THOUSANDTHS),
+    c: packMeasured(log.c, HUNDREDTHS),
+    y: packWhole(log.y),
+    dropped: log.dropped,
+  };
+}
+
+/** The log as the phone wrote it, whichever form it was saved in. */
+export function unpackOverwatchFrameLog(stored: StoredOverwatchFrameLog): OverwatchFrameLog {
+  if (!isPackedOverwatchFrameLog(stored)) return stored;
+  const f: number[] = [];
+  for (const step of unpackWhole(stored.f, stored.n)) f.push(f.length === 0 ? step : f[f.length - 1] + step);
+  return {
+    v: stored.v,
+    f,
+    k: unpackWhole(stored.k, stored.n),
+    e: unpackMeasured(stored.e, THOUSANDTHS, stored.n),
+    s: unpackMeasured(stored.s, THOUSANDTHS, stored.n),
+    d: unpackMeasured(stored.d, THOUSANDTHS, stored.n),
+    r: unpackMeasured(stored.r, THOUSANDTHS, stored.n),
+    c: unpackMeasured(stored.c, HUNDREDTHS, stored.n),
+    y: unpackWhole(stored.y, stored.n),
+    dropped: stored.dropped,
+  };
+}
+
 /** The kind codes, IN THE ORDER the Swift log numbers them (index = code). */
 export const FRAME_KIND_ORDER = [
   "held",

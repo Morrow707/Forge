@@ -10245,6 +10245,22 @@ const overwatchFrameLogSchema = z.object({
   dropped: z.number(),
 });
 
+// The same log as it is saved since 2026-12-22: packed, every box kept (packOverwatchFrameLog).
+const packedOverwatchFrameLogSchema = z.object({
+  v: z.number(),
+  packed: z.literal(1),
+  n: z.number(),
+  f: z.string().max(200_000),
+  k: z.string().max(200_000),
+  e: z.string().max(200_000),
+  s: z.string().max(200_000),
+  d: z.string().max(200_000),
+  r: z.string().max(200_000),
+  c: z.string().max(200_000),
+  y: z.string().max(200_000),
+  dropped: z.number(),
+});
+
 const objectLockDiagnosticsSchema = z.object({
   framesTracked: z.number(),
   framesLockHeld: z.number(),
@@ -10290,7 +10306,7 @@ const objectLockDiagnosticsSchema = z.object({
   // takes -- see AvOverwatchFrameLog in AvBodyTrackingPlugin.swift and shared/overwatch-learning.ts.
   // Declared the day it was added: zod strips what it does not declare, silently. Records and
   // gates nothing (Rule #1).
-  frames: overwatchFrameLogSchema.optional(),
+  frames: z.union([overwatchFrameLogSchema, packedOverwatchFrameLogSchema]).optional(),
 });
 
 /** Overwatch's frame-by-frame path on a take (client/src/lib/frame-handoff-read.ts). */
