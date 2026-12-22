@@ -2711,6 +2711,11 @@ export const workoutSetEntries = pgTable(
   // the camera saw is a fact about the take, not a guess. The tracker is TOLD this side
   // (trackingDiagnostics.trace.declaredSide) and records whether the hand it measured agrees.
   side: bodySideEnum("side"),
+  // 2026-12-22: how hard THIS set felt, 1 to 10. Scott: "the rpe should be set specific, set one
+  // will be different than set 5". Null on every set saved before this existed; those sets show
+  // the exercise's one value (workout_log_entries.rpe), which is still written as the hardest
+  // set's value so every older reader of that column keeps working.
+  rpe: integer("rpe"),
   reps: text("reps"),
   weight: text("weight"),
   // The athlete's preferred unit at the moment this set was logged -- weight
@@ -10203,6 +10208,7 @@ export const NON_CAMERA_SET_COLUMNS = [
   "logEntryId",
   "setNumber",
   "side",
+  "rpe",
   "reps",
   "weight",
   "weightUnit",
@@ -11854,6 +11860,9 @@ export const setLogInputSchema = z.object({
   setNumber: z.number(),
   // See workoutSetEntries.side. Optional so a client from before this existed still saves.
   side: z.enum(["left", "right"]).optional().nullable(),
+  // See workoutSetEntries.rpe. Absent (a client from before this existed) keeps the stored value;
+  // an explicit null clears it.
+  rpe: z.number().int().min(1).max(10).optional().nullable(),
   reps: z.string().optional().nullable(),
   weight: z.string().optional().nullable(),
   bandColor: z.string().optional().nullable(),

@@ -630,6 +630,7 @@ type LogEntry = {
     id?: number;
     setNumber: number;
     side?: BodySide | null;
+    rpe?: number | null;
     reps: string | null;
     weight: string | null;
     weightUnit: WeightUnit | null;
@@ -688,6 +689,10 @@ export type SetRow = {
   // Null on a bilateral lift and on a row saved before sides existed (shown as "side not
   // recorded", never back-filled).
   side: BodySide | null;
+  // How hard THIS set felt, "1".."10" or "" when not answered. Stored per set
+  // (workout_set_entries.rpe); a day saved before that existed has only the exercise's one value
+  // (ItemState.rpe), which is shown for every set until one set is answered on its own.
+  rpe: string;
   reps: string;
   weight: string;
   bandColor: string;
@@ -757,6 +762,7 @@ function buildItem(
     return {
       setNumber,
       side: existingSet ? (existingSet.side ?? null) : sideForNewSet(setNumber, laterality),
+      rpe: existingSet?.rpe != null ? String(existingSet.rpe) : "",
       reps: existingSet?.reps ?? prescribed.reps,
       weight: existingSet?.weight ?? "",
       bandColor: existingSet?.bandColor ?? "",
@@ -1486,6 +1492,7 @@ export function WorkoutPage({
           return {
           setNumber: s.setNumber,
           side: s.side,
+          rpe: s.rpe ? Number(s.rpe) : null,
           reps: s.reps || null,
           weight: s.weight || null,
           bandColor: s.bandColor || null,
@@ -2454,6 +2461,7 @@ export function WorkoutPage({
             ...Array.from({ length: rowsPerSet(it.laterality) }, (_, k) => firstNumber + k).map((nextNumber) => ({
               setNumber: nextNumber,
               side: sideForNewSet(nextNumber, it.laterality),
+              rpe: "",
               reps: it.prescribedReps,
               weight: "",
               bandColor: "",
@@ -3444,6 +3452,13 @@ function ExerciseLogContent({
   // keep working while this exercise is collapsed too. Clamped defensively
   // in case a set gets removed out from under a mid-range index.
   const activeSetIndex = Math.max(0, Math.min(visibleSetIndex, item.sets.length - 1));
+  // The RPE panel answers for the set on screen. On a day saved before per-set RPE, no set has
+  // its own answer, so each set shows the exercise's one stored value until a set is answered.
+  const rpeStart = setStartIndex(activeSetIndex, item.laterality);
+  const rpeRows = item.sets.slice(rpeStart, rpeStart + rowsPerSet(item.laterality));
+  const rpeSetNumber = rpeRows[0] ? pairIndexFor(rpeRows[0].setNumber, item.laterality) : 1;
+  const rpeIsThisSets = Boolean(rpeRows[0]?.rpe);
+  const shownRpe = rpeRows[0]?.rpe || (item.sets.some((row) => row.rpe) ? "" : item.rpe);
   const topSetWeight = Math.max(0, ...item.sets.map((s) => parseFloat(s.weight) || 0));
   // Only a real barbell (or hex/trap bar, loaded the same way) has plates
   // to calculate -- a cable stack, dumbbells, or a machine's weight isn't
@@ -5428,20 +5443,25 @@ function ExerciseLogContent({
 
       <div className="space-y-2 rounded-lg border border-border bg-surface-elevated p-3">
         <p className="label-xs">
-          {t("How did that set feel? (RPE / RIR)")}
+          {t("How did set {number} feel? (RPE / RIR)", { number: rpeSetNumber })}
         </p>
         <div className="grid grid-cols-5 gap-1.5">
           {RPE_SCALE.map((opt) => (
             <button
               key={opt.value}
               type="button"
-              onClick={() => onUpdateItem({ rpe: String(opt.value) })}
-              aria-pressed={Number(item.rpe) === opt.value}
+              onClick={() => {
+                // One answer per set. Both rows of a unilateral set take it; tapping the chosen
+                // value again clears it.
+                const next = Number(shownRpe) === opt.value && rpeIsThisSets ? "" : String(opt.value);
+                for (const row of rpeRows) onUpdateSet(row.setNumber, { rpe: next });
+              }}
+              aria-pressed={Number(shownRpe) === opt.value}
               aria-label={t("RPE {value}, {label}", { value: opt.value, label: t(opt.label) })}
               title={t(opt.label)}
               className={cn(
                 "rounded-md border py-2 text-sm font-bold transition-colors",
-                Number(item.rpe) === opt.value
+                Number(shownRpe) === opt.value
                   ? "border-primary bg-primary text-primary-foreground"
                   : "border-border text-muted-foreground hover:border-primary/50",
               )}
@@ -5451,8 +5471,8 @@ function ExerciseLogContent({
           ))}
         </div>
         <p className="h-4 text-xs text-muted-foreground">
-          {item.rpe && Number(item.rpe) >= 1 && Number(item.rpe) <= 10
-            ? `${t(RPE_SCALE[Number(item.rpe) - 1].label)} · ${t(RPE_SCALE[Number(item.rpe) - 1].rir)}`
+          {shownRpe && Number(shownRpe) >= 1 && Number(shownRpe) <= 10
+            ? `${t(RPE_SCALE[Number(shownRpe) - 1].label)} · ${t(RPE_SCALE[Number(shownRpe) - 1].rir)}`
             : t("1 = very easy, 10 = max effort")}
         </p>
         <Input

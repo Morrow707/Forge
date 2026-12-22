@@ -9,8 +9,8 @@ describe("a unilateral set is one row per side", () => {
     expect(setRowCountFor(0, "unilateral")).toBe(0);
   });
 
-  it("odd rows are the left side and even rows the right, so a pair stays a pair however rows are added", () => {
-    expect([1, 2, 3, 4, 5, 6].map((n) => sideForNewSet(n, "unilateral"))).toEqual(["left", "right", "left", "right", "left", "right"]);
+  it("odd rows are the RIGHT side and even rows the left (right first, Scott 2026-12-22), so a pair stays a pair however rows are added", () => {
+    expect([1, 2, 3, 4, 5, 6].map((n) => sideForNewSet(n, "unilateral"))).toEqual(["right", "left", "right", "left", "right", "left"]);
     expect(sideForNewSet(1, "bilateral")).toBeNull();
     expect(sideForNewSet(2, null)).toBeNull();
   });

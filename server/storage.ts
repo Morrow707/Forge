@@ -995,7 +995,7 @@ function extractPerformanceHistory(logs: RecentWorkoutLog[], exerciseId: number)
           bandColor: set.bandColor,
           boxHeight: set.boxHeight,
           boxHeightUnit: set.boxHeightUnit,
-          rpe: entry.rpe,
+          rpe: (set as { rpe?: number | null }).rpe ?? entry.rpe,
         });
         if (setHistory.length >= 200) break outer;
       }
@@ -3921,6 +3921,26 @@ export function programIsVisibleTo(
   viewerStaffIds: number[],
 ): boolean {
   return viewerStaffIds.includes(program.coachId) || (program.coach.role === "admin" && program.isPublished);
+}
+
+/** What one set's RPE is stored as: the value sent, null when the client cleared it, and the value
+ * already stored when the client did not send the field at all (a build from before per-set RPE). */
+export function setRpeToStore(set: { rpe?: number | null }, prior: number | undefined): number | null {
+  if (set.rpe === undefined) return prior ?? null;
+  return set.rpe;
+}
+
+/** The exercise's one RPE (workout_log_entries.rpe), which older readers still use: the HARDEST
+ * set's value when any set has one, otherwise whatever the client sent for the exercise. */
+export function entryRpeFromSets(
+  entry: { rpe?: number | null; programExerciseId?: number | null; correctiveId?: number | null; sets: { setNumber: number; rpe?: number | null }[] },
+  priorRpeByKey: Map<string, number>,
+): number | null {
+  const exerciseKey = entry.programExerciseId != null ? `pe:${entry.programExerciseId}` : `c:${entry.correctiveId}`;
+  const perSet = entry.sets
+    .map((s) => setRpeToStore(s, priorRpeByKey.get(`${exerciseKey}:${s.setNumber}`)))
+    .filter((v): v is number => typeof v === "number");
+  return perSet.length > 0 ? Math.max(...perSet) : (entry.rpe ?? null);
 }
 
 export const storage = {
@@ -25015,6 +25035,9 @@ ${catalog}`;
       // it left the coach's queue and the button went back to "Ask". The asks are read here by
       // (exercise, set number), which survives the save, and written back onto the new rows below.
       const priorRequestsByKey = new Map<string, (typeof videoReviewRequests.$inferSelect)[]>();
+      // Each set's own RPE as stored before this save, so a client that does not send the field
+      // (one from before per-set RPE existed) keeps what is there. See workoutSetEntries.rpe.
+      const priorRpeByKey = new Map<string, number>();
       if (log) {
         const priorEntries = await tx.query.workoutLogEntries.findMany({
           where: eq(workoutLogEntries.workoutLogId, log.id),
@@ -25038,6 +25061,7 @@ ${catalog}`;
         for (const pe of priorEntries) {
           const exerciseKey = pe.programExerciseId != null ? `pe:${pe.programExerciseId}` : `c:${pe.correctiveId}`;
           for (const s of pe.sets as any[]) {
+            if (typeof s.rpe === "number") priorRpeByKey.set(`${exerciseKey}:${s.setNumber}`, s.rpe);
             if (s.formCheckVideoUrl) {
               priorVideoByKey.set(`${exerciseKey}:${s.setNumber}`, {
                 url: s.formCheckVideoUrl,
@@ -25258,7 +25282,7 @@ ${catalog}`;
             exerciseId: resolvedExerciseId ?? fallbackExerciseId ?? null,
             correctiveId: referentStillExists ? entry.correctiveId ?? null : null,
             weightMode: entry.weightMode,
-            rpe: entry.rpe ?? null,
+            rpe: entryRpeFromSets(entry, priorRpeByKey),
             notes: entry.notes ?? null,
           })
           .returning();
@@ -25490,6 +25514,7 @@ ${catalog}`;
                 logEntryId: entryRow.id,
                 setNumber: s.setNumber,
                 side: s.side ?? null,
+                rpe: setRpeToStore(s, priorRpeByKey.get(`${exerciseKey}:${s.setNumber}`)),
                 reps: s.reps ?? null,
                 weight: s.weight ?? null,
                 weightUnit: entry.weightMode === "numeric" && s.weight ? entryWeightUnit : null,
@@ -27595,7 +27620,8 @@ ${catalog}`;
         boxHeight: workoutSetEntries.boxHeight,
         boxHeightUnit: workoutSetEntries.boxHeightUnit,
         weightMode: workoutLogEntries.weightMode,
-        rpe: workoutLogEntries.rpe,
+        // The set's own RPE; a set saved before per-set RPE existed shows the exercise's one value.
+        rpe: sql<number | null>`coalesce(${workoutSetEntries.rpe}, ${workoutLogEntries.rpe})`,
         peakVelocityMps: workoutSetEntries.peakVelocityMps,
         meanVelocityMps: workoutSetEntries.meanVelocityMps,
         concentricSeconds: workoutSetEntries.concentricSeconds,

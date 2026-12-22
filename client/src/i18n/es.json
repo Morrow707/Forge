@@ -2350,6 +2350,7 @@
   "How This Screen Works": "Cómo funciona esta pantalla",
   "How athletes will see it": "Cómo la verán los atletas",
   "How did that set feel? (RPE / RIR)": "¿Cómo se sintió esa serie? (RPE / RIR)",
+  "How did set {number} feel? (RPE / RIR)": "¿Cómo se sintió la serie {number}? (RPE / RIR)",
   "How far the bar drifted from a straight vertical line, per tracked set.": "Cuánto se desvió la barra de una línea vertical recta, por serie con seguimiento.",
   "How it should be cited (optional)": "Cómo se debe citar (opcional)",
   "How long is video kept?": "¿Cuánto tiempo se guardan los videos?",
