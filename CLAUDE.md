@@ -2436,7 +2436,12 @@ The three parts and their jobs, which do not overlap:
   the old bug wearing a new name.
 - **The response is ASYMMETRIC and must stay that way.** A suspect object loses
   its lock, because a better answer exists — re-detect. A suspect body gets an
-  abstention: the frame is skipped, the lock is left alone, nothing is reported.
+  abstention: the frame is not judged and the lock is left alone. **Since 2026-12-22 (Scott:
+  "Yes") a held lock is still FOLLOWED on such a frame and its box reported, unjudged**: in a
+  jacket the body was suspect on 416 of 1,028 bench frames, the plate went silent with it (43 of
+  457 trace points) and the set fell to the hands at half its range. Nothing on that frame may
+  confirm or break the lock (`framesReportedUnjudged` counts them; `tracker-arbiter.test.ts`
+  holds the branch). Uncompiled when written and not yet run on a phone.
   There is no better body available, and convicting the object on a measurement
   just declared untrustworthy is the worst of both.
 - **The body is checked FIRST, before the object gate AND before any fresh

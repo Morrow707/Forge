@@ -312,6 +312,16 @@ locks, the frame by frame controls everything"), offline on the 12-21 takes, set
   480 and 32 at 640 with the same model. Not changed tonight because a filming day follows and a 480 or 640 first look costs
   2.25 or 4 times the read time, which has not been timed on a phone. The next plate-lift take must record the first pass's
   time per read (`recording.plateReader`) so the larger first look can be costed.
+- **2026-12-22 (evening): A SUSPECT BODY NO LONGER SILENCES A HELD LOCK (native; Scott: "Yes").** On a frame where
+  overwatch calls the body unsure and a lock is held, the phone used to report no object. In the jacket that was 416 of
+  1,028 bench frames, so the live plate reached 43 of 457 trace points and the frame-by-frame handoff had only the
+  hands to choose from. Now the tracker is advanced and its box reported unjudged; nothing on that frame confirms or
+  breaks the lock; the only check kept is the box against its own recent boxes. New counter
+  `objectLock.framesReportedUnjudged`. Scott's question the same hour: "A certain function wins on confidence each
+  frame correct?" Yes, that is the frame handoff of 12-21, but it can only pick among sources that reported on the
+  frame, and it still leads on no lift (`frameHandoffLeads` 0). NOT run on a phone. The first jacket bench on a build
+  with this must be read for `calibration.livePlateTrack` and `calibration.frameHandoff` before the handoff or the
+  live plate is allowed to lead the bench.
 - **2026-12-22 (late night): THE RDL READ FROM THE PLATES, TESTED ON TEN CLIPS, NOT SHIPPED. NO APP CHANGE.** Scott: "Why
   can't you find the plates on RDLs? It's attached to the bar on the floor", then "go back over the videos and try to find
   the bar and plates". Scratchpad work only (`barline/proper.py`, not in the repo); the clips were 12-17 (240114-240118) and

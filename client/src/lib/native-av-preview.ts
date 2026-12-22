@@ -339,6 +339,8 @@ export type AvObjectLockTelemetry = {
    * alone. Many of these is a body-tracking problem being refused permission to masquerade as an
    * object-tracking one. */
   framesBodySuspect: number;
+  /** Of those, frames where a held lock was still followed and its box reported, unjudged. */
+  framesReportedUnjudged?: number;
   /** Overwatch's motion-correlation break: over a short window the hands moved a grip width and
    * the lock did not, or the reverse. A lock the distance gate let through because it sat near
    * the athlete, on something the athlete was not holding. Threshold in grip widths. */

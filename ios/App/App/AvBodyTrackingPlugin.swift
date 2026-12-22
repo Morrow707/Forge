@@ -5046,6 +5046,9 @@ private struct AvObjectLockTelemetry {
     /// the lock alone. A take with many of them is a body-tracking problem being correctly
     /// refused permission to masquerade as an object-tracking one.
     var framesBodySuspect = 0
+    /// Of those, the frames where a held lock was still followed and its box reported, unjudged
+    /// (2026-12-22). The rest reported nothing.
+    var framesReportedUnjudged = 0
     /// Overwatch's motion-correlation check: the hands moved a grip width and the lock did not,
     /// or the other way round. A lock the distance gate let through because it sat near the
     /// athlete, on something the athlete was not holding.
@@ -5111,6 +5114,7 @@ private struct AvObjectLockTelemetry {
             "reclassifyCorrections": reclassifyCorrections,
             "candidatesRejectedByWristGate": candidatesRejectedByWristGate,
             "framesBodySuspect": framesBodySuspect,
+            "framesReportedUnjudged": framesReportedUnjudged,
             "breaksMotionDisagreement": breaksMotionDisagreement,
             "candidatesRejectedBySize": candidatesRejectedBySize,
             "searchesSkippedForCadence": searchesSkippedForCadence,
@@ -5758,7 +5762,42 @@ private final class AvCoreMlImplementDetector {
             logFrame(8, box: nil, confidence: 0, body: body)
         }
         if bodySuspectThisFrame {
-            if trackingRequest != nil { return nil }
+            if let request = trackingRequest {
+                // A SUSPECT BODY MAY NOT SILENCE A HELD LOCK (Scott, 2026-12-22).
+                //
+                // This used to return nil: with the body unsure and a lock held, the frame
+                // reported no object at all. In a jacket the body was called unsure on 416 of
+                // 1,028 frames of a bench, so the plate went silent on exactly the frames where
+                // the wrists were worst (the live plate reached 43 of 457 trace points) and the
+                // set fell to the hands at half its real range. The body's ruler is needed to
+                // JUDGE an object reading, never to MAKE one, and that holds for a lock as it
+                // does for a fresh look.
+                //
+                // So the lock is FOLLOWED and its box REPORTED, unjudged: no arbitration, no
+                // motion check, no re-classification, and the lock is neither confirmed nor
+                // broken here whatever the tracker says. The one check kept is the box against
+                // its own recent boxes, which owes the body nothing. A frame the tracker cannot
+                // answer reports nothing and leaves the lock for the next trustworthy frame to
+                // judge, exactly as before.
+                guard !body.frozen, trackingLabel == targetLabel else { return nil }
+                do {
+                    try sequenceHandler.perform([request], on: pixelBuffer, orientation: orientation)
+                } catch {
+                    return nil
+                }
+                guard let seen = request.results?.first as? VNDetectedObjectObservation,
+                      seen.confidence >= minDetectionConfidence
+                else { return nil }
+                let unjudgedBox = seen.boundingBox
+                if let lastBox = recentBoxes.last, isImplausibleJump(from: lastBox, to: unjudgedBox) {
+                    return nil
+                }
+                recordBox(unjudgedBox)
+                request.inputObservation = seen
+                telemetry.framesReportedUnjudged += 1
+                lastReportedConfidence = seen.confidence
+                return (unjudgedBox, seen.confidence, false)
+            }
             // No lock to protect. Fall through to a fresh detection, unseeded -- see the
             // regionOfInterest guard below for why a jumped wrist must not aim it.
         }

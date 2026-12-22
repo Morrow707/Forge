@@ -10267,6 +10267,9 @@ const objectLockDiagnosticsSchema = z.object({
   // one. Required like the rest: zero means "the body was steady all take", absent would mean
   // nothing at all, and the report says different things about those.
   framesBodySuspect: z.number(),
+  // Of those, frames where a held lock was still followed and its box reported, unjudged
+  // (2026-12-22). Optional: a build from before this sends none.
+  framesReportedUnjudged: z.number().optional(),
   // Overwatch's three newer counters (2026-09-20), required like the rest: zero means "never
   // fired", absent would mean nothing at all. Motion correlation between hands and lock, size
   // and bounds rejections before the most-confident pick, and frozen (repeated) frames.

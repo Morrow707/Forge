@@ -119,8 +119,15 @@ describe("the bar tracker and the phone", () => {
     expect(dialog.match(/livePlateTrack\b/g)!.length).toBe(2); // its type and its one write
   });
 
-  it("PREMISE: the phone still reports no plate on a body-unsure frame while a lock is held", () => {
+  it("PREMISE CHANGED 2026-12-22: the phone now reports a held lock's box on a body-unsure frame, so the net is to be measured again", () => {
+    // Every number in this file is from build 1000, where the phone returned no plate on those
+    // frames. Scott approved the change the same day; the first jacket bench filmed on a build
+    // with it is what says whether the live plate can be the net. Until that take is on record
+    // no rule may read `livePlateTrack` to decide a set (the case above).
     const swift = strip(readFileSync(resolve(__dirname, "../../../ios/App/App/AvBodyTrackingPlugin.swift"), "utf8"));
-    expect(swift).toMatch(/if bodySuspectThisFrame \{\s*if trackingRequest != nil \{ return nil \}/);
+    expect(swift).not.toMatch(/if bodySuspectThisFrame \{\s*if trackingRequest != nil \{ return nil \}/);
+    expect(swift).toMatch(/if bodySuspectThisFrame \{\s*if let request = trackingRequest \{/);
+    expect(swift).toMatch(/return \(unjudgedBox, seen\.confidence, false\)/);
   });
+
 });
