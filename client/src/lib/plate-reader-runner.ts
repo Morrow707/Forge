@@ -28,7 +28,7 @@ import {
   type ReadBounds,
 } from "./plate-ruler";
 
-export const PLATE_READER_MODEL_NAME = "forge-equipment-detector-v3-2-yolov8n";
+export const PLATE_READER_MODEL_NAME = "forge-equipment-detector-v3-5-yolov8n";
 /** How long the take waits for the plate reader once Apple's read is done. Uncalibrated: the first
  *  phone takes' `regionMs` and `regionReads` say what a phone manages in it. */
 export const PLATE_READER_BUDGET_MS = 20000;

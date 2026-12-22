@@ -159,14 +159,16 @@ locks, the frame by frame controls everything"), offline on the 12-21 takes, set
   480 and 32 at 640 with the same model. Not changed tonight because a filming day follows and a 480 or 640 first look costs
   2.25 or 4 times the read time, which has not been timed on a phone. The next plate-lift take must record the first pass's
   time per read (`recording.plateReader`) so the larger first look can be costed.
-- **BUILT, HELD ON THE DEVELOPMENT BRANCH UNTIL AFTER THE 12-22 FILMING: a per-lift first look for the plate reader.**
-  `plateFirstLookInput` (shared/camera-tunables-by-lift.ts): 320 everywhere, 480 on Back Squat and Romanian Deadlift, the two
-  lifts where the plate's reading is recorded only (`plateRulerLeads` 0), so no number an athlete sees moves. The locked look
-  stays 320. `recording.plateReader.seedInput` records the size beside `seedMs` and `seedReads`. The shipped model file itself
-  (`client/public/models/plate-reader.onnx`), fed a square letterbox the way the app feeds it, finds 0, 9 and 14 of the 34
-  held-back squat plates at 320, 480 and 640. Test `the-plate-readers-first-look.test.ts`. Not on main, not in a build, not run
-  on a phone; the model in the app is unchanged (`v3-2`). Swapping in `v3-5` is what takes 480 from 9-10 to 28 of 34, and
-  it is a separate decision.
+- **SHIPPED 2026-12-22 ON SCOTT'S WORD ("Actually no ship it now"): a per-lift first look for the plate reader, and the
+  app-crop model.** `plateFirstLookInput` (shared/camera-tunables-by-lift.ts): 320 everywhere, 480 on Back Squat and Romanian
+  Deadlift, the two lifts where the plate's reading is recorded only (`plateRulerLeads` 0). The locked look stays 320.
+  `recording.plateReader.seedInput` records the size beside `seedMs` and `seedReads`. The model file is now
+  `forge-equipment-detector-v3-5-yolov8n-t1` (README-plate-reader.md): on the 34 held-back squat plates it finds 9, 25 and 32
+  at 320, 480 and 640 where the file it replaced found 0, 9 and 14.
+  **Bench reads its numbers from this model**, so it was checked first through `plate-ruler.ts` on the five 12-18 bench clips
+  with `plateRulerBias` 0.975: eight reps on all five, range +0.5, -0.6, +1.3, -1.6, +1.6% of the OVR (old file +0.5, +0.7,
+  +1.8, -0.3, +0.8), mean speed +1.2, +1.2, +4.7, -1.3, +4.4%. The 12-18 bench pin reads the old model's stored boxes and
+  does not move. Not run on a phone: the first look's time on Scott's phone is `seedMs / seedReads` on the next squat or RDL.
 
 Standings: Back Squat 1.87% over 31 sets, Romanian Deadlift 7.2% over 29.
 

@@ -15,7 +15,7 @@
 import * as ort from "onnxruntime-web/wasm";
 import { decodePlateBoxes, type PlateBox } from "./plate-ruler";
 
-export const PLATE_READER_MODEL = "forge-equipment-detector-v3-2-yolov8n";
+export const PLATE_READER_MODEL = "forge-equipment-detector-v3-5-yolov8n";
 export const PLATE_READER_MODEL_URL = "/models/plate-reader.onnx";
 /** The model's class order (client/public/models/README-plate-reader.md). */
 export const PLATE_READER_CLASSES = [
