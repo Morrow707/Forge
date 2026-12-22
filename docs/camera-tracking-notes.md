@@ -127,6 +127,19 @@ locks, the frame by frame controls everything"), offline on the 12-21 takes, set
   later 12-15 clips (240191, 240192); its misses were in 240189 (60 of 153, nearly all the dumbbell resting on the floor before
   and after the set, not boxed: other small dumbbells sit by the wall) and 240190 (26 in-rep misses). A retrain on these was
   started the same night (version 4). The 12-15 row clips are no longer unseen; the next row takes are the test.
+- **A held-back test set for the detector exists** (2026-12-22): `scripts/med-ball-detector/heldout/plates-2026-12-17-18.json`
+  (34 frames, 50 bar-plate outlines as tight boxes, numbers only) and `score_heldout.py`. The days are the 12-17 back squat
+  and the 12-18 bench; **never label or train on those two days' clips.** Outlines came from a box-prompted segmenter and were
+  checked by eye; the 12-17 RDL frames were left out because the outlines there caught rack plates.
+  Plates found, and detector box height over outline height (median, spread), whole frame at 640:
+  current plate reader `v3-2`: squat 14 of 34, 1.016 / 0.013; bench 16 of 16, 1.010 / 0.002.
+  `v3-3` (12-21): squat 32 of 34, 1.013 / 0.016; bench 16 of 16, 1.018 / 0.007.
+  `v3-4` (12-22, with the 24 row frames): squat 25 of 34, 1.007 / 0.012; bench 16 of 16, 1.008 / 0.006.
+  Whole frame at 320 the three find 1, 2 and 7 of the 34 squat plates.
+  **What this says:** the boxes are already within about 1 to 2% of the outline's height, so training on outlines is not where
+  the error is; what differs between models is how often a small edge-on plate is found at all, and that swings by training
+  run (32 against 25 on the same photos plus 24). A detector frame with the lifter's shorts or back boxed as a plate at 0.35
+  confidence was seen on five of the twenty squat frames.
 
 Standings: Back Squat 1.87% over 31 sets, Romanian Deadlift 7.2% over 29.
 
