@@ -140,6 +140,25 @@ locks, the frame by frame controls everything"), offline on the 12-21 takes, set
   the error is; what differs between models is how often a small edge-on plate is found at all, and that swings by training
   run (32 against 25 on the same photos plus 24). A detector frame with the lifter's shorts or back boxed as a plate at 0.35
   confidence was seen on five of the twenty squat frames.
+- **Training on app-style crops (2026-12-22, `v3-5`), and where the plate reader actually fails.** 811 training images were
+  cut from the labelled photos the way the app looks at a clip (the whole picture squeezed so a plate is 16 to 36 pixels tall,
+  and the locked square of 4.6 plate heights), four views to an image, tag `app-crops-2026-12-22`. Two runs on version 5
+  (2,351 images) scored the same. Squat plates found of 34 on the held-back 12-17 frames, by how big the first look is:
+  | model | whole picture at 320 (the app today) | at 480 | at 640 | locked square at 320 |
+  |---|---|---|---|---|
+  | `v3-2` (in the app) | 1 | 10 | 14 | 19 |
+  | `v3-3` | 2 | 21 | 32 | 32 |
+  | `v3-4` | 7 | 21 | 27 | 33 |
+  | `v3-5` (app crops) | 8 | 28 | 32 | 33 |
+  Bench: 16 of 16 everywhere except `v3-5` at 320 whole picture (14) and `v3-4` at 480 (15). Box height over outline height
+  stays 0.997 to 1.029 in every cell.
+  **The failure is the first look, not the lock and not the box.** `PLATE_READER_INPUT` is 320 for both passes; on a squat
+  filmed from behind the plate is about 25 by 8 pixels in that first look and no model finds it. Training on small views
+  moved 480 (21 to 28) and did nothing useful at 320.
+  NO FIX: the first look is still 320 in the app. Tried: retraining on app-style views. Measured: 8 of 34 at 320 against 28 at
+  480 and 32 at 640 with the same model. Not changed tonight because a filming day follows and a 480 or 640 first look costs
+  2.25 or 4 times the read time, which has not been timed on a phone. The next plate-lift take must record the first pass's
+  time per read (`recording.plateReader`) so the larger first look can be costed.
 
 Standings: Back Squat 1.87% over 31 sets, Romanian Deadlift 7.2% over 29.
 
