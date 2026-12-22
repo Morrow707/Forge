@@ -120,6 +120,13 @@ locks, the frame by frame controls everything"), offline on the 12-21 takes, set
   five figures above. Not tried: the app's two-pass read (a square round the plate at 320), which this test did not copy. The
   next RDL take must record `recording.plateReader` (the region it chose and its boxes) so the follower can be replayed on what
   the phone really read.
+- **24 right-arm row frames from 2026-12-15 are in Roboflow** (tag `row-2026-12-15-to-check`, batch "Row right arm 2026-12-15
+  (to check)"), all from clip 240190, each a frame where the 12-21 model missed the dumbbell at 960 input, boxed by hand on
+  gridded close-ups and checked by eye; ten are at the top of the pull, where the dumbbell is dark against the shirt and the
+  boxes are looser. Read at 960 the 12-21 model was already sure of the dumbbell on 180 of 186 and 146 of 154 reads of the two
+  later 12-15 clips (240191, 240192); its misses were in 240189 (60 of 153, nearly all the dumbbell resting on the floor before
+  and after the set, not boxed: other small dumbbells sit by the wall) and 240190 (26 in-rep misses). A retrain on these was
+  started the same night (version 4). The 12-15 row clips are no longer unseen; the next row takes are the test.
 
 Standings: Back Squat 1.87% over 31 sets, Romanian Deadlift 7.2% over 29.
 
