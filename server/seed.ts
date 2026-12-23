@@ -27,6 +27,7 @@ import { normalizeInjuryRegion } from "@shared/injury-taxonomy";
 import { AMERICAN_HITTING_CHAPTERS } from "./seed-data/american-hitting-content";
 import { seedForgeClasses } from "./seed-forge-classes";
 import { fillSeasonBlockPhasesOnce, postSeasonProgramsOnce, rewriteSeasonProgramAgeLinesOnce, seedSeasonPrograms } from "./seed-season-programs";
+import { seedAdminCameraPrograms } from "./seed-admin-camera-programs";
 import { COACHES_CORNER_TRACKS_2026_10, COACHES_CORNER_TRACKS_2026_10_04, COACHES_CORNER_TRACKS_2026_11, COACHES_CORNER_PATHS_2026_10 } from "./seed-data/coaches-corner";
 import { seedResearchReview } from "./seed-research-review";
 import { COACHES_CORNER_TRACKS_ORIGINAL } from "./seed-data/coaches-corner/original-seven";
@@ -3439,6 +3440,14 @@ async function main() {
   const seasonPrograms = await seedSeasonPrograms(libraryOwner.id);
   if (seasonPrograms.created.length > 0) {
     console.log(`Created ${seasonPrograms.created.length} Forge season program(s), unposted.`);
+  }
+  // Camera test programs for the calibration account, unposted. See the module's header.
+  const cameraPrograms = await seedAdminCameraPrograms(libraryOwner.id);
+  if (cameraPrograms.created.length > 0) {
+    console.log(`Created camera test program(s), unposted: ${cameraPrograms.created.join(", ")}.`);
+  }
+  if (cameraPrograms.missingExercises.length > 0) {
+    console.warn(`Camera test programs: exercise name(s) not in the visible library: ${cameraPrograms.missingExercises.join(", ")}.`);
   }
   if (seasonPrograms.unresolved.length > 0) {
     console.warn(`Season programs: ${seasonPrograms.unresolved.length} exercise name(s) not in the visible library were skipped.`);
