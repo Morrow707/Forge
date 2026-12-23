@@ -10,6 +10,9 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { useT } from "@/i18n";
+import { SPORTS } from "@shared/exercise-taxonomy";
+
+const NO_SPORT = "__none__";
 
 export type ProfileFieldsValue = {
   name: string;
@@ -136,12 +139,28 @@ export function ProfileFieldsForm({
         )}
         <div className="space-y-1.5">
           <Label htmlFor={`${idPrefix}-sport`}>{t("Sport")}</Label>
-          <Input
-            id={`${idPrefix}-sport`}
-            value={value.sport}
-            onChange={(e) => onChange({ ...value, sport: e.target.value })}
-            placeholder={t("e.g. Football")}
-          />
+          {/* A list, not a box to type in: a sport is what the admin's exports and every
+              comparison group by, so it is chosen from the one list signup uses. A sport
+              already on the account that the list does not hold stays choosable. */}
+          <Select
+            value={value.sport || NO_SPORT}
+            onValueChange={(v) => onChange({ ...value, sport: v === NO_SPORT ? "" : v })}
+          >
+            <SelectTrigger id={`${idPrefix}-sport`}>
+              <SelectValue placeholder={t("Select your sport")} />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value={NO_SPORT}>{t("Not set")}</SelectItem>
+              {value.sport && !SPORTS.includes(value.sport) && (
+                <SelectItem value={value.sport}>{value.sport}</SelectItem>
+              )}
+              {SPORTS.map((s) => (
+                <SelectItem key={s} value={s}>
+                  {t.term("sport", s)}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
         </div>
         <div className="space-y-1.5">
           <Label htmlFor={`${idPrefix}-position`}>{t("Position")}</Label>

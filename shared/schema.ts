@@ -1,3 +1,4 @@
+import { canonicalSport } from "./exercise-taxonomy";
 import { PROMO_TARGETS } from "./promo-codes";
 import { BRAND_HEADING_FONT_IDS, BRAND_SLUG_PATTERN } from "./branding-options";
 import { profileKeysFor } from "./movement-profile-key";
@@ -4736,7 +4737,7 @@ export const claimProvisionalAthleteSchema = z.object({
   // pattern as dateOfBirth above -- see provisionalAthletes.sport/position.
   // Whichever of the two is present is what becomes users.sport/position
   // AND users.signupSport (see that column's own comment) once claimed.
-  sport: z.string().trim().min(1).max(60).optional(),
+  sport: z.string().trim().min(1).max(60).transform((v) => canonicalSport(v) ?? v).optional(),
   position: z.string().trim().min(1).max(60).optional(),
   // Same "only required if the coach's intake didn't already capture one" pattern as sport/
   // position above -- see provisionalAthletes.heightIn/bodyWeightLbs.
@@ -9128,7 +9129,7 @@ export const signupSchema = z.object({
   // users.signupSport's own comment for why sport gets snapshotted into a
   // separate immutable column at account-creation time rather than just
   // reading this field later.
-  sport: z.string().trim().min(1).max(60).optional(),
+  sport: z.string().trim().min(1).max(60).transform((v) => canonicalSport(v) ?? v).optional(),
   position: z.string().trim().min(1).max(60).optional(),
   // Same "required by the route, not here" posture as sport/position above -- only an athlete
   // signup needs these, and the route is what knows role. Camera calibration hard-requires a
@@ -9236,7 +9237,7 @@ export const updateProfileSchema = z.object({
   gender: z.enum(["male", "female", "non_binary", "prefer_not_to_say"]).optional().nullable(),
   heightIn: z.number().int().min(0).max(120).optional().nullable(),
   bodyWeightLbs: z.number().min(0).max(1500).optional().nullable(),
-  sport: z.string().trim().max(60).optional().nullable(),
+  sport: z.string().trim().max(60).transform((v) => canonicalSport(v) ?? v).optional().nullable(),
   position: z.string().trim().max(60).optional().nullable(),
   seasonPhase: z.enum(["off_season", "pre_season", "in_season", "taper"]).optional().nullable(),
   trainingStylePreference: z.enum(["traditional", "combination_circuit"]).optional().nullable(),
@@ -9619,7 +9620,7 @@ export const programStructureSchema = z.object({
   name: z.string().min(1),
   description: z.string().optional().nullable(),
   // Tags (2026-11-22), all optional, so every older client still saves. See programs.sport.
-  sport: z.string().trim().max(MAX_POSITION_LENGTH).optional().nullable(),
+  sport: z.string().trim().max(MAX_POSITION_LENGTH).transform((v) => canonicalSport(v) ?? v).optional().nullable(),
   seasonPhase: z.enum(PROGRAM_SEASON_PHASES).optional().nullable(),
   positions: positionsField,
   joints: z.array(z.enum(EXERCISE_JOINTS)).max(EXERCISE_JOINTS.length).optional().nullable(),

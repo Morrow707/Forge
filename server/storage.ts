@@ -402,7 +402,7 @@ import { resolveSkillFaultThresholds, type SkillFaultThresholds } from "@shared/
 import { resolveCoachFeatures, type CoachFeature } from "@shared/team-features";
 import { todayInZone, utcToday, shiftIsoDate } from "@shared/athlete-day";
 import { EXERCISE_FAMILIES, EQUIPMENT_ORDER } from "@shared/exercise-family";
-import { MOVEMENT_TYPES } from "@shared/exercise-taxonomy";
+import { MOVEMENT_TYPES, canonicalSport } from "@shared/exercise-taxonomy";
 import type { CoachSection } from "@shared/coach-sections";
 import type { StaffKind } from "@shared/staff-kinds";
 import type { WidgetLayoutEntry } from "@shared/dashboard-widgets";
@@ -1989,7 +1989,7 @@ const playerIntakeRowSchema = z.object({
   bodyWeightLbs: z.number().min(0).max(1500).optional().nullable(),
   age: z.number().int().min(0).max(120).optional().nullable(),
   gender: z.enum(["male", "female", "non_binary", "prefer_not_to_say"]).optional().nullable(),
-  sport: z.string().trim().max(60).optional().nullable(),
+  sport: z.string().trim().max(60).transform((v) => canonicalSport(v) ?? v).optional().nullable(),
   position: z.string().trim().max(60).optional().nullable(),
 });
 
@@ -2984,13 +2984,13 @@ export async function queryTrackedCohort(
     .where(population);
 
   const genderSet = filters.genders?.length ? new Set(filters.genders) : null;
-  const sportSet = filters.sports?.length ? new Set(filters.sports.map((s) => s.toLowerCase())) : null;
+  const sportSet = filters.sports?.length ? new Set(filters.sports.map((s) => (canonicalSport(s) ?? s).toLowerCase())) : null;
   const positionSet = filters.positions?.length ? new Set(filters.positions.map((p) => p.toLowerCase())) : null;
   const cohort = athletes.filter((a) => {
     if (filters.ageMin != null && (a.age == null || a.age < filters.ageMin)) return false;
     if (filters.ageMax != null && (a.age == null || a.age > filters.ageMax)) return false;
     if (genderSet && (!a.gender || !genderSet.has(a.gender))) return false;
-    if (sportSet && !sportSet.has((a.sport ?? "").toLowerCase())) return false;
+    if (sportSet && !sportSet.has((canonicalSport(a.sport) ?? "").toLowerCase())) return false;
     if (positionSet && !positionSet.has((a.position ?? "").toLowerCase())) return false;
     return true;
   });
@@ -3193,7 +3193,7 @@ export async function queryResearchCohort(filters: CohortQueryFilters) {
     .from(researchSubjects);
 
   const genderSet = filters.genders?.length ? new Set(filters.genders) : null;
-  const sportSet = filters.sports?.length ? new Set(filters.sports.map((s) => s.toLowerCase())) : null;
+  const sportSet = filters.sports?.length ? new Set(filters.sports.map((s) => (canonicalSport(s) ?? s).toLowerCase())) : null;
   const positionSet = filters.positions?.length
     ? new Set(filters.positions.map((p) => p.toLowerCase()))
     : null;
@@ -3201,7 +3201,7 @@ export async function queryResearchCohort(filters: CohortQueryFilters) {
     if (filters.ageMin != null && (a.age == null || a.age < filters.ageMin)) return false;
     if (filters.ageMax != null && (a.age == null || a.age > filters.ageMax)) return false;
     if (genderSet && (!a.gender || !genderSet.has(a.gender))) return false;
-    if (sportSet && !sportSet.has((a.sport ?? "").toLowerCase())) return false;
+    if (sportSet && !sportSet.has((canonicalSport(a.sport) ?? "").toLowerCase())) return false;
     if (positionSet && !positionSet.has((a.position ?? "").toLowerCase())) return false;
     return true;
   });
@@ -20950,7 +20950,17 @@ Respond to the admin's latest message by calling ask_question or propose_movemen
       ELSE (${caraMinutesUsed} / NULLIF(${effectiveCaraCap}, 0)) * 100 END)`;
 
     const conditions = [platformDatasetAthlete()];
-    if (filters.sport?.length) conditions.push(inArray(users.sport, filters.sport));
+    // Sport is text a person chose or typed, so the filter is matched without regard to casing
+    // and after the list's own spelling is applied ("xc" finds Cross Country).
+    if (filters.sport?.length) {
+      // Both the typed spelling and the list's spelling: a row stored before the
+      // spellings were aligned still answers to the name it was saved under.
+      const wanted = Array.from(new Set(filters.sport.flatMap((s) => [
+        s.trim().toLowerCase(),
+        (canonicalSport(s) ?? s).toLowerCase(),
+      ])));
+      conditions.push(inArray(sql<string>`lower(trim(${users.sport}))`, wanted));
+    }
     if (filters.position?.length) conditions.push(inArray(users.position, filters.position));
     if (filters.seasonPhase?.length) conditions.push(inArray(users.seasonPhase, filters.seasonPhase as any));
     if (filters.gender?.length) conditions.push(inArray(users.gender, filters.gender as any));

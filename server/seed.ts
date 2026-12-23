@@ -1,6 +1,7 @@
 import "dotenv/config";
 import { repairRepeatedBoneReadingsOnce } from "./repair-repeated-bone-readings";
 import { db } from "./db";
+import { alignStoredSportSpellings } from "./sport-spellings";
 import { storage } from "./storage";
 import { hashPassword, comparePasswords } from "./auth-utils";
 import { DEMO_ACCOUNT_EMAILS, demoAccountPasswordsFromEnv, type DemoAccountEmail } from "./demo-accounts";
@@ -3458,6 +3459,8 @@ async function main() {
 
   // One take taught the skeleton on every save of its day (2026-12-17); keep one copy of each reading.
   const repairedSkeletons = await repairRepeatedBoneReadingsOnce();
+  const sportsAligned = await alignStoredSportSpellings();
+  if (sportsAligned > 0) console.log(`Stored sports: ${sportsAligned} row(s) moved to the list's spelling.`);
   if (repairedSkeletons !== null) console.log(`Body memory: took repeated readings out of ${repairedSkeletons} account(s) (one time).`);
 
   // One-time production fixup: promote scott.morrow@live.com to admin and

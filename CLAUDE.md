@@ -9654,3 +9654,12 @@ knows Smith Machine, Safety Squat Bar, Flywheel, GHD, Stability Ball, Slider, Hu
   made while talking keeps the video time it was drawn at, and pauses, speed changes and jumps are logged. A measured
   length is labelled as the maker's own measurement, not a Forge camera number. Driven in a browser at 1280px and 390px;
   not on an iPhone. The export does not draw zoom, flip, turn, grid or skeleton. `the-review-editor-tools.test.ts`.
+- **2026-12-23: 76 SPORTS, ONE SPELLING EACH.** Scott: "make sure those names show up everywhere, especially in our
+  exports for data the admin can create". `SPORTS` in `shared/exercise-taxonomy.ts` is the one list (A to Z, Other last);
+  signup, the claim link, the profile editor (now a picker, it was a typed box) and the exercise and drill pickers read it.
+  A sport is stored as text, so `canonicalSport` gives every saved sport the list's spelling ("xc", "cross country" ->
+  "Cross Country"; an unlisted sport is kept as typed) in the signup, claim, profile, coach-edit, intake and program
+  validators; `server/sport-spellings.ts` re-spells stored rows on deploy; the admin query filter and the platform trends
+  match either spelling. Adding a sport = one line in `SPORTS` plus its Spanish name in `es.json`
+  (`shared/every-sport-has-one-spelling.test.ts` fails without it). `PUBLIC_SPORTS` (the public sport pages) is a
+  separate list of sports that have season programs. Not watched in a browser.

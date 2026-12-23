@@ -1,3 +1,4 @@
+import { canonicalSport } from "@shared/exercise-taxonomy";
 import express, { type Express, type Request, type Response as ExpressResponse } from "express";
 import { findSimilar } from "@shared/exercise-similarity";
 import { summarizeCaptureRepeatability } from "@shared/capture-repeatability";
@@ -9543,7 +9544,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           bodyWeightLbs: z.number().min(0).max(1500).optional().nullable(),
           age: z.number().int().min(0).max(120).optional().nullable(),
           gender: z.enum(["male", "female", "non_binary", "prefer_not_to_say"]).optional().nullable(),
-          sport: z.string().trim().max(60).optional().nullable(),
+          sport: z.string().trim().max(60).transform((v) => canonicalSport(v) ?? v).optional().nullable(),
           position: z.string().trim().max(60).optional().nullable(),
         }),
       ),

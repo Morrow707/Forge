@@ -93,7 +93,7 @@ const RANGE_GROUPS: { group: string; fields: { key: string; label: string }[] }[
 ];
 
 const LIST_FIELDS: { key: string; label: string; placeholder: string }[] = [
-  { key: "sport", label: msg("Sport"), placeholder: "Football, Baseball" },
+  { key: "sport", label: msg("Sport"), placeholder: "Football, Cross Country, Running" },
   { key: "position", label: msg("Position"), placeholder: "QB, WR" },
   { key: "seasonPhase", label: msg("Season phase"), placeholder: "in-season, off-season" },
   { key: "gender", label: msg("Gender"), placeholder: "male, female" },
