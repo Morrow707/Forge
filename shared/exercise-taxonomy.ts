@@ -55,6 +55,7 @@ export const SPORTS = [
   "Badminton",
   "Golf",
   "Cross Country",
+  "Running",
   "Gymnastics",
   "Cheerleading",
   "Rugby",

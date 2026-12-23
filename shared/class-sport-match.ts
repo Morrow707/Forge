@@ -9,6 +9,7 @@ const SPORT_CATEGORY_ALIASES: Record<string, string[]> = {
   softball: ["pitching", "hitting", "softball"],
   "track & field": ["track", "sprinting", "track & field", "track and field"],
   "cross country": ["track", "running", "cross country"],
+  running: ["track", "running", "cross country"],
   football: ["football", "receiving"],
   basketball: ["basketball", "shooting"],
   soccer: ["soccer", "football (soccer)"],
