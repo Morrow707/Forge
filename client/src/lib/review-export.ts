@@ -1,11 +1,16 @@
-import { drawEvents } from "@/lib/review-draw";
+import { drawEvents, drawGrid, type Box } from "@/lib/review-draw";
+import { clipToDisplay } from "@/lib/review-geometry";
+import { drawSkeleton, nearestSkeletonFrame } from "@/lib/skeleton-draw";
+import type { PoseFrame } from "@/lib/pose-tracking";
 import {
   audioClockEvents,
   replayMode,
   replayVideoTime,
   speedAt,
+  viewAt,
   visibleForReplay,
   type ReviewEvent,
+  type ReviewView,
 } from "@shared/video-review";
 
 /**
@@ -26,9 +31,80 @@ export type ExportSources = {
   rightTimeFor?: (leftT: number) => number;
   /** Where the clip was when the voice-over began. */
   voiceOverStartAt?: number | null;
+  /** The skeleton for each clip, ONLY when it is being shown: the export draws what is on screen. */
+  skeletons?: { left?: PoseFrame[] | null; right?: PoseFrame[] | null };
+  /** The reader's unit for a measured length, as the player labels it. */
+  unit?: "in" | "cm";
   width?: number;
   height?: number;
 };
+
+export type Rect = { x: number; y: number; width: number; height: number };
+
+/** The size of a clip AS SHOWN: a quarter turn swaps its width and height. */
+export function shownSize(clipWidth: number, clipHeight: number, view: Pick<ReviewView, "rotate">) {
+  return view.rotate === 90 || view.rotate === 270 ? { width: clipHeight, height: clipWidth } : { width: clipWidth, height: clipHeight };
+}
+
+/** How much bigger than a phone screen the export is: fixed-width lines (the grid, the skeleton)
+ * are drawn that much heavier so they read the same in the file as they did on screen. */
+const SCREEN_EDGE = 400;
+
+/**
+ * ONE CLIP AS THE STAGE SHOWS IT, PAINTED INTO AN EXPORT (2026-12-23). The export drew the raw
+ * picture with the marks on top and nothing else, so a clip the coach had flipped, turned or
+ * zoomed came out unflipped, unturned and whole, with its marks in the wrong places, and with no
+ * grid and no skeleton. This is review-stage.tsx's layout in canvas calls, in the same order:
+ * the frame clips; zoom and pan move everything inside it; the picture is flipped then turned;
+ * and the grid, skeleton and marks are drawn over it in the shown picture's own box.
+ *
+ * `frame` is where the SHOWN picture sits on the export canvas (its shape is the turned clip's).
+ */
+export function paintReviewClip(
+  ctx: CanvasRenderingContext2D,
+  picture: CanvasImageSource,
+  frame: Rect,
+  view: ReviewView,
+  over: { events: ReviewEvent[]; skeleton?: PoseFrame | null; unit?: "in" | "cm" },
+): void {
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(frame.x, frame.y, frame.width, frame.height);
+  ctx.clip();
+  // CSS on the stage: translate(pan) scale(zoom) about the centre.
+  ctx.translate(frame.x + frame.width * HALF + view.panX * frame.width, frame.y + frame.height * HALF + view.panY * frame.height);
+  ctx.scale(view.zoom, view.zoom);
+
+  // The picture: rotate(turn) scaleX(flip), which flips first and turns second.
+  const clip = shownSize(frame.width, frame.height, view);
+  ctx.save();
+  ctx.rotate((view.rotate * Math.PI) / 180);
+  if (view.flip) ctx.scale(-1, 1);
+  ctx.drawImage(picture, -clip.width * HALF, -clip.height * HALF, clip.width, clip.height);
+  ctx.restore();
+
+  // Everything drawn over it, in the shown picture's box with its corner at the origin.
+  ctx.translate(-frame.width * HALF, -frame.height * HALF);
+  const box: Box = { width: frame.width, height: frame.height, flip: view.flip, rotate: view.rotate, unit: over.unit };
+  const k = Math.max(1, Math.min(frame.width, frame.height) / SCREEN_EDGE);
+  ctx.save();
+  ctx.scale(k, k);
+  const onScreen = { width: frame.width / k, height: frame.height / k };
+  drawGrid(ctx, onScreen, view.grid);
+  if (over.skeleton) {
+    drawSkeleton(ctx, over.skeleton.landmarks, onScreen.width, onScreen.height, {
+      transform: (x, y) => {
+        const d = clipToDisplay({ x, y }, view);
+        return { x: d.x * onScreen.width, y: d.y * onScreen.height };
+      },
+    });
+  }
+  ctx.restore();
+  // The skeleton frame is what a plumb or floor line pinned to a joint follows, and what a joint
+  // angle is read from; both were dropped from an export before.
+  drawEvents(ctx, over.events, box, over.skeleton ?? null);
+  ctx.restore();
+}
 
 /**
  * The media type the platform will actually produce.
@@ -78,8 +154,12 @@ export async function renderReviewToBlob(
     throw new Error("This clip hasn't loaded yet — give it a moment and try again.");
   }
 
-  const width = sources.width ?? left.videoWidth ?? 720;
-  const height = sources.height ?? left.videoHeight ?? 1280;
+  // How each clip is looked at, exactly as the player reads it.
+  const views = { left: viewAt(events, Infinity, "left"), right: viewAt(events, Infinity, "right") };
+  // Each clip gets a panel the shape of the FIRST clip as shown (a quarter turn swaps its sides).
+  const panel = shownSize(sources.width ?? (left.videoWidth || 720), sources.height ?? (left.videoHeight || 1280), views.left);
+  const width = panel.width;
+  const height = panel.height;
   const canvas = document.createElement("canvas");
   // Two clips sit side by side, one fills the frame.
   canvas.width = right ? width * 2 : width;
@@ -137,19 +217,23 @@ export async function renderReviewToBlob(
     }
     const t = left.currentTime;
     ctx!.clearRect(0, 0, canvas.width, canvas.height);
-    ctx!.drawImage(left, 0, 0, width, height);
-    const box = { width, height };
-    drawEvents(ctx!, visibleForReplay(events, { videoT: t, audioT: speechNow() }, "left"), box, null);
+    const now = { videoT: t, audioT: speechNow() };
+    paintReviewClip(ctx!, left, { x: 0, y: 0, width, height }, views.left, {
+      events: visibleForReplay(events, now, "left"),
+      skeleton: nearestSkeletonFrame(sources.skeletons?.left, t),
+      unit: sources.unit,
+    });
     if (right) {
-      // The second clip keeps its own shape inside its half. Drawn to the first clip's width and
-      // height it was stretched whenever the two were filmed in different shapes, and every
-      // drawing on it with it.
-      const fit = containedIn(right.videoWidth || width, right.videoHeight || height, width, height);
-      ctx!.drawImage(right, width + fit.x, fit.y, fit.width, fit.height);
-      ctx!.save();
-      ctx!.translate(width + fit.x, fit.y);
-      drawEvents(ctx!, visibleForReplay(events, { videoT: t, audioT: speechNow() }, "right"), { width: fit.width, height: fit.height }, null);
-      ctx!.restore();
+      // The second clip keeps its own shape, as shown, inside its half. Drawn to the first clip's
+      // width and height it was stretched whenever the two were filmed in different shapes, and
+      // every drawing on it with it.
+      const shown = shownSize(right.videoWidth || width, right.videoHeight || height, views.right);
+      const fit = containedIn(shown.width, shown.height, width, height);
+      paintReviewClip(ctx!, right, { x: width + fit.x, y: fit.y, width: fit.width, height: fit.height }, views.right, {
+        events: visibleForReplay(events, now, "right"),
+        skeleton: nearestSkeletonFrame(sources.skeletons?.right, rightTimeFor(t)),
+        unit: sources.unit,
+      });
     }
     onProgress?.({ seconds: t, total });
     raf = requestAnimationFrame(paint);

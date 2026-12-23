@@ -1,14 +1,14 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { Play, Pause, SkipBack, ChevronLeft, ChevronRight, PersonStanding, Loader2 } from "lucide-react";
+import { Play, Pause, SkipBack, ChevronLeft, ChevronRight, PersonStanding, Loader2, Repeat } from "lucide-react";
 import { CameraMetricCaveat } from "@/components/camera-metric-caveat";
 import { ReadFailed } from "@/components/read-failed";
 import { useQuery } from "@tanstack/react-query";
 import { getJson, resolveApiUrl } from "@/lib/queryClient";
 import { drawEvents, drawGrid, type Box } from "@/lib/review-draw";
 import { ReviewStage, stageContext } from "@/components/review-stage";
-import { useClipSkeleton } from "@/lib/use-clip-skeleton";
+import { savedSkeletonUrls, useClipSkeleton } from "@/lib/use-clip-skeleton";
 import { clipToDisplay } from "@/lib/review-geometry";
 import { COMPARE_SPEEDS, stepFrame } from "@/lib/video-sync";
 import { useAuth } from "@/hooks/use-auth";
@@ -17,9 +17,12 @@ import { drawSkeleton, nearestSkeletonFrame } from "@/lib/skeleton-draw";
 import {
   audioClockEvents,
   audioCuesCrossed,
+  eventSide,
+  loopJump,
   replayAudioTime,
   replayMode,
   replayVideoTime,
+  reviewLoop,
   speedAt,
   viewAt,
   visibleForReplay,
@@ -158,7 +161,9 @@ function ReviewPlayback({
     () =>
       review.events.map((e) => ({
         t: e.t,
-        side: e.side as ReviewEvent["side"],
+        // A row with no clip named is on the first clip, as every stopwatch and cue was before
+        // either could be put on the second.
+        side: eventSide(e.side),
         holdSeconds: e.holdSeconds,
         payload: e.payload as ReviewEvent["payload"],
       })),
@@ -170,20 +175,34 @@ function ReviewPlayback({
     [events],
   );
 
+  // THE LOOP THE MAKER LEFT ON (2026-12-23) repeats here too, and the reader can turn it off.
+  // Under a voice-over the speech is the clock and plays straight through, so nothing loops.
+  const savedLoop = useMemo(() => reviewLoop(events), [events]);
+  const [loopOn, setLoopOn] = useState(true);
+  const loop = savedLoop && loopOn && !hasVoiceOver ? savedLoop : null;
+
   // THE SKELETON, ON ANY CLIP (2026-12-22). The saved one first; with none, the clip is read on
   // this device when the coach left the skeleton on or the reader turns it on. A reader can
   // always turn it off.
   const [skeletonChoice, setSkeletonChoice] = useState<boolean | null>(null);
   const skeletonOn = { left: skeletonChoice ?? !!views.left.skeleton, right: skeletonChoice ?? !!views.right.skeleton };
+  const savedSkeletonFor = (setId: number | null | undefined, videoUrl: string | null | undefined) =>
+    savedSkeletonUrls({ setId, athleteId: review.athleteId, viewerId: user?.id, viewerIsCoach: user?.role === "coach", videoUrl });
   const skeletons = {
     left: useClipSkeleton(
       {
         videoUrl: review.purgedAt ? null : review.leftClip.videoUrl,
-        framesUrl: review.leftClip.setId ? `/api/athlete/clips/${review.leftClip.setId}/frames` : null,
+        framesUrl: savedSkeletonFor(review.leftClip.setId, review.leftClip.videoUrl),
       },
       skeletonOn.left,
     ),
-    right: useClipSkeleton({ videoUrl: review.purgedAt ? null : (review.rightClip?.videoUrl ?? null) }, skeletonOn.right && !!review.rightClip && !overlaid),
+    right: useClipSkeleton(
+      {
+        videoUrl: review.purgedAt ? null : (review.rightClip?.videoUrl ?? null),
+        framesUrl: savedSkeletonFor(null, review.rightClip?.videoUrl),
+      },
+      skeletonOn.right && !!review.rightClip && !overlaid,
+    ),
   };
 
   /** The right clip's time for a given left time, through the saved marks. Identical to the
@@ -226,6 +245,10 @@ function ReviewPlayback({
         }
       }
       if (l) {
+        // Back to the start of the loop on crossing its end. lastCueT is the clip's time one frame
+        // ago; a reader who scrubs past the loop is left where they went.
+        const back = l.paused ? null : loopJump(loop, lastCueT.current, l.currentTime);
+        if (back != null) seek(back);
         setTime(l.currentTime);
         if (Number.isFinite(l.duration)) setDuration(l.duration);
         const r = rightRef.current;
@@ -286,6 +309,13 @@ function ReviewPlayback({
     events,
     rightTimeFor,
     voiceOverStartAt: review.voiceOverStartAt,
+    // What is on screen is what is exported: a skeleton only while it is shown, lengths in the
+    // reader's unit. Zoom, pan, flip, turn and the grid are read from the events.
+    skeletons: {
+      left: skeletonOn.left ? skeletons.left.frames : null,
+      right: skeletonOn.right ? skeletons.right.frames : null,
+    },
+    unit,
   });
 
   function toggle() {
@@ -388,6 +418,14 @@ function ReviewPlayback({
           // The clip ending stops everything and puts the button back to Play. It stayed on
           // Pause, and the first tap after the end did nothing visible.
           onEnded={() => {
+            // A loop that runs to the end of the clip goes round again.
+            const l = leftRef.current;
+            const back = l && playing ? loopJump(loop, lastCueT.current, l.currentTime, true) : null;
+            if (l && back != null) {
+              seek(back);
+              void l.play().catch(() => {});
+              return;
+            }
             rightRef.current?.pause();
             audioRef.current?.pause();
             setPlaying(false);
@@ -483,6 +521,18 @@ function ReviewPlayback({
               </option>
             ))}
           </select>
+        )}
+        {savedLoop && !hasVoiceOver && !review.purgedAt && (
+          <Button
+            size="sm"
+            variant={loopOn ? "default" : "outline"}
+            onClick={() => setLoopOn(!loopOn)}
+            aria-pressed={loopOn}
+            title={t("Repeats from {from}s to {to}s", { from: savedLoop.from.toFixed(1), to: savedLoop.to.toFixed(1) })}
+            data-testid="review-player-loop"
+          >
+            <Repeat className="h-3.5 w-3.5" /> {t("Loop")}
+          </Button>
         )}
         {!review.purgedAt && (
           <Button

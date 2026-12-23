@@ -164,6 +164,11 @@ export const reviewEventPayloadSchema = z.discriminatedUnion("kind", [
     grid: z.enum(["off", "thirds", "fine"]),
     /** Whether the skeleton is drawn over this clip. */
     skeleton: z.boolean().optional(),
+    /** THE LOOP (2026-12-23): the section the maker left repeating, in seconds of the FIRST
+     * clip's time (the review's own clock), so it is kept on the first clip's view entry. Absent
+     * on every review saved before that day, which therefore plays straight through as before. */
+    loopFrom: z.number().nonnegative().nullable().optional(),
+    loopTo: z.number().nonnegative().nullable().optional(),
   }),
 ]);
 
@@ -396,6 +401,9 @@ export type ReviewView = {
   rotate: 0 | 90 | 180 | 270;
   grid: "off" | "thirds" | "fine";
   skeleton?: boolean;
+  /** The saved loop, on the first clip's view only. See the `view` payload. */
+  loopFrom?: number | null;
+  loopTo?: number | null;
 };
 
 export const DEFAULT_REVIEW_VIEW: ReviewView = { zoom: 1, panX: 0, panY: 0, flip: false, rotate: 0, grid: "off", skeleton: false };
@@ -408,10 +416,70 @@ export function viewAt(events: ReviewEvent[], t: number, side: ReviewSide): Revi
     if (e.side !== side && e.side !== "both") continue;
     // A view is always on the video clock: it describes the picture, not the speech.
     if (e.t > t) continue;
-    const { zoom, panX, panY, flip, rotate, grid, skeleton } = e.payload;
+    const { zoom, panX, panY, flip, rotate, grid, skeleton, loopFrom, loopTo } = e.payload;
     view = { zoom, panX, panY, flip, rotate, grid, skeleton: !!skeleton };
+    // Only carried when set, so a review with no loop reads exactly as it did before loops
+    // were saved.
+    if (loopFrom != null) view.loopFrom = loopFrom;
+    if (loopTo != null) view.loopTo = loopTo;
   }
   return view;
+}
+
+export type ReviewLoop = { from: number; to: number };
+
+/**
+ * The section a review repeats, or null. It lives on the FIRST clip's view (the review's clock is
+ * the first clip's time) and counts only when both ends are set and the end is after the start:
+ * one end alone is a loop the maker had not finished setting.
+ */
+export function reviewLoop(events: ReviewEvent[]): ReviewLoop | null {
+  const view = viewAt(events, Infinity, "left");
+  const from = view.loopFrom;
+  const to = view.loopTo;
+  if (from == null || to == null || !(to > from)) return null;
+  return { from, to };
+}
+
+/**
+ * Where playback goes back to, or null to carry on. It jumps only when playback CROSSES the end
+ * of the loop going forward from inside it (`prevT` is the clip's time one frame ago), or when the
+ * clip ran out inside it. So a reader who scrubs past the loop is left where they scrubbed to: a
+ * test on "at or past the end" alone pulled them back every time.
+ */
+export function loopJump(loop: ReviewLoop | null, prevT: number, nowT: number, ended = false): number | null {
+  if (!loop) return null;
+  const startedInside = prevT >= loop.from && prevT < loop.to;
+  if (startedInside && (nowT >= loop.to || ended)) return loop.from;
+  return null;
+}
+
+/**
+ * Which clip an event is on. A stopwatch or a cue saved before 2026-12-23 could only be on the
+ * first clip, and a row with no side named means the first clip too.
+ */
+export function eventSide(side: string | null | undefined): ReviewSide {
+  return side === "right" || side === "both" ? side : "left";
+}
+
+/**
+ * A clip's stored path from whatever address the reader was handed: the signed link
+ * (`/uploads/form-videos/a.mp4?exp=..&sig=..`) or a full address in the iPhone app. Null for
+ * anything that is not an upload (a blob, a reference on another host's path, nothing).
+ */
+export function clipPathOf(url: string | null | undefined): string | null {
+  if (!url) return null;
+  let rest = url.trim();
+  const scheme = rest.indexOf("://");
+  if (scheme >= 0) {
+    const slash = rest.indexOf("/", scheme + 3);
+    if (slash < 0) return null;
+    rest = rest.slice(slash);
+  }
+  const cut = rest.search(/[?#]/);
+  const pathname = cut >= 0 ? rest.slice(0, cut) : rest;
+  if (!pathname.startsWith("/uploads/") || pathname.includes("..") || pathname.includes("%")) return null;
+  return pathname;
 }
 
 export function clockOf(e: ReviewEvent): "audio" | "video" | "unstated" {
@@ -495,10 +563,13 @@ export function withView(
   stateClock = true,
 ): ReviewEvent[] {
   const rest = events.filter((e) => !(e.payload.kind === "view" && e.side === side));
+  // The loop is the review's, kept on the first clip; an unset end is left out, not stored as null.
+  const { loopFrom, loopTo, ...look } = view;
+  const loop = side === "left" ? { ...(loopFrom != null ? { loopFrom } : {}), ...(loopTo != null ? { loopTo } : {}) } : {};
   const entry: ReviewEvent = {
     t: 0,
     side,
-    payload: { kind: "view", ...(stateClock ? { clock: "video" as const } : {}), ...view, skeleton: !!view.skeleton },
+    payload: { kind: "view", ...(stateClock ? { clock: "video" as const } : {}), ...look, ...loop, skeleton: !!view.skeleton },
   };
   return [entry, ...rest];
 }

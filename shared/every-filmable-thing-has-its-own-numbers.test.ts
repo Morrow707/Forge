@@ -1,4 +1,4 @@
-// ALL 267 FILMABLE THINGS RESOLVE THEIR OWN RECORD: 67 exercises and 200 skill drills.
+// ALL 266 FILMABLE THINGS RESOLVE THEIR OWN RECORD: 66 exercises and 200 skill drills.
 //
 // It was 269 (54 + 215) until 2026-11-22, when the library review hid Standing Long Jump (merged into
 // Broad Jump) and 24 filmable skill drills (merged or retired), and added 9 filmable drills (sprint
@@ -93,7 +93,6 @@ const MED_BALLS = new Set([
   "Med Ball Overhead Throw",
   "Medicine Ball Rotational Throw",
   "Medicine Ball Scoop Toss",
-  "Rotational Med Ball Scoop Throw",
   "Med Ball Kneeling Chest Pass",
   "Med Ball Running Chest Pass",
   "Med Ball Kneeling Overhead Throw",
@@ -109,10 +108,10 @@ describe("every filmable thing has its own numbers", () => {
   const exercises = filmableExercises();
   const drills = filmableDrills();
 
-  it("counts 67 exercises and 200 drills", () => {
+  it("counts 66 exercises and 200 drills", () => {
     // Pinned so a change to either eligibility rule is a decision somebody made on purpose --
     // video storage is the whole reason the lists are short (see videoEligible's own comment).
-    expect(exercises.length).toBe(67);
+    expect(exercises.length).toBe(66);
     expect(drills.length).toBe(200);
   });
 
@@ -126,7 +125,7 @@ describe("every filmable thing has its own numbers", () => {
     expect(drills.some((d) => d.name.startsWith("Ladder Drill"))).toBe(true);
   });
 
-  it("gives all 267 of them their own record, and no two the same one", () => {
+  it("gives all 266 of them their own record, and no two the same one", () => {
     const seen = new Set<object>();
     // A drill's tracker is sprint-timed for Agility/Starts/Footwork and mechanics for the rest
     // -- the same split server/seed.ts's eligibility rule makes.
@@ -143,7 +142,7 @@ describe("every filmable thing has its own numbers", () => {
         tracker: (SPRINT_TIMED.has(d.skillType) ? "sprint" : "mechanics") as FilmingTracker,
       })),
     ];
-    expect(identities.length).toBe(267);
+    expect(identities.length).toBe(266);
     for (const { name, bucket, tracker } of identities) {
       const resolved = cameraTunablesFor(name, bucket, tracker);
       expect(resolved.tracker).toBe(tracker);
@@ -157,10 +156,10 @@ describe("every filmable thing has its own numbers", () => {
         expect(Number.isFinite((resolved.values as Record<string, number>)[key])).toBe(true);
       }
     }
-    expect(seen.size).toBe(267);
+    expect(seen.size).toBe(266);
   });
 
-  it("writing on any one of the 267 leaves the other 266 alone", () => {
+  it("writing on any one of the 266 leaves the other 265 alone", () => {
     const all = [...exercises, ...drills.map((d) => d.name)];
     const before = all.map((name) => ({ ...cameraTunablesFor(name, romBucketForExercise(name)).values }));
     // Scribble on one drill's record the way a fitted calibration eventually will.

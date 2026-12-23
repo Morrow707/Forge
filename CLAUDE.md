@@ -9620,7 +9620,7 @@ knows Smith Machine, Safety Squat Bar, Flywheel, GHD, Stability Ball, Slider, Hu
   `recording.depthThroughTake`). It votes in nothing until it is scored against the OVR. Same evening: dumbbell press peak
   cap 1.52, saves send only what changed, the debug console keeps failure lines, the lock's per-frame record is packed.
   Not run on a phone.
-- **2026-12-22: FOURTEEN MED BALL THROWS CAN BE FILMED (67 filmable exercises, 267 filmable things).** Scott: "they
+- **2026-12-22: THIRTEEN MED BALL THROWS CAN BE FILMED (66 filmable exercises, 266 filmable things; corrected 12-23: the fourteenth name, "Rotational Med Ball Scoop Throw", is a hitting DRILL in the skill library, not an exercise, which is why the deploy promoted 13).** Scott: "they
   already exist as exercises just give me the option to track them with video". Added to
   `CANONICAL_VIDEO_ELIGIBLE_NAMES` in server/seed.ts (chest passes, overhead throws, rotational and scoop throws); the
   seed promotes them on deploy, and the med ball tracker films them (`resolveTrackingMode`). Medicine Ball Slam is left
@@ -9663,3 +9663,22 @@ knows Smith Machine, Safety Squat Bar, Flywheel, GHD, Stability Ball, Slider, Hu
   match either spelling. Adding a sport = one line in `SPORTS` plus its Spanish name in `es.json`
   (`shared/every-sport-has-one-spelling.test.ts` fails without it). `PUBLIC_SPORTS` (the public sport pages) is a
   separate list of sports that have season programs. Not watched in a browser.
+- **2026-12-23, LATER: THE NINE FOLLOW-UPS TO THE VIDEO AND SPORTS WORK.** Scott: "Yes build 1-9". (1) A saved review
+  can be DELETED by the person who made it (`storage.deleteVideoReviewByAuthor`,
+  `DELETE /api/coach/video-reviews/:id` and `/api/athlete/self-reviews/:id`, `delete-review-button.tsx`, two taps).
+  Its voice-over and exports go; a clip uploaded only for it goes unless the Video page or another review still holds
+  it; a set, skill or reference clip is never touched. No route deleted a review before. (2) The guardian review
+  routes use `requireGuardianAccess`, so a parent whose own account is a coach or athlete opens the emailed link;
+  `reviewLinkTarget` picks the guardian route from the address, not the role. (3) The deploy log always prints
+  "Stored sports: checked N ..." (`alignStoredSportSpellings` returns counts). (4) The admin query shows the list's
+  spelling of a sport in its rows and CSV. (5) "Rotational Med Ball Scoop Throw" is a hitting DRILL, not an exercise,
+  and left the filmable list (66 exercises); the three pitch-count exercises (Bullpen, Pitching (Game), Catching
+  (Game)) were filmable by omission and are set not filmable where no answer was on file
+  (`seed-throwing-exercises.ts`). Checked: signup and profile sport pickers and the whole Video flow on the live site
+  (headless, desktop); the admin query and the Delete button on a local server. Not checked on a phone.
+  Review editor, same day: a clip's saved skeleton is found by clip PATH (`getSetClipFramesByPathForAthlete`,
+  `/api/coach/roster/:athleteId/clip-frames-by-path`, `/api/athlete/clip-frames-by-path`), so a review started from
+  the Video page draws it; the loop is saved in the `view` event (`loopFrom`/`loopTo`) and the player repeats it;
+  the stopwatch and cues go on either clip; the export draws zoom, pan, flip, turns, grid, plumb and floor lines and
+  the skeleton (`paintReviewClip`), proven on one single-clip export in headless Chromium. An overlay-mode review
+  still exports side by side.

@@ -22,7 +22,7 @@ describe("the saved skeleton is asked of the route the reader may use", () => {
   it("the editor builds the address with the helper and never types the athlete route itself", () => {
     const src = fs.readFileSync(path.join(__dirname, "../components/video-review-editor.tsx"), "utf8")
       .split("\n").filter((l) => !/^\s*(\/\/|\*|\/\*)/.test(l)).join("\n");
-    expect(src).toContain("savedSkeletonUrl({");
+    expect(src).toContain("savedSkeletonUrls({");
     expect(src).not.toContain("/api/athlete/clips/");
   });
 });

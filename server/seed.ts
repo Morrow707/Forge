@@ -3319,7 +3319,7 @@ async function main() {
       // ball's release speed; its numbers have been beside a sensor once and are uncalibrated.
       // The slam is left off: the ball is thrown into the floor, so there is no release speed.
       "Med Ball Chest Pass", "Med Ball Overhead Throw", "Medicine Ball Rotational Throw",
-      "Medicine Ball Scoop Toss", "Rotational Med Ball Scoop Throw", "Med Ball Kneeling Chest Pass", "Med Ball Running Chest Pass",
+      "Medicine Ball Scoop Toss", "Med Ball Kneeling Chest Pass", "Med Ball Running Chest Pass",
       "Med Ball Kneeling Overhead Throw", "Med Ball Kneeling Overhead Mini Throws to Wall", "Med Ball Approach Overhead Throw",
       "Med Ball Drop to Overhead Throw", "Med Ball High Drop to Overhead Throw", "Med Ball Altitude Drop to Overhead Throw", "Med Ball Partner High Drop to Overhead Throw",
     ]);
@@ -3460,7 +3460,11 @@ async function main() {
   // One take taught the skeleton on every save of its day (2026-12-17); keep one copy of each reading.
   const repairedSkeletons = await repairRepeatedBoneReadingsOnce();
   const sportsAligned = await alignStoredSportSpellings();
-  if (sportsAligned > 0) console.log(`Stored sports: ${sportsAligned} row(s) moved to the list's spelling.`);
+  // Printed on EVERY deploy, zero included: a silent log cannot tell "nothing needed changing"
+  // from "the step never ran".
+  console.log(
+    `Stored sports: checked ${sportsAligned.checked} spelling(s), moved ${sportsAligned.changed} row(s) to the list's spelling, ${sportsAligned.offList} spelling(s) not on the list (kept as typed).`,
+  );
   if (repairedSkeletons !== null) console.log(`Body memory: took repeated readings out of ${repairedSkeletons} account(s) (one time).`);
 
   // One-time production fixup: promote scott.morrow@live.com to admin and

@@ -58,3 +58,26 @@ export function logForNewRecording(events: ReviewEvent[]): ReviewEvent[] {
 export function inTimeOrder(events: ReviewEvent[]): ReviewEvent[] {
   return [...events].sort((a, b) => a.t - b.t);
 }
+
+/**
+ * A stopwatch span between two moments of the clip, on the clip the maker named (2026-12-23:
+ * either clip of a two-clip review; before that it could only be the first). The span is in the
+ * review's own time, which both clips run on at the same rate, so it reads the same on either.
+ * Null for a span too short to be meant.
+ */
+export function stopwatchMark(
+  inT: number,
+  outT: number,
+  side: "left" | "right",
+  color: string,
+  stateClock = true,
+): ReviewEvent | null {
+  const seconds = Math.abs(outT - inT);
+  if (seconds < 0.01) return null;
+  return {
+    t: Math.min(inT, outT),
+    side,
+    holdSeconds: seconds,
+    payload: { kind: "stopwatch", seconds, color, ...(stateClock ? { clock: "video" as const } : {}) },
+  };
+}

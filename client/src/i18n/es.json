@@ -7754,6 +7754,9 @@
   "Loop from here": "Repetir desde aquí",
   "Loop to here": "Repetir hasta aquí",
   "Stop looping": "Dejar de repetir",
+  "Loop": "Repetir",
+  "Repeats from {from}s to {to}s": "Se repite del segundo {from} al {to}",
+  "Stopwatch and cues go on": "El cronómetro y las indicaciones van en",
   "Stopwatch: start here": "Cronómetro: empezar aquí",
   "Stopwatch: stop here": "Cronómetro: parar aquí",
   "Redo": "Rehacer",
@@ -7790,5 +7793,11 @@
   "Taekwondo": "Taekwondo",
   "Tactical / Military": "Táctico / Militar",
   "Wheelchair Basketball": "Baloncesto en silla de ruedas",
-  "Yoga & Pilates": "Yoga y pilates"
+  "Yoga & Pilates": "Yoga y pilates",
+  "Review deleted.": "Revisión eliminada.",
+  "Couldn't delete that review.": "No se pudo eliminar esa revisión.",
+  "Delete review": "Eliminar revisión",
+  "Deleting...": "Eliminando...",
+  "Delete for good": "Eliminar para siempre",
+  "Keep": "Conservar"
 }

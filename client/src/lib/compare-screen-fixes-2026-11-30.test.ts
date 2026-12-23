@@ -98,7 +98,8 @@ describe("compare screen and review player, 2026-11-30", () => {
     // Restated 2026-12-22: the saved skeleton is read by the shared hook (use-clip-skeleton.ts),
     // under the key the route sends, and the player asks it with the clip's frames address.
     expect(code("lib/use-clip-skeleton.ts")).toContain("saved?.skeletonFrames?.length");
-    expect(player).toMatch(/useClipSkeleton\(\s*\{[^}]*framesUrl: review\.leftClip\.setId/);
+    // Restated 2026-12-23: the address is built by the shared helper (set id, then the clip's file).
+    expect(player).toMatch(/useClipSkeleton\(\s*\{[^}]*framesUrl: savedSkeletonFor\(review\.leftClip\.setId/);
     expect(player).toContain("a.currentTime = speechAt ?? 0;");
     expect(player).toContain("onEnded={() => {");
   });

@@ -57,6 +57,12 @@ describe("where a review link lands", () => {
     });
   });
 
+  it("a parent signed in on a coach or athlete account still reads the child's review through the guardian route", () => {
+    for (const role of ["coach", "athlete", "admin"]) {
+      expect(reviewLinkTarget(role, { id: "9", athleteId: "4" }).fetchUrl).toBe("/api/guardian/athletes/4/video-reviews/9");
+    }
+  });
+
   it("every address the server writes for a review has a route", () => {
     const app = read("client/src/App.tsx");
     expect(app).toContain('<Route path="/athlete/video-reviews/:id">');

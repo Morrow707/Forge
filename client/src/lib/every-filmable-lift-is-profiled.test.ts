@@ -59,7 +59,6 @@ const MED_BALL_TRACKED = new Set([
   "Med Ball Overhead Throw",
   "Medicine Ball Rotational Throw",
   "Medicine Ball Scoop Toss",
-  "Rotational Med Ball Scoop Throw",
   "Med Ball Kneeling Chest Pass",
   "Med Ball Running Chest Pass",
   "Med Ball Kneeling Overhead Throw",
@@ -87,8 +86,8 @@ describe("every filmable lift is profiled", () => {
     // has stopped working.
     // 53 since 2026-11-22: the library review merged Standing Long Jump into Broad Jump, which
     // is the filmed name now.
-    // 67 since 2026-12-22: fourteen med ball throws the library already held (Scott's ask).
-    expect(names.length).toBe(67);
+    // 66 since 2026-12-23: thirteen med ball throws the library already held (the fourteenth name was a skill drill).
+    expect(names.length).toBe(66);
     for (const junk of ["Clamshell", "Barbell Curl", "Overhead Tricep Extension", "Foam Roll Quads"]) {
       expect(names).not.toContain(junk);
     }

@@ -7441,6 +7441,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
     res.json(review);
   });
 
+  // requireGuardianAccess, not the guardian ROLE (2026-12-23): a parent who has their own coach or
+  // Free Agent account holds the guardian link on that account, and the emailed "your child's
+  // review" link was refused to exactly them. The link check below is what scopes the read.
   // getAthleteForGuardianScoped is called HERE rather than only inside the storage function,
   // even though the storage function checks it too. cross-tenant-scoping.test.ts reads this file
   // and requires the link check to be visible in the route -- which is right: a reader auditing
@@ -7448,7 +7451,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // future refactor that swaps the storage call must not be able to drop the check silently.
   app.get(
     "/api/guardian/athletes/:athleteId/video-reviews",
-    requireRole("guardian"),
+    requireGuardianAccess,
     async (req, res) => {
       const user = currentUser(req);
       const athleteId = Number(req.params.athleteId);
@@ -7460,7 +7463,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.get(
     "/api/guardian/athletes/:athleteId/video-reviews/:id",
-    requireRole("guardian"),
+    requireGuardianAccess,
     async (req, res) => {
       const user = currentUser(req);
       const athleteId = Number(req.params.athleteId);

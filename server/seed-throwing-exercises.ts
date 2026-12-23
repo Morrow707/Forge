@@ -11,7 +11,7 @@
  * admin's own exercise that happens to share a name with somebody else's. Equipment "Bodyweight"
  * because a pitch needs nothing from the equipment room, so the room filter never removes one.
  */
-import { and, eq, inArray } from "drizzle-orm";
+import { and, eq, inArray, isNull } from "drizzle-orm";
 import { db } from "./db";
 import { exercises } from "@shared/schema";
 import { BULLPEN_EXERCISE, CATCHING_GAME_EXERCISE, PITCHING_GAME_EXERCISE } from "@shared/throwing-workload";
@@ -51,7 +51,17 @@ export async function seedThrowingWorkloadExercises(libraryOwnerId: number): Pro
   const have = new Set(existing.map((e) => e.name));
   const missing = THROWING_SEED_EXERCISES.filter((e) => !have.has(e.name));
   if (missing.length > 0) {
-    await db.insert(exercises).values(missing.map((e) => ({ ...e, coachId: libraryOwnerId, isForgeOfficial: true })));
+    await db
+      .insert(exercises)
+      .values(missing.map((e) => ({ ...e, coachId: libraryOwnerId, isForgeOfficial: true, videoEligible: false })));
   }
+  // NOT FILMABLE (2026-12-23). A pitch count is typed, not filmed, and these three were created
+  // with no answer on file, which reads as filmable: a coach could switch video tracking on for
+  // "Bullpen" and the bar tracker would open on it. Only a row with NO answer is set, so an admin
+  // who turned one on deliberately is not undone by a deploy.
+  await db
+    .update(exercises)
+    .set({ videoEligible: false })
+    .where(and(eq(exercises.coachId, libraryOwnerId), inArray(exercises.name, names), isNull(exercises.videoEligible)));
   return missing.length;
 }

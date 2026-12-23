@@ -7,6 +7,7 @@ import { ReadFailed } from "@/components/read-failed";
 import { getJson } from "@/lib/queryClient";
 import { lazyDialog } from "@/components/lazy-dialog";
 import { SendReviewButton } from "@/components/send-review-button";
+import { DeleteReviewButton } from "@/components/delete-review-button";
 
 import { useT } from "@/i18n";
 // Both dialogs are lazy: each pulls in a canvas renderer, and most visits to either page never
@@ -144,6 +145,11 @@ export function VideoReviewList({
             >
               {watchOnly(r) ? t("Watch video") : t("Edit")}
             </Button>
+            {/* Only the person who made a review deletes it: never a self-review an athlete sent in,
+                and never from a read-only list. */}
+            {mode !== "read-only" && !watchOnly(r) && !fromAthlete(r) && (
+              <DeleteReviewButton reviewId={r.id} filedWith={mode === "coach" ? "coach" : "self"} onDeleted={() => void refetch()} />
+            )}
           </CardContent>
         </Card>
       ))}

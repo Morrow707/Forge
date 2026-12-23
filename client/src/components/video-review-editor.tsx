@@ -45,7 +45,7 @@ import { ExercisePickerDialog } from "@/components/exercise-picker-dialog";
 import { ReviewStage, stageContext } from "@/components/review-stage";
 import { drawEvents, drawGrid, drawSelection, type Box } from "@/lib/review-draw";
 import { drawSkeleton, nearestSkeletonFrame } from "@/lib/skeleton-draw";
-import { savedSkeletonUrl, useClipSkeleton } from "@/lib/use-clip-skeleton";
+import { savedSkeletonUrls, useClipSkeleton } from "@/lib/use-clip-skeleton";
 import { amend, canRedo, canUndo, commit, redo as redoStep, startHistory, undo as undoStep } from "@/lib/review-history";
 import {
   angleDegrees,
@@ -65,14 +65,16 @@ import {
   clampPan,
   type Pt,
 } from "@/lib/review-geometry";
-import { inTimeOrder, logForNewRecording, stampFor, transportEvents, type RecordedAction } from "@/lib/review-recording";
+import { inTimeOrder, logForNewRecording, stampFor, stopwatchMark, transportEvents, type RecordedAction } from "@/lib/review-recording";
 import { COMPARE_SPEEDS, estimateFps, stepFrame } from "@/lib/video-sync";
 import {
   DEFAULT_MARK_HOLD_SECONDS,
   MARK_HOLD_CHOICES,
   isDrawing,
+  loopJump,
   markVideoTime,
   replayMode,
+  reviewLoop,
   viewAt,
   visibleForReplay,
   withView,
@@ -280,8 +282,11 @@ function VideoReviewEditorInner({
   const [time, setTime] = useState(0);
   const [duration, setDuration] = useState(0);
   const [speed, setSpeed] = useState(1);
-  const [loop, setLoop] = useState<{ from: number | null; to: number | null }>({ from: null, to: null });
   const [stopwatchIn, setStopwatchIn] = useState<number | null>(null);
+  // WHICH CLIP THE STOPWATCH AND A CUE GO ON (2026-12-23). Both were fixed to the first clip. With
+  // two clips it is the one last touched, or the one picked by name under the transport.
+  const [markSideChoice, setMarkSide] = useState<Side>("left");
+  const markSide: Side = rightClip ? markSideChoice : "left";
   const [saving, setSaving] = useState(false);
   const [shared, setShared] = useState(initialShared);
   const [pickingCorrective, setPickingCorrective] = useState(false);
@@ -296,21 +301,33 @@ function VideoReviewEditorInner({
     () => ({ left: viewAt(events, Infinity, "left"), right: viewAt(events, Infinity, "right") }),
     [events],
   );
+  // The saved skeleton is asked for by set id where there is one and by the clip's own file where
+  // there is not (a review started from the Video page), on either clip. Neither found: the clip
+  // is read on this device.
+  const savedSkeletonFor = (clip: SavedClip | null | undefined, videoUrl: string | null | undefined) =>
+    savedSkeletonUrls({
+      setId: clip?.setId,
+      athleteId: saved?.athleteId,
+      viewerId: user?.id,
+      viewerIsCoach: user?.role === "coach",
+      videoUrl,
+    });
   const skeletons = {
-    left: useClipSkeleton(
-      {
-        videoUrl: clipUrl,
-        framesUrl: savedSkeletonUrl({
-          setId: saved?.leftClip?.setId,
-          athleteId: saved?.athleteId,
-          viewerId: user?.id,
-          viewerIsCoach: user?.role === "coach",
-        }),
-      },
-      !!views.left.skeleton,
+    left: useClipSkeleton({ videoUrl: clipUrl, framesUrl: savedSkeletonFor(saved?.leftClip, clipUrl) }, !!views.left.skeleton),
+    right: useClipSkeleton(
+      // The second clip is asked for by its file only: its stored set id was never used.
+      { videoUrl: rightClip?.videoUrl ?? null, framesUrl: savedSkeletonFor(null, rightClip?.videoUrl) },
+      !!views.right.skeleton && !!rightClip,
     ),
-    right: useClipSkeleton({ videoUrl: rightClip?.videoUrl ?? null }, !!views.right.skeleton && !!rightClip),
   };
+
+  // THE LOOP IS PART OF THE REVIEW (2026-12-23). It was a setting of this screen and was gone when
+  // the screen closed. It is kept on the first clip's view, so it is saved, undone and redone
+  // like everything else, and the player repeats the same section.
+  const loop = { from: views.left.loopFrom ?? null, to: views.left.loopTo ?? null };
+  const savedLoop = useMemo(() => reviewLoop(events), [events]);
+  /** The first clip's time one frame ago: a loop goes back only when playback crosses its end. */
+  const lastTickT = useRef(0);
 
   /** One change the coach made. `fold` joins it to the step before (a zoom gesture is one undo). */
   const lastFoldAt = useRef(0);
@@ -397,10 +414,10 @@ function VideoReviewEditorInner({
     const tick = () => {
       const v = videoRef.current;
       if (v) {
-        // Loop a section: back to the in mark on reaching the out mark.
-        if (!v.paused && loop.from != null && loop.to != null && loop.to > loop.from && v.currentTime >= loop.to) {
-          v.currentTime = loop.from;
-        }
+        // Loop a section: back to the in mark on crossing the out mark.
+        const back = v.paused ? null : loopJump(savedLoop, lastTickT.current, v.currentTime);
+        if (back != null) v.currentTime = back;
+        lastTickT.current = back ?? v.currentTime;
         setTime(v.currentTime);
         if (Number.isFinite(v.duration)) setDuration(v.duration);
         const r = videos.right.current;
@@ -542,6 +559,7 @@ function VideoReviewEditorInner({
   }
 
   function onPointerDown(side: Side, e: React.PointerEvent) {
+    setMarkSide(side);
     pointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
     (e.target as Element).setPointerCapture?.(e.pointerId);
 
@@ -713,6 +731,8 @@ function VideoReviewEditorInner({
   function play() {
     const v = videoRef.current;
     if (!v) return;
+    // Play pressed at or past the end of the loop starts the loop again.
+    if (savedLoop && v.currentTime >= savedLoop.to) seekTo(savedLoop.from);
     v.playbackRate = speed;
     void v.play().catch(() => {});
     const r = videos.right.current;
@@ -769,22 +789,19 @@ function VideoReviewEditorInner({
     v.requestVideoFrameCallback(tick);
   }
 
+  function setLoop(ends: { loopFrom?: number | null; loopTo?: number | null }) {
+    setView("left", ends);
+  }
+
   function markStopwatch() {
     const now = videoNow();
     if (stopwatchIn == null) {
       setStopwatchIn(now);
       return;
     }
-    const from = Math.min(stopwatchIn, now);
-    const seconds = Math.abs(now - stopwatchIn);
+    const mark = stopwatchMark(stopwatchIn, now, markSide, color, statesClock.current);
     setStopwatchIn(null);
-    if (seconds < 0.01) return;
-    const mark: ReviewEvent = {
-      t: from,
-      side: "left",
-      holdSeconds: seconds,
-      payload: { kind: "stopwatch", seconds, color, ...(statesClock.current ? { clock: "video" as const } : {}) },
-    };
+    if (!mark) return;
     change(inTimeOrder([...events, mark]));
     setSelected(mark);
   }
@@ -819,9 +836,9 @@ function VideoReviewEditorInner({
       e.preventDefault();
       step(1);
     } else if (e.key === "[") {
-      setLoop((l) => ({ ...l, from: videoNow() }));
+      setLoop({ loopFrom: videoNow() });
     } else if (e.key === "]") {
-      setLoop((l) => ({ ...l, to: videoNow() }));
+      setLoop({ loopTo: videoNow() });
     } else if ((e.key === "Delete" || e.key === "Backspace") && selected) {
       e.preventDefault();
       replaceMark(selected, null);
@@ -1074,6 +1091,13 @@ function VideoReviewEditorInner({
                 canvasProps={stageProps("left")}
                 onWheel={onWheel("left")}
                 onEnded={() => {
+                  // A loop that runs to the end of the clip goes round again from there.
+                  const back = loopJump(savedLoop, lastTickT.current, videoNow(), true);
+                  if (back != null && playing) {
+                    seekTo(back);
+                    void videoRef.current?.play().catch(() => {});
+                    return;
+                  }
                   videos.right.current?.pause();
                   setPlaying(false);
                 }}
@@ -1158,20 +1182,36 @@ function VideoReviewEditorInner({
             </div>
 
             <div className="flex flex-wrap items-center gap-2 text-xs">
-              <Button size="sm" variant="outline" onClick={() => setLoop((l) => ({ ...l, from: videoNow() }))} title={t("Loop from here")}>
+              <Button size="sm" variant="outline" onClick={() => setLoop({ loopFrom: videoNow() })} title={t("Loop from here")} data-testid="review-loop-from">
                 <Repeat className="h-3.5 w-3.5" /> {t("Loop from here")}
               </Button>
-              <Button size="sm" variant="outline" onClick={() => setLoop((l) => ({ ...l, to: videoNow() }))} title={t("Loop to here")}>
+              <Button size="sm" variant="outline" onClick={() => setLoop({ loopTo: videoNow() })} title={t("Loop to here")} data-testid="review-loop-to">
                 {t("Loop to here")}
               </Button>
               {(loop.from != null || loop.to != null) && (
-                <Button size="sm" variant="ghost" onClick={() => setLoop({ from: null, to: null })}>
+                <Button size="sm" variant="ghost" onClick={() => setLoop({ loopFrom: null, loopTo: null })}>
                   {t("Stop looping")}
                 </Button>
               )}
               <Button size="sm" variant={stopwatchIn != null ? "default" : "outline"} onClick={markStopwatch} data-testid="review-stopwatch">
                 <Timer className="h-3.5 w-3.5" /> {stopwatchIn == null ? t("Stopwatch: start here") : t("Stopwatch: stop here")}
               </Button>
+              {rightClip && (
+                <span className="flex items-center gap-1" data-testid="review-mark-side">
+                  <span className="text-muted-foreground">{t("Stopwatch and cues go on")}</span>
+                  {(["left", "right"] as const).map((side) => (
+                    <Button
+                      key={side}
+                      size="sm"
+                      variant={markSide === side ? "default" : "outline"}
+                      onClick={() => setMarkSide(side)}
+                      aria-pressed={markSide === side}
+                    >
+                      {side === "left" ? t("First clip") : t("Second clip")}
+                    </Button>
+                  ))}
+                </span>
+              )}
               <span className="text-muted-foreground" data-testid="review-mark-count">
                 {t.plural(marks.length, "{count} mark", "{count} marks")}
                 {marksHere > 0 ? t(" ({marksHere} on screen)", { marksHere }) : ""}
@@ -1277,7 +1317,7 @@ function VideoReviewEditorInner({
                 always came back empty would be a promise the app does not keep. */}
             {isCoach && (
               <CueDrawer
-                onDrop={(cue) => addMark({ kind: "cue", text: cue.body, audioUrl: cue.audioUrl, cueId: cue.id, color }, "left")}
+                onDrop={(cue) => addMark({ kind: "cue", text: cue.body, audioUrl: cue.audioUrl, cueId: cue.id, color }, markSide)}
               />
             )}
 

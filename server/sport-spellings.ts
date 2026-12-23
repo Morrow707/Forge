@@ -5,15 +5,21 @@
  * admin's exports, the query screen and the comparisons group by that text. This rewrites a
  * stored sport to the list's own spelling where `canonicalSport` knows it, on the tables an
  * export reads. A sport the list does not hold is left exactly as it is. It runs on every seed
- * and reports only what it changed, so a later run is silent. */
+ * and returns what it looked at beside what it changed, so the deploy log can tell a clean
+ * database from a step that did nothing. */
 import { sql } from "drizzle-orm";
 import { db } from "./db";
-import { canonicalSport } from "@shared/exercise-taxonomy";
+import { SPORTS, canonicalSport } from "@shared/exercise-taxonomy";
+
+const LISTED = new Set<string>(SPORTS);
+const isListedSport = (s: string | null) => s != null && LISTED.has(s);
 
 const TABLES = ["users", "research_subjects", "provisional_athletes", "archived_athletes"] as const;
 
-export async function alignStoredSportSpellings(): Promise<number> {
+export async function alignStoredSportSpellings(): Promise<{ checked: number; changed: number; offList: number }> {
   let changed = 0;
+  let checked = 0;
+  let offList = 0;
   for (const table of TABLES) {
     const exists = await db.execute<{ ok: boolean }>(sql`
       SELECT EXISTS (SELECT 1 FROM information_schema.columns
@@ -24,6 +30,8 @@ export async function alignStoredSportSpellings(): Promise<number> {
     );
     for (const { sport } of rows.rows) {
       const wanted = canonicalSport(sport);
+      checked += 1;
+      if (!isListedSport(wanted)) offList += 1;
       if (wanted === sport) continue;
       const done = await db.execute(
         sql`UPDATE ${sql.identifier(table)} SET sport = ${wanted} WHERE sport = ${sport}`,
@@ -31,5 +39,5 @@ export async function alignStoredSportSpellings(): Promise<number> {
       changed += done.rowCount ?? 0;
     }
   }
-  return changed;
+  return { checked, changed, offList };
 }

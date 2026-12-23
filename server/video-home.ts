@@ -30,6 +30,7 @@ import { sendEmail } from "./email";
 import { OWN_CLIPS_DIR_NAME, buildReviewSentEmail } from "./video-review-email";
 import { publicOrigin } from "./public-origin";
 import { derivePrivacyTier } from "@shared/privacy-tiers";
+import { clipPathOf } from "@shared/video-review";
 import { storage } from "./storage";
 import { UPLOADS_ROOT, deleteUploadedFile } from "./uploaded-files";
 import {
@@ -228,6 +229,30 @@ export function registerVideoHomeRoutes(app: Express, deps: VideoHomeDeps): void
     res.json(await videoHomeAccessFor(currentUser(req), deps));
   });
 
+  // THE SAVED SKELETON FOR A CLIP, ASKED FOR BY ITS FILE PATH (2026-12-23). A review started
+  // from this page has no set id to ask with. Each route is gated exactly as its by-id twin in
+  // routes.ts is: the coach one by the roster read (another program's athlete, or one outside a
+  // narrowed assistant's teams, is 404), the other by the caller's own id. The path is then
+  // matched only against sets of THAT athlete, so a path that is another athlete's clip, an
+  // imported clip, or anything else answers 404 and tells the caller nothing.
+  app.get("/api/coach/roster/:athleteId/clip-frames-by-path", requireRole("coach"), async (req, res) => {
+    const user = currentUser(req);
+    const athleteId = Number(req.params.athleteId);
+    const athlete = Number.isInteger(athleteId) ? await storage.getRosterAthleteForCoach(user.id, athleteId) : null;
+    if (!athlete) return res.status(NOT_FOUND).json({ message: "Athlete not found" });
+    const clip = clipPathOf(typeof req.query.path === "string" ? req.query.path : null);
+    const frames = clip ? await storage.getSetClipFramesByPathForAthlete(athleteId, clip) : null;
+    if (!frames) return res.status(NOT_FOUND).json({ message: "Clip not found" });
+    res.json(frames);
+  });
+
+  app.get("/api/athlete/clip-frames-by-path", requireRole(["athlete", "coach", "admin"]), async (req, res) => {
+    const clip = clipPathOf(typeof req.query.path === "string" ? req.query.path : null);
+    const frames = clip ? await storage.getSetClipFramesByPathForAthlete(currentUser(req).id, clip) : null;
+    if (!frames) return res.status(NOT_FOUND).json({ message: "Clip not found" });
+    res.json(frames);
+  });
+
   app.get("/api/video-home/clips", requireRole(["athlete", "coach", "admin"]), async (req, res) => {
     const user = currentUser(req);
     const access = await videoHomeAccessFor(user, deps);
@@ -345,5 +370,23 @@ export function registerVideoHomeRoutes(app: Express, deps: VideoHomeDeps): void
       return res.status(BAD_REQUEST).json({ message: "This review is not about an athlete on your roster, so there is nobody to send it to." });
     }
     res.json(sent);
+  });
+
+  // DELETE A SAVED REVIEW: the person who made it, nobody else. Under /api/coach/ an athletic
+  // trainer's write is refused unless allowed by name, and this one is not.
+  app.delete("/api/coach/video-reviews/:id", requireRole("coach"), async (req, res) => {
+    const user = currentUser(req);
+    const id = Number(req.params.id);
+    if (!Number.isInteger(id) || id <= 0) return res.status(BAD_REQUEST).json({ message: "That review id isn't a number." });
+    if (!(await storage.deleteVideoReviewByAuthor(user.id, id, "coach"))) return res.status(NOT_FOUND).json({ message: "Review not found" });
+    res.json({ ok: true });
+  });
+
+  app.delete("/api/athlete/self-reviews/:id", requireRole(["athlete", "coach", "admin"]), async (req, res) => {
+    const user = currentUser(req);
+    const id = Number(req.params.id);
+    if (!Number.isInteger(id) || id <= 0) return res.status(BAD_REQUEST).json({ message: "That review id isn't a number." });
+    if (!(await storage.deleteVideoReviewByAuthor(user.id, id, "self"))) return res.status(NOT_FOUND).json({ message: "Review not found" });
+    res.json({ ok: true });
   });
 }

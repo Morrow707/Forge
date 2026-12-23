@@ -391,6 +391,29 @@ describe("the Video home", () => {
       expect(read.status).toBe(OK);
     });
 
+    it("a parent whose own account is a coach opens the link on that account, and an unlinked coach does not", async () => {
+      // The parent of a teen may already have a Forge account of their own (a coach who signs
+      // their child up). The guardian link then sits on THAT account, and the emailed link was
+      // refused to exactly them while the guardian routes asked for the guardian role.
+      const teen = await makeLoginableUser({ role: "athlete", name: "Teen Athlete", dateOfBirth: yearsAgo(TEEN_AGE) });
+      await addToRoster(coach.id, teen.id);
+      await db.insert(guardianLinks).values({ athleteId: teen.id, guardianId: otherCoach.id });
+      const id = await reviewAbout(teen.id);
+      await coachClient.post(`/api/coach/video-reviews/${id}/send`);
+
+      const read = await otherCoachClient.get(`/api/guardian/athletes/${teen.id}/video-reviews/${id}`);
+      expect(read.status).toBe(OK);
+      const list = await otherCoachClient.get(`/api/guardian/athletes/${teen.id}/video-reviews`);
+      expect(list.status).toBe(OK);
+
+      // The link is the permission, never the account's kind: a coach with no link to this
+      // child gets nothing, and neither does the linked parent for a different child.
+      const stranger = await trainerClient.get(`/api/guardian/athletes/${teen.id}/video-reviews/${id}`);
+      expect([NOT_FOUND, 403]).toContain(stranger.status);
+      const wrongChild = await otherCoachClient.get(`/api/guardian/athletes/${adult.id}/video-reviews/${id}`);
+      expect([NOT_FOUND, 403]).toContain(wrongChild.status);
+    });
+
     it("under 13: the parent or guardian only, never the child", async () => {
       const child = await makeLoginableUser({ role: "athlete", name: "Young Athlete", dateOfBirth: yearsAgo(CHILD_AGE) });
       await addToRoster(coach.id, child.id);
@@ -435,6 +458,72 @@ describe("the Video home", () => {
       const id = await reviewAbout(adult.id);
       expect((await trainerClient.post(`/api/coach/video-reviews/${id}/send`)).status).toBe(FORBIDDEN);
       expect(sentMail()).toHaveLength(0);
+    });
+
+    it("the coach who made a review deletes it; the set clip stays, and nobody else can", async () => {
+      const id = await reviewAbout(adult.id);
+      const [before] = await db.select().from(videoReviews).where(eq(videoReviews.id, id));
+      const setClip = (before.leftClip as { videoUrl: string }).videoUrl;
+
+      // Another coach, the staff's athletic trainer and the athlete it is about: all refused.
+      expect((await otherCoachClient.delete(`/api/coach/video-reviews/${id}`)).status).toBe(NOT_FOUND);
+      expect((await trainerClient.delete(`/api/coach/video-reviews/${id}`)).status).toBe(FORBIDDEN);
+      expect((await coachedClient.delete(`/api/athlete/self-reviews/${id}`)).status).toBe(NOT_FOUND);
+      expect(await db.select().from(videoReviews).where(eq(videoReviews.id, id))).toHaveLength(1);
+
+      expect((await coachClient.delete(`/api/coach/video-reviews/${id}`)).status).toBe(OK);
+      expect(await db.select().from(videoReviews).where(eq(videoReviews.id, id))).toHaveLength(0);
+      // The athlete's set clip is their training record, not the review's.
+      expect(await uploadedFileExists(setClip)).toBe(true);
+      expect((await coachClient.delete(`/api/coach/video-reviews/${id}`)).status).toBe(NOT_FOUND);
+    });
+
+    it("a clip uploaded only for the review goes with it, unless the Video page or another review still holds it", async () => {
+      const make = async (name: string) => {
+        const url = await makeUploadedFile(name);
+        await storage.recordUploadedFile(url, coach.id);
+        const made = await coachClient.post("/api/coach/video-reviews", {
+          title: name,
+          athleteId: adult.id,
+          leftClip: { videoUrl: url, source: "upload", label: name },
+          rightClip: null,
+        });
+        expect(made.status).toBe(CREATED);
+        return { id: made.body.id as number, url };
+      };
+      // 1. Only this review holds the clip: the file goes.
+      const alone = await make("only-for-review.mp4");
+      expect((await coachClient.delete(`/api/coach/video-reviews/${alone.id}`)).status).toBe(OK);
+      expect(await uploadedFileExists(alone.url)).toBe(false);
+
+      // 2. Still listed on the Video page: the file stays.
+      const listed = await importClip(server, coachClient, { title: "Listed", aboutAthleteId: String(adult.id) });
+      expect(listed.status).toBe(CREATED);
+      const listedPath = listed.body.videoUrl.split("?")[0];
+      const onPage = await coachClient.post("/api/coach/video-reviews", {
+        title: "Listed",
+        athleteId: adult.id,
+        leftClip: { videoUrl: listedPath, source: "upload", label: "Listed" },
+        rightClip: null,
+      });
+      expect(onPage.status).toBe(CREATED);
+      expect((await coachClient.delete(`/api/coach/video-reviews/${onPage.body.id}`)).status).toBe(OK);
+      expect(await uploadedFileExists(listedPath)).toBe(true);
+      expect(await db.select().from(ownVideoClips)).toHaveLength(1);
+
+      // 3. Another review uses the same clip: the file stays until the last one goes.
+      const shared = await make("in-two-reviews.mp4");
+      const twin = await coachClient.post("/api/coach/video-reviews", {
+        title: "Twin",
+        athleteId: adult.id,
+        leftClip: { videoUrl: shared.url, source: "upload", label: "Twin" },
+        rightClip: null,
+      });
+      expect(twin.status).toBe(CREATED);
+      expect((await coachClient.delete(`/api/coach/video-reviews/${shared.id}`)).status).toBe(OK);
+      expect(await uploadedFileExists(shared.url)).toBe(true);
+      expect((await coachClient.delete(`/api/coach/video-reviews/${twin.body.id}`)).status).toBe(OK);
+      expect(await uploadedFileExists(shared.url)).toBe(false);
     });
   });
 });

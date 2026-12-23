@@ -425,6 +425,7 @@ import { BUILDER_CHAT_HISTORY_MESSAGES, COACH_CHAT_HISTORY_MESSAGES, recentForAi
 import { cachedBuilderSystem, sharedGuidelinesText } from "./ai-cache-layout";
 import { rememberedAiAnswer } from "./ai-answer-cache";
 import { deleteUploadedFile, statUploadedFile, getUploadsDiskFreeBytes } from "./uploaded-files";
+import { clipPathOf } from "@shared/video-review";
 import { purgeUnreferencedTestingDataPhotos } from "./testing-data-photos";
 import { deriveBodyWitnessTrace } from "./body-witness-trace";
 import {
@@ -21081,7 +21082,13 @@ Respond to the admin's latest message by calling ask_question or propose_movemen
       rows.map((r) => r.athleteId),
     );
 
-    return rows.map(({ athleteId, ...rest }) => ({ ...rest, subjectCode: codeFor(athleteId) }));
+    // One spelling per sport in what the admin sees and exports: a row typed "xc" before the
+    // deploy's re-spelling step has reached it still reads "Cross Country" here.
+    return rows.map(({ athleteId, ...rest }) => ({
+      ...rest,
+      sport: canonicalSport(rest.sport) ?? rest.sport,
+      subjectCode: codeFor(athleteId),
+    }));
   },
 
   // ---------- Admin saved views ----------
@@ -33269,6 +33276,32 @@ These are heuristic biomechanics flags (knee angle, valgus knee-vs-ankle ratio, 
     return { skeletonFrames: (await readSetTraceFile(row.skeletonFramesPath)) ?? [] };
   },
 
+  /**
+   * The same saved skeleton, found by the CLIP'S FILE PATH (2026-12-23). A review started from
+   * the Video page stores no set id that can be trusted (a day re-save re-creates set rows), so
+   * the editor had no way to ask for the skeleton and read the clip again from scratch. Scoped
+   * exactly as the by-id read is: the path must be the video of a set that belongs to the athlete
+   * the caller has already been authorised for, so another athlete's path reads as "no such
+   * clip". The newest set wins when a file is attached to more than one row.
+   */
+  async getSetClipFramesByPathForAthlete(
+    athleteId: number,
+    videoPath: string,
+  ): Promise<{ skeletonFrames: unknown[] } | null> {
+    const rows = await db
+      .select({ skeletonFrames: workoutSetEntries.skeletonFrames, skeletonFramesPath: workoutSetEntries.skeletonFramesPath })
+      .from(workoutSetEntries)
+      .innerJoin(workoutLogEntries, eq(workoutLogEntries.id, workoutSetEntries.logEntryId))
+      .innerJoin(workoutLogs, eq(workoutLogs.id, workoutLogEntries.workoutLogId))
+      .where(and(eq(workoutSetEntries.formCheckVideoUrl, videoPath), eq(workoutLogs.athleteId, athleteId)))
+      .orderBy(desc(workoutSetEntries.id))
+      .limit(1);
+    const row = rows[0];
+    if (!row) return null;
+    if (Array.isArray(row.skeletonFrames)) return { skeletonFrames: row.skeletonFrames };
+    return { skeletonFrames: (await readSetTraceFile(row.skeletonFramesPath)) ?? [] };
+  },
+
   async getVideosForAthlete(athleteId: number): Promise<
     { source: "set" | "skill" | "comment" | "skillComment"; id: number; label: string; date: string; videoUrl: string }[]
   > {
@@ -34855,6 +34888,64 @@ These are heuristic biomechanics flags (knee angle, valgus knee-vs-ankle ratio, 
         throw new ForbiddenReferenceError("That clip shows a different athlete, so it can't go in this review.");
       }
     }
+  },
+
+
+  /**
+   * DELETE A SAVED REVIEW (2026-12-23). No route removed one: a review made by mistake, or one whose
+   * clip had been deleted, stayed on the list for good. Only the person who MADE it deletes it
+   * (authorId; an older coach review has none and is the filing coach's), so a coach cannot delete
+   * a self-review an athlete sent them, and nobody deletes another coach's work.
+   *
+   * Files first, then the row (its events, exports and shares cascade): the voice-over and every
+   * burned-in export are this review's alone. A clip uploaded only for this review goes too, but
+   * not a clip still listed on the Video page (an own_video_clips row) and not one another review
+   * also uses. A set, skill or reference clip is somebody's training record and is never touched.
+   */
+  async deleteVideoReviewByAuthor(userId: number, reviewId: number, filedWith: "coach" | "self"): Promise<boolean> {
+    const [review] = await db
+      .select()
+      .from(videoReviews)
+      .where(
+        and(
+          eq(videoReviews.id, reviewId),
+          filedWith === "coach"
+            ? and(eq(videoReviews.coachId, userId), or(eq(videoReviews.authorId, userId), isNull(videoReviews.authorId)))
+            : eq(videoReviews.authorId, userId),
+        ),
+      );
+    if (!review) return false;
+    const exportsGoing = await db
+      .select({ url: videoReviewExports.videoUrl })
+      .from(videoReviewExports)
+      .where(eq(videoReviewExports.reviewId, reviewId));
+    const uploaded = [review.leftClip, review.rightClip]
+      .map((c) => c as { videoUrl?: unknown; source?: unknown } | null)
+      .filter((c): c is { videoUrl: string; source: string } => !!c && c.source === "upload" && typeof c.videoUrl === "string")
+      .map((c) => clipPathOf(c.videoUrl))
+      .filter((url): url is string => url !== null);
+    const stillWanted = new Set<string>();
+    if (uploaded.length > 0) {
+      const listed = await db.select({ url: ownVideoClips.videoUrl }).from(ownVideoClips).where(inArray(ownVideoClips.videoUrl, uploaded));
+      for (const row of listed) stillWanted.add(clipPathOf(row.url) ?? row.url);
+      const others = await db
+        .select({ leftClip: videoReviews.leftClip, rightClip: videoReviews.rightClip })
+        .from(videoReviews)
+        .where(ne(videoReviews.id, reviewId));
+      for (const other of others) {
+        for (const c of [other.leftClip, other.rightClip]) {
+          const url = (c as { videoUrl?: unknown } | null)?.videoUrl;
+          if (typeof url === "string") stillWanted.add(clipPathOf(url) ?? url);
+        }
+      }
+    }
+    await Promise.all([
+      deleteUploadedFile(review.voiceOverUrl).catch(() => {}),
+      ...exportsGoing.map((e) => deleteUploadedFile(e.url).catch(() => {})),
+      ...uploaded.filter((url) => !stillWanted.has(url)).map((url) => deleteUploadedFile(url).catch(() => {})),
+    ]);
+    await db.delete(videoReviews).where(eq(videoReviews.id, reviewId));
+    return true;
   },
 
   /** Deletes one of the caller's own clips and its file. False when it is not theirs. */
