@@ -32,6 +32,11 @@ export const REVIEW_EVENT_KINDS = [
   "speed",
   "flag",
   "cue",
+  // Added 2026-12-22 with the single editor toolbar (see "THE 2026-12-22 TOOLS" below).
+  "measure",
+  "calibration",
+  "stopwatch",
+  "view",
 ] as const;
 export type ReviewEventKind = (typeof REVIEW_EVENT_KINDS)[number];
 
@@ -52,6 +57,9 @@ export const DRAWING_KINDS = [
   // A cue DRAWS: it puts the coach's words on screen at that moment, and an audio cue plays
   // alongside. Classing it as transport would make it clear the held drawing under it.
   "cue",
+  "measure",
+  "calibration",
+  "stopwatch",
 ] as const;
 
 /** A boundary event: reaching one clears any drawing that was being held indefinitely.
@@ -67,36 +75,52 @@ export type ReviewMode = "split" | "overlay";
 
 const point = z.object({ x: z.number(), y: z.number() });
 
+/**
+ * WHICH CLOCK AN EVENT'S `t` IS ON (2026-12-22, format 2). Until now a mark drawn while a
+ * voice-over was recording was stamped with the seconds into the SPEECH, a mark drawn at any
+ * other time with the seconds into the VIDEO, and nothing recorded which was which; the player
+ * showed every mark by video time, so a mark made twenty seconds into a narration over a clip
+ * slowed to quarter speed appeared fifteen seconds late. An event written by the 2026-12-22
+ * editor says which clock it is on, and an audio-clock mark also carries the video time it was
+ * made at (`videoT`), so it can still be shown if the recording is lost. An event with no `clock`
+ * is a format-1 event and is replayed exactly as it always was (see replayMode). Stored reviews
+ * are never rewritten.
+ */
+const onClock = {
+  clock: z.enum(["audio", "video"]).optional(),
+  videoT: z.number().optional(),
+};
+
 /** Every payload shape, by kind. Coordinates are NORMALISED to the video's own box (0..1), never
  * pixels: a review drawn on a phone is replayed on a laptop, and a pixel would land somewhere
  * else entirely. */
 export const reviewEventPayloadSchema = z.discriminatedUnion("kind", [
-  z.object({ kind: z.literal("stroke"), points: z.array(point).max(2000), color: z.string(), width: z.number().optional() }),
-  z.object({ kind: z.literal("arrow"), from: point, to: point, color: z.string() }),
-  z.object({ kind: z.literal("line"), from: point, to: point, color: z.string() }),
-  z.object({ kind: z.literal("circle"), center: point, radius: z.number(), color: z.string() }),
-  z.object({ kind: z.literal("box"), from: point, to: point, color: z.string() }),
-  z.object({ kind: z.literal("text"), at: point, text: z.string().max(280), color: z.string() }),
-  z.object({ kind: z.literal("angle"), vertex: point, a: point, b: point, degrees: z.number(), color: z.string() }),
-  z.object({ kind: z.literal("ruler"), from: point, to: point, label: z.string().optional(), color: z.string() }),
+  z.object({ kind: z.literal("stroke"), ...onClock, points: z.array(point).max(2000), color: z.string(), width: z.number().optional() }),
+  z.object({ kind: z.literal("arrow"), ...onClock, from: point, to: point, color: z.string() }),
+  z.object({ kind: z.literal("line"), ...onClock, from: point, to: point, color: z.string() }),
+  z.object({ kind: z.literal("circle"), ...onClock, center: point, radius: z.number(), color: z.string() }),
+  z.object({ kind: z.literal("box"), ...onClock, from: point, to: point, color: z.string() }),
+  z.object({ kind: z.literal("text"), ...onClock, at: point, text: z.string().max(280), color: z.string() }),
+  z.object({ kind: z.literal("angle"), ...onClock, vertex: point, a: point, b: point, degrees: z.number(), color: z.string() }),
+  z.object({ kind: z.literal("ruler"), ...onClock, from: point, to: point, label: z.string().optional(), color: z.string() }),
   // A guide that SNAPS TO A JOINT follows the skeleton frame to frame -- a plumb line from the
   // bar, a floor line, a hip-height line. `joint` is the landmark index it tracks; when null the
   // guide is static at `at`. The one lifters reach for most, per the plan.
   z.object({
-    kind: z.literal("guide"),
+    kind: z.literal("guide"), ...onClock,
     orientation: z.enum(["vertical", "horizontal"]),
     at: z.number(),
     joint: z.number().nullable().optional(),
     color: z.string(),
   }),
   // Drawn from the set's stored bar_path_trace. Data Forge already has; carries the caveat.
-  z.object({ kind: z.literal("barPath"), setId: z.number(), color: z.string() }),
+  z.object({ kind: z.literal("barPath"), ...onClock, setId: z.number(), color: z.string() }),
   // Stays on screen through playback, updating each frame, with a small graph.
-  z.object({ kind: z.literal("trackedAngle"), joints: z.tuple([z.number(), z.number(), z.number()]), color: z.string() }),
-  z.object({ kind: z.literal("pause") }),
-  z.object({ kind: z.literal("scrub"), to: z.number() }),
-  z.object({ kind: z.literal("speed"), rate: z.number() }),
-  z.object({ kind: z.literal("flag"), note: z.string().max(280).optional() }),
+  z.object({ kind: z.literal("trackedAngle"), ...onClock, joints: z.tuple([z.number(), z.number(), z.number()]), color: z.string() }),
+  z.object({ kind: z.literal("pause"), ...onClock }),
+  z.object({ kind: z.literal("scrub"), ...onClock, to: z.number() }),
+  z.object({ kind: z.literal("speed"), ...onClock, rate: z.number() }),
+  z.object({ kind: z.literal("flag"), ...onClock, note: z.string().max(280).optional() }),
   /** A saved cue from the coach's library, dropped onto the timeline (Phase 4b).
    *
    * The TEXT is copied in rather than referenced by id. A cue the coach later edits or deletes
@@ -106,11 +130,40 @@ export const reviewEventPayloadSchema = z.discriminatedUnion("kind", [
    *
    * An audio cue carries the url the same way, for the same reason. */
   z.object({
-    kind: z.literal("cue"),
+    kind: z.literal("cue"), ...onClock,
     text: z.string().max(280),
     audioUrl: z.string().max(500).nullable().optional(),
     cueId: z.number().int().positive().nullable().optional(),
     color: z.string(),
+  }),
+  // THE 2026-12-22 TOOLS. Each is saved and replayed; none is a camera measurement.
+  //
+  // `calibration`: the coach drew a line over something whose real length they know and typed
+  // that length. `measure`: a distance read against the newest calibration on the same clip.
+  // BOTH ARE THE COACH'S OWN MEASUREMENT, not Forge's: the number is only as good as the line
+  // they drew and the length they typed, and it assumes the thing measured is the same distance
+  // from the lens as the thing calibrated on. `cm` is stored; the reader's unit decides the label.
+  z.object({ kind: z.literal("calibration"), ...onClock, from: point, to: point, cm: z.number().positive(), color: z.string() }),
+  z.object({ kind: z.literal("measure"), ...onClock, from: point, to: point, cm: z.number().nonnegative(), color: z.string() }),
+  // A stopwatch span: the event's `t` is the IN mark and `holdSeconds` the span, so it is on
+  // screen exactly while the span runs. `seconds` is the span again, kept in the payload so the
+  // label does not depend on the hold being present.
+  z.object({ kind: z.literal("stopwatch"), ...onClock, seconds: z.number().nonnegative(), label: z.string().max(80).optional(), color: z.string() }),
+  // HOW A CLIP IS LOOKED AT: zoom, pan, flip, quarter turns and the grid. Not a drawing. It is
+  // in force from its `t` until the next view event on the same side (viewAt), and every mark is
+  // stored in the CLIP's own coordinates, so a mark stays on the thing it was drawn on whatever
+  // the view is.
+  z.object({
+    kind: z.literal("view"),
+    ...onClock,
+    zoom: z.number().min(1).max(8),
+    panX: z.number(),
+    panY: z.number(),
+    flip: z.boolean(),
+    rotate: z.union([z.literal(0), z.literal(90), z.literal(180), z.literal(270)]),
+    grid: z.enum(["off", "thirds", "fine"]),
+    /** Whether the skeleton is drawn over this clip. */
+    skeleton: z.boolean().optional(),
   }),
 ]);
 
@@ -330,3 +383,131 @@ export function audioCuesCrossed(
   }
   return out;
 }
+
+// ---------------------------------------------------------------------------
+// Format 2 (2026-12-22): which clock, the view, and replay that follows the coach
+// ---------------------------------------------------------------------------
+
+export type ReviewView = {
+  zoom: number;
+  panX: number;
+  panY: number;
+  flip: boolean;
+  rotate: 0 | 90 | 180 | 270;
+  grid: "off" | "thirds" | "fine";
+  skeleton?: boolean;
+};
+
+export const DEFAULT_REVIEW_VIEW: ReviewView = { zoom: 1, panX: 0, panY: 0, flip: false, rotate: 0, grid: "off", skeleton: false };
+
+/** The view in force on `side` at video time `t`: the last view event at or before it. */
+export function viewAt(events: ReviewEvent[], t: number, side: ReviewSide): ReviewView {
+  let view = DEFAULT_REVIEW_VIEW;
+  for (const e of events) {
+    if (e.payload.kind !== "view") continue;
+    if (e.side !== side && e.side !== "both") continue;
+    // A view is always on the video clock: it describes the picture, not the speech.
+    if (e.t > t) continue;
+    const { zoom, panX, panY, flip, rotate, grid, skeleton } = e.payload;
+    view = { zoom, panX, panY, flip, rotate, grid, skeleton: !!skeleton };
+  }
+  return view;
+}
+
+export function clockOf(e: ReviewEvent): "audio" | "video" | "unstated" {
+  return e.payload.clock ?? "unstated";
+}
+
+/**
+ * "legacy" when no event states its clock: the review was saved before 2026-12-22 and replays
+ * exactly as it always did, one list, every mark shown by video time. "clocked" when any event
+ * states one.
+ */
+export function replayMode(events: ReviewEvent[]): "legacy" | "clocked" {
+  return events.some((e) => e.payload.clock != null) ? "clocked" : "legacy";
+}
+
+/** The events whose `t` is seconds into the speech. Only these drive the video under a
+ * voice-over in a clocked review: a mark drawn before the recording began has a video time in
+ * its `t`, and reading that as speech time moved the picture to the wrong place. */
+export function audioClockEvents(events: ReviewEvent[]): ReviewEvent[] {
+  return events.filter((e) => e.payload.clock === "audio");
+}
+
+export function videoClockEvents(events: ReviewEvent[]): ReviewEvent[] {
+  return events.filter((e) => e.payload.clock !== "audio");
+}
+
+/** Whether the clip is held still at `audioT` (the coach paused while talking). */
+export function pausedAtAudioTime(events: ReviewEvent[], audioT: number): boolean {
+  return speedAt(audioClockEvents(events), audioT) === 0;
+}
+
+/**
+ * WHAT IS ON SCREEN, FOR ANY SAVED REVIEW.
+ *
+ * `videoT` is the left clip's time. `audioT` is the seconds into the voice-over, or null when
+ * there is none or the speech never reached this part of the clip.
+ *
+ * - legacy: every mark by video time, as before.
+ * - clocked: a video-clock mark by video time; an audio-clock mark by speech time while the
+ *   speech is known, and at the video time it was drawn at (`videoT` in its payload) when it is
+ *   not, so a lost or unplayable recording never hides the coach's marks.
+ */
+export function visibleForReplay(
+  events: ReviewEvent[],
+  now: { videoT: number; audioT: number | null },
+  side?: ReviewSide,
+): ReviewEvent[] {
+  if (replayMode(events) === "legacy") return visibleAt(events, now.videoT, side);
+  const out = visibleAt(videoClockEvents(events), now.videoT, side);
+  const spoken = audioClockEvents(events);
+  if (now.audioT != null) return out.concat(visibleAt(spoken, now.audioT, side));
+  const restamped = spoken
+    .map((e) => ({ ...e, t: e.payload.videoT ?? e.t }))
+    .sort((a, b) => a.t - b.t);
+  return out.concat(visibleAt(restamped, now.videoT, side));
+}
+
+/** The left clip's time `audioT` seconds into the speech, for any saved review. */
+export function replayVideoTime(events: ReviewEvent[], audioT: number, startAt = 0): number {
+  return videoTimeForAudioTime(replayMode(events) === "legacy" ? events : audioClockEvents(events), audioT, startAt);
+}
+
+/** Where the speech should be to put the left clip at `videoT`, for any saved review. */
+export function replayAudioTime(events: ReviewEvent[], videoT: number, startAt = 0, audioDuration = Infinity): number | null {
+  return audioTimeForVideoTime(replayMode(events) === "legacy" ? events : audioClockEvents(events), videoT, startAt, audioDuration);
+}
+
+/** Seconds a new mark stays on screen unless the coach says otherwise. */
+export const DEFAULT_MARK_HOLD_SECONDS = 3;
+/** The choices offered for one mark. Null is "stays on": until the next pause or scrub in the
+ * log, or the end of the clip when there is none. */
+export const MARK_HOLD_CHOICES: (number | null)[] = [1, 2, 3, 5, 10, null];
+
+/** The log with `side`'s view set to `view`: one view entry a side, at the start of the clip. */
+export function withView(
+  events: ReviewEvent[],
+  side: "left" | "right",
+  view: ReviewView,
+  /** False for a review saved before clocks were stated that still has its old voice-over: one
+   * stated entry would change how every unstated one replays. */
+  stateClock = true,
+): ReviewEvent[] {
+  const rest = events.filter((e) => !(e.payload.kind === "view" && e.side === side));
+  const entry: ReviewEvent = {
+    t: 0,
+    side,
+    payload: { kind: "view", ...(stateClock ? { clock: "video" as const } : {}), ...view, skeleton: !!view.skeleton },
+  };
+  return [entry, ...rest];
+}
+
+/** The video time a mark belongs to, whichever clock its `t` is on. For the marks strip. */
+export function markVideoTime(e: ReviewEvent): number {
+  return e.payload.clock === "audio" ? (e.payload.videoT ?? 0) : e.t;
+}
+
+/** True while the editor saves the whole log at once (PUT .../events replaces the timeline),
+ * which is what lets undo, redo, move and delete be plain edits of an in-memory list. */
+export const replaceableForTest = true;

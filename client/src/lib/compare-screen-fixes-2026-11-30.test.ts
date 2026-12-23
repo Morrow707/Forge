@@ -42,7 +42,15 @@ describe("compare screen and review player, 2026-11-30", () => {
     expect(exportSrc.match(/createMediaElementSource\(/g)).toHaveLength(1);
     expect(exportSrc).toContain("audioGraphs.get(audio)");
     const player = code("components/video-review-player.tsx");
-    expect(player.match(/crossOrigin="anonymous"/g)).toHaveLength(3);
+    // Restated 2026-12-22 as the rule: the player's clips moved onto the shared stage
+    // (review-stage.tsx), so the count of three no longer lives in one file. Every video and
+    // audio tag the player or the stage draws is loaded with CORS.
+    for (const file of ["components/video-review-player.tsx", "components/review-stage.tsx"]) {
+      const src = code(file);
+      const tags = src.match(/<(?:video|audio)\b/g) ?? [];
+      expect(tags.length, file).toBeGreaterThan(0);
+      expect(src.match(/crossOrigin="anonymous"/g) ?? [], file).toHaveLength(tags.length);
+    }
   });
 
   it("Ask my coach offers set clips only, and a sent self-review is watched, not edited or exported", () => {
@@ -71,7 +79,9 @@ describe("compare screen and review player, 2026-11-30", () => {
     expect(createVideoReviewSchema.safeParse({ ...base, overlaySettings: { ...settings, opacity: HALF_OPACITY_SLIDER } }).success).toBe(false);
     const player = code("components/video-review-player.tsx");
     expect(player).toContain('const overlaid = review.mode === "overlay" && !!review.rightClip;');
-    expect(player).toContain("style={overlaid ? overlayStyle(review.overlaySettings) : undefined}");
+    // Restated 2026-12-22: the second clip is now drawn inside the first clip's stage, only when
+    // the review is overlaid, with the saved settings.
+    expect(player).toMatch(/\{overlaid && review\.rightClip && \(\s*<div[^>]*style=\{overlayStyle\(review\.overlaySettings\)\}/);
   });
 
   it("switching Split and Overlay keeps each clip's place and stops through the one transport", () => {
@@ -85,7 +95,10 @@ describe("compare screen and review player, 2026-11-30", () => {
 
   it("the saved-review player reads the skeleton it fetched, moves the speech with a scrub, and resets at the end", () => {
     const player = code("components/video-review-player.tsx");
-    expect(player).toContain("setLeftFrames(r?.skeletonFrames ?? null)");
+    // Restated 2026-12-22: the saved skeleton is read by the shared hook (use-clip-skeleton.ts),
+    // under the key the route sends, and the player asks it with the clip's frames address.
+    expect(code("lib/use-clip-skeleton.ts")).toContain("saved?.skeletonFrames?.length");
+    expect(player).toMatch(/useClipSkeleton\(\s*\{[^}]*framesUrl: review\.leftClip\.setId/);
     expect(player).toContain("a.currentTime = speechAt ?? 0;");
     expect(player).toContain("onEnded={() => {");
   });
