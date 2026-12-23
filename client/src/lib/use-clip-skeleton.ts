@@ -19,6 +19,25 @@ export type ClipSkeleton = {
   source: "saved" | "read" | null;
 };
 
+/**
+ * Where a clip's saved skeleton is read from. The athlete route answers for the reader's own
+ * sets only, so a coach looking at a roster athlete's clip is sent to the coach route; before
+ * 2026-12-23 a coach always asked the athlete route, was refused, and the clip was read again
+ * from scratch (over a minute on a slow device) while a saved skeleton sat on the server.
+ * Null when there is no set to ask about; the clip is then read here.
+ */
+export function savedSkeletonUrl(input: {
+  setId: number | null | undefined;
+  athleteId: number | null | undefined;
+  viewerId: number | null | undefined;
+  viewerIsCoach: boolean;
+}): string | null {
+  if (!input.setId) return null;
+  const someoneElse = input.athleteId != null && input.athleteId !== input.viewerId;
+  if (someoneElse) return input.viewerIsCoach ? `/api/coach/roster/${input.athleteId}/clips/${input.setId}/frames` : null;
+  return `/api/athlete/clips/${input.setId}/frames`;
+}
+
 const IDLE: ClipSkeleton = { frames: null, status: "idle", progress: 0, source: null };
 const cache = new Map<string, { frames: PoseFrame[]; source: "saved" | "read" }>();
 

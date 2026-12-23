@@ -45,7 +45,7 @@ import { ExercisePickerDialog } from "@/components/exercise-picker-dialog";
 import { ReviewStage, stageContext } from "@/components/review-stage";
 import { drawEvents, drawGrid, drawSelection, type Box } from "@/lib/review-draw";
 import { drawSkeleton, nearestSkeletonFrame } from "@/lib/skeleton-draw";
-import { useClipSkeleton } from "@/lib/use-clip-skeleton";
+import { savedSkeletonUrl, useClipSkeleton } from "@/lib/use-clip-skeleton";
 import { amend, canRedo, canUndo, commit, redo as redoStep, startHistory, undo as undoStep } from "@/lib/review-history";
 import {
   angleDegrees,
@@ -143,6 +143,7 @@ const COLORS = ["#ef4444", "#22c55e", "#3b82f6", "#eab308", "#ffffff"];
 type SavedClip = { videoUrl?: string | null; label?: string | null; setId?: number | null };
 type SavedForEditor = {
   events: ReviewEvent[];
+  athleteId?: number | null;
   leftClip?: SavedClip | null;
   rightClip?: SavedClip | null;
   syncL?: number | null;
@@ -297,7 +298,15 @@ function VideoReviewEditorInner({
   );
   const skeletons = {
     left: useClipSkeleton(
-      { videoUrl: clipUrl, framesUrl: saved?.leftClip?.setId ? `/api/athlete/clips/${saved.leftClip.setId}/frames` : null },
+      {
+        videoUrl: clipUrl,
+        framesUrl: savedSkeletonUrl({
+          setId: saved?.leftClip?.setId,
+          athleteId: saved?.athleteId,
+          viewerId: user?.id,
+          viewerIsCoach: user?.role === "coach",
+        }),
+      },
       !!views.left.skeleton,
     ),
     right: useClipSkeleton({ videoUrl: rightClip?.videoUrl ?? null }, !!views.right.skeleton && !!rightClip),
