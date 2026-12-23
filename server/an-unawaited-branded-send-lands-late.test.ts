@@ -128,6 +128,8 @@ const READS_A_SEND_THAT_CANNOT_LAND_LATE: Record<string, string> = {
     "The send is fire-and-forget (`void emailSignedCopy(...)`, so a mail outage cannot undo a filed signature) but deliberately UNBRANDED -- the file says 'Deliberately UNBRANDED by program (no brandForUserId)' because the recipient is a notice address -- so there is no await before the push and it lands synchronously.",
   "parent-weekly-summary.itest.ts":
     "The test calls runParentWeeklySummaries() itself and awaits it, and that job does `const result = await sendEmail(...)` for each guardian (brandForUserId included) before it records or releases the send, so the branding lookup is inside that await. Reads filter by the summary's subject, never by count, because each guardian's own sign-in email can land late.",
+  "video-home.itest.ts":
+    "Awaited the whole way down: the send route does `const sent = await sendReviewToAthlete(...)` and that function awaits Promise.all over every `sendEmail(...)` (brandForUserId included) before it returns, because the answer reports emailed vs in_app_only per recipient. Reads filter by the review email's own subjects, never by count of the outbox, because each sign-in's 'new login' email is unawaited.",
   "terms-reacceptance.itest.ts":
     "This file calls `await notifyGuardiansOfTermsChange()` directly rather than through a route, and that function awaits each sendEmail in turn, so every read -- including the five that assert ABSENCE, which would otherwise pass spuriously -- is fully ordered behind the send.",
 };

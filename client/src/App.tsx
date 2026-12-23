@@ -144,6 +144,10 @@ const AthleteProgress = lazy(withLoadTimeout(() => import("@/pages/athlete/progr
 const AthleteLiftHistory = lazy(withLoadTimeout(() => import("@/pages/athlete/lift-history")));
 const AthleteRecovery = lazy(withLoadTimeout(() => import("@/pages/athlete/recovery")));
 const AthleteVideoBank = lazy(withLoadTimeout(() => import("@/pages/athlete/video-bank")));
+// The Video home (film or import a clip, open it in the review tools) and the page a review link
+// opens. Lazy like every signed-in page.
+const VideoHomePage = lazy(withLoadTimeout(() => import("@/pages/video-home")));
+const VideoReviewLinkPage = lazy(withLoadTimeout(() => import("@/pages/video-review-link")));
 // THE ANVIL. One page for the person taking it, reached by all three roles that film their own
 // training (shared/roles-that-film-their-own-training.ts), and one for a coach reading their
 // roster's week. Lazy: the four tasks and their timing loop are of no use to anybody who is not
@@ -726,6 +730,24 @@ function Router() {
         </Route>
         <Route path="/athlete/video-bank">
           <ProtectedRoute role="athlete" component={AthleteVideoBank} />
+        </Route>
+        {/* The Video home. The server says who may open it and who may add to it
+            (/api/video-home/access); a coached athlete is told where their clips go. */}
+        <Route path="/athlete/video">
+          <ProtectedRoute role="athlete" component={VideoHomePage} />
+        </Route>
+        <Route path="/coach/video">
+          <ProtectedRoute role="coach" component={VideoHomePage} />
+        </Route>
+        <Route path="/admin/video">
+          <ProtectedRoute role="admin" component={VideoHomePage} />
+        </Route>
+        {/* Where "your coach reviewed your clip" and the emailed link land. */}
+        <Route path="/athlete/video-reviews/:id">
+          <ProtectedRoute role="athlete" component={VideoReviewLinkPage} />
+        </Route>
+        <Route path="/guardian/video-reviews/:athleteId/:id">
+          <ProtectedRoute role="guardian" component={VideoReviewLinkPage} />
         </Route>
         {/* A coach or admin filming their own training queues clips through the same
             store, so they need the same page to link an orphaned one. The page asks

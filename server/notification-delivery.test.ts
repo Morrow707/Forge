@@ -90,7 +90,11 @@ describe("every route that writes to the uploads disk checks free space", () => 
     // One definition plus one per writing route. 10 since 2026-11-19: the program wordmark and
     // background photo uploads (POST /api/coach/branding/wordmark and /background). 11 since
     // 2026-12-11: a clip filmed at a weight room rack (POST /api/public/weight-room/film).
-    expect(routes.match(/requireDiskSpace/g)?.length).toBe(11);
+    // 12 since 2026-12-22: handed to the Video home's import route (registerVideoHomeRoutes;
+    // POST /api/video-home/clips in server/video-home.ts applies it before the file is written).
+    expect(routes.match(/requireDiskSpace/g)?.length).toBe(12);
+    const videoHome = readFileSync(join(process.cwd(), "server", "video-home.ts"), "utf8");
+    expect(videoHome).toContain("deps.requireDiskSpace,\n    (req: Request, res: Response) => {\n      uploadOwnClip.single");
   });
 });
 

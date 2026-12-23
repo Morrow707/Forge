@@ -220,11 +220,14 @@ export function VideoCompareDialog({
     try {
       const body: Record<string, unknown> = {
         title: clips.right ? `${left.label} vs ${clips.right.label}` : left.label,
-        leftClip: { videoUrl: left.videoUrl, source: "set", label: left.label, repBreakdown: left.repBreakdown ?? null },
+        // EACH CLIP SAYS WHERE IT CAME FROM. Both sides were sent as "set", and the server only
+        // accepts a reference-library file when it is named as one, so a coach comparing an
+        // athlete with a model lift could not save the comparison (found 2026-12-22).
+        leftClip: { videoUrl: left.videoUrl, source: left.source ?? "set", label: left.label, repBreakdown: left.repBreakdown ?? null },
         rightClip: clips.right
           ? {
               videoUrl: clips.right.videoUrl,
-              source: "set",
+              source: clips.right.source ?? "set",
               label: clips.right.label,
               repBreakdown: clips.right.repBreakdown ?? null,
             }

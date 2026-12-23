@@ -51,6 +51,12 @@ export async function runDataRetentionJob(): Promise<Record<string, number>> {
     } catch (err) {
       reportJobFailure("data-retention", err, { stage: "derived-footage" });
     }
+    // A clip from the Video home that shows a minor is the same footage by another door.
+    try {
+      derivedPurged += await storage.purgeOwnVideoClipsPastMinorRetention();
+    } catch (err) {
+      reportJobFailure("data-retention", err, { stage: "own-video-clips" });
+    }
     // A review of a purged clip keeps its notes and is marked, so no screen offers a dead video.
     await storage.stampReviewsWhoseClipIsGone().catch((err) =>
       reportJobFailure("data-retention", err, { stage: "stamp-purged-reviews" }),

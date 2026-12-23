@@ -42,6 +42,10 @@ export type CompareClip = {
   /** Whose clip this is when it was picked from the Roster tab. A saved review is filed with
    * one athlete, so the compare tool reads this before offering to save. */
   otherAthleteId?: number | null;
+  /** Where the clip lives: a set, a drill, the staff's reference library, or a clip added from
+   *  the Video home ("upload"). A saved review has to say, because the server checks a library
+   *  clip against the library and every other clip against who uploaded it. Absent reads as "set". */
+  source?: "set" | "skill" | "reference" | "upload";
   /** Frames already in hand (the workout page holds the set it just captured); wins over framesUrl. */
   skeletonFrames?: PoseFrame[] | null;
 };
@@ -67,6 +71,7 @@ function toCompareClip(c: ClipSummary, listRoute: string, owner: string | null):
   })();
   return {
     key: `${c.source}:${c.id}`,
+    source: c.source,
     videoUrl: c.videoUrl,
     label:
       c.setNumber != null
@@ -381,6 +386,7 @@ function ReferenceClips({
               onClick={() =>
                 onPick({
                   key: `reference:${c.id}`,
+                  source: "reference",
                   videoUrl: c.videoUrl,
                   label: c.title,
                   sublabel: c.movement ?? translate("Reference"),

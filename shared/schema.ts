@@ -3111,6 +3111,44 @@ export const referenceClips = pgTable(
 );
 
 /**
+ * A CLIP FILMED OR IMPORTED FROM THE VIDEO HOME (2026-12-22). Scott: "a way to just take a video
+ * of whatever's in front of you" from the video tools, not from a workout set.
+ *
+ * Every other clip in Forge hangs off a set, a drill or a comment. This one hangs off nothing, so
+ * this row is what says whose it is and who it shows:
+ *   ownerId          who filmed or imported it. Only they may list it, review it or delete it.
+ *   aboutAthleteId   who is IN it. An athlete's or Free Agent's own clip names themselves. A coach
+ *                    says which roster athlete it shows, or null for nobody on the roster (the
+ *                    coach's own lift, a demonstration). A clip that shows an athlete follows
+ *                    that athlete's rules: it is refused when their camera collection is off,
+ *                    it may only go in a review about them, and it is removed when their
+ *                    footage is (withdrawal, deletion, a minor's retention window).
+ * The file lives in the gated own-clips directory (imported) or form-videos (filmed with the
+ * recorder) and is in the uploaded_files ledger either way.
+ */
+export const ownVideoClips = pgTable(
+  "own_video_clips",
+  {
+    id: serial("id").primaryKey(),
+    ownerId: integer("owner_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    aboutAthleteId: integer("about_athlete_id").references(() => users.id, { onDelete: "cascade" }),
+    title: text("title").notNull(),
+    videoUrl: text("video_url").notNull(),
+    /** "filmed" (the recorder, from the Video home) or "imported" (a file from the device). */
+    origin: text("origin").notNull().default("imported"),
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+  },
+  (table) => ({
+    ownerIdx: index("own_video_clips_owner_idx").on(table.ownerId),
+    aboutIdx: index("own_video_clips_about_idx").on(table.aboutAthleteId),
+    urlUnique: uniqueIndex("own_video_clips_url_unique").on(table.videoUrl),
+  }),
+);
+export type OwnVideoClip = typeof ownVideoClips.$inferSelect;
+
+/**
  * A BURNED-IN copy of a review, and the link somebody was given to it (Phase 5 of
  * docs/video-review-plan.md).
  *
@@ -12091,7 +12129,9 @@ export const submitWorkoutLogSchema = z.object({
  * whether the clip was purged or the row was always wrong. */
 export const reviewClipSchema = z.object({
   videoUrl: z.string().min(1),
-  source: z.enum(["set", "skill", "reference"]),
+  // "upload" is a clip filmed or imported from the Video home (own_video_clips): it hangs off no
+  // set or drill, and server/storage.ts already treats that word as "belongs to the review".
+  source: z.enum(["set", "skill", "reference", "upload"]),
   label: z.string().max(200),
   /** The set this clip came from, when it has one -- what the bar-path overlay tool reads. */
   setId: z.number().int().positive().optional().nullable(),
@@ -12151,6 +12191,19 @@ export const createReferenceClipSchema = z.object({
   title: z.string().min(1).max(200),
   movement: z.string().max(120).optional().nullable(),
   notes: z.string().max(2000).optional().nullable(),
+});
+
+/** A clip added from the Video home. `aboutAthleteId` is who the clip shows: required to be
+ * stated by a coach (a roster athlete's id, or null for "nobody on my roster"); ignored for an
+ * athlete, whose own clip is always about themselves. Sent as form fields beside the file, so
+ * the id arrives as a string. */
+export const createOwnVideoClipSchema = z.object({
+  title: z.string().trim().min(1).max(200),
+  aboutAthleteId: z
+    .union([z.literal("none"), z.coerce.number().int().positive()])
+    .optional(),
+  /** Present when the clip was filmed with the recorder and already uploaded (form-videos). */
+  videoUrl: z.string().min(1).optional(),
 });
 
 /** Saving a roster athlete's clip as a reference. The server copies the FILE; the client only

@@ -16,8 +16,9 @@ import { useT } from "@/i18n";
  * it somewhere, a request with no recipient. This is what replaces them, and it deliberately
  * ends somewhere real: their own phone.
  *
- * Their lift against a reference clip they supply, side by side, with the skeleton, the
- * drawings and a voice-over -- then recorded and exported. Forge stores none of it.
+ * Two of their clips side by side, stepped through together. The card's sentence was corrected
+ * 2026-12-22: it promised "a reference clip" (a Free Agent has no way to add one) and "Forge keeps
+ * no copy" (Save as review stores the review on Forge). It now says what the screen does.
  *
  * ACCESS IS THE CAMERA'S (Scott, 2026-10-03: "there are 3 tiers, built on purpose, and
  * anyone being coached gets it already"). It was its own $14.99 add-on until then. The
@@ -85,7 +86,7 @@ function WorkbenchBody({
             <div className="min-w-0 flex-1">
               <p className="font-semibold">{heading}</p>
               <p className="text-sm text-muted-foreground">
-                {t("Put one of your lifts next to a reference clip, step through them together, draw on them and talk over the top. Record the session and save it to your phone, Forge keeps no copy.")}
+                {t("Put two clips side by side, step through them together and mark sync points. Save it as a review to draw on it; saved reviews are kept in Forge.")}
               </p>
             </div>
           </div>

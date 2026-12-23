@@ -163,6 +163,8 @@ const coachNav: NavItem[] = [
   { href: "/coach/messages", label: msg("Messages"), icon: Mail, overflow: true },
   { href: "/coach/my", label: msg("My Training"), icon: UserCircle, overflow: true },
   { href: "/coach/anvil", label: msg("The Anvil"), icon: Activity, overflow: true },
+  // Film or import a clip, or open an athlete's, in the review tools (2026-12-22).
+  { href: "/coach/video", label: msg("Video"), icon: Aperture, overflow: true },
   { href: "/coach/video-bank", label: msg("My Video Bank"), icon: Video, overflow: true },
   { href: "/coach/billing", label: msg("Billing"), icon: CreditCard, overflow: true },
   // The whole look of the app for this program, in the order an athlete meets it (2026-10-03).
@@ -237,6 +239,8 @@ const athleteNav: NavItem[] = [
   // attached to a set.
   { href: "/athlete/recovery", label: msg("Recovery"), icon: HeartPulse, overflow: true },
   { href: "/athlete/anvil", label: msg("The Anvil"), icon: Activity, overflow: true },
+  // The Video home, for an athlete with no coach (a coached athlete's clips go to their coach).
+  { href: "/athlete/video", label: msg("Video"), icon: Aperture, overflow: true },
   { href: "/athlete/video-bank", label: msg("Video Bank"), icon: Video, overflow: true },
   { href: "/documents", label: msg("Documents"), icon: FileCheck2, overflow: true },
   { href: "/athlete/about", label: msg("About"), icon: Info },
@@ -249,6 +253,7 @@ const adminNav: NavItem[] = [
   { href: "/admin", label: msg("Dashboard"), icon: Flame, exact: true },
   { href: "/admin/my", label: msg("My Calendar"), icon: CalendarDays },
   { href: "/admin/anvil", label: msg("The Anvil"), icon: Activity, overflow: true },
+  { href: "/admin/video", label: msg("Video"), icon: Aperture, overflow: true },
   { href: "/admin/video-bank", label: msg("My Video Bank"), icon: Video, overflow: true },
   { href: "/admin/exercises", label: msg("Forge Library"), icon: Dumbbell },
   { href: "/admin/skills", label: msg("Forge Skill Bank"), icon: Target, overflow: true },
@@ -645,6 +650,7 @@ export function AppShell({
                 item.href !== "/athlete/chat" &&
                 item.href !== "/athlete/coaches" &&
                 item.href !== "/athlete/upgrade" &&
+                item.href !== "/athlete/video" &&
                 item.href !== "/athlete/team-board" &&
                 item.href !== "/athlete/messages",
             )
@@ -672,7 +678,8 @@ export function AppShell({
                   item.href !== "/athlete/programs" &&
                   item.href !== "/athlete/chat" &&
                   item.href !== "/athlete/coaches" &&
-                  item.href !== "/athlete/upgrade",
+                  item.href !== "/athlete/upgrade" &&
+                  item.href !== "/athlete/video",
               )
   ).filter((item) => !disabledNavHrefs.has(item.href));
 

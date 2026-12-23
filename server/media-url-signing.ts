@@ -101,6 +101,9 @@ const TTL_MS = 60 * 60 * 1000;
 // one kind of upload here that is a legal document about a named child.
 const GATED_UPLOAD_DIRS = new Set([
   "form-videos",
+  // Clips imported from the Video home (server/video-home.ts). The same kind of footage as a
+  // set's clip, by another door: a person lifting, often a minor filmed by their coach.
+  "own-clips",
   "skill-videos",
   "annotations",
   "problem-reports",

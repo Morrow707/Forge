@@ -9625,3 +9625,21 @@ knows Smith Machine, Safety Squat Bar, Flywheel, GHD, Stability Ball, Slider, Hu
   `CANONICAL_VIDEO_ELIGIBLE_NAMES` in server/seed.ts (chest passes, overhead throws, rotational and scoop throws); the
   seed promotes them on deploy, and the med ball tracker films them (`resolveTrackingMode`). Medicine Ball Slam is left
   off (no release speed). The tracker has been beside a sensor once and is uncalibrated.
+- **2026-12-23: THE VIDEO HOME, IMPORT AND "SEND TO ATHLETE".** Scott: "a way to just take a video of whatever's in front
+  of you" and, for a coach at a computer, "save their edits, and then email ... the athlete". `/coach/video`,
+  `/admin/video`, `/athlete/video` (`client/src/pages/video-home.tsx`, rules in `server/video-home.ts`): film (the
+  recorder with `uploadNow`) or import a clip, or pick an athlete's clip, and it opens in the review editor on that ONE
+  clip (a review with no right side; the server already allowed it). Who may open and add is answered by
+  `GET /api/video-home/access`: coach and admin open it, a Free Agent opens it, a coached athlete does not; adding needs
+  the camera the account already has; an athletic trainer reads only. A clip added here is an `own_video_clips` row:
+  `ownerId` and `aboutAthleteId` (a coach must say who it shows, or nobody). Imports go to the gated `own-clips`
+  directory. A clip that shows an athlete is refused when their camera collection is off or (a minor) no parent or
+  guardian video consent is on file, may only go in a review about that athlete, and is removed with that athlete's
+  footage (withdrawal, deletion, the minor windows of 30 and 90 days, run by the nightly retention job).
+  `POST /api/coach/video-reviews/:id/send` shares the review in the app and emails a sign-in link (no public link):
+  adult -> the athlete; 13 to 17 -> the athlete and the linked guardian; under 13 -> the guardian only; the answer says
+  `emailed` or `in_app_only` per recipient. `/athlete/video-reviews/:id` and `/guardian/video-reviews/:athleteId/:id`
+  are new routes: the share notification had pointed at the first since it was written and nothing answered it. Also
+  fixed: a comparison that used a reference clip could not be saved (both clips were sent as "set"), and the video
+  analysis card said "Forge keeps no copy". `server/video-home.itest.ts` (18 cases, seven mutations caught). Watched in
+  a browser at 1280px and 390px on a local server; not on a phone, and the email was not sent for real.

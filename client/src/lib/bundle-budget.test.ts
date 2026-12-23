@@ -71,7 +71,11 @@ const built = existsSync(join(DIST, "index.html"));
 // which is on the first paint, now keeps the lines that explain a lost save or video across
 // relaunches (the 400-line list covered three minutes of a filming day), and carries the on/off
 // switch for depth through the take: +2,067 bytes. Gzip is 183,612, inside its line.
-const EAGER_BUDGET_BYTES = 592 * 1024;
+// RAISED 2026-12-23, raw 592 -> 593 kB (measured 606,922 bytes, +948): the Video home. Five
+// routes (the page for three roles, and the two addresses a review link opens), their two lazy
+// imports and three nav entries are in the router and the shell, which are on the first paint by
+// construction. The page, the recorder, the picker and the editor are all lazy chunks.
+const EAGER_BUDGET_BYTES = 593 * 1024;
 // Gzip 179 -> 180 kB with the same change (measured 183,403 bytes gzipped, 107 over the old line).
 const EAGER_BUDGET_GZIP_BYTES = 180 * 1024;
 

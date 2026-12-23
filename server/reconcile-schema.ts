@@ -3752,6 +3752,20 @@ CREATE TABLE IF NOT EXISTS "reference_clips" (
 );
 CREATE INDEX IF NOT EXISTS "reference_clips_coach_idx" ON "reference_clips" ("coach_id");
 
+-- Clips filmed or imported from the Video home (2026-12-22). See ownVideoClips in shared/schema.ts.
+CREATE TABLE IF NOT EXISTS "own_video_clips" (
+  "id" serial PRIMARY KEY,
+  "owner_id" integer NOT NULL REFERENCES "users"("id") ON DELETE CASCADE,
+  "about_athlete_id" integer REFERENCES "users"("id") ON DELETE CASCADE,
+  "title" text NOT NULL,
+  "video_url" text NOT NULL,
+  "origin" text NOT NULL DEFAULT 'imported',
+  "created_at" timestamp NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS "own_video_clips_owner_idx" ON "own_video_clips" ("owner_id");
+CREATE INDEX IF NOT EXISTS "own_video_clips_about_idx" ON "own_video_clips" ("about_athlete_id");
+CREATE UNIQUE INDEX IF NOT EXISTS "own_video_clips_url_unique" ON "own_video_clips" ("video_url");
+
 -- 2026-09-21: the coach's cue library (Phase 4b).
 --
 -- A cue dropped on a timeline copies its text into the event. The library is a source of new

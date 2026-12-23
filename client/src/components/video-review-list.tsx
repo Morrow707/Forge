@@ -6,6 +6,7 @@ import { Film, Share2, Lock } from "lucide-react";
 import { ReadFailed } from "@/components/read-failed";
 import { getJson } from "@/lib/queryClient";
 import { lazyDialog } from "@/components/lazy-dialog";
+import { SendReviewButton } from "@/components/send-review-button";
 
 import { useT } from "@/i18n";
 // Both dialogs are lazy: each pulls in a canvas renderer, and most visits to either page never
@@ -82,9 +83,11 @@ export function VideoReviewList({
     <div className="space-y-2">
       {reviews.map((r) => (
         <Card key={r.id}>
-          <CardContent className="flex items-center gap-3 p-4">
+          {/* Wraps on a phone: the name keeps most of the first line and the buttons go under it.
+              With Send to athlete added, one line pushed the name to nothing at 390px. */}
+          <CardContent className="flex flex-wrap items-center gap-x-3 gap-y-2 p-4">
             <Film className="h-5 w-5 shrink-0 text-primary" />
-            <div className="min-w-0 flex-1">
+            <div className="min-w-0 flex-[1_1_60%] sm:flex-1">
               <p className="truncate font-medium">{r.title}</p>
               <p className="truncate text-xs text-muted-foreground">
                 {r.leftClip?.label} · {t.date(r.updatedAt, { day: "numeric", month: "short", year: "numeric" })}
@@ -128,6 +131,11 @@ export function VideoReviewList({
               <Button size="sm" variant="ghost" onClick={() => setOpenId(r.id)}>
                 {t("Watch video")}
               </Button>
+            )}
+            {/* Shares it in the app and emails the link. Only for a review about an athlete:
+                a coach's review of their own lift has nobody to be sent to. */}
+            {mode === "coach" && !fromAthlete(r) && r.athleteId != null && !r.purgedAt && (
+              <SendReviewButton reviewId={r.id} onSent={() => void refetch()} />
             )}
             <Button
               size="sm"

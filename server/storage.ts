@@ -64,6 +64,7 @@ import {
   VIDEO_EXPORT_EXPIRY_DAYS,
   videoReviewRequests,
   referenceClips,
+  ownVideoClips,
   exerciseSubmissions,
   exerciseReports,
   apnsDeviceTokens,
@@ -5274,6 +5275,9 @@ export const storage = {
     // reference_clips.source_athlete_id still points at them (it is SET NULL on delete, which is
     // exactly how these outlived every deletion until 2026-10-24).
     await this.purgeDerivedFootageForAthlete(userId);
+    // Clips this account filmed or imported from the Video home, whoever they show. The rows
+    // cascade with the user; the files would not.
+    await this.removeOwnVideoClipsWhere(eq(ownVideoClips.ownerId, userId));
 
     // THE TWO BRANCHES BELOW WERE EXCLUSIVE AND A COACH WHO FILMS IS BOTH (fixed 2026-10-22).
     // Only an athlete's own training files were cleaned up here, and `cameraAccessFor` grants
@@ -26022,6 +26026,10 @@ ${catalog}`;
       uploaderIds: [coachId, ...coachIds],
       referenceCoachIds: coachIds,
     });
+    // A clip from the Video home that was filed as showing one athlete may only go in a review
+    // about that athlete. The coach uploaded it, so the check above passes for any athlete named;
+    // without this, a clip of one athlete could be shared to another.
+    await this.assertOwnClipsMatchReviewAthlete([input.leftClip, input.rightClip], input.athleteId ?? null);
     const [row] = await db
       .insert(videoReviews)
       .values({
@@ -34762,8 +34770,141 @@ These are heuristic biomechanics flags (knee angle, valgus knee-vs-ankle ratio, 
         .where(and(eq(videoReviewExports.id, row.id), isNull(videoReviewExports.revokedAt)));
       purged += 1;
     }
+    // Clips from the Video home that SHOW this athlete, whoever filmed or imported them.
+    purged += await this.removeOwnVideoClipsWhere(eq(ownVideoClips.aboutAthleteId, athleteId));
     await this.stampReviewsWhoseClipIsGone();
     return purged;
+  },
+
+  // ---------- Clips filmed or imported from the Video home (2026-12-22) ----------
+  //
+  // See ownVideoClips in shared/schema.ts. The owner is who may use the clip; aboutAthleteId is
+  // who it shows, and a clip that shows an athlete is that athlete's footage for every rule that
+  // removes footage.
+
+  async createOwnVideoClip(input: {
+    ownerId: number;
+    aboutAthleteId: number | null;
+    title: string;
+    videoUrl: string;
+    origin: "filmed" | "imported";
+  }) {
+    const [row] = await db
+      .insert(ownVideoClips)
+      .values({ ...input, videoUrl: input.videoUrl.split("?")[0] })
+      .returning();
+    return row;
+  },
+
+  /** The caller's own clips, newest first, each with the name of the athlete it shows. A clip
+   *  whose athlete has since left the coach's reach is not listed (the roster is the relationship). */
+  async listOwnVideoClips(ownerId: number) {
+    const rows = await db
+      .select({
+        id: ownVideoClips.id,
+        title: ownVideoClips.title,
+        videoUrl: ownVideoClips.videoUrl,
+        origin: ownVideoClips.origin,
+        aboutAthleteId: ownVideoClips.aboutAthleteId,
+        aboutAthleteName: users.name,
+        createdAt: ownVideoClips.createdAt,
+      })
+      .from(ownVideoClips)
+      .leftJoin(users, eq(users.id, ownVideoClips.aboutAthleteId))
+      .where(eq(ownVideoClips.ownerId, ownerId))
+      .orderBy(desc(ownVideoClips.createdAt));
+    const visible = [];
+    for (const row of rows) {
+      if (
+        row.aboutAthleteId != null &&
+        row.aboutAthleteId !== ownerId &&
+        !(await this.athleteIsInCoachScope(ownerId, row.aboutAthleteId))
+      ) {
+        continue;
+      }
+      visible.push(row);
+    }
+    return visible;
+  },
+
+  async getOwnVideoClipByUrl(path: string) {
+    const [row] = await db
+      .select()
+      .from(ownVideoClips)
+      .where(eq(ownVideoClips.videoUrl, path.split("?")[0]));
+    return row ?? null;
+  },
+
+  async assertOwnClipsMatchReviewAthlete(clips: unknown[], reviewAthleteId: number | null): Promise<void> {
+    for (const clip of clips) {
+      const videoUrl = (clip as { videoUrl?: unknown } | null)?.videoUrl;
+      if (typeof videoUrl !== "string") continue;
+      const own = await this.getOwnVideoClipByUrl(videoUrl);
+      if (!own || own.aboutAthleteId == null) continue;
+      if (own.aboutAthleteId !== reviewAthleteId) {
+        throw new ForbiddenReferenceError("That clip shows a different athlete, so it can't go in this review.");
+      }
+    }
+  },
+
+  /** Deletes one of the caller's own clips and its file. False when it is not theirs. */
+  async deleteOwnVideoClip(ownerId: number, id: number): Promise<boolean> {
+    const removed = await this.removeOwnVideoClipsWhere(
+      and(eq(ownVideoClips.id, id), eq(ownVideoClips.ownerId, ownerId))!,
+    );
+    if (removed > 0) await this.stampReviewsWhoseClipIsGone();
+    return removed > 0;
+  },
+
+  /** Files first, then rows: a row removed with its file still on disk is a file nothing points at. */
+  async removeOwnVideoClipsWhere(where: SQL): Promise<number> {
+    const rows = await db.select({ id: ownVideoClips.id, videoUrl: ownVideoClips.videoUrl }).from(ownVideoClips).where(where);
+    for (const row of rows) {
+      await deleteUploadedFile(row.videoUrl).catch(() => {});
+      await db.delete(ownVideoClips).where(eq(ownVideoClips.id, row.id));
+    }
+    return rows.length;
+  },
+
+  /** A minor's set videos are removed after 30 days (under 13) or 90 days (13-17). A clip from
+   *  the Video home that shows a minor is the same footage by another door and follows the same
+   *  windows, counted from the day it was added. Run by the nightly retention job. */
+  async purgeOwnVideoClipsPastMinorRetention(): Promise<number> {
+    const due = await db.execute<{ id: number }>(sql`
+      SELECT c.id
+      FROM own_video_clips c
+      JOIN users u ON u.id = c.about_athlete_id
+      WHERE u.date_of_birth IS NOT NULL
+        AND u.date_of_birth > (current_date - interval '18 years')
+        AND (
+          (u.date_of_birth > (current_date - interval '13 years')
+            AND c.created_at < (now() - (${TIER1_VIDEO_RETENTION_DAYS} || ' days')::interval))
+          OR
+          (u.date_of_birth <= (current_date - interval '13 years')
+            AND c.created_at < (now() - (${TIER2_VIDEO_RETENTION_DAYS} || ' days')::interval))
+        )
+    `);
+    const ids = due.rows.map((r) => r.id);
+    if (ids.length === 0) return 0;
+    const removed = await this.removeOwnVideoClipsWhere(inArray(ownVideoClips.id, ids));
+    await this.stampReviewsWhoseClipIsGone();
+    return removed;
+  },
+
+  /** MAY A CLIP THAT SHOWS THIS ATHLETE BE KEPT. The same two refusals the camera makes: camera
+   *  collection turned off for them, or a minor with no video and biometric consent on file from
+   *  a parent or guardian. Null means yes; otherwise the sentence to show. */
+  async refusalForVideoOfAthlete(athleteId: number): Promise<string | null> {
+    const athlete = await this.getUser(athleteId);
+    if (!athlete) return "That athlete was not found.";
+    if (athlete.trackingOptOut) {
+      return "Camera collection is turned off for this athlete, so a video of them is not kept.";
+    }
+    const isMinor = !!athlete.dateOfBirth && derivePrivacyTier(athlete.dateOfBirth) !== "tier3_adult_18plus";
+    if (isMinor && !(await this.hasBiometricConsent(athleteId))) {
+      return "A parent or guardian has not given the video consent for this athlete yet, so a video of them is not kept.";
+    }
+    return null;
   },
 
   async recordPaymentAsParentalVerification(input: {
