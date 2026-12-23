@@ -9643,3 +9643,14 @@ knows Smith Machine, Safety Squat Bar, Flywheel, GHD, Stability Ball, Slider, Hu
   fixed: a comparison that used a reference clip could not be saved (both clips were sent as "set"), and the video
   analysis card said "Forge keeps no copy". `server/video-home.itest.ts` (18 cases, seven mutations caught). Watched in
   a browser at 1280px and 390px on a local server; not on a phone, and the email was not sent for real.
+- **2026-12-23: ONE EDITOR TOOLBAR ON EVERY CLIP, SAVED WITH THE REVIEW.** Scott: "be able to edit everything, give me
+  an undo button too". The saved-review editor (`video-review-editor.tsx`, `review-stage.tsx`, pure rules in
+  `client/src/lib/review-geometry.ts`, `review-history.ts`, `review-recording.ts`) has Select (move or delete one mark),
+  Angle, Set the scale and Measure, Joint angle, Stopwatch, Grid (off / thirds / fine), plumb and floor lines, undo and
+  redo (buttons and Ctrl/Cmd+Z), "show for N seconds", speeds 0.1x to 2x, frame step, loop, zoom, pan, flip and quarter
+  turns, marks on either clip, and a skeleton on any clip (saved one first, else MediaPipe reads the clip;
+  `use-clip-skeleton.ts`, a coach asks the coach frames route). New event kinds `measure`, `calibration`, `stopwatch`,
+  `view` and optional `clock` / `videoT` in `shared/video-review.ts`; an old review replays as before. Voice-over: a mark
+  made while talking keeps the video time it was drawn at, and pauses, speed changes and jumps are logged. A measured
+  length is labelled as the maker's own measurement, not a Forge camera number. Driven in a browser at 1280px and 390px;
+  not on an iPhone. The export does not draw zoom, flip, turn, grid or skeleton. `the-review-editor-tools.test.ts`.
