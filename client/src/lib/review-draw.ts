@@ -1,5 +1,6 @@
 import type { ReviewEvent, ReviewEventPayload } from "@shared/video-review";
 import type { PoseFrame } from "@/lib/pose-tracking";
+import { angleDegrees, clipToDisplay, formatLength, NO_TURN, type Orientation } from "@/lib/review-geometry";
 
 /**
  * Painting a review's drawings onto a canvas.
@@ -15,9 +16,37 @@ import type { PoseFrame } from "@/lib/pose-tracking";
  * Every function here takes the canvas box and converts on the way out.
  */
 
-export type Box = { width: number; height: number };
+/**
+ * The canvas a review is painted on. `width`/`height` are the SHOWN picture's box. The optional
+ * fields are the 2026-12-22 view: `flip`/`rotate` say how the clip is turned on screen (marks are
+ * stored in the clip's own coordinates and mapped here, so writing stays the right way round on a
+ * flipped or turned clip), and `unit` is the reader's unit for a measured length.
+ */
+export type Box = { width: number; height: number; flip?: boolean; rotate?: 0 | 90 | 180 | 270; unit?: "in" | "cm" };
 
-const px = (p: { x: number; y: number }, box: Box) => ({ x: p.x * box.width, y: p.y * box.height });
+const turnOf = (box: Box): Orientation => (box.flip || box.rotate ? { flip: !!box.flip, rotate: box.rotate ?? 0 } : NO_TURN);
+
+const px = (p: { x: number; y: number }, box: Box) => {
+  const d = box.flip || box.rotate ? clipToDisplay(p, turnOf(box)) : p;
+  return { x: d.x * box.width, y: d.y * box.height };
+};
+
+/** The clip's own width over height, from the shown box and how it is turned. */
+function clipAspect(box: Box): number {
+  const shown = box.height > 0 ? box.width / box.height : 1;
+  return box.rotate === 90 || box.rotate === 270 ? 1 / shown : shown;
+}
+
+function label(ctx: CanvasRenderingContext2D, text: string, x: number, y: number, box: Box, color: string) {
+  const size = Math.max(11, Math.min(box.width, box.height) * 0.04);
+  ctx.font = `600 ${size}px system-ui, sans-serif`;
+  ctx.textBaseline = "top";
+  const metrics = ctx.measureText(text);
+  ctx.fillStyle = "rgba(0,0,0,0.6)";
+  ctx.fillRect(x - 3, y - 2, metrics.width + 6, size + 4);
+  ctx.fillStyle = color;
+  ctx.fillText(text, x, y);
+}
 
 /** Line width that looks the same on a phone and a desktop: a fraction of the smaller edge
  * rather than a constant, so a 2px stroke does not become a hairline on a big canvas. */
@@ -186,21 +215,62 @@ export function drawEvent(
       }
       ctx.setLineDash([strokeWidth(box) * 4, strokeWidth(box) * 3]);
       ctx.beginPath();
-      if (p.orientation === "vertical") {
-        ctx.moveTo(at * box.width, 0);
-        ctx.lineTo(at * box.width, box.height);
-      } else {
-        ctx.moveTo(0, at * box.height);
-        ctx.lineTo(box.width, at * box.height);
-      }
+      // Two clip points mapped to the screen, so a plumb line on a clip turned a quarter turn is
+      // still a line through the same part of the picture.
+      const g0 = px(p.orientation === "vertical" ? { x: at, y: 0 } : { x: 0, y: at }, box);
+      const g1 = px(p.orientation === "vertical" ? { x: at, y: 1 } : { x: 1, y: at }, box);
+      ctx.moveTo(g0.x, g0.y);
+      ctx.lineTo(g1.x, g1.y);
       ctx.stroke();
       ctx.setLineDash([]);
       break;
     }
+    case "measure":
+    case "calibration": {
+      const a = px(p.from, box);
+      const b = px(p.to, box);
+      if (p.kind === "calibration") ctx.setLineDash([strokeWidth(box) * 3, strokeWidth(box) * 2]);
+      ctx.beginPath();
+      ctx.moveTo(a.x, a.y);
+      ctx.lineTo(b.x, b.y);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      // End ticks, so the two points measured between are plain.
+      for (const end of [a, b]) {
+        ctx.beginPath();
+        ctx.arc(end.x, end.y, strokeWidth(box) * 1.6, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      label(ctx, formatLength(p.cm, box.unit ?? "in"), (a.x + b.x) / 2 + 6, (a.y + b.y) / 2 + 4, box, p.color);
+      break;
+    }
+    case "stopwatch": {
+      const text = `${p.label ? `${p.label} ` : ""}${p.seconds.toFixed(2)} s`;
+      label(ctx, text, 8, box.height * 0.12, box, p.color);
+      break;
+    }
+    case "trackedAngle": {
+      // Follows three joints of the skeleton at this moment. With no skeleton frame there is
+      // nothing to follow, and nothing is drawn.
+      const lm = frame?.landmarks;
+      const [ia, iv, ib] = p.joints;
+      const A = lm?.[ia];
+      const V = lm?.[iv];
+      const B = lm?.[ib];
+      if (!A || !V || !B) break;
+      const a = px(A, box);
+      const v = px(V, box);
+      const b = px(B, box);
+      ctx.beginPath();
+      ctx.moveTo(a.x, a.y);
+      ctx.lineTo(v.x, v.y);
+      ctx.lineTo(b.x, b.y);
+      ctx.stroke();
+      label(ctx, `${Math.round(angleDegrees(V, A, B, clipAspect(box)))}°`, v.x + 8, v.y + 8, box, p.color);
+      break;
+    }
     case "barPath":
-    case "trackedAngle":
-      // Both are painted by the component, which owns the data they need (a stored bar-path
-      // trace, and a per-frame angle series). Nothing to do from the event alone; listed
+      // Painted by the component, which owns the stored bar-path trace it needs. Listed
       // explicitly so a new kind cannot fall through this switch unnoticed.
       break;
     default:
@@ -233,4 +303,41 @@ export const PAINTED_KINDS: ReviewEventPayload["kind"][] = [
   "ruler",
   "guide",
   "cue",
+  "measure",
+  "calibration",
+  "stopwatch",
+  "trackedAngle",
 ];
+
+/** The grid, drawn under the marks. Thirds, or a fine grid of twelfths with the thirds heavier.
+ * It is drawn on the SHOWN picture, so its lines are level and plumb on screen whatever way the
+ * clip is turned. */
+export function drawGrid(ctx: CanvasRenderingContext2D, box: Box, grid: "off" | "thirds" | "fine"): void {
+  if (grid === "off") return;
+  const steps = grid === "fine" ? 12 : 3;
+  ctx.save();
+  ctx.strokeStyle = "rgba(255,255,255,0.55)";
+  for (let i = 1; i < steps; i++) {
+    const heavy = grid === "thirds" || i % 4 === 0;
+    ctx.lineWidth = heavy ? 1.25 : 0.6;
+    ctx.globalAlpha = heavy ? 1 : 0.6;
+    ctx.beginPath();
+    ctx.moveTo((box.width * i) / steps, 0);
+    ctx.lineTo((box.width * i) / steps, box.height);
+    ctx.moveTo(0, (box.height * i) / steps);
+    ctx.lineTo(box.width, (box.height * i) / steps);
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+/** A dashed white outline of one mark, drawn over it, so the coach can see which one is picked. */
+export function drawSelection(ctx: CanvasRenderingContext2D, event: ReviewEvent, box: Box, frame?: PoseFrame | null): void {
+  ctx.save();
+  ctx.globalAlpha = 0.9;
+  const halo: ReviewEvent = { ...event, payload: { ...event.payload, ...("color" in event.payload ? { color: "#ffffff" } : {}) } as ReviewEventPayload };
+  ctx.shadowColor = "#000000";
+  ctx.shadowBlur = 6;
+  drawEvent(ctx, halo, box, frame);
+  ctx.restore();
+}

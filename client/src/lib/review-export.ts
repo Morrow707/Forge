@@ -1,5 +1,12 @@
 import { drawEvents } from "@/lib/review-draw";
-import { visibleAt, speedAt, type ReviewEvent } from "@shared/video-review";
+import {
+  audioClockEvents,
+  replayMode,
+  replayVideoTime,
+  speedAt,
+  visibleForReplay,
+  type ReviewEvent,
+} from "@shared/video-review";
 
 /**
  * Longest review that may be exported. The render runs in REAL TIME -- a three-minute review
@@ -17,6 +24,8 @@ export type ExportSources = {
   events: ReviewEvent[];
   /** Right-side time from left-side time, the review's own sync (see rightTimeForLeftTime). */
   rightTimeFor?: (leftT: number) => number;
+  /** Where the clip was when the voice-over began. */
+  voiceOverStartAt?: number | null;
   width?: number;
   height?: number;
 };
@@ -95,17 +104,42 @@ export async function renderReviewToBlob(
   };
 
   const rightTimeFor = sources.rightTimeFor ?? ((t: number) => t);
+  // A voice-over in a review that states its clocks (2026-12-22) is the master here as it is in
+  // the player: the picture is held, slowed and moved wherever the coach had it at that point in
+  // the speech, and the export runs for as long as the speech does.
+  const followsSpeech = !!audio && replayMode(events) === "clocked";
+  const speechStartAt = sources.voiceOverStartAt ?? 0;
+  const speechNow = () => (audio ? audio.currentTime : null);
   let raf = 0;
   const stopped = new Promise<void>((resolve) => {
     recorder.onstop = () => resolve();
   });
 
   function paint() {
+    if (followsSpeech && audio && !audio.paused) {
+      const want = replayVideoTime(events, audio.currentTime, speechStartAt);
+      const rate = speedAt(audioClockEvents(events), audio.currentTime);
+      if (rate === 0) {
+        if (!left.paused) left.pause();
+        right?.pause();
+      } else {
+        if (left.playbackRate !== rate) left.playbackRate = rate;
+        if (left.paused && !left.ended) void left.play().catch(() => {});
+        if (right) {
+          if (right.playbackRate !== rate) right.playbackRate = rate;
+          if (right.paused && !right.ended) void right.play().catch(() => {});
+        }
+      }
+      if (Math.abs(left.currentTime - want) > 0.08) {
+        left.currentTime = want;
+        if (right) right.currentTime = rightTimeFor(want);
+      }
+    }
     const t = left.currentTime;
     ctx!.clearRect(0, 0, canvas.width, canvas.height);
     ctx!.drawImage(left, 0, 0, width, height);
     const box = { width, height };
-    drawEvents(ctx!, visibleAt(events, t, "left"), box, null);
+    drawEvents(ctx!, visibleForReplay(events, { videoT: t, audioT: speechNow() }, "left"), box, null);
     if (right) {
       // The second clip keeps its own shape inside its half. Drawn to the first clip's width and
       // height it was stretched whenever the two were filmed in different shapes, and every
@@ -114,17 +148,17 @@ export async function renderReviewToBlob(
       ctx!.drawImage(right, width + fit.x, fit.y, fit.width, fit.height);
       ctx!.save();
       ctx!.translate(width + fit.x, fit.y);
-      drawEvents(ctx!, visibleAt(events, t, "right"), { width: fit.width, height: fit.height }, null);
+      drawEvents(ctx!, visibleForReplay(events, { videoT: t, audioT: speechNow() }, "right"), { width: fit.width, height: fit.height }, null);
       ctx!.restore();
     }
     onProgress?.({ seconds: t, total });
     raf = requestAnimationFrame(paint);
   }
 
-  left.currentTime = 0;
-  if (right) right.currentTime = rightTimeFor(0);
+  left.currentTime = followsSpeech ? speechStartAt : 0;
+  if (right) right.currentTime = rightTimeFor(left.currentTime);
   if (audio) audio.currentTime = 0;
-  left.playbackRate = speedAt(events, 0);
+  left.playbackRate = (followsSpeech ? speedAt(audioClockEvents(events), 0) : speedAt(events, 0)) || 1;
   if (right) right.playbackRate = left.playbackRate;
 
   const finish = async () => {
@@ -153,13 +187,16 @@ export async function renderReviewToBlob(
     // button on "Rendering…" for good. A clip that has not moved for a while is started once
     // more, and if it still does not move the export stops and says so.
     await new Promise<void>((resolve, reject) => {
-      let lastTime = left.currentTime;
+      // What "still moving" means: the speech when it is the master (a clip the coach held
+      // still is not a stall), the clip otherwise.
+      const clock = () => (followsSpeech && audio ? audio.currentTime : left.currentTime);
+      let lastTime = clock();
       let stillFor = 0;
       let restarted = false;
       const check = () => {
-        if (left.ended || left.currentTime >= total) return resolve();
-        if (left.currentTime > lastTime) {
-          lastTime = left.currentTime;
+        if (followsSpeech && audio ? audio.ended || audio.currentTime >= MAX_EXPORT_SECONDS : left.ended || left.currentTime >= total) return resolve();
+        if (clock() > lastTime) {
+          lastTime = clock();
           stillFor = 0;
         } else {
           stillFor += EXPORT_POLL_MS;

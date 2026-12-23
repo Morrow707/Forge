@@ -1,20 +1,28 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { Play, Pause, SkipBack } from "lucide-react";
+import { Play, Pause, SkipBack, ChevronLeft, ChevronRight, PersonStanding, Loader2 } from "lucide-react";
 import { CameraMetricCaveat } from "@/components/camera-metric-caveat";
 import { ReadFailed } from "@/components/read-failed";
 import { useQuery } from "@tanstack/react-query";
 import { getJson, resolveApiUrl } from "@/lib/queryClient";
-import { drawEvents } from "@/lib/review-draw";
+import { drawEvents, drawGrid, type Box } from "@/lib/review-draw";
+import { ReviewStage, stageContext } from "@/components/review-stage";
+import { useClipSkeleton } from "@/lib/use-clip-skeleton";
+import { clipToDisplay } from "@/lib/review-geometry";
+import { COMPARE_SPEEDS, stepFrame } from "@/lib/video-sync";
+import { useAuth } from "@/hooks/use-auth";
 import { ExportReviewButton } from "@/components/export-review-button";
 import { drawSkeleton, nearestSkeletonFrame } from "@/lib/skeleton-draw";
 import {
-  visibleAt,
+  audioClockEvents,
   audioCuesCrossed,
+  replayAudioTime,
+  replayMode,
+  replayVideoTime,
   speedAt,
-  videoTimeForAudioTime,
-  audioTimeForVideoTime,
+  viewAt,
+  visibleForReplay,
   type ReviewEvent,
 } from "@shared/video-review";
 import type { PoseFrame } from "@/lib/pose-tracking";
@@ -127,6 +135,8 @@ function ReviewPlayback({
   canExport?: boolean;
 }) {
   const t = useT();
+  const { user } = useAuth();
+  const unit: "in" | "cm" = user?.preferredWeightUnit === "kg" ? "cm" : "in";
   const leftRef = useRef<HTMLVideoElement | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   /** Where the cue clock was last frame. Seeded to the start, so a cue at t=0 fires when
@@ -140,6 +150,9 @@ function ReviewPlayback({
   const [playing, setPlaying] = useState(false);
   const [time, setTime] = useState(0);
   const [duration, setDuration] = useState(0);
+  // The reader's own speed, when there is no voice-over to set it. With one, the speech is the
+  // clock and the clip runs at whatever speed the coach had it.
+  const [speed, setSpeed] = useState(1);
 
   const events: ReviewEvent[] = useMemo(
     () =>
@@ -151,36 +164,34 @@ function ReviewPlayback({
       })),
     [review.events],
   );
+  const clocked = useMemo(() => replayMode(events) === "clocked", [events]);
+  const views = useMemo(
+    () => ({ left: viewAt(events, Infinity, "left"), right: viewAt(events, Infinity, "right") }),
+    [events],
+  );
 
-  // Saved skeletons, fetched per clip and only when the clip has one. Never shipped with a list
-  // (see shared/video-clips.ts) -- ~450 frames of 33 landmarks each.
-  const [leftFrames, setLeftFrames] = useState<PoseFrame[] | null>(null);
-  useEffect(() => {
-    let cancelled = false;
-    const setId = review.leftClip.setId;
-    if (!setId) {
-      setLeftFrames(null);
-      return;
-    }
-    void getJson(`/api/athlete/clips/${setId}/frames`)
-      // The route answers `{ skeletonFrames }`. This read `frames`, a key it has never sent, so
-      // a saved review never drew a skeleton even when one was fetched.
-      .then((r: { skeletonFrames?: PoseFrame[] }) => {
-        if (!cancelled) setLeftFrames(r?.skeletonFrames ?? null);
-      })
-      // A missing skeleton is ordinary -- most web-captured clips have none. The review still
-      // plays; only the overlay and joint-snapped guides lose their anchor.
-      .catch(() => {
-        if (!cancelled) setLeftFrames(null);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [review.leftClip.setId]);
+  // THE SKELETON, ON ANY CLIP (2026-12-22). The saved one first; with none, the clip is read on
+  // this device when the coach left the skeleton on or the reader turns it on. A reader can
+  // always turn it off.
+  const [skeletonChoice, setSkeletonChoice] = useState<boolean | null>(null);
+  const skeletonOn = { left: skeletonChoice ?? !!views.left.skeleton, right: skeletonChoice ?? !!views.right.skeleton };
+  const skeletons = {
+    left: useClipSkeleton(
+      {
+        videoUrl: review.purgedAt ? null : review.leftClip.videoUrl,
+        framesUrl: review.leftClip.setId ? `/api/athlete/clips/${review.leftClip.setId}/frames` : null,
+      },
+      skeletonOn.left,
+    ),
+    right: useClipSkeleton({ videoUrl: review.purgedAt ? null : (review.rightClip?.videoUrl ?? null) }, skeletonOn.right && !!review.rightClip && !overlaid),
+  };
 
   /** The right clip's time for a given left time, through the saved marks. Identical to the
    * compare tool's linkedTime -- a review made in sync replays in sync. */
   const rightTimeFor = (leftT: number) => leftT - review.syncL + review.syncR;
+
+  /** Seconds into the speech, or null when there is none. What an audio-clock mark is shown by. */
+  const speechNow = () => (hasVoiceOver && audioRef.current ? audioRef.current.currentTime : null);
 
   // One rAF loop drives the clock, the follower and the painting. rAF rather than timeupdate:
   // timeupdate fires about four times a second, which is visibly coarse for a drawing that is
@@ -194,8 +205,25 @@ function ReviewPlayback({
       // which would drift apart as soon as the coach slowed the clip down to point at something.
       const a = audioRef.current;
       if (hasVoiceOver && a && l) {
-        const want = videoTimeForAudioTime(events, a.currentTime, review.voiceOverStartAt ?? 0);
+        const want = replayVideoTime(events, a.currentTime, review.voiceOverStartAt ?? 0);
         if (Math.abs(l.currentTime - want) > 0.08) l.currentTime = want;
+        // A review that states its clocks also says when the coach held the clip still and how
+        // fast it ran, so the picture is held and run the same way while the speech plays on.
+        if (clocked && !a.paused) {
+          const rate = speedAt(audioClockEvents(events), a.currentTime);
+          if (rate === 0) {
+            if (!l.paused) l.pause();
+            rightRef.current?.pause();
+          } else {
+            if (l.playbackRate !== rate) l.playbackRate = rate;
+            if (l.paused && !l.ended) void l.play().catch(() => {});
+            const r = rightRef.current;
+            if (r) {
+              if (r.playbackRate !== rate) r.playbackRate = rate;
+              if (r.paused && !r.ended) void r.play().catch(() => {});
+            }
+          }
+        }
       }
       if (l) {
         setTime(l.currentTime);
@@ -219,8 +247,8 @@ function ReviewPlayback({
         }
         lastCueT.current = l.currentTime;
 
-        paint(leftCanvas.current, l, "left", l.currentTime);
-        paint(rightCanvas.current, rightRef.current, "right", l.currentTime);
+        paint(leftCanvas.current, "left", l.currentTime);
+        paint(rightCanvas.current, "right", l.currentTime);
       }
       raf = requestAnimationFrame(tick);
     };
@@ -228,27 +256,25 @@ function ReviewPlayback({
     return () => cancelAnimationFrame(raf);
   });
 
-  function paint(
-    canvas: HTMLCanvasElement | null,
-    video: HTMLVideoElement | null,
-    side: "left" | "right",
-    now: number,
-  ) {
-    if (!canvas || !video) return;
-    const box = { width: canvas.clientWidth, height: canvas.clientHeight };
-    if (box.width === 0 || box.height === 0) return;
-    // Match the backing store to the CSS box so lines are crisp rather than resampled.
-    if (canvas.width !== box.width || canvas.height !== box.height) {
-      canvas.width = box.width;
-      canvas.height = box.height;
-    }
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return;
-    ctx.clearRect(0, 0, box.width, box.height);
-    const frame = side === "left" ? nearestSkeletonFrame(leftFrames, now) : null;
+  function paint(canvas: HTMLCanvasElement | null, side: "left" | "right", now: number) {
+    const view = views[side];
+    const stage = stageContext(canvas, view.zoom);
+    if (!stage) return;
+    const { ctx } = stage;
+    const box: Box = { width: stage.width, height: stage.height, flip: view.flip, rotate: view.rotate, unit };
+    drawGrid(ctx, box, view.grid);
+    const clipNow = side === "left" ? now : rightTimeFor(now);
+    const frame = skeletonOn[side] ? nearestSkeletonFrame(skeletons[side].frames, clipNow) : null;
     // drawSkeleton takes the landmark array, not the frame wrapper.
-    if (frame) drawSkeleton(ctx, frame.landmarks, box.width, box.height);
-    drawEvents(ctx, visibleAt(events, now, side), box, frame);
+    if (frame) {
+      drawSkeleton(ctx, frame.landmarks, box.width, box.height, {
+        transform: (x, y) => {
+          const d = clipToDisplay({ x, y }, view);
+          return { x: d.x * box.width, y: d.y * box.height };
+        },
+      });
+    }
+    drawEvents(ctx, visibleForReplay(events, { videoT: now, audioT: speechNow() }, side), box, frame);
   }
 
   /** What the exporter plays through its canvas: the elements already on screen, so nothing is
@@ -259,6 +285,7 @@ function ReviewPlayback({
     audio: audioRef.current,
     events,
     rightTimeFor,
+    voiceOverStartAt: review.voiceOverStartAt,
   });
 
   function toggle() {
@@ -266,8 +293,9 @@ function ReviewPlayback({
     const r = rightRef.current;
     if (!l) return;
     const a = audioRef.current;
-    if (l.paused) {
-      l.playbackRate = speedAt(events, l.currentTime);
+    if (l.paused && (!a || a.paused)) {
+      // Under a voice-over the log carries the speed; otherwise the reader's own choice is it.
+      l.playbackRate = hasVoiceOver ? speedAt(events, l.currentTime) || 1 : speed;
       void l.play().catch(() => {});
       if (r) {
         r.playbackRate = l.playbackRate;
@@ -298,16 +326,40 @@ function ReviewPlayback({
     // the speech goes to its start.
     const a = audioRef.current;
     if (hasVoiceOver && a) {
-      const speechAt = audioTimeForVideoTime(events, to, review.voiceOverStartAt ?? 0, a.duration || Infinity);
+      const speechAt = replayAudioTime(events, to, review.voiceOverStartAt ?? 0, a.duration || Infinity);
       a.currentTime = speechAt ?? 0;
     }
     lastCueT.current = to;
-    // With narration, the scrub bar still moves the VIDEO -- which is what a reader means by
-    // dragging it -- and the rAF loop above will pull the video back to wherever the speech is
-    // on the next frame. Seeking the audio to match would need audioTimeForVideoTime and a null
-    // case for a frame the coach never narrated over; that is Phase 4's polish, and doing it
-    // half-way here would strand the reader mid-sentence.
   }
+
+  function changeSpeed(rate: number) {
+    setSpeed(rate);
+    if (hasVoiceOver) return;
+    if (leftRef.current) leftRef.current.playbackRate = rate;
+    if (rightRef.current) rightRef.current.playbackRate = rate;
+  }
+
+  function step(direction: 1 | -1) {
+    const l = leftRef.current;
+    if (!l) return;
+    if (playing) toggle();
+    seek(stepFrame(l.currentTime, direction, null, Number.isFinite(l.duration) ? l.duration : null));
+  }
+
+  const skeletonLine = (side: "left" | "right") => {
+    if (!skeletonOn[side]) return null;
+    const s = skeletons[side];
+    if (s.status === "reading")
+      return (
+        <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
+          <Loader2 className="h-3 w-3 animate-spin" />
+          {t("Reading the clip for a skeleton: {percent}%", { percent: Math.round(s.progress * 100) })}
+        </p>
+      );
+    if (s.status === "none") return <p className="text-xs text-muted-foreground">{t("No person was found in this clip, so there is no skeleton to draw.")}</p>;
+    if (s.status === "failed") return <p className="text-xs text-muted-foreground">{t("The skeleton could not be read on this device. Every other tool still works.")}</p>;
+    return null;
+  };
 
   return (
     <div className="space-y-3">
@@ -322,60 +374,56 @@ function ReviewPlayback({
       {/* A REVIEW SET UP IN OVERLAY REPLAYS IN OVERLAY: the second clip sits over the first at the
           opacity, mirror, size and nudge it was saved with. It used to replay side by side
           whatever it was saved as. */}
-      <div
-        className={cn(
-          "grid gap-2",
-          overlaid ? "relative grid-cols-1" : review.rightClip ? "sm:grid-cols-2" : "grid-cols-1",
-        )}
-      >
-        <div className="relative overflow-hidden rounded-lg bg-black">
-          <video
-            ref={leftRef}
-            // The export draws these two videos onto a canvas and records it. In the iPhone
-            // app the clip comes from another origin, and without this the canvas is tainted and
-            // the recording is refused.
-            crossOrigin="anonymous"
-            src={resolveApiUrl(review.leftClip.videoUrl)}
-            className="block w-full"
-            playsInline
-            preload="metadata"
-            // The clip ending stops everything and puts the button back to Play. It stayed on
-            // Pause, and the first tap after the end did nothing visible.
-            onEnded={() => {
-              rightRef.current?.pause();
-              audioRef.current?.pause();
-              setPlaying(false);
-            }}
+      <div className={cn("grid gap-2", !overlaid && review.rightClip ? "sm:grid-cols-2" : "grid-cols-1")}>
+        <ReviewStage
+          // The export draws these videos onto a canvas and records it; the stage loads them
+          // with CORS so the canvas is not tainted in the iPhone app.
+          src={review.leftClip.videoUrl}
+          label={review.leftClip.label}
+          view={views.left}
+          videoRef={leftRef}
+          canvasRef={leftCanvas}
+          maxHeight="min(66vh, 780px)"
+          canvasProps={{ className: "pointer-events-none" }}
+          // The clip ending stops everything and puts the button back to Play. It stayed on
+          // Pause, and the first tap after the end did nothing visible.
+          onEnded={() => {
+            rightRef.current?.pause();
+            audioRef.current?.pause();
+            setPlaying(false);
+          }}
+        >
+          {overlaid && review.rightClip && (
+            <div className="pointer-events-none absolute inset-0 overflow-hidden bg-transparent" style={overlayStyle(review.overlaySettings)}>
+              <video
+                ref={rightRef}
+                crossOrigin="anonymous"
+                src={resolveApiUrl(review.rightClip.videoUrl)}
+                className="block h-full w-full object-contain"
+                playsInline
+                preload="metadata"
+                muted
+              />
+              <canvas ref={rightCanvas} className="pointer-events-none absolute inset-0 h-full w-full" />
+              <span className="absolute right-2 top-2 rounded bg-black/60 px-2 py-0.5 text-xs text-white">{review.rightClip.label}</span>
+            </div>
+          )}
+        </ReviewStage>
+        {!overlaid && review.rightClip && (
+          <ReviewStage
+            src={review.rightClip.videoUrl}
+            label={review.rightClip.label}
+            view={views.right}
+            videoRef={rightRef}
+            canvasRef={rightCanvas}
+            maxHeight="min(66vh, 780px)"
+            muted
+            canvasProps={{ className: "pointer-events-none" }}
           />
-          <canvas ref={leftCanvas} className="pointer-events-none absolute inset-0 h-full w-full" />
-          <span className="absolute left-2 top-2 rounded bg-black/60 px-2 py-0.5 text-xs text-white">
-            {review.leftClip.label}
-          </span>
-        </div>
-        {review.rightClip && (
-          <div
-            className={cn(
-              "relative overflow-hidden rounded-lg",
-              overlaid ? "pointer-events-none absolute inset-0 bg-transparent" : "bg-black",
-            )}
-            style={overlaid ? overlayStyle(review.overlaySettings) : undefined}
-          >
-            <video
-              ref={rightRef}
-              crossOrigin="anonymous"
-              src={resolveApiUrl(review.rightClip.videoUrl)}
-              className="block w-full"
-              playsInline
-              preload="metadata"
-              muted
-            />
-            <canvas ref={rightCanvas} className="pointer-events-none absolute inset-0 h-full w-full" />
-            <span className="absolute left-2 top-2 rounded bg-black/60 px-2 py-0.5 text-xs text-white">
-              {review.rightClip.label}
-            </span>
-          </div>
         )}
       </div>
+      {skeletonLine("left")}
+      {!overlaid && review.rightClip && skeletonLine("right")}
 
       {hasVoiceOver && (
         <audio
@@ -386,12 +434,23 @@ function ReviewPlayback({
           src={resolveApiUrl(review.voiceOverUrl!)}
           preload="metadata"
           className="hidden"
+          onEnded={() => {
+            leftRef.current?.pause();
+            rightRef.current?.pause();
+            setPlaying(false);
+          }}
         />
       )}
 
-      <div className="flex items-center gap-3">
+      <div className="flex flex-wrap items-center gap-2">
+        <Button size="sm" variant="outline" onClick={() => step(-1)} aria-label={t("Back one frame")}>
+          <ChevronLeft className="h-4 w-4" />
+        </Button>
         <Button size="sm" variant="secondary" onClick={toggle} aria-label={playing ? t("Pause") : t("Play")}>
           {playing ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
+        </Button>
+        <Button size="sm" variant="outline" onClick={() => step(1)} aria-label={t("Forward one frame")}>
+          <ChevronRight className="h-4 w-4" />
         </Button>
         <Button size="sm" variant="outline" onClick={() => seek(0)} aria-label={t("Back to start")}>
           <SkipBack className="h-4 w-4" />
@@ -405,12 +464,36 @@ function ReviewPlayback({
           step={1 / 60}
           value={time}
           onChange={(e) => seek(Number(e.target.value))}
-          className="h-1.5 flex-1 accent-primary"
+          className="h-1.5 min-w-[8rem] flex-1 accent-primary"
           aria-label={t("Scrub the review")}
         />
         <span className="w-16 text-right text-xs tabular-nums text-muted-foreground">
           {time.toFixed(2)}s
         </span>
+        {!hasVoiceOver && (
+          <select
+            value={speed}
+            onChange={(e) => changeSpeed(Number(e.target.value))}
+            className="h-8 rounded-md border border-input bg-background px-1.5 text-xs"
+            aria-label={t("Playback speed")}
+          >
+            {COMPARE_SPEEDS.map((r) => (
+              <option key={r} value={r}>
+                {r}x
+              </option>
+            ))}
+          </select>
+        )}
+        {!review.purgedAt && (
+          <Button
+            size="sm"
+            variant={skeletonOn.left ? "default" : "outline"}
+            onClick={() => setSkeletonChoice(!skeletonOn.left)}
+            aria-pressed={skeletonOn.left}
+          >
+            <PersonStanding className="h-3.5 w-3.5" /> {t("Skeleton")}
+          </Button>
+        )}
       </div>
 
       {canExport && (
@@ -418,6 +501,12 @@ function ReviewPlayback({
           review={{ id: review.id, title: review.title, athleteId: review.athleteId ?? null }}
           sources={exportSources}
         />
+      )}
+
+      {events.some((e) => e.payload.kind === "calibration" || e.payload.kind === "measure") && (
+        <p className="text-xs text-muted-foreground">
+          {t("Lengths in this review were measured by the person who made it, from a scale they set on the clip. They are not a Forge camera measurement.")}
+        </p>
       )}
 
       {/* Any angle or measurement in a review is a camera number and carries the caveat like
