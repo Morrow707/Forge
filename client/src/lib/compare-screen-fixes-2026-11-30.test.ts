@@ -114,11 +114,21 @@ describe("compare screen and review player, 2026-11-30", () => {
     expect(editor).toContain("if (recording) stopRecording();");
   });
 
-  it("the Reference tab lists and adds to the staff's library, and is drawn for coaches only", () => {
+  // Restated 2026-12-23 for the Forge reference library: a coach's tab lists and adds to the
+  // staff's library (which now carries the Forge clips too); anybody else comparing their own
+  // lift gets the Forge library alone, read-only; a guardian gets no Reference tab.
+  it("the Reference tab lists and adds to the staff's library for a coach, and offers the Forge library alone to anybody else", () => {
     const picker = code("components/clip-picker.tsx");
-    expect(picker).toContain('getJson("/api/coach/reference-clips")');
-    expect(picker).toContain('fetch(resolveApiUrl("/api/coach/reference-clips")');
+    expect(picker).toContain('const STAFF_REFERENCE_ROUTE = "/api/coach/reference-clips";');
+    expect(picker).toContain('const FORGE_LIBRARY_ROUTE = "/api/athlete/reference-library";');
+    expect(picker).toContain("const listRoute = libraryOnly ? FORGE_LIBRARY_ROUTE : STAFF_REFERENCE_ROUTE;");
+    expect(picker).toContain("fetch(resolveApiUrl(STAFF_REFERENCE_ROUTE)");
     expect(picker).not.toContain("is coming; until then");
-    expect(picker).toContain('...(isCoach ? [{ id: "reference" as const');
+    expect(picker).toContain('...(isCoach || offersForgeLibrary ? [{ id: "reference" as const');
+    expect(picker).toContain('!isCoach && subject.kind === "self" && (user?.role === "athlete" || user?.role === "admin")');
+    expect(picker).toContain("libraryOnly={!isCoach}");
+    // The add box is the staff's only, and nothing in the picker deletes a clip.
+    expect(picker).toContain("{!libraryOnly && (");
+    expect(picker).not.toContain('"DELETE"');
   });
 });

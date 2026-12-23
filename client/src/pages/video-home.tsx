@@ -450,7 +450,8 @@ function VideoHomeBody({ access }: { access: Access }) {
           open
           onOpenChange={(o) => !o && setPickFor(null)}
           subject={pickFor}
-          sideLabel={t("this review")}
+          sideLabel="left"
+          title={t("Choose a clip to review")}
           onPick={(clip) => {
             const subject = pickFor;
             setPickFor(null);

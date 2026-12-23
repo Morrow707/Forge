@@ -204,6 +204,7 @@ const AdminMyCalendar = lazy(withLoadTimeout(() => import("@/pages/admin/my-cale
 const AdminMyWorkout = lazy(withLoadTimeout(() => import("@/pages/admin/my-workout")));
 const AdminPlatformTrends = lazy(withLoadTimeout(() => import("@/pages/admin/platform-trends")));
 const AdminEmailList = lazy(withLoadTimeout(() => import("@/pages/admin/email-list")));
+const AdminReferenceLibrary = lazy(withLoadTimeout(() => import("@/pages/admin/reference-library")));
 const AdminHardyUsage = lazy(withLoadTimeout(() => import("@/pages/admin/hardy-usage")));
 const AdminFeatureUsage = lazy(withLoadTimeout(() => import("@/pages/admin/feature-usage")));
 const AdminAiSpend = lazy(withLoadTimeout(() => import("@/pages/admin/ai-spend")));
@@ -881,6 +882,9 @@ function Router() {
         </Route>
         <Route path="/admin/email-list">
           <ProtectedRoute role="admin" component={AdminEmailList} />
+        </Route>
+        <Route path="/admin/reference-library">
+          <ProtectedRoute role="admin" component={AdminReferenceLibrary} />
         </Route>
         <Route path="/admin/hardy-usage">
           <ProtectedRoute role="admin" component={AdminHardyUsage} />

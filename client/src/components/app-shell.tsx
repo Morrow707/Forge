@@ -255,6 +255,7 @@ const adminNav: NavItem[] = [
   { href: "/admin/anvil", label: msg("The Anvil"), icon: Activity, overflow: true },
   { href: "/admin/video", label: msg("Video"), icon: Aperture, overflow: true },
   { href: "/admin/video-bank", label: msg("My Video Bank"), icon: Video, overflow: true },
+  { href: "/admin/reference-library", label: msg("Reference Library"), icon: Library, overflow: true },
   { href: "/admin/exercises", label: msg("Forge Library"), icon: Dumbbell },
   { href: "/admin/skills", label: msg("Forge Skill Bank"), icon: Target, overflow: true },
   { href: "/admin/skill-programs", label: msg("Forge Skill Programs"), icon: Target, overflow: true },

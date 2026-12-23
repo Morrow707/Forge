@@ -3693,6 +3693,8 @@ CREATE TABLE IF NOT EXISTS "video_reviews" (
   "updated_at" timestamp NOT NULL DEFAULT now()
 );
 CREATE INDEX IF NOT EXISTS "video_reviews_coach_idx" ON "video_reviews" ("coach_id");
+-- Extra matched moments from the compare tool (2026-12-23): [{l, r}, ...] or null.
+ALTER TABLE "video_reviews" ADD COLUMN IF NOT EXISTS "sync_points" json;
 CREATE INDEX IF NOT EXISTS "video_reviews_athlete_shared_idx"
   ON "video_reviews" ("athlete_id", "shared_with_athlete_at");
 
@@ -3751,6 +3753,9 @@ CREATE TABLE IF NOT EXISTS "reference_clips" (
   "created_at" timestamp NOT NULL DEFAULT now()
 );
 CREATE INDEX IF NOT EXISTS "reference_clips_coach_idx" ON "reference_clips" ("coach_id");
+-- The Forge reference library (2026-12-23): model clips an admin uploads for every coach and
+-- every user of the compare tool. See referenceClips.isForgeLibrary in shared/schema.ts.
+ALTER TABLE "reference_clips" ADD COLUMN IF NOT EXISTS "is_forge_library" boolean NOT NULL DEFAULT false;
 
 -- Clips filmed or imported from the Video home (2026-12-22). See ownVideoClips in shared/schema.ts.
 CREATE TABLE IF NOT EXISTS "own_video_clips" (

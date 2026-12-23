@@ -47,6 +47,7 @@ import { forgeEventsForFeed, registerCalendarEventRoutes } from "./calendar-even
 import { registerAttendanceRoutes } from "./attendance";
 import { registerOwnCalendarRoutes } from "./own-calendar";
 import { registerVideoHomeRoutes } from "./video-home";
+import { registerForgeReferenceLibraryRoutes } from "./forge-reference-library";
 import { refusedReturnToTrainingWithoutSetup, registerSeasonSetupRoutes } from "./season-setup";
 import { mountAthleticTrainerGate } from "./athletic-trainer-gate";
 import { STAFF_KINDS } from "@shared/staff-kinds";
@@ -1931,6 +1932,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
     requireDiskSpace,
     videoExtensionForMimetype,
     maxVideoBytes: MAX_TRACKED_VIDEO_BYTES,
+  });
+  // The Forge reference library: model clips an admin uploads for every coach and every user
+  // of the compare tool (server/forge-reference-library.ts).
+  registerForgeReferenceLibraryRoutes(app, {
+    uploadReferenceClip: uploadReferenceClip.single("video"),
+    requireDiskSpace,
   });
   registerSeasonSetupRoutes(app);
   registerAthleticTrainerRoutes(app);

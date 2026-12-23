@@ -478,6 +478,35 @@ describe("the Video home", () => {
       expect((await coachClient.delete(`/api/coach/video-reviews/${id}`)).status).toBe(NOT_FOUND);
     });
 
+    it("a review keeps the moments the two clips were matched on, and refuses a list that is not one", async () => {
+      const left = await makeUploadedFile("matched-left.mp4");
+      const right = await makeUploadedFile("matched-right.mp4");
+      await storage.recordUploadedFile(left, adult.id);
+      await storage.recordUploadedFile(right, adult.id);
+      const body = {
+        title: "Matched",
+        athleteId: adult.id,
+        leftClip: { videoUrl: left, source: "set", label: "Now" },
+        rightClip: { videoUrl: right, source: "set", label: "Before" },
+        syncL: 1,
+        syncR: 4,
+      };
+      const points = [{ l: 1, r: 4 }, { l: 3, r: 5 }, { l: 4.5, r: 7 }];
+      const made = await coachClient.post("/api/coach/video-reviews", { ...body, syncPoints: points });
+      expect(made.status).toBe(CREATED);
+      const read = await coachClient.get(`/api/coach/video-reviews/${made.body.id}`);
+      expect(read.body.syncPoints).toEqual(points);
+      expect(read.body.syncL).toBe(1);
+
+      // One moment is the plain sync mark, not a list; seven is more than anybody lines up.
+      expect((await coachClient.post("/api/coach/video-reviews", { ...body, syncPoints: [points[0]] })).status).toBe(BAD_REQUEST);
+      const seven = Array.from({ length: 7 }, (_, i) => ({ l: i, r: i }));
+      expect((await coachClient.post("/api/coach/video-reviews", { ...body, syncPoints: seven })).status).toBe(BAD_REQUEST);
+      // A review saved with none reads null, as every older review does.
+      const plain = await coachClient.post("/api/coach/video-reviews", body);
+      expect((await coachClient.get(`/api/coach/video-reviews/${plain.body.id}`)).body.syncPoints).toBeNull();
+    });
+
     it("a clip uploaded only for the review goes with it, unless the Video page or another review still holds it", async () => {
       const make = async (name: string) => {
         const url = await makeUploadedFile(name);

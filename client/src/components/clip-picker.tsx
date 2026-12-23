@@ -284,28 +284,74 @@ function PriorClipSuggestion({
   );
 }
 
-type ReferenceClipRow = { id: number; title: string; movement: string | null; videoUrl: string; createdAt: string };
+type ReferenceClipRow = {
+  id: number;
+  title: string;
+  movement: string | null;
+  videoUrl: string;
+  createdAt: string;
+  /** A model clip from the Forge library (an admin uploaded it for everybody), not the staff's own. */
+  isForgeLibrary?: boolean;
+};
+
+const STAFF_REFERENCE_ROUTE = "/api/coach/reference-clips";
+/** Forge library clips only: what anybody who is not a coach is offered. */
+const FORGE_LIBRARY_ROUTE = "/api/athlete/reference-library";
+
+function ReferenceClipButton({ clip, onPick }: { clip: ReferenceClipRow; onPick: (clip: CompareClip) => void }) {
+  const t = useT();
+  return (
+    <button
+      type="button"
+      onClick={() =>
+        onPick({
+          key: `reference:${clip.id}`,
+          source: "reference",
+          videoUrl: clip.videoUrl,
+          label: clip.title,
+          sublabel: clip.movement ?? translate("Reference"),
+          framesUrl: null,
+        })
+      }
+      className="flex w-full items-center gap-3 rounded-md border border-border px-3 py-2 text-left hover:border-primary"
+    >
+      <Library className="h-4 w-4 shrink-0 text-muted-foreground" />
+      <span className="min-w-0 flex-1">
+        <span className="block truncate text-sm font-medium">{clip.title}</span>
+        <span className="block truncate text-xs text-muted-foreground">{clip.movement ?? t("Reference")}</span>
+      </span>
+    </button>
+  );
+}
 
 /**
  * THE STAFF'S REFERENCE LIBRARY, LISTED AND ADDED TO. The routes to list, upload and copy a
  * reference clip have existed since the library was designed and no screen called any of them:
  * this tab was a hard-coded "none yet, coming" for everybody.
+ *
+ * THE FORGE LIBRARY (2026-12-23) is drawn first, in its own group: model clips an admin uploaded
+ * for everybody. A coach sees it above the staff's own clips; anybody else (`libraryOnly`) sees
+ * only it, with no box to add a clip, because only the staff's library is theirs to add to.
+ * Nothing here deletes a clip.
  */
 function ReferenceClips({
   filter,
   excludeKey,
   onPick,
+  libraryOnly = false,
 }: {
   filter: string;
   excludeKey?: string;
   onPick: (clip: CompareClip) => void;
+  libraryOnly?: boolean;
 }) {
   const t = useT();
   const [title, setTitle] = useState("");
   const [uploading, setUploading] = useState(false);
+  const listRoute = libraryOnly ? FORGE_LIBRARY_ROUTE : STAFF_REFERENCE_ROUTE;
   const library = useQuery<ReferenceClipRow[]>({
-    queryKey: ["/api/coach/reference-clips"],
-    queryFn: () => getJson("/api/coach/reference-clips"),
+    queryKey: [listRoute],
+    queryFn: () => getJson(listRoute),
   });
 
   async function upload(file: File | undefined) {
@@ -315,7 +361,7 @@ function ReferenceClips({
       const form = new FormData();
       form.append("video", file);
       form.append("title", title.trim());
-      const res = await fetch(resolveApiUrl("/api/coach/reference-clips"), {
+      const res = await fetch(resolveApiUrl(STAFF_REFERENCE_ROUTE), {
         method: "POST",
         body: form,
         credentials: "include",
@@ -341,68 +387,68 @@ function ReferenceClips({
   const rows = (library.data ?? []).filter(
     (c) => `reference:${c.id}` !== excludeKey && (!needle || `${c.title} ${c.movement ?? ""}`.toLowerCase().includes(needle)),
   );
+  const forgeRows = rows.filter((c) => libraryOnly || c.isForgeLibrary);
+  const staffRows = rows.filter((c) => !libraryOnly && !c.isForgeLibrary);
   return (
     <div className="space-y-3">
-      <div className="flex items-center gap-2">
-        <Input
-          value={title}
-          onChange={(e) => setTitle(e.target.value)}
-          maxLength={200}
-          placeholder={t("Name a model lift to add")}
-          aria-label={t("Reference clip name")}
-          className="h-9 text-sm"
-        />
-        <label
-          className={cn(
-            "shrink-0 rounded-md border border-border px-3 py-1.5 text-sm font-medium",
-            title.trim() && !uploading ? "cursor-pointer hover:border-primary" : "pointer-events-none opacity-50",
-          )}
-        >
-          {uploading ? t("Adding…") : t("Add video")}
-          <input
-            type="file"
-            accept="video/*"
-            className="hidden"
-            disabled={!title.trim() || uploading}
-            onChange={(e) => {
-              void upload(e.target.files?.[0]);
-              e.target.value = "";
-            }}
+      {!libraryOnly && (
+        <div className="flex items-center gap-2">
+          <Input
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+            maxLength={200}
+            placeholder={t("Name a model lift to add")}
+            aria-label={t("Reference clip name")}
+            className="h-9 text-sm"
           />
-        </label>
-      </div>
-      {library.isLoading ? (
-        <div className="h-16 w-full animate-pulse rounded-lg bg-surface" />
-      ) : rows.length === 0 ? (
-        <p className="py-4 text-center text-sm text-muted-foreground">
-          {t("No reference clips yet. Name one above and add its video to start your staff's library.")}
-        </p>
-      ) : (
-        <div className="space-y-1">
-          {rows.map((c) => (
-            <button
-              key={c.id}
-              type="button"
-              onClick={() =>
-                onPick({
-                  key: `reference:${c.id}`,
-                  source: "reference",
-                  videoUrl: c.videoUrl,
-                  label: c.title,
-                  sublabel: c.movement ?? translate("Reference"),
-                  framesUrl: null,
-                })
-              }
-              className="flex w-full items-center gap-3 rounded-md border border-border px-3 py-2 text-left hover:border-primary"
-            >
-              <Library className="h-4 w-4 shrink-0 text-muted-foreground" />
-              <span className="min-w-0 flex-1">
-                <span className="block truncate text-sm font-medium">{c.title}</span>
-                <span className="block truncate text-xs text-muted-foreground">{c.movement ?? t("Reference")}</span>
-              </span>
-            </button>
-          ))}
+          <label
+            className={cn(
+              "shrink-0 rounded-md border border-border px-3 py-1.5 text-sm font-medium",
+              title.trim() && !uploading ? "cursor-pointer hover:border-primary" : "pointer-events-none opacity-50",
+            )}
+          >
+            {uploading ? t("Adding…") : t("Add video")}
+            <input
+              type="file"
+              accept="video/*"
+              className="hidden"
+              disabled={!title.trim() || uploading}
+              onChange={(e) => {
+                void upload(e.target.files?.[0]);
+                e.target.value = "";
+              }}
+            />
+          </label>
         </div>
+      )}
+      {library.isLoading && <div className="h-16 w-full animate-pulse rounded-lg bg-surface" />}
+      {!library.isLoading && forgeRows.length > 0 && (
+        <section className="space-y-1" data-testid="forge-library-group">
+          <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{t("Forge library")}</h3>
+          {forgeRows.map((c) => (
+            <ReferenceClipButton key={c.id} clip={c} onPick={onPick} />
+          ))}
+        </section>
+      )}
+      {!library.isLoading && libraryOnly && forgeRows.length === 0 && (
+        <p className="py-4 text-center text-sm text-muted-foreground">{t("No clips in the Forge library yet.")}</p>
+      )}
+      {!library.isLoading && !libraryOnly && staffRows.length > 0 && (
+        <section className="space-y-1" data-testid="staff-reference-group">
+          {forgeRows.length > 0 && (
+            <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{t("Your staff's clips")}</h3>
+          )}
+          {staffRows.map((c) => (
+            <ReferenceClipButton key={c.id} clip={c} onPick={onPick} />
+          ))}
+        </section>
+      )}
+      {!library.isLoading && !libraryOnly && staffRows.length === 0 && (
+        <p className="py-4 text-center text-sm text-muted-foreground">
+          {forgeRows.length > 0
+            ? t("Your staff has no clips of its own yet. Name one above and add its video.")
+            : t("No reference clips yet. Name one above and add its video to start your staff's library.")}
+        </p>
       )}
     </div>
   );
@@ -422,6 +468,7 @@ export function ClipPickerDialog({
   onOpenChange,
   subject,
   sideLabel,
+  title,
   excludeKey,
   suggestFrom,
   onPick,
@@ -431,6 +478,8 @@ export function ClipPickerDialog({
   subject: CompareSubject;
   /** "left" or "right", for the title. */
   sideLabel: string;
+  /** The whole title, for a caller that is not choosing a side (the Video home). */
+  title?: string;
   /** The clip already on the OTHER side, if there is one: what the "you versus you"
    * suggestion is measured back from. */
   suggestFrom?: CompareClip | null;
@@ -441,6 +490,8 @@ export function ClipPickerDialog({
   const t = useT();
   const { user } = useAuth();
   const isCoach = user?.role === "coach";
+  const offersForgeLibrary =
+    !isCoach && subject.kind === "self" && (user?.role === "athlete" || user?.role === "admin");
   const [tab, setTab] = useState<Tab>("subject");
   const [filter, setFilter] = useState("");
 
@@ -456,16 +507,16 @@ export function ClipPickerDialog({
   const tabs: { id: Tab; label: string; icon: typeof Film }[] = [
     { id: "subject", label: subjectTabLabel, icon: Film },
     ...(isCoach ? [{ id: "roster" as const, label: t("Roster"), icon: Users }] : []),
-    // The reference library is the coaching staff's. For anybody else the tab could only ever be
-    // empty, so it is not drawn.
-    ...(isCoach ? [{ id: "reference" as const, label: t("Reference"), icon: Library }] : []),
+    // A coach sees the Forge library and the staff's own clips. Anybody else comparing their own
+    // lift (a Free Agent, an admin) sees the Forge library alone. A guardian is offered neither.
+    ...(isCoach || offersForgeLibrary ? [{ id: "reference" as const, label: t("Reference"), icon: Library }] : []),
   ];
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-lg">
         <DialogHeader>
-          <DialogTitle>{t("Choose a clip for the {side} side", { side: t(sideLabel) })}</DialogTitle>
+          <DialogTitle>{title ?? t("Choose a clip for the {side} side", { side: t(sideLabel) })}</DialogTitle>
           <DialogDescription>{t("Any recorded set or skill clip, from any day.")}</DialogDescription>
         </DialogHeader>
         <div className="flex overflow-hidden rounded-md border border-border text-xs font-semibold">
@@ -484,18 +535,18 @@ export function ClipPickerDialog({
             </button>
           ))}
         </div>
-        {tab !== "reference" && (
-          <div className="relative">
-            <Search className="pointer-events-none absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
-            <Input
-              value={filter}
-              onChange={(e) => setFilter(e.target.value)}
-              placeholder={t("Filter by movement (e.g. squat)")}
-              className="pl-8"
-              aria-label={t("Filter clips by movement")}
-            />
-          </div>
-        )}
+        {/* On every tab: a library of model lifts grows long too, and its list already reads
+            the filter. */}
+        <div className="relative">
+          <Search className="pointer-events-none absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+          <Input
+            value={filter}
+            onChange={(e) => setFilter(e.target.value)}
+            placeholder={t("Filter by movement (e.g. squat)")}
+            className="pl-8"
+            aria-label={t("Filter clips by movement")}
+          />
+        </div>
         {tab === "subject" && suggestFrom && (
           <PriorClipSuggestion
             subject={subject}
@@ -515,7 +566,9 @@ export function ClipPickerDialog({
             initialAthleteId={subject.kind === "roster" ? subject.athleteId : undefined}
           />
         )}
-        {tab === "reference" && isCoach && <ReferenceClips filter={filter} excludeKey={excludeKey} onPick={pick} />}
+        {tab === "reference" && (isCoach || offersForgeLibrary) && (
+          <ReferenceClips filter={filter} excludeKey={excludeKey} onPick={pick} libraryOnly={!isCoach} />
+        )}
       </DialogContent>
     </Dialog>
   );

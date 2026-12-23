@@ -5414,6 +5414,22 @@ export const storage = {
           : eq(videoReviewExports.exportedBy, userId),
       );
     const cueAudio = await db.select({ url: coachCues.audioUrl }).from(coachCues).where(eq(coachCues.coachId, userId));
+    // THE FORGE LIBRARY OUTLIVES THE ADMIN WHO UPLOADED IT (2026-12-23). Its clips are every
+    // coach's model lifts, and the row cascades from the uploader: deleting that one admin
+    // account would have emptied the library for the whole platform. They are handed to another
+    // admin first. With no other admin there is nobody to hand them to and they go with the account.
+    const [heir] = await db
+      .select({ id: users.id })
+      .from(users)
+      .where(and(eq(users.role, "admin"), ne(users.id, userId)))
+      .orderBy(asc(users.id))
+      .limit(1);
+    if (heir) {
+      await db
+        .update(referenceClips)
+        .set({ coachId: heir.id })
+        .where(and(eq(referenceClips.coachId, userId), eq(referenceClips.isForgeLibrary, true)));
+    }
     const ownReferenceClips = await db
       .select({ url: referenceClips.videoUrl })
       .from(referenceClips)
@@ -7380,10 +7396,12 @@ export const storage = {
       if (!isGatedUploadPath(pathname)) continue;
       if (source === "reference") {
         const [row] = await db
-          .select({ coachId: referenceClips.coachId })
+          .select({ coachId: referenceClips.coachId, isForgeLibrary: referenceClips.isForgeLibrary })
           .from(referenceClips)
           .where(eq(referenceClips.videoUrl, pathname));
-        if (row && allowed.referenceCoachIds.includes(row.coachId)) continue;
+        // A Forge library clip is a model clip an admin put up for everybody, so anybody who may
+        // save a review may use one. Every other reference clip stays its own staff's.
+        if (row && (row.isForgeLibrary || allowed.referenceCoachIds.includes(row.coachId))) continue;
         throw new ForbiddenReferenceError("That file isn't available to reference here.");
       }
       const owner = await this.getUploadedFileOwnerId(pathname);
@@ -25783,11 +25801,15 @@ ${catalog}`;
     // The coach's own plus their staff's -- getEffectiveCoachIds is what makes a head coach and
     // their assistants share a library rather than each building their own.
     const coachIds = await this.getEffectiveCoachIds(coachId);
-    return db
+    // ...and the Forge library, which every coach sees (flagged `isForgeLibrary`; a coach can
+    // pick one and cannot delete one).
+    const rows = await db
       .select()
       .from(referenceClips)
-      .where(inArray(referenceClips.coachId, coachIds))
+      .where(or(inArray(referenceClips.coachId, coachIds), eq(referenceClips.isForgeLibrary, true)))
       .orderBy(desc(referenceClips.createdAt));
+    // Who at Forge uploaded a library clip is not a coach's to know.
+    return rows.map((r) => (r.isForgeLibrary ? { ...r, coachId: 0 } : r));
   },
 
   async createReferenceClip(input: {
@@ -25820,7 +25842,8 @@ ${catalog}`;
     const [row] = await db
       .select({ id: referenceClips.id, videoUrl: referenceClips.videoUrl })
       .from(referenceClips)
-      .where(and(eq(referenceClips.id, id), eq(referenceClips.coachId, coachId)));
+      // Never a Forge library clip: those are removed by an admin on the admin screen only.
+      .where(and(eq(referenceClips.id, id), eq(referenceClips.coachId, coachId), eq(referenceClips.isForgeLibrary, false)));
     if (!row) return null;
     await db.delete(referenceClips).where(eq(referenceClips.id, id));
     // The caller deletes the file: the copy is the coach's and nothing else points at it.
@@ -26023,6 +26046,7 @@ ${catalog}`;
       rightClip?: unknown | null;
       syncL?: number;
       syncR?: number;
+      syncPoints?: { l: number; r: number }[] | null;
       mode?: string;
       overlaySettings?: unknown | null;
     },
@@ -26058,6 +26082,7 @@ ${catalog}`;
         rightClip: input.rightClip ?? null,
         syncL: input.syncL ?? 0,
         syncR: input.syncR ?? 0,
+        syncPoints: input.syncPoints ?? null,
         mode: input.mode ?? "split",
         overlaySettings: input.overlaySettings ?? null,
       })
@@ -26832,6 +26857,7 @@ ${catalog}`;
       rightClip?: unknown | null;
       syncL?: number;
       syncR?: number;
+      syncPoints?: { l: number; r: number }[] | null;
       mode?: string;
       overlaySettings?: unknown | null;
     },
@@ -26859,6 +26885,7 @@ ${catalog}`;
         rightClip: input.rightClip ?? null,
         syncL: input.syncL ?? 0,
         syncR: input.syncR ?? 0,
+        syncPoints: input.syncPoints ?? null,
         mode: input.mode ?? "split",
         overlaySettings: input.overlaySettings ?? null,
         // The author can always watch their own work; sharedWithAthleteAt is what the ATHLETE

@@ -66,7 +66,8 @@ import {
   type Pt,
 } from "@/lib/review-geometry";
 import { inTimeOrder, logForNewRecording, stampFor, stopwatchMark, transportEvents, type RecordedAction } from "@/lib/review-recording";
-import { COMPARE_SPEEDS, estimateFps, stepFrame } from "@/lib/video-sync";
+import { estimateFps, savedRightRate, savedRightTime, stepFrame, stepFrames } from "@/lib/video-sync";
+import { SpeedControl, FrameWheel } from "@/components/playback-controls";
 import {
   DEFAULT_MARK_HOLD_SECONDS,
   MARK_HOLD_CHOICES,
@@ -150,6 +151,7 @@ type SavedForEditor = {
   rightClip?: SavedClip | null;
   syncL?: number | null;
   syncR?: number | null;
+  syncPoints?: { l: number; r: number }[] | null;
   mode?: "split" | "overlay" | null;
   voiceOverUrl?: string | null;
 };
@@ -407,7 +409,10 @@ function VideoReviewEditorInner({
   const pointers = useRef(new Map<number, Pt>());
   const anglePoints = useRef<{ side: Side; pts: Pt[] } | null>(null);
 
-  const rightTimeFor = (leftT: number) => leftT - syncL + syncR;
+  // Through every matched moment the compare tool saved; with none it is the one offset.
+  const savedMarks = { syncL, syncR, points: saved?.syncPoints ?? undefined };
+  const rightTimeFor = (leftT: number) => savedRightTime(leftT, savedMarks);
+  const speedLogTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     let raf = 0;
@@ -424,6 +429,9 @@ function VideoReviewEditorInner({
         if (r && rightClip) {
           const want = rightTimeFor(v.currentTime);
           if (Math.abs(r.currentTime - want) > 0.08 && want >= 0 && want <= (r.duration || 0)) r.currentTime = want;
+          // Between two matched moments the second clip runs faster or slower than the first.
+          const stretched = savedRightRate(v.currentTime, v.playbackRate, savedMarks);
+          if (stretched != null && Math.abs(r.playbackRate - stretched) > 0.005) r.playbackRate = stretched;
         }
         paint("left", v.currentTime);
         if (rightClip) paint("right", v.currentTime);
@@ -763,11 +771,19 @@ function VideoReviewEditorInner({
     setSpeed(rate);
     if (videoRef.current) videoRef.current.playbackRate = rate;
     if (videos.right.current) videos.right.current.playbackRate = rate;
-    logTransport({ action: "speed", rate, playing });
+    // A drag of the slider is one change of speed, not a hundred: what is recorded under a
+    // voice-over is where the slider came to rest.
+    if (speedLogTimer.current) clearTimeout(speedLogTimer.current);
+    speedLogTimer.current = setTimeout(() => logTransport({ action: "speed", rate, playing }), 150);
   }
   function step(direction: 1 | -1) {
     if (playing) pause();
     seekTo(stepFrame(videoNow(), direction, fps.current, duration || null));
+  }
+  /** The frame wheel: whole frames, both clips (the second follows through the link). */
+  function jog(frames: number) {
+    if (playing) pause();
+    seekTo(stepFrames(videoNow(), frames, fps.current, duration || null));
   }
 
   /** The clip's own frame rate, where the browser will say; frame step uses 1/30 s until then. */
@@ -1140,19 +1156,10 @@ function VideoReviewEditorInner({
                 aria-label={t("Scrub")}
               />
               <span className="w-14 text-right text-xs tabular-nums text-muted-foreground">{time.toFixed(2)}s</span>
-              <select
-                value={speed}
-                onChange={(e) => changeSpeed(Number(e.target.value))}
-                className="h-8 rounded-md border border-input bg-background px-1.5 text-xs"
-                aria-label={t("Playback speed")}
-                data-testid="review-speed"
-              >
-                {COMPARE_SPEEDS.map((r) => (
-                  <option key={r} value={r}>
-                    {r}x
-                  </option>
-                ))}
-              </select>
+<div className="flex basis-full flex-wrap items-center gap-2" data-testid="review-speed">
+                <SpeedControl speed={speed} onChange={changeSpeed} />
+                <FrameWheel onFrames={jog} />
+              </div>
             </div>
 
             {/* Every mark, where it sits in the clip. Tap one to go to it and pick it. */}

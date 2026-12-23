@@ -10,7 +10,8 @@ import { drawEvents, drawGrid, type Box } from "@/lib/review-draw";
 import { ReviewStage, stageContext } from "@/components/review-stage";
 import { savedSkeletonUrls, useClipSkeleton } from "@/lib/use-clip-skeleton";
 import { clipToDisplay } from "@/lib/review-geometry";
-import { COMPARE_SPEEDS, stepFrame } from "@/lib/video-sync";
+import { savedRightRate, savedRightTime, stepFrame, stepFrames } from "@/lib/video-sync";
+import { SpeedControl, FrameWheel } from "@/components/playback-controls";
 import { useAuth } from "@/hooks/use-auth";
 import { ExportReviewButton } from "@/components/export-review-button";
 import { drawSkeleton, nearestSkeletonFrame } from "@/lib/skeleton-draw";
@@ -76,6 +77,7 @@ type SavedReview = {
   rightClip: ReviewClip | null;
   syncL: number;
   syncR: number;
+  syncPoints?: { l: number; r: number }[] | null;
   mode: "split" | "overlay";
   /** Opacity, mirror, size and nudge of the second clip, as the compare tool saved them. */
   overlaySettings?: Partial<SavedOverlay> | null;
@@ -207,7 +209,8 @@ function ReviewPlayback({
 
   /** The right clip's time for a given left time, through the saved marks. Identical to the
    * compare tool's linkedTime -- a review made in sync replays in sync. */
-  const rightTimeFor = (leftT: number) => leftT - review.syncL + review.syncR;
+  const savedMarks = { syncL: review.syncL, syncR: review.syncR, points: review.syncPoints ?? undefined };
+  const rightTimeFor = (leftT: number) => savedRightTime(leftT, savedMarks);
 
   /** Seconds into the speech, or null when there is none. What an audio-clock mark is shown by. */
   const speechNow = () => (hasVoiceOver && audioRef.current ? audioRef.current.currentTime : null);
@@ -258,6 +261,9 @@ function ReviewPlayback({
           if (Math.abs(r.currentTime - want) > 0.08 && want >= 0 && want <= (r.duration || 0)) {
             r.currentTime = want;
           }
+          // Between two matched moments the second clip runs faster or slower than the first.
+          const stretched = savedRightRate(l.currentTime, l.playbackRate, savedMarks);
+          if (stretched != null && Math.abs(r.playbackRate - stretched) > 0.005) r.playbackRate = stretched;
         }
         // AUDIO CUES fire on the interval the frame crossed, never on an equality or a >=
         // test: a rAF loop can skip 300ms under load, which drops a cue entirely, and >= would
@@ -374,6 +380,13 @@ function ReviewPlayback({
     if (!l) return;
     if (playing) toggle();
     seek(stepFrame(l.currentTime, direction, null, Number.isFinite(l.duration) ? l.duration : null));
+  }
+
+  function jog(frames: number) {
+    const l = leftRef.current;
+    if (!l) return;
+    if (playing) toggle();
+    seek(stepFrames(l.currentTime, frames, null, Number.isFinite(l.duration) ? l.duration : null));
   }
 
   const skeletonLine = (side: "left" | "right") => {
@@ -509,18 +522,10 @@ function ReviewPlayback({
           {time.toFixed(2)}s
         </span>
         {!hasVoiceOver && (
-          <select
-            value={speed}
-            onChange={(e) => changeSpeed(Number(e.target.value))}
-            className="h-8 rounded-md border border-input bg-background px-1.5 text-xs"
-            aria-label={t("Playback speed")}
-          >
-            {COMPARE_SPEEDS.map((r) => (
-              <option key={r} value={r}>
-                {r}x
-              </option>
-            ))}
-          </select>
+<div className="flex basis-full flex-wrap items-center gap-2">
+            <SpeedControl speed={speed} onChange={changeSpeed} />
+            <FrameWheel onFrames={jog} />
+          </div>
         )}
         {savedLoop && !hasVoiceOver && !review.purgedAt && (
           <Button

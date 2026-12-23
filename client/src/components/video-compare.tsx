@@ -29,7 +29,6 @@ import { cn } from "@/lib/utils";
 import { drawSkeleton, nearestSkeletonFrame } from "@/lib/skeleton-draw";
 import type { PoseFrame } from "@/lib/pose-tracking";
 import {
-  COMPARE_SPEEDS,
   NO_TRIM,
   trimmedTime,
   hasTrim,
@@ -44,10 +43,20 @@ import {
   sidesToDrive,
   stepFrame,
   swapMarks,
+  addMatchPoint,
+  clearMatchPoints,
+  followerPlaybackRate,
+  linkRate,
+  matchPoints,
+  removeMatchPoint,
+  stepFrames,
   type Side,
   type SyncMarks,
   type TransportTarget,
 } from "@/lib/video-sync";
+import { SpeedControl, FrameWheel } from "@/components/playback-controls";
+import { useClipSkeleton } from "@/lib/use-clip-skeleton";
+import { jointAngleAt, matchFromSkeletons, READOUT_JOINTS, type ReadoutJoint } from "@/lib/compare-moments";
 
 import { useT } from "@/i18n";
 export type { CompareClip, CompareSubject };
@@ -181,6 +190,13 @@ export function VideoCompareDialog({
   // Which side is the ruler while linked: the side the last control was aimed at. The follower
   // is corrected towards it in the animation loop.
   const [showGrid, setShowGrid] = useState(false);
+  /** THE SAME JOINT ON BOTH CLIPS (2026-12-23): off until the coach picks a joint. */
+  const [angleJoint, setAngleJoint] = useState<ReadoutJoint | "off">("off");
+  const [angles, setAngles] = useState<{ left: number | null; right: number | null }>({ left: null, right: null });
+  /** A clip with no saved skeleton (an imported model lift) is read on the device, but only
+   *  once something needs it: the angle readout or Auto-match. */
+  const [readSkeletons, setReadSkeletons] = useState(false);
+  const [autoMatchAsked, setAutoMatchAsked] = useState(false);
   /** Per side, because the two clips are different takes: the rep worth looping on one is not
    * at the same second on the other. Phase 4 polish of docs/video-review-plan.md. */
   const [trims, setTrims] = useState<{ left: TrimRange; right: TrimRange }>({
@@ -234,6 +250,8 @@ export function VideoCompareDialog({
           : null,
         syncL: marks.syncL,
         syncR: marks.syncR,
+        // Every matched moment, so the saved review plays stretched the way it was set up.
+        syncPoints: matchPoints(marks).length >= 2 ? matchPoints(marks) : null,
         mode,
         // What Overlay looked like: without it a review saved in Overlay had no opacity, mirror,
         // size or nudge to replay with.
@@ -267,6 +285,7 @@ export function VideoCompareDialog({
   }
 
   const masterRef = useRef<Side>("left");
+  const lastAngleAt = useRef(0);
   // Read inside the rAF loop, which does not re-subscribe on every state change.
   const trimsRef = useRef(trims);
   trimsRef.current = trims;
@@ -279,10 +298,27 @@ export function VideoCompareDialog({
   const fpsRef = useRef<{ left: number | null; right: number | null }>({ left: null, right: null });
   const fpsSamples = useRef<{ left: FrameSample | null; right: FrameSample | null }>({ left: null, right: null });
 
-  const leftFrames = useClipFrames(clips.left);
-  const rightFrames = useClipFrames(clips.right);
+  const savedLeftFrames = useClipFrames(clips.left);
+  const savedRightFrames = useClipFrames(clips.right);
+  const readLeft = useClipSkeleton({ videoUrl: clips.left?.videoUrl ?? null }, readSkeletons && !!clips.left && !savedLeftFrames.frames?.length);
+  const readRight = useClipSkeleton({ videoUrl: clips.right?.videoUrl ?? null }, readSkeletons && !!clips.right && !savedRightFrames.frames?.length);
+  const leftFrames = { ...savedLeftFrames, frames: savedLeftFrames.frames?.length ? savedLeftFrames.frames : readLeft.frames };
+  const rightFrames = { ...savedRightFrames, frames: savedRightFrames.frames?.length ? savedRightFrames.frames : readRight.frames };
+  // Still waiting = asked for and not yet answered. "idle" counts: the read starts a render
+  // after it is asked for, and Auto-match must not decide in that gap.
+  const unanswered = (status: string) => status === "idle" || status === "reading";
+  const skeletonReading =
+    readSkeletons &&
+    ((!!clips.left && !leftFrames.frames?.length && unanswered(readLeft.status)) ||
+      (!!clips.right && !rightFrames.frames?.length && unanswered(readRight.status)));
+  const skeletonMissing =
+    readSkeletons &&
+    !skeletonReading &&
+    ((!!clips.left && !leftFrames.frames?.length) || (!!clips.right && !rightFrames.frames?.length));
   const framesRef = useRef<{ left: PoseFrame[] | null; right: PoseFrame[] | null }>({ left: null, right: null });
   framesRef.current = { left: leftFrames.frames, right: rightFrames.frames };
+  const angleJointRef = useRef(angleJoint);
+  angleJointRef.current = angleJoint;
   const overlayRef = useRef(overlay);
   overlayRef.current = overlay;
   const modeRef = useRef(mode);
@@ -348,10 +384,40 @@ export function VideoCompareDialog({
     scrub(target, stepFrame(v.currentTime, direction, fpsRef.current[master], durationOf(master)));
   }
 
+  /** The frame wheel: whole frames on both clips (or the one the link leaves alone). */
+  function jog(frames: number) {
+    const target: TransportTarget = clips.left && clips.right ? "both" : clips.left ? "left" : "right";
+    driveSides(target, "pause");
+    const master: Side = target === "both" ? "left" : target;
+    const v = video(master);
+    if (!v) return;
+    scrub(target, stepFrames(v.currentTime, frames, fpsRef.current[master], durationOf(master)));
+  }
+
+  /** One sync mark is one offset; setting it puts any matched moments away. */
   function markSync(side: Side) {
     const v = video(side);
     if (!v) return;
-    setMarks((prev) => (side === "left" ? { ...prev, syncL: v.currentTime } : { ...prev, syncR: v.currentTime }));
+    setMarks((prev) =>
+      side === "left" ? { syncL: v.currentTime, syncR: prev.syncR } : { syncL: prev.syncL, syncR: v.currentTime },
+    );
+  }
+
+  /** "These two frames are the same moment." With two or more, the right clip is stretched
+   *  between them so both reach each moment together. */
+  function matchThisMoment() {
+    const l = video("left");
+    const r = video("right");
+    if (!l || !r) return;
+    driveSides("both", "pause");
+    setMarks((prev) => addMatchPoint(prev, { l: l.currentTime, r: r.currentTime }));
+  }
+
+  /** Asked for by a tap, never applied unasked: the moments come from the skeleton, and one
+   *  tap on Clear puts them away. Waits for the read when a clip has no saved skeleton. */
+  function autoMatch() {
+    setReadSkeletons(true);
+    setAutoMatchAsked(true);
   }
 
   function alignToRep(repNumber: number) {
@@ -372,7 +438,8 @@ export function VideoCompareDialog({
   function putClip(side: Side, clip: CompareClip) {
     driveSides(side, "pause");
     setClips((prev) => ({ ...prev, [side]: clip }));
-    setMarks((prev) => (side === "left" ? { ...prev, syncL: 0 } : { ...prev, syncR: 0 }));
+    // A new clip has none of the old clip's moments.
+    setMarks((prev) => (side === "left" ? { syncL: 0, syncR: prev.syncR } : { syncL: prev.syncL, syncR: 0 }));
     setLoadErrors((prev) => ({ ...prev, [side]: false }));
   }
 
@@ -383,7 +450,30 @@ export function VideoCompareDialog({
       const v = videoRefs[side].current;
       if (v) v.playbackRate = speed;
     }
-  }, [speed, videoRefs, clips.left?.key, clips.right?.key]);
+    // Also when the link or the moments change: a follower left stretched would stay stretched.
+  }, [speed, linked, marks, videoRefs, clips.left?.key, clips.right?.key]);
+
+  // Auto-match, once both skeletons are in hand.
+  useEffect(() => {
+    if (!autoMatchAsked || skeletonReading) return;
+    setAutoMatchAsked(false);
+    const found = matchFromSkeletons(leftFrames.frames, rightFrames.frames);
+    if (!found) {
+      toast.message(t("Couldn't find the same movement on both clips. Match the moments by hand."));
+      return;
+    }
+    driveSides("both", "pause");
+    setLinked(true);
+    setMarks((prev) => found.points.reduce(addMatchPoint, clearMatchPoints(prev)));
+    seekSide("left", found.points[0].l);
+    seekSide("right", found.points[0].r);
+    toast.success(
+      found.basis === "hips"
+        ? t("Matched the start, the turn and the finish, read off the hips. Check it before you trust it.")
+        : t("Matched the start, the turn and the finish, read off the hands. Check it before you trust it."),
+    );
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [autoMatchAsked, skeletonReading, leftFrames.frames, rightFrames.frames]);
 
   // Frame-rate estimation through requestVideoFrameCallback where the browser has it. Nothing
   // else depends on it: stepping falls back to 1/30 s and drawing runs on rAF regardless.
@@ -432,7 +522,22 @@ export function VideoCompareDialog({
           if (Math.abs(f.currentTime - want) > driftToleranceSeconds(speedRef.current, fpsRef.current[otherSide(master)])) {
             f.currentTime = want;
           }
+          // Between two matched moments the follower plays faster or slower than the master,
+          // so both arrive at the next moment together. One sync mark gives a rate of 1.
+          const rate = followerPlaybackRate(speedRef.current, linkRate(master, m.currentTime, marksRef.current));
+          if (Math.abs(f.playbackRate - rate) > 0.005) f.playbackRate = rate;
+          if (Math.abs(m.playbackRate - speedRef.current) > 0.005) m.playbackRate = speedRef.current;
         }
+      }
+
+      // The same joint on both clips, about ten times a second.
+      const joint = angleJointRef.current;
+      if (joint !== "off" && performance.now() - lastAngleAt.current > 100) {
+        lastAngleAt.current = performance.now();
+        const read = (v: HTMLVideoElement | null, frames: PoseFrame[] | null) =>
+          v && v.videoWidth > 0 ? jointAngleAt(frames, v.currentTime, joint, v.videoWidth / v.videoHeight) : null;
+        const next = { left: read(vl, framesRef.current.left), right: read(vr, framesRef.current.right) };
+        setAngles((prev) => (prev.left === next.left && prev.right === next.right ? prev : next));
       }
 
       if (modeRef.current === "split") {
@@ -635,6 +740,21 @@ export function VideoCompareDialog({
     return () => window.removeEventListener("keydown", onKey);
   });
 
+  function jointName(id: ReadoutJoint): string {
+    switch (id) {
+      case "knee":
+        return t("Knee");
+      case "hip":
+        return t("Hip");
+      case "elbow":
+        return t("Elbow");
+      case "shoulder":
+        return t("Shoulder");
+      case "ankle":
+        return t("Ankle");
+    }
+  }
+
   function sideHeader(side: Side) {
     const clip = clips[side];
     const frames = side === "left" ? leftFrames : rightFrames;
@@ -756,9 +876,12 @@ export function VideoCompareDialog({
   function pane(side: Side) {
     const clip = clips[side];
     return (
-      <div className="flex min-h-0 flex-1 flex-col gap-1.5">
+      // On a phone each clip keeps a fixed height and the screen scrolls; two clips, their
+      // controls and the tools below do not fit one screen, and squeezing them made the tools
+      // panel sit on top of the second clip's buttons.
+      <div className="flex flex-col gap-1.5 sm:min-h-0 sm:flex-1">
         {sideHeader(side)}
-        <div className="relative min-h-[140px] flex-1 overflow-hidden rounded-md bg-black">
+        <div className="relative h-48 overflow-hidden rounded-md bg-black sm:h-auto sm:min-h-[140px] sm:flex-1">
           {!clip ? (
             <button
               type="button"
@@ -835,7 +958,7 @@ export function VideoCompareDialog({
 
         <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto px-3 pb-2">
           {mode === "split" ? (
-            <div className="flex min-h-0 flex-1 flex-col gap-3 sm:flex-row">
+            <div className="flex flex-col gap-3 sm:min-h-0 sm:flex-1 sm:flex-row">
               {pane("left")}
               {pane("right")}
             </div>
@@ -921,18 +1044,6 @@ export function VideoCompareDialog({
                 {linked ? <Link2 className="h-3.5 w-3.5" /> : <Link2Off className="h-3.5 w-3.5" />}
                 {linked ? t("Linked") : t("Unlinked")}
               </Button>
-              <Select value={String(speed)} onValueChange={(v) => setSpeed(Number(v))}>
-                <SelectTrigger className="h-7 w-20 border-white/20 bg-transparent text-xs text-white" aria-label={t("Playback speed")}>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {COMPARE_SPEEDS.map((s) => (
-                    <SelectItem key={s} value={String(s)}>
-                      {s}x
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
               <Button
                 size="sm"
                 variant={showSkeleton ? "default" : "outline"}
@@ -942,6 +1053,27 @@ export function VideoCompareDialog({
                 disabled={!leftFrames.frames?.length && !rightFrames.frames?.length}
               >
                 {t("Skeleton")}
+              </Button>
+              <Button
+                size="sm"
+                variant="outline"
+                className="h-7 text-xs"
+                disabled={!clips.left || !clips.right}
+                onClick={matchThisMoment}
+                data-testid="match-moment"
+              >
+                <Flag className="h-3.5 w-3.5" />
+                {t("Match this moment")}
+              </Button>
+              <Button
+                size="sm"
+                variant="outline"
+                className="h-7 text-xs"
+                disabled={!clips.left || !clips.right || autoMatchAsked}
+                onClick={autoMatch}
+                data-testid="auto-match"
+              >
+                {autoMatchAsked ? t("Reading...") : t("Auto-match")}
               </Button>
               <Button
                 size="sm"
@@ -994,9 +1126,84 @@ export function VideoCompareDialog({
                 <CameraMetricCaveat variant="inline" className="basis-full text-white/60" />
               </div>
             )}
+            {/* SPEED AND THE FRAME WHEEL: one row, both clips. */}
+            <div className="flex flex-wrap items-center gap-2">
+              <SpeedControl speed={speed} onChange={setSpeed} tone="dark" />
+              <FrameWheel onFrames={jog} tone="dark" disabled={!clips.left && !clips.right} />
+            </div>
+            {/* THE MATCHED MOMENTS. Two or more stretch the right clip between them. */}
+            {(marks.points?.length ?? 0) > 0 && (
+              <div className="flex flex-wrap items-center gap-1.5" data-testid="match-points">
+                <span className="text-[10px] font-semibold uppercase text-white/60">{t("Matched moments")}</span>
+                {matchPoints(marks).map((p, i) => (
+                  <span key={`${p.l}-${p.r}`} className="flex items-center gap-1 rounded-full border border-white/20 px-2 py-0.5 text-[11px] text-white/80">
+                    <button
+                      type="button"
+                      className="font-mono hover:text-white"
+                      onClick={() => {
+                        driveSides("both", "pause");
+                        seekSide("left", p.l);
+                        seekSide("right", p.r);
+                      }}
+                    >
+                      {fmtTime(p.l)} = {fmtTime(p.r)}
+                    </button>
+                    <button type="button" aria-label={t("Remove this matched moment")} className="text-white/60 hover:text-white" onClick={() => setMarks((prev) => removeMatchPoint(prev, i))}>
+                      ×
+                    </button>
+                  </span>
+                ))}
+                <button type="button" className="text-[11px] text-white/70 underline hover:text-white" onClick={() => setMarks((prev) => clearMatchPoints(prev))}>
+                  {t("Clear matches")}
+                </button>
+              </div>
+            )}
+            {/* THE SAME JOINT ON BOTH CLIPS. */}
+            <div className="flex flex-wrap items-center gap-2 text-xs text-white/80" data-testid="angle-readout">
+              <label className="flex items-center gap-1.5">
+                <span className="text-[10px] font-semibold uppercase text-white/60">{t("Joint angle")}</span>
+                <select
+                  value={angleJoint}
+                  onChange={(e) => {
+                    const next = e.target.value as ReadoutJoint | "off";
+                    setAngleJoint(next);
+                    if (next !== "off") setReadSkeletons(true);
+                  }}
+                  className="h-7 rounded-md border border-white/20 bg-transparent px-1.5 text-xs text-white"
+                  aria-label={t("Joint angle")}
+                  data-testid="angle-joint"
+                >
+                  <option value="off" className="text-black">{t("Off")}</option>
+                  {READOUT_JOINTS.map((j) => (
+                    <option key={j.id} value={j.id} className="text-black">
+                      {jointName(j.id)}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              {angleJoint !== "off" && (
+                <>
+                  <span data-testid="angle-left">{t("Left clip")}: {angles.left != null ? `${angles.left}°` : "--"}</span>
+                  <span data-testid="angle-right">{t("Right clip")}: {angles.right != null ? `${angles.right}°` : "--"}</span>
+                  {angles.left != null && angles.right != null && (
+                    <span className="font-semibold text-white" data-testid="angle-apart">
+                      {t("{degrees}° apart", { degrees: Math.abs(angles.left - angles.right) })}
+                    </span>
+                  )}
+                  {skeletonReading && <span className="text-white/60">{t("Reading the skeleton...")}</span>}
+                  {skeletonMissing && <span className="text-amber-300">{t("No skeleton could be read on one of these clips.")}</span>}
+                  <span className="basis-full text-[10px] text-white/50">
+                    {t("Read off the picture, so two clips filmed from different sides will not read the same.")}
+                  </span>
+                </>
+              )}
+            </div>
             {linked && (
               <p className="text-[10px] text-white/50">
-                {t("Linked: right = left − {value} + {value2}. Mark a sync point on each side to line up a moment.", { value: fmtTime(marks.syncL), value2: fmtTime(marks.syncR) })}</p>
+                {matchPoints(marks).length >= 2
+                  ? t("Linked on {count} matched moments: the right clip speeds up or slows down between them so both reach each one together.", { count: matchPoints(marks).length })
+                  : t("Linked: right = left − {value} + {value2}. Mark a sync point on each side to line up a moment.", { value: fmtTime(marks.syncL), value2: fmtTime(marks.syncR) })}
+              </p>
             )}
           </div>
         </div>

@@ -23,7 +23,21 @@
 export type Side = "left" | "right";
 export type TransportTarget = Side | "both";
 
-export type SyncMarks = { syncL: number; syncR: number };
+/** One moment the coach said is the same on both clips: `l` on the left clip, `r` on the right. */
+export type MatchPoint = { l: number; r: number };
+
+/**
+ * `points` (2026-12-23) are EXTRA matched moments. With two or more, the link is no longer one
+ * offset: between two matched moments the follower's time is stretched so both clips reach each
+ * moment together (a fast lifter beside a slow one). With none or one it is the single offset
+ * this file has always described, so every older caller and every saved review reads as before.
+ */
+export type SyncMarks = { syncL: number; syncR: number; points?: MatchPoint[] };
+
+/** More matched moments than this stops being something a person lines up by hand. */
+export const MAX_MATCH_POINTS = 6;
+/** Two matched moments closer than this on either clip are the same moment. */
+export const MIN_MATCH_GAP_SECONDS = 0.05;
 
 export type RepSpan = { repNumber: number; startT: number; endT: number };
 
@@ -43,14 +57,133 @@ export function clampTime(t: number, duration: number | null | undefined): numbe
   return Math.min(lo, duration);
 }
 
-/** The right clip's time for a left-clip time, through the sync marks. */
-export function leftToRight(tLeft: number, marks: SyncMarks, rightDuration?: number | null): number {
-  return clampTime(tLeft - marks.syncL + marks.syncR, rightDuration);
+/**
+ * The matched moments the link really runs on, in order. The extra points when they are usable
+ * (each later on BOTH clips than the one before), otherwise the one sync mark.
+ */
+export function matchPoints(marks: SyncMarks): MatchPoint[] {
+  const usable = orderedPoints(marks.points ?? []);
+  return usable.length > 0 ? usable : [{ l: marks.syncL, r: marks.syncR }];
 }
 
-/** The left clip's time for a right-clip time -- the same offset, inverted. */
+/** Sorted by the left clip, keeping only points that also move forward on the right clip. */
+function orderedPoints(points: MatchPoint[]): MatchPoint[] {
+  const sorted = points
+    .filter((p) => Number.isFinite(p.l) && Number.isFinite(p.r) && p.l >= 0 && p.r >= 0)
+    .slice()
+    .sort((a, b) => a.l - b.l);
+  const kept: MatchPoint[] = [];
+  for (const p of sorted) {
+    const prev = kept[kept.length - 1];
+    if (!prev || (p.l - prev.l >= MIN_MATCH_GAP_SECONDS && p.r - prev.r >= MIN_MATCH_GAP_SECONDS)) kept.push(p);
+  }
+  return kept.slice(0, MAX_MATCH_POINTS);
+}
+
+/** One clip's time for the other's, through the matched moments. Before the first and after
+ *  the last moment the clips run at the same speed, as they do with one sync mark. */
+function throughPoints(t: number, points: MatchPoint[], from: "l" | "r"): number {
+  const to = from === "l" ? "r" : "l";
+  const first = points[0];
+  const last = points[points.length - 1];
+  if (t <= first[from]) return t - first[from] + first[to];
+  if (t >= last[from]) return t - last[from] + last[to];
+  for (let i = 1; i < points.length; i++) {
+    const a = points[i - 1];
+    const b = points[i];
+    if (t <= b[from]) return a[to] + ((t - a[from]) / (b[from] - a[from])) * (b[to] - a[to]);
+  }
+  return t - last[from] + last[to];
+}
+
+/** The right clip's time for a left-clip time, through the sync marks. */
+export function leftToRight(tLeft: number, marks: SyncMarks, rightDuration?: number | null): number {
+  return clampTime(throughPoints(tLeft, matchPoints(marks), "l"), rightDuration);
+}
+
+/** The left clip's time for a right-clip time -- the same link, inverted. */
 export function rightToLeft(tRight: number, marks: SyncMarks, leftDuration?: number | null): number {
-  return clampTime(tRight - marks.syncR + marks.syncL, leftDuration);
+  return clampTime(throughPoints(tRight, matchPoints(marks), "r"), leftDuration);
+}
+
+/** The slowest and fastest a browser will play a clip; a stretch past either is held at it and
+ *  the drift correction carries the rest. */
+export const MIN_PLAYBACK_RATE = 0.0625;
+export const MAX_PLAYBACK_RATE = 8;
+
+/**
+ * How many seconds the FOLLOWER moves for each second the master moves, where the master is
+ * now. 1 with one sync mark and outside the matched moments; between two of them it is the
+ * stretch that makes both clips arrive at the next moment together.
+ */
+export function linkRate(master: Side, tMaster: number, marks: SyncMarks): number {
+  const points = matchPoints(marks);
+  if (points.length < 2) return 1;
+  const from = master === "left" ? "l" : "r";
+  const to = master === "left" ? "r" : "l";
+  if (tMaster < points[0][from] || tMaster >= points[points.length - 1][from]) return 1;
+  for (let i = 1; i < points.length; i++) {
+    const a = points[i - 1];
+    const b = points[i];
+    if (tMaster < b[from]) return (b[to] - a[to]) / (b[from] - a[from]);
+  }
+  return 1;
+}
+
+/**
+ * FOR A SAVED REVIEW (the left clip is always the master there). With fewer than two matched
+ * moments this is the plain offset, unclamped, exactly as the editor and the player computed it
+ * before matched moments existed, so an older review replays as it did.
+ */
+export function savedRightTime(leftT: number, marks: SyncMarks): number {
+  const points = matchPoints(marks);
+  return points.length < 2 ? leftT - marks.syncL + marks.syncR : throughPoints(leftT, points, "l");
+}
+
+/** The right clip's playbackRate in a saved review, or null to leave it alone (no stretch). */
+export function savedRightRate(leftT: number, leftRate: number, marks: SyncMarks): number | null {
+  if (matchPoints(marks).length < 2) return null;
+  return followerPlaybackRate(leftRate, linkRate("left", leftT, marks));
+}
+
+/** The follower's playbackRate for a chosen speed, held inside what a browser will play. */
+export function followerPlaybackRate(speed: number, rate: number): number {
+  const want = speed * rate;
+  if (!Number.isFinite(want) || want <= 0) return speed;
+  return Math.min(MAX_PLAYBACK_RATE, Math.max(MIN_PLAYBACK_RATE, want));
+}
+
+/**
+ * Add a matched moment. A point that lands on an existing one (either clip) replaces it; points
+ * the new one makes impossible (later on one clip, earlier on the other) are dropped, because
+ * the newest tap is the one the coach just looked at. The one sync mark follows the first
+ * moment, so anything that only knows the single offset still lines up there.
+ */
+export function addMatchPoint(marks: SyncMarks, point: MatchPoint): SyncMarks {
+  const others = (marks.points ?? []).filter(
+    (p) =>
+      Math.abs(p.l - point.l) >= MIN_MATCH_GAP_SECONDS &&
+      Math.abs(p.r - point.r) >= MIN_MATCH_GAP_SECONDS &&
+      Math.sign(p.l - point.l) === Math.sign(p.r - point.r),
+  );
+  return withPoints(marks, [...others, point]);
+}
+
+/** Remove the matched moment at this position in `matchPoints` order. */
+export function removeMatchPoint(marks: SyncMarks, index: number): SyncMarks {
+  const points = orderedPoints(marks.points ?? []);
+  return withPoints(marks, points.filter((_, i) => i !== index));
+}
+
+/** Back to the one sync mark. */
+export function clearMatchPoints(marks: SyncMarks): SyncMarks {
+  return { syncL: marks.syncL, syncR: marks.syncR };
+}
+
+function withPoints(marks: SyncMarks, points: MatchPoint[]): SyncMarks {
+  const ordered = orderedPoints(points);
+  if (ordered.length === 0) return { syncL: marks.syncL, syncR: marks.syncR };
+  return { syncL: ordered[0].l, syncR: ordered[0].r, points: ordered };
 }
 
 /** The follower's time for a master time, whichever side is driving. */
@@ -162,7 +295,66 @@ export function driftToleranceSeconds(speed: number, fps?: number | null): numbe
 
 /** Both clips' marks after the sides are swapped -- the offset inverts with them. */
 export function swapMarks(marks: SyncMarks): SyncMarks {
-  return { syncL: marks.syncR, syncR: marks.syncL };
+  const swapped: SyncMarks = { syncL: marks.syncR, syncR: marks.syncL };
+  if (marks.points?.length) swapped.points = marks.points.map((p) => ({ l: p.r, r: p.l }));
+  return swapped;
+}
+
+// ---------------------------------------------------------------------------
+// The speed slider and the frame wheel (2026-12-23)
+// ---------------------------------------------------------------------------
+
+/** The slider's ends. 0.07x is about two frames a second of a 30fps clip. A browser refuses
+ *  (and throws on) anything under 0.0625x, which is why the slow end stops here; the frame
+ *  wheel is the tool below that. */
+export const SLOWEST_SPEED = 0.07;
+export const FASTEST_SPEED = 2;
+/** What "hold to slow" plays at while it is held. */
+export const HOLD_SLOW_SPEED = 0.1;
+const SLIDER_STEPS = 100;
+
+/**
+ * The slider is even in RATIO, not in speed: half its travel is the slow end (0.05x to about
+ * 0.3x), where a small move of the thumb matters most. Position runs 0 to 100.
+ */
+export function speedForSlider(position: number): number {
+  const share = Math.min(1, Math.max(0, position / SLIDER_STEPS));
+  const speed = SLOWEST_SPEED * Math.pow(FASTEST_SPEED / SLOWEST_SPEED, share);
+  // Normal speed is easy to land on: anything within 4% of it IS it.
+  if (Math.abs(speed - 1) < 0.04) return 1;
+  return Math.round(speed * 100) / 100;
+}
+
+/** The slider position for a speed (the inverse of speedForSlider). */
+export function sliderForSpeed(speed: number): number {
+  const held = Math.min(FASTEST_SPEED, Math.max(SLOWEST_SPEED, speed));
+  return Math.round((Math.log(held / SLOWEST_SPEED) / Math.log(FASTEST_SPEED / SLOWEST_SPEED)) * SLIDER_STEPS);
+}
+
+/** "0.05x", "0.5x", "1x". */
+export function speedLabel(speed: number): string {
+  return `${Number(speed.toFixed(2))}x`;
+}
+
+/** How far the frame wheel is dragged for one frame, in CSS pixels. */
+export const WHEEL_PIXELS_PER_FRAME = 12;
+
+/**
+ * Whole frames for a drag of the wheel, and the pixels left over for the next move, so a slow
+ * drag adds up to frames and never skips or loses one. Right is forward.
+ */
+export function wheelFrames(carriedPx: number, movedPx: number): { frames: number; carriedPx: number } {
+  const total = carriedPx + movedPx;
+  const frames = Math.trunc(total / WHEEL_PIXELS_PER_FRAME);
+  return { frames, carriedPx: total - frames * WHEEL_PIXELS_PER_FRAME };
+}
+
+/** The clip time `frames` whole frames from `t` (negative is back), on the frame grid. */
+export function stepFrames(t: number, frames: number, fps: number | null | undefined, duration?: number | null): number {
+  if (frames === 0) return t;
+  const step = frameStepSeconds(fps);
+  const direction = frames > 0 ? 1 : -1;
+  return clampTime((Math.round(t / step) + frames) * step + direction * 1e-6, duration);
 }
 
 // ---------------------------------------------------------------------------

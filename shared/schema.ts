@@ -3104,6 +3104,12 @@ export const referenceClips = pgTable(
       onDelete: "set null",
     }),
     notes: text("notes"),
+    /** THE FORGE REFERENCE LIBRARY (2026-12-23). True on a model clip an admin uploaded for
+     * everybody: every coach sees it beside their staff's own clips, and anybody who can use the
+     * compare tool may put it on a side and save a review with it. Only an admin adds, edits or
+     * removes one (server/forge-reference-library.ts); `coachId` is the admin who uploaded it.
+     * Never set on a clip copied from an athlete. */
+    isForgeLibrary: boolean("is_forge_library").notNull().default(false),
     createdAt: timestamp("created_at").notNull().defaultNow(),
   },
   (table) => ({
@@ -3290,6 +3296,11 @@ export const videoReviews = pgTable(
     /** The sync marks from the compare tool, in seconds on each clip's own timeline. */
     syncL: real("sync_l").notNull().default(0),
     syncR: real("sync_r").notNull().default(0),
+    /** EXTRA MATCHED MOMENTS (2026-12-23): [{ l, r }, ...] in clip seconds, two to six of them,
+     *  or null. With them the right clip is stretched between the moments so both clips reach
+     *  each one together (client/src/lib/video-sync.ts). syncL/syncR hold the first moment, so
+     *  a reader that only knows the one offset still lines up there. */
+    syncPoints: json("sync_points").$type<{ l: number; r: number }[] | null>(),
     /** "split" | "overlay" -- see shared/video-review.ts. */
     mode: text("mode").notNull().default("split"),
     /** Opacity, mirror, scale and nudge for overlay mode. */
@@ -12143,6 +12154,14 @@ export const reviewClipSchema = z.object({
     .nullable(),
 });
 
+/** Two to six matched moments, or none. Each is a time on the left clip and one on the right. */
+export const reviewSyncPointsSchema = z
+  .array(z.object({ l: z.number().min(0).max(36000), r: z.number().min(0).max(36000) }))
+  .min(2)
+  .max(6)
+  .optional()
+  .nullable();
+
 export const createVideoReviewSchema = z.object({
   athleteId: z.number().int().positive().optional().nullable(),
   title: z.string().min(1).max(200),
@@ -12150,6 +12169,7 @@ export const createVideoReviewSchema = z.object({
   rightClip: reviewClipSchema.optional().nullable(),
   syncL: z.number().optional(),
   syncR: z.number().optional(),
+  syncPoints: reviewSyncPointsSchema,
   mode: z.enum(["split", "overlay"]).optional(),
   overlaySettings: z
     .object({

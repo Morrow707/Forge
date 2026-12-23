@@ -92,9 +92,14 @@ describe("every route that writes to the uploads disk checks free space", () => 
     // 2026-12-11: a clip filmed at a weight room rack (POST /api/public/weight-room/film).
     // 12 since 2026-12-22: handed to the Video home's import route (registerVideoHomeRoutes;
     // POST /api/video-home/clips in server/video-home.ts applies it before the file is written).
-    expect(routes.match(/requireDiskSpace/g)?.length).toBe(12);
+    // 13 since 2026-12-23: handed to the Forge reference library's admin upload
+    // (registerForgeReferenceLibraryRoutes; POST /api/admin/reference-library in
+    // server/forge-reference-library.ts applies it before the upload middleware writes the file).
+    expect(routes.match(/requireDiskSpace/g)?.length).toBe(13);
     const videoHome = readFileSync(join(process.cwd(), "server", "video-home.ts"), "utf8");
     expect(videoHome).toContain("deps.requireDiskSpace,\n    (req: Request, res: Response) => {\n      uploadOwnClip.single");
+    const forgeLibrary = readFileSync(join(process.cwd(), "server", "forge-reference-library.ts"), "utf8");
+    expect(forgeLibrary).toContain("deps.requireDiskSpace,\n    deps.uploadReferenceClip,");
   });
 });
 

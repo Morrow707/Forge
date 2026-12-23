@@ -9682,3 +9682,24 @@ knows Smith Machine, Safety Squat Bar, Flywheel, GHD, Stability Ball, Slider, Hu
   the stopwatch and cues go on either clip; the export draws zoom, pan, flip, turns, grid, plumb and floor lines and
   the skeleton (`paintReviewClip`), proven on one single-clip export in headless Chromium. An overlay-mode review
   still exports side by side.
+- **2026-12-23, EVENING: SIX COMPARE TOOLS.** Scott: "Upload an athlete and maybe a pro athlete and look at them side by
+  side with angles and matching the time? Can we slow down time? Maybe an easy slider ... Fast click to make it return
+  to normal speed", and on pro footage: "I don't care about rights ... instructional use only". (1) **Speed slider**
+  (0.07x to 2x, a 1x button, Hold to slow) and (2) a **frame wheel** (drag = one frame per notch, both clips), one pair
+  of controls (`playback-controls.tsx`) on the compare screen, the review editor and the player. The slow end is 0.07x
+  because a browser THROWS on a rate under 0.0625x; never hand a video element less. (3) **Match more than one moment**
+  ("Match this moment" on the compare screen): `SyncMarks.points` in `client/src/lib/video-sync.ts`; between two matched
+  moments the follower's speed is stretched (`linkRate`, `followerPlaybackRate`) so both clips reach each together; one
+  mark is the old single offset. Saved with a review in `video_reviews.sync_points` and replayed by the editor and
+  player (`savedRightTime`, `savedRightRate`). (4) **Auto-match** (`client/src/lib/compare-moments.ts`): start, turn
+  and finish of the first rep, read off hips-over-ankles or hands-over-shoulders IN TORSO LENGTHS (a lifter walking
+  toward the camera is not a rep), only on a tap, cleared with one tap. (5) **Joint angle on both clips** with the
+  difference, read on the better-seen side of the body; a clip with no saved skeleton is read on the device, ONE READ AT
+  A TIME (`oneReadAtATime` in use-clip-skeleton.ts: two at once break the shared reader). A skeleton's times are
+  milliseconds from the iPhone and seconds from the browser (`secondsPerFrameTick`). (6) **Forge reference library**:
+  an admin uploads model clips at `/admin/reference-library` (`server/forge-reference-library.ts`,
+  `reference_clips.is_forge_library`); every coach sees them in the picker's Reference tab, a Free Agent sees only
+  them; any review may use one; they pass to another admin if the uploader's account is deleted. On a phone the
+  compare screen scrolls. Checked in headless Chromium at 1280px and 390px with test clips, and the rep detection on
+  the skeletons of two of Scott's own squat clips (first squat found on both, knee 172 to 34 to 179 degrees). Not run
+  on an iPhone. Tests: `the-compare-tools-2026-12-23.test.ts`, `forge-reference-library.itest.ts`.

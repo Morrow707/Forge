@@ -74,6 +74,14 @@ export const SET_CLIP_DIR = "/uploads/form-videos/";
 const IDLE: ClipSkeleton = { frames: null, status: "idle", progress: 0, source: null };
 const cache = new Map<string, { frames: PoseFrame[]; source: "saved" | "read" }>();
 
+/** The line every on-device read waits in. A failed read must not hold up the next one. */
+let readQueue: Promise<unknown> = Promise.resolve();
+export function oneReadAtATime<T>(read: () => Promise<T>): Promise<T> {
+  const next = readQueue.then(read, read);
+  readQueue = next.catch(() => undefined);
+  return next;
+}
+
 export function useClipSkeleton(
   clip: { videoUrl: string | null | undefined; framesUrl?: string | string[] | null },
   wanted: boolean,
@@ -111,9 +119,18 @@ export function useClipSkeleton(
       }
       try {
         const { analyzeVideoPose } = await import("@/lib/video-pose-analysis");
-        const frames = await analyzeVideoPose(videoUrl, (fraction) => {
-          if (!cancelled) setState((s) => (s.status === "reading" ? { ...s, progress: fraction } : s));
+        // ONE READ AT A TIME (2026-12-23). The reader is one shared model whose frame clock
+        // may only move forward; two clips read at once (both sides of a comparison) feed it
+        // interleaved times, it throws, and both clips came back with no skeleton.
+        const frames = await oneReadAtATime(async () => {
+          if (cancelled) return [];
+          const hitNow = cache.get(videoUrl);
+          if (hitNow) return hitNow.frames;
+          return analyzeVideoPose(videoUrl, (fraction) => {
+            if (!cancelled) setState((s) => (s.status === "reading" ? { ...s, progress: fraction } : s));
+          });
         });
+        if (cancelled) return;
         if (frames.length > 0) cache.set(videoUrl, { frames, source: "read" });
         if (!cancelled) {
           setState(

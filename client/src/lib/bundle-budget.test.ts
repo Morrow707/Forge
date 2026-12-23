@@ -77,7 +77,12 @@ const built = existsSync(join(DIST, "index.html"));
 // construction. The page, the recorder, the picker and the editor are all lazy chunks.
 const EAGER_BUDGET_BYTES = 593 * 1024;
 // Gzip 179 -> 180 kB with the same change (measured 183,403 bytes gzipped, 107 over the old line).
-const EAGER_BUDGET_GZIP_BYTES = 180 * 1024;
+// RAISED 2026-12-23 later, gzip 180 -> 181 kB (measured 184,356 bytes gzipped, 36 over the old
+// line; raw is inside its own): the Forge reference library's admin page adds one route, one
+// lazy import and one nav entry to the router and the shell, on top of the sport list's 76 names,
+// which the signup page (eager, a public route) reads. The library page itself, the compare
+// screen's new speed slider, frame wheel, matching and angle readout are all in lazy chunks.
+const EAGER_BUDGET_GZIP_BYTES = 181 * 1024;
 
 /** Chunks that must never be on the first paint, and what each one is. */
 const MUST_BE_LAZY: Array<[string, string]> = [
