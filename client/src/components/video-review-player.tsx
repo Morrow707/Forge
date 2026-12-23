@@ -47,7 +47,7 @@ import { useT } from "@/i18n";
 
 type ReviewClip = {
   videoUrl: string;
-  source: "set" | "skill" | "reference";
+  source: "set" | "skill" | "reference" | "upload";
   label: string;
   setId?: number | null;
 };
