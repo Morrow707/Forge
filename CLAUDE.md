@@ -9714,3 +9714,14 @@ knows Smith Machine, Safety Squat Bar, Flywheel, GHD, Stability Ball, Slider, Hu
   device held sideways; a desktop browser keeps the tools under the picture. Filming is unchanged. The weight room
   station is no longer the only screen that turns. A browser cannot be turned by a page. Native change:
   `verify_build`, then `beta`. Test `the-video-screens-are-watched-sideways.test.ts`. Not run on an iPhone or iPad.
+- **2026-12-23, LATE: BUILD 1010 IS ON TESTFLIGHT, AND THE ACCESSORY CAMERA PROGRAM EXISTS.** Build 1010 (`1229ec45`;
+  1009 was its pre-flight) carries the nine video follow-ups, the six compare tools and the sideways video screens
+  (first Swift change since 1007). **THE BUILD TO FILM ON IS 1010.** "Accessory Camera" is an unposted program on the
+  library owner's account (`server/seed-admin-camera-programs.ts`, created once by name; add another by adding an
+  entry): Push Jerk 5x3, Med Ball Chest Pass 5x5, Medicine Ball Rotational Throw 5x5, camera on. None of the three has
+  a sensor-paired take yet. Stored video measured on 128 of Scott's own clips: 720p, 0.507 MB per second, 13.2 MB a
+  typical clip, 1.68 GB for seven weeks; filming at 120 does not change the stored size; the saved copy's frame rate
+  ran 10 to 40 a second between clips (cause not traced). The video disk is 10 GB at $0.25 per GB a month. Scott's
+  storage idea, not built: drop the per-exercise clip limits for a size limit, 1 GB free for a Free Agent, a program's
+  pool shared by its roster (flat 5 GB or 5 GB plus 1 GB per athlete is undecided), $5 per extra 5 GB. Audit fix in the
+  same push: es-toolkit 1.54.0, postcss-selector-parser 7.2.1.
