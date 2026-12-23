@@ -1,5 +1,12 @@
+import { decideByPlateRuler, describePlateRulerDecision, livePlateTrackRecord, type LivePlateTrackRecord, type PlateRulerDecision } from "@/lib/plate-ruler-read";
+import { heldObjectSize, type BoxOnFrame, type HeldObjectSize } from "@/lib/held-object-size";
+import { heldObjectKey, readHeldObject, type HeldObjectMemory } from "@shared/held-object-memory";
+import { decideByHandoff, describeHandoffDecision, handoffFrameLog, packHandoffLog, readTakeByHandoff, traceSourceOf, type HandoffDecision, type HandoffFrame } from "@/lib/frame-handoff-read";
+import { PLATE_DIAMETER_M } from "@/lib/plate-ruler";
+import { IMAGE_VERTICAL_AXIS } from "@/lib/bar-tracking";
+import type { PlateReaderResult } from "@/lib/plate-reader-runner";
 import { runMetricsStep, useCountedCapture } from "@/lib/metrics-step-salvage";
-import { applyLearnedLidar, lidarReadAtOf } from "@shared/lidar-learning";
+import { applyLearnedLidar, lidarLensOf, lidarReadAtOf } from "@shared/lidar-learning";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { declareObjectSystem } from "@shared/capture-object-system";
 import { logDebug } from "@/lib/debug-console";
@@ -34,7 +41,7 @@ import {
 import { framesAtTheLift, measureLegVisibility, measureLimbsInMetres, measureLimbSpansInUnits, type LegVisibility } from "@/lib/measure-limbs";
 import { measureBodyLoss } from "@/lib/body-loss";
 import { lidarFloorScale, type LidarFloorScan } from "@/lib/lidar-floor-ruler";
-import { lensRecord, sceneRecord } from "@/lib/lidar-floor-witness";
+import { lensRecord, lidarRecheckOf, sceneRecord } from "@/lib/lidar-floor-witness";
 import { DEPTH_RULER_BIAS, DEPTH_RULER_UNCERTAINTY, body3DScaleFromFrames, depthRulerScale, fovDegFromActiveFormat } from "@/lib/body-3d-ruler";
 import { measureAxisForeshortening } from "@/lib/axis-foreshortening";
 import { ASSUMED_STATURE_IN, body3DCandidate } from "@/lib/body-scale-fallback";
@@ -110,6 +117,7 @@ import {
 import {
   summarizeTrackedSet,
   chooseBarTrack,
+  plateTrackPoints as livePlateTrackPoints,
   type BarTrackChoice,
   interpolateOcclusionGap,
   barPointFromSides,
@@ -1163,7 +1171,7 @@ export function AvBarTrackerDialog({
       await runMetricsStep({
         run: () =>
           finishWithRecording(
-            result.blob, result.rawFrames, result.skeletonFrames, result.captureDeviceInfo, result.recordingStats, uploadPromise, forSetNumber,
+            result.blob, result.rawFrames, result.skeletonFrames, result.captureDeviceInfo, result.recordingStats, uploadPromise, forSetNumber, result.plateRead,
           ),
         handedUp: () => handedUpFor(forSetNumber),
         framesRead: result.rawFrames.length,
@@ -1206,9 +1214,14 @@ export function AvBarTrackerDialog({
       lidarFloor?: LidarFloorScan;
       lidarFloorUnavailableBecause?: string;
       lidarScene?: import("@/lib/native-av-preview").AvLidarScene;
+      lidarRecheck?: import("@/lib/lidar-floor-ruler").LidarFloorScan;
+      lidarRecheckUnavailableBecause?: string;
+      lidarRecheckScene?: import("@/lib/native-av-preview").AvLidarScene;
     },
     uploadPromise: Promise<{ status: "uploaded"; url: string } | { status: "queued" }> | null,
     forSetNumber: number,
+    // The plate's own reading of the saved clip (plate-reader-runner.ts); null on a lift with no plates.
+    plateRead: PlateReaderResult | null = null,
   ) {
     const calibrationInput = rawFrames.map((f) => ({ worldLandmarks: visionJointsToWorldLandmarks(f) }));
     // Athlete-height calibration measures head-to-ankle and calls it standing height. That
@@ -1600,6 +1613,7 @@ export function AvBarTrackerDialog({
     const lidarRuler = lidarFloorScale({
       scan: recordingStats.lidarFloor ?? null,
       scene: recordingStats.lidarScene ?? null,
+      recheck: lidarRecheckOf(recordingStats),
       pitchDeg: recordingStats.cameraPitchDeg ?? null,
       rollDeg: recordingStats.cameraRollDeg ?? null,
       fovDeg: lidarFovDeg,
@@ -1628,7 +1642,7 @@ export function AvBarTrackerDialog({
     // LIDAR'S LEARNED READING FOR THIS LIFT (shared/lidar-learning.ts): its habitual error against
     // the OVR taken out, adopted only once it brought this lift's earlier takes closer. No version
     // on record: the reading exactly as measured.
-    const lidarLearned = lidarRuler.reading ? applyLearnedLidar(lidarRuler.reading, exerciseName, undefined, lidarReadAtOf(lidarRuler.reading)) : null;
+    const lidarLearned = lidarRuler.reading ? applyLearnedLidar(lidarRuler.reading, exerciseName, undefined, lidarReadAtOf(lidarRuler.reading), lidarLensOf(lidarFovDeg)) : null;
     const lidarEstimate = lidarLearned
       ? { source: "lidar" as const, scale: lidarLearned.scale, uncertaintyFraction: lidarLearned.uncertaintyFraction }
       : null;
@@ -1849,6 +1863,10 @@ export function AvBarTrackerDialog({
       };
     });
     const calibrationDiagnostics: {
+      plateRuler?: PlateRulerDecision | null;
+      livePlateTrack?: LivePlateTrackRecord | null;
+      frameHandoff?: HandoffDecision | null;
+      heldObject?: HeldObjectSize | null;
       scaleSource: typeof scaleSource;
       scaleCandidates: typeof scaleCandidatesWithWeights;
       scaleOutliers: { source: string; ratioToChosen: number }[];
@@ -1981,6 +1999,11 @@ export function AvBarTrackerDialog({
     const effectiveScale = scaleFactor ?? 1;
 
     const trace: TrackedPoint[] = [];
+    // What each source saw on every frame, for overwatch's frame-by-frame rule (frame-handoff.ts).
+    // Every frame is kept, including the ones no bar point was built on.
+    const handoffFrames: HandoffFrame[] = [];
+    // The detector's box around the object on every frame it had one, for its size (held-object-size.ts).
+    const objectBoxes: BoxOnFrame[] = [];
     const frames: PoseFrame[] = [];
     const tiltReadings: number[] = [];
     const leftVelocitySamples: VelocitySample[] = [];
@@ -2250,6 +2273,16 @@ export function AvBarTrackerDialog({
       // COREML_TRACKING_MODE_BY_EQUIPMENT, same as if this whole feature didn't exist. One point,
       // not per-side -- the detector finds the equipment, not a hand, so both sides check it
       // against the same reading.
+      if (f.coreMlImplement) {
+        objectBoxes.push({
+          width: f.coreMlImplement.width,
+          height: f.coreMlImplement.height,
+          confidence: f.coreMlImplement.confidence,
+          frameWidth: f.frameWidth,
+          frameHeight: f.frameHeight,
+          held: f.coreMlImplement.held,
+        });
+      }
       const coreMlPointRaw = visionCoreMlBoxToPoint(f.coreMlImplement, f);
       const coreMlPoint: ImplementPoint | null = coreMlPointRaw
         ? { ...coreMlPointRaw, x: coreMlPointRaw.x * effectiveScale, y: coreMlPointRaw.y * effectiveScale, z: 0 }
@@ -2379,6 +2412,20 @@ export function AvBarTrackerDialog({
       // for another stretch, then back -- sustained excursions, not single-frame spikes, so no
       // speed gate or median filter reaches them. That shape is the point changing meaning, and
       // there was no counter anywhere that could say so.
+      {
+        const seenAt = (p: { x: number; y: number; confidence: number } | null) =>
+          p ? { x: p.x, y: verticalSign * p.y, confidence: p.confidence } : null;
+        const ls = barOnBack ? lm(POSE_LANDMARKS.LEFT_SHOULDER) : null;
+        const rs = barOnBack ? lm(POSE_LANDMARKS.RIGHT_SHOULDER) : null;
+        const shoulders = ls && rs
+          ? {
+              x: (ls.x + rs.x) / 2,
+              y: (ls.y + rs.y) / 2,
+              confidence: Math.min(worldLm[POSE_LANDMARKS.LEFT_SHOULDER]?.visibility ?? 1, worldLm[POSE_LANDMARKS.RIGHT_SHOULDER]?.visibility ?? 1),
+            }
+          : null;
+        handoffFrames.push({ t, left: seenAt(fusedLeft), right: seenAt(fusedRight), body: seenAt(shoulders), object: seenAt(equipmentPoint) });
+      }
       if (sideFlipped) barPointSideFlipped++;
       let pointSource: BarPointSource | undefined;
       if (unilateralWorkingHand && combined) pointSource = "w";
@@ -2801,7 +2848,7 @@ export function AvBarTrackerDialog({
         poseDepthRatioToFeet: lidarRuler.reading?.poseDepthRatioToFeet != null ? Math.round(lidarRuler.reading.poseDepthRatioToFeet * 1000) / 1000 : null,
         handsMeasuredAt: lidarRuler.reading?.handsMeasuredAt ?? null,
         anchoredOn: lidarRuler.reading?.anchoredOn ?? null,
-        ...sceneRecord(lidarRuler),
+        ...sceneRecord(lidarRuler, recordingStats.lidarFloor ?? null),
         ...lensRecord(lidarRuler.reading),
         uncertaintyFraction: lidarRuler.reading ? Math.round(lidarRuler.reading.uncertaintyFraction * 1000) / 1000 : null,
         learnedVersion: lidarLearned?.learnedVersion ?? null,
@@ -3020,7 +3067,10 @@ export function AvBarTrackerDialog({
 
     const liftTunables = cameraTunablesFor(exerciseName, romBucketForExercise(exerciseName));
     const faultEvidence: FormFaultEvidence[] = [];
-    const summarizeSet = (points: TrackedPoint[]) => summarizeTrackedSet(
+    // The hands' trace read at a given scale correction: the take's own, and (plate-ruler-read.ts)
+    // the take's own times the plate's ruler when the plate says the hands' ruler is wrong.
+    const summarizeSet = (points: TrackedPoint[]) => summarizeSetAtScale(points, positionScaleCorrection ?? 1);
+    const summarizeSetAtScale = (points: TrackedPoint[], scaleCorrection: number) => summarizeTrackedSet(
       points,
       loadKg,
       heightIn,
@@ -3030,7 +3080,7 @@ export function AvBarTrackerDialog({
       // overhead press, which the movementType taxonomy could never supply.
       firstMoveForExercise(exerciseName),
       rejectionEvents,
-      positionScaleCorrection ?? 1,
+      scaleCorrection,
       false,
       // The rep gate now comes from this movement's own range of motion rather than one flat
       // 20cm for every lift -- see repAmplitudeGateCm. Same bucket implausibleRangeOfMotion is
@@ -3054,8 +3104,114 @@ export function AvBarTrackerDialog({
     // OVERWATCH READS THE SET FROM THE PLATE'S OWN TRACK when the hands' track missed the logged
     // count and the plate's met it with reps more alike (chooseBarTrack). Nothing is refused.
     const barTrackRead = chooseBarTrack(trace, targetReps ?? null, summarizeSet);
-    const metrics = barTrackRead.metrics;
     barTrackChoice = barTrackRead.choice;
+    // The phone's live plate, read as a set and RECORDED beside the hands (decides nothing): how
+    // much of the trace carried it and what it reads. See livePlateTrackRecord.
+    const livePlate = livePlateTrackPoints(trace);
+    if (calibrationDiagnostics) {
+      calibrationDiagnostics.livePlateTrack = livePlateTrackRecord({
+        points: trace.length,
+        withPlate: trace.filter((p) => p.equipmentRawY != null).length,
+        metrics: livePlate ? summarizeSet(livePlate.points) : null,
+      });
+    }
+    // THE PLATE'S OWN READING OF THE SET (plate-ruler.ts): the detector's boxes on the saved clip,
+    // measured by the plate's own height, so it carries its own scale (correction 1) and its own
+    // vertical. Summarized and recorded on every lift that has one; the set's numbers come from
+    // it only where this lift's own record lets the plate lead and the read earned the take
+    // (plate-ruler-read.ts). Nothing is refused: with no plate read the hands' reading stands.
+    // This lift's own correction to the plate's reading (plateRulerBias): the box runs a little
+    // taller or shorter than the plate on a given view of it.
+    const plateRulerBias = liftTunables.values.plateRulerBias;
+    const plateTrackPoints = plateRead?.track
+      ? plateRead.track.points.map((p) => ({ t: p.t, x: p.x * plateRulerBias, y: p.y * plateRulerBias, confidence: p.confidence }))
+      : null;
+    const plateRulerMetrics = plateTrackPoints
+      ? summarizeTrackedSet(
+          plateTrackPoints.map((p) => ({ t: p.t, x: p.x, y: p.y, z: 0, confidence: p.confidence, source: "e" as const })),
+          loadKg,
+          heightIn,
+          firstMoveForExercise(exerciseName),
+          [],
+          1,
+          false,
+          romBucketForExercise(exerciseName),
+          { ...IMAGE_VERTICAL_AXIS },
+          targetReps ?? null,
+          liftTunables,
+        )
+      : null;
+    const plateRulerRead = decideByPlateRuler({
+      leads: liftTunables.values.plateRulerLeads > 0,
+      loggedReps: targetReps ?? null,
+      hands: barTrackRead.metrics,
+      plate: plateRulerMetrics,
+      report: plateRead?.report ?? null,
+      plateDiameterM: PLATE_DIAMETER_M * plateRulerBias,
+      remeasureHands: (factor) =>
+        chooseBarTrack(trace, targetReps ?? null, (points) => summarizeSetAtScale(points, (positionScaleCorrection ?? 1) * factor)).metrics,
+    });
+    if (plateRead) {
+      calibrationDiagnostics.plateRuler = plateRulerRead.decision;
+      logDebug("CAM", describePlateRulerDecision(plateRulerRead.decision));
+    }
+    // OVERWATCH'S FRAME-BY-FRAME PATH (frame-handoff.ts): each frame goes to the source it trusts
+    // most on that frame, each wrist judged alone, the object beside them, a false confidence
+    // refused. Built and recorded on every take; the set's numbers come from it only where this
+    // lift's own record lets it lead and it earned the take. Nothing is refused (Rule #1).
+    const handoffRead = readTakeByHandoff({
+      frames: handoffFrames,
+      workingHand: unilateralWorkingHand ?? null,
+      bodyCarries: barOnBack,
+      clipObject: plateTrackPoints,
+      clipObjectIsRuler: liftTunables.values.plateRulerLeads > 0,
+      settings: { handTrust: liftTunables.values.handoffHandTrust, objectTrust: liftTunables.values.handoffObjectTrust },
+    });
+    const handoffOnPlateRuler = handoffRead?.ruler === "clip_object";
+    const handoffMetrics = handoffRead
+      ? summarizeTrackedSet(
+          handoffRead.points
+            .filter((p) => p.placed)
+            .map((p) => ({ t: p.t, x: p.x, y: p.y, z: 0, confidence: p.confidence, source: traceSourceOf(p.winners) })),
+          loadKg,
+          heightIn,
+          firstMoveForExercise(exerciseName),
+          [],
+          handoffOnPlateRuler ? 1 : positionScaleCorrection ?? 1,
+          false,
+          romBucketForExercise(exerciseName),
+          handoffOnPlateRuler ? { ...IMAGE_VERTICAL_AXIS } : movementAxis,
+          targetReps ?? null,
+          liftTunables,
+        )
+      : null;
+    const handoffDecided = decideByHandoff({
+      leads: liftTunables.values.frameHandoffLeads > 0,
+      loggedReps: targetReps ?? null,
+      before: plateRulerRead.metrics,
+      handoff: handoffMetrics,
+      read: handoffRead,
+    });
+    const metrics = handoffDecided.metrics;
+    calibrationDiagnostics.frameHandoff = { ...handoffDecided.decision, frames: packHandoffLog(handoffFrameLog(handoffFrames, handoffRead)) };
+    // How big the held object was boxed, in pixels and at this take's scale. Recorded; votes in nothing.
+    const heldSize = heldObjectSize(objectBoxes, coreMlTrackingMode ?? null, scaleFactor ?? null);
+    // THE ATHLETE'S OWN DUMBBELL, FROM THE CAMERA'S MEMORY (shared/held-object-memory.ts): what its
+    // learned length says this take's scale is, beside the scale the take used. Recorded only.
+    const heldKey = heldObjectKey(coreMlTrackingMode ?? null, loadKg ?? null);
+    calibrationDiagnostics.heldObject = heldSize
+      ? {
+          ...heldSize,
+          loadKg: loadKg ?? null,
+          learned: readHeldObject(
+            (bodyModel as { heldObjects?: HeldObjectMemory } | null | undefined)?.heldObjects,
+            heldKey,
+            heldSize.longEdgePx,
+            scaleFactor ?? null,
+          ),
+        }
+      : null;
+    logDebug("CAM", describeHandoffDecision(handoffDecided.decision));
     if (!metrics) {
       // "MAKE SURE THE BAR STAYS IN FRAME" WAS A GUESS, AND ON A REAL TAKE IT WAS WRONG.
       //

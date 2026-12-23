@@ -14,7 +14,672 @@ check that withholds a number the pipeline already computed is wrong as written:
 
 See the RULE #1 section at the top of CLAUDE.md for the full statement.
 
-## STATUS BOARD -- READ THIS FIRST ON ANY CALIBRATION DAY (updated 2026-12-17, round forty-two: back squat, RDL, box jump)
+## STATUS BOARD -- READ THIS FIRST ON ANY CALIBRATION DAY (updated 2026-12-22 evening, depth through the take built; round forty-five: the upper body at 1x in a jacket, in shirt and shorts, and with a second person; the 12-22 upper-body pin)
+
+**2026-12-22, EVENING: DEPTH THROUGH THE WHOLE TAKE IS BUILT (RECORDS ONLY), AND FOUR SIDE FIXES. No take filmed.**
+Scott: "Why don't we get depth? We can't track the bars depth on object and the wrist depth on body detectors? And I
+want both" / "Build depth and put it in I can test other exercises tomorrow. And then squat on Thursday".
+- **Depth through the take.** With the debug console's "Depth" button on (kept on the phone, off by default), a 1x take is
+  filmed on the LiDAR camera at 60 frames a second (this phone gives no depth at 120) and the phone reads the distance at
+  each wrist, ankle, shoulder, hip and the object's box on every frame the live analysis reads (`AvDepthThroughTake` in
+  the plugin). Export: `recording.depthThroughTake` (per point: frames seen, median, 10th/90th percentile, the metres the
+  picture's width spans at that distance; plus up to 300 readings a point in millimetres). IT VOTES IN NOTHING
+  (`depth-through-take.test.ts`). The floor scan still runs first and puts the depth format back after it. Another lens
+  films without depth. A take read from its file (not live) has no depth readings. The Swift is not yet run on a phone;
+  the first take is its test. Read first: the debug console's "depth:" lines, then `depthThroughTake.points`, then the
+  object's and the wrists' distance against `lidarFloor.distanceM`.
+- **A held lock is followed while the body is suspect** (`aa425f95`, build check 1005 passed). Desktop stand-in on the five
+  12-22 bench clips (OpenCV's CSRT follower from the last frame the phone held the lock; not Apple's tracker, not the
+  phone): 1,010 of 1,010 abstained frames followed, about 1px from the detector. Read by the plate's own 45cm height the
+  sets give -1.4%, +4.7%, +3.1%, +0.8%, -7.6% (8, 8, 8, 8, 6 reps) against -45.7%, -35.6%, -7.4%, +3.6%, -7.0% as saved.
+  At the hands' scale the near plate reads 10-24% long: do not read a live plate track at the hands' scale.
+- **Dumbbell press peak cap 1.58 -> 1.52** (the OVR's own peak over mean, median 1.511 over 22 takes): peak miss 16.20% ->
+  13.16%, held out 12.80%; no rep, range or mean moved. Do not retry: a lower cap chosen on the peak, fitted-slope speed
+  on the press (15.90%), press smoothing 130/200/240ms, the resting plate height as the bench ruler (12-18 sets +7 to +9%).
+- **Saves send only what changed**: a set's camera record rides once and is omitted after the server confirmed it (the
+  server keeps the stored record on an absent key); a waiting save is built when sent; an unchanged silent save is skipped;
+  every save logs "save asked by". On the 12-22 export: about 2.0-2.6MB a save before, at most about 0.3MB plus the new
+  take after. **The debug console keeps** 300 failure, queue and VIDEO lines across relaunches (the "Kept" button).
+- **The lock's per-frame record is saved packed** (485KB -> 209KB over the 12-22 takes). **Press set 5 (+20.8%) was scale**,
+  not the wrong person: LiDAR's feet distance read 2.551m against about 2.43m on sets 3-4.
+- NO FIX: depth during the lift is unproven. Tried: built and unit-tested; the Swift compiled only in the build check.
+  Measured: nothing on a phone. The next take must record `recording.depthThroughTake` with the switch on.
+- NO FIX: the live plate has no reading at the plate's own height on the phone. Tried: the desktop stand-in above.
+  Measured: -1.4 / +4.7 / +0.8% by own height against +24.4 / +14.4% at the hands' scale. The next take must record the
+  lock box's height on every reported frame and plate points on frames with no hands point.
+- NO FIX: bench set 3's plate box reads 4.7% tall while pressing (pressing/rest 1.095 against 1.027-1.056 on seven other
+  sets). Tried: frames at chest and lockout, width against height. Measured: cause not found. The next take must record
+  the plate box's resting and pressing height and its distance from the frame edge.
+- NO FIX: the sensor's last bench rep includes travel to the rack along the lens. Tried: reading it as vertical travel and
+  from the plate shrinking. Measured: -3.9 points on set 3, about -0.5 on sets 4-5. The next take must record the plate
+  box height frame by frame through the last rep.
+- NO FIX: the RDL plate reading is not ready (12-21 3.8% against 6.4% as filmed; 12-17 9.2% against 9.8%, every set low).
+  Tried: second look, merged full-frame boxes, pitch correction. The next take must record the plate box on every frame.
+- NO FIX: which callers made the second doubled save (two 2818KB saves 3s apart). Tried: read every caller. Measured: not
+  established. The next filming day must record the new "save asked by" lines.
+
+**2026-12-22, ROUND FORTY-FIVE: FIVE SETS OF BENCH 135x8, FIVE OF DUMBBELL PRESS 30x8, FIVE PAIRS OF THE SINGLE-ARM ROW
+70x8 (RIGHT ARM FIRST), BUILD 1000, 1x.** Sets 1-2 were filmed in a jacket on purpose, sets 3-4 in shirt and shorts, set 5
+with a second person in the picture. Scott: "we don't know what an athlete will be wearing but we have to be prepared for
+anything". Nothing is left out. OVR rules (Scott): the bench counts all 8 reps; the press is "Push Press" on the OVR and is
+the last 8 OVR reps of each set; the row is "Pendlay Row" on the OVR, every rep under 0.8 m/s average is dropped, the first
+8 kept are the right arm and the rest the left, and set 3's left arm is OVR reps 10-16. Fixture
+`ovr-2026-12-22-export.json`, truth `ovr-2026-12-22-truth.json`, ledger rows `2026-12-22-*` (17: bench sets 3 and 4, all
+five press sets, all ten row takes), pin `the-upper-body-of-12-22-holds-until-it-is-filmed-again.test.ts`, test
+`round-forty-five.test.ts`. The 12-18 and 12-15 upper-body pins stay; only their settings were re-recorded for the three
+steps below, and none of their takes moved.
+
+As saved by the phone, against the OVR (range / mean / peak):
+| take | jacket (sets 1, 2) | shirt and shorts (sets 3, 4) | second person (set 5) |
+|---|---|---|---|
+| Bench Press | -45.7 / -21.2 / -30.5%; set 2 saved 3 of 8 reps, -35.6 / +19.5 / -3.4% | -7.4 / -5.2 / -0.1%; +3.6 / +4.4 / +6.4% | -7.0 / -11.0 / -14.1% |
+| Dumbbell Shoulder Press | +3.2 / +2.8 / +13.9%; +7.4 / +11.8 / +16.2% | +3.9 / +2.1 / +7.9%; +4.6 / +4.5 / +11.8% | +20.8 / +18.9 / +6.7% |
+| Row, right arm | +9.9 / +9.2 / +6.7%; +2.8 / +8.1 / +6.2% | +2.7 / +2.1 / +3.4%; +3.9 / +3.3 / -1.2% | +4.0 / -0.6 / +0.4% |
+| Row, left arm | -1.1 / +1.4 / +1.9%; -3.3 / -3.5 / -12.8% | +5.5 / +3.8 / +4.5%; +10.8 / +15.7 / +14.3% | +12.7 / +15.1 / +2.1% |
+
+Every press and row take counted 8 of 8, jacket and second person included. Average miss on range by condition: bench
+jacket 40.7%, shirt 5.5%, second person 7.0%; press 5.3%, 4.3%, 20.8%; row 4.3%, 5.7%, 8.4%. The jacket cost the bench
+and nothing else. The second person cost the press's scale.
+
+Standing over every set on record (average miss on range through today's pipeline), before the day and after:
+| lift | before | with today's sets | after today's step |
+|---|---|---|---|
+| Bench Press | 6.49% over 14 sets | 6.36% over 16 | 6.26% |
+| Dumbbell Shoulder Press | 8.56% over 22 sets | 8.46% over 27 | 8.30% |
+| Single-Arm Dumbbell Row | 8.96% over 41 sets | 8.32% over 51 | 8.30% |
+The leg lifts did not move (Back Squat 1.87% over 31, RDL 7.2% over 29).
+
+FIXED TODAY, in the order Scott gave ("Fix storage first", then "Fix all in order"):
+- **RPE is stored per set, and a unilateral set films the right side first** (`db36f186`).
+- **A full phone store no longer costs a waiting set its trace** (`4e716c55`): the workout day was kept twice in the
+  phone's small store; saved screens are cleared and the pointer retried before any trace is cut.
+- **The bench's plate reading** (`548dd36d`): the plate reader reads the clip first and alone and may run until every
+  second moment is read (never past 45s); a plate reading is never accepted with a rep count further from the logged count
+  than the hands'; when the hands have the count and the plate has the size, the hands' trace is read at the plate's scale;
+  a picture identical to the last one after a seek is drawn again, then dropped and counted.
+- **A take's record is smaller, and the floor scan says why no second look ran** (`5a0a89ee`): the frame-by-frame handoff
+  log is saved once and packed (1,076KB to 209KB across the 20 takes; whole records 2,224KB to 1,357KB).
+- **A full store never costs a recording** (`62af869b`): a clip whose pointer the store refuses stays on the phone and
+  is adopted by the next flush. Press sets 1-4 have no clip on the server (`hasVideo` false); their numbers and records
+  were saved.
+- Bench set 2's stored trace counts 3 of 8 and is listed as a known under-count in
+  `count-trim-never-empties-a-set.test.ts`, with the rule that now prevents it named beside it.
+
+ADDENDUM, 2026-12-22 (evening): IS THE PHONE'S LIVE PLATE TRACK A NET UNDER THE BENCH'S PLATE READER? MEASURED: NOT YET.
+Scott: "I'll wear a jacket again on Friday to start, how do we start at 3.5% and not jump to 40% again". After `548dd36d`
+the bench still falls back to the hands alone when the saved-clip plate reader returns nothing AND the wrists are weak.
+The only other plate source on the phone is the live detector's plate (`py` on every trace point, the track
+`chooseBarTrack` already reads when the hands miss the count). From stored records, not a phone run; range against the
+OVR, reps in brackets:
+
+| Take | wrists unseen | trace points with the live plate | shipped | live plate alone | frame handoff | clip plate |
+|---|---|---|---|---|---|---|
+| 12-22 s1 jacket | 256 of 545 | 43 of 457 | -45.7% (8) | no set (2 reps) | -40.3% (2) | -6.5% (3) |
+| 12-22 s2 jacket | 56 of 322 | not in the record | -35.6% (3) | not in the record | -99.5% (2) | -35.6% (3) |
+| 12-22 s3 | 78 of 662 | 556 of 586 | -7.4% (8) | +15.6% (8) | -14.0% (9) | none found |
+| 12-22 s4 | 34 of 792 | 30 of 649 | +3.6% (8) | no set | +3.6% (8) | none found |
+| 12-22 s5 person | 53 of 540 | not in the record | -7.1% (8) | not in the record | -8.9% (8) | -7.1% (8) |
+| 12-18 s1 | 108 of 598 | 380 of 576 | -19.6% (8) | +5.6% (7) | | |
+| 12-18 s2 | 61 of 503 | 402 of 402 | +1.4% (8) | +1.1% (8) | | |
+| 12-18 s3 | 175 of 466 | 335 of 452 | +65.8% (8) | +4.4% (7) | | |
+| 12-18 s4 | 110 of 483 | 56 of 466 | +30.7% (7) | no set | | |
+| 12-18 s5 | 194 of 466 | 288 of 365 | +4.5% (8) | +2.1% (7) | | |
+
+- WORKS, where the phone reported the plate on most of the trace: the live plate alone reads the range within 6% on four
+  of five such takes. It counts 7 of 8 on three of them, and reads +15.6% on 12-22 set 3 where the hands read -7.4%, so
+  it may not lead a clean set.
+- DOES NOT WORK as a net under a jacket: on the jacket set it is on 43 of 457 trace points. CAUSE, read in
+  `AvBodyTrackingPlugin.swift`: on a frame where overwatch calls the body unsure and a lock is held, the phone returns no
+  plate at all ("if trackingRequest != nil { return nil }"). The body was called unsure on 416 of 1,028 frames on set 1
+  (jacket) and 667 of 958 on set 4 (shirt), and the plate reached 79 of 545 and 83 of 792 analysed frames; on set 3 it was
+  4 of 989 frames unsure and the plate reached 641 of 662. The plate is muted exactly when the hands are worst.
+- The frame handoff is not a net either: 2 reps on both jacket sets.
+- NO RULE SHIPPED, no number moved, no pin re-recorded. SHIPPED: `calibration.livePlateTrack` on every bar take (trace
+  points, how many carry the live plate, and the set read from the live plate alone), because the stored trace loses the
+  live plate whenever the clip's plate reading replaces it (12-22 sets 2 and 5). Test
+  `the-live-plate-is-not-a-net-under-a-jacket-yet.test.ts` holds the measurement and pins the Swift premise, so the day
+  the phone reports the plate on body-unsure frames that test goes red and the net is measured again.
+- With the clip plate reader forced to nothing on the jacket sets, before and after this change read the same: set 1
+  20.2cm (-45.7%, the hands), set 2 the hands' 6 reps of 15.8cm (-58.6%).
+- NEXT, in Swift (not compiled here, so not done in this pass): on a body-unsure frame with a held lock, keep advancing
+  the tracker and REPORT the box, marked unjudged, without judging or breaking the lock. The body's ruler is needed to
+  judge a plate reading, not to make one; the same argument the file already makes for a fresh detection with no lock.
+NO FIX: a jacket bench with an empty clip plate read still falls back to weak hands. Tried: the live plate track and the frame handoff as a net, on ten bench takes. Measured: live plate on 43 of 457 trace points under the jacket (no set), frame handoff 2 reps; forced-empty jacket sets read -45.7% and -58.6%. The next take must record: `calibration.livePlateTrack` (share and reading) and `recording.plateReader` on a jacket bench, on a build where the phone reports the plate on body-unsure frames.
+
+CORRECTION to the 12-22 (night) entry below: the second LiDAR look was written for "a later take of one open camera".
+Every set opens its own camera, so every take is the first scan of its camera and the second look fired on none of the
+20 takes. It never will in the app as it is. The comparison between takes is `lidarFloor.previousTake` now (each take's
+scan held beside the take before it), and `recheck.unavailableBecause` says `first_scan_of_this_camera`.
+
+LiDAR take to take, off the 20 records: the floor ruler's distance read 1.89, 2.26, 2.57, 2.79, 3.22m on the five bench
+sets and the feet-spot reading 1.81, 1.72, 2.21, 2.09, 2.47m. On the row the two agree within 7% on all ten takes
+(2.02 to 2.50m); on the press the feet-spot reads 8 to 14% nearer. Both are recorded on every take; neither has been
+scored against the OVR's scale yet, and no LiDAR setting moved.
+
+ONE STEP PER LIFT, each through the step gate (average down, wobble not up, held out still better):
+- Bench Press `depthRulerUncertainty` 0.11 -> 0.105: 6.36% -> 6.26%, wobble 8.5% -> 8.4%, held out 6.26%, 16 sets. Every
+  other bench value swept did not pass. The jacket sets have no ledger row, so nothing was fitted to them.
+- Dumbbell Shoulder Press `body3DCorrectedUncertainty` 0.07 -> 0.08: 8.46% -> 8.30%, wobble 8.77% -> 8.7%, held out 8.30%,
+  27 sets.
+- Single-Arm Dumbbell Row `depthRulerUncertainty` 0.85 -> 0.9: 8.32% -> 8.30%, wobble 13.06% -> 13.04%, held out 8.30%,
+  51 sets.
+The learners: no new LiDAR version (the bench has two 1x takes read by the pose depth, three are needed), no new overwatch
+version, learned ruler trust and the bone rules still hold. MediaPipe's per-lift versions were re-learned for all three
+lifts (`shared/second-skeleton-versions-on-record.json`).
+
+TRIED, DOES NOT WORK, DO NOT RE-TRY BLIND:
+- Bench scale steps other than depth 0.105 (3D, shoulder floor, plate bias): none passes the gate over 16 sets.
+- Row 3D and shoulder steps: none passes over 51 sets. Press height 0.44-0.5, depth 0.85-1.0 and shoulder 0.85-0.9 pass by
+  0.01 to 0.07 points and were not taken (one step a lift; the 3D step was the largest).
+- Ledger rows for bench sets 1, 2 and 5: not written. Set 1's range is the hands at half travel under the jacket, set 2's a
+  3-rep plate reading, set 5's the plate's own reading. None is the blended scale's work, and a ledger row scores the scale.
+
+NO FIX (Rule #2):
+- NO FIX: the phone's stale plate pictures are not proven cured. Tried: after a seek, a picture identical to the last one
+  is drawn again after a short wait, then dropped and counted (`548dd36d`). Measured: on build 1000 the plate read was cut
+  short on all five bench sets; the cure has not run on a phone. The next take must record:
+  `recording.plateReader` `staleRetries`, `staleDropped`, `seekTimeouts`, `evenReadDone` and `waitedPastBudgetMs` on a
+  bench filmed on a build that carries `548dd36d`.
+- NO FIX: bench set 3 reads -7.1% from the plate on a clean read (-7.4% as saved), in shirt and shorts with nobody else in
+  view. Tried: the plate's own reading of the clip at full rate; the scale steps above. Measured: -7.1% from the plate,
+  -7.4% from the hands at the blended scale, and set 4 a few minutes later +3.6%; the two agree with each other and not
+  with the OVR, and LiDAR's distance moved 2.57m to 2.79m between the two sets. The next take must record: the plate's
+  per-rep travel (`calibration.plateRuler`) beside the OVR's per-rep ranges, and `lidarFloor.previousTake`.
+- NO FIX: press set 5 read +20.8% with a second person in the picture. Tried: the scale steps above; reading the
+  take's own record. Measured: the 3D bone ruler read 3.196 against 2.92 to 3.02 on sets 1-4, and the lifter was
+  swapped on 203 frames, so the bones measured were partly the other person's. The next take must record: the people's
+  paths (`recording.bodiesInView.afterTheTake.paths`) and which person each 3D bone sample was read from.
+- NO FIX: why four press uploads failed is known only from the code. Tried: reading the path; a refused pointer made the
+  code delete the clip and throw, which `62af869b` removes. Measured: press sets 1-4 have `hasVideo` false and set 5 true;
+  what was filling the phone's store was not captured. The next take must record: the debug console line that names what
+  is filling the store, which both storage fixes now print.
+- NO FIX: `objectLock.frames` is now the largest part of a take's record. Tried: nothing on it; the handoff log was packed
+  first because it was in each record twice. Measured: 589KB across the 20 records as filmed (5 to 74KB a take), against
+  209KB for the packed handoff log. The next take must record: nothing new; pack it the way the handoff log was packed and
+  re-measure the same 20 records.
+- NO FIX: RDL range scatter set to set, by plate and by hands alike. Tried: every RDL scale setting, the plate ruler, the
+  frame handoff, both plates each by its own height. Measured: no setting moves the average by more than 0.02%; the plate
+  reads about +-5% a set. The next take must record: each plate's travel per rep beside the OVR's per-rep ranges.
+- NO FIX: the plate reading is not precise enough to lead the RDL. Tried: the second-look reader on nine clips. Measured:
+  7.1% average miss against 8.3% as filmed, a tie on the 12-17 clips. The next take must record: nothing new on the phone;
+  the reader has to keep the far plate at the bottom of the pull first.
+- NO FIX: the near plate is lost at lockout in front of the rack plates in the 12-17 gym spot. Tried: still-background
+  removal. Measured: followed only while the bar is low. The next take must record: a leg take filmed in that spot, whose
+  frames can be labelled (12-17 stays held back from training).
+
+THE BUILD TO FILM ON IS STILL 1000 (`e3376485`). Runs 1002 (`4e716c55`) and 1003 (`6d8767ca`) were `verify_build`
+pre-flights and both passed; 1001 was cancelled. No build carrying today's fixes has been uploaded to TestFlight, and
+round forty-five's own commit has had no pre-flight. Read the run list before trusting this line.
+
+**2026-12-21, ROUND FORTY-FOUR: FIVE SETS EACH OF BACK SQUAT 135x5, RDL 135x8, BOX JUMP ONTO A 24in BOX, BUILD 991, 1x.**
+OVR rules (Scott): the RDL is "Deadlift" on the OVR, all 8 reps; the box jump is "Jump Squat", 6 reps, rep 1 is a set-up
+(reps 2-6). Set 2 of every lift had a second person in the picture on purpose and is not scored. Fixture
+`ovr-2026-12-21-export.json`, truth `ovr-2026-12-21-truth.json`, ledger rows `2026-12-21-*` (squat and RDL sets 1, 3, 4, 5),
+pin `the-legs-of-12-21-hold-until-they-are-filmed-again.test.ts`.
+
+As filmed, against the OVR (sets 1, 3, 4, 5):
+| lift | range | mean | peak |
+|---|---|---|---|
+| Back Squat | +1.6 / -0.4 / +0.8 / +1.7% | +5.7 / +13.4 / +8.9 / +8.7% | +4.3 / -0.8 / -3.1 / 0.0% |
+| RDL (from behind) | +5.9 / -5.5 / -8.9 / +5.1% | +7.6 / -5.2 / -9.1 / +9.2% | +5.9 / -8.3 / -13.7 / +6.5% |
+| Box Jump (height onto the box) | +2.1 / -4.6 / +1.2 / +2.2% | | hip peak +2.7 / -8.1 / -13.2 / -13.1% |
+
+WORKS, KEEP:
+- **Squat mean over the raw travel** (`driveDistanceFromRaw` 1 on the Back Squat): the four sets 9.2% -> 7.6%, the five 12-17
+  sets 2.2% -> 0.8%. Three older takes read about 2.5 points further (10-29 set 1, 11-23, 12-14); recorded in their tests.
+- **The squat's first learned LiDAR version at 1x** (`lidar-back-squat-v2`): 1.6% -> 1.09% held out on the four sets. The RDL's
+  (`lidar-romanian-deadlift-v2`) is marginal: 6.34% -> 6.25%.
+- **A plate voted in a squat's scale for the first time** (one 12-21 set; `witness-memory-on-record.json`).
+- **A box jump set whose own box height is blank reads the set before it** (`client/src/lib/box-height-for-set.ts`). Set 2 read
+  +19.5% with `boxRise.outcome: "no_box_height"`.
+- **Each person's path through the take is recorded** when several people are in view
+  (`recording.bodiesInView.afterTheTake.paths`: seconds, centre, hand height, about two rows a second).
+- **People are linked frame to frame by where they were heading and how big they are in the picture**, closest pairs first
+  (`the-lifter-among-several-people.ts`). It passes every existing case and gives fewer broken pieces on the rebuilt 12-21
+  clips (3 people against 4 on the box jump).
+
+TRIED, DOES NOT WORK, DO NOT RE-TRY BLIND:
+- `restDriveEndFraction` 0.1 on the squat (the rep runs past the arrival while the bar still moves): 12-21 7.6% -> 6.6%, 12-17
+  0.8% -> 1.4%. The rule is in the code and off for every lift.
+- Reading the squat's reported range to the drive's end: 1.1% -> 1.5% off the OVR.
+- Squat scale steps (shoulder 0.18-0.21, height 0.16-0.2, depth 0.6-1.2, 3D 0.15-0.25): all within 0.01% of 1.97% over 31 sets.
+- RDL scale steps (depth 0.26-0.35, 3D 0.085-0.1, shoulder floor 0.15-0.18): tie or raise the wobble over 29 sets.
+- The 12-17 steps (squat shoulder 0.195, RDL depth 0.28) stopped earning with these sets in and are WITHDRAWN (0.2 and 0.3);
+  `shared/setting-steps-on-record.json` keeps them under `withdrawn`.
+- The RDL from the plate: the clip's plate reader finds a plate on 184 of 392 reads from behind and builds no track; the
+  phone's plate centre does not move with the hands (agreement 0 to 0.14), so the frame handoff reads the hands.
+
+NO FIX (Rule #2):
+- NO FIX: RDL range scatter (-8.9% to +5.9%, speeds follow it one for one, so it is scale). Tried: every scale setting above,
+  the plate ruler, the frame handoff. Measured: no setting changes the average by more than 0.02%; the plate is seen on under
+  half the reads from behind. The next take must record: nothing new on the phone; it needs RDL-from-behind plate frames
+  labelled so the plate reader can follow the plate (the plate is 45cm and in view the whole pull).
+- NO FIX: box jump hip peak -8 to -13% on sets 3-5 with the height right. Tried: reading it against the box ratio and the
+  floor scale. Measured: LiDAR put the athlete 2.62m away on set 1 and about 2.2m on sets 3-5 while the scale the OVR needs
+  stayed near 0.0030 a unit. The next take must record: LiDAR through the take, or the floor scan's lens height against the
+  standing height on each set (`calibration.lidarFloor.lensHeightFrom` is in the export; five more sets decide it).
+- NO FIX: squat mean +4 to +12% at 1x with range and peak inside 4%. Tried: the window (0, 0.01), the raw travel (kept), the
+  drive's end (not kept). Measured: set 3's first two reps run 0.91s against the OVR's 1.15s, the slow start out of the hole
+  is missing from the window. The next take must record: nothing new; `bodyWitnessTrace` hips against the bar on those reps.
+- NO FIX: a second person crossing in front (set 2: squat 3 of 5, RDL 6 of 8, box jump +19.5% before the box fix). Tried:
+  rebuilding all three clips' people offline (another pose model, every second frame) and replaying the choice with the old
+  and the new linking. Measured: both pick the lifter on the rebuilt frames, so the failure is in what Apple's tracker saw
+  while one body hid the other, which cannot be re-run off the phone. The next take must record: the people's paths (added
+  this round), which replay the phone's own linking.
+
+THE BENCH'S TESTING RUN ON THE LEGS (Scott: "the same testing you did with bench with the new things you built in, the
+locks, the frame by frame controls everything"), offline on the 12-21 takes, sets 1, 3, 4, 5:
+| reading | squat range | squat mean | RDL range |
+|---|---|---|---|
+| as it reads now (body / hands) | +1.6 / -0.4 / +0.8 / +1.7% | +4.2 / +12.0 / +7.7 / +6.3% | +5.9 / -5.5 / -8.9 / +5.1% |
+| frame handoff (phone's own sources) | +2.0 / +1.5 / +2.4 / +1.5% | -4.8 / +9.3 / +3.0 / +6.3% | +5.9 / -5.9 / -8.9 / +5.2% |
+| plate ruler (clip reader, the plate's own 45cm) | +2.6 / no track / -1.4 / +1.9% | | no track on any set |
+- Squat: the phone's plate EARNED its place on sets 1, 3 and 4 (it moved with the body, agreement 0.80-0.89) and won or
+  shared 400-550 frames a set; on set 5 it was seen on 101 of 588 points and did not earn. The handoff reads the range a
+  little further (1.1% -> 1.9% on average), the mean a little nearer (7.6% -> 5.9%), and counts 4 of 5 on set 5 on the stored
+  trace. It does not beat the body's reading, so `frameHandoffLeads` stays 0 on the squat. The plate ruler reads sets 1, 4, 5
+  within 2.6% and builds no track on set 3 (plate on 246 of 422 reads), so `plateRulerLeads` stays 0 too.
+- RDL from behind: the phone's plate centre never earned (agreement -0.01 to 0.14), so every frame went to the hands and the
+  handoff reads what the hands read. The clip reader calls the edge-on plates "dumbbell" on 157-277 boxes a set and builds no
+  usable track. This is the labelled-frames item in the NO FIX line above.
+- The spotter lock: nobody else had hands at the bar on any take (`handsAtTheBar` 0), so it decided nothing.
+- **52 RDL-from-behind frames are in Roboflow** (forge-equipment-detector-v3, tag `rdl-2026-12-21-to-check`, batch "RDL from
+  behind 2026-12-21 (to check)"): sets 1, 3, 4, 5, both plates boxed on every frame, 49 of them frames where the detector
+  missed or misnamed a plate. Boxes were placed by matching and checked by eye; seven deep-bottom frames were boxed by hand.
+  No training run was started; Scott checks them first.
+- **The retrained detector (`forge-equipment-detector-v3-3-yolov8n-t1`, trained 2026-12-21 on all 1,516 photos) is NOT in the app.**
+  Compared with the plate reader's current model (`v3-2-yolov8n-t1`) on every fifth frame of clips, full frame at 640, confidence 0.25.
+  Frames with a plate found, old -> new: RDL 12-21 set 2 from behind (no labelled frames from it) 69% -> 100%, called a dumbbell
+  19% -> 0%; squat 12-21 sets 1 and 3: 87% -> 100% and 30% -> 100% (same room as the labelled RDL frames, so partly seen);
+  RDL and squat 12-17: 100% both. Row 12-15 (unseen day), frames with a dumbbell found: 66 -> 49, 27 -> 53, 12 -> 40, 32 -> 90.
+  Bench 12-18: 97/91/93/96/87 -> 97/86/87/83/85. The scratchpad copy of the bench plate ruler read sets 1, 2, 4, 5 within 4% of the
+  old model's travel with smaller frame-to-frame jumps, and on set 3 followed a small plate that was not the bar's (plate height
+  31px against 141px). Roboflow's own held-out scores are level (mAP50 62.9 old, 62.8 new).
+  **Then run through the app's own `plate-ruler.ts`** (same day). Bench 12-18, range against the OVR before `plateRulerBias`,
+  old -> new model: +3.0 -> +2.2, +3.3 -> +1.9, +4.4 -> +3.9, +2.3 -> +1.5, +3.4 -> +3.1, eight reps on all five with both; the
+  set-3 failure was the scratchpad copy's own follower, not the app's. Squat 12-21 sets 1, 3, 4, 5 from the plate with the new
+  model: -11.9% (4 of 5 reps), -3.9, -4.3, -2.0 (the hands as filmed: +1.6, -0.4, +0.8, +1.7; the old model's plate: +2.6, no
+  track, -1.4, +1.9). RDL 12-21 sets 1, 3, 4, 5 from the plate with the new model: +7.3, -4.1, -3.1, -4.8, eight reps each
+  (as filmed +5.9, -5.5, -8.9, +5.1; the old model gave no usable track). The RDL frames the model was trained on came from
+  those same four clips, so the RDL figures are flattering.
+  NO FIX: not swapped. Tried: both models through the app's plate ruler on five bench, four squat and four RDL clips. Measured:
+  bench level (within 1.4 points, all five hold), squat from the plate worse than the hands on all four sets, RDL from the plate
+  4.8% mean against 6.4% as filmed but on clips the model was trained on. Next leg take must record: the plate reader's boxes
+  on an RDL the model has never seen (`recording.plateReader`, `calibration.plateRuler`), which is the only fair RDL test.
+  **The fair RDL test was run the same night on the five 12-17 RDL clips** (a day neither model was trained on; full frame at
+  640, every third frame). With `MAX_RESTING_PLATES` 4 the ruler returns no track on all five with both models: the four slots
+  fill with plates on the rack, which rest in every read, and the bar's plate is never followed. With the cap at 12 (tried and
+  reverted) both models give a track and both are unusable: old -82.5 (1 rep), -22.2, -59.0, -11.8, -38.6%; new -32.8, no reps,
+  -24.6, -21.0 (1 rep), -58.1% (as filmed +5.2, +3.3, -9.1, -16.8, +14.7). So the 12-21 RDL result does not carry to another day.
+  NO FIX: the plate cannot measure the RDL yet with either model. Tried: more resting plates followed (cap 12). Measured: the
+  five figures above. Not tried: the app's two-pass read (a square round the plate at 320), which this test did not copy. The
+  next RDL take must record `recording.plateReader` (the region it chose and its boxes) so the follower can be replayed on what
+  the phone really read.
+- **24 right-arm row frames from 2026-12-15 are in Roboflow** (tag `row-2026-12-15-to-check`, batch "Row right arm 2026-12-15
+  (to check)"), all from clip 240190, each a frame where the 12-21 model missed the dumbbell at 960 input, boxed by hand on
+  gridded close-ups and checked by eye; ten are at the top of the pull, where the dumbbell is dark against the shirt and the
+  boxes are looser. Read at 960 the 12-21 model was already sure of the dumbbell on 180 of 186 and 146 of 154 reads of the two
+  later 12-15 clips (240191, 240192); its misses were in 240189 (60 of 153, nearly all the dumbbell resting on the floor before
+  and after the set, not boxed: other small dumbbells sit by the wall) and 240190 (26 in-rep misses). A retrain on these was
+  started the same night (version 4). The 12-15 row clips are no longer unseen; the next row takes are the test.
+- **A held-back test set for the detector exists** (2026-12-22): `scripts/med-ball-detector/heldout/plates-2026-12-17-18.json`
+  (34 frames, 50 bar-plate outlines as tight boxes, numbers only) and `score_heldout.py`. The days are the 12-17 back squat
+  and the 12-18 bench; **never label or train on those two days' clips.** Outlines came from a box-prompted segmenter and were
+  checked by eye; the 12-17 RDL frames were left out because the outlines there caught rack plates.
+  Plates found, and detector box height over outline height (median, spread), whole frame at 640:
+  current plate reader `v3-2`: squat 14 of 34, 1.016 / 0.013; bench 16 of 16, 1.010 / 0.002.
+  `v3-3` (12-21): squat 32 of 34, 1.013 / 0.016; bench 16 of 16, 1.018 / 0.007.
+  `v3-4` (12-22, with the 24 row frames): squat 25 of 34, 1.007 / 0.012; bench 16 of 16, 1.008 / 0.006.
+  Whole frame at 320 the three find 1, 2 and 7 of the 34 squat plates.
+  **What this says:** the boxes are already within about 1 to 2% of the outline's height, so training on outlines is not where
+  the error is; what differs between models is how often a small edge-on plate is found at all, and that swings by training
+  run (32 against 25 on the same photos plus 24). A detector frame with the lifter's shorts or back boxed as a plate at 0.35
+  confidence was seen on five of the twenty squat frames.
+- **Training on app-style crops (2026-12-22, `v3-5`), and where the plate reader actually fails.** 811 training images were
+  cut from the labelled photos the way the app looks at a clip (the whole picture squeezed so a plate is 16 to 36 pixels tall,
+  and the locked square of 4.6 plate heights), four views to an image, tag `app-crops-2026-12-22`. Two runs on version 5
+  (2,351 images) scored the same. Squat plates found of 34 on the held-back 12-17 frames, by how big the first look is:
+  | model | whole picture at 320 (the app today) | at 480 | at 640 | locked square at 320 |
+  |---|---|---|---|---|
+  | `v3-2` (in the app) | 1 | 10 | 14 | 19 |
+  | `v3-3` | 2 | 21 | 32 | 32 |
+  | `v3-4` | 7 | 21 | 27 | 33 |
+  | `v3-5` (app crops) | 8 | 28 | 32 | 33 |
+  Bench: 16 of 16 everywhere except `v3-5` at 320 whole picture (14) and `v3-4` at 480 (15). Box height over outline height
+  stays 0.997 to 1.029 in every cell.
+  **The failure is the first look, not the lock and not the box.** `PLATE_READER_INPUT` is 320 for both passes; on a squat
+  filmed from behind the plate is about 25 by 8 pixels in that first look and no model finds it. Training on small views
+  moved 480 (21 to 28) and did nothing useful at 320.
+  NO FIX: the first look is still 320 in the app. Tried: retraining on app-style views. Measured: 8 of 34 at 320 against 28 at
+  480 and 32 at 640 with the same model. Not changed tonight because a filming day follows and a 480 or 640 first look costs
+  2.25 or 4 times the read time, which has not been timed on a phone. The next plate-lift take must record the first pass's
+  time per read (`recording.plateReader`) so the larger first look can be costed.
+- **2026-12-22 (evening): A SUSPECT BODY NO LONGER SILENCES A HELD LOCK (native; Scott: "Yes").** On a frame where
+  overwatch calls the body unsure and a lock is held, the phone used to report no object. In the jacket that was 416 of
+  1,028 bench frames, so the live plate reached 43 of 457 trace points and the frame-by-frame handoff had only the
+  hands to choose from. Now the tracker is advanced and its box reported unjudged; nothing on that frame confirms or
+  breaks the lock; the only check kept is the box against its own recent boxes. New counter
+  `objectLock.framesReportedUnjudged`. Scott's question the same hour: "A certain function wins on confidence each
+  frame correct?" Yes, that is the frame handoff of 12-21, but it can only pick among sources that reported on the
+  frame, and it still leads on no lift (`frameHandoffLeads` 0). NOT run on a phone. The first jacket bench on a build
+  with this must be read for `calibration.livePlateTrack` and `calibration.frameHandoff` before the handoff or the
+  live plate is allowed to lead the bench.
+- **2026-12-22 (late night): THE RDL READ FROM THE PLATES, TESTED ON TEN CLIPS, NOT SHIPPED. NO APP CHANGE.** Scott: "Why
+  can't you find the plates on RDLs? It's attached to the bar on the floor", then "go back over the videos and try to find
+  the bar and plates". Scratchpad work only (`barline/proper.py`, not in the repo); the clips were 12-17 (240114-240118) and
+  12-21 (259468-259472).
+  - WORKS: the shipped reader already boxes the bar's plates at 0.8-0.9 confidence. Taking the two like-sized plates either
+    side of the body that MOVE, and ignoring every plate that never moves, follows the bar on 96-100% of reads on all five
+    12-21 clips (second-person set included). Removing the still background (a per-pixel median of the clip) makes the far
+    plate followable on 12-17.
+  - DOES NOT WORK, do not retry: searching along the line through the wrists (the pose puts the wrists near the knees at
+    the bottom of a pull from behind). Reading the plate's bottom edge from pixels (black on a dark floor). A median filter
+    over reads taken every third frame (the saved clips are about 23 frames a second, so that is 0.6s and flattens every
+    turnaround; read EVERY frame).
+  - WITHDRAWN, both said to Scott the same night and both wrong: "the box is 4% taller than the plate on the RDL" and "2% on
+    the bench". They came from an edge finder that averaged across the plate's curved top; read as a silhouette at lockout the
+    box is 0.99 of the plate on all eight 12-21 tracks. Carry no box correction to any lift. `plateRulerBias` 0.975 stands.
+  - MEASURED (range against the OVR, each plate by its own height, top edge from pixels, every frame). 12-21 sets 1, 3, 4, 5:
+    left plate +6.8, -3.0, -5.5, +3.2; right +10.2, -3.7, -9.9, +4.1; both +8.5, -3.4, -8.2, +3.6; as filmed +5.9, -5.5,
+    -8.9, +5.1. Mean miss: left 4.6%, right 7.0%, both 5.9%, as filmed 6.4%. 12-17, near plate only: -3.1, -18.6 (bottoms
+    clipped, not trusted), -8.8, -6.0, -7.9 (5 of 8 reps, not trusted) against +5.2, +3.3, -9.1, -16.8, +14.7 as filmed.
+  - WHAT IT MEANS: the set-to-set swing is the same by plate as by hands, in size and direction, and the plate is a 45cm
+    ruler at the bar, so the RDL scatter is NOT scale (this corrects the 12-21 entry's "so it is scale"). Phone pitch was
+    under 5 degrees on every 12-21 set. The right plate travels 2-5cm further than the left on every set (the bar is not
+    level through the pull); the OVR box sits on the floor by the left foot (Scott) and the left plate follows the OVR rep
+    for rep on three of four sets (0.87, 0.93, 0.87), though the right plate's reading is also the noisier one.
+  - Build 1000 (`e337648`, 999 its pre-flight) is on TestFlight with the night's LiDAR and dumbbell recordings.
+  - NO FIX: the RDL swings set to set by plate and by hands alike. Tried: both plates, each by its own height, real top
+    edges, every frame. Measured: the two rows above. The next RDL take must record each plate's travel per rep beside the
+    OVR's per-rep ranges, and one set with the OVR moved to the right side would settle the left/right question.
+  - NO FIX: the plate reading is not precise enough to lead the RDL (about +-5% a set). Tried: the proper build on nine
+    clips. Measured: top edge about 12px (4cm) high at the bottom of some pulls, the box-top fallback never engaging, one
+    false rep at the start of 259472, 5 of 8 reps on 240118. Next pass: fix those four and re-score the same nine clips.
+  - NO FIX: the near plate is lost at lockout in front of the rack plates (12-17 gym spot). Tried: still-background removal.
+    Measured: followed only while the bar is low. 12-17 stays held back from training, so the next leg take filmed in that
+    spot must supply the frames to label.
+  - SECOND PASS, same night (scratchpad `barline/v2.py`, `final.py`). Scott refused moving the OVR or filming from elsewhere:
+    never ask for either. The pixel-edge finder was dropped; the reader takes a SECOND LOOK on a 320 crop round each plate on
+    every frame and the box top is the path (the box is 0.99 of the plate). That finds the plate in front of the rack plates
+    at lockout on 90, 81, 97, 99 and 64% of lockout frames on the five 12-17 clips (0.87-0.97 confidence) with no training.
+    Reps are the longest run of evenly spaced pulls: 8 of 8 on all nine scored clips. Range against the OVR, both plates:
+    12-21 sets 1, 3, 4, 5 +6.8, -1.0, -6.0, +2.0 (mean miss 3.9% against 6.3% as filmed); 12-17 -4.3, -17.2, -11.5, -6.4,
+    -8.8 (9.6% against 9.8%). All nine 7.1% against 8.3%. NOT in the app: it ties on 12-17 and is about +-5% a set.
+    Still wrong: the second look loses the other plate at the bottom (about 20% of bottom frames on 12-21, so that plate's
+    reps rest on a rigid-bar prediction about 3cm high; the cure is merging the full-frame reads with the second look, not
+    built); dumbbell-class boxes must be accepted and are not clean; every 12-17 set reads low (the phone was pitched 12-14
+    degrees that day, worth at most 3 points, not applied); 12-17 set 2 reads 51cm with boxes right by eye where the OVR
+    says 61.5cm.
+- **2026-12-22 (night): LIDAR'S FLOOR READING GETS A SECOND METHOD, A SECOND LOOK AND A KEPT PICTURE; THE CAMERA LEARNS
+  THE ATHLETE'S DUMBBELLS. ALL RECORD-ONLY: NO TAKE'S NUMBER MOVES.** Scott: "Why does it matter where the phone sits? ...
+  lidars first read? It's reading the space", then "Build all in order". LiDAR's floor reading scatters about 15% between
+  takes and leads the scale, so this builds the evidence to fix it without guessing.
+  - **The floor where the feet stand** (`lidarFloorDepthAtFeet`, lidar-scene-ruler.ts): the depth picture taken at Record
+    is read at the place in the picture the ankles later stand, between cells as one over the depth (exact on a flat
+    floor), then brought up the ray to ankle height. It needs the lens height only for that small step (5% off moves it
+    under 0.5%), where the floor ruler's distance moves one for one with it. Export: `calibration.lidarFloor.
+    feetSpotAnkleDepthM` / `feetSpotFloorDepthM` / `feetSpotCellsUsed`, to hold against `distanceM`. Answers nothing when
+    the feet are unseen, outside the depth camera's view, or something stands in the cells.
+  - **The depth picture is kept with the take** (`lidarFloor.sceneGrid`, 24 by 32 depths to the centimetre, about 4KB):
+    until now a take kept three numbers read off it, so no new method could be tried on a take already filmed.
+  - **A second look** (Swift, `lastLidarRecheck`). CORRECTED 2026-12-22 (round forty-five): every set opens its own
+    camera, so this never fires in the app; `lidarFloor.previousTake` is the take-to-take comparison now. As written
+    that night: a later take of one open camera used to reuse the first take's scan.
+    It now scans again at Record (the same pause the first take already takes, up to 1.5s; pass
+    `lidarFloorRecheck: false` to turn it off). The FIRST reading still gives the take its distance. Export:
+    `lidarFloor.recheck` (`scan`, `lensHeightOverFirst`, `distanceM`, `distanceOverFirst`, `feetSpotAnkleDepthM`,
+    `sceneGrid`). Scott approved a look at Stop; it is at Record instead because that pause is proven on the phone and a
+    new pause at Stop could collide with the next take being started while the last is read. The first take of an open
+    camera has one look only.
+  - **The athlete's own dumbbells** (`shared/held-object-memory.ts`): a take that boxed a dumbbell, kettlebell or med ball
+    and had a scale adds one reading of its length to `users.bodyModel.heldObjects["dumbbell@15.9kg"]` (server, once per
+    take, 25 readings kept, the middle is the size). Once three takes agree within 8% the phone records what that size
+    says the take's scale is: `calibration.heldObject.learned` (`sizeM`, `takes`, `settled`, `scale`, `overTakeScale`).
+    Nothing is typed. The size is taught by each take's own scale, so it is only as good as the rulers that taught it.
+  - **What to read on the next export:** `feetSpotAnkleDepthM / distanceM` on every LiDAR take (near 1 means the two
+    methods agree; which one sits nearer the OVR's scale decides which leads); `recheck.lensHeightOverFirst` across a
+    session (how much the scan itself scatters with the tripod unmoved); `heldObject.learned.overTakeScale` on the press
+    and row once three takes have taught.
+  - NO FIX: none of this has run on a phone. The Swift change was not compiled here; `verify_build` is its check, and the
+    first export must show `lidarFloor.sceneGrid` and, from the second take of an open camera, `lidarFloor.recheck`.
+  - NO FIX: no take has a saved depth picture yet, so the feet-spot reading has not been held against the OVR. Tried:
+    the method on a made-up flat floor (within 1% at 2 to 4m, both lenses). The next LiDAR takes must record
+    `sceneGrid` and `feetSpotAnkleDepthM` beside an OVR screen.
+  - Tests: `lidar-scene-ruler.test.ts` (22), `shared/held-object-memory.test.ts`,
+    `server/the-camera-learns-the-athletes-dumbbells.itest.ts` (removing the once-per-take check reds it).
+- **SHIPPED 2026-12-22 ON SCOTT'S WORD ("Actually no ship it now"): a per-lift first look for the plate reader, and the
+  app-crop model.** `plateFirstLookInput` (shared/camera-tunables-by-lift.ts): 320 everywhere, 480 on Back Squat and Romanian
+  Deadlift, the two lifts where the plate's reading is recorded only (`plateRulerLeads` 0). The locked look stays 320.
+  `recording.plateReader.seedInput` records the size beside `seedMs` and `seedReads`. The model file is now
+  `forge-equipment-detector-v3-5-yolov8n-t1` (README-plate-reader.md): on the 34 held-back squat plates it finds 9, 25 and 32
+  at 320, 480 and 640 where the file it replaced found 0, 9 and 14.
+  **Bench reads its numbers from this model**, so it was checked first through `plate-ruler.ts` on the five 12-18 bench clips
+  with `plateRulerBias` 0.975: eight reps on all five, range +0.5, -0.6, +1.3, -1.6, +1.6% of the OVR (old file +0.5, +0.7,
+  +1.8, -0.3, +0.8), mean speed +1.2, +1.2, +4.7, -1.3, +4.4%. The 12-18 bench pin reads the old model's stored boxes and
+  does not move. Not run on a phone: the first look's time on Scott's phone is `seedMs / seedReads` on the next squat or RDL.
+
+Standings: Back Squat 1.87% over 31 sets, Romanian Deadlift 7.2% over 29.
+
+**2026-12-21, EVENING: OVERWATCH GIVES EACH FRAME TO THE SOURCE IT TRUSTS MOST, ON EVERY TRACKER; THE BENCH'S PLATE
+CORRECTION; ALL TWENTY 12-18 UPPER-BODY TAKES PINNED. NO TAKE WAS FILMED. NOT RUN ON A PHONE. ON THE BRANCH ONLY UNTIL
+SCOTT FINISHES FILMING LEGS.** Scott: "It needs to be for everything. For every set, every workout, every exercise ... the
+one with the most confidence wins the frame as long as it's correct, it could be a false confidence claim, so ai overwatch
+can help. If they are even confidence they both win, and then how are we learning to get smarter."
+- **The rule** (`client/src/lib/frame-handoff.ts`, pure, shared). A source is the left wrist, the right wrist, the body
+  point under a bar on the back, the object the phone boxed, or an object read off the saved clip. The path is built from
+  each source's offset to the path, so it does not step when a frame changes hands. Per frame: the highest confidence
+  wins; every source within 0.1 of it wins with it (movement averaged by confidence); a frame nobody can place keeps the
+  last position and is marked (`placed: false`), never dropped; what a source moved while nobody saw the load is recovered
+  when it comes back.
+- **False confidence, refused whatever the number says:** a jump faster than 6 m/s since the source's own last sighting;
+  sitting still while a source overwatch is SURE of (0.5+) moved 4cm in the window; outvoted by the middle of three or
+  more (5cm across a 300ms window); and a source on another ruler has to EARN its place: its movement over the take must
+  agree with the path's ruler at 0.6 correlation or it places nothing unless bridging a gap of 1s at most. A source that
+  cannot be measured against the path's ruler at all places nothing. Tests: a plate on the rack at 0.97 and another
+  lifter's dumbbell at 0.97 never win a frame.
+- **Rulers and clocks:** a source measured by another ruler (a plate by its own 45cm, a box in pixels) is brought to the
+  path's ruler from frames where both were sure and moving; a read of the saved clip is lined up by movement within 300ms.
+- **Where it runs.** The camera hook all eight native trackers share builds the record from the phone's frames in picture
+  units (`frame-handoff-native.ts`, `recording.frameHandoff`): each wrist, the boxed object, who won each frame. The bar
+  tracker runs it again in metres with each wrist alone, the shoulders under a bar on the back, the working hand only on
+  a one-arm lift, the phone's box, and the plate reader's track (`frame-handoff-read.ts`, `calibration.frameHandoff`),
+  summarizes the path, and decides by the lift's own `frameHandoffLeads`. Both records carry a per-frame log (what each
+  source read, its confidence, who won), schema declared, so any take from this build on can be run through the rule
+  again offline.
+- **MEASURED ON THE TWENTY 12-18 TAKES, AND IT LEADS ON NO LIFT YET (`frameHandoffLeads` 0 everywhere).** 8 of 8 on all
+  twenty. Bench (plate's track + the stored hands): range +1.9 / +2.5 / +3.9 / +1.8 / +4.2% against the plate alone
+  +3.0 / +3.3 / +4.4 / +2.3 / +3.4%; held out the plate alone is steadier (0.63% against 1.2%), so the plate alone keeps
+  the bench. Press and row: the hands won nearly every frame and the numbers equal the hands' within a point; the
+  dumbbell reads I could build offline (detector on every second frame, the box nearest the wrist) earned their place on
+  2 of 5 press sets and 3 of 10 row sets. By the rule "a change ships only if it improves sets it was not tuned on" it
+  records and does not decide. The offline test had ONE combined hands trace per take (12-18 exports carry no per-wrist
+  heights or confidences), not what the phone will hand the rule.
+- **How it learns** (`frame-handoff-learning.ts`): each lift's trust in a hand and in the object (`handoffHandTrust`,
+  `handoffObjectTrust`, per lift, 1 today) is tried from 0.5 to 1.5 on that lift's sensor-paired takes, replayed from
+  their frame logs, and changes only when it reads them closer on all takes AND held out, three takes up. 0 takes carry a
+  log today; the first build with this change is where it starts. Not built: the script that reads an export's logs into
+  the learner (the learner and its test are).
+- **Bench plate correction: `plateRulerBias` 0.975** (per lift, 1 elsewhere). The plate's own reading ran long on all five
+  sets: +0.6 / +1.1 / +3.1 / +3.4 / +4.1% in the browser run of the app's reader, +3.0 / +3.3 / +4.4 / +2.3 / +3.4% from
+  the stored reads. Held out: 2.46% -> 1.61% (browser), 3.28% -> 0.63% (stored reads). With it the stored reads give range
+  +0.5 / +0.6 / +1.9 / -0.1 / +0.8% and mean +1.3 / -1.2 / +4.9 / -2.4 / +2.4%. **Expected start for the next bench: range
+  about 1 to 2% from the OVR, not 0.** Chosen on the same five sets it is quoted on; the held-out figure is the honest one.
+- **The pin:** `the-upper-body-of-12-18-holds-until-it-is-filmed-again.test.ts` + `upper-body-on-record-2026-12-18.json`:
+  all twenty takes (bench from the plate's reading with the bias, press and row from their stored traces) and the three
+  lifts' settings. The 12-15 pin's bench settings gained `plateRulerBias` (no 12-15 take moved: it multiplies only the
+  plate reader's track, which no 12-15 take has).
+- **Press and row: no number moved.** Press range on the live pipeline 8.4 / 7.0 / -5.8 / 3.1 / 10.6% (spread 6.5 points
+  against a lean of 4.7: scatter, Rule #6); sweeps of height 0.6-1.0 and depth 1.0-1.5 pass the step gate at 8.57% ->
+  8.36-8.53% over 22 sets and were not applied (0.2 points for a re-record of 22 ledger rows; apply with the next press
+  round). Row range 2.6% average with no lean.
+- Tests: `frame-handoff.test.ts` (37: the rule, false confidence, rulers and clocks, the five bench sets, the native
+  record, the schema, the wiring), `frame-handoff-learning.test.ts` (5). Six mutations caught (even margin, jump check,
+  outvote, unmeasured placing, offset recovery, the earned line).
+- **The press is at its floor with the rulers it has, and the dumbbell itself is the next ruler.** Tried on the five
+  12-18 presses: height 0.6-4, shoulder 0.6-1.2, depth 1-3, 3D 0.05-0.12 (best 8.57% -> 8.33% over 22 sets: the ruler
+  settings are saturated); each ruler against the scale the OVR requires (depth +31.7% spread 4.1, LiDAR -14.3% spread
+  4.5, 3D +7.1% spread 6.8: every ruler moves the same way set to set); the 3D wrist depth above and below the shoulders,
+  the LiDAR distance and the foreshortening ratio (none follows the error). What does: the detector's box around the
+  dumbbell near each wrist, read off the saved clips, at the scale the OVR requires is 14.2 / 15.7 / 15.8 / 15.7 /
+  14.9cm, the same object within 4%. As a ruler with its size taken from the other four sets the five read +9.3 / -3.5 /
+  -4.3 / -3.5 / +3.0% (4.7% average against 7.0% live). On the left-arm rows (side-on) it is 25.3 / 25.5 / 24.1 /
+  24.9cm; the right-arm rows have almost no boxes. That was the detector on the clips, not the phone's. Every bar take
+  now records the PHONE'S box (`calibration.heldObject`: long and short edge in pixels, spread, and metres at the take's
+  scale; `held-object-size.ts`; votes in nothing).
+- NO FIX: the dumbbell as a ruler on the press. Tried: the sum above with the clip detector (4.7% held out against
+  7.0%). The next press export must carry `calibration.heldObject` on each set; `longEdgePx` times the scale the OVR
+  requires must agree across the sets within about 4% before a learned dumbbell size may vote.
+- NO FIX: the rule deciding a set's numbers. Tried: the twenty 12-18 takes offline; it matched and did not beat the
+  current readings (figures above). The next upper-body export carries `calibration.frameHandoff` with each wrist's own
+  height and confidence and the phone's own box on every frame; score `handoff` against `before` and the OVR per lift,
+  and switch `frameHandoffLeads` on for a lift only where it is closer held out.
+- NO FIX: the rule in metres on the seven trackers that are not the bar tracker. Tried: nothing in metres; they record it
+  in picture units from the shared hook. Each needs its own source list (a jump's hip, a throw's ball) wired in its dialog;
+  the next export's `recording.frameHandoff` on a jump shows what the wrists and the box read there.
+- NO FIX: proof on a phone. Nothing here has run on one. The next take's debug console line starting "frame handoff:"
+  and `recording.frameHandoff.report` are the first check.
+
+**2026-12-21, LATER STILL: THE SPOTTER LOCK, AND 61 ROW FRAMES IN ROBOFLOW (Scott: "Build three from before then build the
+spotter lock and test it"). NO TAKE WAS FILMED. NOT RUN ON A PHONE.**
+- **The spotter lock** (`client/src/lib/the-lifter-among-several-people.ts`, shared, all eight trackers). When two or more
+  people have their hands on the object and follow it (holding on at least half their measured frames, hand height moving
+  with the object's, correlation 0.7 or more, at least 15 frames), hand travel cannot tell them apart. The lifter is then
+  the one UNDER the bar: shoulders at or below the hands (median reach 0.4 of the object's size or less), against a person
+  whose shoulders are a full object size or more above their hands. It acts only when the bar has someone under it AND
+  someone over it; two people both under, or both over, fall back to hand travel as before. Nothing is refused.
+- Recorded on every take with several people: `recording.bodiesInView.afterTheTake.handsAtTheBar`, `.decidedBy`
+  ("hand_travel" or "under_the_bar"), and per person `followsTheObject` and `shouldersOverHands` (schema declared).
+- Tested on synthetic frames only (six cases in `the-lifter-among-several-people.test.ts`: the phone followed the spotter
+  and is swapped back, the phone followed the lifter and nothing is swapped, hands-off spotter, two under one bar, a lone
+  deadlifter, no object). Two mutations caught (lock off: 2 fail; thresholds removed: 3 fail). Every threshold is a first
+  guess. NO FIX for proof on a real spotter: no clip on record has a second person with hands on the bar (tried: the
+  twenty 12-18 clips, none has one). The next bench filmed with a spotter's hands on the bar is the test; read
+  `afterTheTake.decidedBy` and the rep count on it.
+- **Row dumbbell frames.** 61 frames from the ten 12-18 row clips, each with one box around the whole dumbbell, are in the
+  Roboflow project forge-equipment-detector-v3 under the tag `row-2026-12-18-to-check` (two uploads: 38 then 23, every one
+  uploaded and annotated; two boxes that touch the right edge of the picture were trimmed to it by Roboflow). The first 38
+  were boxed by machine and kept by eye (side-on, both heads visible). The other 23 were boxed by hand on a 40-pixel grid
+  and checked on a sheet with the boxes drawn: 15 of them are the dumbbell in hand against the black shirt, the view the
+  detector misses. Not among them: end-on views with one head hidden (two candidates were left out because the far head
+  could not be seen). No training run was started: Scott checks the boxes first, and a run uses his Roboflow credits. A
+  new model ships only if it holds the held-out photo numbers (plate 0.994, barbell 1.013 box size).
+- The per-frame handoff between each wrist and the plate is still not built (NO FIX line in the entry below stands for
+  that half).
+
+**2026-12-21, LATER: PRESS AND ROW (Scott: "Build press and row"). NO TAKE WAS FILMED; MEASURED ON THE 12-18 EXPORT, THE
+EARLIER EXPORTS AND THE SAVED CLIPS. NOT RUN ON A PHONE.**
+
+What was wrong, measured:
+- **Press, scale.** LiDAR leads the scale. Its learned correction for the press was learned on 0.5x takes, where LiDAR
+  read 22-32% under the scale the OVR requires. On the five 1x sets of 12-18 it read 9-21% under, the 0.5x correction
+  was applied anyway, and the range read +13.1 / +13.0 / -0.5 / +8.5 / +15.8%.
+- **Every upper-body lift, mean speed.** A rep's range is read off the raw points; its mean speed divided the
+  SMOOTHED travel by the drive time, and the smoothed travel ran 3.2-6.7% longer than the range on all twenty 12-18
+  takes (the smoother overshoots each turning point). The OVR's mean is its own range over its own time.
+- **Row.** Range is within 6.7% on all ten 12-18 sets (average 2.6%). The left arm's mean read +9.9 / +15.4 / +1.2 /
+  +17.6 / +9.1%.
+
+What is built:
+- **A learned LiDAR version belongs to one lens** (`LidarLens`, `lidarLensOf`, `shared/lidar-learning.ts`). A reading
+  takes the version learned through its own lens when the lift has one, the lift's other version when it has none.
+  The learner (`lidar-learning-score.ts`) teaches a lift from the takes filmed through its newest take's lens. Ledger
+  rows carry `lidarLens` from 12-18; a LiDAR row without it is a 0.5x take (`lidarLensOfRow`). The three places the
+  phone applies a version pass the take's lens (bar dialog, jump dialog, `lidar-floor-witness.ts`).
+  `lidar-dumbbell-shoulder-press-v2` (1x, bias -0.1221) was adopted by the learner: the five 12-18 sets read
+  +8.4 / +7.0 / -5.8 / +3.1 / +10.6% (average 10.17% -> 7.01%; 8.62% held out). Press standing 9.29% -> 8.56% over 22
+  sets. Nothing else adopted: bench, squat, RDL and row all HOLD.
+- **`driveDistanceFromRaw`** (per-lift switch; 1 on Bench Press, Dumbbell Shoulder Press, Single-Arm Dumbbell Row; 0
+  shared and on the legs): the mean's distance is read off the raw points. Reps and ranges do not move. Mean error
+  against the OVR, before -> after:
+  - bench from the plate, five 12-18 clips: +9.0 / +6.3 / +12.3 / +6.0 / +9.4% -> +3.8 / +2.5 / +7.4 / +1.2 / +4.7%
+  - bench from the hands, six earlier sets: average 12.37% -> 9.20% (five closer, one further)
+  - press, five 12-18 sets at the shipped scale: +19.7 / +14.6 / +4.7 / +14.8 / +21.0% -> +14.7 / +9.6 / 0.0 / +9.3 / +16.2%
+  - press, six earlier sets: average 11.50% -> 10.06% (four closer, two further)
+  - row, ten 12-18 sets: average 6.93% -> 5.63%, lean +4.9% -> +0.5%; fourteen earlier sets: 26.42% -> 24.19%
+  The peak moves with it where it was capped at a multiple of the mean.
+
+Works, do not touch: the legs keep the smoothed travel (pinned by the legs test). The row's scale (working-hand ratio).
+
+Known not to work, do not try again:
+- A LiDAR version for the row at 1x (+0.1289): 2.60% -> 10.53% held out. The working-hand scale already takes LiDAR's
+  +8 to +19% at the feet out.
+- The dumbbell's box as a ruler or a depth cue: the box changes size as the dumbbell turns (about 1.4x between the
+  bottom and the top of a left-arm row), and a dumbbell has no standard size.
+- The clip reader's detector on the row: it boxed a dumbbell at 0.25+ on 84 of 210, 5 of 260 and 80 of 203 reads of
+  three row clips. On the press it boxes them on every read, with the rack's dumbbells beside them.
+- Press ruler steps through the gate after v2: 3D 0.1 / 0.15 / 0.25, shoulder 0.4, height 0.4 do not ship; height 0.8
+  (8.57% -> 8.38%) and depth 1.2 (8.57% -> 8.51%) may ship and were left for a filmed take.
+
+Tests re-recorded, each with its reason in the file: the 12-15 upper-body pin (all eight takes: reps and range
+unchanged, mean down 0.01-0.04, peak down 0.01-0.06), the five 12-18 press ledger rows, the press standing, the 10-30
+bench pins (0.84 / 1.18 -> 0.82 / 1.16, 0.93 / 1.38 -> 0.90 / 1.36), round forty (bench mean -6.5%, press mean -3.3%
+of the sensor, were inside 3%) and round forty-one (bench set 2 mean 7.2%, was inside 4%). The 11-06 and 11-10 tests
+replay their claims on the smoothed travel they were made on.
+
+- NO FIX: the row's left-arm mean still reads +3.3 / +9.8 / -4.0 / +13.4 / +4.3% (sets 3 and 7 near +10%). Tried: the
+  rep windows against the raw trace (they match: the stored trace itself goes bottom to top in 0.40-0.475s on set 3
+  where the OVR's range over mean is 0.477s), the trace's confidence (0.81, no fills), the two arms' pairing with the
+  OVR (range fits only the pairing in use). Measured: left-arm drive time is 0.89-1.03 of the OVR's, right-arm
+  1.02-1.11. The next take must record the OVR's per-rep times for the left arm, so the camera's window can be held
+  against the sensor's rep by rep.
+- NO FIX: the last row rep runs into standing up on 4 of 10 sets (64-69cm over 0.72-0.91s). Tried: leaving it out of
+  the set by hand: right sets 6 / 8 / 10 go -9.3 / 0.0 / -1.8% -> -2.8 / +4.4 / +4.5% and left set 1 +9.9 -> +15%, two
+  better and two worse, so no rule was written. The next take must record where the dumbbell stops rising at the top
+  of pull 8 (the OVR's rep 8 time would give it).
+- NO FIX: the row's dumbbell in hand is missed by the detector. Tried: the clip reader's model on three row clips
+  (above). Measured: 5-84 of 203-260 reads. Needs about 60 of Scott's own row frames labelled and a retrain; no take
+  needs to record anything new, the 12-18 clips hold the frames.
+- NO FIX: the per-frame handoff between each wrist and the plate. Tried: nothing; the bench now reads from the plate
+  for the whole set. (The spotter lock was built later the same day, see the entry above.)
+
+
+**2026-12-21: THE PLATE IS ITS OWN RULER ON THE BENCH. BUILT ON THE FIVE 12-18 BENCH CLIPS, NOT RUN ON A PHONE.** Scott:
+"build everything, then test it and see if you can get numbers down toward 0% from OVR, then upload once." No take was filmed.
+- **What was wrong.** On the phone the detector runs only on searches and Vision's tracker carries the box between them, loosely
+  (the box's size swings 2x in a set, the 12-20 entry below), and one plate per frame is kept. The hands hide at the chest. So
+  the bench's bar path came from guessed wrists and its scale from body rulers: -19.6 / +1.4 / +36.9 / -21.5 / +9.4% range on
+  the five 12-18 sets, set 4 counted 7 of 8.
+- **What is built.** A plate reader on the SAVED 720p clip, in the web view, like the second and third skeletons
+  (`plate-reader.ts`, `plate-reader-runner.ts`; model `client/public/models/plate-reader.onnx`, a YOLOv8n from our Roboflow
+  project, see its README; no Swift change). Pass 1 reads the whole picture at 320 on every fourth frame and finds the plate
+  that MOVES (a rack's plates rest; the bar's plate travels). Pass 2 reads a square around that plate on every frame, coarse to
+  fine. `plate-ruler.ts` follows the plate, takes its TOP EDGE as the bar and its own 45cm height as the ruler (height fitted
+  against position on whole-box frames, so a plate that changes size as it rises is handled), drops stretches where the box
+  left the plate (a passer-by, the re-rack) and smooths read-to-read jitter where reads are a frame apart.
+- **What it reads, through the app's own rep code.** In headless Chromium running the app's reader on the five clips: 8 of 8
+  on all five; range +1.1 / +0.6 / +4.1 / +3.1 / +3.4%. From every second frame +1.9 to +5.8%; from every fourth -2.9 to +0.4%;
+  all 8 of 8. Mean speed +6 to +13% at full rate.
+- **Cut short (the slow-phone case), in the same browser with 34s per clip:** pass 1 finished, pass 2 did not, so the path was
+  built from pass 1 alone: +0.3 / -4.3 (7 of 8) / -3.0 / -3.3 / -12.1% (one rep read 24cm). Weaker than the full read. Set 2's
+  plate was followed on 56% of reads, under the 60% line, so there the hands' reading would have stood. A read whose pass 1
+  did not reach the end of the clip is never used (`coversWholeTake`).
+- **Who decides.** `plate-ruler-read.ts`: both readings are summarized and recorded on every lift with plates on a bar
+  (`calibration.plateRuler`: plate and hands reps, range, mean, peak, which acted, why). The set's numbers come from the plate
+  only where the lift's own record says so (`plateRulerLeads`, Bench Press 1, every other lift 0) AND the read earned the take
+  (followed on 60% of reads, travelled 0.3 plate heights, and not short of the logged count when the hands met it). Otherwise
+  the hands' reading stands exactly as before. `recording.plateReader` records how much was read and how long it took.
+- **WORKS, do not touch:** following the moving plate; top edge + own height as ruler; the two-pass read.
+- **Bug found by the cut-short test, fixed:** pass 1's boxes are 72-105px wide for one plate from read to read, and the
+  follower's 15% width line lost the plate as it left the rack on set 4 (no track at all). Pass 1's reads are followed with a
+  35% line (`COARSE_FOLLOW_WIDTH_FRACTION`); pass 2's keep 15%.
+- **KNOWN NOT TO WORK, do not retry:** depth from the box's size frame by frame (too noisy, made every set worse); a median
+  over reads more than a frame apart (cuts real travel: -3 to -6% at half rate); the box CENTRE as the bar (the knees hide the
+  bottom of the plate; the top edge stays in view).
+- **Caveats, plainly.** The thresholds were chosen looking at these same five sets, all one session, one camera spot: there is
+  no held-out bench with video. The browser here read 8 frames a second; a phone's rate is unknown, and the take waits at most
+  20s for it after Apple's read where the plate leads (`PLATE_READER_BUDGET_MS`) and 6s where it only records, so a phone
+  may build from fewer reads than the full test did. The model is
+  not the phone's CoreML model. Squat and RDL run the reader and record both readings; nothing acts there.
+- **NEXT, read on Tuesday's bench export first:** `recording.plateReader` (seedReads, regionReads of readsPlanned, regionMs,
+  cutShortByBudget, builtFrom) and `calibration.plateRuler` (acted, because, plate vs hands) against the OVR.
+- NO FIX: bench mean speed reads +6 to +13% from the plate at full rate. Tried: the size fit on and off (0.3 points), the
+  jitter filter (range -2.5 points, mean -1). Measured: each rep's time window reads 0.42-0.44s against the OVR's 0.45-0.46s,
+  about one 37ms frame short, with the last rep of each set running on into the rack (42-45cm against 37). The next take must
+  record the OVR's per-rep durations (range over mean per rep) so the window's start and end can be placed against them.
+- NO FIX: the per-frame handoff between wrists and plate with each wrist judged alone, the spotter test for the lifter, the
+  dumbbell lock for press and row, and the row's detector frames were in the plan agreed 2026-12-20 and are not built. Tried:
+  nothing yet; the bench plate reader took the day. The next takes need nothing new recorded for these: the 12-18 press and
+  row clips are enough to build and score them.
 
 **2026-12-20: THE PLATE FILLING THE BENCH'S HAND GAPS WAS TRIED ON ALL FIVE 12-18 SETS AND DOES NOT SHIP.** Scott's frame-by-frame
 idea: where both skeletons lose the hand, the plate carries the bar, moved onto it by its offset from the hands on clearly seen

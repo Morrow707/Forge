@@ -110,6 +110,12 @@ describe("the count-trim removes surplus and never a set", () => {
     // open segmenter item and is recorded with the take's -25% SCALE error, which is the bigger
     // fault on it; see docs/camera-tracking-notes.md "Round twelve".
     "ovr-2026-11-09-export.json:2026-11-09 Romanian Deadlift set 1": 7,
+    // 2026-12-21, set 2 of the squat and the RDL: a second person stood in the picture and walked
+    // across in front of the lifter mid-set (Scott, on purpose for neither; "we failed horribly").
+    // The stored trace followed the other person for part of the take, so reps are missing from the
+    // trace itself. Recorded with the take; see docs/camera-tracking-notes.md "Round forty-three".
+    "ovr-2026-12-21-export.json:2026-12-21-back-squat-set-2": 3,
+    "ovr-2026-12-21-export.json:2026-12-21-romanian-deadlift-set-2": 6,
     // and bench set 3: the phone counted 8 on the lowerings; the presses count 7, the slow last
     // one (66cm, 2.6x the median duration) dropped by the same edge rule as the 10-06 bench's.
     "ovr-2026-10-30-export.json:2026-10-30 Bench Press set 3": 7,
@@ -152,6 +158,12 @@ describe("the count-trim removes surplus and never a set", () => {
     // The left wrist alone reads that take at 6 steady reps; the new per-wrist record (ly/ry) is
     // what lets the next take be read from the seen side (chooseBarTrack).
     "ovr-2026-12-18-export.json:2026-12-18-bench-set-4": 7,
+    // Round forty-five (2026-12-22, the bench in a jacket): set 2 saved 3 of 8 as filmed. The phone
+    // read the plate from stale pictures and took a 3-rep plate reading over the hands; the stored
+    // trace is what was saved. Fixed as a rule the same day (548dd36d: the plate reading has to meet
+    // the count before it leads); whether the phone's stale plate pictures are cured is not proven
+    // until the next bench is filmed.
+    "ovr-2026-12-22-export.json:2026-12-22-bench-set-2": 3,
   };
 
   it.each(

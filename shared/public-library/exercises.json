@@ -4493,7 +4493,7 @@
    "Explosively throw the ball from the chest to a wall or partner, catching the return and resetting immediately for the next rep."
   ],
   "caution": null,
-  "camera": "none",
+  "camera": "jump",
   "validatedMovementSlug": null,
   "inSportPrograms": [
    "baseball",
@@ -4526,7 +4526,7 @@
    "Load the ball behind the head and throw it forward and down (or up against a wall) with full-body extension, explosive overhead power, not a strict press."
   ],
   "caution": null,
-  "camera": "none",
+  "camera": "jump",
   "validatedMovementSlug": null,
   "inSportPrograms": [
    "volleyball",
@@ -4565,7 +4565,7 @@
    "Do the full set on one side, then turn around and do the same number on the other, the prescription is per side."
   ],
   "caution": null,
-  "camera": "none",
+  "camera": "bar",
   "validatedMovementSlug": null,
   "inSportPrograms": [
    "baseball",
@@ -4601,7 +4601,7 @@
    "Trains the hip-shoulder separation baseball hitting and throwing both rely on, let the legs and hips start the throw, not the arms."
   ],
   "caution": null,
-  "camera": "none",
+  "camera": "bar",
   "validatedMovementSlug": null,
   "inSportPrograms": [
    "baseball",

@@ -215,7 +215,8 @@ describe("the phone records what overwatch measured, and nothing decides on it",
   it("is declared in the diagnostics schema, so zod does not strip it on save", () => {
     const schema = fs.readFileSync(path.join(process.cwd(), "shared/schema.ts"), "utf8");
     const lock = schema.slice(schema.indexOf("const objectLockDiagnosticsSchema"), schema.indexOf("export const trackingDiagnosticsSchema"));
-    expect(lock).toContain("frames: overwatchFrameLogSchema.optional()");
+    // Since 2026-12-22 the log may also arrive packed, so the field is a union that still holds the plain form.
+    expect(lock).toMatch(/frames: z\.union\(\[overwatchFrameLogSchema, packedOverwatchFrameLogSchema\]\)\.optional\(\)/);
     expect(schema).toMatch(/const overwatchFrameLogSchema = z\.object\(\{\s*v: z\.number\(\),\s*f: z\.array/);
     expect(schema).toMatch(/overwatch: z\s*\.object\(\{\s*version: z\.string\(\)/);
   });

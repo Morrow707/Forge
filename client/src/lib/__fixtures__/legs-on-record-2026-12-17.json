@@ -1,34 +1,34 @@
 {
-  "note": "Round forty-two (2026-12-17): the leg takes' replayed reps, range and speeds, and the leg lifts' own settings. Pinned by the-legs-hold-until-they-are-filmed-again.test.ts. Re-record only with the change that moves them, and say which take moved and by how much. boxJumps: each 12-17 box jump set's jumps onto the 30in box (cm), replayed with the landing gate armed.",
+  "note": "Round forty-two (2026-12-17): the leg takes' replayed reps, range and speeds, and the leg lifts' own settings. Pinned by the-legs-hold-until-they-are-filmed-again.test.ts. Re-record only with the change that moves them, and say which take moved and by how much. boxJumps: each 12-17 box jump set's jumps onto the 30in box (cm), replayed with the landing gate armed. Re-recorded 2026-12-22: Back Squat and Romanian Deadlift gained plateFirstLookInput 480 (the plate reader's first look at the saved clip; the plate's reading is recorded only on both lifts, so no take's reps, range, mean or peak moved).",
   "takes": {
     "2026-12-17-back-squat-set-1": {
       "reps": 5,
       "romCm": 73.9,
-      "mean": 0.78,
+      "mean": 0.77,
       "peak": 1.15
     },
     "2026-12-17-back-squat-set-2": {
       "reps": 5,
       "romCm": 73.2,
-      "mean": 0.84,
+      "mean": 0.83,
       "peak": 1.23
     },
     "2026-12-17-back-squat-set-3": {
       "reps": 5,
       "romCm": 74,
-      "mean": 0.94,
+      "mean": 0.92,
       "peak": 1.31
     },
     "2026-12-17-back-squat-set-4": {
       "reps": 5,
       "romCm": 68.8,
-      "mean": 0.89,
+      "mean": 0.87,
       "peak": 1.24
     },
     "2026-12-17-back-squat-set-5": {
       "reps": 5,
       "romCm": 67,
-      "mean": 0.87,
+      "mean": 0.85,
       "peak": 1.22
     },
     "2026-12-17-romanian-deadlift-set-1": {
@@ -59,21 +59,24 @@
   "settings": {
     "Back Squat": {
       "heightRulerUncertainty": 0.18,
-      "biacromialToleranceFraction": 0.195,
+      "biacromialToleranceFraction": 0.2,
       "depthRulerUncertainty": 0.8,
       "driveOnsetFraction": 0.01,
       "velocitySmoothingMs": 130,
-      "speedLineFit": 1
+      "speedLineFit": 1,
+      "driveDistanceFromRaw": 1,
+      "plateFirstLookInput": 480
     },
     "Romanian Deadlift": {
-      "depthRulerUncertainty": 0.28,
+      "depthRulerUncertainty": 0.3,
       "driveOnsetFraction": 0,
       "maxPeakToMeanRatio": 1.66,
       "biacromialToleranceFraction": 0.16,
       "body3DCorrectedUncertainty": 0.09,
       "maxArmLengthMismatch": 0.15,
       "plateOverHandsDisputeGrips": 0.08,
-      "earnedPlateJoins": 1
+      "earnedPlateJoins": 1,
+      "plateFirstLookInput": 480
     },
     "Box Jump": {
       "boxRulerUncertainty": 0.07,

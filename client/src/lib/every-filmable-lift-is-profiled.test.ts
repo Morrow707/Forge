@@ -30,6 +30,7 @@ import {
   postureForExercise,
   romBucketForExercise,
 } from "./exercise-camera-profile";
+import { resolveTrackingMode } from "./resolve-tracking-mode";
 
 const SEED = path.resolve(__dirname, "../../../server/seed.ts");
 
@@ -52,6 +53,24 @@ const JUMP_TRACKED = new Set([
   "Lateral Bound",
 ]);
 
+// Filmed by the med ball tracker (added 2026-12-22): release speed of a thrown ball, no bar path.
+const MED_BALL_TRACKED = new Set([
+  "Med Ball Chest Pass",
+  "Med Ball Overhead Throw",
+  "Medicine Ball Rotational Throw",
+  "Medicine Ball Scoop Toss",
+  "Rotational Med Ball Scoop Throw",
+  "Med Ball Kneeling Chest Pass",
+  "Med Ball Running Chest Pass",
+  "Med Ball Kneeling Overhead Throw",
+  "Med Ball Kneeling Overhead Mini Throws to Wall",
+  "Med Ball Approach Overhead Throw",
+  "Med Ball Drop to Overhead Throw",
+  "Med Ball High Drop to Overhead Throw",
+  "Med Ball Altitude Drop to Overhead Throw",
+  "Med Ball Partner High Drop to Overhead Throw",
+]);
+
 // KNOWN GAP, recorded rather than silently filled: a hip thrust has no ROM bucket, so its rep
 // gate is DEFAULT_MIN_ROM_FRACTION. It may well be the right number -- a thrust's travel is
 // short -- but nobody has filmed one beside the sensor, and Scott's instruction on the posture
@@ -68,7 +87,8 @@ describe("every filmable lift is profiled", () => {
     // has stopped working.
     // 53 since 2026-11-22: the library review merged Standing Long Jump into Broad Jump, which
     // is the filmed name now.
-    expect(names.length).toBe(53);
+    // 67 since 2026-12-22: fourteen med ball throws the library already held (Scott's ask).
+    expect(names.length).toBe(67);
     for (const junk of ["Clamshell", "Barbell Curl", "Overhead Tricep Extension", "Foam Roll Quads"]) {
       expect(names).not.toContain(junk);
     }
@@ -82,7 +102,15 @@ describe("every filmable lift is profiled", () => {
     }
   });
 
-  const barPath = names.filter((n) => !JUMP_TRACKED.has(n));
+  const barPath = names.filter((n) => !JUMP_TRACKED.has(n) && !MED_BALL_TRACKED.has(n));
+
+  it("films every med ball throw with the med ball tracker, and never the slam", () => {
+    for (const name of MED_BALL_TRACKED) {
+      expect(names).toContain(name);
+      expect(resolveTrackingMode("full", { exerciseName: name })).toBe("med_ball");
+    }
+    expect(names).not.toContain("Medicine Ball Slam");
+  });
 
   it.each(barPath)("%s has a rep gate that is not the bare default", (name) => {
     if (NO_ROM_BUCKET_YET.has(name)) {

@@ -19,7 +19,7 @@ const ONE_DECIMAL = 1;
 // from before LiDAR 0.9 further (24.01% against 22.68% as filmed); the cost is in the press's evidence.
 const HALF_A_POINT = 1.5;
 const ROW_SHOULDER_STEP = 0.25;
-const PRESS_3D_STEP = 0.07; // 0.07 after round thirty-seven (2026-12-11); 0.06 after round thirty-six (press 3D 0.06); 0.045 before; 0.045 after round thirty-three
+const PRESS_3D_STEP = 0.08; // 0.08 after round forty-five (2026-12-22, press 3D 0.08); 0.07 before; 0.07 after round thirty-seven (2026-12-11); 0.06 after round thirty-six (press 3D 0.06); 0.045 before; 0.045 after round thirty-three
 const ROW_RIGHT = "2026-11-24-single-arm-dumbbell-row-right-set-4";
 const ROW_LEFT = "2026-11-24-single-arm-dumbbell-row-left-set-4";
 const PRESS = "2026-11-24-dumbbell-shoulder-press-set-4";
@@ -28,9 +28,9 @@ const ROW_RIGHT_AS_FILMED = 0.13;
 const ROW_LEFT_AS_FILMED = 2.64;
 const PRESS_AS_FILMED = 22.68;
 /** Through the live pipeline after this round's steps. */
-const ROW_RIGHT_LIVE = -0.24; // -0.43 before round forty-three's row depth 0.85; -1.24 before the step gate (row depth 0.8); -0.9 before round forty-one's 3D 0.196; -1.3 before round thirty-three's depth 0.65; -1.78 before round thirty-two's depth 0.6; -1.45 before round thirty-one's 3D 0.198
-const ROW_LEFT_LIVE = 0.6; // 0.54 before round forty-three's row depth 0.85; 0.28 before the step gate; +0.7 before round forty-one; +0.57 before round thirty-three; +0.41 before round thirty-two; +0.83 before round thirty-one
-const PRESS_LIVE = 22.58; // 22.7 before round forty-three's press height 0.42; 23.63 before the step gate (press shoulder floor 0.8); 23.63 after round forty-one (press depth 0.8); 24.01 after round thirty-seven (press 3D 0.07); 23.1 after round thirty-six (press 3D 0.06); 21.95 before; 22.3 before round thirty-three's 3D 0.045
+const ROW_RIGHT_LIVE = -0.08; // -0.08 after round forty-five (2026-12-22, row depth 0.9); -0.24 before; -0.43 before round forty-three's row depth 0.85; -1.24 before the step gate (row depth 0.8); -0.9 before round forty-one's 3D 0.196; -1.3 before round thirty-three's depth 0.65; -1.78 before round thirty-two's depth 0.6; -1.45 before round thirty-one's 3D 0.198
+const ROW_LEFT_LIVE = 0.65; // 0.65 after round forty-five (2026-12-22, row depth 0.9); 0.6 before; 0.54 before round forty-three's row depth 0.85; 0.28 before the step gate; +0.7 before round forty-one; +0.57 before round thirty-three; +0.41 before round thirty-two; +0.83 before round thirty-one
+const PRESS_LIVE = 23.21; // 23.21 after round forty-five (2026-12-22, press 3D 0.08); 22.58 before; 22.7 before round forty-three's press height 0.42; 23.63 before the step gate (press shoulder floor 0.8); 23.63 after round forty-one (press depth 0.8); 24.01 after round thirty-seven (press 3D 0.07); 23.1 after round thirty-six (press 3D 0.06); 21.95 before; 22.3 before round thirty-three's 3D 0.045
 const AS_FILMED: Record<string, number> = { [ROW_RIGHT]: ROW_RIGHT_AS_FILMED, [ROW_LEFT]: ROW_LEFT_AS_FILMED, [PRESS]: PRESS_AS_FILMED };
 const LIVE_AFTER: Record<string, number> = { [ROW_RIGHT]: ROW_RIGHT_LIVE, [ROW_LEFT]: ROW_LEFT_LIVE, [PRESS]: PRESS_LIVE };
 const ROUND_29_EVIDENCE_HEAD = "2026-11-24, round twenty-nine";

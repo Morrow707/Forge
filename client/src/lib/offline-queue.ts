@@ -31,6 +31,29 @@ import { App } from "@capacitor/app";
 // server, retried automatically once the connection comes back.
 
 const DAY_CACHE_PREFIX = "forge:day-cache:";
+// The same string as QUERY_CACHE_STORAGE_KEY in queryClient.ts, typed here because that module
+// imports this one's neighbours; a test holds the two equal.
+const SAVED_QUERY_CACHE_KEY = "forge-query-cache";
+
+/** What is filling the small store, largest first, for the debug console when a write is refused. */
+export function storageUsageSummary(top = 6): string {
+  try {
+    const sizes: [string, number][] = [];
+    let total = 0;
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i);
+      if (!key) continue;
+      const bytes = (localStorage.getItem(key) ?? "").length + key.length;
+      total += bytes;
+      sizes.push([key, bytes]);
+    }
+    sizes.sort((a, b) => b[1] - a[1]);
+    const kb = (n: number) => `${Math.round(n / 1024)}KB`;
+    return `${kb(total)} in ${sizes.length} keys: ${sizes.slice(0, top).map(([k, n]) => `${k.slice(0, 40)} ${kb(n)}`).join(", ")}`;
+  } catch {
+    return "storage could not be read";
+  }
+}
 const PENDING_LOGS_KEY = "forge:pending-logs";
 
 export function dayCacheKey(assignmentId: string, programDayId: string, date: string) {
@@ -143,13 +166,22 @@ function trySetQueue(entries: PendingLog[]): boolean {
  * right trade: a lost day cache means a screen renders empty until the
  * connection comes back, a lost log means a workout the athlete actually
  * did never reaches the server. */
+/** Clears what is kept only to paint screens sooner (day snapshots, the saved query cache), for a
+ *  caller outside this module that needs the room for something that cannot be made again: the
+ *  video queue's pointer to a clip on disk. True when anything was removed. */
+export function clearSavedScreens(): boolean {
+  return evictDayCaches();
+}
+
 function evictDayCaches(): boolean {
   let removedAny = false;
   try {
     const keys: string[] = [];
     for (let i = 0; i < localStorage.length; i++) {
       const key = localStorage.key(i);
-      if (key?.startsWith(DAY_CACHE_PREFIX)) keys.push(key);
+      // The saved query cache is the same kind of thing: screens it lets the app paint before
+      // the network answers. It refills by itself and is worth less than a set waiting to send.
+      if (key?.startsWith(DAY_CACHE_PREFIX) || key === SAVED_QUERY_CACHE_KEY) keys.push(key);
     }
     for (const key of keys) {
       localStorage.removeItem(key);
@@ -237,7 +269,17 @@ export function queueLog(dayKey: string, url: string, payload: unknown): Pending
   // re-queued through the inline path below, which is exactly what it was before.
   if (pendingLogFilesSupported()) {
     const fileEntry: PendingLog = { ...entry, payload: null, payloadFile: pendingLogFilePath(entry.id) };
-    if (trySetQueue([...others, fileEntry])) {
+    // The pointer is a few hundred bytes. If even that is refused the store is full of things kept
+    // only to paint screens faster, so those go and the pointer is tried again BEFORE falling back
+    // to the inline path, which can only fit a camera set by cutting its trace out (2026-12-22:
+    // Scott's phone did exactly that mid-session with nothing wrong but a full cache).
+    let pointerStored = trySetQueue([...others, fileEntry]);
+    if (!pointerStored) {
+      logDebug("SAVE", `queue pointer refused; storage holds ${storageUsageSummary()}`);
+      pointerStored = evictDayCaches() && trySetQueue([...others, fileEntry]);
+      logDebug("SAVE", pointerStored ? "queue pointer stored after clearing saved screens" : "queue pointer still refused after clearing saved screens");
+    }
+    if (pointerStored) {
       forgetFiles(replaced);
       const write = writePendingLogFile(entry.id, payload)
         .then(() => true)

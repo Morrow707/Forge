@@ -2350,6 +2350,7 @@
   "How This Screen Works": "Cómo funciona esta pantalla",
   "How athletes will see it": "Cómo la verán los atletas",
   "How did that set feel? (RPE / RIR)": "¿Cómo se sintió esa serie? (RPE / RIR)",
+  "How did set {number} feel? (RPE / RIR)": "¿Cómo se sintió la serie {number}? (RPE / RIR)",
   "How far the bar drifted from a straight vertical line, per tracked set.": "Cuánto se desvió la barra de una línea vertical recta, por serie con seguimiento.",
   "How it should be cited (optional)": "Cómo se debe citar (opcional)",
   "How long is video kept?": "¿Cuánto tiempo se guardan los videos?",
@@ -7661,5 +7662,10 @@
   "When a coach assigns the program, Forge shows each athlete the version for their position.": "Cuando un entrenador asigna el programa, Forge muestra a cada atleta la versión de su posición.",
   "Each {kind} version on its own page:": "Cada versión según {kind}, en su propia página:",
   "Range of motion {amount} {unit} less than last time ({when})": "Rango de movimiento {amount} {unit} menos que la última vez ({when})",
-  "Range of motion {amount} {unit} more than last time ({when})": "Rango de movimiento {amount} {unit} más que la última vez ({when})"
+  "Range of motion {amount} {unit} more than last time ({when})": "Rango de movimiento {amount} {unit} más que la última vez ({when})",
+  "Recent": "Recientes",
+  "Kept ({count})": "Guardadas ({count})",
+  "KEPT: failures, held or queued saves, every video result. {count} lines, newest last.": "GUARDADAS: fallos, guardados retenidos o en cola, cada resultado de video. {count} líneas, la más nueva al final.",
+  "Depth: on": "Profundidad: sí",
+  "Depth: off": "Profundidad: no"
 }

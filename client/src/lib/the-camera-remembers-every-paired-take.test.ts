@@ -93,9 +93,10 @@ describe("the witness memory", () => {
     });
   });
 
-  it("says the Back Squat has never had an object of known size in its scale (Rule #5's open item)", () => {
-    // A record, not a wish: the day a plate votes on a squat this reds and the board is updated.
-    expect(onRecord["Back Squat"].object?.takesVoted).toBe(0);
+  it("says how often an object of known size has voted in the Back Squat's scale (Rule #5)", () => {
+    // A record, not a wish. It read 0 until 2026-12-21, when the plate voted on a squat for the
+    // first time (one of that day's sets). It reds again the day the count moves.
+    expect(onRecord["Back Squat"].object?.takesVoted).toBe(1);
   });
 });
 

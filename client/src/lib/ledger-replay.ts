@@ -1,6 +1,6 @@
 import { joinEarnedPlate } from "./plate-earns-its-vote";
 import { LIFTS_WHERE_THE_BODY_MODEL_VOTES, LIFTS_WHERE_THE_SKELETON_VOTES, SKELETON_UNEARNED_UNCERTAINTY } from "@shared/athlete-body-model";
-import {
+import { lidarLensOfRow,
   candidatesAsFilmedWithBodyModel,
   errorPctAgainstSensor,
   type LedgerRow,
@@ -155,7 +155,7 @@ export function liveX1000(row: LedgerRow, patch: LedgerSettingsPatch = {}, opts:
   // LIDAR'S LEARNED VERSION FOR THE LIFT, applied exactly as the phone applies it
   // (shared/lidar-learning.ts), so the replay never certifies a blend no phone produces. The
   // learner itself replays with it off and supplies its own candidate correction.
-  const learned = opts.applyLearnedLidar === false ? null : learnedLidarFor(row.exercise, undefined, row.lidarReadAt);
+  const learned = opts.applyLearnedLidar === false ? null : learnedLidarFor(row.exercise, undefined, row.lidarReadAt, lidarLensOfRow(row));
   if (learned) row = learnedLidarRow(row, learned);
   const heightVotesToday = postureAllowsHeightCalibration(postureForExercise(row.exercise));
   // THE STATURE YARDSTICK RUNS EXACTLY WHERE THE HEIGHT RULER VOTES (2026-11-06), so a candidate it

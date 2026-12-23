@@ -1,0 +1,768 @@
+{
+ "about": "OVR bar-sensor truth for the 2026-12-22 upper-body session (build 1000, 1x), read off Scott's OVR screens, with his rules for which OVR reps count. Pairs with ovr-2026-12-22-export.json by setId. Set averages are over the reps that count; every counted rep as shown is under reps (range in inches). The export fixture is the day's download with the athlete label removed, a setId added, and recording.frameHandoff.frames dropped (a second copy of calibration.frameHandoff.frames that the app stopped saving in 5a0a89ee).",
+ "rules": {
+  "bench": "Bench Press 135x8. All 8 OVR reps count (Scott: 'bench is perfect no issues').",
+  "dumbbell-press": "Dumbbell Shoulder Press 30lb x8. The OVR calls it 'Push Press'. The first 2-3 OVR reps are set-up (grabbing the cord); it is always the LAST 8.",
+  "single-arm-row": "Single-Arm Dumbbell Row 70lb x8 each arm. The OVR calls it 'Pendlay Row', one OVR set = both arms. Skip every rep under 0.8 m/s average (set-up); RIGHT arm first, then LEFT. Set 3 has 16 reps and no set-up reps: right 1-8, left scored on reps 10-16 (rep 9 read 0.63 m/s over 31.9in and is named, not scored). Each row capture's setId names its take number and its side; the right take of each pair was filmed first.",
+  "conditions": "For every lift: sets 1 and 2 were filmed in a JACKET on purpose, sets 3 and 4 in shirt and shorts, set 5 with a second person (a 'coach') in the picture on purpose. Nothing is excluded for this (Scott: 'we don't know what an athlete will be wearing but we have to be prepared for anything')."
+ },
+ "sets": {
+  "2026-12-22-bench-set-1": {
+   "romCm": 37.21,
+   "meanVelocityMps": 0.609,
+   "peakVelocityMps": 0.849,
+   "condition": "in a jacket",
+   "reps": {
+    "romIn": [
+     14.1,
+     14.4,
+     14.9,
+     14.0,
+     14.6,
+     13.7,
+     14.9,
+     16.6
+    ],
+    "avg": [
+     0.62,
+     0.65,
+     0.68,
+     0.66,
+     0.66,
+     0.6,
+     0.6,
+     0.4
+    ],
+    "peak": [
+     0.87,
+     0.89,
+     0.94,
+     0.88,
+     0.84,
+     0.8,
+     0.77,
+     0.8
+    ]
+   }
+  },
+  "2026-12-22-bench-set-2": {
+   "romCm": 38.2,
+   "meanVelocityMps": 0.728,
+   "peakVelocityMps": 1.014,
+   "condition": "in a jacket",
+   "reps": {
+    "romIn": [
+     14.9,
+     14.9,
+     14.8,
+     14.4,
+     14.6,
+     15.1,
+     15.4,
+     16.2
+    ],
+    "avg": [
+     0.71,
+     0.77,
+     0.76,
+     0.74,
+     0.73,
+     0.72,
+     0.73,
+     0.66
+    ],
+    "peak": [
+     0.96,
+     1.09,
+     1.09,
+     1.03,
+     0.99,
+     1.01,
+     1.02,
+     0.92
+    ]
+   }
+  },
+  "2026-12-22-bench-set-3": {
+   "romCm": 37.91,
+   "meanVelocityMps": 0.77,
+   "peakVelocityMps": 1.091,
+   "condition": "shirt and shorts",
+   "reps": {
+    "romIn": [
+     13.7,
+     14.4,
+     14.6,
+     15.0,
+     14.7,
+     14.3,
+     14.5,
+     18.2
+    ],
+    "avg": [
+     0.76,
+     0.8,
+     0.84,
+     0.85,
+     0.83,
+     0.79,
+     0.76,
+     0.53
+    ],
+    "peak": [
+     1.05,
+     1.13,
+     1.2,
+     1.18,
+     1.16,
+     1.11,
+     1.02,
+     0.88
+    ]
+   }
+  },
+  "2026-12-22-bench-set-4": {
+   "romCm": 38.8,
+   "meanVelocityMps": 0.776,
+   "peakVelocityMps": 1.081,
+   "condition": "shirt and shorts",
+   "reps": {
+    "romIn": [
+     14.6,
+     15.2,
+     15.0,
+     15.5,
+     14.7,
+     14.6,
+     15.4,
+     17.2
+    ],
+    "avg": [
+     0.78,
+     0.84,
+     0.8,
+     0.77,
+     0.73,
+     0.76,
+     0.8,
+     0.73
+    ],
+    "peak": [
+     1.07,
+     1.18,
+     1.14,
+     1.05,
+     1.01,
+     1.03,
+     1.1,
+     1.07
+    ]
+   }
+  },
+  "2026-12-22-bench-set-5": {
+   "romCm": 37.97,
+   "meanVelocityMps": 0.82,
+   "peakVelocityMps": 1.152,
+   "condition": "a second person in the picture",
+   "reps": {
+    "romIn": [
+     14.6,
+     14.3,
+     15.5,
+     14.8,
+     14.7,
+     14.5,
+     14.1,
+     17.1
+    ],
+    "avg": [
+     0.81,
+     0.84,
+     0.86,
+     0.87,
+     0.83,
+     0.82,
+     0.81,
+     0.72
+    ],
+    "peak": [
+     1.13,
+     1.18,
+     1.22,
+     1.21,
+     1.13,
+     1.13,
+     1.11,
+     1.11
+    ]
+   }
+  },
+  "2026-12-22-dumbbell-press-set-1": {
+   "romCm": 49.24,
+   "meanVelocityMps": 0.914,
+   "peakVelocityMps": 1.317,
+   "condition": "in a jacket",
+   "reps": {
+    "romIn": [
+     20.3,
+     18.7,
+     18.3,
+     18.7,
+     19.3,
+     19.1,
+     20.4,
+     20.3
+    ],
+    "avg": [
+     0.84,
+     0.9,
+     1.0,
+     0.98,
+     0.98,
+     0.92,
+     0.84,
+     0.85
+    ],
+    "peak": [
+     1.25,
+     1.31,
+     1.45,
+     1.43,
+     1.42,
+     1.25,
+     1.18,
+     1.25
+    ]
+   }
+  },
+  "2026-12-22-dumbbell-press-set-2": {
+   "romCm": 50.36,
+   "meanVelocityMps": 0.939,
+   "peakVelocityMps": 1.394,
+   "condition": "in a jacket",
+   "reps": {
+    "romIn": [
+     20.8,
+     18.7,
+     19.0,
+     19.8,
+     19.4,
+     20.7,
+     20.1,
+     20.1
+    ],
+    "avg": [
+     0.86,
+     1.04,
+     1.0,
+     0.98,
+     0.91,
+     0.91,
+     0.92,
+     0.89
+    ],
+    "peak": [
+     1.32,
+     1.57,
+     1.51,
+     1.38,
+     1.36,
+     1.35,
+     1.33,
+     1.33
+    ]
+   }
+  },
+  "2026-12-22-dumbbell-press-set-3": {
+   "romCm": 49.78,
+   "meanVelocityMps": 0.97,
+   "peakVelocityMps": 1.446,
+   "condition": "shirt and shorts",
+   "reps": {
+    "romIn": [
+     22.0,
+     19.3,
+     18.9,
+     18.9,
+     19.6,
+     19.8,
+     19.2,
+     19.1
+    ],
+    "avg": [
+     0.97,
+     1.03,
+     1.01,
+     0.97,
+     0.96,
+     0.95,
+     0.94,
+     0.93
+    ],
+    "peak": [
+     1.47,
+     1.53,
+     1.51,
+     1.5,
+     1.42,
+     1.39,
+     1.38,
+     1.37
+    ]
+   }
+  },
+  "2026-12-22-dumbbell-press-set-4": {
+   "romCm": 50.55,
+   "meanVelocityMps": 0.89,
+   "peakVelocityMps": 1.333,
+   "condition": "shirt and shorts",
+   "reps": {
+    "romIn": [
+     20.0,
+     20.0,
+     20.3,
+     20.2,
+     19.5,
+     19.5,
+     19.0,
+     20.7
+    ],
+    "avg": [
+     0.87,
+     0.83,
+     1.01,
+     0.97,
+     0.86,
+     0.9,
+     0.87,
+     0.81
+    ],
+    "peak": [
+     1.2,
+     1.16,
+     1.56,
+     1.45,
+     1.32,
+     1.43,
+     1.29,
+     1.25
+    ]
+   }
+  },
+  "2026-12-22-dumbbell-press-set-5": {
+   "romCm": 51.5,
+   "meanVelocityMps": 0.984,
+   "peakVelocityMps": 1.481,
+   "condition": "a second person in the picture",
+   "reps": {
+    "romIn": [
+     20.5,
+     20.1,
+     20.7,
+     20.5,
+     20.0,
+     19.8,
+     20.9,
+     19.7
+    ],
+    "avg": [
+     0.89,
+     1.03,
+     1.0,
+     1.0,
+     0.98,
+     1.0,
+     1.04,
+     0.93
+    ],
+    "peak": [
+     1.46,
+     1.56,
+     1.56,
+     1.46,
+     1.5,
+     1.47,
+     1.53,
+     1.31
+    ]
+   }
+  },
+  "2026-12-22-single-arm-row-set-1-left": {
+   "romCm": 43.5,
+   "meanVelocityMps": 0.907,
+   "peakVelocityMps": 1.433,
+   "condition": "in a jacket",
+   "reps": {
+    "romIn": [
+     22.8,
+     17.2,
+     17.5,
+     16.3,
+     14.8,
+     15.8,
+     15.8,
+     16.8
+    ],
+    "avg": [
+     1.01,
+     0.95,
+     0.95,
+     0.88,
+     0.84,
+     0.86,
+     0.86,
+     0.91
+    ],
+    "peak": [
+     1.65,
+     1.47,
+     1.5,
+     1.4,
+     1.32,
+     1.35,
+     1.35,
+     1.42
+    ]
+   }
+  },
+  "2026-12-22-single-arm-row-set-10-right": {
+   "romCm": 48.07,
+   "meanVelocityMps": 0.976,
+   "peakVelocityMps": 1.524,
+   "condition": "a second person in the picture",
+   "reps": {
+    "romIn": [
+     21.4,
+     18.5,
+     19.5,
+     18.4,
+     18.3,
+     17.9,
+     18.7,
+     18.7
+    ],
+    "avg": [
+     1.08,
+     1.01,
+     1.02,
+     0.98,
+     0.92,
+     0.9,
+     0.96,
+     0.94
+    ],
+    "peak": [
+     1.67,
+     1.6,
+     1.58,
+     1.54,
+     1.44,
+     1.4,
+     1.46,
+     1.5
+    ]
+   }
+  },
+  "2026-12-22-single-arm-row-set-2-right": {
+   "romCm": 48.7,
+   "meanVelocityMps": 0.934,
+   "peakVelocityMps": 1.518,
+   "condition": "in a jacket",
+   "reps": {
+    "romIn": [
+     22.6,
+     18.9,
+     18.3,
+     17.4,
+     18.5,
+     19.0,
+     18.7,
+     20.0
+    ],
+    "avg": [
+     0.98,
+     0.97,
+     0.94,
+     0.88,
+     0.89,
+     0.94,
+     0.93,
+     0.94
+    ],
+    "peak": [
+     1.72,
+     1.5,
+     1.46,
+     1.43,
+     1.46,
+     1.51,
+     1.5,
+     1.56
+    ]
+   }
+  },
+  "2026-12-22-single-arm-row-set-3-left": {
+   "romCm": 45.69,
+   "meanVelocityMps": 0.943,
+   "peakVelocityMps": 1.502,
+   "condition": "in a jacket",
+   "reps": {
+    "romIn": [
+     19.9,
+     16.5,
+     18.8,
+     18.1,
+     17.5,
+     17.1,
+     17.7,
+     18.3
+    ],
+    "avg": [
+     0.97,
+     0.93,
+     0.98,
+     0.96,
+     0.92,
+     0.91,
+     0.91,
+     0.96
+    ],
+    "peak": [
+     1.6,
+     1.46,
+     1.53,
+     1.54,
+     1.46,
+     1.46,
+     1.47,
+     1.5
+    ]
+   }
+  },
+  "2026-12-22-single-arm-row-set-4-right": {
+   "romCm": 46.13,
+   "meanVelocityMps": 0.934,
+   "peakVelocityMps": 1.488,
+   "condition": "in a jacket",
+   "reps": {
+    "romIn": [
+     21.3,
+     16.6,
+     17.2,
+     18.1,
+     19.5,
+     17.3,
+     17.8,
+     17.5
+    ],
+    "avg": [
+     0.95,
+     0.92,
+     0.97,
+     0.98,
+     1.02,
+     0.89,
+     0.86,
+     0.88
+    ],
+    "peak": [
+     1.62,
+     1.46,
+     1.54,
+     1.54,
+     1.57,
+     1.38,
+     1.39,
+     1.4
+    ]
+   }
+  },
+  "2026-12-22-single-arm-row-set-5-left": {
+   "romCm": 46.45,
+   "meanVelocityMps": 0.954,
+   "peakVelocityMps": 1.483,
+   "condition": "shirt and shorts",
+   "reps": {
+    "romIn": [
+     18.7,
+     18.5,
+     18.2,
+     17.9,
+     19.2,
+     18.1,
+     17.4
+    ],
+    "avg": [
+     0.98,
+     0.96,
+     0.95,
+     0.95,
+     1.0,
+     0.93,
+     0.91
+    ],
+    "peak": [
+     1.54,
+     1.51,
+     1.49,
+     1.5,
+     1.54,
+     1.4,
+     1.4
+    ]
+   }
+  },
+  "2026-12-22-single-arm-row-set-6-right": {
+   "romCm": 50.32,
+   "meanVelocityMps": 0.999,
+   "peakVelocityMps": 1.586,
+   "condition": "shirt and shorts",
+   "reps": {
+    "romIn": [
+     24.1,
+     20.5,
+     18.2,
+     19.6,
+     19.2,
+     19.4,
+     18.6,
+     18.9
+    ],
+    "avg": [
+     1.03,
+     1.09,
+     0.99,
+     1.02,
+     0.99,
+     0.98,
+     0.94,
+     0.95
+    ],
+    "peak": [
+     1.79,
+     1.69,
+     1.53,
+     1.62,
+     1.54,
+     1.56,
+     1.43,
+     1.53
+    ]
+   }
+  },
+  "2026-12-22-single-arm-row-set-7-left": {
+   "romCm": 47.91,
+   "meanVelocityMps": 0.951,
+   "peakVelocityMps": 1.522,
+   "condition": "shirt and shorts",
+   "reps": {
+    "romIn": [
+     23.6,
+     18.3,
+     18.5,
+     17.5,
+     17.0,
+     18.1,
+     19.1,
+     18.8
+    ],
+    "avg": [
+     1.04,
+     0.97,
+     0.97,
+     0.93,
+     0.87,
+     0.9,
+     0.98,
+     0.95
+    ],
+    "peak": [
+     1.75,
+     1.54,
+     1.56,
+     1.49,
+     1.39,
+     1.45,
+     1.47,
+     1.53
+    ]
+   }
+  },
+  "2026-12-22-single-arm-row-set-8-right": {
+   "romCm": 50.26,
+   "meanVelocityMps": 0.949,
+   "peakVelocityMps": 1.508,
+   "condition": "shirt and shorts",
+   "reps": {
+    "romIn": [
+     23.1,
+     20.9,
+     19.5,
+     17.6,
+     18.6,
+     20.2,
+     19.4,
+     19.0
+    ],
+    "avg": [
+     0.98,
+     0.99,
+     0.91,
+     0.89,
+     0.89,
+     0.99,
+     0.96,
+     0.98
+    ],
+    "peak": [
+     1.6,
+     1.54,
+     1.45,
+     1.4,
+     1.43,
+     1.58,
+     1.55,
+     1.51
+    ]
+   }
+  },
+  "2026-12-22-single-arm-row-set-9-left": {
+   "romCm": 52.1,
+   "meanVelocityMps": 1.008,
+   "peakVelocityMps": 1.616,
+   "condition": "a second person in the picture",
+   "reps": {
+    "romIn": [
+     26.3,
+     20.8,
+     21.3,
+     20.2,
+     20.0,
+     18.4,
+     18.9,
+     18.2
+    ],
+    "avg": [
+     1.14,
+     1.09,
+     1.06,
+     1.01,
+     1.02,
+     0.91,
+     0.93,
+     0.9
+    ],
+    "peak": [
+     1.83,
+     1.73,
+     1.73,
+     1.64,
+     1.6,
+     1.47,
+     1.47,
+     1.46
+    ]
+   }
+  }
+ }
+}

@@ -44,10 +44,10 @@ const ROW_RIGHT = "2026-11-10 Single-Arm Dumbbell Row set 6";
 
 /** Round sixteen's numbers were 0.15 and 0.12; round nineteen (2026-11-17) took them to 0.10 and
  *  0.08 -- the record holds the newest, and the ledger rows below what it reads. */
-const BENCH_DEPTH = 0.11; // 0.11 after round thirty-six (bench depth 0.11); 0.1 before; 0.1 since round thirty-two; 0.103 since round thirty-one; 0.105 since round twenty-six
-const PRESS_3D = 0.07; // 0.07 after round thirty-seven; 0.06 after round thirty-six (press 3D 0.06); 0.045 before; 0.045 after round thirty-three; 0.12 round sixteen, 0.08 nineteen, 0.06 twenty, 0.065 twenty-six, 0.06 twenty-seven, 0.055 twenty-eight, 0.05 twenty-nine
+const BENCH_DEPTH = 0.105; // 0.105 after round forty-five (2026-12-22, bench depth 0.105); 0.11 before; 0.11 after round thirty-six (bench depth 0.11); 0.1 before; 0.1 since round thirty-two; 0.103 since round thirty-one; 0.105 since round twenty-six
+const PRESS_3D = 0.08; // 0.08 after round forty-five (2026-12-22, press 3D 0.08); 0.07 before; 0.07 after round thirty-seven; 0.06 after round thirty-six (press 3D 0.06); 0.045 before; 0.045 after round thirty-three; 0.12 round sixteen, 0.08 nineteen, 0.06 twenty, 0.065 twenty-six, 0.06 twenty-seven, 0.055 twenty-eight, 0.05 twenty-nine
 const PRESS_DRIVE = 0;
-const ROW_DEPTH = 0.85; // 0.85 round forty-three (2026-12-18); 0.8 after the step gate (2026-12-15); 0.65 after round thirty-three; 0.6 round sixteen, 0.55 round twenty-seven, 0.6 round thirty-two
+const ROW_DEPTH = 0.9; // 0.9 after round forty-five (2026-12-22, row depth 0.9); 0.85 before; 0.85 round forty-three (2026-12-18); 0.8 after the step gate (2026-12-15); 0.65 after round thirty-three; 0.6 round sixteen, 0.55 round twenty-seven, 0.6 round thirty-two
 const PRESS_DRIVE_BEFORE = 0.01;
 /** What the phone found on the left row, and what the trace-hole rule returns -- plus, since round
  *  nineteen (2026-11-17), the first pull trimmed out of the pickup (trimOversizedLeadIn). */
@@ -55,9 +55,9 @@ const LEFT_ROW_REPS_ON_PHONE = 4;
 const LEFT_ROW_REPS_NOW = 6;
 const REPS_PER_SIDE = 8;
 /** 10.25 at round sixteen's record; 7.25 at round nineteen's press 3D 0.08. */
-const PRESS_SET3_LIVE = 5.71; // 5.79 before round forty-three's press height 0.42; 5.79 after the step gate (press shoulder floor 0.8); 6.42 after round forty-one (press depth 0.8); 6.63 after round thirty-seven (press 3D 0.07); 6.06 after round thirty-six; 5.36 before
-const ROW_LEFT_LIVE = -34.02; // -34.19 before round forty-three's row depth 0.85; -34.19 after the step gate (row depth 0.8); -34.98 after round thirty-three; -35.35 after round thirty-two; -35.81 after round thirty-one; -35.4 before round twenty-seven; unmoved by twenty-eight
-const ROW_RIGHT_LIVE = -27.67; // -27.81 before round forty-three's row depth 0.85; -27.81 after the step gate (row depth 0.8); -28.41 after round forty-one's 3D 0.196; -28.21 after round thirty-three; -28.51 after round thirty-two; -28.87 after round thirty-one; -28.31 before round twenty-seven
+const PRESS_SET3_LIVE = 6.09; // 6.09 after round forty-five (2026-12-22, press 3D 0.08); 5.71 before; 5.79 before round forty-three's press height 0.42; 5.79 after the step gate (press shoulder floor 0.8); 6.42 after round forty-one (press depth 0.8); 6.63 after round thirty-seven (press 3D 0.07); 6.06 after round thirty-six; 5.36 before
+const ROW_LEFT_LIVE = -33.87; // -33.87 after round forty-five (2026-12-22, row depth 0.9); -34.02 before; -34.19 before round forty-three's row depth 0.85; -34.19 after the step gate (row depth 0.8); -34.98 after round thirty-three; -35.35 after round thirty-two; -35.81 after round thirty-one; -35.4 before round twenty-seven; unmoved by twenty-eight
+const ROW_RIGHT_LIVE = -27.55; // -27.55 after round forty-five (2026-12-22, row depth 0.9); -27.67 before; -27.81 before round forty-three's row depth 0.85; -27.81 after the step gate (row depth 0.8); -28.41 after round forty-one's 3D 0.196; -28.21 after round thirty-three; -28.51 after round thirty-two; -28.87 after round thirty-one; -28.31 before round twenty-seven
 /** A bench rep on this take is cut off at the chest: the shortest the phone wrote, against the
  *  sensor's shortest press. */
 const BENCH_SHORT_REP_CEILING_CM = 15;

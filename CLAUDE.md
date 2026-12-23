@@ -2436,7 +2436,12 @@ The three parts and their jobs, which do not overlap:
   the old bug wearing a new name.
 - **The response is ASYMMETRIC and must stay that way.** A suspect object loses
   its lock, because a better answer exists — re-detect. A suspect body gets an
-  abstention: the frame is skipped, the lock is left alone, nothing is reported.
+  abstention: the frame is not judged and the lock is left alone. **Since 2026-12-22 (Scott:
+  "Yes") a held lock is still FOLLOWED on such a frame and its box reported, unjudged**: in a
+  jacket the body was suspect on 416 of 1,028 bench frames, the plate went silent with it (43 of
+  457 trace points) and the set fell to the hands at half its range. Nothing on that frame may
+  confirm or break the lock (`framesReportedUnjudged` counts them; `tracker-arbiter.test.ts`
+  holds the branch). Uncompiled when written and not yet run on a phone.
   There is no better body available, and convicting the object on a measurement
   just declared untrustworthy is the worst of both.
 - **The body is checked FIRST, before the object gate AND before any fresh
@@ -9531,11 +9536,92 @@ knows Smith Machine, Safety Squat Bar, Flywheel, GHD, Stability Ball, Slider, Hu
   ruler earns a vote is decided on the accuracy ledger, not on the two takes that motivated it. Not run on a phone.
   **Build 982** (beta, `24dd89b6`) carries it. The vite 6.4.5 -> 6.4.6 audit fix after it (`ee3fab2a`) passed `verify_build`
   as run 983 and rides the next beta.
-
-- **2026-12-20: THE BUILD TO FILM ON IS 985** (`271c72a4`, a single beta run, uploaded: round forty-three -- each wrist
-  recorded on every trace point (`ly`/`ry`) and the set read from the clearly seen wrist when two-hand reps are uneven
-  (`chooseBarTrack`), the plate box's long edge on every trace point (`pe`), a late-finishing take no longer closing the
-  next camera, LiDAR at the working wrist on one-arm lifts, row depth 0.85, press height 0.42; 984 on `dd3b4a68` was the 1x
-  black-screen fix before it). Not run on a phone. The plan it feeds (lifter lock, plate locked while alone, frame-by-frame
-  handoff by confidence) and the 12-18 findings are in docs/camera-tracking-notes.md and
-  `client/src/lib/__fixtures__/ovr-2026-12-18-truth.json`. Read the run list before trusting this number.
+- **2026-12-21: THE BENCH IS READ FROM THE PLATE, MEASURED BY ITS OWN HEIGHT. READ THE STATUS BOARD ENTRY FIRST.** A plate
+  reader runs the detector on the saved clip in the web view (`plate-reader.ts`, `plate-reader-runner.ts`, model
+  `client/public/models/plate-reader.onnx`), `plate-ruler.ts` follows the plate that moves and turns its top edge and its own
+  45cm height into a bar path in metres, and `plate-ruler-read.ts` decides between that reading and the hands'. Per lift:
+  `plateRulerLeads` (Bench Press 1, every other lift 0; both readings are recorded on every plate lift as
+  `calibration.plateRuler`, the read itself as `recording.plateReader`). On the five 12-18 bench clips, in a real browser:
+  8 of 8 on all five, range +0.6 to +4.1% of the OVR (as filmed -21.5 to +36.9%, one set 7 of 8); mean speed +6 to +13%.
+  Chosen on those same five sets, not run on a phone, no Swift change. Test `plate-ruler.test.ts`, fixture
+  `plate-reads-2026-12-18-bench.json` (boxes only). Not built from the 12-20 plan: the per-frame wrist/plate handoff, the
+  spotter test, the dumbbell lock, the row's detector frames.
+  **THE BUILD TO FILM ON IS 987** (`06febf1`, 2026-12-21; 986 was its pre-flight on the first commit). The cut-short
+  case (the quick pass alone, a slow phone) read +0.3 / -4.3 (7 of 8) / -3.0 / -3.3 / -12.1% on the five clips. First thing
+  to read on the next bench export: `recording.plateReader` and `calibration.plateRuler`.
+- **2026-12-21, LATER: PRESS AND ROW. READ THE STATUS BOARD ENTRY FIRST.** No take filmed. (1) **A learned LiDAR version
+  belongs to one lens** (`LidarLens` in shared/lidar-learning.ts; ledger rows carry `lidarLens` from 12-18, older LiDAR
+  rows are 0.5x). The press's 0.5x version over-corrected every 1x set; the learner adopted
+  `lidar-dumbbell-shoulder-press-v2` for 1x: the five 12-18 sets 10.17% -> 7.01% (8.62% held out), standing 9.29% ->
+  8.56% over 22 sets. A lift with no version for the take's lens keeps the one it has. (2) **`driveDistanceFromRaw`**,
+  a per-lift switch, 1 on Bench Press, Dumbbell Shoulder Press and Single-Arm Dumbbell Row, 0 on the legs: a rep's mean
+  speed divides the raw travel, the series its range is read off (the smoothed travel ran 3.2-6.7% long on all twenty
+  12-18 takes). Bench from the plate: mean +6-12% -> +1-7%. Row: lean +4.9% -> +0.5%. Reps and ranges do not move. The
+  12-15 upper-body pin, five press ledger rows and six older velocity assertions were re-recorded with the reason in
+  each file. Not run on a phone. Open, each a NO FIX line on the board: the row's left-arm mean (+10% on two sets), the
+  last row rep running into standing up, the row's dumbbell missed by the detector, the spotter lock.
+  **THE BUILD TO FILM ON IS 989** (`426969c`, 2026-12-21; 988 was its pre-flight). It carries 987's bench plate reader as well.
+- **2026-12-21, EVENING: OVERWATCH'S FRAME-BY-FRAME RULE IS BUILT FOR EVERY TRACKER AND LEADS ON NO LIFT YET. READ THE
+  STATUS BOARD ENTRY FIRST.** Scott: "the one with the most confidence wins the frame as long as it's correct ... If they
+  are even confidence they both win". `client/src/lib/frame-handoff.ts` (the rule), `frame-handoff-read.ts` (the bar
+  tracker's sources and the decision), `frame-handoff-native.ts` (the record every native tracker writes from the shared
+  hook), `frame-handoff-learning.ts` (per-lift trust, learned held out). Each wrist is a source of its own; an object has
+  to move with the lift before it may win a frame, however sure the detector is. Per lift: `frameHandoffLeads` (0
+  everywhere: on the twenty 12-18 takes it matched the current readings and did not beat them), `handoffHandTrust`,
+  `handoffObjectTrust`. Export: `calibration.frameHandoff` (bar lifts, in metres, with a per-frame log) and
+  `recording.frameHandoff` (all eight trackers, picture units). Bench: `plateRulerBias` 0.975 (the plate's reading ran
+  2.5-3.3% long on all five 12-18 sets; held out 2.46% -> 1.61%). All twenty 12-18 upper-body takes are pinned
+  (`the-upper-body-of-12-18-holds-until-it-is-filmed-again.test.ts`). Expected start for the next bench: range about 1
+  to 2% from the OVR. Not run on a phone.
+- **2026-12-21, LATER STILL: THE SPOTTER LOCK AND THE ROW'S DUMBBELL FRAMES. READ THE STATUS BOARD ENTRY FIRST.** When two or
+  more people hold the bar and follow it, the lifter is the one under it (shoulders at or below the hands), not the one
+  whose hands travelled most (`the-lifter-among-several-people.ts`; export fields `afterTheTake.handsAtTheBar` /
+  `decidedBy`, per person `followsTheObject` / `shouldersOverHands`). Synthetic frames only; no clip on record has a
+  spotter. 61 row frames with whole-dumbbell boxes are in Roboflow (forge-equipment-detector-v3, tag
+  `row-2026-12-18-to-check`) for Scott to check; no training run was started.
+  **THE BUILD TO FILM ON IS 991** (`a931903`, 2026-12-21; 990 was its pre-flight on `fa12592`). It carries 989's press and row work and 987's bench plate reader.
+- **ROUND FORTY-FOUR, 2026-12-21: FIVE SETS EACH OF SQUAT, RDL, BOX JUMP ON BUILD 991 AT 1x. READ THE STATUS BOARD ENTRY FIRST.**
+  OVR rules (Scott): RDL is "Deadlift", all 8 reps; box jump is "Jump Squat", skip rep 1; set 2 of every lift had a second
+  person in the picture on purpose and is not scored. Squat range within 2% and peak within 5% on all four clean sets; its
+  mean read 9.2% high and reads 7.6% with `driveDistanceFromRaw` 1 (12-17's five sets 2.2% -> 0.8%). RDL range -8.9 to +5.9%
+  (scale; no setting earns). The 12-17 scale steps (squat shoulder 0.195, RDL depth 0.28) no longer earn and are withdrawn.
+  New learned LiDAR versions at 1x for squat and RDL. A box jump set with a blank box height reads the set before it. Each
+  person's path is recorded when several are in view. The legs are pinned again from today's sets
+  (`the-legs-of-12-21-hold-until-they-are-filmed-again.test.ts`); the 12-17 pin stays. Four NO FIX lines on the board (RDL
+  scatter, box jump hip peak, squat mean, a person crossing in front). Not run on a phone.
+- **2026-12-22: LIDAR'S FLOOR READING IS BEING CHECKED THREE WAYS, AND THE CAMERA LEARNS THE ATHLETE'S DUMBBELLS. ALL
+  RECORD-ONLY. READ THE STATUS BOARD ENTRY FIRST.** (1) `lidarFloorDepthAtFeet` reads the floor's depth at the feet
+  straight off the Record depth picture (`lidarFloor.feetSpotAnkleDepthM`, beside `distanceM`). (2) The depth picture
+  is saved with the take (`lidarFloor.sceneGrid`). (3) A later take of one open camera scans the floor again at Record
+  (`lidarFloor.recheck`); the first scan still gives the distance. CORRECTED the same day (round forty-five): every set
+  opens its own camera, so this never fires; `lidarFloor.previousTake` is the take-to-take comparison. Not at Stop: a new camera pause there is unproven and
+  could collide with the next take. (4) `shared/held-object-memory.ts`: each take teaches the size of the dumbbell at
+  that weight into `users.bodyModel.heldObjects`, once per take; the phone records the scale that size gives
+  (`calibration.heldObject.learned`). None of it votes until it is scored against the OVR. Not run on a phone.
+- **ROUND FORTY-FIVE, 2026-12-22: FIVE SETS OF BENCH, FIVE OF DUMBBELL PRESS, FIVE PAIRS OF THE SINGLE-ARM ROW ON BUILD 1000
+  AT 1x. READ THE STATUS BOARD ENTRY FIRST.** Sets 1-2 in a jacket, 3-4 in shirt and shorts, set 5 with a second person in
+  the picture; nothing left out (Scott: "we don't know what an athlete will be wearing but we have to be prepared for
+  anything"). OVR rules (Scott): bench all 8 reps; press ("Push Press") the last 8 OVR reps of each set; row ("Pendlay
+  Row") drops every rep under 0.8 m/s, the first 8 kept are the right arm, the rest the left, set 3's left is OVR reps
+  10-16. Range as saved: bench jacket -45.7% and a 3-of-8 set, shirt -7.4 / +3.6%, second person -7.0%; press +3.2 to +7.4%
+  on sets 1-4, +20.8% with the second person; row -3.3 to +12.7%, every take 8 of 8. Fixed the same day ("Fix storage
+  first", "Fix all in order"): per-set RPE and right side first (`db36f186`), offline storage (`4e716c55`, `62af869b`), the
+  bench plate reading (`548dd36d`), record size and the LiDAR take-to-take record (`5a0a89ee`). Steps through the gate:
+  bench depth 0.105, press 3D 0.08, row depth 0.9. Standings: bench 6.26% over 16 sets (was 6.49% over 14), press 8.30%
+  over 27 (8.56% over 22), row 8.30% over 51 (8.96% over 41). 17 ledger rows `2026-12-22-*` (bench sets 1, 2, 5 have none:
+  their ranges were not made by the blended scale). All twenty takes are pinned
+  (`the-upper-body-of-12-22-holds-until-it-is-filmed-again.test.ts`); the 12-18 and 12-15 pins stay. Eight NO FIX lines on
+  the board. The build to film on is still 1000: runs 1002 and 1003 were `verify_build` only, so none of the day's fixes
+  is on TestFlight.
+- **2026-12-22, EVENING: DEPTH THROUGH THE WHOLE TAKE IS BUILT AND RECORDS ONLY. READ THE STATUS BOARD ENTRY FIRST.** Scott:
+  "Build depth and put it in". The debug console has a "Depth" button (kept on the phone, off by default). On, a 1x take is
+  filmed on the LiDAR camera at 60 frames a second and the distance at each wrist, ankle, shoulder, hip and the object's
+  box is read on every live frame (`AvDepthThroughTake` in the plugin, `client/src/lib/depth-through-take.ts`, export
+  `recording.depthThroughTake`). It votes in nothing until it is scored against the OVR. Same evening: dumbbell press peak
+  cap 1.52, saves send only what changed, the debug console keeps failure lines, the lock's per-frame record is packed.
+  Not run on a phone.
+- **2026-12-22: FOURTEEN MED BALL THROWS CAN BE FILMED (67 filmable exercises, 267 filmable things).** Scott: "they
+  already exist as exercises just give me the option to track them with video". Added to
+  `CANONICAL_VIDEO_ELIGIBLE_NAMES` in server/seed.ts (chest passes, overhead throws, rotational and scoop throws); the
+  seed promotes them on deploy, and the med ball tracker films them (`resolveTrackingMode`). Medicine Ball Slam is left
+  off (no release speed). The tracker has been beside a sensor once and is uncalibrated.

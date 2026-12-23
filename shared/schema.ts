@@ -2711,6 +2711,11 @@ export const workoutSetEntries = pgTable(
   // the camera saw is a fact about the take, not a guess. The tracker is TOLD this side
   // (trackingDiagnostics.trace.declaredSide) and records whether the hand it measured agrees.
   side: bodySideEnum("side"),
+  // 2026-12-22: how hard THIS set felt, 1 to 10. Scott: "the rpe should be set specific, set one
+  // will be different than set 5". Null on every set saved before this existed; those sets show
+  // the exercise's one value (workout_log_entries.rpe), which is still written as the hardest
+  // set's value so every older reader of that column keeps working.
+  rpe: integer("rpe"),
   reps: text("reps"),
   weight: text("weight"),
   // The athlete's preferred unit at the moment this set was logged -- weight
@@ -10203,6 +10208,7 @@ export const NON_CAMERA_SET_COLUMNS = [
   "logEntryId",
   "setNumber",
   "side",
+  "rpe",
   "reps",
   "weight",
   "weightUnit",
@@ -10239,6 +10245,22 @@ const overwatchFrameLogSchema = z.object({
   dropped: z.number(),
 });
 
+// The same log as it is saved since 2026-12-22: packed, every box kept (packOverwatchFrameLog).
+const packedOverwatchFrameLogSchema = z.object({
+  v: z.number(),
+  packed: z.literal(1),
+  n: z.number(),
+  f: z.string().max(200_000),
+  k: z.string().max(200_000),
+  e: z.string().max(200_000),
+  s: z.string().max(200_000),
+  d: z.string().max(200_000),
+  r: z.string().max(200_000),
+  c: z.string().max(200_000),
+  y: z.string().max(200_000),
+  dropped: z.number(),
+});
+
 const objectLockDiagnosticsSchema = z.object({
   framesTracked: z.number(),
   framesLockHeld: z.number(),
@@ -10261,6 +10283,9 @@ const objectLockDiagnosticsSchema = z.object({
   // one. Required like the rest: zero means "the body was steady all take", absent would mean
   // nothing at all, and the report says different things about those.
   framesBodySuspect: z.number(),
+  // Of those, frames where a held lock was still followed and its box reported, unjudged
+  // (2026-12-22). Optional: a build from before this sends none.
+  framesReportedUnjudged: z.number().optional(),
   // Overwatch's three newer counters (2026-09-20), required like the rest: zero means "never
   // fired", absent would mean nothing at all. Motion correlation between hands and lock, size
   // and bounds rejections before the most-confident pick, and frozen (repeated) frames.
@@ -10281,8 +10306,82 @@ const objectLockDiagnosticsSchema = z.object({
   // takes -- see AvOverwatchFrameLog in AvBodyTrackingPlugin.swift and shared/overwatch-learning.ts.
   // Declared the day it was added: zod strips what it does not declare, silently. Records and
   // gates nothing (Rule #1).
-  frames: overwatchFrameLogSchema.optional(),
+  frames: z.union([overwatchFrameLogSchema, packedOverwatchFrameLogSchema]).optional(),
 });
+
+/** Overwatch's frame-by-frame path on a take (client/src/lib/frame-handoff-read.ts). */
+const frameHandoffRecordSchema = z
+  .object({
+    leads: z.boolean(),
+    acted: z.boolean(),
+    because: z.string().max(500),
+    loggedReps: z.number().nullable(),
+    handoff: z.object({ reps: z.number(), romCm: z.number().nullable(), meanVelocityMps: z.number().nullable(), peakVelocityMps: z.number().nullable() }).nullable(),
+    before: z.object({ reps: z.number(), romCm: z.number().nullable(), meanVelocityMps: z.number().nullable(), peakVelocityMps: z.number().nullable() }).nullable(),
+    ruler: z.enum(["clip_object", "take"]).nullable(),
+    share: z.record(z.string(), z.number()),
+    report: z
+      .object({
+        frames: z.number(),
+        wonAlone: z.record(z.string(), z.number()),
+        wonTogether: z.record(z.string(), z.number()),
+        overruled: z.record(z.string(), z.record(z.string(), z.number())),
+        unplaced: z.number(),
+        disputed: z.number(),
+        handoffs: z.number(),
+        rulerRatio: z.record(z.string(), z.number().nullable()),
+        earned: z.record(z.string(), z.object({ agreement: z.number(), earned: z.boolean() })),
+        unmeasured: z.array(z.string().max(40)).max(20),
+        clock: z.record(z.string(), z.object({ shiftMs: z.number(), agreement: z.number(), applied: z.boolean() })),
+        settings: z.object({
+          handTrust: z.number(),
+          objectTrust: z.number(),
+          evenMargin: z.number(),
+          minConfidence: z.number(),
+          maxSpeedMps: z.number(),
+          ruler: z.enum(["hand", "object"]),
+          unitsPerMetre: z.number(),
+        }),
+      })
+      .nullable(),
+    // Two saved forms. The parallel lists are what takes before 2026-12-22 sent; the packed form
+    // (PackedHandoffFrameLog in client/src/lib/frame-handoff-read.ts) is the same frames at about
+    // a third of the bytes. Both are declared so neither is stripped.
+    frames: z
+      .union([
+        z.object({
+          t: z.array(z.number()).max(1600),
+          leftY: z.array(z.number().nullable()).max(1600),
+          leftC: z.array(z.number().nullable()).max(1600),
+          rightY: z.array(z.number().nullable()).max(1600),
+          rightC: z.array(z.number().nullable()).max(1600),
+          bodyY: z.array(z.number().nullable()).max(1600),
+          bodyC: z.array(z.number().nullable()).max(1600),
+          objectY: z.array(z.number().nullable()).max(1600),
+          objectC: z.array(z.number().nullable()).max(1600),
+          won: z.array(z.string().max(8)).max(1600),
+        }),
+        z.object({
+          v: z.literal(2),
+          n: z.number().int().min(0).max(1600),
+          t0: z.number(),
+          dt: z.string().max(20000),
+          leftY: z.string().max(20000),
+          leftC: z.string().max(20000),
+          rightY: z.string().max(20000),
+          rightC: z.string().max(20000),
+          bodyY: z.string().max(20000),
+          bodyC: z.string().max(20000),
+          objectY: z.string().max(20000),
+          objectC: z.string().max(20000),
+          won: z.string().max(20000),
+        }),
+      ])
+      .optional()
+      .nullable(),
+  })
+  .optional()
+  .nullable();
 
 export const trackingDiagnosticsSchema = z.object({
   // HOW WELL THE CAMERA SAMPLED THIS TAKE. Derived from the timestamps the trace already carries
@@ -10405,6 +10504,22 @@ export const trackingDiagnosticsSchema = z.object({
       // The file read was interrupted (the app left the screen mid-analysis) and resumed.
       readerResumes: z.number().optional(),
       readerSecondsWaitingForForeground: z.number().optional(),
+      // Depth through the whole take, 2026-12-22 (AvDepthThroughTake in the plugin,
+      // client/src/lib/depth-through-take.ts): the distance LiDAR read at each wrist, ankle,
+      // shoulder, hip and the object's box on every live frame of a 1x take. Records only.
+      depthThroughTake: z
+        .object({
+          depthFrames: z.number(),
+          samples: z.number(),
+          map: z.string(),
+          note: z.string().optional(),
+          medianAgeS: z.number().optional(),
+          tanHalfAcross: z.number().optional(),
+          points: z.record(z.string(), z.object({ seen: z.number(), medianM: z.number(), p10M: z.number(), p90M: z.number(), widthOfViewM: z.number().optional() })),
+          t: z.array(z.number()).optional(),
+          series: z.record(z.string(), z.array(z.number())).optional(),
+        })
+        .optional(),
       // The 0.5x-with-LiDAR test, 2026-12-15 (AvMultiCamProbe in AvBodyTrackingPlugin.swift):
       // which camera pairs the phone can run at once and one live try. Records only.
       multiCam: z
@@ -10554,10 +10669,15 @@ export const trackingDiagnosticsSchema = z.object({
                     atTheObjectShare: z.number().nullable().optional(),
                     frames: z.number().optional(),
                     followedByPhoneShare: z.number().optional(),
+                    followsTheObject: z.number().nullable().optional(),
+                    shouldersOverHands: z.number().nullable().optional(),
                   }),
                 )
                 .max(4)
                 .optional(),
+              handsAtTheBar: z.number().optional(),
+              decidedBy: z.enum(["hand_travel", "under_the_bar"]).optional(),
+              paths: z.array(z.array(z.array(z.number()))).optional(),
               framesSwapped: z.number().optional(),
               framesLifterMissing: z.number().optional(),
               changedThePerson: z.boolean().optional(),
@@ -10689,7 +10809,57 @@ export const trackingDiagnosticsSchema = z.object({
             .optional(),
         })
         .optional(),
+      /** The detector on the saved copy of the take, 2026-12-21: how much it read and the plate it
+       *  followed. See client/src/lib/plate-reader-runner.ts and plate-ruler.ts. */
+      plateReader: z
+        .object({
+          model: z.string().max(80).optional(),
+          ran: z.boolean().optional(),
+          unavailableBecause: z.string().max(500).nullable().optional(),
+          durationMs: z.number().optional(),
+          modelLoadMs: z.number().nullable().optional(),
+          readsPlanned: z.number().optional(),
+          seedReads: z.number().optional(),
+          seedMs: z.number().optional(),
+          seedInput: z.number().optional(),
+          regionReads: z.number().optional(),
+          regionMs: z.number().optional(),
+          cutShortByBudget: z.boolean().optional(),
+          coversWholeTake: z.boolean().optional(),
+          // Reads that were the picture from before the seek, seeks never answered, and whether a
+          // leading plate got its even read (2026-12-22, plate-reader.ts / plate-reader-runner.ts).
+          staleRetries: z.number().optional(),
+          staleDropped: z.number().optional(),
+          seekTimeouts: z.number().optional(),
+          evenReadDone: z.boolean().optional(),
+          waitedPastBudgetMs: z.number().optional(),
+          region: z.object({ x: z.number(), y: z.number(), side: z.number() }).nullable().optional(),
+          builtFrom: z.enum(["region", "seed"]).nullable().optional(),
+          ruler: z
+            .object({
+              reads: z.number(),
+              followed: z.number(),
+              restingPlates: z.number(),
+              movingPlates: z.number(),
+              rest: z.object({ reads: z.number(), centreX: z.number(), top: z.number(), width: z.number(), height: z.number() }),
+              moved: z.number(),
+              whole: z.number(),
+              heightPx: z.number(),
+              heightFit: z.object({ slope: z.number(), intercept: z.number() }),
+              travelHeights: z.number(),
+              aspect: z.number(),
+              medianConfidence: z.number(),
+              longestGapSeconds: z.number(),
+              ghostReadsDropped: z.number(),
+              strayReadsDropped: z.number(),
+            })
+            .nullable()
+            .optional(),
+        })
+        .optional(),
       /** The object detector's sure frames, marked for training, 2026-12-06. See client/src/lib/detector-teaching.ts. */
+      // The same rule on every native tracker, in picture units (frame-handoff-native.ts).
+      frameHandoff: frameHandoffRecordSchema,
       detectorTeaching: z
         .object({
           confidenceAtLeast: z.number().optional(),
@@ -11363,6 +11533,47 @@ export const trackingDiagnosticsSchema = z.object({
           sceneDistanceM: z.number().optional().nullable(),
           sceneMedianInWindowM: z.number().optional().nullable(),
           sceneCellsUsed: z.number().optional().nullable(),
+          feetSpotFloorDepthM: z.number().optional().nullable(),
+          feetSpotAnkleDepthM: z.number().optional().nullable(),
+          feetSpotCellsUsed: z.number().optional().nullable(),
+          sceneGrid: z
+            .object({
+              cols: z.number(),
+              rows: z.number(),
+              depthsM: z.array(z.number()).max(2000),
+              tanHalfAcross: z.number(),
+              tanHalfDown: z.number(),
+              frames: z.number(),
+            })
+            .optional()
+            .nullable(),
+          // This take's floor scan beside the take before it (client/src/lib/lidar-take-to-take.ts).
+          previousTake: z
+            .object({ cameraHeightM: z.number(), secondsAgo: z.number(), lensHeightOverPrevious: z.number() })
+            .optional()
+            .nullable(),
+          recheck: z
+            .object({
+              scan: z.object({ cameraHeightM: z.number(), floorShare: z.number(), spreadM: z.number(), frames: z.number() }).optional().nullable(),
+              unavailableBecause: z.string().max(200).optional().nullable(),
+              lensHeightOverFirst: z.number().optional().nullable(),
+              distanceM: z.number().optional().nullable(),
+              distanceOverFirst: z.number().optional().nullable(),
+              feetSpotAnkleDepthM: z.number().optional().nullable(),
+              sceneGrid: z
+            .object({
+              cols: z.number(),
+              rows: z.number(),
+              depthsM: z.array(z.number()).max(2000),
+              tanHalfAcross: z.number(),
+              tanHalfDown: z.number(),
+              frames: z.number(),
+            })
+            .optional()
+            .nullable(),
+            })
+            .optional()
+            .nullable(),
           floorRefusedBecause: z.string().max(60).optional().nullable(),
           uncertaintyFraction: z.number().optional().nullable(),
           /** The lift's learned LiDAR version applied to this reading, and the scale before it (shared/lidar-learning.ts). */
@@ -11391,6 +11602,69 @@ export const trackingDiagnosticsSchema = z.object({
           joined: z.boolean(),
           scaleBefore: z.number().nullable(),
           scaleAfter: z.number().nullable(),
+        })
+        .optional()
+        .nullable(),
+      // The plate's own reading of the set beside the hands' (client/src/lib/plate-ruler-read.ts, 2026-12-21).
+      plateRuler: z
+        .object({
+          leads: z.boolean(),
+          acted: z.boolean(),
+          because: z.string().max(500),
+          loggedReps: z.number().nullable(),
+          plate: z.object({ reps: z.number(), romCm: z.number().nullable(), meanVelocityMps: z.number().nullable(), peakVelocityMps: z.number().nullable() }).nullable(),
+          hands: z.object({ reps: z.number(), romCm: z.number().nullable(), meanVelocityMps: z.number().nullable(), peakVelocityMps: z.number().nullable() }).nullable(),
+          followedShare: z.number().nullable(),
+          travelHeights: z.number().nullable(),
+          plateMetresPerPixel: z.number().nullable(),
+          // Which rule decided, and the hands' trace re-read with the plate's ruler (2026-12-22).
+          rule: z.string().max(60).optional(),
+          handsRemeasuredBy: z.number().nullable().optional(),
+          handsRemeasured: z.object({ reps: z.number(), romCm: z.number().nullable(), meanVelocityMps: z.number().nullable(), peakVelocityMps: z.number().nullable() }).nullable().optional(),
+          plateRepSpread: z.number().nullable().optional(),
+        })
+        .optional()
+        .nullable(),
+      // The phone's live plate track read as a set (plate-ruler-read.ts livePlateTrackRecord,
+      // 2026-12-22): how much of the trace carried it and what it reads. Recorded only.
+      livePlateTrack: z
+        .object({
+          points: z.number(),
+          withPlate: z.number(),
+          share: z.number().nullable(),
+          reading: z.object({ reps: z.number(), romCm: z.number().nullable(), meanVelocityMps: z.number().nullable(), peakVelocityMps: z.number().nullable() }).nullable(),
+          unavailableBecause: z.string().max(200).nullable(),
+        })
+        .optional()
+        .nullable(),
+      // Overwatch's frame-by-frame path (client/src/lib/frame-handoff-read.ts, 2026-12-21): which
+      // source won each frame, what was overruled, the set it read beside the earlier reading, and
+      // what each source saw on every frame so a take can be run through the rule again offline.
+      frameHandoff: frameHandoffRecordSchema,
+      // How big the detector boxed the held object on this take, in picture pixels and at the
+      // take's scale (client/src/lib/held-object-size.ts, 2026-12-21). Recorded only.
+      heldObject: z
+        .object({
+          label: z.string().max(40).nullable(),
+          confidenceAtLeast: z.number(),
+          frames: z.number(),
+          longEdgePx: z.number(),
+          shortEdgePx: z.number(),
+          longEdgeSpread: z.number(),
+          longEdgeAtTakeScaleM: z.number().nullable(),
+          loadKg: z.number().optional().nullable(),
+          learned: z
+            .object({
+              key: z.string().max(60),
+              sizeM: z.number(),
+              takes: z.number(),
+              spread: z.number(),
+              settled: z.boolean(),
+              scale: z.number().nullable(),
+              overTakeScale: z.number().nullable(),
+            })
+            .optional()
+            .nullable(),
         })
         .optional()
         .nullable(),
@@ -11670,6 +11944,9 @@ export const setLogInputSchema = z.object({
   setNumber: z.number(),
   // See workoutSetEntries.side. Optional so a client from before this existed still saves.
   side: z.enum(["left", "right"]).optional().nullable(),
+  // See workoutSetEntries.rpe. Absent (a client from before this existed) keeps the stored value;
+  // an explicit null clears it.
+  rpe: z.number().int().min(1).max(10).optional().nullable(),
   reps: z.string().optional().nullable(),
   weight: z.string().optional().nullable(),
   bandColor: z.string().optional().nullable(),

@@ -1098,6 +1098,10 @@ export const NOT_AN_ANVIL_SIGNAL: Record<string, string> = {
     "values a channel reads; this is the audit trail beside them, and reading both would count one set twice.",
   "imported_testing_data.editedAt": NON_SIGNAL_REASON.AUDIT_TIMESTAMP,
   "imported_testing_data.editedByUserId": NON_SIGNAL_REASON.STRUCTURE,
+  "workout_set_entries.rpe":
+    "How hard ONE set felt, added 2026-12-22 when the answer moved from one per exercise to one per " +
+    "set. The Anvil already reads the exercise's value (workout_log_entries.rpe, signal 'rpe'), which " +
+    "is now written as the hardest set's answer, so reading this column too would count one answer twice.",
   "workout_set_entries.side":
     "WHICH LIMB DID THE WORK, added 2026-11-06 for unilateral lifts. Not a signal and not merely " +
     "structural either: it SPLITS a series. A left-arm row and a right-arm row of the same " +

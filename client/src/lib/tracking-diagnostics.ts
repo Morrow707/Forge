@@ -1,11 +1,12 @@
 import type { DetectorTeaching } from "./detector-teaching";
+import type { DepthThroughTakeRecord } from "./depth-through-take";
 import type { SecondSkeletonRunReport } from "./second-skeleton-runner";
 import type { ThirdSkeletonReport } from "./third-skeleton";
 import { measureFrameSampling, measureTraceSampling, type TraceSampling } from "./trace-sampling";
 import type { PoseFrame as NativePoseFrame, AvMultiCamReport } from "@/lib/native-av-preview";
 import { estimateImplementDiameterM, isPlausibleMedBallSize } from "@/lib/pose-tracking";
 import type { CaptureObjectSystem } from "@shared/capture-object-system";
-import type { OverwatchFrameLog } from "@shared/overwatch-learning";
+import { isPackedOverwatchFrameLog, packOverwatchFrameLog, type StoredOverwatchFrameLog } from "@shared/overwatch-learning";
 
 // Client-side mirror of trackingDiagnosticsSchema in shared/schema.ts -- kept in sync by hand,
 // same pattern CaptureDeviceInfo (native-av-preview.ts) already uses rather than importing the
@@ -189,6 +190,8 @@ export type ObjectLockDiagnostics = {
   reclassifyCorrections: number;
   candidatesRejectedByWristGate: number;
   framesBodySuspect: number;
+  /** Of framesBodySuspect, frames where the held lock's box was still reported, unjudged (2026-12-22). */
+  framesReportedUnjudged?: number;
   // Added 2026-09-20 with the overwatch fixes: a lock that stopped moving while the hands moved
   // (or vice versa), candidates thrown out for being too small or clipped by the frame edge, and
   // frames the camera repeated verbatim. Required so zero and "never reported" stay different.
@@ -209,9 +212,18 @@ export type ObjectLockDiagnostics = {
   framesFrozen: number;
   maxAcceptedDistanceInYardsticks?: number;
   yardstickSource?: string;
-  /** What overwatch measured per box this take (AvOverwatchFrameLog), learned from between takes. */
-  frames?: OverwatchFrameLog;
+  /** What overwatch measured per box this take (AvOverwatchFrameLog), learned from between takes.
+   *  The phone hands over plain lists; the saved record holds them packed (lockForTheRecord). */
+  frames?: StoredOverwatchFrameLog;
 };
+
+/** The object lock's record as it is saved: the same counts, with the per-box log packed. Every
+ *  box is kept (shared/overwatch-learning.ts says how); only the spelling is shorter. */
+export function lockForTheRecord(lock: ObjectLockDiagnostics | null | undefined): ObjectLockDiagnostics | null {
+  if (!lock) return null;
+  if (!lock.frames || isPackedOverwatchFrameLog(lock.frames)) return lock;
+  return { ...lock, frames: packOverwatchFrameLog(lock.frames) };
+}
 
 export type TrackingDiagnostics = {
   outcome: TrackingOutcome;
@@ -257,6 +269,8 @@ export type TrackingDiagnostics = {
     readerSecondsWaitingForForeground?: number;
     /** The 0.5x-with-LiDAR test (AvMultiCamProbe). Records only. */
     multiCam?: AvMultiCamReport;
+    /** Depth read through the whole take (depth-through-take.ts). Records only. */
+    depthThroughTake?: DepthThroughTakeRecord;
     // See shared/schema.ts's trackingDiagnosticsSchema comment on this pair -- which of the
     // two feeders produced the trace, and what the live one dropped to stay out of the
     // recording's way.
@@ -323,13 +337,16 @@ export type TrackingDiagnostics = {
     maxTracedGapSeconds?: number;
     /** Per-wrist unseen time; see AvAnalysisResult.wristGaps in native-av-preview.ts. */
     wristGaps?: { left?: number; right?: number; either?: number; working?: number; workingSide?: string };
-    bodiesInView?: { mostInOneFrame?: number; framesWithSeveral?: number; framesObjectNamedAthlete?: number; handoversByObject?: number; handoversByCentre?: number; body3DOfAnotherPerson?: number; handsOfAnotherPerson?: number; choices?: number[][]; afterTheTake?: { people?: number; framesWithSeveralPeople?: number; scores?: { handTravel?: number; atTheObjectShare?: number | null; frames?: number; followedByPhoneShare?: number }[]; framesSwapped?: number; framesLifterMissing?: number; changedThePerson?: boolean } | null };
+    bodiesInView?: { mostInOneFrame?: number; framesWithSeveral?: number; framesObjectNamedAthlete?: number; handoversByObject?: number; handoversByCentre?: number; body3DOfAnotherPerson?: number; handsOfAnotherPerson?: number; choices?: number[][]; afterTheTake?: { people?: number; framesWithSeveralPeople?: number; scores?: { handTravel?: number; atTheObjectShare?: number | null; frames?: number; followedByPhoneShare?: number; followsTheObject?: number | null; shouldersOverHands?: number | null }[]; framesSwapped?: number; framesLifterMissing?: number; changedThePerson?: boolean; handsAtTheBar?: number; decidedBy?: "hand_travel" | "under_the_bar"; paths?: number[][][] } | null };
     /** MediaPipe beside Apple's body tracker, 2026-12-06. See second-skeleton-runner.ts. */
     secondSkeleton?: SecondSkeletonRunReport;
     /** RTMPose, a third skeleton, 2026-12-18. Recorded only. See third-skeleton.ts. */
     thirdSkeleton?: ThirdSkeletonReport;
+    plateReader?: import("./plate-reader-runner").PlateReaderReport;
     /** The detector's sure frames, marked for training, 2026-12-06. See detector-teaching.ts. */
     detectorTeaching?: DetectorTeaching;
+    /** Overwatch's frame-by-frame rule on every native tracker (frame-handoff-native.ts). */
+    frameHandoff?: import("./frame-handoff-read").HandoffDecision | null;
     // Box-jump-only -- see shared/schema.ts's trackingDiagnosticsSchema comment on this same
     // field for the full explanation of why it's separate from objectDetection below.
     // See shared/schema.ts's trackingDiagnosticsSchema for why each of these is here. All six
@@ -624,6 +641,16 @@ export type TrackingDiagnostics = {
       scaleBefore: number | null;
       scaleAfter: number | null;
     } | null;
+    /** THE PLATE'S OWN READING BESIDE THE HANDS' (plate-ruler-read.ts, 2026-12-21): both sets of
+     *  numbers, which one the set was read from, and why. */
+    plateRuler?: import("./plate-ruler-read").PlateRulerDecision | null;
+    /** The phone's live plate track read as a set, recorded beside the hands (2026-12-22). Decides nothing. */
+    livePlateTrack?: import("./plate-ruler-read").LivePlateTrackRecord | null;
+    /** Overwatch's frame-by-frame path: which source won each frame, what it overruled, the set
+     *  it read, and what each source saw on every frame (frame-handoff-read.ts, 2026-12-21). */
+    frameHandoff?: import("./frame-handoff-read").HandoffDecision | null;
+    /** How big the detector boxed the held object on this take (held-object-size.ts, 2026-12-21). */
+    heldObject?: import("./held-object-size").HeldObjectSize | null;
     // EVERY reason the reference-object scale was refused, not just whether it was.
     //
     // "size_vs_grip" is the old size-ratio check. "aspect_ratio" is a box that is not a disc --
@@ -792,6 +819,23 @@ export type TrackingDiagnostics = {
       sceneDistanceM?: number | null;
       sceneMedianInWindowM?: number | null;
       sceneCellsUsed?: number | null;
+      /** The floor's depth at the place the feet stand, read off the depth picture; and the picture. */
+      feetSpotFloorDepthM?: number | null;
+      feetSpotAnkleDepthM?: number | null;
+      feetSpotCellsUsed?: number | null;
+      sceneGrid?: { cols: number; rows: number; depthsM: number[]; tanHalfAcross: number; tanHalfDown: number; frames: number } | null;
+      /** This take's floor scan beside the take before it (lidar-take-to-take.ts). Recorded only. */
+      previousTake?: { cameraHeightM: number; secondsAgo: number; lensHeightOverPrevious: number } | null;
+      /** A second look at the floor at this take's Record, beside the first: recorded, never voting. */
+      recheck?: {
+        scan?: { cameraHeightM: number; floorShare: number; spreadM: number; frames: number } | null;
+        unavailableBecause?: string | null;
+        lensHeightOverFirst?: number | null;
+        distanceM?: number | null;
+        distanceOverFirst?: number | null;
+        feetSpotAnkleDepthM?: number | null;
+        sceneGrid?: { cols: number; rows: number; depthsM: number[]; tanHalfAcross: number; tanHalfDown: number; frames: number } | null;
+      } | null;
       floorRefusedBecause?: string | null;
       uncertaintyFraction?: number | null;
       /** The lift's learned LiDAR version applied, and the scale before it (shared/lidar-learning.ts). */
@@ -1156,6 +1200,8 @@ export function buildTrackingDiagnostics(args: {
     readerSecondsWaitingForForeground?: number;
     /** The 0.5x-with-LiDAR test (AvMultiCamProbe). Records only. */
     multiCam?: AvMultiCamReport;
+    /** Depth read through the whole take (depth-through-take.ts). Records only. */
+    depthThroughTake?: DepthThroughTakeRecord;
     // See shared/schema.ts's trackingDiagnosticsSchema comment on this pair -- which of the
     // two feeders produced the trace, and what the live one dropped to stay out of the
     // recording's way.
@@ -1222,13 +1268,16 @@ export function buildTrackingDiagnostics(args: {
     maxTracedGapSeconds?: number;
     /** Per-wrist unseen time; see AvAnalysisResult.wristGaps in native-av-preview.ts. */
     wristGaps?: { left?: number; right?: number; either?: number; working?: number; workingSide?: string };
-    bodiesInView?: { mostInOneFrame?: number; framesWithSeveral?: number; framesObjectNamedAthlete?: number; handoversByObject?: number; handoversByCentre?: number; body3DOfAnotherPerson?: number; handsOfAnotherPerson?: number; choices?: number[][]; afterTheTake?: { people?: number; framesWithSeveralPeople?: number; scores?: { handTravel?: number; atTheObjectShare?: number | null; frames?: number; followedByPhoneShare?: number }[]; framesSwapped?: number; framesLifterMissing?: number; changedThePerson?: boolean } | null };
+    bodiesInView?: { mostInOneFrame?: number; framesWithSeveral?: number; framesObjectNamedAthlete?: number; handoversByObject?: number; handoversByCentre?: number; body3DOfAnotherPerson?: number; handsOfAnotherPerson?: number; choices?: number[][]; afterTheTake?: { people?: number; framesWithSeveralPeople?: number; scores?: { handTravel?: number; atTheObjectShare?: number | null; frames?: number; followedByPhoneShare?: number; followsTheObject?: number | null; shouldersOverHands?: number | null }[]; framesSwapped?: number; framesLifterMissing?: number; changedThePerson?: boolean; handsAtTheBar?: number; decidedBy?: "hand_travel" | "under_the_bar"; paths?: number[][][] } | null };
     /** MediaPipe beside Apple's body tracker, 2026-12-06. See second-skeleton-runner.ts. */
     secondSkeleton?: SecondSkeletonRunReport;
     /** RTMPose, a third skeleton, 2026-12-18. Recorded only. See third-skeleton.ts. */
     thirdSkeleton?: ThirdSkeletonReport;
+    plateReader?: import("./plate-reader-runner").PlateReaderReport;
     /** The detector's sure frames, marked for training, 2026-12-06. See detector-teaching.ts. */
     detectorTeaching?: DetectorTeaching;
+    /** Overwatch's frame-by-frame rule on every native tracker (frame-handoff-native.ts). */
+    frameHandoff?: import("./frame-handoff-read").HandoffDecision | null;
     // See shared/schema.ts's trackingDiagnosticsSchema for why each of these is here. All six
     // are produced natively on every take and were stripped on every insert until the schema
     // named them.
@@ -1292,15 +1341,30 @@ export function buildTrackingDiagnostics(args: {
     ...(args.jointPairTrack ? { jointPairTrack: args.jointPairTrack } : {}),
     scaleFree: args.scaleFree ?? null,
     message: args.message ?? null,
-    recording: args.recording ?? null,
+    recording: recordingWithoutASecondHandoffLog(args.recording ?? null, args.calibration ?? null),
     bodyPose: summarizeBodyPose(args.rawFrames),
     objectDetection: summarizeObjectDetection(
       args.rawFrames, args.calibration?.scaleFactor ?? null, args.trackingMode ?? null,
     ),
-    objectLock: args.objectLock ?? null,
-    objectLockSecondary: args.objectLockSecondary ?? null,
+    objectLock: lockForTheRecord(args.objectLock),
+    objectLockSecondary: lockForTheRecord(args.objectLockSecondary),
     calibration: args.calibration ?? null,
   };
+}
+
+/**
+ * ONE FRAME-BY-FRAME HANDOFF LOG PER TAKE (2026-12-22). The camera hook logs every tracker's
+ * frames in picture units; the bar tracker logs the same frames again in centimetres, and that
+ * second log is the one a bar take is replayed and scored from. Saving both was about half of a
+ * take's record. Where the calibration log exists the recording one is dropped; its decision,
+ * shares and report stay. A tracker with no calibration log keeps its recording log.
+ */
+export function recordingWithoutASecondHandoffLog<R extends { frameHandoff?: { frames?: unknown } | null }>(
+  recording: R | null,
+  calibration: { frameHandoff?: { frames?: unknown } | null } | null,
+): R | null {
+  if (!recording?.frameHandoff?.frames || !calibration?.frameHandoff?.frames) return recording;
+  return { ...recording, frameHandoff: { ...recording.frameHandoff, frames: null } };
 }
 
 /** Why a stop came back with no analysis at all -- see use-av-body-tracking.ts. */

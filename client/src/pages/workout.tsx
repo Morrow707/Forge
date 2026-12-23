@@ -1,7 +1,9 @@
+import { boxHeightInchesFromSets } from "@/lib/box-height-for-set";
 import { useEffect, useRef, useState, type TouchEvent } from "react";
 import { msg, useT } from "@/i18n";
 import { TranslatableText } from "@/components/translatable-text";
 import { eachSideSuffix } from "@shared/prescription-laterality";
+import { bodyOfSave, captureToken, isRepeatOfConfirmedSave, noteNewTake } from "@/lib/save-what-changed";
 import { filmSideLabel, isUnilateral, pairIndexFor, rowsPerSet, setPills, setRowCountFor, setStartIndex, sideForNewSet, sideLabel, type BodySide } from "@shared/unilateral-sides";
 import type { Autoregulation } from "@shared/autoregulation";
 import { shedTracesToFit, describeShed } from "@shared/shed-traces-to-fit";
@@ -264,12 +266,14 @@ function boxHeightInchesFor(
   item: { sets: { setNumber: number; boxHeight: string | null; boxHeightUnit: BoxHeightUnit | null }[] },
   setNumber: number | null,
 ): number | null {
-  const row = item.sets.find((s) => s.setNumber === setNumber) ?? item.sets[0];
-  if (!row?.boxHeight) return null;
-  const value = Number.parseFloat(row.boxHeight);
-  if (!Number.isFinite(value) || value <= 0) return null;
-  return row.boxHeightUnit === "m" ? value * 39.3701 : value;
+  // THE SET BEING FILMED, AND WHEN ITS OWN BOX IS BLANK, THE BOX OF ANOTHER SET (2026-12-21). The
+  // fallback used to apply only when the set's row was missing. On the 12-21 box jumps set 2's row
+  // existed with no box typed on it, so the take was read with no box at all: no box ruler, and a
+  // 61cm jump reported at 82.7cm. The athlete jumps onto the same box all set; the nearest set
+  // before this one that has a box typed is used, then any set that has one.
+  return boxHeightInchesFromSets(item.sets, setNumber);
 }
+
 
 type LastPerformance = {
   date: string;
@@ -627,6 +631,7 @@ type LogEntry = {
     id?: number;
     setNumber: number;
     side?: BodySide | null;
+    rpe?: number | null;
     reps: string | null;
     weight: string | null;
     weightUnit: WeightUnit | null;
@@ -685,6 +690,10 @@ export type SetRow = {
   // Null on a bilateral lift and on a row saved before sides existed (shown as "side not
   // recorded", never back-filled).
   side: BodySide | null;
+  // How hard THIS set felt, "1".."10" or "" when not answered. Stored per set
+  // (workout_set_entries.rpe); a day saved before that existed has only the exercise's one value
+  // (ItemState.rpe), which is shown for every set until one set is answered on its own.
+  rpe: string;
   reps: string;
   weight: string;
   bandColor: string;
@@ -754,6 +763,7 @@ function buildItem(
     return {
       setNumber,
       side: existingSet ? (existingSet.side ?? null) : sideForNewSet(setNumber, laterality),
+      rpe: existingSet?.rpe != null ? String(existingSet.rpe) : "",
       reps: existingSet?.reps ?? prescribed.reps,
       weight: existingSet?.weight ?? "",
       bandColor: existingSet?.bandColor ?? "",
@@ -1377,6 +1387,15 @@ export function WorkoutPage({
         for (const st of e.sets) if (st.id != null) seeded.set(`${e.programExerciseId}:${st.setNumber}`, st.id);
       }
       setRowIdsRef.current = seeded;
+      // WHAT THE SERVER JUST SENT, THE SERVER HAS. Every capture on this freshly fetched day is
+      // marked held, so the first save after opening a filmed day does not send it all back
+      // (it did: megabytes, to change a rep count). A take filmed from here on is a new version
+      // of its set's capture and is sent in full. A fresh hydration starts the count again.
+      captureVersionRef.current = new Map();
+      capturePersistedRef.current = new Set();
+      for (const it of [...correctiveItems, ...exerciseItems]) {
+        for (const st of it.sets) if (setHasCapture(st)) capturePersistedRef.current.add(captureKey(it.key, st.setNumber));
+      }
       setHydrated(true);
       setExpandedKey(null);
     }
@@ -1427,10 +1446,19 @@ export function WorkoutPage({
    * map -- a replay off the offline queue -- marks nothing, which costs one re-send and can
    * never lose anything. */
   const capturesSentRef = useRef<WeakMap<object, Set<string>>>(new WeakMap());
-  const captureKey = (itemKey: string, setNumber: number) => `${itemKey}:${setNumber}`;
+  /* WHICH TAKE of a set a mark is about. A set can be filmed again, and "the server holds set 3's
+   * capture" is only true of the take it was sent. The key therefore names the take: the set plus
+   * a count that goes up each time a new capture lands on it (updateSet). A mark made for take 1
+   * says nothing about take 2, whenever the save that carried take 1 happens to finish -- which
+   * is what lets a save that waited behind another be built when it is SENT (see queueSave)
+   * without ever omitting a retake the server has not seen. */
+  const captureVersionRef = useRef<Map<string, number>>(new Map());
+  const captureKey = (itemKey: string, setNumber: number) => captureToken(captureVersionRef.current, itemKey, setNumber);
 
+  // The camera's record of the take counts as capture too (2026-12-22): 80 to 200KB a take, and
+  // like the traces it only changes when the set is filmed. See buildLogPayload.
   function setHasCapture(s: SetRow) {
-    return s.skeletonFrames != null || s.barPathTrace != null || s.armPathTrace != null;
+    return s.skeletonFrames != null || s.barPathTrace != null || s.armPathTrace != null || s.trackingDiagnostics != null;
   }
 
   // omitPersistedCapture drops the frame-by-frame columns for sets the server already holds.
@@ -1476,6 +1504,12 @@ export function WorkoutPage({
             : {
                 barPathTrace: s.barPathTrace,
                 armPathTrace: s.armPathTrace,
+                // THE TAKE'S CAMERA RECORD RIDES WITH ITS TRACES (2026-12-22). It was sent with
+                // every set on every save: Scott's console showed 2,818KB going up for a save
+                // that carried no trace at all, twenty takes' records re-sent to change nothing.
+                // Omitted like the traces once the server has confirmed this take; the server
+                // keeps what it has when the key is absent (submitWorkoutLog).
+                trackingDiagnostics: s.trackingDiagnostics,
                 // Omitted while the server holds this set's trace file and nothing replaced it --
                 // see SetRow.skeletonHeldOnServer. A null here would delete that file.
                 ...(s.skeletonFrames == null && s.skeletonHeldOnServer ? {} : { skeletonFrames: s.skeletonFrames }),
@@ -1483,6 +1517,7 @@ export function WorkoutPage({
           return {
           setNumber: s.setNumber,
           side: s.side,
+          rpe: s.rpe ? Number(s.rpe) : null,
           reps: s.reps || null,
           weight: s.weight || null,
           bandColor: s.bandColor || null,
@@ -1530,7 +1565,6 @@ export function WorkoutPage({
           armDriveAsymmetry: s.armDriveAsymmetry,
           trustScores: s.trustScores,
           captureDeviceInfo: s.captureDeviceInfo,
-          trackingDiagnostics: s.trackingDiagnostics,
           ...capture,
           };
         }),
@@ -1769,6 +1803,7 @@ export function WorkoutPage({
       // new one or it would look stale to the server and be refused.
       if (synced && typeof data?.revision === "number") baseRevisionRef.current = data.revision;
       if (synced) dirtySinceSyncRef.current = false;
+      if (synced) lastSyncedBodyRef.current = bodyOfSave(payload);
       // A save that carried a CAPTURE refreshes the cached day in the background, silent or
       // not. Hydration no longer reads the cache (see hydrateFromFetchesAfterRef), so this is
       // not for this screen -- it is for the offline fallback and the day cache, which are
@@ -2028,20 +2063,45 @@ export function WorkoutPage({
   // the order they were queued, so there's never a second in-flight
   // response that could land out of turn.
   const saveInFlightRef = useRef(false);
-  const pendingSaveRef = useRef<{ payload: ReturnType<typeof buildLogPayload>; silent: boolean } | null>(
-    null,
-  );
-
-  function runQueuedSave(args: {
-    payload: ReturnType<typeof buildLogPayload>;
+  type QueuedSave = {
+    // Built when the save is SENT. A save that waits behind another used to be built when it was
+    // asked for, before the one ahead of it had landed, so it carried everything that one was
+    // already carrying: a filmed set went up twice, megabytes each time (Scott's console,
+    // 2026-12-22: "sending 4467KB (traces 1648KB)" twice in a row -- the take's numbers, then the
+    // same body again for the clip's address). Built at send time it omits what the first save
+    // just confirmed.
+    payload: ReturnType<typeof buildLogPayload> | (() => ReturnType<typeof buildLogPayload>);
     silent: boolean;
-    // A payload recovered from the offline queue rather than built by this screen just now.
-    // It keeps the revision it was built against: it is the athlete's own older work, and if
+    replay?: boolean;
+    // What asked for this save, for the debug console. Two identical saves three seconds apart
+    // (2026-12-22) could not be told apart without it.
+    why?: string;
+  };
+  const pendingSaveRef = useRef<QueuedSave | null>(null);
+  // What the last save the server confirmed said, as text. A silent save that would say exactly
+  // the same thing again is not sent: nothing changed since the server took it.
+  const lastSyncedBodyRef = useRef<string | null>(null);
+
+  function runQueuedSave(queued: QueuedSave) {
+    // A payload recovered from the offline queue (replay) rather than built by this screen just
+    // now keeps the revision it was built against: it is the athlete's own older work, and if
     // the stored day has moved on since, it genuinely must not be applied. Everything else
     // here is re-stamped -- see below.
-    replay?: boolean;
-  }) {
+    const args = { ...queued, payload: typeof queued.payload === "function" ? queued.payload() : queued.payload };
+    // NOTHING CHANGED SINCE THE SERVER LAST TOOK THIS DAY. Leaving an exercise, going back to the
+    // calendar and the clip's follow-up all ask for a save whether or not anything is different.
+    // Only a silent save is skipped, and only when its whole body is the body already confirmed.
+    if (isRepeatOfConfirmedSave({ silent: args.silent, replay: args.replay === true, lastConfirmedBody: lastSyncedBodyRef.current, body: bodyOfSave(args.payload) })) {
+      logDebug("SAVE", "skipped: nothing changed since the last save the server confirmed");
+      const waiting = pendingSaveRef.current;
+      if (waiting) {
+        pendingSaveRef.current = null;
+        runQueuedSave(waiting);
+      }
+      return;
+    }
     saveInFlightRef.current = true;
+    logDebug("SAVE", `save asked by: ${args.why ?? "unnamed"}`);
     // A save queued behind an in-flight one was built before that one landed, so it still
     // claims the revision from before -- which the in-flight save has since advanced. Sending
     // it unchanged made the server refuse this screen's own next keystroke as stale, over and
@@ -2086,11 +2146,7 @@ export function WorkoutPage({
   // payload ever needs to actually reach the server -- a save requested
   // while one's in flight replaces whatever was queued rather than piling
   // up a backlog of stale in-between snapshots to send later.
-  function queueRawSave(args: {
-    payload: ReturnType<typeof buildLogPayload>;
-    silent: boolean;
-    replay?: boolean;
-  }) {
+  function queueRawSave(args: QueuedSave) {
     if (saveInFlightRef.current) {
       pendingSaveRef.current = args;
       return;
@@ -2103,6 +2159,7 @@ export function WorkoutPage({
     itemsSnapshot: ItemState[];
     silent: boolean;
     omitPersistedCapture?: boolean;
+    why?: string;
   }) {
     // Belt to commitItems' braces. A hydrated day has one item per exercise, so a snapshot with
     // none while the page holds some is never a real edit; sending it deletes the day. Refuse and
@@ -2112,8 +2169,10 @@ export function WorkoutPage({
       return;
     }
     queueRawSave({
-      payload: buildLogPayload(args.itemsSnapshot, args.completed, args.omitPersistedCapture),
+      // A thunk, so a save that has to wait is built when its turn comes. See QueuedSave.
+      payload: () => buildLogPayload(args.itemsSnapshot, args.completed, args.omitPersistedCapture),
       silent: args.silent,
+      why: args.why,
     });
   }
 
@@ -2124,7 +2183,7 @@ export function WorkoutPage({
   // "complete" from the athlete's perspective, so it deliberately stays.
   function markWorkoutComplete(itemsSnapshot: ItemState[]) {
     setJustCompleted(true);
-    queueSave({ completed: true, itemsSnapshot, silent: false });
+    queueSave({ completed: true, itemsSnapshot, silent: false, why: "mark workout complete" });
   }
 
   // Claims this day for as long as it's the one open here, and resolves any
@@ -2146,6 +2205,7 @@ export function WorkoutPage({
             payload: entry.payload as ReturnType<typeof buildLogPayload>,
             silent: true,
             replay: true,
+            why: "a save waiting in the offline queue",
           });
       });
     }
@@ -2193,6 +2253,7 @@ export function WorkoutPage({
         completed: dayCompletedRef.current,
         itemsSnapshot: nextItems,
         silent: true,
+        why: "an edit (after the pause)",
         // The keystroke path: typing a rep count cannot change capture data. autosaveNow below
         // omits too, since 2026-10-05 -- it carries the capture that is NEW (never persisted,
         // so never omitted) without re-uploading every earlier set's frames with it.
@@ -2204,7 +2265,7 @@ export function WorkoutPage({
   // Bypasses the debounce entirely for data that's expensive to redo (a
   // completed camera-tracked set, a saved form-check video) -- a force-close
   // landing inside the debounce window would otherwise still lose it.
-  function autosaveNow(nextItems: ItemState[]) {
+  function autosaveNow(nextItems: ItemState[], why = "save now") {
     if (autosaveTimerRef.current) {
       clearTimeout(autosaveTimerRef.current);
       autosaveTimerRef.current = null;
@@ -2213,6 +2274,7 @@ export function WorkoutPage({
       completed: dayCompletedRef.current,
       itemsSnapshot: nextItems,
       silent: true,
+      why,
       // OMITS THE CAPTURES THE SERVER HAS ALREADY CONFIRMED, AND SENDS THIS ONE IN FULL.
       //
       // This used to send every set's traces on every call, and Scott's console, 2026-10-05,
@@ -2361,8 +2423,10 @@ export function WorkoutPage({
     // held, so its numbers and diagnostics reached the server and its bar path and skeleton never
     // did. Whatever arrives in a capture field replaces what the server held, so the mark goes and
     // the next save carries it. A side effect, so outside the updater below.
-    if ("barPathTrace" in patch || "skeletonFrames" in patch || "armPathTrace" in patch) {
-      capturePersistedRef.current.delete(captureKey(key, setNumber));
+    if ("barPathTrace" in patch || "skeletonFrames" in patch || "armPathTrace" in patch || "trackingDiagnostics" in patch) {
+      // A new take is a new version of this set's capture: every mark made for an earlier take
+      // stops applying, including one a save still in flight is about to make.
+      noteNewTake(captureVersionRef.current, key, setNumber);
     }
     let restOnComplete: number | null = null;
     let becameComplete = false;
@@ -2390,7 +2454,7 @@ export function WorkoutPage({
       return next;
     });
     if (restOnComplete !== null) restTimerRef.current?.autoStart(restOnComplete);
-    if (options?.immediate || becameComplete) autosaveNow(nextItems);
+    if (options?.immediate || becameComplete) autosaveNow(nextItems, options?.immediate ? "a take or its clip landed" : "a set was completed");
     else scheduleAutosave(nextItems);
   }
 
@@ -2451,6 +2515,7 @@ export function WorkoutPage({
             ...Array.from({ length: rowsPerSet(it.laterality) }, (_, k) => firstNumber + k).map((nextNumber) => ({
               setNumber: nextNumber,
               side: sideForNewSet(nextNumber, it.laterality),
+              rpe: "",
               reps: it.prescribedReps,
               weight: "",
               bandColor: "",
@@ -2677,7 +2742,7 @@ export function WorkoutPage({
   // this names exactly what got skipped instead of a silent unfilled
   // circle).
   function collapseExercise(item: ItemState, page: Page) {
-    autosaveNow(items);
+    autosaveNow(items, "left an exercise");
     const missing = incompleteExerciseNames([{ kind: page.kind, items: [item], labels: page.labels }]);
     if (missing.length > 0) {
       toast.warning(t("Saved, but not fully logged: {names}.", { names: missing.map((n) => t.exercise(n)).join(", ") }));
@@ -2796,7 +2861,7 @@ export function WorkoutPage({
             <button
               type="button"
               onClick={() => {
-                autosaveNow(items);
+                autosaveNow(items, "back to the calendar");
                 navigate(routeBase);
               }}
               aria-label={t("Back to calendar")}
@@ -3441,6 +3506,13 @@ function ExerciseLogContent({
   // keep working while this exercise is collapsed too. Clamped defensively
   // in case a set gets removed out from under a mid-range index.
   const activeSetIndex = Math.max(0, Math.min(visibleSetIndex, item.sets.length - 1));
+  // The RPE panel answers for the set on screen. On a day saved before per-set RPE, no set has
+  // its own answer, so each set shows the exercise's one stored value until a set is answered.
+  const rpeStart = setStartIndex(activeSetIndex, item.laterality);
+  const rpeRows = item.sets.slice(rpeStart, rpeStart + rowsPerSet(item.laterality));
+  const rpeSetNumber = rpeRows[0] ? pairIndexFor(rpeRows[0].setNumber, item.laterality) : 1;
+  const rpeIsThisSets = Boolean(rpeRows[0]?.rpe);
+  const shownRpe = rpeRows[0]?.rpe || (item.sets.some((row) => row.rpe) ? "" : item.rpe);
   const topSetWeight = Math.max(0, ...item.sets.map((s) => parseFloat(s.weight) || 0));
   // Only a real barbell (or hex/trap bar, loaded the same way) has plates
   // to calculate -- a cable stack, dumbbells, or a machine's weight isn't
@@ -5425,20 +5497,25 @@ function ExerciseLogContent({
 
       <div className="space-y-2 rounded-lg border border-border bg-surface-elevated p-3">
         <p className="label-xs">
-          {t("How did that set feel? (RPE / RIR)")}
+          {t("How did set {number} feel? (RPE / RIR)", { number: rpeSetNumber })}
         </p>
         <div className="grid grid-cols-5 gap-1.5">
           {RPE_SCALE.map((opt) => (
             <button
               key={opt.value}
               type="button"
-              onClick={() => onUpdateItem({ rpe: String(opt.value) })}
-              aria-pressed={Number(item.rpe) === opt.value}
+              onClick={() => {
+                // One answer per set. Both rows of a unilateral set take it; tapping the chosen
+                // value again clears it.
+                const next = Number(shownRpe) === opt.value && rpeIsThisSets ? "" : String(opt.value);
+                for (const row of rpeRows) onUpdateSet(row.setNumber, { rpe: next });
+              }}
+              aria-pressed={Number(shownRpe) === opt.value}
               aria-label={t("RPE {value}, {label}", { value: opt.value, label: t(opt.label) })}
               title={t(opt.label)}
               className={cn(
                 "rounded-md border py-2 text-sm font-bold transition-colors",
-                Number(item.rpe) === opt.value
+                Number(shownRpe) === opt.value
                   ? "border-primary bg-primary text-primary-foreground"
                   : "border-border text-muted-foreground hover:border-primary/50",
               )}
@@ -5448,8 +5525,8 @@ function ExerciseLogContent({
           ))}
         </div>
         <p className="h-4 text-xs text-muted-foreground">
-          {item.rpe && Number(item.rpe) >= 1 && Number(item.rpe) <= 10
-            ? `${t(RPE_SCALE[Number(item.rpe) - 1].label)} · ${t(RPE_SCALE[Number(item.rpe) - 1].rir)}`
+          {shownRpe && Number(shownRpe) >= 1 && Number(shownRpe) <= 10
+            ? `${t(RPE_SCALE[Number(shownRpe) - 1].label)} · ${t(RPE_SCALE[Number(shownRpe) - 1].rir)}`
             : t("1 = very easy, 10 = max effort")}
         </p>
         <Input

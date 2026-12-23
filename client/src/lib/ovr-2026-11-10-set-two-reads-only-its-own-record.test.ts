@@ -52,8 +52,8 @@ const PRESS_DRIVE_BEFORE = 0.02;
 const ROW_DRIVE_BEFORE = 0.02;
 
 /** liveErrorPct on the two new ledger rows (as filmed: bench -14.8, press +10.1). */
-const BENCH_SET2_LIVE = -10.83; // -10.83 after round thirty-six (bench depth 0.11); -10.37 before
-const PRESS_SET2_LIVE = 0.48; // 0.55 before round forty-three's press height 0.42; 0.55 after the step gate (press shoulder floor 0.8); 1.06 after round forty-one (press depth 0.8); 1.25 after round thirty-seven (press 3D 0.07); 0.77 after round thirty-six; 0.17 before
+const BENCH_SET2_LIVE = -10.6; // -10.6 after round forty-five (2026-12-22, bench depth 0.105); -10.83 before; -10.83 after round thirty-six (bench depth 0.11); -10.37 before
+const PRESS_SET2_LIVE = 0.81; // 0.81 after round forty-five (2026-12-22, press 3D 0.08); 0.48 before; 0.55 before round forty-three's press height 0.42; 0.55 after the step gate (press shoulder floor 0.8); 1.06 after round forty-one (press depth 0.8); 1.25 after round thirty-seven (press 3D 0.07); 0.77 after round thirty-six; 0.17 before
 
 const TRACE_UNITS_PER_UNIT = 100;
 const CM_PER_IN = 2.54;
@@ -102,8 +102,10 @@ describe("round fifteen: set 2 on round fourteen's record, one more step per lif
       { f: byId(setOne, ROW_1_RIGHT), sensor: s.reportedRight },
     ].forEach(({ f, sensor }) => {
       const rom = sensor.romIn * CM_PER_IN;
-      expect(meanAtTrueScaleErr(f, sensor.meanVelocityMps, rom), f.id)
-        .toBeLessThan(meanAtTrueScaleErr(f, sensor.meanVelocityMps, rom, { driveOnsetFraction: ROW_DRIVE_BEFORE }));
+      // The claim as it was made, under the smoothed travel the mean was built on that day
+      // (driveDistanceFromRaw 0; the raw travel arrived 2026-12-21 and reads about 4% lower).
+      expect(meanAtTrueScaleErr(f, sensor.meanVelocityMps, rom, { driveDistanceFromRaw: 0 }), f.id)
+        .toBeLessThan(meanAtTrueScaleErr(f, sensor.meanVelocityMps, rom, { driveOnsetFraction: ROW_DRIVE_BEFORE, driveDistanceFromRaw: 0 }));
     });
     [ROW_1_LEFT, ROW_1_RIGHT].map((id) => byId(setOne, id)).concat([byId(setTwo, ROW_2_LEFT), byId(setTwo, ROW_2_RIGHT)])
       .forEach((f) => expect(replay(f).repBreakdown.length, f.id).toBe(replay(f, f.exerciseName, { driveOnsetFraction: ROW_DRIVE_BEFORE }).repBreakdown.length));

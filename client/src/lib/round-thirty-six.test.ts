@@ -49,12 +49,12 @@ const SIX_DIGITS = 6;
 const CM_PER_M = 100;
 const RAW_LIDAR_SCALE = 0.003433741414168391;
 const RAW_LIDAR_UNCERTAINTY = 0.06;
-const ROW_TAKES_AT_THE_FEET = 18; // ten more on 2026-12-18 (round forty-three); two this round, two more on 2026-12-11, two more on 2026-12-15, two more with its set 2
+const ROW_TAKES_AT_THE_FEET = 20; // 20 after round forty-five (2026-12-22, the ten row takes of 2026-12-22 at 1x join the ten of 12-18); 10 before; the ten of 2026-12-18 at 1x; from 2026-12-21 a lift is taught by the takes filmed through its newest take's lens, and the eight earlier ones at the feet were at 0.5x
 const OVERSIZED_RATIO = 1.6;
 const PICKUP_ABOVE_HANG = 0.2;
-const BENCH_DEPTH = 0.11;
-const PRESS_3D = 0.07; // round thirty-seven (2026-12-11) stepped it from this round's 0.06
-const ROW_DEPTH = 0.85; // 0.85 round forty-three's step gate (2026-12-18); 0.8 from the step gate (2026-12-15)
+const BENCH_DEPTH = 0.105; // 0.105 after round forty-five (2026-12-22, bench depth 0.105); 0.11 before
+const PRESS_3D = 0.08; // 0.08 after round forty-five (2026-12-22, press 3D 0.08); 0.07 before; round thirty-seven (2026-12-11) stepped it from this round's 0.06
+const ROW_DEPTH = 0.9; // 0.9 after round forty-five (2026-12-22, row depth 0.9); 0.85 before; 0.85 round forty-three's step gate (2026-12-18); 0.8 from the step gate (2026-12-15)
 const REPLAY_UNDER_SHIPPED = 0.75;
 const COMMENT_STARTS = ["//", "/*", "*"];
 
@@ -160,8 +160,14 @@ describe("a learned LiDAR version applies only to the kind of reading it was lea
   });
 
   it("the press and the squat keep theirs for the readings they are taken by", () => {
-    expect(learnedLidarFor(PRESS, LIDAR_VERSIONS, "over_the_feet")?.id).toBe("lidar-dumbbell-shoulder-press-v1");
-    expect(learnedLidarFor("Back Squat", LIDAR_VERSIONS, "over_the_feet")?.id).toBe("lidar-back-squat-v1");
+    expect(learnedLidarFor(PRESS, LIDAR_VERSIONS, "over_the_feet", "ultraWide")?.id).toBe("lidar-dumbbell-shoulder-press-v1");
+    // 2026-12-21: a version is learned through one lens, and the press has one for each.
+    expect(learnedLidarFor(PRESS, LIDAR_VERSIONS, "over_the_feet", "wide")?.id).toBe("lidar-dumbbell-shoulder-press-v2");
+    // The squat has one for each lens since its 12-21 sets at 1x taught v2.
+    expect(learnedLidarFor("Back Squat", LIDAR_VERSIONS, "over_the_feet", "wide")?.id).toBe("lidar-back-squat-v2");
+    expect(learnedLidarFor("Back Squat", LIDAR_VERSIONS, "over_the_feet", "ultraWide")?.id).toBe("lidar-back-squat-v1");
+    // With no lens named the lift's newest answers, as it always did.
+    expect(learnedLidarFor("Back Squat", LIDAR_VERSIONS, "over_the_feet")?.id).toBe("lidar-back-squat-v2");
     expect(learnedLidarFor(PRESS, LIDAR_VERSIONS, "pose_depth")).toBeNull();
   });
 
@@ -177,7 +183,7 @@ describe("a learned LiDAR version applies only to the kind of reading it was lea
   it("the bar tracker reads a bent-over one-arm lift at the feet and names the reading's kind", () => {
     const dialog = stripComments(read("client/src/components/av-bar-tracker-dialog.tsx"));
     expect(dialog).toContain('measureAt: unilateralWorkingHand && !postureAllowsHeightCalibration(posture) ? "feet" : "wrists"');
-    expect(dialog).toContain("applyLearnedLidar(lidarRuler.reading, exerciseName, undefined, lidarReadAtOf(lidarRuler.reading))");
+    expect(dialog).toContain("applyLearnedLidar(lidarRuler.reading, exerciseName, undefined, lidarReadAtOf(lidarRuler.reading), lidarLensOf(lidarFovDeg))");
   });
 
   it("the press row replays as filmed with the version the phone applied", () => {

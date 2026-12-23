@@ -23,7 +23,13 @@
 import { visionJointsToNormalizedLandmarks } from "./vision-body-landmarks";
 import { POSE_LANDMARKS } from "./pose-tracking";
 import type { AvLidarScene, PoseFrame as NativePoseFrame } from "./native-av-preview";
-import { LIDAR_SCENE_RULER_UNCERTAINTY, lidarSceneDistance, type LidarSceneReading } from "./lidar-scene-ruler";
+import {
+  LIDAR_SCENE_RULER_UNCERTAINTY,
+  lidarFloorDepthAtFeet,
+  lidarSceneDistance,
+  type LidarFeetSpotReading,
+  type LidarSceneReading,
+} from "./lidar-scene-ruler";
 
 /** What the native floor scan reports. */
 export type LidarFloorScan = {
@@ -464,6 +470,10 @@ type LidarFloorInput = {
   standsTall?: boolean;
   /** LiDAR's depth picture of the scene from the same scan, when the phone sent one. */
   scene?: AvLidarScene | null;
+  /** A SECOND LOOK AT THE FLOOR, taken at this take's Record when the scan above came from an
+   *  earlier take of the same open camera. It gives the take nothing: the distance it would have
+   *  given is worked out and recorded beside the first, so the two can be held against each other. */
+  recheck?: { scan: LidarFloorInput["scan"]; scene?: AvLidarScene | null; unavailableBecause?: string | null } | null;
   /** THE WORKING HAND OF A ONE-ARM LIFT (the trace's own `unilateralWorkingHand`). The ruler is
    *  carried to that wrist alone. Round thirty-one, 2026-12-01: the single-arm row's ruler was read
    *  at the AVERAGE of both wrists, so the hand braced on the bench pulled the hands' distance
@@ -483,7 +493,50 @@ type LidarFloorResult = {
   scene?: LidarSceneReading | null;
   /** Why the floor could not give the reading, on a take the scene answered instead. */
   floorRefusedBecause?: LidarFloorRefusal | null;
+  /** The floor's depth read straight off the depth picture at the place the feet stand
+   *  (lidarFloorDepthAtFeet): a second reading of the feet's distance. Recorded, never voting. */
+  feetSpot?: LidarFeetSpotReading | null;
+  /** The depth picture itself, so the take can be read again later by a better method. */
+  sceneGrid?: AvLidarScene | null;
+  /** What the second look found, and the distance it would have given. Recorded, never voting. */
+  recheck?: LidarRecheck | null;
 };
+
+export type LidarRecheck = {
+  scan: LidarFloorInput["scan"];
+  unavailableBecause: string | null;
+  /** The second look's lens height over the first's: 1 when the two scans agree. */
+  lensHeightOverFirst: number | null;
+  /** The feet's distance the floor ruler works out from the second look, and over the first's. */
+  distanceM: number | null;
+  distanceOverFirst: number | null;
+  feetSpot: LidarFeetSpotReading | null;
+  sceneGrid: AvLidarScene | null;
+};
+
+/** The second look, read by the same two methods as the first. */
+function readRecheck(input: LidarFloorInput, first: { reading: LidarFloorReading | null; readingIfAdmitted?: LidarFloorReading | null }, ankleHeightM: number): LidarRecheck | null {
+  const again = input.recheck;
+  if (!again) return null;
+  const floor = again.scan ? floorAnchoredScale({ ...input, scan: again.scan, scene: again.scene ?? null, recheck: null }) : null;
+  const distanceM = (floor?.reading ?? floor?.readingIfAdmitted)?.distanceM ?? null;
+  const firstDistanceM = (first.reading ?? first.readingIfAdmitted)?.distanceM ?? null;
+  return {
+    scan: again.scan ?? null,
+    unavailableBecause: again.unavailableBecause ?? null,
+    lensHeightOverFirst: again.scan && input.scan && input.scan.cameraHeightM > 0 ? again.scan.cameraHeightM / input.scan.cameraHeightM : null,
+    distanceM,
+    distanceOverFirst: distanceM != null && firstDistanceM != null && firstDistanceM > 0 ? distanceM / firstDistanceM : null,
+    feetSpot: lidarFloorDepthAtFeet({
+      scene: again.scene,
+      fovDeg: input.fovDeg,
+      frames: input.frames,
+      cameraHeightM: again.scan?.cameraHeightM,
+      ankleHeightM,
+    }),
+    sceneGrid: again.scene ?? null,
+  };
+}
 
 /** THE LIDAR RULER. The floor anchors it wherever it can (feet, then the head on an upright lift).
  *  Where it cannot -- a bench with the feet hidden, a scan that saw no floor -- LiDAR's own depth
@@ -491,9 +544,19 @@ type LidarFloorResult = {
 export function lidarFloorScale(input: LidarFloorInput): LidarFloorResult {
   const floor = floorAnchoredScale(input);
   const scene = lidarSceneDistance({ scene: input.scene, fovDeg: input.fovDeg, frames: input.frames });
-  if (floor.reading || !scene || !input.fovDeg) return { ...floor, scene };
+  const ankleHeightM =
+    input.heightIn && input.heightIn > 0 ? input.heightIn * METRES_PER_INCH * ANKLE_HEIGHT_FRACTION_OF_STATURE : DEFAULT_ANKLE_HEIGHT_M;
+  const feetSpot = lidarFloorDepthAtFeet({
+    scene: input.scene,
+    fovDeg: input.fovDeg,
+    frames: input.frames,
+    cameraHeightM: input.scan?.cameraHeightM,
+    ankleHeightM,
+  });
+  const recorded = { scene, feetSpot, sceneGrid: input.scene ?? null, recheck: readRecheck(input, floor, ankleHeightM) };
+  if (floor.reading || !scene || !input.fovDeg) return { ...floor, ...recorded };
   const first = input.frames.find((f) => f.tracked && f.frameWidth > 0 && f.frameHeight > 0);
-  if (!first) return { ...floor, scene };
+  if (!first) return { ...floor, ...recorded };
   const toHands = input.measureAt === "wrists" ? depthRatioToFeet(input.frames, TORSO_3D, wristsToMeasure(input.workingHand)) : null;
   const metresPerPixelPerMetre = (TWO * Math.tan(input.fovDeg * DEG_TO_RAD * HALF)) / Math.max(first.frameWidth, first.frameHeight);
   return {
@@ -511,7 +574,7 @@ export function lidarFloorScale(input: LidarFloorInput): LidarFloorResult {
     },
     refusedBecause: null,
     readingIfAdmitted: floor.readingIfAdmitted,
-    scene,
+    ...recorded,
     floorRefusedBecause: floor.refusedBecause,
   };
 }

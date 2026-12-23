@@ -1,7 +1,10 @@
 import { describe, it, expect } from "vitest";
-import { lidarSceneDistance, LIDAR_SCENE_RULER_UNCERTAINTY } from "./lidar-scene-ruler";
+import { lidarFloorDepthAtFeet, lidarSceneDistance, LIDAR_SCENE_RULER_UNCERTAINTY } from "./lidar-scene-ruler";
 import { lidarFloorScale } from "./lidar-floor-ruler";
 import type { AvLidarScene, PoseFrame } from "./native-av-preview";
+import { lidarRecheckOf, sceneRecord } from "./lidar-floor-witness";
+import { readFileSync } from "node:fs";
+import { trackingDiagnosticsSchema } from "@shared/schema";
 
 /**
  * LIDAR'S DEPTH AT THE BODY, FOR A BENCH WITH NO FEET IN VIEW (2026-11-30). The scan's depth
@@ -138,5 +141,173 @@ describe("the LiDAR ruler with a scene", () => {
     const out = lidarFloorScale({ ...base, scan: null });
     expect(out.reading).toBeNull();
     expect(out.refusedBecause).toBe("no_scan");
+  });
+});
+
+/**
+ * THE FLOOR WHERE THE FEET STAND (2026-12-22). A level lens at a known height over a flat floor:
+ * the floor's depth in each cell is the lens height over the ray's slope, and anything at or above
+ * the horizon is the far wall. Ankles at a known distance must be read at that distance.
+ */
+const LENS_M = 1.1;
+const ANKLE_M = 0.08;
+const FAR_WALL_M = 8;
+const ONE_PERCENT = 0.01;
+const RACK_FOOT_M = 1.5;
+const SCAN_FRAMES = 8;
+const LEFT_ANKLE_X = 0.45;
+const RIGHT_ANKLE_X = 0.55;
+const LENS_HEIGHT_OFF_BY = 1.05;
+
+function floorScene(lensM = LENS_M): AvLidarScene {
+  const depthsM = Array.from({ length: COLS * ROWS }, (_, i) => {
+    const tanDown = ((Math.floor(i / COLS) + HALF) / ROWS - HALF) * TWO * DEPTH_TAN_HALF_DOWN;
+    return tanDown > 0 ? Math.min(FAR_WALL_M, lensM / tanDown) : FAR_WALL_M;
+  });
+  return { cols: COLS, rows: ROWS, depthsM, tanHalfAcross: DEPTH_TAN_HALF_ACROSS, tanHalfDown: DEPTH_TAN_HALF_DOWN, frames: SCAN_FRAMES };
+}
+
+/** Ankles standing `distanceM` from the lens, a little either side of the middle of the picture. */
+function ankleFrames(distanceM: number, fovDeg: number, tracked = FRAMES): PoseFrame[] {
+  const focal = (FRAME_H * HALF) / Math.tan(fovDeg * DEG * HALF);
+  const y = HALF + (((LENS_M - ANKLE_M) / distanceM) * focal) / FRAME_H;
+  const joint = (name: string, x: number) => ({ name, x, y: 1 - y, confidence: CONFIDENCE });
+  return Array.from({ length: tracked }, (_, i) => ({
+    frameIndex: i,
+    timestamp: i,
+    tracked: true,
+    frameWidth: FRAME_W,
+    frameHeight: FRAME_H,
+    joints: [joint("leftAnkle", LEFT_ANKLE_X), joint("rightAnkle", RIGHT_ANKLE_X)],
+  })) as unknown as PoseFrame[];
+}
+
+describe("the floor's depth where the feet stand, read off the depth picture", () => {
+  const read = (distanceM: number, fovDeg: number, scn = floorScene(), lens: number | null = LENS_M) =>
+    lidarFloorDepthAtFeet({ scene: scn, fovDeg, frames: ankleFrames(distanceM, fovDeg), cameraHeightM: lens, ankleHeightM: ANKLE_M });
+
+  it.each([
+    [TWO, WIDE_FOV_DEG],
+    [BENCH_M, WIDE_FOV_DEG],
+    [BENCH_M + 1, WIDE_FOV_DEG],
+    [TWO, ULTRA_WIDE_FOV_DEG],
+    [BENCH_M + 1, ULTRA_WIDE_FOV_DEG],
+  ])("reads ankles %f m away within one percent, at a %i degree lens", (distanceM, fov) => {
+    const reading = read(distanceM, fov);
+    expect(Math.abs(reading!.ankleDepthM / distanceM - 1)).toBeLessThan(ONE_PERCENT);
+    // The ray through the ankle meets the floor behind the foot.
+    expect(reading!.floorDepthM).toBeGreaterThan(reading!.ankleDepthM);
+  });
+
+  it("barely moves when the lens height it is handed is off: 5% out moves it under half a percent", () => {
+    const right = read(BENCH_M, WIDE_FOV_DEG)!.ankleDepthM;
+    const off = read(BENCH_M, WIDE_FOV_DEG, floorScene(), LENS_M * LENS_HEIGHT_OFF_BY)!.ankleDepthM;
+    expect(Math.abs(off / right - 1)).toBeLessThan(ONE_PERCENT * HALF);
+  });
+
+  it("answers nothing when a rack foot stands in one of the cells, the feet are unseen, or there is no lens height", () => {
+    const blocked = floorScene();
+    const clear = read(BENCH_M, WIDE_FOV_DEG)!;
+    // Put something near in every left-hand cell of the picture's middle columns.
+    blocked.depthsM = blocked.depthsM.map((z, i) => (i % COLS === COLS / TWO - 1 ? RACK_FOOT_M : z));
+    expect(clear.cellsUsed).toBeGreaterThan(TWO);
+    expect(read(BENCH_M, WIDE_FOV_DEG, blocked)).toBeNull();
+    expect(read(BENCH_M, WIDE_FOV_DEG, floorScene(), null)).toBeNull();
+    expect(
+      lidarFloorDepthAtFeet({ scene: floorScene(), fovDeg: WIDE_FOV_DEG, frames: ankleFrames(BENCH_M, WIDE_FOV_DEG, TWO), cameraHeightM: LENS_M, ankleHeightM: ANKLE_M }),
+    ).toBeNull();
+  });
+
+  it("is recorded by the floor ruler beside its own distance, with the depth picture, and votes in nothing", () => {
+    const frames = ankleFrames(BENCH_M, WIDE_FOV_DEG);
+    const input = { scan: null, pitchDeg: 0, rollDeg: 0, fovDeg: WIDE_FOV_DEG, frames, heightIn: null };
+    const without = lidarFloorScale({ ...input, scene: null });
+    const withScene = lidarFloorScale({ ...input, scene: floorScene() });
+    expect(withScene.sceneGrid?.depthsM).toHaveLength(COLS * ROWS);
+    // No scan, so no lens height: the spot is not read, and the reading is what it was without it.
+    expect(withScene.feetSpot).toBeNull();
+    expect(withScene.reading).toEqual(without.reading);
+  });
+
+  it("survives the save: the reading and the depth picture are declared in the diagnostics schema", () => {
+    const feetSpot = lidarFloorDepthAtFeet({ scene: floorScene(), fovDeg: WIDE_FOV_DEG, frames: ankleFrames(BENCH_M, WIDE_FOV_DEG), cameraHeightM: LENS_M, ankleHeightM: ANKLE_M });
+    const record = sceneRecord({ scene: null, feetSpot, sceneGrid: floorScene() });
+    const calibration = trackingDiagnosticsSchema.shape.calibration.unwrap().unwrap();
+    const kept = calibration.partial().parse({
+      lidarFloor: { scan: null, unavailableBecause: null, scale: null, distanceM: null, framesUsed: null, ankleHeightM: null, refusedBecause: null, fovDeg: null, ratioTo: {}, ...record },
+    }).lidarFloor as Record<string, unknown>;
+    expect(kept.feetSpotAnkleDepthM).toBe(record.feetSpotAnkleDepthM);
+    expect(kept.feetSpotFloorDepthM).toBe(record.feetSpotFloorDepthM);
+    expect(kept.feetSpotCellsUsed).toBe(record.feetSpotCellsUsed);
+    expect((kept.sceneGrid as { depthsM: number[] }).depthsM).toHaveLength(COLS * ROWS);
+    // A picture that is not the size it says it is is not stored.
+    expect(sceneRecord({ sceneGrid: { ...floorScene(), cols: COLS + 1 } }).sceneGrid).toBeNull();
+  });
+});
+
+/**
+ * THE SECOND LOOK AT THE FLOOR (2026-12-22). On a later take of one open camera the phone scans
+ * the floor again at Record. The first look still gives the take its distance; the second is read
+ * by the same methods and recorded beside it.
+ */
+describe("a second look at the floor, on a later take of one open camera", () => {
+  const SCAN = { cameraHeightM: LENS_M, floorShare: 0.4, spreadM: 0.01, frames: SCAN_FRAMES };
+  const AGAIN = { ...SCAN, cameraHeightM: LENS_M * LENS_HEIGHT_OFF_BY };
+  const THREE_DECIMALS = 3;
+  const base = () => ({
+    scan: SCAN,
+    scene: floorScene(),
+    pitchDeg: 0,
+    rollDeg: 0,
+    fovDeg: WIDE_FOV_DEG,
+    frames: ankleFrames(BENCH_M, WIDE_FOV_DEG),
+    heightIn: null,
+  });
+
+  it("is read by the same methods and moves no number of the take", () => {
+    const alone = lidarFloorScale(base());
+    const both = lidarFloorScale({ ...base(), recheck: { scan: AGAIN, scene: floorScene(AGAIN.cameraHeightM) } });
+    expect(alone.reading).not.toBeNull();
+    expect(both.reading).toEqual(alone.reading);
+    expect(alone.recheck).toBeNull();
+    expect(both.recheck!.lensHeightOverFirst).toBeCloseTo(LENS_HEIGHT_OFF_BY, THREE_DECIMALS);
+    // A lens read 5% higher puts the same feet about 5% farther away by the floor ruler ...
+    expect(both.recheck!.distanceOverFirst).toBeGreaterThan(1 + ONE_PERCENT);
+    // ... and the picture's own floor at the feet says how far that second scan really saw them.
+    expect(both.recheck!.feetSpot!.ankleDepthM / both.recheck!.distanceM!).toBeCloseTo(1, TWO_DECIMALS);
+  });
+
+  it("says why when the second look found no floor, and is absent on a take that had its own first look", () => {
+    const none = lidarFloorScale({ ...base(), recheck: lidarRecheckOf({ lidarRecheckUnavailableBecause: "saw no floor" }) });
+    expect(none.recheck).toMatchObject({ scan: null, unavailableBecause: "saw no floor", distanceM: null, lensHeightOverFirst: null });
+    expect(lidarRecheckOf({})).toBeNull();
+    expect(lidarRecheckOf(null)).toBeNull();
+  });
+
+  it("survives the save", () => {
+    const ruler = lidarFloorScale({ ...base(), recheck: lidarRecheckOf({ lidarRecheck: AGAIN, lidarRecheckScene: floorScene(AGAIN.cameraHeightM) }) });
+    const record = sceneRecord(ruler);
+    const calibration = trackingDiagnosticsSchema.shape.calibration.unwrap().unwrap();
+    const kept = calibration.partial().parse({
+      lidarFloor: { scan: null, unavailableBecause: null, scale: null, distanceM: null, framesUsed: null, ankleHeightM: null, refusedBecause: null, fovDeg: null, ratioTo: {}, ...record },
+    }).lidarFloor as { recheck: Record<string, unknown> };
+    expect(kept.recheck).toEqual(record.recheck);
+    expect(kept.recheck.distanceOverFirst).toBeGreaterThan(1);
+  });
+
+  it("on the phone, the second look never replaces the first reading (the Swift source, comments stripped)", () => {
+    const swift = readFileSync("ios/App/App/AvBodyTrackingPlugin.swift", "utf8")
+      .split("\n")
+      .filter((line) => !line.trim().startsWith("//"))
+      .join("\n");
+    const branch = swift.indexOf("if isRecheck {");
+    const firstWrite = swift.indexOf("self.lastLidarScan = (r, note)");
+    expect(branch).toBeGreaterThan(0);
+    // The second look's branch comes before the code that stores a first reading, and leaves by itself.
+    expect(branch).toBeLessThan(firstWrite);
+    const body = swift.slice(branch, firstWrite);
+    expect(body).toContain("self.lastLidarRecheck = (result, note, scan.scene)");
+    expect(body).toContain("self.beginRecording(call)\n                            return");
+    expect(body).not.toContain("cachedLidarScan =");
   });
 });

@@ -15,10 +15,19 @@ describe("a failed manifest write does not orphan the video", () => {
     expect(source).toMatch(/return false;/);
   });
 
-  it("cleans up the file and refuses rather than swallowing the failure", () => {
-    const persist = source.slice(source.indexOf("if (!writeManifest("));
-    expect(persist).toContain("Filesystem.deleteFile");
-    expect(persist).toMatch(/throw new Error/);
+  it("a refused pointer never deletes the clip or throws: it clears saved screens, retries, and leaves the clip's own record on disk", () => {
+    // Until 2026-12-22 this case asserted the opposite ("cleans up the file and refuses"). That
+    // rule deleted four filmed press takes on build 1000 when the phone's small store was full.
+    // The behaviour is driven in a-full-store-never-costs-a-recording.test.ts; this holds the
+    // shape, with comments stripped so a sentence about the old rule cannot pass for code.
+    const code = source.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
+    const start = code.indexOf("export async function persistVideoForUpload(");
+    const persist = code.slice(start, code.indexOf("\n}\n", start));
+    expect(persist).not.toContain("Filesystem.deleteFile");
+    expect(persist).not.toMatch(/throw new Error/);
+    expect(persist).toContain("await writeSidecar(entry)");
+    expect(persist).toMatch(/clearSavedScreens\(\) && writeManifest\(/);
+    expect(code).toMatch(/const manifest = await manifestWithAdoptedClips\(\);/);
   });
 
   it("never ignores the result of the queueing write", () => {

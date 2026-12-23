@@ -1,0 +1,157 @@
+{
+ "about": "The reps, range (cm), mean and peak speed (m/s) each upper-body take of 2026-12-18 reads on today's pipeline: the bench from the plate's own reading of the stored reads (plate-reads-2026-12-18-bench.json, with the bench's plateRulerBias), the dumbbell press and the single-arm row from their stored traces as filmed. Pinned 2026-12-21. Settings re-recorded 2026-12-22 (round forty-five, each through the step gate): Bench Press depthRulerUncertainty 0.11 -> 0.105, Dumbbell Shoulder Press body3DCorrectedUncertainty 0.07 -> 0.08, Single-Arm Dumbbell Row depthRulerUncertainty 0.85 -> 0.9. These are scale settings; the pinned takes replay from stored traces at the scale they were filmed at and none of their reps, ranges or speeds moved. RE-RECORDED 2026-12-22 (later the same day) for the Dumbbell Shoulder Press only: its peak cap went 1.58 -> 1.52 (judged on all 22 press takes with an OVR peak; FITTED_OVERRIDE_EVIDENCE has every take), so each press take's peak and the press's setting are re-recorded. No rep count, range or mean moved, and no bench or row figure moved.",
+ "takes": {
+  "2026-12-18-bench-set-1": {
+   "reps": 8,
+   "romCm": 36,
+   "mean": 0.79,
+   "peak": 1.15
+  },
+  "2026-12-18-bench-set-2": {
+   "reps": 8,
+   "romCm": 37.3,
+   "mean": 0.79,
+   "peak": 1.15
+  },
+  "2026-12-18-bench-set-3": {
+   "reps": 8,
+   "romCm": 35.7,
+   "mean": 0.85,
+   "peak": 1.22
+  },
+  "2026-12-18-bench-set-4": {
+   "reps": 8,
+   "romCm": 37.3,
+   "mean": 0.82,
+   "peak": 1.2
+  },
+  "2026-12-18-bench-set-5": {
+   "reps": 8,
+   "romCm": 38.4,
+   "mean": 0.87,
+   "peak": 1.27
+  },
+  "2026-12-18-dumbbell-press-set-1": {
+   "reps": 8,
+   "romCm": 55.3,
+   "mean": 1.15,
+   "peak": 1.75
+  },
+  "2026-12-18-dumbbell-press-set-2": {
+   "reps": 8,
+   "romCm": 57.7,
+   "mean": 1.11,
+   "peak": 1.69
+  },
+  "2026-12-18-dumbbell-press-set-3": {
+   "reps": 8,
+   "romCm": 51.1,
+   "mean": 1.07,
+   "peak": 1.63
+  },
+  "2026-12-18-dumbbell-press-set-4": {
+   "reps": 8,
+   "romCm": 55.1,
+   "mean": 1.19,
+   "peak": 1.8
+  },
+  "2026-12-18-dumbbell-press-set-5": {
+   "reps": 8,
+   "romCm": 60.6,
+   "mean": 1.22,
+   "peak": 1.85
+  },
+  "2026-12-18-single-arm-row-set-1-left": {
+   "reps": 8,
+   "romCm": 47.9,
+   "mean": 0.94,
+   "peak": 1.44
+  },
+  "2026-12-18-single-arm-row-set-2-right": {
+   "reps": 8,
+   "romCm": 43,
+   "mean": 0.87,
+   "peak": 1.37
+  },
+  "2026-12-18-single-arm-row-set-3-left": {
+   "reps": 8,
+   "romCm": 43.2,
+   "mean": 0.98,
+   "peak": 1.52
+  },
+  "2026-12-18-single-arm-row-set-4-right": {
+   "reps": 8,
+   "romCm": 48.3,
+   "mean": 1.04,
+   "peak": 1.64
+  },
+  "2026-12-18-single-arm-row-set-5-left": {
+   "reps": 8,
+   "romCm": 43.2,
+   "mean": 0.92,
+   "peak": 1.46
+  },
+  "2026-12-18-single-arm-row-set-6-right": {
+   "reps": 8,
+   "romCm": 53.1,
+   "mean": 0.96,
+   "peak": 1.56
+  },
+  "2026-12-18-single-arm-row-set-7-left": {
+   "reps": 8,
+   "romCm": 49.8,
+   "mean": 1.09,
+   "peak": 1.72
+  },
+  "2026-12-18-single-arm-row-set-8-right": {
+   "reps": 8,
+   "romCm": 58.4,
+   "mean": 1.08,
+   "peak": 1.74
+  },
+  "2026-12-18-single-arm-row-set-9-left": {
+   "reps": 8,
+   "romCm": 48.8,
+   "mean": 1.07,
+   "peak": 1.67
+  },
+  "2026-12-18-single-arm-row-set-10-right": {
+   "reps": 8,
+   "romCm": 54.5,
+   "mean": 1.06,
+   "peak": 1.68
+  }
+ },
+ "settings": {
+  "Bench Press": {
+   "body3DCorrectedUncertainty": 0.29,
+   "depthRulerUncertainty": 0.105,
+   "driveOnsetFraction": 0.01,
+   "lowVisibilityWristFloor": 0.1,
+   "maxPeakToMeanRatio": 1.45,
+   "biacromialToleranceFraction": 0.18,
+   "plateScaleBias": 1.06,
+   "plateRulerLeads": 1,
+   "driveDistanceFromRaw": 1,
+   "plateRulerBias": 0.975
+  },
+  "Dumbbell Shoulder Press": {
+   "biacromialToleranceFraction": 0.8,
+   "heightRulerUncertainty": 0.42,
+   "depthRulerUncertainty": 0.8,
+   "body3DCorrectedUncertainty": 0.08,
+   "driveOnsetFraction": 0,
+   "maxPeakToMeanRatio": 1.52,
+   "driveDistanceFromRaw": 1
+  },
+  "Single-Arm Dumbbell Row": {
+   "depthRulerUncertainty": 0.9,
+   "driveOnsetFraction": 0,
+   "biacromialToleranceFraction": 0.25,
+   "body3DCorrectedUncertainty": 0.196,
+   "velocitySmoothingMs": 240,
+   "maxPeakToMeanRatio": 1.6,
+   "driveDistanceFromRaw": 1
+  }
+ }
+}

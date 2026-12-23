@@ -11,11 +11,11 @@
  * unilateral set is two efforts, one per side, each with its own reps, its own clip, its own numbers
  * and its own trace, and the data model already has a row per effort: `workout_set_entries`, keyed
  * by set number. So a unilateral exercise prescribed "3 x 5 each side" builds SIX rows -- set 1
- * left, set 1 right, set 2 left, ... -- and each carries `side`. The athlete logs each side's reps
+ * right, set 1 left, set 2 right, ... (right first since 2026-12-22) -- and each carries `side`. The athlete logs each side's reps
  * (a left arm does 8 and a right arm 7, and that is worth knowing), films each side, and the
  * tracker is TOLD which hand is working rather than left to infer it.
  *
- * The side of a NEW row is decided by its set number (odd = left, even = right) so a pair stays a
+ * The side of a NEW row is decided by its set number (odd = right, even = left) so a pair stays a
  * pair however the rows are added; a row saved before this existed has no side and is shown as
  * such -- it is never back-filled, because "which arm" is a fact about the take and not a guess.
  * A bilateral exercise has no side and builds exactly the rows it always did.
@@ -35,7 +35,10 @@ export function setRowCountFor(prescribedSets: number, laterality: string | null
 /** The side a NEW row takes from its set number on a unilateral lift; null on a bilateral one. */
 export function sideForNewSet(setNumber: number, laterality: string | null | undefined): BodySide | null {
   if (!isUnilateral(laterality)) return null;
-  return setNumber % 2 === 1 ? "left" : "right";
+  // RIGHT FIRST since 2026-12-22. Scott: "I start with my right then go to my left ... the workout
+  // card says film left first, let's make it film right first." Rows already saved keep the side
+  // they recorded; only rows built from now on take this order.
+  return setNumber % 2 === 1 ? "right" : "left";
 }
 
 /** Which prescribed set (1-based) a row belongs to: rows 1 and 2 are set 1 on a unilateral lift. */

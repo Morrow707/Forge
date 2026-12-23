@@ -1,5 +1,5 @@
 import { runMetricsStep, useCountedCapture } from "@/lib/metrics-step-salvage";
-import { applyLearnedLidar, lidarReadAtOf } from "@shared/lidar-learning";
+import { applyLearnedLidar, lidarLensOf, lidarReadAtOf } from "@shared/lidar-learning";
 import { useEffect, useRef, useState } from "react";
 import { readBodyModel, type StoredBodyModel, type AthleteBodyModel } from "@shared/athlete-body-model";
 import { measureLimbSpansInUnits, measureLimbsInMetres } from "@/lib/measure-limbs";
@@ -24,7 +24,7 @@ import { AvCameraChrome } from "@/components/av-camera-chrome";
 import { visionJointsToWorldLandmarks, visionBoxTopToWorldY } from "@/lib/vision-body-landmarks";
 import { bodyScaleFallbacks, lastResortScale } from "@/lib/body-scale-fallback";
 import { lidarFloorScale, type LidarFloorScan } from "@/lib/lidar-floor-ruler";
-import { lensRecord, sceneRecord } from "@/lib/lidar-floor-witness";
+import { lensRecord, lidarRecheckOf, sceneRecord } from "@/lib/lidar-floor-witness";
 import { fovDegFromActiveFormat } from "@/lib/body-3d-ruler";
 import {
   deriveJumpPoint, deriveHipPoint,
@@ -372,6 +372,9 @@ export function AvJumpTrackerDialog({
       lidarFloor?: LidarFloorScan;
       lidarFloorUnavailableBecause?: string;
       lidarScene?: import("@/lib/native-av-preview").AvLidarScene;
+      lidarRecheck?: import("@/lib/lidar-floor-ruler").LidarFloorScan;
+      lidarRecheckUnavailableBecause?: string;
+      lidarRecheckScene?: import("@/lib/native-av-preview").AvLidarScene;
     },
     uploadPromise: Promise<{ status: "uploaded"; url: string } | { status: "queued" }> | null,
     forSetNumber: number,
@@ -457,6 +460,7 @@ export function AvJumpTrackerDialog({
     const lidarRuler = lidarFloorScale({
       scan: recordingStats.lidarFloor ?? null,
       scene: recordingStats.lidarScene ?? null,
+      recheck: lidarRecheckOf(recordingStats),
       pitchDeg: recordingStats.cameraPitchDeg ?? null,
       rollDeg: recordingStats.cameraRollDeg ?? null,
       fovDeg: lidarFovDeg,
@@ -470,7 +474,7 @@ export function AvJumpTrackerDialog({
     // LIDAR'S LEARNED READING FOR THIS LIFT (shared/lidar-learning.ts): its habitual error against
     // the OVR taken out, adopted only once it brought this lift's earlier takes closer. No version
     // on record: the reading exactly as measured.
-    const lidarLearned = lidarRuler.reading ? applyLearnedLidar(lidarRuler.reading, exerciseName, undefined, lidarReadAtOf(lidarRuler.reading)) : null;
+    const lidarLearned = lidarRuler.reading ? applyLearnedLidar(lidarRuler.reading, exerciseName, undefined, lidarReadAtOf(lidarRuler.reading), lidarLensOf(lidarFovDeg)) : null;
     const lidarEstimate = lidarLearned
       ? { source: "lidar" as const, scale: lidarLearned.scale, uncertaintyFraction: lidarLearned.uncertaintyFraction }
       : null;
@@ -570,7 +574,7 @@ export function AvJumpTrackerDialog({
         ankleHeightM: lidarRuler.reading ? Math.round(lidarRuler.reading.ankleHeightM * 1000) / 1000 : null,
         rayDownwardComponent: lidarRuler.reading ? Math.round(lidarRuler.reading.rayDownwardComponent * 1000) / 1000 : null,
         anchoredOn: lidarRuler.reading?.anchoredOn ?? null,
-        ...sceneRecord(lidarRuler),
+        ...sceneRecord(lidarRuler, recordingStats.lidarFloor ?? null),
         ...lensRecord(lidarRuler.reading),
         uncertaintyFraction: lidarRuler.reading ? Math.round(lidarRuler.reading.uncertaintyFraction * 1000) / 1000 : null,
         learnedVersion: lidarLearned?.learnedVersion ?? null,

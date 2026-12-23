@@ -433,6 +433,7 @@ import {
   deleteSetTraceFile,
   deleteAthleteTraceDir,
 } from "./set-trace-files";
+import { heldObjectKey, learnHeldObject, type HeldObjectMemory } from "@shared/held-object-memory";
 import { learnFromTake, learnFromTakeForLift, learnSkeletonFromTake, markTakeTaught, takeAlreadyTaught, takeTeachingKey, type BodyModelWithHistory } from "./body-model-learning";
 import { scaleSourceIsAnchored, type AnchoredScaleSource } from "@shared/load-velocity-profile";
 import { LBS_PER_KG } from "@shared/weight-units";
@@ -994,7 +995,7 @@ function extractPerformanceHistory(logs: RecentWorkoutLog[], exerciseId: number)
           bandColor: set.bandColor,
           boxHeight: set.boxHeight,
           boxHeightUnit: set.boxHeightUnit,
-          rpe: entry.rpe,
+          rpe: (set as { rpe?: number | null }).rpe ?? entry.rpe,
         });
         if (setHistory.length >= 200) break outer;
       }
@@ -3920,6 +3921,26 @@ export function programIsVisibleTo(
   viewerStaffIds: number[],
 ): boolean {
   return viewerStaffIds.includes(program.coachId) || (program.coach.role === "admin" && program.isPublished);
+}
+
+/** What one set's RPE is stored as: the value sent, null when the client cleared it, and the value
+ * already stored when the client did not send the field at all (a build from before per-set RPE). */
+export function setRpeToStore(set: { rpe?: number | null }, prior: number | undefined): number | null {
+  if (set.rpe === undefined) return prior ?? null;
+  return set.rpe;
+}
+
+/** The exercise's one RPE (workout_log_entries.rpe), which older readers still use: the HARDEST
+ * set's value when any set has one, otherwise whatever the client sent for the exercise. */
+export function entryRpeFromSets(
+  entry: { rpe?: number | null; programExerciseId?: number | null; correctiveId?: number | null; sets: { setNumber: number; rpe?: number | null }[] },
+  priorRpeByKey: Map<string, number>,
+): number | null {
+  const exerciseKey = entry.programExerciseId != null ? `pe:${entry.programExerciseId}` : `c:${entry.correctiveId}`;
+  const perSet = entry.sets
+    .map((s) => setRpeToStore(s, priorRpeByKey.get(`${exerciseKey}:${s.setNumber}`)))
+    .filter((v): v is number => typeof v === "number");
+  return perSet.length > 0 ? Math.max(...perSet) : (entry.rpe ?? null);
 }
 
 export const storage = {
@@ -25014,6 +25035,15 @@ ${catalog}`;
       // it left the coach's queue and the button went back to "Ask". The asks are read here by
       // (exercise, set number), which survives the save, and written back onto the new rows below.
       const priorRequestsByKey = new Map<string, (typeof videoReviewRequests.$inferSelect)[]>();
+      // Each set's own RPE as stored before this save, so a client that does not send the field
+      // (one from before per-set RPE existed) keeps what is there. See workoutSetEntries.rpe.
+      const priorRpeByKey = new Map<string, number>();
+      // Each set's camera record as stored before this save (2026-12-22). The screen stops
+      // sending a take's record once the server has confirmed it -- it was 80 to 200KB a take,
+      // re-sent for every set on every save of the day -- so an ABSENT trackingDiagnostics key
+      // means "keep what you have", exactly as an absent trace key does. An explicit null still
+      // clears it and a new take replaces it.
+      const priorDiagnosticsByKey = new Map<string, unknown>();
       if (log) {
         const priorEntries = await tx.query.workoutLogEntries.findMany({
           where: eq(workoutLogEntries.workoutLogId, log.id),
@@ -25037,6 +25067,8 @@ ${catalog}`;
         for (const pe of priorEntries) {
           const exerciseKey = pe.programExerciseId != null ? `pe:${pe.programExerciseId}` : `c:${pe.correctiveId}`;
           for (const s of pe.sets as any[]) {
+            if (typeof s.rpe === "number") priorRpeByKey.set(`${exerciseKey}:${s.setNumber}`, s.rpe);
+            if (s.trackingDiagnostics != null) priorDiagnosticsByKey.set(`${exerciseKey}:${s.setNumber}`, s.trackingDiagnostics);
             if (s.formCheckVideoUrl) {
               priorVideoByKey.set(`${exerciseKey}:${s.setNumber}`, {
                 url: s.formCheckVideoUrl,
@@ -25257,7 +25289,7 @@ ${catalog}`;
             exerciseId: resolvedExerciseId ?? fallbackExerciseId ?? null,
             correctiveId: referentStillExists ? entry.correctiveId ?? null : null,
             weightMode: entry.weightMode,
-            rpe: entry.rpe ?? null,
+            rpe: entryRpeFromSets(entry, priorRpeByKey),
             notes: entry.notes ?? null,
           })
           .returning();
@@ -25489,6 +25521,7 @@ ${catalog}`;
                 logEntryId: entryRow.id,
                 setNumber: s.setNumber,
                 side: s.side ?? null,
+                rpe: setRpeToStore(s, priorRpeByKey.get(`${exerciseKey}:${s.setNumber}`)),
                 reps: s.reps ?? null,
                 weight: s.weight ?? null,
                 weightUnit: entry.weightMode === "numeric" && s.weight ? entryWeightUnit : null,
@@ -25550,7 +25583,10 @@ ${catalog}`;
                 horizontalLoadDistanceYards: s.horizontalLoadDistanceYards ?? null,
                 horizontalLoadAvgSpeedYardsPerSec: s.horizontalLoadAvgSpeedYardsPerSec ?? null,
                 captureDeviceInfo: s.captureDeviceInfo ?? null,
-                trackingDiagnostics: s.trackingDiagnostics ?? null,
+                trackingDiagnostics:
+                  "trackingDiagnostics" in (s as Record<string, unknown>)
+                    ? (s.trackingDiagnostics ?? null)
+                    : ((priorDiagnosticsByKey.get(`${exerciseKey}:${s.setNumber}`) as typeof s.trackingDiagnostics) ?? null),
                 skeletonFrames: traceByKey.get(s.setNumber)?.skeletonFrames ?? null,
                 skeletonFramesPath: traceByKey.get(s.setNumber)?.skeletonFramesPath ?? null,
               };
@@ -25584,6 +25620,7 @@ ${catalog}`;
                   calibration?: {
                     scaleSource?: string | null;
                     bodySkeleton?: { taught?: { metres?: Record<string, number> | null; source?: string | null; lift?: string | null } | null } | null;
+                    heldObject?: { label?: string | null; loadKg?: number | null; longEdgeAtTakeScaleM?: number | null; longEdgeSpread?: number | null } | null;
                   };
                 }
               | null
@@ -25613,6 +25650,27 @@ ${catalog}`;
                 if (next) await tx.update(users).set({ bodyModel: markTakeTaught(next, key) }).where(eq(users.id, athleteId));
               } catch (err) {
                 console.error("Could not fold limb measurements into the athlete's skeleton", err);
+              }
+            }
+            // THE ATHLETE'S OWN DUMBBELLS (shared/held-object-memory.ts): a take that boxed the
+            // object in the hand adds one reading of its length to the camera's memory of that
+            // object at that weight. Its own write, once per take, best-effort like the bones.
+            const held = d?.calibration?.heldObject;
+            const heldKey = heldObjectKey(held?.label, held?.loadKg);
+            if (held && heldKey && held.longEdgeAtTakeScaleM != null) {
+              try {
+                const [current] = await tx.select({ bodyModel: users.bodyModel }).from(users).where(eq(users.id, athleteId));
+                const model = (current?.bodyModel ?? null) as (BodyModelWithHistory & { heldObjects?: HeldObjectMemory }) | null;
+                const key = takeTeachingKey("heldObject", input.date, exerciseKey, s.setNumber, { [heldKey]: held.longEdgeAtTakeScaleM });
+                const learned = takeAlreadyTaught(model, key) ? null : learnHeldObject(model?.heldObjects, heldKey, held);
+                if (learned) {
+                  await tx
+                    .update(users)
+                    .set({ bodyModel: markTakeTaught({ ...(model ?? {}), heldObjects: learned }, key) })
+                    .where(eq(users.id, athleteId));
+                }
+              } catch (err) {
+                console.error("Could not fold the held object's size into the camera's memory", err);
               }
             }
             if (!d?.limbMeasurementsM) continue;
@@ -27572,7 +27630,8 @@ ${catalog}`;
         boxHeight: workoutSetEntries.boxHeight,
         boxHeightUnit: workoutSetEntries.boxHeightUnit,
         weightMode: workoutLogEntries.weightMode,
-        rpe: workoutLogEntries.rpe,
+        // The set's own RPE; a set saved before per-set RPE existed shows the exercise's one value.
+        rpe: sql<number | null>`coalesce(${workoutSetEntries.rpe}, ${workoutLogEntries.rpe})`,
         peakVelocityMps: workoutSetEntries.peakVelocityMps,
         meanVelocityMps: workoutSetEntries.meanVelocityMps,
         concentricSeconds: workoutSetEntries.concentricSeconds,

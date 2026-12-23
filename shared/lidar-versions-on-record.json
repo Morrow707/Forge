@@ -4,6 +4,7 @@
       "id": "lidar-dumbbell-shoulder-press-v1",
       "exercise": "Dumbbell Shoulder Press",
       "date": "2026-12-06",
+      "lens": "ultraWide",
       "readAt": "over_the_feet",
       "biasFraction": -0.2514,
       "uncertaintyFloor": 0.06,
@@ -18,6 +19,7 @@
       "id": "lidar-single-arm-dumbbell-row-v1",
       "exercise": "Single-Arm Dumbbell Row",
       "date": "2026-12-06",
+      "lens": "ultraWide",
       "readAt": "pose_depth",
       "biasFraction": -0.4173,
       "uncertaintyFloor": 0.2562,
@@ -32,6 +34,7 @@
       "id": "lidar-back-squat-v1",
       "exercise": "Back Squat",
       "date": "2026-12-07",
+      "lens": "ultraWide",
       "readAt": "over_the_feet",
       "biasFraction": -0.0879,
       "uncertaintyFloor": 0.06,
@@ -46,6 +49,7 @@
       "id": "lidar-bench-press-v1",
       "exercise": "Bench Press",
       "date": "2026-12-11",
+      "lens": "ultraWide",
       "readAt": "pose_depth",
       "biasFraction": -0.226,
       "uncertaintyFloor": 0.1834,
@@ -60,6 +64,7 @@
       "id": "lidar-romanian-deadlift-v1",
       "exercise": "Romanian Deadlift",
       "date": "2026-12-14",
+      "lens": "ultraWide",
       "readAt": "pose_depth",
       "biasFraction": 0.0759,
       "uncertaintyFloor": 0.0836,
@@ -68,6 +73,51 @@
         "meanAbsErrorPctBefore": 8.81,
         "heldOutMeanAbsErrorPct": 8.4,
         "allInMeanAbsErrorPct": 3.94
+      }
+    },
+    {
+      "id": "lidar-dumbbell-shoulder-press-v2",
+      "exercise": "Dumbbell Shoulder Press",
+      "date": "2026-12-21",
+      "lens": "wide",
+      "readAt": "over_the_feet",
+      "biasFraction": -0.1221,
+      "uncertaintyFloor": 0.06,
+      "evidence": {
+        "takes": 5,
+        "meanAbsErrorPctBefore": 10.17,
+        "heldOutMeanAbsErrorPct": 8.62,
+        "allInMeanAbsErrorPct": 7.01
+      }
+    },
+    {
+      "id": "lidar-back-squat-v2",
+      "exercise": "Back Squat",
+      "date": "2026-12-21",
+      "lens": "wide",
+      "readAt": "over_the_feet",
+      "biasFraction": -0.0712,
+      "uncertaintyFloor": 0.06,
+      "evidence": {
+        "takes": 4,
+        "meanAbsErrorPctBefore": 1.6,
+        "heldOutMeanAbsErrorPct": 1.09,
+        "allInMeanAbsErrorPct": 0.8
+      }
+    },
+    {
+      "id": "lidar-romanian-deadlift-v2",
+      "exercise": "Romanian Deadlift",
+      "date": "2026-12-21",
+      "lens": "wide",
+      "readAt": "pose_depth",
+      "biasFraction": 0.0444,
+      "uncertaintyFloor": 0.06,
+      "evidence": {
+        "takes": 4,
+        "meanAbsErrorPctBefore": 6.34,
+        "heldOutMeanAbsErrorPct": 6.25,
+        "allInMeanAbsErrorPct": 6.23
       }
     }
   ]

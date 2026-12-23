@@ -1,4 +1,5 @@
 import type { DetectorTeaching } from "./detector-teaching";
+import { depthEveryFrameWanted, summarizeDepthTrack, type AvDepthTrack, type DepthThroughTakeRecord } from "./depth-through-take";
 import type { SecondSkeletonRunReport } from "./second-skeleton-runner";
 import type { ThirdSkeletonReport } from "./third-skeleton";
 import { registerPlugin } from "@capacitor/core";
@@ -202,6 +203,10 @@ export type AvAnalysisResult = {
   lidarFloor?: { cameraHeightM: number; floorShare: number; spreadM: number; frames: number };
   lidarFloorUnavailableBecause?: string;
   lidarScene?: AvLidarScene;
+  /** A second floor look taken at this take's Record, when the first came from an earlier take. */
+  lidarRecheck?: { cameraHeightM: number; floorShare: number; spreadM: number; frames: number };
+  lidarRecheckUnavailableBecause?: string;
+  lidarRecheckScene?: AvLidarScene;
   /** The 0.5x-with-LiDAR test (AvMultiCamProbe in AvBodyTrackingPlugin.swift). Records only. */
   multiCam?: AvMultiCamReport;
   liveFallbackReason?: string;
@@ -239,13 +244,18 @@ export type AvAnalysisResult = {
    *  working hand for 1.36s while the body gate read 0.19s). */
   wristGaps?: { left?: number; right?: number; either?: number; working?: number; workingSide?: string };
   /** How many people Vision saw on the take, and how often the followed body changed. */
-  bodiesInView?: { mostInOneFrame?: number; framesWithSeveral?: number; framesObjectNamedAthlete?: number; handoversByObject?: number; handoversByCentre?: number; body3DOfAnotherPerson?: number; handsOfAnotherPerson?: number; choices?: number[][]; afterTheTake?: { people?: number; framesWithSeveralPeople?: number; scores?: { handTravel?: number; atTheObjectShare?: number | null; frames?: number; followedByPhoneShare?: number }[]; framesSwapped?: number; framesLifterMissing?: number; changedThePerson?: boolean } | null };
+  bodiesInView?: { mostInOneFrame?: number; framesWithSeveral?: number; framesObjectNamedAthlete?: number; handoversByObject?: number; handoversByCentre?: number; body3DOfAnotherPerson?: number; handsOfAnotherPerson?: number; choices?: number[][]; afterTheTake?: { people?: number; framesWithSeveralPeople?: number; scores?: { handTravel?: number; atTheObjectShare?: number | null; frames?: number; followedByPhoneShare?: number; followsTheObject?: number | null; shouldersOverHands?: number | null }[]; framesSwapped?: number; framesLifterMissing?: number; changedThePerson?: boolean; handsAtTheBar?: number; decidedBy?: "hand_travel" | "under_the_bar"; paths?: number[][][] } | null };
   /** MediaPipe beside Apple's body tracker, 2026-12-06. See second-skeleton-runner.ts. */
   secondSkeleton?: SecondSkeletonRunReport;
   /** RTMPose, a third skeleton, 2026-12-18. Recorded only. See third-skeleton.ts. */
   thirdSkeleton?: ThirdSkeletonReport;
+  /** The detector on the saved copy, 2026-12-21. See plate-reader-runner.ts. */
+  plateReader?: import("./plate-reader-runner").PlateReaderReport;
   /** The detector's sure frames, marked for training, 2026-12-06. See detector-teaching.ts. */
   detectorTeaching?: DetectorTeaching;
+  /** Overwatch's frame-by-frame rule on this take, 2026-12-21: who would have won each frame and
+   *  what each source saw, in picture units. See frame-handoff-native.ts. */
+  frameHandoff?: import("./frame-handoff-read").HandoffDecision | null;
   // Vision's own raw normalized (0-1, bottom-left-origin) convention, same as PoseJoint.y
   // above -- see AvBodyTrackingPlugin.swift's detectBoxTopCandidate for how this is found
   // (VNDetectRectanglesRequest, median across the whole clip) and vision-body-landmarks.ts's
@@ -330,6 +340,8 @@ export type AvObjectLockTelemetry = {
    * alone. Many of these is a body-tracking problem being refused permission to masquerade as an
    * object-tracking one. */
   framesBodySuspect: number;
+  /** Of those, frames where a held lock was still followed and its box reported, unjudged. */
+  framesReportedUnjudged?: number;
   /** Overwatch's motion-correlation break: over a short window the hands moved a grip width and
    * the lock did not, or the reverse. A lock the distance gate let through because it sat near
    * the athlete, on something the athlete was not holding. Threshold in grip widths. */
@@ -358,7 +370,7 @@ interface AvBodyTrackingPlugin {
     cameraPermission: "authorized" | "denied" | "restricted" | "notDetermined" | "unknown";
   }>;
   requestCameraPermission(): Promise<{ granted: boolean }>;
-  start(options: PreviewRect & { lens?: string; orientation?: "portrait" | "landscape" }): Promise<void>;
+  start(options: PreviewRect & { lens?: string; orientation?: "portrait" | "landscape"; depthEveryFrame?: boolean }): Promise<void>;
   stop(): Promise<void>;
   updateRect(rect: PreviewRect): Promise<void>;
   listLenses(): Promise<{ lenses: LensInfo[] }>;
@@ -403,7 +415,12 @@ interface AvBodyTrackingPlugin {
     lidarFloor?: { cameraHeightM: number; floorShare: number; spreadM: number; frames: number };
     lidarFloorUnavailableBecause?: string;
     lidarScene?: AvLidarScene;
+    lidarRecheck?: { cameraHeightM: number; floorShare: number; spreadM: number; frames: number };
+    lidarRecheckUnavailableBecause?: string;
+    lidarRecheckScene?: AvLidarScene;
     multiCam?: AvMultiCamReport;
+    /** Depth read through the whole take, when the camera was opened with it (depth-through-take.ts). */
+    depthTrack?: AvDepthTrack;
   }>;
   /** A smaller copy for upload -- see stopAvRecording. Resolves the ORIGINAL path with
    *  compressed:false when it could not run, so a caller never has to branch on failure. */
@@ -490,7 +507,15 @@ export async function startAvPreview(
   lens?: string,
   orientation?: "portrait" | "landscape",
 ): Promise<void> {
-  await AvBodyTracking.start({ ...plainRect(rect), lens: lens ?? DEFAULT_AV_LENS, orientation });
+  // Depth through the take is asked for only when the switch is on (depth-through-take.ts); the
+  // phone ignores it on any lens but 1x and on a phone with no LiDAR.
+  const depthEveryFrame = depthEveryFrameWanted();
+  await AvBodyTracking.start({
+    ...plainRect(rect),
+    lens: lens ?? DEFAULT_AV_LENS,
+    orientation,
+    ...(depthEveryFrame ? { depthEveryFrame: true } : {}),
+  });
 }
 
 export async function stopAvPreview(): Promise<void> {
@@ -581,8 +606,14 @@ export type AvCameraTilt = {
   lidarFloorUnavailableBecause?: string;
   /** LiDAR's depth picture of the scene from the same scan. */
   lidarScene?: AvLidarScene;
+  /** A second floor look taken at this take's Record (AvBodyTrackingPlugin.swift, lastLidarRecheck). */
+  lidarRecheck?: { cameraHeightM: number; floorShare: number; spreadM: number; frames: number };
+  lidarRecheckUnavailableBecause?: string;
+  lidarRecheckScene?: AvLidarScene;
   /** The 0.5x-with-LiDAR test: what the phone says it can run together, and one live try. */
   multiCam?: AvMultiCamReport;
+  /** Depth read at the wrists, ankles and object through the take. Records only. */
+  depthThroughTake?: DepthThroughTakeRecord;
 };
 
 /** What AvMultiCamProbe answered: the phone's own list of camera pairs it can run at once, and
@@ -622,9 +653,27 @@ export type AvMultiCamReport = {
 };
 
 export async function stopAvRecordingToPath(): Promise<{ path: string; uploadPath?: string; tilt: AvCameraTilt }> {
-  const { path, uploadPath, cameraPitchDeg, cameraRollDeg, cameraTiltSamples, lidarFloor, lidarFloorUnavailableBecause, lidarScene, multiCam } =
-    await AvBodyTracking.stopRecording();
-  return { path, uploadPath, tilt: { cameraPitchDeg, cameraRollDeg, cameraTiltSamples, lidarFloor, lidarFloorUnavailableBecause, lidarScene, multiCam } };
+  const { path, uploadPath, ...tilt } = await AvBodyTracking.stopRecording();
+  const { cameraPitchDeg, cameraRollDeg, cameraTiltSamples, lidarFloor, lidarFloorUnavailableBecause, lidarScene, multiCam } = tilt;
+  const { lidarRecheck, lidarRecheckUnavailableBecause, lidarRecheckScene } = tilt;
+  const depthThroughTake = summarizeDepthTrack(tilt.depthTrack) ?? undefined;
+  return {
+    path,
+    uploadPath,
+    tilt: {
+      cameraPitchDeg,
+      cameraRollDeg,
+      cameraTiltSamples,
+      lidarFloor,
+      lidarFloorUnavailableBecause,
+      lidarScene,
+      lidarRecheck,
+      lidarRecheckUnavailableBecause,
+      lidarRecheckScene,
+      multiCam,
+      ...(depthThroughTake ? { depthThroughTake } : {}),
+    },
+  };
 }
 
 /** Turns a stopped recording's path into the Blob a coach watches.

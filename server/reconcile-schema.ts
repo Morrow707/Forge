@@ -2595,6 +2595,8 @@ ALTER TABLE "workout_set_entries" ADD COLUMN IF NOT EXISTS "skeleton_frames_path
 -- type is created in SQL_PART_1 beside the movement screen tables, so it exists by the time this
 -- runs on a fresh database; on production it has existed since the movement screens shipped.
 ALTER TABLE "workout_set_entries" ADD COLUMN IF NOT EXISTS "side" body_side;
+-- How hard each set felt (2026-12-22). Was one value per exercise on workout_log_entries.
+ALTER TABLE "workout_set_entries" ADD COLUMN IF NOT EXISTS "rpe" integer;
 -- ---------------------------------------------------------------------------
 -- Foreign-key indexes.
 --

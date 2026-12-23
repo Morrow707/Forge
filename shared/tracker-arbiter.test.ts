@@ -394,10 +394,25 @@ describe("the Swift port carries the same numbers", () => {
   // back squat and 34/851 and 43/895 of a bench, where the wrists are the least reliable joints
   // in the frame. The body's ruler is needed to JUDGE an object reading, never to MAKE one.
   it("lets the object tracker look when the body cannot be trusted", () => {
-    // A lock is still protected -- that half of the asymmetry is the original fix and stands.
-    expect(swift).toMatch(
-      /if bodySuspectThisFrame \{[\s\S]{0,40}?if trackingRequest != nil \{ return nil \}/,
-    );
+    // A lock is still PROTECTED: on a body-suspect frame nothing may judge or break it. Since
+    // 2026-12-22 (Scott: yes) it is no longer SILENCED: the tracker is advanced and its box
+    // reported unjudged, because a jacket made the body suspect on 416 of 1,028 bench frames and
+    // the plate vanished with it. The branch is bounded by its own braces, comments stripped.
+    const swiftCode = swift.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
+    const branchAt = swiftCode.indexOf("if let request = trackingRequest {", swiftCode.search(/if bodySuspectThisFrame \{\s*if let request = trackingRequest \{/));
+    expect(branchAt).toBeGreaterThan(0);
+    let depth = 0;
+    let end = branchAt;
+    for (let i = swiftCode.indexOf("{", branchAt); i < swiftCode.length; i++) {
+      if (swiftCode[i] === "{") depth++;
+      if (swiftCode[i] === "}" && --depth === 0) { end = i; break; }
+    }
+    const lockedAndSuspect = swiftCode.slice(branchAt, end);
+    expect(lockedAndSuspect).not.toMatch(/trackingRequest = nil/);
+    expect(lockedAndSuspect).not.toMatch(/arbitration\(|motionAgreement\(|freshDetection\(/);
+    expect(lockedAndSuspect).toMatch(/sequenceHandler\.perform\(\[request\]/);
+    expect(lockedAndSuspect).toMatch(/return \(unjudgedBox, seen\.confidence, false\)/);
+    expect(lockedAndSuspect).toMatch(/framesReportedUnjudged \+= 1/);
     // ...and with no lock to protect, the detection is attempted, UNSEEDED. Asserted as the
     // rule rather than as one spelling of it: a jumped wrist drags any body-derived region with
     // it, so a detection seeded on such a frame searches the wrong part of the image. What must

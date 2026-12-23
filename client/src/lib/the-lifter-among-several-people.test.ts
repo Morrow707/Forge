@@ -53,6 +53,28 @@ describe("who did the lift, decided after the take", () => {
     expect(out.frames.every((f) => f.otherBodies === undefined)).toBe(true);
   });
 
+  it("a bystander who walks in front of the lifter mid-set does not become the lifter (12-21 deadlift, set 2)", () => {
+    // She stands to the right, fidgeting; at second 6 she walks across in front of the lifter and
+    // stands on the left.
+    const crossFrom = 6 * FPS;
+    const crossFor = 2 * FPS;
+    const bystanderX = (i: number) => 0.8 - 0.6 * Math.min(1, Math.max(0, (i - crossFrom) / crossFor));
+    const frames = Array.from({ length: SECONDS * FPS }, (_, i) => {
+      const athlete = person(0.5, lifting(i));
+      // The same size and height in the picture as the lifter at the moment she passes, so only
+      // where each was headed tells them apart; the phone's own pick slides onto her as she passes.
+      const bystander = person(bystanderX(i), 0.5 + 0.03 * Math.sin(i / 7));
+      const passing = Math.abs(bystanderX(i) - 0.5) < 0.06;
+      return passing ? frame(i, bystander, [athlete]) : frame(i, athlete, [bystander]);
+    });
+    const out = chooseTheLifter(frames);
+    expect(out.choice?.people).toBe(2);
+    expect(out.choice?.scores[0].handTravel).toBeGreaterThan(5);
+    expect(out.choice?.scores[1].handTravel).toBeLessThan(1);
+    // Every frame is the lifter's, before, during and after she passed.
+    out.frames.forEach((f, i) => expect(wristY(f)).toBeCloseTo(0.3 + 0.3 * lifting(i), 6));
+  });
+
   it("a coach walking across the picture is not the lifter: walking moves hands and feet together", () => {
     const frames = Array.from({ length: SECONDS * FPS }, (_, i) => {
       const athlete = person(0.5, lifting(i));
@@ -140,5 +162,95 @@ describe("who did the lift, decided after the take", () => {
     );
     const out = chooseTheLifter(frames);
     expect(out.frames.every((f) => f.handJoints === undefined && f.body3DJoints === undefined)).toBe(true);
+  });
+});
+
+/* THE SPOTTER LOCK, 2026-12-21. No filmed take has a spotter in it, so these build one: a lifter on
+ * a bench (lying down, feet out of sight) and a spotter standing over the bar with both hands on
+ * it. Vision's coordinates, bottom-left origin. The plate rides the bar. */
+describe("a spotter with hands on the bar is not the lifter", () => {
+  const BAR_LOW = 0.4;
+  const BAR_TRAVEL = 0.12;
+  const barY = (i: number) => BAR_LOW + (BAR_TRAVEL * (1 + Math.cos((i / FPS) * Math.PI))) / 2;
+  const plate = (i: number) => ({ label: "plate", confidence: 0.9, x: 0.52, y: barY(i), width: 0.14, height: 0.14 });
+  const j = (name: string, x: number, y: number, confidence = 0.9): PoseJoint => ({ name, x, y, confidence });
+  /** Lying on the bench: shoulders at bench height under the bar, hands on the bar, no feet seen. */
+  const benchLifter = (i: number): PoseJoint[] => [
+    j("leftShoulder", 0.46, 0.36), j("rightShoulder", 0.54, 0.36),
+    j("leftHip", 0.47, 0.34), j("rightHip", 0.53, 0.34),
+    j("leftWrist", 0.44, barY(i)), j("rightWrist", 0.56, barY(i)),
+  ];
+  /** Standing behind the bench: shoulders well above the bar, hands on it and moving with it. */
+  const spotter = (i: number, handsOnTheBar = true): PoseJoint[] => [
+    j("leftShoulder", 0.47, 0.78), j("rightShoulder", 0.55, 0.78),
+    j("leftHip", 0.48, 0.6), j("rightHip", 0.54, 0.6),
+    j("leftAnkle", 0.48, 0.3), j("rightAnkle", 0.54, 0.3),
+    j("leftWrist", 0.47, handsOnTheBar ? barY(i) + 0.01 : 0.6), j("rightWrist", 0.55, handsOnTheBar ? barY(i) + 0.01 : 0.6),
+  ];
+  const take = (build: (i: number) => PoseFrame) => Array.from({ length: SECONDS * FPS }, (_, i) => build(i));
+  const withPlate = (i: number) => ({ coreMlImplement: plate(i) }) as Partial<PoseFrame>;
+
+  it("the phone followed the spotter for the whole set: every frame goes back to the person under the bar", () => {
+    const out = chooseTheLifter(take((i) => frame(i, spotter(i), [benchLifter(i)], withPlate(i))));
+    expect(out.choice?.handsAtTheBar).toBe(2);
+    expect(out.choice?.decidedBy).toBe("under_the_bar");
+    expect(out.choice?.changedThePerson).toBe(true);
+    expect(out.choice?.framesSwapped).toBe(SECONDS * FPS);
+    // The lifter's hands are above the shoulders; the spotter reaches down more than a plate's height.
+    expect(out.choice?.scores[0].shouldersOverHands).toBeLessThan(0);
+    expect(out.choice?.scores[1].shouldersOverHands).toBeGreaterThan(1);
+    expect(out.choice?.scores[0].followsTheObject).toBeGreaterThan(0.95);
+    out.frames.forEach((f, i) => expect(wristY(f)).toBeCloseTo(barY(i), 6));
+    // The lifter has no feet in view, so hand travel alone scores them nothing: the spotter would have won.
+    expect(out.choice?.scores[0].handTravel).toBe(0);
+    expect(out.choice?.scores[1].handTravel).toBeGreaterThan(1);
+  });
+
+  it("the phone followed the lifter: nothing is swapped, and the take still says the bar was contested", () => {
+    const out = chooseTheLifter(take((i) => frame(i, benchLifter(i), [spotter(i)], withPlate(i))));
+    expect(out.choice?.decidedBy).toBe("under_the_bar");
+    expect(out.choice?.changedThePerson).toBe(false);
+    expect(out.choice?.framesSwapped).toBe(0);
+    expect(out.choice?.framesLifterMissing).toBe(0);
+  });
+
+  it("a spotter who stands by with hands off the bar is not at the bar, and the lock does not fire", () => {
+    const out = chooseTheLifter(take((i) => frame(i, benchLifter(i), [spotter(i, false)], withPlate(i))));
+    expect(out.choice?.handsAtTheBar).toBe(1);
+    expect(out.choice?.decidedBy).toBe("hand_travel");
+  });
+
+  it("two people under one bar are not separated by the lock: the choice stays with hand travel", () => {
+    const beside = (i: number) => benchLifter(i).map((p) => ({ ...p, x: p.x + 0.02 }));
+    const out = chooseTheLifter(take((i) => frame(i, benchLifter(i), [beside(i)], withPlate(i))));
+    expect(out.choice?.handsAtTheBar).toBe(2);
+    expect(out.choice?.decidedBy).toBe("hand_travel");
+  });
+
+  it("a deadlifter reaches down to the bar too, and with nobody else at it the lock does not fire", () => {
+    const frames = take((i) => {
+      const athlete = person(0.5, lifting(i));
+      const hands = athlete.find((p) => p.name === "leftWrist")?.y ?? 0;
+      return frame(i, person(0.2, 0.5), [athlete], { coreMlImplement: { label: "plate", confidence: 0.9, x: 0.5, y: hands, width: 0.1, height: 0.1 } } as Partial<PoseFrame>);
+    });
+    const out = chooseTheLifter(frames);
+    expect(out.choice?.handsAtTheBar).toBe(1);
+    expect(out.choice?.decidedBy).toBe("hand_travel");
+    expect(out.choice?.changedThePerson).toBe(true);
+    out.frames.forEach((f, i) => expect(wristY(f)).toBeCloseTo(0.3 + 0.3 * lifting(i), 6));
+  });
+
+  it("with no object found the lock has nothing to measure and the take is read as before", () => {
+    const out = chooseTheLifter(take((i) => frame(i, spotter(i), [benchLifter(i)])));
+    expect(out.choice?.handsAtTheBar).toBe(0);
+    expect(out.choice?.decidedBy).toBe("hand_travel");
+  });
+});
+
+describe("the path of each person is recorded for a replay", () => {
+  it("is declared in the schema, so the save keeps it", async () => {
+    const { readFileSync } = await import("node:fs");
+    const schema = readFileSync(new URL("../../../shared/schema.ts", import.meta.url), "utf8");
+    expect(schema).toContain("paths: z.array(z.array(z.array(z.number()))).optional()");
   });
 });

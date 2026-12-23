@@ -84,7 +84,8 @@ describe("the 2026-11-06 export: three systems on three lifts", () => {
     // The SHARED record this take was filmed on: the bench's own window (0.03) and 3D-pose
     // uncertainty (0.25) arrived in round fourteen, 2026-11-10, and are replayed below.
     // The bench's own peak cap (1.45) arrived in round thirty-seven, 2026-12-11; the shared 2.0 is what this take shipped on.
-    const m = replay(f, { driveOnsetFraction: 0.04, body3DCorrectedUncertainty: 0.2, maxPeakToMeanRatio: 2 });
+    // And the smoothed travel under the mean (driveDistanceFromRaw 0): the raw travel arrived 2026-12-21.
+    const m = replay(f, { driveOnsetFraction: 0.04, body3DCorrectedUncertainty: 0.2, maxPeakToMeanRatio: 2, driveDistanceFromRaw: 0 });
     expect(m.repBreakdown.length).toBe(8);
     // Within a hundredth: the stored trace is rounded to a hundredth of a unit, and the live
     // path's phone series is not (0.65 against a shipped 0.64 on the mean; the peak and the range
@@ -127,8 +128,8 @@ describe("the 2026-11-06 export: three systems on three lifts", () => {
     const own = cameraTunablesFor("Dumbbell Shoulder Press", "overhead_press");
     expect(own.values.biacromialToleranceFraction).toBe(0.8); // 0.8 from the step gate (2026-12-15); 0.4 round eleven
     expect(own.sources.biacromialToleranceFraction).toBe("fitted");
-    // The bench has its own 0.18 since round forty (2026-12-15), the squat 0.195 since round forty-two; the press's 0.4 still reaches none of them.
-    for (const [name, bucket, own] of [["Barbell Shoulder Press", "overhead_press", 0.2], ["Bench Press", "horizontal_press_or_row", 0.18], ["Back Squat", "squat", 0.195]] as const) {
+    // The bench has its own 0.18 since round forty (2026-12-15), the squat 0.195 from round forty-two until 2026-12-21, when that step stopped earning and was withdrawn (0.2); the press's 0.4 still reaches none of them.
+    for (const [name, bucket, own] of [["Barbell Shoulder Press", "overhead_press", 0.2], ["Bench Press", "horizontal_press_or_row", 0.18], ["Back Squat", "squat", 0.2]] as const) {
       expect(cameraTunablesFor(name, bucket).values.biacromialToleranceFraction, name).toBe(own);
     }
     // The export says the day: every ruler high, the record at 0.2, the blend +47%.

@@ -37,7 +37,8 @@ describe("round twenty-five", () => {
     // OVR rep 5: 0.73 m/s. It read 0.43 on the phone and 0.51 on replay before the fix.
     expect(m.repBreakdown[4].meanVelocityMps).toBeGreaterThan(0.68);
     // OVR set mean 0.75; 0.65 as shipped.
-    expect(m.meanVelocityMps).toBeCloseTo(0.74, 2);
+    // 2026-12-21: the squat reads its mean over the raw travel (driveDistanceFromRaw 1); 0.74 -> 0.72 here (OVR 0.75).
+    expect(m.meanVelocityMps).toBeCloseTo(0.72, 2);
     // the range is read off the same reps as before: unchanged.
     expect(m.romCm).toBeCloseTo(75.2, 0);
   });

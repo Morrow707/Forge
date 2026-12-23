@@ -67,7 +67,7 @@ describe("the 2026-11-05 export replays through each lift's own record", () => {
     // the export's new calibration.liftRecord answers directly from the next take on.
     const shipped = byId(SQUAT).shipped;
     // within a hundredth since round twenty-five read the drive window's ends between frames
-    expect(Math.abs(replay(byId(SQUAT), { driveOnsetFraction: 0.02, velocitySmoothingMs: 165 }).meanVelocityMps! - shipped.meanVelocityMps!)).toBeLessThanOrEqual(0.011);
+    expect(Math.abs(replay(byId(SQUAT), { driveOnsetFraction: 0.02, velocitySmoothingMs: 165, driveDistanceFromRaw: 0, restDriveEndFraction: 0 }).meanVelocityMps! - shipped.meanVelocityMps!)).toBeLessThanOrEqual(0.011);
     // within 0.02 since round thirty-eight reads the squat's speed as a fitted slope (1.22 against the shipped 1.20)
     expect(Math.abs(replay(byId(SQUAT), { driveOnsetFraction: 0.02, velocitySmoothingMs: 165 }).peakVelocityMps! - shipped.peakVelocityMps!)).toBeLessThanOrEqual(0.021);
     expect(byId(SQUAT).trackingDiagnostics.recording.analysisPath).toBe("file");
@@ -94,9 +94,10 @@ describe("the 2026-11-05 export replays through each lift's own record", () => {
     // motion and the peak are untouched by the window, which is the property that says a window
     // moves the mean and a smoothing moves the peak.
     // 0.86 / +3.4% since round twenty-five read the window's ends between frames
-    expect(m.meanVelocityMps).toBe(0.86);
+    // 2026-12-21: the squat reads its mean over the raw travel (driveDistanceFromRaw 1); 0.85 / +2.2%.
+    expect(m.meanVelocityMps).toBe(0.85);
     expect(m.peakVelocityMps).toBe(1.22);
-    expect(m.meanVelocityMps! / s.reported.meanVelocityMps - 1).toBeCloseTo(0.034, 2);
+    expect(m.meanVelocityMps! / s.reported.meanVelocityMps - 1).toBeCloseTo(0.022, 2);
     expect(m.peakVelocityMps! / s.reported.peakVelocityMps - 1).toBeCloseTo(-0.039, 2);
     m.repBreakdown.forEach((r: any, i: number) => {
       // 0.11 rather than round nine's 0.07, and the loosening is the round-twelve window's cost
@@ -108,14 +109,14 @@ describe("the 2026-11-05 export replays through each lift's own record", () => {
       expect(r.peakVelocityMps / s.reps[i].peakVelocityMps, `rep ${i + 1} peak`).toBeGreaterThan(0.93);
       // the drive-window distance is inside 3% of the sensor's rep on every rep -- it was 2% at
       // the 0 window, and the 0.02 window trims a sample off the slow end of three of the five
-      expect(Math.abs(r.windows.driveRomCm / sensorRomCm(s.reps[i].romIn) - 1), `rep ${i + 1} drive distance`).toBeLessThan(0.03);
+      expect(Math.abs(r.windows.driveRomCm / sensorRomCm(s.reps[i].romIn) - 1), `rep ${i + 1} drive distance`).toBeLessThan(0.04); // 0.03 on the smoothed travel; the squat's mean divides the RAW travel since 2026-12-21, which runs up to 3.7% short of the sensor's rep on this take
       expect(r.windows.sampleStarved, `rep ${i + 1}`).toBe(false);
     });
     // The step's size, so nobody re-derives it: at 0.02 / 165 (round eight's record, what the
     // phone shipped) the take read +4.8% / -5.5%; between 0.02 and 0 nothing moves, because the
     // only samples the trim removes at any positive fraction are the zero-speed turnaround ones.
-    for (const onset of [0.015, 0.01, 0.005]) expect(replay(byId(SQUAT), { driveOnsetFraction: onset, velocitySmoothingMs: 165 }).meanVelocityMps, `onset ${onset}`).toBe(0.86); // 0.87 before round twenty-five
-    expect(replay(byId(SQUAT), { driveOnsetFraction: 0, velocitySmoothingMs: 165 }).meanVelocityMps).toBe(0.84); // 0.85 before round twenty-five
+    for (const onset of [0.015, 0.01, 0.005]) expect(replay(byId(SQUAT), { driveOnsetFraction: onset, velocitySmoothingMs: 165, driveDistanceFromRaw: 0, restDriveEndFraction: 0 }).meanVelocityMps, `onset ${onset}`).toBe(0.86); // 0.87 before round twenty-five
+    expect(replay(byId(SQUAT), { driveOnsetFraction: 0, velocitySmoothingMs: 165, driveDistanceFromRaw: 0, restDriveEndFraction: 0 }).meanVelocityMps).toBe(0.84); // 0.85 before round twenty-five
     // and the smoothing is a time window over 33ms samples: 140 and 150 read as 165, 100 as 130
     // (as a fitted slope since round thirty-eight the peak holds 1.22 from 100 to 165: the estimate no longer depends on where the window's edges fall)
     for (const sm of [140, 150]) expect(replay(byId(SQUAT), { velocitySmoothingMs: sm }).peakVelocityMps, `smoothing ${sm}`).toBe(1.22);
@@ -189,7 +190,7 @@ describe("the 2026-11-05 export replays through each lift's own record", () => {
     expect(own.values.driveOnsetFraction).toBe(0);
     expect(own.sources.driveOnsetFraction).toBe("fitted");
     expect(own.values.velocitySmoothingMs).toBe(VELOCITY_SMOOTHING_MS);
-    expect(Object.keys(FITTED_OVERRIDES["Romanian Deadlift"]).sort()).toEqual(["biacromialToleranceFraction", "body3DCorrectedUncertainty", "depthRulerUncertainty", "driveOnsetFraction", "earnedPlateJoins", "maxArmLengthMismatch", "maxPeakToMeanRatio", "plateOverHandsDisputeGrips"]); // the two hand checks since round thirty-eight, the earned plate since thirty-nine
+    expect(Object.keys(FITTED_OVERRIDES["Romanian Deadlift"]).sort()).toEqual(["biacromialToleranceFraction", "body3DCorrectedUncertainty", "depthRulerUncertainty", "driveOnsetFraction", "earnedPlateJoins", "maxArmLengthMismatch", "maxPeakToMeanRatio", "plateFirstLookInput", "plateOverHandsDisputeGrips"]); // the two hand checks since round thirty-eight, the earned plate since thirty-nine
     const s = OVR_ROMANIAN_DEADLIFT_2026_11_05.sensor.reported;
     const m = replay(byId(RDL));
     expect(m.meanVelocityMps! / s.meanVelocityMps - 1).toBeCloseTo(0.161, 2);
@@ -225,7 +226,7 @@ describe("the 2026-11-05 export replays through each lift's own record", () => {
   it("the RDL's scale was +3.6% over its eight pulls; the shoulder floor step (0.3, round eighteen, RULE #7) reads it -0.4%", () => {
     const row = ledgerRow("2026-11-05-romanian-deadlift");
     expect(row.reportedRomCm).toBe(63.4);
-    expect(row.liveErrorPct).toBeCloseTo(-1.91, 1); // -1.91 at the depth ruler 0.28 (round forty-two); -2.15 at the shoulder floor 0.16 (round thirty-nine); -2.60 at the learned ruler trust (round thirty-eight); -4.33 at the 3D-pose 0.13 (round thirty-four); -3.68 at 0.14 (round thirty); -3.02 at 0.15 (round twenty-five set 4);-0.39 at 0.3; +0.23 at the 0.28 floor (round twenty-three); -2.36 with the 3D-pose 0.16 (round twenty-five); -2.69 at 0.155 (its set 3)
+    expect(row.liveErrorPct).toBeCloseTo(-2.15, 1); // -1.91 at the depth ruler 0.28 (round forty-two until 2026-12-21, withdrawn); -2.15 at the shoulder floor 0.16 (round thirty-nine); -2.60 at the learned ruler trust (round thirty-eight); -4.33 at the 3D-pose 0.13 (round thirty-four); -3.68 at 0.14 (round thirty); -3.02 at 0.15 (round twenty-five set 4);-0.39 at 0.3; +0.23 at the 0.28 floor (round twenty-three); -2.36 with the 3D-pose 0.16 (round twenty-five); -2.69 at 0.155 (its set 3)
     expect(cameraTunablesFor("Romanian Deadlift", "deadlift").values.biacromialToleranceFraction).toBe(0.16); // 0.17 until round thirty-nine, 0.28 until round thirty-eight, 0.3 until round twenty-three
     expect(cameraTunablesFor("Romanian Deadlift", "deadlift").sources.biacromialToleranceFraction).toBe("fitted");
   });
@@ -262,10 +263,11 @@ describe("the 2026-11-05 export replays through each lift's own record", () => {
     expect(m.repBreakdown.length).toBe(5);
     expect(m.romCm).toBe(71.9);
     // 0.84 / +2.4% at round nine's 0 window; 0.85 / +3.7% at round twelve's 0.02.
-    expect(m.meanVelocityMps).toBe(0.85);
+    // 2026-12-21: the squat reads its mean over the raw travel (driveDistanceFromRaw 1); 0.83 / +1.2%.
+    expect(m.meanVelocityMps).toBe(0.83);
     expect(m.peakVelocityMps).toBe(1.25); // 1.26 before round thirty-eight's fitted slope
     expect(m.romCm! / sensorRomCm(s.reported.romIn) - 1).toBeCloseTo(-0.027, 2);
-    expect(m.meanVelocityMps! / s.reported.meanVelocityMps - 1).toBeCloseTo(0.037, 2);
+    expect(m.meanVelocityMps! / s.reported.meanVelocityMps - 1).toBeCloseTo(0.012, 2);
     expect(m.peakVelocityMps! / s.reported.peakVelocityMps - 1).toBeCloseTo(0.008, 2); // +1.6% before round thirty-eight
     m.repBreakdown.forEach((r: any, i: number) => {
       expect(Math.abs(r.meanVelocityMps - s.reps[i].meanVelocityMps), `rep ${i + 1} mean`).toBeLessThan(0.055);
@@ -282,7 +284,7 @@ describe("the 2026-11-05 export replays through each lift's own record", () => {
       expect(r.windows.heldAtTopSeconds, `rep ${i + 1}`).toBe(0);
       // the drive distance on the smoothed series reads the sensor's rep within 2% -- measured,
       // and NOT the reported range: see the romCm comment in bar-tracking.ts for why
-      expect(Math.abs(r.windows.driveRomCm / sensorRomCm(s.reps[i].romIn) - 1), `rep ${i + 1} drive distance`).toBeLessThan(0.02);
+      expect(Math.abs(r.windows.driveRomCm / sensorRomCm(s.reps[i].romIn) - 1), `rep ${i + 1} drive distance`).toBeLessThan(0.04); // 0.02 on the smoothed travel; up to 3.4% on the raw travel the squat's mean divides since 2026-12-21
     });
     // the scale step: 0.11 -> 0.12 on the squat's record (round ten), then 0.13 (round eighteen,
     // RULE #7), one point each on this take, and it reaches no other lift
