@@ -14,8 +14,34 @@ public class AppIconPlugin: CAPPlugin, CAPBridgedPlugin {
     public let pluginMethods: [CAPPluginMethod] = [
         CAPPluginMethod(name: "getIcon", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "setIcon", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "setStationOpen", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "setStationOpen", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "setVideoLandscape", returnType: CAPPluginReturnPromise)
     ]
+
+    // THE VIDEO SCREENS TURN SIDEWAYS (2026-12-23). `open` true holds the screen in landscape
+    // while a compare screen, review editor or review player is up (AppDelegate reads the flag);
+    // false lets go: an iPhone is turned back upright, an iPad goes back to turning freely. On
+    // this plugin for the reason setStationOpen is. Needs iOS 16 to turn the screen itself; on
+    // 15 the answer changes at the next turn of the device.
+    @objc func setVideoLandscape(_ call: CAPPluginCall) {
+        let open = call.getBool("open") ?? false
+        DispatchQueue.main.async {
+            AppDelegate.videoLandscapeOpen = open
+            if #available(iOS 16.0, *),
+               let scene = UIApplication.shared.connectedScenes
+                   .compactMap({ $0 as? UIWindowScene })
+                   .first(where: { $0.activationState == .foregroundActive })
+                   ?? UIApplication.shared.connectedScenes.compactMap({ $0 as? UIWindowScene }).first {
+                scene.windows.first?.rootViewController?.setNeedsUpdateOfSupportedInterfaceOrientations()
+                if open {
+                    scene.requestGeometryUpdate(.iOS(interfaceOrientations: .landscape)) { _ in }
+                } else if UIDevice.current.userInterfaceIdiom != .pad {
+                    scene.requestGeometryUpdate(.iOS(interfaceOrientations: .portrait)) { _ in }
+                }
+            }
+            call.resolve(["open": open])
+        }
+    }
 
     // THE WEIGHT ROOM STATION'S ROTATION (2026-12-10). It lives on this plugin, and not in a file
     // of its own, because a new Swift file has to be added to the Xcode project by hand and this

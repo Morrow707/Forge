@@ -35,6 +35,12 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     // the flag above: a relaunch starts upright.
     static var weightRoomStationOpen = false
 
+    // THE VIDEO SCREENS ARE WATCHED SIDEWAYS (Scott, 2026-12-23: "can we force it into
+    // landscape?" and "it would look best landscape on iPad too"). Set by
+    // AppIconPlugin.setVideoLandscape while a compare screen, review editor or review player is
+    // open. In memory on purpose, like the two flags above: a relaunch starts upright.
+    static var videoLandscapeOpen = false
+
     func application(
         _ application: UIApplication,
         supportedInterfaceOrientationsFor window: UIWindow?
@@ -44,6 +50,11 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         // portrait would leave a phone lying flat on the ground to pick whichever way it
         // happened to settle.
         if AppDelegate.landscapeCaptureActive {
+            return .landscape
+        }
+        // .landscape, as for the sprint camera: the screen should TURN, on an iPhone and an iPad
+        // alike, not merely be allowed to.
+        if AppDelegate.videoLandscapeOpen {
             return .landscape
         }
         if AppDelegate.weightRoomStationOpen {

@@ -16,6 +16,7 @@ import { cn } from "@/lib/utils";
 export function ReviewStage({
   src,
   label,
+  labelClassName,
   view,
   videoRef,
   canvasRef,
@@ -30,6 +31,8 @@ export function ReviewStage({
 }: {
   src: string;
   label?: string;
+  /** Where the label sits when the default corner is taken (the stage puts its tools there). */
+  labelClassName?: string;
   view: ReviewView;
   videoRef: RefObject<HTMLVideoElement | null>;
   canvasRef: RefObject<HTMLCanvasElement | null>;
@@ -121,7 +124,7 @@ export function ReviewStage({
         />
       </div>
       {label && (
-        <span className="pointer-events-none absolute left-2 top-2 rounded bg-black/60 px-2 py-0.5 text-xs text-white">
+        <span className={cn("pointer-events-none absolute left-2 top-2 rounded bg-black/60 px-2 py-0.5 text-xs text-white", labelClassName)}>
           {label}
         </span>
       )}

@@ -16,7 +16,11 @@ import {
   Flag,
   Film,
   Grid3x3,
+  Eye,
+  EyeOff,
+  SlidersHorizontal,
 } from "lucide-react";
+import { useStageLayout, useVideoLandscape } from "@/lib/video-landscape";
 import { Dialog, DialogClose, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -190,6 +194,15 @@ export function VideoCompareDialog({
   // Which side is the ruler while linked: the side the last control was aimed at. The follower
   // is corrected towards it in the animation loop.
   const [showGrid, setShowGrid] = useState(false);
+  /** SIDEWAYS, WITH THE TOOLS OVER THE PICTURE (2026-12-23). In the iPhone and iPad app the
+   *  screen is turned while this is open, and on any touch device held sideways the two clips
+   *  fill the screen side by side. The constant controls sit in a bar over the bottom of the
+   *  picture; the rest opens from Tools; the eye hides all of it to see the whole picture. */
+  const stage = useStageLayout();
+  useVideoLandscape(open);
+  const [toolsOpen, setToolsOpen] = useState(false);
+  const [bare, setBare] = useState(false);
+  const more = !stage || toolsOpen;
   /** THE SAME JOINT ON BOTH CLIPS (2026-12-23): off until the coach picks a joint. */
   const [angleJoint, setAngleJoint] = useState<ReadoutJoint | "off">("off");
   const [angles, setAngles] = useState<{ left: number | null; right: number | null }>({ left: null, right: null });
@@ -759,7 +772,13 @@ export function VideoCompareDialog({
     const clip = clips[side];
     const frames = side === "left" ? leftFrames : rightFrames;
     return (
-      <div className="flex items-center justify-between gap-2">
+      <div
+        className={cn(
+          "flex items-center justify-between gap-2",
+          stage && "absolute left-2 top-10 z-10 max-w-[80%] rounded bg-black/55 px-1.5 py-0.5",
+          stage && bare && "hidden",
+        )}
+      >
         <button
           type="button"
           onClick={() => setPicking(side)}
@@ -783,7 +802,17 @@ export function VideoCompareDialog({
     const dur = durations[side] || 0;
     const disabled = !clip || loadErrors[side];
     return (
-      <div className="space-y-1">
+      <div
+        className={cn(
+          "space-y-1",
+          // Over the bottom of this clip's picture, above the bar both clips share.
+          // With Tools open the shared panel grows up the screen, so this clip's own controls
+          // move to the top of its picture, where they stay reachable.
+          stage && "absolute inset-x-1 z-10 rounded-md bg-black/55 p-1 backdrop-blur-sm",
+          stage && (toolsOpen ? "top-[4.25rem]" : "bottom-[6.25rem]"),
+          stage && bare && "hidden",
+        )}
+      >
         <div className="flex items-center gap-1">
           <Button
             size="icon"
@@ -814,7 +843,7 @@ export function VideoCompareDialog({
           />
           <span className="w-16 shrink-0 text-right font-mono text-[10px] text-white/80">{fmtTime(times[side])}</span>
         </div>
-        <div className="flex items-center justify-between gap-2">
+        <div className={cn("flex items-center justify-between gap-2", !more && "hidden")}>
           <button
             type="button"
             disabled={disabled}
@@ -830,7 +859,7 @@ export function VideoCompareDialog({
         </div>
         {/* TRIM: loop one rep without cutting the file. Per side, because the rep worth
             looping is not at the same second on two different takes. */}
-        <div className="flex items-center gap-1.5 text-[10px] text-white/70">
+        <div className={cn("flex items-center gap-1.5 text-[10px] text-white/70", !more && "hidden")}>
           <button
             type="button"
             disabled={disabled}
@@ -879,9 +908,14 @@ export function VideoCompareDialog({
       // On a phone each clip keeps a fixed height and the screen scrolls; two clips, their
       // controls and the tools below do not fit one screen, and squeezing them made the tools
       // panel sit on top of the second clip's buttons.
-      <div className="flex flex-col gap-1.5 sm:min-h-0 sm:flex-1">
+      <div className={cn(stage ? "relative h-full min-w-0 flex-1" : "flex flex-col gap-1.5 sm:min-h-0 sm:flex-1")}>
         {sideHeader(side)}
-        <div className="relative h-48 overflow-hidden rounded-md bg-black sm:h-auto sm:min-h-[140px] sm:flex-1">
+        <div
+          className={cn(
+            "overflow-hidden bg-black",
+            stage ? "absolute inset-0" : "relative h-48 rounded-md sm:h-auto sm:min-h-[140px] sm:flex-1",
+          )}
+        >
           {!clip ? (
             <button
               type="button"
@@ -928,10 +962,27 @@ export function VideoCompareDialog({
         className="inset-0 top-0 left-0 flex h-screen w-screen max-w-none max-h-none translate-x-0 translate-y-0 flex-col gap-0 overflow-hidden rounded-none border-0 bg-black p-0 text-white [&>button]:hidden"
         hideClose
       >
-        <div className="flex shrink-0 items-center justify-between gap-2 px-3 pb-2 pt-[max(0.5rem,env(safe-area-inset-top))]">
-          <DialogTitle className="truncate text-sm text-white">{t(title)}</DialogTitle>
+        <div
+          className={cn(
+            "flex shrink-0 items-center justify-between gap-2 px-3 pb-2 pt-[max(0.5rem,env(safe-area-inset-top))]",
+            stage && "absolute inset-x-0 top-0 z-30 bg-gradient-to-b from-black/70 to-transparent pl-[max(0.75rem,env(safe-area-inset-left))] pr-[max(0.75rem,env(safe-area-inset-right))]",
+          )}
+        >
+          <DialogTitle className={cn("truncate text-sm text-white", stage && bare && "invisible")}>{t(title)}</DialogTitle>
           <div className="flex items-center gap-1">
-            <div className="flex overflow-hidden rounded-md border border-white/20 text-[11px] font-semibold">
+            {stage && (
+              <button
+                type="button"
+                onClick={() => setBare((b) => !b)}
+                className="mr-1 rounded-md border border-white/20 bg-black/40 p-1 text-white/80 hover:text-white"
+                aria-pressed={bare}
+                aria-label={bare ? t("Show the tools") : t("Hide the tools")}
+                data-testid="compare-hide-tools"
+              >
+                {bare ? <Eye className="h-4 w-4" /> : <EyeOff className="h-4 w-4" />}
+              </button>
+            )}
+            <div className={cn("flex overflow-hidden rounded-md border border-white/20 text-[11px] font-semibold", stage && bare && "hidden")}>
               <button
                 type="button"
                 onClick={() => switchMode("split")}
@@ -956,19 +1007,19 @@ export function VideoCompareDialog({
           </div>
         </div>
 
-        <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto px-3 pb-2">
+        <div className={cn(stage ? "relative min-h-0 flex-1 overflow-hidden" : "flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto px-3 pb-2")} data-testid="compare-body" data-stage={stage ? "on" : "off"}>
           {mode === "split" ? (
-            <div className="flex flex-col gap-3 sm:min-h-0 sm:flex-1 sm:flex-row">
+            <div className={cn(stage ? "absolute inset-0 flex flex-row gap-0.5" : "flex flex-col gap-3 sm:min-h-0 sm:flex-1 sm:flex-row")}>
               {pane("left")}
               {pane("right")}
             </div>
           ) : (
-            <div className="flex min-h-0 flex-1 flex-col gap-2">
-              <div className="grid grid-cols-1 gap-1 sm:grid-cols-2">
-                {sideHeader("left")}
-                {sideHeader("right")}
+            <div className={cn(stage ? "absolute inset-0" : "flex min-h-0 flex-1 flex-col gap-2")}>
+              <div className={cn("grid grid-cols-1 gap-1 sm:grid-cols-2", stage && "hidden")}>
+                {!stage && sideHeader("left")}
+                {!stage && sideHeader("right")}
               </div>
-              <div className="relative min-h-[180px] flex-1 overflow-hidden rounded-md bg-black">
+              <div className={cn("overflow-hidden bg-black", stage ? "absolute inset-0" : "relative min-h-[180px] flex-1 rounded-md")}>
                 <canvas ref={overlayCanvas} className="block h-full w-full object-contain" />
                 {videoEl("left")}
                 {videoEl("right")}
@@ -978,6 +1029,14 @@ export function VideoCompareDialog({
                   </div>
                 )}
               </div>
+              <div
+                className={cn(
+                  stage
+                    ? "absolute inset-x-1 top-[2.75rem] z-10 max-h-[45%] space-y-2 overflow-y-auto rounded-md bg-black/60 p-2 backdrop-blur-sm"
+                    : "contents",
+                  stage && (bare || !toolsOpen) && "hidden",
+                )}
+              >
               <div className="grid grid-cols-2 gap-x-3 gap-y-1 text-[10px] text-white/80 sm:grid-cols-4">
                 <label className="flex items-center gap-2">
                   <span className="w-12 shrink-0">{t("Opacity")}</span>
@@ -1005,15 +1064,25 @@ export function VideoCompareDialog({
                   {t("Reset overlay")}
                 </Button>
               </div>
-              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 [&>div]:static [&>div]:bg-transparent [&>div]:p-0">
                 {sideTransport("left")}
                 {sideTransport("right")}
+              </div>
               </div>
             </div>
           )}
 
           {/* Shared transport: both sides, the link, speed, rep alignment, swap. */}
-          <div className="shrink-0 space-y-2 rounded-md border border-white/15 p-2">
+          <div
+            className={cn(
+              "space-y-2 rounded-md border border-white/15 p-2",
+              stage
+                ? "absolute inset-x-1 bottom-1 z-20 max-h-[80%] overflow-y-auto bg-black/65 pb-[max(0.5rem,env(safe-area-inset-bottom))] backdrop-blur-sm"
+                : "shrink-0",
+              stage && bare && "hidden",
+            )}
+            data-testid="compare-tools"
+          >
             <div className="flex flex-wrap items-center gap-1.5">
               <Button
                 size="sm"
@@ -1044,6 +1113,21 @@ export function VideoCompareDialog({
                 {linked ? <Link2 className="h-3.5 w-3.5" /> : <Link2Off className="h-3.5 w-3.5" />}
                 {linked ? t("Linked") : t("Unlinked")}
               </Button>
+              {stage && (
+                <Button
+                  size="sm"
+                  variant={toolsOpen ? "default" : "outline"}
+                  className="h-7 text-xs"
+                  aria-pressed={toolsOpen}
+                  onClick={() => setToolsOpen((o) => !o)}
+                  data-testid="compare-more-tools"
+                >
+                  <SlidersHorizontal className="h-3.5 w-3.5" />
+                  {t("Tools")}
+                </Button>
+              )}
+              {more && (
+                <>
               <Button
                 size="sm"
                 variant={showSkeleton ? "default" : "outline"}
@@ -1106,8 +1190,10 @@ export function VideoCompareDialog({
                   {savingReview ? t("Saving...") : t("Save as review")}
                 </Button>
               )}
+                </>
+              )}
             </div>
-            {reps.length > 0 && (
+            {more && reps.length > 0 && (
               <div className="flex flex-wrap items-center gap-2">
                 <span className="text-[10px] font-semibold uppercase text-white/60">{t("Align to rep")}</span>
                 {reps.map((n) => (
@@ -1132,7 +1218,7 @@ export function VideoCompareDialog({
               <FrameWheel onFrames={jog} tone="dark" disabled={!clips.left && !clips.right} />
             </div>
             {/* THE MATCHED MOMENTS. Two or more stretch the right clip between them. */}
-            {(marks.points?.length ?? 0) > 0 && (
+            {more && (marks.points?.length ?? 0) > 0 && (
               <div className="flex flex-wrap items-center gap-1.5" data-testid="match-points">
                 <span className="text-[10px] font-semibold uppercase text-white/60">{t("Matched moments")}</span>
                 {matchPoints(marks).map((p, i) => (
@@ -1159,7 +1245,7 @@ export function VideoCompareDialog({
               </div>
             )}
             {/* THE SAME JOINT ON BOTH CLIPS. */}
-            <div className="flex flex-wrap items-center gap-2 text-xs text-white/80" data-testid="angle-readout">
+            <div className={cn("flex flex-wrap items-center gap-2 text-xs text-white/80", !more && angleJoint === "off" && "hidden")} data-testid="angle-readout">
               <label className="flex items-center gap-1.5">
                 <span className="text-[10px] font-semibold uppercase text-white/60">{t("Joint angle")}</span>
                 <select
@@ -1198,7 +1284,7 @@ export function VideoCompareDialog({
                 </>
               )}
             </div>
-            {linked && (
+            {more && linked && (
               <p className="text-[10px] text-white/50">
                 {matchPoints(marks).length >= 2
                   ? t("Linked on {count} matched moments: the right clip speeds up or slows down between them so both reach each one together.", { count: matchPoints(marks).length })
@@ -1208,7 +1294,8 @@ export function VideoCompareDialog({
           </div>
         </div>
 
-        {footer && <div className="border-t border-white/10 px-3 py-2">{footer}</div>}
+        {/* Not in the sideways layout: every line of height there is picture. */}
+        {footer && <div className={cn("border-t border-white/10 px-3 py-2", stage && "hidden")}>{footer}</div>}
 
       </DialogContent>
       {editingReview && (

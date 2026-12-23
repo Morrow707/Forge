@@ -9703,3 +9703,14 @@ knows Smith Machine, Safety Squat Bar, Flywheel, GHD, Stability Ball, Slider, Hu
   compare screen scrolls. Checked in headless Chromium at 1280px and 390px with test clips, and the rep detection on
   the skeletons of two of Scott's own squat clips (first squat found on both, knee 172 to 34 to 179 degrees). Not run
   on an iPhone. Tests: `the-compare-tools-2026-12-23.test.ts`, `forge-reference-library.itest.ts`.
+- **2026-12-23, NIGHT: THE VIDEO SCREENS ARE WATCHED SIDEWAYS.** Scott: "can we force it into landscape? Record in
+  either and then be able to view in landscape ... one video full screen with tools overlaid and then when there's two
+  videos have them be side by side with tools overlaid", and "it would look best landscape on iPad too".
+  `client/src/lib/video-landscape.ts`: `useVideoLandscape(open)` holds the iPhone AND iPad app's screen in landscape
+  while a compare screen, review editor or review player is open (counted, so the editor opened over the compare
+  screen does not turn it back early); `AppIconPlugin.setVideoLandscape` and `AppDelegate.videoLandscapeOpen` do it,
+  checked before the station's flag. `useStageLayout()` picks the layout: "stage" (picture fills the screen, tools
+  laid over it, a Tools button for the rest, an eye button that hides every overlay) in the app and on any touch
+  device held sideways; a desktop browser keeps the tools under the picture. Filming is unchanged. The weight room
+  station is no longer the only screen that turns. A browser cannot be turned by a page. Native change:
+  `verify_build`, then `beta`. Test `the-video-screens-are-watched-sideways.test.ts`. Not run on an iPhone or iPad.

@@ -87,6 +87,8 @@ import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { CustomPenColor } from "@/components/custom-pen-color";
 import { useAuth } from "@/hooks/use-auth";
+import { useStageLayout, useVideoLandscape } from "@/lib/video-landscape";
+import { STAGE_DIALOG_CLASS, STAGE_ICON_BUTTON, StageCell, StageToolsButton, VideoStageChrome } from "@/components/video-stage-chrome";
 
 import { msg, useT } from "@/i18n";
 /**
@@ -143,6 +145,9 @@ const TOOLS: { id: Tool; label: string; icon: typeof Pencil }[] = [
 
 const COLORS = ["#ef4444", "#22c55e", "#3b82f6", "#eab308", "#ffffff"];
 
+/** On the stage the tool strip sits where a clip's name normally does, so the name goes under it. */
+const BELOW_THE_TOOL_STRIP = "top-[calc(env(safe-area-inset-top)+3rem)]";
+
 type SavedClip = { videoUrl?: string | null; label?: string | null; setId?: number | null };
 type SavedForEditor = {
   events: ReviewEvent[];
@@ -178,6 +183,9 @@ export function VideoReviewEditorDialog(props: EditorProps) {
     staleTime: 0,
     gcTime: 0,
   });
+  // The iPhone and iPad app turns sideways for as long as the editor is open, the wait for the
+  // saved review included.
+  useVideoLandscape(props.open);
   if (!props.open) return null;
   if (saved.data && !saved.isFetching) {
     return (
@@ -294,6 +302,10 @@ function VideoReviewEditorInner({
   const [pickingCorrective, setPickingCorrective] = useState(false);
   const [dirty, setDirty] = useState(false);
   const fps = useRef<number | null>(null);
+  // THE STAGE (2026-12-23): the clip fills the screen and the tools are laid over it.
+  const stage = useStageLayout();
+  const [toolsOpen, setToolsOpen] = useState(false);
+  const [chromeHidden, setChromeHidden] = useState(false);
 
   // A review saved before clocks were stated, that has a voice-over, keeps its marks unstated
   // until a new voice-over is recorded: stating one would change how the old ones replay.
@@ -1079,6 +1091,429 @@ function VideoReviewEditorInner({
     );
   };
 
+  // THE SAME CONTROLS, LAID OUT TWICE (2026-12-23). On a computer the tools sit under and beside
+  // the clip, as they always have. On the stage (the phone and tablet app, or a touch device held
+  // sideways) the clip fills the screen and these same pieces are laid over it. Each piece is
+  // built once here so neither layout can lose a tool the other has.
+  const onDark = stage ? "border-white/25 bg-transparent text-white hover:bg-white/15 hover:text-white" : "";
+
+  const clipStage = (side: Side) =>
+    side === "left" ? (
+      <ReviewStage
+        src={clipUrl}
+        label={clipLabel}
+        labelClassName={stage ? BELOW_THE_TOOL_STRIP : undefined}
+        className={stage ? "rounded-none" : undefined}
+        view={views.left}
+        videoRef={videos.left}
+        canvasRef={canvases.left}
+        maxHeight={stage ? "100dvh" : "var(--stage-h)"}
+        canvasProps={stageProps("left")}
+        onWheel={onWheel("left")}
+        onEnded={() => {
+          // A loop that runs to the end of the clip goes round again from there.
+          const back = loopJump(savedLoop, lastTickT.current, videoNow(), true);
+          if (back != null && playing) {
+            seekTo(back);
+            void videoRef.current?.play().catch(() => {});
+            return;
+          }
+          videos.right.current?.pause();
+          setPlaying(false);
+        }}
+      />
+    ) : (
+      <ReviewStage
+        src={rightClip!.videoUrl!}
+        label={rightClip!.label ?? undefined}
+        // The Tools panel opens over the right of the screen: the second clip's name would sit
+        // half under it, so it steps aside while the panel is open.
+        labelClassName={stage ? cn(BELOW_THE_TOOL_STRIP, toolsOpen && "hidden") : undefined}
+        className={stage ? "rounded-none" : undefined}
+        view={views.right}
+        videoRef={videos.right}
+        canvasRef={canvases.right}
+        maxHeight={stage ? "100dvh" : "var(--stage-h)"}
+        muted
+        canvasProps={stageProps("right")}
+        onWheel={onWheel("right")}
+      />
+    );
+
+  const transport = (
+    <>
+      <Button size="sm" variant="outline" className={onDark} onClick={() => step(-1)} aria-label={t("Back one frame")} title={t("Back one frame")}>
+        <ChevronLeft className="h-4 w-4" />
+      </Button>
+      <Button size="sm" variant="secondary" onClick={() => (playing ? pause() : play())} aria-label={playing ? t("Pause") : t("Play")} data-testid="review-play">
+        {playing ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
+      </Button>
+      <Button size="sm" variant="outline" className={onDark} onClick={() => step(1)} aria-label={t("Forward one frame")} title={t("Forward one frame")}>
+        <ChevronRight className="h-4 w-4" />
+      </Button>
+      <input
+        type="range"
+        min={0}
+        max={Math.max(duration, 0.1)}
+        step={1 / 60}
+        value={time}
+        onChange={(e) => seekTo(Number(e.target.value))}
+        className="h-1.5 min-w-[8rem] flex-1 accent-primary"
+        aria-label={t("Scrub")}
+        data-testid="review-scrub"
+      />
+      <span className={cn("w-14 text-right text-xs tabular-nums", stage ? "text-white/80" : "text-muted-foreground")}>{time.toFixed(2)}s</span>
+    </>
+  );
+
+  const speedRow = (
+    <div
+      className={cn(
+        "flex basis-full items-center gap-2",
+        // On the stage the speed takes the second line of the bar on a phone and joins the first on a tablet.
+        stage ? "order-last lg:order-none lg:flex-1 lg:basis-0" : "flex-wrap",
+      )}
+      data-testid="review-speed"
+    >
+      <SpeedControl speed={speed} onChange={changeSpeed} tone={stage ? "dark" : "light"} />
+      <FrameWheel onFrames={jog} tone={stage ? "dark" : "light"} />
+    </div>
+  );
+
+  // Every mark, where it sits in the clip. Tap one to go to it and pick it.
+  const marksStrip = (
+    <div
+      className={cn("relative rounded", stage ? "h-4 bg-white/15" : "h-6 bg-muted/50")}
+      data-testid="review-marks-strip"
+      aria-label={t("Marks on the clip")}
+    >
+      {loop.from != null && loop.to != null && loop.to > loop.from && duration > 0 && (
+        <div
+          className="absolute inset-y-0 bg-primary/20"
+          style={{ left: `${(loop.from / duration) * 100}%`, width: `${((loop.to - loop.from) / duration) * 100}%` }}
+        />
+      )}
+      {duration > 0 &&
+        marks.map((m, i) => (
+          <button
+            key={i}
+            type="button"
+            onClick={() => {
+              seekTo(markVideoTime(m));
+              setSelected(m);
+              setTool("select");
+            }}
+            className={cn("absolute -translate-x-1/2 rounded-sm", stage ? "top-0.5 h-3 w-2" : "top-1 h-4 w-1.5", selected === m && "ring-2 ring-foreground")}
+            style={{ left: `${Math.min(100, (markVideoTime(m) / duration) * 100)}%`, backgroundColor: "color" in m.payload ? m.payload.color : "#ffffff" }}
+            aria-label={t("Go to the mark at {seconds} seconds", { seconds: markVideoTime(m).toFixed(1) })}
+          />
+        ))}
+      {duration > 0 && (
+        <div className={cn("pointer-events-none absolute inset-y-0 w-px", stage ? "bg-white" : "bg-foreground")} style={{ left: `${(time / duration) * 100}%` }} />
+      )}
+    </div>
+  );
+
+  const loopRow = (
+    <div className="flex flex-wrap items-center gap-2 text-xs">
+      <Button size="sm" variant="outline" onClick={() => setLoop({ loopFrom: videoNow() })} title={t("Loop from here")} data-testid="review-loop-from">
+        <Repeat className="h-3.5 w-3.5" /> {t("Loop from here")}
+      </Button>
+      <Button size="sm" variant="outline" onClick={() => setLoop({ loopTo: videoNow() })} title={t("Loop to here")} data-testid="review-loop-to">
+        {t("Loop to here")}
+      </Button>
+      {(loop.from != null || loop.to != null) && (
+        <Button size="sm" variant="ghost" onClick={() => setLoop({ loopFrom: null, loopTo: null })}>
+          {t("Stop looping")}
+        </Button>
+      )}
+      <Button size="sm" variant={stopwatchIn != null ? "default" : "outline"} onClick={markStopwatch} data-testid="review-stopwatch">
+        <Timer className="h-3.5 w-3.5" /> {stopwatchIn == null ? t("Stopwatch: start here") : t("Stopwatch: stop here")}
+      </Button>
+      {rightClip && (
+        <span className={cn("flex items-center gap-1", stage && "flex-wrap")} data-testid="review-mark-side">
+          <span className="text-muted-foreground">{t("Stopwatch and cues go on")}</span>
+          {(["left", "right"] as const).map((side) => (
+            <Button
+              key={side}
+              size="sm"
+              variant={markSide === side ? "default" : "outline"}
+              onClick={() => setMarkSide(side)}
+              aria-pressed={markSide === side}
+            >
+              {side === "left" ? t("First clip") : t("Second clip")}
+            </Button>
+          ))}
+        </span>
+      )}
+      <span className="text-muted-foreground" data-testid="review-mark-count">
+        {t.plural(marks.length, "{count} mark", "{count} marks")}
+        {marksHere > 0 ? t(" ({marksHere} on screen)", { marksHere }) : ""}
+      </span>
+    </div>
+  );
+
+  const toolButtons = TOOLS.map((tl, i) =>
+    stage ? (
+      <button
+        key={tl.id}
+        type="button"
+        onClick={() => {
+          setTool(tl.id);
+          anglePoints.current = null;
+          // The picture is what the tool is for: the panel gets out of its way.
+          setToolsOpen(false);
+        }}
+        aria-pressed={tool === tl.id}
+        aria-label={t(tl.label)}
+        title={t(tl.label)}
+        data-testid={`review-tool-${tl.id}`}
+        className={cn(STAGE_ICON_BUTTON, "h-8 w-8", tool === tl.id && "bg-primary text-primary-foreground hover:bg-primary")}
+      >
+        <tl.icon className="h-4 w-4 shrink-0" />
+      </button>
+    ) : (
+      <Button
+        key={tl.id}
+        size="sm"
+        variant={tool === tl.id ? "default" : "outline"}
+        onClick={() => {
+          setTool(tl.id);
+          anglePoints.current = null;
+        }}
+        aria-pressed={tool === tl.id}
+        title={i < 9 ? `${t(tl.label)} (${i + 1})` : t(tl.label)}
+        data-testid={`review-tool-${tl.id}`}
+        className="justify-center lg:justify-start"
+      >
+        <tl.icon className="h-3.5 w-3.5 shrink-0" />
+        <span className="hidden truncate lg:inline">{t(tl.label)}</span>
+      </Button>
+    ),
+  );
+
+  const colorRow = (
+    <div className="flex flex-wrap items-center gap-1.5">
+      {COLORS.map((c) => (
+        <button
+          key={c}
+          onClick={() => setColor(c)}
+          aria-label={t("Colour {c}", { c })}
+          aria-pressed={color === c}
+          className={cn("h-6 w-6 rounded-full border-2", color === c ? "border-foreground" : "border-transparent")}
+          style={{ backgroundColor: c }}
+        />
+      ))}
+      <CustomPenColor color={color} presets={COLORS} onChange={setColor} video={() => videoRef.current} />
+    </div>
+  );
+
+  const clearButton = (
+    <Button
+      size="sm"
+      variant="outline"
+      onClick={() => {
+        // The view stays; only the marks go. Undo brings every one back.
+        change(events.filter((e) => e.payload.kind === "view"));
+        setSelected(null);
+      }}
+      disabled={marks.length === 0}
+    >
+      <Trash2 className="h-3.5 w-3.5" /> {t("Clear")}
+    </Button>
+  );
+
+  const selectionPanel = selected && isDrawing(selected.payload.kind) && (
+    <div className="space-y-1.5 rounded-md border border-border p-2 text-xs" data-testid="review-selection">
+      <p className="font-medium">{t("The mark you picked")}</p>
+      <label className="flex items-center gap-2">
+        <span className="text-muted-foreground">{t("Show for")}</span>
+        <select
+          className="h-7 rounded-md border border-input bg-background px-1"
+          value={selected.holdSeconds == null ? "on" : String(selected.holdSeconds)}
+          onChange={(e) =>
+            replaceMark(selected, { ...selected, holdSeconds: e.target.value === "on" ? null : Number(e.target.value) })
+          }
+          disabled={selected.payload.kind === "stopwatch"}
+          data-testid="review-hold"
+        >
+          {MARK_HOLD_CHOICES.map((choice) => (
+            <option key={String(choice)} value={choice == null ? "on" : String(choice)}>
+              {choice == null ? t("Stays on") : t.plural(choice, "{count} second", "{count} seconds")}
+            </option>
+          ))}
+          {selected.holdSeconds != null && !MARK_HOLD_CHOICES.includes(selected.holdSeconds) && (
+            <option value={String(selected.holdSeconds)}>{t("{seconds} seconds", { seconds: selected.holdSeconds.toFixed(2) })}</option>
+          )}
+        </select>
+      </label>
+      <Button size="sm" variant="outline" onClick={() => replaceMark(selected, null)} data-testid="review-delete-mark">
+        <Trash2 className="h-3.5 w-3.5" /> {t("Delete this mark")}
+      </Button>
+    </div>
+  );
+
+  // A cue carries a COPY of its text into the event, never the cue's id: editing or deleting a
+  // cue later must not change what the coach already said in a review somebody has watched.
+  // cueId rides along only as provenance. The cue library is a coach's, and there is no athlete
+  // equivalent: a drawer that always came back empty would be a promise the app does not keep.
+  const cueDrawer = isCoach && (
+    <CueDrawer
+      onDrop={(cue) => addMark({ kind: "cue", text: cue.body, audioUrl: cue.audioUrl, cueId: cue.id, color }, markSide)}
+    />
+  );
+
+  const coachRow = (
+    <div className="flex flex-wrap items-center gap-1.5">
+      {/* Coach-only for now: there is no self-review audio route, and drawing a button
+          that always fails is worse than not drawing one. */}
+      {isCoach && (
+        <Button size="sm" variant={recording ? "destructive" : "outline"} onClick={() => (recording ? stopRecording() : void startRecording())}>
+          {recording ? <StopIcon className="h-3.5 w-3.5" /> : <Mic className="h-3.5 w-3.5" />}
+          {recording ? t("Stop") : t("Voice-over")}
+        </Button>
+      )}
+      {/* Coach-only: prescribing work is the coach's job. From the review straight to the
+          athlete's next session. It writes a per-athlete corrective, never an edit to the
+          shared program day -- see addCorrectiveFromReview in storage.ts. */}
+      {isCoach && (
+        <Button size="sm" variant="outline" onClick={() => setPickingCorrective(true)}>
+          <ClipboardPlus className="h-3.5 w-3.5" /> {t("Add a corrective")}
+        </Button>
+      )}
+    </div>
+  );
+
+  const shareRow = (
+    <div className="flex flex-wrap items-center gap-1.5">
+      {canSend && (
+        <Button size="sm" variant={shared ? "default" : "outline"} onClick={() => void toggleShare()}>
+          <Share2 className="h-3.5 w-3.5" />{" "}
+          {isCoach ? (shared ? t("Shared") : t("Share")) : shared ? t("Sent") : t("Send to coach")}
+        </Button>
+      )}
+      <Button size="sm" onClick={() => void save()} disabled={saving || !dirty} data-testid="review-save">
+        <Save className="h-3.5 w-3.5" /> {saving ? t("Saving...") : t("Save")}
+      </Button>
+    </div>
+  );
+
+  // A length here is the coach's own measurement: it comes from a line they drew and a number
+  // they typed, and it holds only for things as far from the lens as the thing they set the
+  // scale on. Said on the screen that makes it.
+  const measureNote = events.some((e) => e.payload.kind === "calibration" || e.payload.kind === "measure") && (
+    <p className="text-xs text-muted-foreground" data-testid="review-measure-note">
+      {t(
+        "Lengths here are your own measurement, from the scale you set. They hold for things the same distance from the camera as the thing you measured the scale on.",
+      )}
+    </p>
+  );
+
+  const correctivePicker = (
+    <ExercisePickerDialog
+      open={pickingCorrective}
+      onOpenChange={setPickingCorrective}
+      correctivesOnly
+      title={t("Add a corrective from this review")}
+      onSelect={(exercise) => {
+        setPickingCorrective(false);
+        void addCorrective(exercise.id);
+      }}
+    />
+  );
+
+  if (stage) {
+    const skeletonNotice = skeletonLine("left") || (rightClip ? skeletonLine("right") : null);
+    return (
+      <Dialog open={open} onOpenChange={requestClose}>
+        <DialogContent hideClose aria-describedby={undefined} className={STAGE_DIALOG_CLASS} data-testid="review-editor-stage">
+          <DialogTitle className="sr-only">{title}</DialogTitle>
+          <div className={cn("absolute inset-0 grid", rightClip ? "grid-cols-2" : "grid-cols-1")} data-testid="stage-clips">
+            <StageCell>{clipStage("left")}</StageCell>
+            {rightClip && <StageCell>{clipStage("right")}</StageCell>}
+          </div>
+          <VideoStageChrome
+            hidden={chromeHidden}
+            onHiddenChange={setChromeHidden}
+            onClose={() => requestClose(false)}
+            panelOpen={toolsOpen}
+            onPanelOpenChange={setToolsOpen}
+            notice={skeletonNotice}
+            top={
+              // The drawing tools stay within reach while the picture is drawn on: a strip one
+              // button high, with undo beside it.
+              <div
+                className="pointer-events-auto inline-flex max-w-full items-center gap-0.5 overflow-x-auto rounded-lg bg-black/60 p-0.5 backdrop-blur"
+                data-testid="review-tools"
+              >
+                {toolButtons}
+                <span className="mx-0.5 h-5 w-px shrink-0 bg-white/25" aria-hidden />
+                <span className="h-4 w-4 shrink-0 rounded-full border border-white/60" style={{ backgroundColor: color }} aria-hidden />
+                <button type="button" className={cn(STAGE_ICON_BUTTON, "h-8 w-8")} onClick={undo} disabled={!canUndo(history)} aria-label={t("Undo")} title={t("Undo")} data-testid="review-undo">
+                  <Undo2 className="h-4 w-4" />
+                </button>
+                <button type="button" className={cn(STAGE_ICON_BUTTON, "h-8 w-8")} onClick={redo} disabled={!canRedo(history)} aria-label={t("Redo")} title={t("Redo")} data-testid="review-redo">
+                  <Redo2 className="h-4 w-4" />
+                </button>
+                {selected && isDrawing(selected.payload.kind) && (
+                  <button
+                    type="button"
+                    className={cn(STAGE_ICON_BUTTON, "h-8 w-8")}
+                    onClick={() => replaceMark(selected, null)}
+                    aria-label={t("Delete this mark")}
+                    title={t("Delete this mark")}
+                    data-testid="review-delete-mark-quick"
+                  >
+                    <Trash2 className="h-4 w-4" />
+                  </button>
+                )}
+                <button
+                  type="button"
+                  className={cn(STAGE_ICON_BUTTON, "h-8 w-8", dirty && "text-primary")}
+                  onClick={() => void save()}
+                  disabled={saving || !dirty}
+                  aria-label={saving ? t("Saving...") : t("Save")}
+                  title={t("Save")}
+                  data-testid="review-save-quick"
+                >
+                  {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
+                </button>
+              </div>
+            }
+            panel={
+              <>
+                {shareRow}
+                {colorRow}
+                {viewControls("left")}
+                {rightClip && viewControls("right")}
+                <div className="flex flex-wrap items-center gap-1.5">{clearButton}</div>
+                {selectionPanel}
+                {loopRow}
+                {cueDrawer}
+                {coachRow}
+                {skeletonLine("left")}
+                {rightClip && skeletonLine("right")}
+                {measureNote}
+                <CameraMetricCaveat variant="inline" />
+              </>
+            }
+            bar={
+              <div className="space-y-1">
+                {marksStrip}
+                <div className="flex flex-wrap items-center gap-2">
+                  {transport}
+                  {speedRow}
+                  <StageToolsButton open={toolsOpen} onOpenChange={setToolsOpen} />
+                </div>
+              </div>
+            }
+          />
+        </DialogContent>
+        {correctivePicker}
+      </Dialog>
+    );
+  }
+
   return (
     <Dialog open={open} onOpenChange={requestClose}>
       <DialogContent className="max-h-[96vh] max-w-[min(96vw,1500px)] overflow-y-auto">
@@ -1097,171 +1532,29 @@ function VideoReviewEditorInner({
                 rightClip ? "grid-cols-2" : "grid-cols-1",
               )}
             >
-              <ReviewStage
-                src={clipUrl}
-                label={clipLabel}
-                view={views.left}
-                videoRef={videos.left}
-                canvasRef={canvases.left}
-                maxHeight="var(--stage-h)"
-                canvasProps={stageProps("left")}
-                onWheel={onWheel("left")}
-                onEnded={() => {
-                  // A loop that runs to the end of the clip goes round again from there.
-                  const back = loopJump(savedLoop, lastTickT.current, videoNow(), true);
-                  if (back != null && playing) {
-                    seekTo(back);
-                    void videoRef.current?.play().catch(() => {});
-                    return;
-                  }
-                  videos.right.current?.pause();
-                  setPlaying(false);
-                }}
-              />
-              {rightClip && (
-                <ReviewStage
-                  src={rightClip.videoUrl!}
-                  label={rightClip.label ?? undefined}
-                  view={views.right}
-                  videoRef={videos.right}
-                  canvasRef={canvases.right}
-                  maxHeight="var(--stage-h)"
-                  muted
-                  canvasProps={stageProps("right")}
-                  onWheel={onWheel("right")}
-                />
-              )}
+              {clipStage("left")}
+              {rightClip && clipStage("right")}
             </div>
             {skeletonLine("left")}
             {rightClip && skeletonLine("right")}
 
             <div className="flex flex-wrap items-center gap-2">
-              <Button size="sm" variant="outline" onClick={() => step(-1)} aria-label={t("Back one frame")} title={t("Back one frame")}>
-                <ChevronLeft className="h-4 w-4" />
-              </Button>
-              <Button size="sm" variant="secondary" onClick={() => (playing ? pause() : play())} aria-label={playing ? t("Pause") : t("Play")}>
-                {playing ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
-              </Button>
-              <Button size="sm" variant="outline" onClick={() => step(1)} aria-label={t("Forward one frame")} title={t("Forward one frame")}>
-                <ChevronRight className="h-4 w-4" />
-              </Button>
-              <input
-                type="range"
-                min={0}
-                max={Math.max(duration, 0.1)}
-                step={1 / 60}
-                value={time}
-                onChange={(e) => seekTo(Number(e.target.value))}
-                className="h-1.5 min-w-[8rem] flex-1 accent-primary"
-                aria-label={t("Scrub")}
-              />
-              <span className="w-14 text-right text-xs tabular-nums text-muted-foreground">{time.toFixed(2)}s</span>
-<div className="flex basis-full flex-wrap items-center gap-2" data-testid="review-speed">
-                <SpeedControl speed={speed} onChange={changeSpeed} />
-                <FrameWheel onFrames={jog} />
-              </div>
+              {transport}
+              {speedRow}
             </div>
 
-            {/* Every mark, where it sits in the clip. Tap one to go to it and pick it. */}
-            <div className="relative h-6 rounded bg-muted/50" data-testid="review-marks-strip" aria-label={t("Marks on the clip")}>
-              {loop.from != null && loop.to != null && loop.to > loop.from && duration > 0 && (
-                <div
-                  className="absolute inset-y-0 bg-primary/20"
-                  style={{ left: `${(loop.from / duration) * 100}%`, width: `${((loop.to - loop.from) / duration) * 100}%` }}
-                />
-              )}
-              {duration > 0 &&
-                marks.map((m, i) => (
-                  <button
-                    key={i}
-                    type="button"
-                    onClick={() => {
-                      seekTo(markVideoTime(m));
-                      setSelected(m);
-                      setTool("select");
-                    }}
-                    className={cn("absolute top-1 h-4 w-1.5 -translate-x-1/2 rounded-sm", selected === m && "ring-2 ring-foreground")}
-                    style={{ left: `${Math.min(100, (markVideoTime(m) / duration) * 100)}%`, backgroundColor: "color" in m.payload ? m.payload.color : "#ffffff" }}
-                    aria-label={t("Go to the mark at {seconds} seconds", { seconds: markVideoTime(m).toFixed(1) })}
-                  />
-                ))}
-              {duration > 0 && <div className="pointer-events-none absolute inset-y-0 w-px bg-foreground" style={{ left: `${(time / duration) * 100}%` }} />}
-            </div>
+            {marksStrip}
 
-            <div className="flex flex-wrap items-center gap-2 text-xs">
-              <Button size="sm" variant="outline" onClick={() => setLoop({ loopFrom: videoNow() })} title={t("Loop from here")} data-testid="review-loop-from">
-                <Repeat className="h-3.5 w-3.5" /> {t("Loop from here")}
-              </Button>
-              <Button size="sm" variant="outline" onClick={() => setLoop({ loopTo: videoNow() })} title={t("Loop to here")} data-testid="review-loop-to">
-                {t("Loop to here")}
-              </Button>
-              {(loop.from != null || loop.to != null) && (
-                <Button size="sm" variant="ghost" onClick={() => setLoop({ loopFrom: null, loopTo: null })}>
-                  {t("Stop looping")}
-                </Button>
-              )}
-              <Button size="sm" variant={stopwatchIn != null ? "default" : "outline"} onClick={markStopwatch} data-testid="review-stopwatch">
-                <Timer className="h-3.5 w-3.5" /> {stopwatchIn == null ? t("Stopwatch: start here") : t("Stopwatch: stop here")}
-              </Button>
-              {rightClip && (
-                <span className="flex items-center gap-1" data-testid="review-mark-side">
-                  <span className="text-muted-foreground">{t("Stopwatch and cues go on")}</span>
-                  {(["left", "right"] as const).map((side) => (
-                    <Button
-                      key={side}
-                      size="sm"
-                      variant={markSide === side ? "default" : "outline"}
-                      onClick={() => setMarkSide(side)}
-                      aria-pressed={markSide === side}
-                    >
-                      {side === "left" ? t("First clip") : t("Second clip")}
-                    </Button>
-                  ))}
-                </span>
-              )}
-              <span className="text-muted-foreground" data-testid="review-mark-count">
-                {t.plural(marks.length, "{count} mark", "{count} marks")}
-                {marksHere > 0 ? t(" ({marksHere} on screen)", { marksHere }) : ""}
-              </span>
-            </div>
+            {loopRow}
           </div>
 
           {/* The tools: a side column on a computer, under the clip on a phone. */}
           <div className="space-y-3">
             <div className="grid grid-cols-7 gap-1 lg:grid-cols-2" data-testid="review-tools">
-              {TOOLS.map((tl, i) => (
-                <Button
-                  key={tl.id}
-                  size="sm"
-                  variant={tool === tl.id ? "default" : "outline"}
-                  onClick={() => {
-                    setTool(tl.id);
-                    anglePoints.current = null;
-                  }}
-                  aria-pressed={tool === tl.id}
-                  title={i < 9 ? `${t(tl.label)} (${i + 1})` : t(tl.label)}
-                  data-testid={`review-tool-${tl.id}`}
-                  className="justify-center lg:justify-start"
-                >
-                  <tl.icon className="h-3.5 w-3.5 shrink-0" />
-                  <span className="hidden truncate lg:inline">{t(tl.label)}</span>
-                </Button>
-              ))}
+              {toolButtons}
             </div>
 
-            <div className="flex flex-wrap items-center gap-1.5">
-              {COLORS.map((c) => (
-                <button
-                  key={c}
-                  onClick={() => setColor(c)}
-                  aria-label={t("Colour {c}", { c })}
-                  aria-pressed={color === c}
-                  className={cn("h-6 w-6 rounded-full border-2", color === c ? "border-foreground" : "border-transparent")}
-                  style={{ backgroundColor: c }}
-                />
-              ))}
-              <CustomPenColor color={color} presets={COLORS} onChange={setColor} video={() => videoRef.current} />
-            </div>
+            {colorRow}
 
             {viewControls("left")}
             {rightClip && viewControls("right")}
@@ -1273,102 +1566,18 @@ function VideoReviewEditorInner({
               <Button size="sm" variant="outline" onClick={redo} disabled={!canRedo(history)} data-testid="review-redo">
                 <Redo2 className="h-3.5 w-3.5" /> {t("Redo")}
               </Button>
-              <Button
-                size="sm"
-                variant="outline"
-                onClick={() => {
-                  // The view stays; only the marks go. Undo brings every one back.
-                  change(events.filter((e) => e.payload.kind === "view"));
-                  setSelected(null);
-                }}
-                disabled={marks.length === 0}
-              >
-                <Trash2 className="h-3.5 w-3.5" /> {t("Clear")}
-              </Button>
+              {clearButton}
             </div>
 
-            {selected && isDrawing(selected.payload.kind) && (
-              <div className="space-y-1.5 rounded-md border border-border p-2 text-xs" data-testid="review-selection">
-                <p className="font-medium">{t("The mark you picked")}</p>
-                <label className="flex items-center gap-2">
-                  <span className="text-muted-foreground">{t("Show for")}</span>
-                  <select
-                    className="h-7 rounded-md border border-input bg-background px-1"
-                    value={selected.holdSeconds == null ? "on" : String(selected.holdSeconds)}
-                    onChange={(e) =>
-                      replaceMark(selected, { ...selected, holdSeconds: e.target.value === "on" ? null : Number(e.target.value) })
-                    }
-                    disabled={selected.payload.kind === "stopwatch"}
-                    data-testid="review-hold"
-                  >
-                    {MARK_HOLD_CHOICES.map((choice) => (
-                      <option key={String(choice)} value={choice == null ? "on" : String(choice)}>
-                        {choice == null ? t("Stays on") : t.plural(choice, "{count} second", "{count} seconds")}
-                      </option>
-                    ))}
-                    {selected.holdSeconds != null && !MARK_HOLD_CHOICES.includes(selected.holdSeconds) && (
-                      <option value={String(selected.holdSeconds)}>{t("{seconds} seconds", { seconds: selected.holdSeconds.toFixed(2) })}</option>
-                    )}
-                  </select>
-                </label>
-                <Button size="sm" variant="outline" onClick={() => replaceMark(selected, null)} data-testid="review-delete-mark">
-                  <Trash2 className="h-3.5 w-3.5" /> {t("Delete this mark")}
-                </Button>
-              </div>
-            )}
+            {selectionPanel}
 
-            {/* A cue carries a COPY of its text into the event, never the cue's id: editing or
-                deleting a cue later must not change what the coach already said in a review
-                somebody has watched. cueId rides along only as provenance. */}
-            {/* The cue library is a coach's, and there is no athlete equivalent -- a drawer that
-                always came back empty would be a promise the app does not keep. */}
-            {isCoach && (
-              <CueDrawer
-                onDrop={(cue) => addMark({ kind: "cue", text: cue.body, audioUrl: cue.audioUrl, cueId: cue.id, color }, markSide)}
-              />
-            )}
+            {cueDrawer}
 
-            <div className="flex flex-wrap items-center gap-1.5">
-              {/* Coach-only for now: there is no self-review audio route, and drawing a button
-                  that always fails is worse than not drawing one. */}
-              {isCoach && (
-                <Button size="sm" variant={recording ? "destructive" : "outline"} onClick={() => (recording ? stopRecording() : void startRecording())}>
-                  {recording ? <StopIcon className="h-3.5 w-3.5" /> : <Mic className="h-3.5 w-3.5" />}
-                  {recording ? t("Stop") : t("Voice-over")}
-                </Button>
-              )}
-              {/* Coach-only: prescribing work is the coach's job. From the review straight to the
-                  athlete's next session. It writes a per-athlete corrective, never an edit to the
-                  shared program day -- see addCorrectiveFromReview in storage.ts. */}
-              {isCoach && (
-                <Button size="sm" variant="outline" onClick={() => setPickingCorrective(true)}>
-                  <ClipboardPlus className="h-3.5 w-3.5" /> {t("Add a corrective")}
-                </Button>
-              )}
-            </div>
+            {coachRow}
 
-            <div className="flex flex-wrap items-center gap-1.5">
-              {canSend && (
-                <Button size="sm" variant={shared ? "default" : "outline"} onClick={() => void toggleShare()}>
-                  <Share2 className="h-3.5 w-3.5" />{" "}
-                  {isCoach ? (shared ? t("Shared") : t("Share")) : shared ? t("Sent") : t("Send to coach")}
-                </Button>
-              )}
-              <Button size="sm" onClick={() => void save()} disabled={saving || !dirty} data-testid="review-save">
-                <Save className="h-3.5 w-3.5" /> {saving ? t("Saving...") : t("Save")}
-              </Button>
-            </div>
+            {shareRow}
 
-            {/* A length here is the coach's own measurement: it comes from a line they drew and a
-                number they typed, and it holds only for things as far from the lens as the thing
-                they set the scale on. Said on the screen that makes it. */}
-            {events.some((e) => e.payload.kind === "calibration" || e.payload.kind === "measure") && (
-              <p className="text-xs text-muted-foreground" data-testid="review-measure-note">
-                {t(
-                  "Lengths here are your own measurement, from the scale you set. They hold for things the same distance from the camera as the thing you measured the scale on.",
-                )}
-              </p>
-            )}
+            {measureNote}
             <p className="hidden text-[11px] text-muted-foreground lg:block">
               {t("Keys: space plays, the arrow keys step a frame, [ and ] set the loop, 1 to 9 pick a tool, Delete removes the picked mark. Scroll to zoom; hold Shift and drag to move the picture.")}
             </p>
@@ -1376,16 +1585,7 @@ function VideoReviewEditorInner({
           </div>
         </div>
       </DialogContent>
-      <ExercisePickerDialog
-        open={pickingCorrective}
-        onOpenChange={setPickingCorrective}
-        correctivesOnly
-        title={t("Add a corrective from this review")}
-        onSelect={(exercise) => {
-          setPickingCorrective(false);
-          void addCorrective(exercise.id);
-        }}
-      />
+      {correctivePicker}
     </Dialog>
   );
 }

@@ -7848,5 +7848,9 @@
   "Read off the picture, so two clips filmed from different sides will not read the same.": "Se lee de la imagen, así que dos videos grabados desde lados distintos no darán la misma lectura.",
   "Linked on {count} matched moments: the right clip speeds up or slows down between them so both reach each one together.": "Enlazados en {count} momentos emparejados: el video derecho acelera o frena entre ellos para que los dos lleguen juntos a cada uno.",
   "Your staff has no clips of its own yet. Name one above and add its video.": "Tu cuerpo técnico todavía no tiene clips propios. Escribe un nombre arriba y añade su video.",
-  "Choose a clip to review": "Elige un video para revisar"
+  "Choose a clip to review": "Elige un video para revisar",
+  "Show the tools": "Mostrar las herramientas",
+  "Hide the tools": "Ocultar las herramientas",
+  "Tools": "Herramientas",
+  "Close the tools": "Cerrar las herramientas"
 }

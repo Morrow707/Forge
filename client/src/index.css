@@ -566,3 +566,15 @@ html.had-session [data-prerendered] {
     color: hsl(var(--foreground));
   }
 }
+
+/* THE SIDEWAYS VIDEO SCREENS (lib/video-landscape.ts). A pop-up message there sat on the hide and
+   close buttons in the top corner; while a video screen is open on a touch device held sideways
+   it is drawn top centre, under the tool strip, where it covers no control. */
+@media (orientation: landscape) and (pointer: coarse) {
+  body.video-screen-open [data-sonner-toaster] {
+    top: 3.25rem !important;
+    right: auto !important;
+    left: 50% !important;
+    transform: translateX(-50%) !important;
+  }
+}

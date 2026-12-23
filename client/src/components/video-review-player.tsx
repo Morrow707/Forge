@@ -33,6 +33,8 @@ import type { PoseFrame } from "@/lib/pose-tracking";
 import { cn } from "@/lib/utils";
 
 import { useT } from "@/i18n";
+import { useStageLayout, useVideoLandscape } from "@/lib/video-landscape";
+import { STAGE_DIALOG_CLASS, StageCell, StageToolsButton, VideoStageChrome } from "@/components/video-stage-chrome";
 /**
  * A saved review, played back.
  *
@@ -109,6 +111,21 @@ export function VideoReviewPlayerDialog({
     queryFn: () => getJson(fetchUrl),
     enabled: open,
   });
+  // The iPhone and iPad app turns sideways while a review is watched. On the stage the clip
+  // fills the screen and the controls are laid over it (video-stage-chrome.tsx).
+  useVideoLandscape(open);
+  const stage = useStageLayout();
+
+  if (stage && data && !isError) {
+    return (
+      <Dialog open={open} onOpenChange={onOpenChange}>
+        <DialogContent hideClose aria-describedby={undefined} className={STAGE_DIALOG_CLASS} data-testid="review-player-stage">
+          <DialogTitle className="sr-only">{data.title}</DialogTitle>
+          <ReviewPlayback review={data} canExport={canExport} stage onClose={() => onOpenChange(false)} />
+        </DialogContent>
+      </Dialog>
+    );
+  }
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -135,9 +152,14 @@ function ReviewPlayback({
   /** Only a coach reading their OWN review gets an export button. Exporting is publishing, and
    * the server refuses anybody else -- this just stops drawing a button that always fails. */
   canExport = false,
+  stage = false,
+  onClose,
 }: {
   review: SavedReview;
   canExport?: boolean;
+  /** The clip fills the screen and the controls are laid over it. */
+  stage?: boolean;
+  onClose?: () => void;
 }) {
   const t = useT();
   const { user } = useAuth();
@@ -158,6 +180,8 @@ function ReviewPlayback({
   // The reader's own speed, when there is no voice-over to set it. With one, the speech is the
   // clock and the clip runs at whatever speed the coach had it.
   const [speed, setSpeed] = useState(1);
+  const [toolsOpen, setToolsOpen] = useState(false);
+  const [chromeHidden, setChromeHidden] = useState(false);
 
   const events: ReviewEvent[] = useMemo(
     () =>
@@ -404,165 +428,243 @@ function ReviewPlayback({
     return null;
   };
 
+  // THE SAME PIECES, LAID OUT TWICE (2026-12-23): under the clip on a computer, over it on the stage.
+  const onDark = stage ? "border-white/25 bg-transparent text-white hover:bg-white/15 hover:text-white" : "";
+  const stageMax = stage ? "100dvh" : "min(66vh, 780px)";
+  const stageLabel = stage ? "top-[calc(env(safe-area-inset-top)+0.5rem)]" : undefined;
+
+  const purgedNote = review.purgedAt && (
+    // The notes survived the footage. Saying so is the whole reason the row is kept: a
+    // review that simply vanished would read as data loss rather than as retention.
+    <p className="rounded-md border border-amber-500/40 bg-amber-500/5 p-3 text-sm text-muted-foreground">
+      {t("The clip for this review has passed its retention limit and is gone. The coach's notes below are kept.")}
+    </p>
+  );
+
+  // A REVIEW SET UP IN OVERLAY REPLAYS IN OVERLAY: the second clip sits over the first at the
+  // opacity, mirror, size and nudge it was saved with. It used to replay side by side whatever
+  // it was saved as.
+  const leftStage = (
+    <ReviewStage
+      // The export draws these videos onto a canvas and records it; the stage loads them
+      // with CORS so the canvas is not tainted in the iPhone app.
+      src={review.leftClip.videoUrl}
+      label={review.leftClip.label}
+      labelClassName={stageLabel}
+      className={stage ? "rounded-none" : undefined}
+      view={views.left}
+      videoRef={leftRef}
+      canvasRef={leftCanvas}
+      maxHeight={stageMax}
+      canvasProps={{ className: "pointer-events-none" }}
+      // The clip ending stops everything and puts the button back to Play. It stayed on
+      // Pause, and the first tap after the end did nothing visible.
+      onEnded={() => {
+        // A loop that runs to the end of the clip goes round again.
+        const l = leftRef.current;
+        const back = l && playing ? loopJump(loop, lastCueT.current, l.currentTime, true) : null;
+        if (l && back != null) {
+          seek(back);
+          void l.play().catch(() => {});
+          return;
+        }
+        rightRef.current?.pause();
+        audioRef.current?.pause();
+        setPlaying(false);
+      }}
+    >
+      {overlaid && review.rightClip && (
+        <div className="pointer-events-none absolute inset-0 overflow-hidden bg-transparent" style={overlayStyle(review.overlaySettings)}>
+          <video
+            ref={rightRef}
+            crossOrigin="anonymous"
+            src={resolveApiUrl(review.rightClip.videoUrl)}
+            className="block h-full w-full object-contain"
+            playsInline
+            preload="metadata"
+            muted
+          />
+          <canvas ref={rightCanvas} className="pointer-events-none absolute inset-0 h-full w-full" />
+          <span className={cn("absolute right-2 top-2 rounded bg-black/60 px-2 py-0.5 text-xs text-white", stage && "top-[calc(env(safe-area-inset-top)+3rem)]")}>{review.rightClip.label}</span>
+        </div>
+      )}
+    </ReviewStage>
+  );
+  const rightStage = !overlaid && review.rightClip && (
+    <ReviewStage
+      src={review.rightClip.videoUrl}
+      label={review.rightClip.label}
+      labelClassName={stage ? cn(stageLabel, toolsOpen && "hidden") : undefined}
+      className={stage ? "rounded-none" : undefined}
+      view={views.right}
+      videoRef={rightRef}
+      canvasRef={rightCanvas}
+      maxHeight={stageMax}
+      muted
+      canvasProps={{ className: "pointer-events-none" }}
+    />
+  );
+
+  const voiceOver = hasVoiceOver && (
+    <audio
+      ref={audioRef}
+      // Routed through the audio system for an export: cross-origin audio without this is
+      // recorded as silence.
+      crossOrigin="anonymous"
+      src={resolveApiUrl(review.voiceOverUrl!)}
+      preload="metadata"
+      className="hidden"
+      onEnded={() => {
+        leftRef.current?.pause();
+        rightRef.current?.pause();
+        setPlaying(false);
+      }}
+    />
+  );
+
+  const transport = (
+    <>
+      <Button size="sm" variant="outline" className={onDark} onClick={() => step(-1)} aria-label={t("Back one frame")}>
+        <ChevronLeft className="h-4 w-4" />
+      </Button>
+      <Button size="sm" variant="secondary" onClick={toggle} aria-label={playing ? t("Pause") : t("Play")} data-testid="review-player-play">
+        {playing ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
+      </Button>
+      <Button size="sm" variant="outline" className={onDark} onClick={() => step(1)} aria-label={t("Forward one frame")}>
+        <ChevronRight className="h-4 w-4" />
+      </Button>
+      <Button size="sm" variant="outline" className={onDark} onClick={() => seek(0)} aria-label={t("Back to start")}>
+        <SkipBack className="h-4 w-4" />
+      </Button>
+      {/* A plain range input, matching the compare tool -- there is no Slider primitive in
+          this UI kit and adding one for a scrub bar is not worth the surface. */}
+      <input
+        type="range"
+        min={0}
+        max={Math.max(duration, 0.1)}
+        step={1 / 60}
+        value={time}
+        onChange={(e) => seek(Number(e.target.value))}
+        className="h-1.5 min-w-[8rem] flex-1 accent-primary"
+        aria-label={t("Scrub the review")}
+      />
+      <span className={cn("w-16 text-right text-xs tabular-nums", stage ? "text-white/80" : "text-muted-foreground")}>
+        {time.toFixed(2)}s
+      </span>
+      {!hasVoiceOver && (
+        <div className={cn("flex basis-full items-center gap-2", stage ? "order-last lg:order-none lg:flex-1 lg:basis-0" : "flex-wrap")}>
+          <SpeedControl speed={speed} onChange={changeSpeed} tone={stage ? "dark" : "light"} />
+          <FrameWheel onFrames={jog} tone={stage ? "dark" : "light"} />
+        </div>
+      )}
+    </>
+  );
+
+  const toggles = (
+    <>
+      {savedLoop && !hasVoiceOver && !review.purgedAt && (
+        <Button
+          size="sm"
+          variant={loopOn ? "default" : "outline"}
+          onClick={() => setLoopOn(!loopOn)}
+          aria-pressed={loopOn}
+          title={t("Repeats from {from}s to {to}s", { from: savedLoop.from.toFixed(1), to: savedLoop.to.toFixed(1) })}
+          data-testid="review-player-loop"
+        >
+          <Repeat className="h-3.5 w-3.5" /> {t("Loop")}
+        </Button>
+      )}
+      {!review.purgedAt && (
+        <Button
+          size="sm"
+          variant={skeletonOn.left ? "default" : "outline"}
+          onClick={() => setSkeletonChoice(!skeletonOn.left)}
+          aria-pressed={skeletonOn.left}
+          data-testid="review-player-skeleton"
+        >
+          <PersonStanding className="h-3.5 w-3.5" /> {t("Skeleton")}
+        </Button>
+      )}
+    </>
+  );
+
+  const exportButton = canExport && (
+    <ExportReviewButton
+      review={{ id: review.id, title: review.title, athleteId: review.athleteId ?? null }}
+      sources={exportSources}
+    />
+  );
+
+  const measureNote = events.some((e) => e.payload.kind === "calibration" || e.payload.kind === "measure") && (
+    <p className="text-xs text-muted-foreground">
+      {t("Lengths in this review were measured by the person who made it, from a scale they set on the clip. They are not a Forge camera measurement.")}
+    </p>
+  );
+
+  if (stage) {
+    const skeletonNotice = skeletonLine("left") || (!overlaid && review.rightClip ? skeletonLine("right") : null);
+    return (
+      <>
+        <div className={cn("absolute inset-0 grid", rightStage ? "grid-cols-2" : "grid-cols-1")} data-testid="stage-clips">
+          <StageCell>{leftStage}</StageCell>
+          {rightStage && <StageCell>{rightStage}</StageCell>}
+        </div>
+        {voiceOver}
+        <VideoStageChrome
+          hidden={chromeHidden}
+          onHiddenChange={setChromeHidden}
+          onClose={() => onClose?.()}
+          panelOpen={toolsOpen}
+          onPanelOpenChange={setToolsOpen}
+          // The footage being gone is said on the picture, not behind a button.
+          notice={review.purgedAt ? <p className="text-xs">{t("The clip for this review has passed its retention limit and is gone. The coach's notes below are kept.")}</p> : skeletonNotice}
+          panel={
+            <>
+              <p className="text-sm font-medium">{review.title}</p>
+              <div className="flex flex-wrap items-center gap-2">{toggles}</div>
+              {exportButton}
+              {skeletonLine("left")}
+              {!overlaid && review.rightClip && skeletonLine("right")}
+              {measureNote}
+            </>
+          }
+          bar={
+            <div className="space-y-1">
+              <div className="flex flex-wrap items-center gap-2">
+                {transport}
+                <StageToolsButton open={toolsOpen} onOpenChange={setToolsOpen} />
+              </div>
+              {/* Any angle or measurement in a review is a camera number and carries the caveat
+                  like every other surface: on the stage it stays on screen with the controls. */}
+              <CameraMetricCaveat variant="inline" className="text-white/80" />
+            </div>
+          }
+        />
+      </>
+    );
+  }
+
   return (
     <div className="space-y-3">
-      {review.purgedAt && (
-        // The notes survived the footage. Saying so is the whole reason the row is kept: a
-        // review that simply vanished would read as data loss rather than as retention.
-        <p className="rounded-md border border-amber-500/40 bg-amber-500/5 p-3 text-sm text-muted-foreground">
-          {t("The clip for this review has passed its retention limit and is gone. The coach's notes below are kept.")}
-        </p>
-      )}
+      {purgedNote}
 
-      {/* A REVIEW SET UP IN OVERLAY REPLAYS IN OVERLAY: the second clip sits over the first at the
-          opacity, mirror, size and nudge it was saved with. It used to replay side by side
-          whatever it was saved as. */}
       <div className={cn("grid gap-2", !overlaid && review.rightClip ? "sm:grid-cols-2" : "grid-cols-1")}>
-        <ReviewStage
-          // The export draws these videos onto a canvas and records it; the stage loads them
-          // with CORS so the canvas is not tainted in the iPhone app.
-          src={review.leftClip.videoUrl}
-          label={review.leftClip.label}
-          view={views.left}
-          videoRef={leftRef}
-          canvasRef={leftCanvas}
-          maxHeight="min(66vh, 780px)"
-          canvasProps={{ className: "pointer-events-none" }}
-          // The clip ending stops everything and puts the button back to Play. It stayed on
-          // Pause, and the first tap after the end did nothing visible.
-          onEnded={() => {
-            // A loop that runs to the end of the clip goes round again.
-            const l = leftRef.current;
-            const back = l && playing ? loopJump(loop, lastCueT.current, l.currentTime, true) : null;
-            if (l && back != null) {
-              seek(back);
-              void l.play().catch(() => {});
-              return;
-            }
-            rightRef.current?.pause();
-            audioRef.current?.pause();
-            setPlaying(false);
-          }}
-        >
-          {overlaid && review.rightClip && (
-            <div className="pointer-events-none absolute inset-0 overflow-hidden bg-transparent" style={overlayStyle(review.overlaySettings)}>
-              <video
-                ref={rightRef}
-                crossOrigin="anonymous"
-                src={resolveApiUrl(review.rightClip.videoUrl)}
-                className="block h-full w-full object-contain"
-                playsInline
-                preload="metadata"
-                muted
-              />
-              <canvas ref={rightCanvas} className="pointer-events-none absolute inset-0 h-full w-full" />
-              <span className="absolute right-2 top-2 rounded bg-black/60 px-2 py-0.5 text-xs text-white">{review.rightClip.label}</span>
-            </div>
-          )}
-        </ReviewStage>
-        {!overlaid && review.rightClip && (
-          <ReviewStage
-            src={review.rightClip.videoUrl}
-            label={review.rightClip.label}
-            view={views.right}
-            videoRef={rightRef}
-            canvasRef={rightCanvas}
-            maxHeight="min(66vh, 780px)"
-            muted
-            canvasProps={{ className: "pointer-events-none" }}
-          />
-        )}
+        {leftStage}
+        {rightStage}
       </div>
       {skeletonLine("left")}
       {!overlaid && review.rightClip && skeletonLine("right")}
 
-      {hasVoiceOver && (
-        <audio
-          ref={audioRef}
-          // Routed through the audio system for an export: cross-origin audio without this is
-          // recorded as silence.
-          crossOrigin="anonymous"
-          src={resolveApiUrl(review.voiceOverUrl!)}
-          preload="metadata"
-          className="hidden"
-          onEnded={() => {
-            leftRef.current?.pause();
-            rightRef.current?.pause();
-            setPlaying(false);
-          }}
-        />
-      )}
+      {voiceOver}
 
       <div className="flex flex-wrap items-center gap-2">
-        <Button size="sm" variant="outline" onClick={() => step(-1)} aria-label={t("Back one frame")}>
-          <ChevronLeft className="h-4 w-4" />
-        </Button>
-        <Button size="sm" variant="secondary" onClick={toggle} aria-label={playing ? t("Pause") : t("Play")}>
-          {playing ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
-        </Button>
-        <Button size="sm" variant="outline" onClick={() => step(1)} aria-label={t("Forward one frame")}>
-          <ChevronRight className="h-4 w-4" />
-        </Button>
-        <Button size="sm" variant="outline" onClick={() => seek(0)} aria-label={t("Back to start")}>
-          <SkipBack className="h-4 w-4" />
-        </Button>
-        {/* A plain range input, matching the compare tool -- there is no Slider primitive in
-            this UI kit and adding one for a scrub bar is not worth the surface. */}
-        <input
-          type="range"
-          min={0}
-          max={Math.max(duration, 0.1)}
-          step={1 / 60}
-          value={time}
-          onChange={(e) => seek(Number(e.target.value))}
-          className="h-1.5 min-w-[8rem] flex-1 accent-primary"
-          aria-label={t("Scrub the review")}
-        />
-        <span className="w-16 text-right text-xs tabular-nums text-muted-foreground">
-          {time.toFixed(2)}s
-        </span>
-        {!hasVoiceOver && (
-<div className="flex basis-full flex-wrap items-center gap-2">
-            <SpeedControl speed={speed} onChange={changeSpeed} />
-            <FrameWheel onFrames={jog} />
-          </div>
-        )}
-        {savedLoop && !hasVoiceOver && !review.purgedAt && (
-          <Button
-            size="sm"
-            variant={loopOn ? "default" : "outline"}
-            onClick={() => setLoopOn(!loopOn)}
-            aria-pressed={loopOn}
-            title={t("Repeats from {from}s to {to}s", { from: savedLoop.from.toFixed(1), to: savedLoop.to.toFixed(1) })}
-            data-testid="review-player-loop"
-          >
-            <Repeat className="h-3.5 w-3.5" /> {t("Loop")}
-          </Button>
-        )}
-        {!review.purgedAt && (
-          <Button
-            size="sm"
-            variant={skeletonOn.left ? "default" : "outline"}
-            onClick={() => setSkeletonChoice(!skeletonOn.left)}
-            aria-pressed={skeletonOn.left}
-          >
-            <PersonStanding className="h-3.5 w-3.5" /> {t("Skeleton")}
-          </Button>
-        )}
+        {transport}
+        {toggles}
       </div>
 
-      {canExport && (
-        <ExportReviewButton
-          review={{ id: review.id, title: review.title, athleteId: review.athleteId ?? null }}
-          sources={exportSources}
-        />
-      )}
+      {exportButton}
 
-      {events.some((e) => e.payload.kind === "calibration" || e.payload.kind === "measure") && (
-        <p className="text-xs text-muted-foreground">
-          {t("Lengths in this review were measured by the person who made it, from a scale they set on the clip. They are not a Forge camera measurement.")}
-        </p>
-      )}
+      {measureNote}
 
       {/* Any angle or measurement in a review is a camera number and carries the caveat like
           every other surface. Never exempt this one: a drawn angle looks more authoritative
