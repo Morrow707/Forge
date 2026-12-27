@@ -28,6 +28,7 @@ import { AMERICAN_HITTING_CHAPTERS } from "./seed-data/american-hitting-content"
 import { seedForgeClasses } from "./seed-forge-classes";
 import { fillSeasonBlockPhasesOnce, postSeasonProgramsOnce, rewriteSeasonProgramAgeLinesOnce, seedSeasonPrograms } from "./seed-season-programs";
 import { seedAdminCameraPrograms } from "./seed-admin-camera-programs";
+import { seedAccountPrograms } from "./seed-account-programs";
 import { COACHES_CORNER_TRACKS_2026_10, COACHES_CORNER_TRACKS_2026_10_04, COACHES_CORNER_TRACKS_2026_11, COACHES_CORNER_PATHS_2026_10 } from "./seed-data/coaches-corner";
 import { seedResearchReview } from "./seed-research-review";
 import { COACHES_CORNER_TRACKS_ORIGINAL } from "./seed-data/coaches-corner/original-seven";
@@ -3448,6 +3449,18 @@ async function main() {
   }
   if (cameraPrograms.missingExercises.length > 0) {
     console.warn(`Camera test programs: exercise name(s) not in the visible library: ${cameraPrograms.missingExercises.join(", ")}.`);
+  }
+  // Programs written for one named account (by email hash, never the address). See the module.
+  const accountPrograms = await seedAccountPrograms(libraryOwner.id);
+  for (const made of accountPrograms.created) {
+    console.log(`Created program "${made.name}" for user ${made.ownerId}.`);
+  }
+  for (const failure of accountPrograms.failed) console.warn(`Account programs: could not create ${failure}`);
+  if (accountPrograms.accountsNotFound > 0) {
+    console.warn(`Account programs: ${accountPrograms.accountsNotFound} named account(s) not found; tried again next deploy.`);
+  }
+  if (accountPrograms.missingExercises.length > 0) {
+    console.warn(`Account programs: exercise name(s) not in the visible library: ${accountPrograms.missingExercises.join(", ")}.`);
   }
   if (seasonPrograms.unresolved.length > 0) {
     console.warn(`Season programs: ${seasonPrograms.unresolved.length} exercise name(s) not in the visible library were skipped.`);
