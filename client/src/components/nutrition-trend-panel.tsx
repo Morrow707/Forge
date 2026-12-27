@@ -23,6 +23,10 @@ type NutritionTrend = {
 };
 
 const CHART_HEIGHT_PX = 56;
+/** Room under the bars for the weekday letter and its gap. The row's height
+ * has to hold a full-height bar AND this, or the tallest bars rise over the
+ * heading above them (seen on a phone, 2026-12-27). */
+const DAY_LABEL_ROOM_PX = 18;
 
 /** Trailing 7-day view of logged calories vs. target, embedded under the
  * food log wherever NutritionPanel lives (athlete's own page, coach's
@@ -72,7 +76,7 @@ export function NutritionTrendPanel({
           {daysHitTarget != null && ` · ${t("{hit}/{total} hit target", { hit: daysHitTarget, total: days.length })}`}
         </p>
       </div>
-      <div className="flex items-end gap-1.5" style={{ height: `${CHART_HEIGHT_PX}px` }}>
+      <div className="flex items-end gap-1.5" style={{ height: `${CHART_HEIGHT_PX + DAY_LABEL_ROOM_PX}px` }}>
         {days.map((d) => {
           const barHeightPx =
             d.loggedEntryCount > 0
