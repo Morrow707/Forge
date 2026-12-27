@@ -25,6 +25,9 @@ type AccountProgramDay = { title: string; exercises: AccountProgramExercise[] };
 export type AccountProgram = {
   ownerEmailSha256: string;
   name: string;
+  /** An earlier name this program was created under. A program the account still has under that
+   * name is renamed to `name` once; nothing happens when the person has already renamed it. */
+  renamedFrom?: string;
   description: string;
   /** How many weeks; every week holds the same days. */
   weeks: number;
@@ -91,7 +94,8 @@ const BEGINNER_FIVE_DAY: AccountProgramDay[] = [
 export const ACCOUNT_PROGRAMS: AccountProgram[] = [
   {
     ownerEmailSha256: "0ba3b2e4b586669eaa691dabd496bed606e6da96916cd3688fa9e2bcb3163f01",
-    name: "Beginner 5-Day",
+    name: "Taylor's Workout",
+    renamedFrom: "Beginner 5-Day",
     description:
       "Five days a week for two weeks. Monday and Thursday upper body, Tuesday and Friday lower body, Wednesday accessories. Rest 60 to 90 seconds between sets. In week 2, add a little weight wherever every set of week 1 felt easy.",
     weeks: 2,
@@ -101,6 +105,7 @@ export const ACCOUNT_PROGRAMS: AccountProgram[] = [
 
 export type AccountProgramSeedResult = {
   created: { ownerId: number; name: string }[];
+  renamed: { ownerId: number; from: string; to: string }[];
   skippedExisting: number;
   accountsNotFound: number;
   missingExercises: string[];
@@ -114,7 +119,7 @@ export async function seedAccountPrograms(
   libraryOwnerId: number,
   list: AccountProgram[] = ACCOUNT_PROGRAMS,
 ): Promise<AccountProgramSeedResult> {
-  const result: AccountProgramSeedResult = { created: [], skippedExisting: 0, accountsNotFound: 0, missingExercises: [], failed: [] };
+  const result: AccountProgramSeedResult = { created: [], renamed: [], skippedExisting: 0, accountsNotFound: 0, missingExercises: [], failed: [] };
   if (list.length === 0) return result;
   const visible = await db
     .select({ id: exercises.id, name: exercises.name })
@@ -137,6 +142,17 @@ export async function seedAccountPrograms(
     if (owned.length > 0) {
       result.skippedExisting += 1;
       continue;
+    }
+    if (program.renamedFrom) {
+      const earlier = await db
+        .update(programs)
+        .set({ name: program.name })
+        .where(and(eq(programs.coachId, ownerId), eq(programs.name, program.renamedFrom)))
+        .returning({ id: programs.id });
+      if (earlier.length > 0) {
+        result.renamed.push({ ownerId, from: program.renamedFrom, to: program.name });
+        continue;
+      }
     }
     const days = program.days.map((day, dayIndex) => {
       const found = day.exercises.filter((ex) => idByName.has(ex.name));

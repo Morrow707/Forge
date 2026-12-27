@@ -47,6 +47,7 @@ import { forgeEventsForFeed, registerCalendarEventRoutes } from "./calendar-even
 import { registerAttendanceRoutes } from "./attendance";
 import { registerOwnCalendarRoutes } from "./own-calendar";
 import { registerVideoHomeRoutes } from "./video-home";
+import { registerProgramFavoriteRoutes } from "./program-favorites";
 import { registerForgeReferenceLibraryRoutes } from "./forge-reference-library";
 import { refusedReturnToTrainingWithoutSetup, registerSeasonSetupRoutes } from "./season-setup";
 import { mountAthleticTrainerGate } from "./athletic-trainer-gate";
@@ -1923,6 +1924,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   registerEmailListRoutes(app);
   registerVelocityZoneRoutes(app);
   registerCalendarEventRoutes(app);
+  registerProgramFavoriteRoutes(app);
   registerAttendanceRoutes(app);
   registerOwnCalendarRoutes(app);
   // The Video home: clips that hang off no set, and "send to athlete" (server/video-home.ts).

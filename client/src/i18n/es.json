@@ -7852,5 +7852,12 @@
   "Show the tools": "Mostrar las herramientas",
   "Hide the tools": "Ocultar las herramientas",
   "Tools": "Herramientas",
-  "Close the tools": "Cerrar las herramientas"
+  "Close the tools": "Cerrar las herramientas",
+  "Favorites ({count})": "Favoritos ({count})",
+  "Which programs to show": "Qué programas mostrar",
+  "No favorites yet. Tap the heart on a program to keep it here.": "Aún no hay favoritos. Toca el corazón de un programa para guardarlo aquí.",
+  "None of your favorites match \"{search}\".": "Ninguno de tus favoritos coincide con \"{search}\".",
+  "Could not change that favorite": "No se pudo cambiar ese favorito",
+  "Remove {name} from favorites": "Quitar {name} de favoritos",
+  "Add {name} to favorites": "Añadir {name} a favoritos"
 }

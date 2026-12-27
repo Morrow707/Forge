@@ -3455,6 +3455,9 @@ async function main() {
   for (const made of accountPrograms.created) {
     console.log(`Created program "${made.name}" for user ${made.ownerId}.`);
   }
+  for (const change of accountPrograms.renamed) {
+    console.log(`Renamed program "${change.from}" to "${change.to}" for user ${change.ownerId}.`);
+  }
   for (const failure of accountPrograms.failed) console.warn(`Account programs: could not create ${failure}`);
   if (accountPrograms.accountsNotFound > 0) {
     console.warn(`Account programs: ${accountPrograms.accountsNotFound} named account(s) not found; tried again next deploy.`);

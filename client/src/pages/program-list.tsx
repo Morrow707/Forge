@@ -39,7 +39,9 @@ import {
   CalendarPlus,
   Camera,
   Search,
+  Heart,
 } from "lucide-react";
+import { cn } from "@/lib/utils";
 import { ProgramPhotoImportDialog } from "@/components/program-photo-import-dialog";
 import { SelfSeasonAssignDialog } from "@/components/self-season-assign-dialog";
 import { ReadFailed } from "@/components/read-failed";
@@ -134,7 +136,38 @@ export function ProgramListPage({
     }
     window.scrollTo({ top: 0 });
   }, [search]);
-  const shown = useMemo(() => searchPrograms(programs, search), [programs, search]);
+  // A person's own hearts (server/program-favorites.ts). Never anybody else's.
+  const { data: favoriteData, isError: favoritesFailed } = useQuery<{ programIds: number[] }>({
+    queryKey: ["/api/program-favorites"],
+  });
+  const favoriteIds = useMemo(() => new Set(favoriteData?.programIds ?? []), [favoriteData]);
+  const [favoritesOnly, setFavoritesOnly] = useState(false);
+  const favoriteMutation = useMutation({
+    mutationFn: async (vars: { id: number; favorite: boolean }) => {
+      const res = await apiRequest("PUT", `/api/program-favorites/${vars.id}`, { favorite: vars.favorite });
+      return (await res.json()) as { programIds: number[] };
+    },
+    // The heart fills at the tap and is put back if the server says no.
+    onMutate: async (vars) => {
+      await qc.cancelQueries({ queryKey: ["/api/program-favorites"] });
+      const before = qc.getQueryData<{ programIds: number[] }>(["/api/program-favorites"]);
+      const ids = new Set(before?.programIds ?? []);
+      if (vars.favorite) ids.add(vars.id);
+      else ids.delete(vars.id);
+      qc.setQueryData(["/api/program-favorites"], { programIds: Array.from(ids) });
+      return { before };
+    },
+    onError: (err: ApiError, _vars, context) => {
+      qc.setQueryData(["/api/program-favorites"], context?.before);
+      toast.error(err.message ? t(err.message) : t("Could not change that favorite"));
+    },
+    onSuccess: (data) => qc.setQueryData(["/api/program-favorites"], data),
+  });
+  const shown = useMemo(() => {
+    const matched = searchPrograms(programs, search);
+    return favoritesOnly ? matched.filter((p) => favoriteIds.has(p.id)) : matched;
+  }, [programs, search, favoritesOnly, favoriteIds]);
+  const favoriteCount = useMemo(() => programs.filter((p) => favoriteIds.has(p.id)).length, [programs, favoriteIds]);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
@@ -292,6 +325,31 @@ export function ProgramListPage({
         />
       </div>
     ) : null;
+  // All or only the hearts. The search box works inside either.
+  const favoritesSwitch =
+    !isError && programs.length > 0 && !favoritesFailed ? (
+      <div className="flex gap-2" role="group" aria-label={t("Which programs to show")}>
+        <Button
+          size="sm"
+          variant={favoritesOnly ? "outline" : "secondary"}
+          aria-pressed={!favoritesOnly}
+          onClick={() => setFavoritesOnly(false)}
+          data-testid="button-programs-all"
+        >
+          {t("All")}
+        </Button>
+        <Button
+          size="sm"
+          variant={favoritesOnly ? "secondary" : "outline"}
+          aria-pressed={favoritesOnly}
+          onClick={() => setFavoritesOnly(true)}
+          data-testid="button-programs-favorites"
+        >
+          <Heart className={cn("h-3.5 w-3.5", favoritesOnly && "fill-current")} />
+          {t("Favorites ({count})", { count: favoriteCount })}
+        </Button>
+      </div>
+    ) : null;
 
   return (
     <AppShell
@@ -301,6 +359,7 @@ export function ProgramListPage({
           <div className="space-y-2">
             {libraryTabs}
             {searchBar}
+            {favoritesSwitch}
           </div>
         ) : undefined
       }
@@ -355,7 +414,11 @@ export function ProgramListPage({
 
       {!isError && programs.length > 0 && shown.length === 0 && (
         <p className="mb-4 text-sm text-muted-foreground" data-testid="text-no-program-match">
-          {t("No programs match \"{search}\".", { search })}
+          {favoritesOnly && favoriteCount === 0
+            ? t("No favorites yet. Tap the heart on a program to keep it here.")
+            : favoritesOnly
+              ? t("None of your favorites match \"{search}\".", { search })
+              : t("No programs match \"{search}\".", { search })}
         </p>
       )}
 
@@ -368,13 +431,36 @@ export function ProgramListPage({
                   <p className="font-display text-xl font-bold uppercase tracking-wide">
                     {p.name}
                   </p>
-                  {p.ownerLabel && (
-                    <ExerciseOwnershipBadge
-                      isForgeOfficial={!!p.isForgeOfficial}
-                      ownerLabel={p.ownerLabel}
-                      className="shrink-0"
-                    />
-                  )}
+                  <div className="flex shrink-0 items-center gap-1">
+                    {p.ownerLabel && (
+                      <ExerciseOwnershipBadge
+                        isForgeOfficial={!!p.isForgeOfficial}
+                        ownerLabel={p.ownerLabel}
+                        className="shrink-0"
+                      />
+                    )}
+                    {!favoritesFailed && (
+                      <Button
+                        size="icon"
+                        variant="ghost"
+                        className="h-8 w-8"
+                        aria-pressed={favoriteIds.has(p.id)}
+                        aria-label={
+                          favoriteIds.has(p.id)
+                            ? t("Remove {name} from favorites", { name: p.name })
+                            : t("Add {name} to favorites", { name: p.name })
+                        }
+                        data-testid={`button-favorite-program-${p.id}`}
+                        onClick={(e) => {
+                          // The header around this opens the program; the heart must not.
+                          e.stopPropagation();
+                          favoriteMutation.mutate({ id: p.id, favorite: !favoriteIds.has(p.id) });
+                        }}
+                      >
+                        <Heart className={cn("h-4 w-4", favoriteIds.has(p.id) ? "fill-primary text-primary" : "text-muted-foreground")} />
+                      </Button>
+                    )}
+                  </div>
                 </div>
                 {p.description && (
                   <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">

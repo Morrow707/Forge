@@ -30,7 +30,7 @@ describe("a program written for one named account", () => {
     const other = await makeAthlete();
 
     const first = await seedAccountPrograms(owner.id, [entryFor(person.email.toUpperCase())]);
-    expect(first.created).toEqual([{ ownerId: person.id, name: "Beginner 5-Day" }]);
+    expect(first.created).toEqual([{ ownerId: person.id, name: "Taylor's Workout" }]);
     expect(first.missingExercises).toEqual([]);
 
     const mine = await db.select().from(programs).where(eq(programs.coachId, person.id));
@@ -65,6 +65,26 @@ describe("a program written for one named account", () => {
     const partial = await seedAccountPrograms(owner.id, [entryFor(person.email)]);
     expect(partial.created).toHaveLength(1);
     expect(partial.missingExercises).toContain("Leg Press");
+  });
+
+  it("renames the program made under the earlier name, once, and never makes a second one", async () => {
+    const names = Array.from(new Set(ACCOUNT_PROGRAMS[0]!.days.flatMap((d) => d.exercises.map((e) => e.name))));
+    const owner = await libraryWith(names);
+    const person = await makeAthlete();
+    const earlier: AccountProgram = { ...entryFor(person.email), name: "Beginner 5-Day", renamedFrom: undefined };
+    await seedAccountPrograms(owner.id, [earlier]);
+
+    const renamed = await seedAccountPrograms(owner.id, [entryFor(person.email)]);
+    expect(renamed.renamed).toEqual([{ ownerId: person.id, from: "Beginner 5-Day", to: "Taylor's Workout" }]);
+    expect(renamed.created).toEqual([]);
+    const mine = await db.select().from(programs).where(eq(programs.coachId, person.id));
+    expect(mine.map((p) => p.name)).toEqual(["Taylor's Workout"]);
+
+    // She renames it herself; the next deploy leaves it alone and makes nothing new... unless
+    // neither name is there any more, in which case it is hers to have deleted or renamed.
+    const again = await seedAccountPrograms(owner.id, [entryFor(person.email)]);
+    expect(again.renamed).toEqual([]);
+    expect(again.skippedExisting).toBe(1);
   });
 
   it("names every exercise from the seeded library and no address", async () => {

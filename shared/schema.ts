@@ -1832,6 +1832,27 @@ export const skillExercises = pgTable(
 // anything heavier, so two flat tables (one per exercise type) beat a single
 // polymorphic one here -- no exerciseType discriminant column to keep in
 // sync, and each FK stays a real, checked reference to its own table.
+// A person's own shortlist of programs (2026-12-27, Scott: "a little heart that athletes and
+// coaches can toggle, and a way to search and filter for them"). Per person, never shared with a
+// staff-mate or a coach: it marks nothing about the program itself. Rules and routes are in
+// server/program-favorites.ts.
+export const programFavorites = pgTable(
+  "program_favorites",
+  {
+    id: serial("id").primaryKey(),
+    userId: integer("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    programId: integer("program_id")
+      .notNull()
+      .references(() => programs.id, { onDelete: "cascade" }),
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+  },
+  (table) => ({
+    pairIdx: uniqueIndex("program_favorites_pair_idx").on(table.userId, table.programId),
+  }),
+);
+
 export const favoriteExercises = pgTable(
   "favorite_exercises",
   {

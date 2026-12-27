@@ -4197,6 +4197,15 @@ CREATE TABLE IF NOT EXISTS "coach_message_blocks" (
 );
 CREATE UNIQUE INDEX IF NOT EXISTS "coach_message_blocks_unique" ON "coach_message_blocks" ("blocker_id", "coach_id", "athlete_id");
 
+-- A person's own shortlist of programs (2026-12-27). See server/program-favorites.ts.
+CREATE TABLE IF NOT EXISTS "program_favorites" (
+  "id" serial PRIMARY KEY,
+  "user_id" integer NOT NULL REFERENCES "users"("id") ON DELETE CASCADE,
+  "program_id" integer NOT NULL REFERENCES "programs"("id") ON DELETE CASCADE,
+  "created_at" timestamp NOT NULL DEFAULT now()
+);
+CREATE UNIQUE INDEX IF NOT EXISTS "program_favorites_pair_idx" ON "program_favorites" ("user_id", "program_id");
+
 -- ---- WEIGHT ROOM MODE (2026-11-21) ----
 -- A save made at a coach's shared tablet, and a gym TV's read-only display link. See
 -- server/weight-room.ts.
