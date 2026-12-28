@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useLocation } from "wouter";
 import { AppShell } from "@/components/app-shell";
@@ -29,10 +29,14 @@ import {
   Copy,
   CalendarPlus,
   Sparkles,
+  Heart,
+  Search,
 } from "lucide-react";
 import { todayIso } from "@/lib/local-date";
 import { ReadFailed } from "@/components/read-failed";
 import { useT } from "@/i18n";
+import { cn } from "@/lib/utils";
+import { orderProgramsForLibrary } from "@/lib/library-program-order";
 
 type SkillProgramSummary = {
   id: number;
@@ -84,6 +88,59 @@ export function SkillProgramListPage({
     queryKey: ["/api/coach/roster"],
     enabled: showAssign,
   });
+
+  // A person's own hearts on skill programs (server/program-favorites.ts), the twin of the
+  // program list's. Asked fresh on every open: the app keeps answers on the device, and a
+  // saved copy would draw a new heart empty and order the library by old hearts.
+  const {
+    data: favoriteData,
+    isError: favoritesFailed,
+    isFetchedAfterMount: favoritesAreFresh,
+  } = useQuery<{ programIds: number[] }>({
+    queryKey: ["/api/skill-program-favorites"],
+    refetchOnMount: "always",
+  });
+  const favoriteIds = useMemo(() => new Set(favoriteData?.programIds ?? []), [favoriteData]);
+  const [favoritesOnly, setFavoritesOnly] = useState(false);
+  const [search, setSearch] = useState("");
+  const favoriteMutation = useMutation({
+    mutationFn: async (vars: { id: number; favorite: boolean }) => {
+      const res = await apiRequest("PUT", `/api/skill-program-favorites/${vars.id}`, { favorite: vars.favorite });
+      return (await res.json()) as { programIds: number[] };
+    },
+    onMutate: async (vars) => {
+      await qc.cancelQueries({ queryKey: ["/api/skill-program-favorites"] });
+      const before = qc.getQueryData<{ programIds: number[] }>(["/api/skill-program-favorites"]);
+      const ids = new Set(before?.programIds ?? []);
+      if (vars.favorite) ids.add(vars.id);
+      else ids.delete(vars.id);
+      qc.setQueryData(["/api/skill-program-favorites"], { programIds: Array.from(ids) });
+      return { before };
+    },
+    onError: (err: ApiError, _vars, context) => {
+      qc.setQueryData(["/api/skill-program-favorites"], context?.before);
+      toast.error(err.message ? t(err.message) : t("Could not change that favorite"));
+    },
+    onSuccess: (data) => qc.setQueryData(["/api/skill-program-favorites"], data),
+  });
+  // Favorites first, then A to Z, by the hearts as they stood when the library opened, so a
+  // card does not jump away under the finger that tapped its heart.
+  const [favoritesAtOpen, setFavoritesAtOpen] = useState<ReadonlySet<number> | null>(null);
+  useEffect(() => {
+    if (favoriteData && favoritesAreFresh && favoritesAtOpen === null) {
+      setFavoritesAtOpen(new Set(favoriteData.programIds));
+    }
+  }, [favoriteData, favoritesAreFresh, favoritesAtOpen]);
+  const shown = useMemo(() => {
+    const words = search.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    const matched = programs.filter((p) => {
+      const text = `${p.name} ${p.description ?? ""}`.toLowerCase();
+      return words.every((w) => text.includes(w));
+    });
+    const ordered = orderProgramsForLibrary(matched, favoritesAtOpen ?? favoriteIds, false);
+    return favoritesOnly ? ordered.filter((p) => favoriteIds.has(p.id)) : ordered;
+  }, [programs, search, favoritesOnly, favoriteIds, favoritesAtOpen]);
+  const favoriteCount = useMemo(() => programs.filter((p) => favoriteIds.has(p.id)).length, [programs, favoriteIds]);
 
   const [dialogOpen, setDialogOpen] = useState(false);
   const [name, setName] = useState("");
@@ -220,10 +277,56 @@ export function SkillProgramListPage({
     onError: (err: ApiError) => toast.error(err.message ? t(err.message) : t("Could not duplicate skill program")),
   });
 
+  const listControls =
+    !isError && programs.length > 0 ? (
+      <>
+        <div className="relative">
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+          <Input
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder={t("Search skill programs")}
+            className="pl-9"
+            data-testid="input-skill-program-search"
+          />
+        </div>
+        {!favoritesFailed && (
+          <div className="flex gap-2" role="group" aria-label={t("Which skill programs to show")}>
+            <Button
+              size="sm"
+              variant={favoritesOnly ? "outline" : "secondary"}
+              aria-pressed={!favoritesOnly}
+              onClick={() => setFavoritesOnly(false)}
+              data-testid="button-skill-programs-all"
+            >
+              {t("All")}
+            </Button>
+            <Button
+              size="sm"
+              variant={favoritesOnly ? "secondary" : "outline"}
+              aria-pressed={favoritesOnly}
+              onClick={() => setFavoritesOnly(true)}
+              data-testid="button-skill-programs-favorites"
+            >
+              <Heart className={cn("h-3.5 w-3.5", favoritesOnly && "fill-current")} />
+              {t("Favorites ({count})", { count: favoriteCount })}
+            </Button>
+          </div>
+        )}
+      </>
+    ) : null;
+
   return (
     <AppShell
       title={title}
-      subheader={libraryTabs}
+      subheader={
+        libraryTabs || listControls ? (
+          <div className="space-y-2">
+            {libraryTabs}
+            {listControls}
+          </div>
+        ) : undefined
+      }
       actions={
         <div className="flex items-center gap-2">
           {aiDraftEnabled && (
@@ -260,8 +363,18 @@ export function SkillProgramListPage({
         </Card>
       )}
 
+      {!isError && programs.length > 0 && shown.length === 0 && (
+        <p className="mb-4 text-sm text-muted-foreground" data-testid="text-no-skill-program-match">
+          {favoritesOnly && favoriteCount === 0
+            ? t("No favorites yet. Tap the heart on a skill program to keep it here.")
+            : favoritesOnly
+              ? t("None of your favorites match \"{search}\".", { search })
+              : t("No skill programs match \"{search}\".", { search })}
+        </p>
+      )}
+
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {programs.map((p) => (
+        {shown.map((p) => (
           <Card key={p.id} className="flex flex-col">
             <CardContent className="flex flex-1 flex-col gap-3 p-5">
               <div className="cursor-pointer" onClick={() => navigate(`${routeBase}/${p.id}`)}>
@@ -269,13 +382,36 @@ export function SkillProgramListPage({
                   <p className="font-display text-xl font-bold uppercase tracking-wide">
                     {p.name}
                   </p>
-                  {p.ownerLabel && (
-                    <ExerciseOwnershipBadge
-                      isForgeOfficial={!!p.isForgeOfficial}
-                      ownerLabel={p.ownerLabel}
-                      className="shrink-0"
-                    />
-                  )}
+                  <div className="flex shrink-0 items-center gap-1">
+                    {p.ownerLabel && (
+                      <ExerciseOwnershipBadge
+                        isForgeOfficial={!!p.isForgeOfficial}
+                        ownerLabel={p.ownerLabel}
+                        className="shrink-0"
+                      />
+                    )}
+                    {!favoritesFailed && (
+                      <Button
+                        size="icon"
+                        variant="ghost"
+                        className="h-8 w-8"
+                        aria-pressed={favoriteIds.has(p.id)}
+                        aria-label={
+                          favoriteIds.has(p.id)
+                            ? t("Remove {name} from favorites", { name: p.name })
+                            : t("Add {name} to favorites", { name: p.name })
+                        }
+                        data-testid={`button-favorite-skill-program-${p.id}`}
+                        onClick={(e) => {
+                          // The header around this opens the skill program; the heart must not.
+                          e.stopPropagation();
+                          favoriteMutation.mutate({ id: p.id, favorite: !favoriteIds.has(p.id) });
+                        }}
+                      >
+                        <Heart className={cn("h-4 w-4", favoriteIds.has(p.id) ? "fill-primary text-primary" : "text-muted-foreground")} />
+                      </Button>
+                    )}
+                  </div>
                 </div>
                 {p.description && (
                   <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">

@@ -4206,6 +4206,15 @@ CREATE TABLE IF NOT EXISTS "program_favorites" (
 );
 CREATE UNIQUE INDEX IF NOT EXISTS "program_favorites_pair_idx" ON "program_favorites" ("user_id", "program_id");
 
+-- The same shortlist for skill programs (2026-12-28).
+CREATE TABLE IF NOT EXISTS "skill_program_favorites" (
+  "id" serial PRIMARY KEY,
+  "user_id" integer NOT NULL REFERENCES "users"("id") ON DELETE CASCADE,
+  "skill_program_id" integer NOT NULL REFERENCES "skill_programs"("id") ON DELETE CASCADE,
+  "created_at" timestamp NOT NULL DEFAULT now()
+);
+CREATE UNIQUE INDEX IF NOT EXISTS "skill_program_favorites_pair_idx" ON "skill_program_favorites" ("user_id", "skill_program_id");
+
 -- ---- WEIGHT ROOM MODE (2026-11-21) ----
 -- A save made at a coach's shared tablet, and a gym TV's read-only display link. See
 -- server/weight-room.ts.

@@ -6,7 +6,7 @@
  */
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { eq } from "drizzle-orm";
-import { programFavorites, programs } from "@shared/schema";
+import { programFavorites, programs, skillProgramFavorites, skillPrograms } from "@shared/schema";
 import { db, resetDatabase } from "./test-support/fixtures";
 import { loginAs, makeLoginableUser, startTestServer, type TestServer } from "./test-support/http-app";
 import { storage } from "./storage";
@@ -90,5 +90,45 @@ describe("program favorites", () => {
     await client.put(`/api/program-favorites/${program.id}`, { favorite: true });
     await db.delete(programs).where(eq(programs.id, program.id));
     expect((await client.get("/api/program-favorites")).body).toEqual({ programIds: [] });
+  });
+
+  it("skill programs: own hearts only, nothing outside the library, gone with the skill program", async () => {
+    const coach = await makeLoginableUser({ role: "coach" });
+    const otherCoach = await makeLoginableUser({ role: "coach" });
+    const admin = await makeLoginableUser({ role: "admin" });
+    const guardian = await makeLoginableUser({ role: "guardian" });
+    const skill = (name: string) => ({ name, description: null, weeks: [] });
+    const mine = await storage.createSkillProgramWithStructure(coach.id, skill("My Speed Block"));
+    const theirs = await storage.createSkillProgramWithStructure(otherCoach.id, skill("Somebody Else's"));
+    const forge = await storage.createSkillProgramWithStructure(admin.id, skill("Forge Footwork"));
+    const client = await loginAs(server.baseUrl, coach);
+    const otherClient = await loginAs(server.baseUrl, otherCoach);
+
+    expect((await client.get("/api/skill-program-favorites")).body).toEqual({ programIds: [] });
+    expect((await client.put(`/api/skill-program-favorites/${mine.id}`, { favorite: true })).body).toEqual({
+      programIds: [mine.id],
+    });
+    await client.put(`/api/skill-program-favorites/${mine.id}`, { favorite: true });
+    expect(await db.select().from(skillProgramFavorites)).toHaveLength(1);
+    expect((await client.put(`/api/skill-program-favorites/${forge.id}`, { favorite: true })).status).toBe(OK);
+    // A skill program heart is not a program heart, and is nobody else's.
+    expect((await client.get("/api/program-favorites")).body).toEqual({ programIds: [] });
+    expect((await otherClient.get("/api/skill-program-favorites")).body).toEqual({ programIds: [] });
+
+    for (const id of [theirs.id, 999_999]) {
+      const res = await client.put(`/api/skill-program-favorites/${id}`, { favorite: true });
+      expect(res.status).toBe(NOT_FOUND);
+      expect(res.body).toEqual({ message: "Skill program not found" });
+    }
+    expect((await client.put(`/api/skill-program-favorites/${mine.id}`, {})).status).toBe(BAD_REQUEST);
+    expect((await client.put(`/api/skill-program-favorites/abc`, { favorite: true })).status).toBe(BAD_REQUEST);
+    const guardianClient = await loginAs(server.baseUrl, guardian);
+    expect((await guardianClient.get("/api/skill-program-favorites")).status).toBe(FORBIDDEN);
+
+    expect((await client.put(`/api/skill-program-favorites/${forge.id}`, { favorite: false })).body).toEqual({
+      programIds: [mine.id],
+    });
+    await db.delete(skillPrograms).where(eq(skillPrograms.id, mine.id));
+    expect((await client.get("/api/skill-program-favorites")).body).toEqual({ programIds: [] });
   });
 });

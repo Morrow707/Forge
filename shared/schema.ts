@@ -1961,6 +1961,25 @@ export const skillPrograms = pgTable("skill_programs", {
   aiAuthored: boolean("ai_authored").notNull().default(false),
 });
 
+// A person's own shortlist of SKILL programs (2026-12-28, Scott: "Add the same thing to the
+// skill programs"). The twin of programFavorites, on the wholly separate skill_programs table.
+export const skillProgramFavorites = pgTable(
+  "skill_program_favorites",
+  {
+    id: serial("id").primaryKey(),
+    userId: integer("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    skillProgramId: integer("skill_program_id")
+      .notNull()
+      .references(() => skillPrograms.id, { onDelete: "cascade" }),
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+  },
+  (table) => ({
+    pairIdx: uniqueIndex("skill_program_favorites_pair_idx").on(table.userId, table.skillProgramId),
+  }),
+);
+
 export const skillProgramWeeks = pgTable(
   "skill_program_weeks",
   {

@@ -9738,3 +9738,8 @@ knows Smith Machine, Safety Squat Bar, Flywheel, GHD, Stability Ball, Slider, Hu
   7-day bars no longer rise over their heading. Tests: `program-favorites.itest.ts`,
   `a-program-is-made-for-one-account.itest.ts`, `library-program-order.test.ts`. Checked in a phone-sized browser as
   a Free Agent; not on a phone, and not as a coach or admin in a browser.
+  **Skill programs have the same thing (2026-12-28):** table `skill_program_favorites`, `GET /api/skill-program-favorites`,
+  `PUT /api/skill-program-favorites/:skillProgramId` (same file, library = `getVisibleSkillProgramsForCoach`), and
+  `skill-program-list.tsx` has the heart, the All / Favorites switch, favorites first then A to Z, and a search box
+  (name and description; it had none). Checked in a phone-sized browser as the local demo coach. The exercise bank
+  still has no program-style heart.

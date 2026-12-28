@@ -7859,5 +7859,9 @@
   "None of your favorites match \"{search}\".": "Ninguno de tus favoritos coincide con \"{search}\".",
   "Could not change that favorite": "No se pudo cambiar ese favorito",
   "Remove {name} from favorites": "Quitar {name} de favoritos",
-  "Add {name} to favorites": "Añadir {name} a favoritos"
+  "Add {name} to favorites": "Añadir {name} a favoritos",
+  "Search skill programs": "Buscar programas de habilidades",
+  "Which skill programs to show": "Qué programas de habilidades mostrar",
+  "No favorites yet. Tap the heart on a skill program to keep it here.": "Aún no hay favoritos. Toca el corazón de un programa de habilidades para guardarlo aquí.",
+  "No skill programs match \"{search}\".": "Ningún programa de habilidades coincide con \"{search}\"."
 }
