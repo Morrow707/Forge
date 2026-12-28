@@ -9768,3 +9768,4 @@ knows Smith Machine, Safety Squat Bar, Flywheel, GHD, Stability Ball, Slider, Hu
   (`useSpeedView`, `speedToShow`): kept on the device, shared by every exercise card. On the workout screen a filmed
   bar or jump set shows a small Average / Peak switch under its pill; the pill, the rep chips and a jump's speed chip
   follow it. Both numbers were always stored; nothing about saving changed. Not opened in a browser or on a phone.
+- **2026-12-28: THE BUILD TO FILM ON IS 1018** (`cfca1aa0`: round forty-six's two LiDAR rules and the average / peak speed switch). 1017 was never given a Mac by GitHub and built nothing. Not run on a phone. Read the run list for anything newer.
