@@ -553,7 +553,7 @@
   "Autosaving…": "Guardando automáticamente…",
   "Available": "Disponible",
   "Available as a corrective": "Disponible como correctivo",
-  "Average": "Promedio",
+  "Average": "Media",
   "Average concentric vs. eccentric duration per set.": "Duración promedio de la fase concéntrica frente a la excéntrica por serie.",
   "Average left/right drive imbalance by week, for sets where one side clearly dominated the reps, a single lopsided set is a data point, favoring the same side for weeks in a row is a load-management flag worth programming around.": "Desequilibrio promedio de empuje izquierda/derecha por semana, en las series donde un lado dominó claramente. Una sola serie desigual es un dato; favorecer el mismo lado varias semanas seguidas es una alerta de carga que vale la pena tomar en cuenta al programar.",
   "Average of every confidence signal this set produced (wrist, implement tracker, CoreML detection, trust scores)": "Promedio de cada señal de confianza que dio esta serie (muñeca, seguimiento del implemento, detección CoreML, puntajes de confianza)",
@@ -7867,5 +7867,11 @@
   "Which exercises to show": "Qué ejercicios mostrar",
   "Which skill drills to show": "Qué ejercicios de habilidad mostrar",
   "Which classes to show": "Qué clases mostrar",
-  "No favorites yet. Tap the heart on a class to keep it here.": "Aún no hay favoritos. Toca el corazón de una clase para guardarla aquí."
+  "No favorites yet. Tap the heart on a class to keep it here.": "Aún no hay favoritos. Toca el corazón de una clase para guardarla aquí.",
+  "{speed} m/s peak — retake": "{speed} m/s pico — repetir",
+  "Speed shown": "Velocidad mostrada",
+  "Show average or peak speed": "Mostrar velocidad media o pico",
+  "Peak": "Pico",
+  "{speed} m/s peak": "{speed} m/s pico",
+  "{speed} m/s avg": "{speed} m/s media"
 }

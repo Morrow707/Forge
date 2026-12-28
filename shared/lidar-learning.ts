@@ -22,10 +22,14 @@ import versionsOnRecord from "./lidar-versions-on-record.json";
 
 /** How a take's LiDAR reading got from the floor to the hands. A version is a correction for ONE
  *  of these and is never applied to another. */
-export type LidarReadAt = "feet" | "over_the_feet" | "pose_depth";
+export type LidarReadAt = "feet" | "over_the_feet" | "pose_depth" | "feet_depth";
 
 /** The kind of a reading, from the fields lidar-floor-ruler.ts puts on it. */
-export function lidarReadAtOf(reading: { handsDistanceFrom?: "over_the_feet" | "pose_depth" | null }): LidarReadAt {
+export function lidarReadAtOf(reading: { handsDistanceFrom?: "over_the_feet" | "pose_depth" | null; lensHeightFrom?: string | null }): LidarReadAt {
+  // A reading whose distance is LiDAR's own depth at the feet (round forty-six, 2026-12-28) is a
+  // different instrument from the lens-height geometry every version on record was learned from,
+  // so none of them is applied to it.
+  if (reading.lensHeightFrom === "feet_depth") return "feet_depth";
   return reading.handsDistanceFrom ?? "feet";
 }
 

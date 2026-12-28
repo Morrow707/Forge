@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { lidarFloorDepthAtFeet, lidarSceneDistance, LIDAR_SCENE_RULER_UNCERTAINTY } from "./lidar-scene-ruler";
-import { lidarFloorScale } from "./lidar-floor-ruler";
+import { FEET_DEPTH_DISAGREEMENT, FEET_DEPTH_UNCERTAINTY, lidarFloorScale } from "./lidar-floor-ruler";
+import { applyLearnedLidar, lidarReadAtOf } from "@shared/lidar-learning";
 import type { AvLidarScene, PoseFrame } from "./native-av-preview";
 import { lidarRecheckOf, sceneRecord } from "./lidar-floor-witness";
 import { readFileSync } from "node:fs";
@@ -309,5 +310,91 @@ describe("a second look at the floor, on a later take of one open camera", () =>
     expect(body).toContain("self.lastLidarRecheck = (result, note, scan.scene)");
     expect(body).toContain("self.beginRecording(call)\n                            return");
     expect(body).not.toContain("cachedLidarScan =");
+  });
+});
+
+/**
+ * ROUND FORTY-SIX, 2026-12-28. Four squats, four RDLs and four box jumps from one spot. LiDAR led
+ * the scale and its distance read 1.55 to 2.24m on the takes whose scan saw 5-8% floor and 3.66
+ * to 4.16m on the takes whose scan saw none (the scene, read before the athlete stood there); the
+ * athlete stood about 2.8m away, and the squat shipped -11.9, +12.7, -24.9 and +16.1%.
+ */
+describe("a thin floor scan is held against LiDAR's own depth at the feet, and a scene read before the athlete stood there does not vote", () => {
+  const FEET_M = 3;
+  const THIN = 0.06;
+  const WELL_FLOORED = 0.4;
+  const LENS_READ_LOW_M = 0.75;
+  const WITHIN = 0.05;
+  const scanOf = (cameraHeightM: number, floorShare: number) => ({ cameraHeightM, floorShare, spreadM: 0.02, frames: SCAN_FRAMES });
+  const read = (scan: ReturnType<typeof scanOf>, extra: Record<string, unknown> = {}) =>
+    lidarFloorScale({
+      scan,
+      scene: floorScene(),
+      pitchDeg: 0,
+      rollDeg: 0,
+      fovDeg: WIDE_FOV_DEG,
+      frames: ankleFrames(FEET_M, WIDE_FOV_DEG),
+      heightIn: null,
+      feetStayOnTheFloor: true,
+      standsTall: true,
+      ...extra,
+    });
+
+  it("a thin scan that reads the lens low puts the feet a third too near; the depth at the feet puts them back", () => {
+    const asScanned = read(scanOf(LENS_READ_LOW_M, WELL_FLOORED)).reading!;
+    // The geometry alone, as it shipped: the feet read well short of where they stand.
+    expect(asScanned.distanceM / FEET_M).toBeLessThan(1 - FEET_DEPTH_DISAGREEMENT * TWO);
+    const reading = read(scanOf(LENS_READ_LOW_M, THIN)).reading!;
+    expect(reading.lensHeightFrom).toBe("feet_depth");
+    expect(Math.abs(reading.distanceM / FEET_M - 1)).toBeLessThan(WITHIN);
+    // The scale moves by exactly the share the distance did, and the reading is stated looser.
+    expect(reading.scale / asScanned.scale).toBeCloseTo(reading.distanceM / asScanned.distanceM, FOUR_DECIMALS);
+    expect(reading.uncertaintyFraction).toBeCloseTo(Math.hypot(asScanned.uncertaintyFraction, FEET_DEPTH_UNCERTAINTY), FOUR_DECIMALS);
+  });
+
+  it("leaves a well-floored scan alone, and a thin one that already agrees with the depth at the feet", () => {
+    expect(read(scanOf(LENS_READ_LOW_M, WELL_FLOORED)).reading!.lensHeightFrom).toBe("scan");
+    const agrees = read(scanOf(LENS_M, THIN)).reading!;
+    expect(agrees.lensHeightFrom).toBe("scan");
+    expect(Math.abs(agrees.distanceM / FEET_M - 1)).toBeLessThan(WITHIN);
+  });
+
+  it("no version learned from the lens-height geometry is applied to a reading taken at the feet's own depth", () => {
+    const reading = read(scanOf(LENS_READ_LOW_M, THIN)).reading!;
+    expect(lidarReadAtOf(reading)).toBe("feet_depth");
+    const learned = applyLearnedLidar(reading, "Back Squat", undefined, lidarReadAtOf(reading), "wide");
+    expect(learned.learnedVersion).toBeNull();
+    expect(learned.scale).toBe(reading.scale);
+    // The same lift's geometry reading still takes its version.
+    const geometry = { ...reading, lensHeightFrom: "scan" as const, handsDistanceFrom: "over_the_feet" as const };
+    expect(applyLearnedLidar(geometry, "Back Squat", undefined, lidarReadAtOf(geometry), "wide").learnedVersion).toMatch(/^lidar-back-squat-v\d+$/);
+  });
+
+  it("with no floor scan, a lift done on the feet records the scene's reading and does not vote with it; a lying lift still does", () => {
+    const base = { scan: null, scene: scene(), pitchDeg: 0, rollDeg: 0, fovDeg: ULTRA_WIDE_FOV_DEG, frames: torsoFrames(ULTRA_WIDE_FOV_DEG), heightIn: null };
+    for (const onTheFeet of [{ standsTall: true }, { standsUpright: true }]) {
+      const out = lidarFloorScale({ ...base, ...onTheFeet });
+      expect(out.reading).toBeNull();
+      expect(out.refusedBecause).toBe("scene_read_before_the_athlete_stood_there");
+      expect(out.readingIfAdmitted?.anchoredOn).toBe("scene");
+      expect(out.readingIfAdmitted?.distanceM).toBe(BENCH_M);
+      expect(out.floorRefusedBecause).toBe("no_scan");
+    }
+    const lying = lidarFloorScale(base);
+    expect(lying.reading?.anchoredOn).toBe("scene");
+    expect(lying.refusedBecause).toBeNull();
+  });
+
+  it("the three bar takes of the day that can say: the depth at the feet sits within 11% of what the OVR needs, the geometry 21 to 35% short", () => {
+    // [geometry's distance, depth at the feet, the distance the OVR's range of motion needs]
+    const takes = [
+      [1.976, 2.816, 2.55], // Back Squat set 1
+      [1.875, 2.885, 2.9], // Back Squat set 3
+      [2.243, 2.717, 2.84], // Romanian Deadlift set 4
+    ];
+    for (const [geometryM, feetDepthM, neededM] of takes) {
+      expect(Math.abs(feetDepthM / neededM - 1)).toBeLessThan(0.11);
+      expect(geometryM / neededM).toBeLessThan(0.8);
+    }
   });
 });

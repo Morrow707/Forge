@@ -76,6 +76,7 @@ import type { JumpSetMetrics } from "@/lib/jump-tracking";
 import type { PoseFrame } from "@/lib/pose-tracking";
 import { toKg, fromKg } from "@/lib/bar-tracking";
 import { useDistanceUnit, formatDistanceCm } from "@/lib/distance-unit";
+import { useSpeedView, speedToShow } from "@/lib/speed-view";
 import { DistanceUnitToggle } from "@/components/distance-unit-toggle";
 import { useAuth } from "@/hooks/use-auth";
 import { toast } from "sonner";
@@ -3371,6 +3372,8 @@ function ExerciseLogContent({
   const restrictionNote = useAssignmentRestrictionNote(assignmentId);
   const isCorrective = item.kind === "corrective";
   const [distanceUnit] = useDistanceUnit();
+  // Average or peak bar speed: one choice for every exercise on the screen (lib/speed-view.ts).
+  const [speedView, setSpeedView] = useSpeedView();
   const [trackingSet, setTrackingSet] = useState<number | null>(null);
   // The set the athlete was trying to track when we stopped to ask for the biometric release.
   // Held so that agreeing carries them straight into it -- being asked a question should not cost
@@ -4391,7 +4394,11 @@ function ExerciseLogContent({
                                 // number VBT athletes actually train against (e.g. "stay above
                                 // 0.5 m/s"), and it's the first thing shown back to them after
                                 // a tracked set, right here on the set row.
-                                t("{speed} m/s avg — retake", { speed: set.meanVelocityMps })
+                                // Scott, 2026-12-28: the athlete picks average or peak, and
+                                // the choice follows them to every other exercise.
+                                speedToShow(speedView, set)?.view === "peak"
+                                  ? t("{speed} m/s peak — retake", { speed: speedToShow(speedView, set)!.speed })
+                                  : t("{speed} m/s avg — retake", { speed: set.meanVelocityMps })
                               : t("Path {cm} cm — retake", { cm: set.barPathDeviationCm }))
                           : filmSide
                             ? t(filmSide)
@@ -4499,6 +4506,35 @@ function ExerciseLogContent({
                     </span>
                   </div>
                 )}
+                {(item.trackingLevel === "full" || item.trackingLevel === "jump") && speedToShow(speedView, set) && (
+                  <div className="mt-1 flex flex-wrap items-center gap-1.5 pl-9 text-[10px] text-muted-foreground">
+                    <span className="font-semibold uppercase tracking-wide">{t("Speed shown")}</span>
+                    <span className="inline-flex overflow-hidden rounded-full border" role="group" aria-label={t("Show average or peak speed")}>
+                      {(["avg", "peak"] as const).map((view) => (
+                        <button
+                          key={view}
+                          type="button"
+                          aria-pressed={speedView === view}
+                          onClick={() => setSpeedView(view)}
+                          data-testid={`button-speed-view-${view}-${item.key}-${set.setNumber}`}
+                          className={cn(
+                            "min-h-7 px-2.5 py-1 font-semibold uppercase tracking-wide",
+                            speedView === view ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-secondary",
+                          )}
+                        >
+                          {view === "avg" ? t("Average") : t("Peak")}
+                        </button>
+                      ))}
+                    </span>
+                    {item.trackingLevel === "jump" && (
+                      <span className="rounded bg-secondary px-1.5 py-0.5" data-testid={`text-jump-speed-${item.key}-${set.setNumber}`}>
+                        {speedToShow(speedView, set)!.view === "peak"
+                          ? t("{speed} m/s peak", { speed: speedToShow(speedView, set)!.speed })
+                          : t("{speed} m/s avg", { speed: speedToShow(speedView, set)!.speed })}
+                      </span>
+                    )}
+                  </div>
+                )}
                 {set.repBreakdown && set.repBreakdown.length > 1 && (
                   <div className="mt-1 flex flex-wrap items-center gap-1 pl-9 text-[9px] text-muted-foreground">
                     <span className="font-semibold uppercase tracking-wide">{t("Rep by rep")}</span>
@@ -4517,7 +4553,7 @@ function ExerciseLogContent({
                           )}
                           title={trust?.notes.join("; ")}
                         >
-                          {item.trackingLevel === "full" ? `${r.peakVelocityMps} m/s` : `#${r.repNumber}`}
+                          {item.trackingLevel === "full" ? `${speedToShow(speedView, r)?.speed ?? r.peakVelocityMps} m/s` : `#${r.repNumber}`}
                           {r.depthDeg != null ? ` · ${r.depthDeg}°` : ""}
                         </span>
                       );

@@ -150,6 +150,16 @@ export type LedgerRow = {
    *  LidarReadAt), recorded from 2026-12-08. A learned LiDAR version is a correction for one kind
    *  of reading; a row without the field was sealed before kinds were recorded. */
   readonly lidarReadAt?: "feet" | "over_the_feet" | "pose_depth";
+  /** ROUND FORTY-SIX, 2026-12-28. The take's floor scan saw no floor, so its LiDAR candidate is the
+   *  scene's depth, read at Record before a standing athlete walked into place. On a lift done on
+   *  the feet that reading no longer votes (lidar-floor-ruler.ts), so the live replay leaves the
+   *  LiDAR candidate out; the as-filmed replay keeps it, because the phone led with it. */
+  readonly lidarSceneReadOnTheFeet?: boolean;
+  /** ROUND FORTY-SIX. LiDAR's own depth at the feet over the distance its thin floor scan worked
+   *  out (`feetSpotAnkleDepthM / distanceM`), on a take where the scan saw under 15% floor and the
+   *  two sat more than 10% apart. The phone now takes the depth at the feet as the distance on
+   *  such a take, stated looser, with no learned version; the live replay does the same. */
+  readonly lidarFeetDepthOverDistance?: number;
   /** The lens the take was filmed through (shared/lidar-learning.ts, LidarLens), recorded from
    *  2026-12-18. Read it with `lidarLensOfRow`: a row without the field is a 0.5x take. */
   readonly lidarLens?: "wide" | "ultraWide";
@@ -267,7 +277,7 @@ export const ACCURACY_LEDGER: readonly LedgerRow[] = [
     shippedScaleX1000: 3.6547947529533787,
     reportedRomCm: 68.0,
     sensorRomCm: 73.9,
-    liveErrorPct: -0.6,
+    liveErrorPct: -1.07,
     notes:
       "The take HEIGHT_RULER_UNCERTAINTY was refit on: at 0.05 the height ruler held 400 units " +
       "of inverse-variance weight against the 3D ruler's 25, so the blend WAS the height ruler " +
@@ -294,7 +304,7 @@ export const ACCURACY_LEDGER: readonly LedgerRow[] = [
     shippedScaleX1000: 3.43338517946498,
     reportedRomCm: 54.7,
     sensorRomCm: 59.4,
-    liveErrorPct: -4.13,
+    liveErrorPct: -3.77,
     notes:
       "Read 7.9% low as filmed. Today's pipeline admits NO height ruler here -- the hinge is " +
       "bent_over since 2026-10-05 -- and that relabel plus the shoulder floor take it to +3.6%, " +
@@ -319,7 +329,7 @@ export const ACCURACY_LEDGER: readonly LedgerRow[] = [
     shippedScaleX1000: 4.460001794224457,
     reportedRomCm: 78.1,
     sensorRomCm: 73.7,
-    liveErrorPct: 3.03,
+    liveErrorPct: 2.38,
     notes:
       "The control for the hinge fix: a standing lift keeps its height ruler, so dropping that " +
       "ruler reads 24% HIGH and the fix had to leave this take alone. Read +6.0% as filmed and " +
@@ -345,7 +355,7 @@ export const ACCURACY_LEDGER: readonly LedgerRow[] = [
     shippedScaleX1000: 3.7870913839708666,
     reportedRomCm: 60.0,
     sensorRomCm: 64.5,
-    liveErrorPct: -11.09,
+    liveErrorPct: -10.69,
     notes:
       "The take the hinge fix was made on: the height ruler read 16% below the scale the sensor " +
       "requires while carrying 44.4% of the weight, and dropping it took the take from -7.0% to " +
@@ -430,7 +440,7 @@ export const ACCURACY_LEDGER: readonly LedgerRow[] = [
     shippedScaleX1000: 3.915452007948545,
     reportedRomCm: 65.2,
     sensorRomCm: 56.0,
-    liveErrorPct: 5.44,
+    liveErrorPct: 5.81,
     notes:
       "Read +16.4% as filmed, and the whole error is the 3D-pose collapse: body_3d alone was " +
       "-0.8% of the sensor's scale and depth +35.3%, they vote once at their geometric mean " +
@@ -457,7 +467,7 @@ export const ACCURACY_LEDGER: readonly LedgerRow[] = [
     shippedScaleX1000: 4.0295695742386135,
     reportedRomCm: 64.3,
     sensorRomCm: 57.4,
-    liveErrorPct: 3.59,
+    liveErrorPct: 3.85,
     notes:
       "Read +12.0% as filmed. The one take of the four with a plate in the vote -- 2.06 against a " +
       "required 3.59, i.e. the box 1.75x too big -- and the lone-plate rule correctly stepped it " +
@@ -511,7 +521,7 @@ export const ACCURACY_LEDGER: readonly LedgerRow[] = [
     shippedScaleX1000: 3.449596630517205,
     reportedRomCm: 81.2,
     sensorRomCm: 62.2,
-    liveErrorPct: 21.23,
+    liveErrorPct: 21.57,
     notes:
       "Read +30.5% as filmed, the worst RDL on record, and this time EVERY ruler is high: body_3d " +
       "+15.7%, shoulder_width +32.0% (grip/shoulder 1.77, spread 0.12 -- the span foreshortened on " +
@@ -572,7 +582,7 @@ export const ACCURACY_LEDGER: readonly LedgerRow[] = [
       "a plate admitted into the body rulers' cluster from the anchor's end only (0.653 of body_3d " +
       "is inside 0.4; body_3d is 1.53x the plate and is not), at 85.8% of the blend; fixed in " +
       "scalesAgree, 2026-10-29",
-    liveErrorPct: -5.04,
+    liveErrorPct: -4.75,
     notes:
       "THE FIRST RDL FILMED SQUARE-ON WITH THE LIFT'S OWN RECORD, and it read -34.2% (41.1 against " +
       "62.5) because the barbell plate took the scale: boxed at 175.8px where the body consensus " +
@@ -976,7 +986,7 @@ export const ACCURACY_LEDGER: readonly LedgerRow[] = [
     // error is the eight pulls', so that is the range this row holds the scale against.
     reportedRomCm: 63.4,
     sensorRomCm: 61.21,
-    liveErrorPct: -2.15,
+    liveErrorPct: -1.63,
     notes:
       "135x8 beside the OVR, square to the side, live path (cadence 0.939, 18 dropouts, 99 wrist " +
       "frames under the visibility floor, 43 points carried from a lone hand). 8 of 8 since round " +
@@ -1057,7 +1067,7 @@ export const ACCURACY_LEDGER: readonly LedgerRow[] = [
     // eighth deleted as a re-rack behind its 2.2s stand at lockout (restArrivalAfterPeak).
     reportedRomCm: 66.6,
     sensorRomCm: 64.26,
-    liveErrorPct: -1.58,
+    liveErrorPct: -1.11,
     notes:
       "135x8 beside the OVR, square to the side, live path (cadence 0.937, 18 dropouts, 123 wrist " +
       "frames under the visibility floor). The phone printed 7 of 8 -- the eighth pull merged with a " +
@@ -1444,7 +1454,7 @@ export const ACCURACY_LEDGER: readonly LedgerRow[] = [
     shippedScaleX1000: 4.26493537408294,
     reportedRomCm: 64,
     sensorRomCm: 62.74,
-    liveErrorPct: -2.68,
+    liveErrorPct: -2.26,
     notes:
       "135x8 beside the OVR, live path (cadence 0.978, 5 dropouts), 8 of 8. Range 64.0cm against " +
       "24.7in: +2.0%. The plate was boxed 2.24x too big and carried nothing; the 3D torso and the " +
@@ -1498,7 +1508,7 @@ liveErrorPct: -0.38,
     shippedScaleX1000: 4.519706691956185,
     reportedRomCm: 75.7,
     sensorRomCm: 61.72,
-    liveErrorPct: 16.88,
+    liveErrorPct: 17.39,
     notes:
       "135x7 beside the OVR on build 769, file path. Scott did 7 and logged 8, so the count-trim " +
       "kept the pickup off the floor as rep 1 (1.5s at 0.55 m/s, already sample-starved and out of " +
@@ -1554,7 +1564,7 @@ liveErrorPct: -0.38,
     shippedScaleX1000: 4.1921454606503395,
     reportedRomCm: 59.5,
     sensorRomCm: 59.69,
-    liveErrorPct: -1.99,
+    liveErrorPct: -1.51,
     notes:
       "135x8 beside the OVR on build 797 (the OVR calls it Deadlift), 8 of 8 pulls, in sweatpants. " +
       "Range 59.5cm against the sensor's 23.5in (59.7cm): -0.3%, the best RDL range on record; mean " +
@@ -1606,7 +1616,7 @@ liveErrorPct: -0.38,
     shippedScaleX1000: 4.290861142132063,
     reportedRomCm: 57.2,
     sensorRomCm: 60.96,
-    liveErrorPct: -7.28,
+    liveErrorPct: -7,
     notes:
       "Set 2, 135x8 beside the OVR on build 807 (round twenty-two's peak cap 1.66 in), 8 of 8. " +
       "Range 57.2cm against the sensor's 24.0in (60.96cm): -6.2%; mean 0.89 against 0.89 (0.0%); " +
@@ -1901,7 +1911,7 @@ liveErrorPct: -0.38,
     shippedScaleX1000: 4.291634600609054,
     reportedRomCm: 65.1,
     sensorRomCm: 60.452,
-    liveErrorPct: 3.66,
+    liveErrorPct: 3.9,
     notes:
       "135x8 beside the OVR (labelled Deadlift) on build 827, 8 of 8. Range 65.1cm against " +
       "23.8in (60.45cm): +7.7%; mean 0.97 against 0.85; peak 1.59 against 1.44. The torso bone " +
@@ -1978,7 +1988,7 @@ liveErrorPct: -0.38,
     shippedScaleX1000: 4.1200171797347975,
     reportedRomCm: 72.5,
     sensorRomCm: 64.008,
-    liveErrorPct: 7.95,
+    liveErrorPct: 8.24,
     notes:
       "Set 2, 135x8 on build 833, filmed from behind, someone walked behind twice on purpose: reps " +
       "4 and 7 read 119 and 88cm through the half-second gaps and were left out of the set's " +
@@ -2003,7 +2013,7 @@ liveErrorPct: -0.38,
     shippedScaleX1000: 4.102615521281547,
     reportedRomCm: 67.2,
     sensorRomCm: 62.23,
-    liveErrorPct: 10.66,
+    liveErrorPct: 10.82,
     notes:
       "Set 3, 135x8 on build 833, filmed from behind. OVR 24.5in (25.9, 24.1, 23.8, 23.6, 24.3, " +
       "24.7, 24.9, 24.9), mean 0.89, peak 1.56. Every ruler read high again (3D torso +2.2%, " +
@@ -2057,7 +2067,7 @@ liveErrorPct: -0.38,
     shippedScaleX1000: 4.306018009588907,
     reportedRomCm: 69.4,
     sensorRomCm: 64.008,
-    liveErrorPct: 6.72,
+    liveErrorPct: 6.86,
     notes:
       "Set 4, 135x8 on build 834, 8 of 8; the first take on which the remembered bones voted. " +
       "OVR 25.2in (64.01cm), mean 0.95, peak 1.61; Forge 69.4cm (+8.4%), 1.01 (+6.3%), 1.62 " +
@@ -2662,7 +2672,7 @@ liveErrorPct: -0.38,
     shippedScaleX1000: 4.828824416628033,
     reportedRomCm: 64.2,
     sensorRomCm: 74.37,
-    liveErrorPct: -4.76,
+    liveErrorPct: -5.02,
     notes:
       "Round thirty set 2, 135x5, file path, 0.5x, the first squat with LiDAR. OVR 28.9, 29.0, 28.5, 30.3, 29.7in = 74.37cm. Forge " +
       "64.2cm (-13.7%). LiDAR led and read 17% low: it read the feet on the walk to the rack (1.95m) and carried them to the bar by " +
@@ -2688,7 +2698,7 @@ liveErrorPct: -0.38,
     shippedScaleX1000: 4.989699247352826,
     reportedRomCm: 60.8,
     sensorRomCm: 59.34,
-    liveErrorPct: -1.48,
+    liveErrorPct: -1.43,
     notes:
       "Round thirty set 2, 135x8, 0.5x, the first RDL with LiDAR. OVR 24.7, 23.9, 24.2, 23.2, 22.8, 22.4, 22.6, 23.1in = 59.34cm. " +
       "Forge 60.8cm (+2.5%). LiDAR led at +0.6% of the scale the sensor requires (feet 2.13m, hands x1.106 by the 3D pose); the 3D " +
@@ -2714,7 +2724,7 @@ liveErrorPct: -0.38,
     shippedScaleX1000: 4.480980169463435,
     reportedRomCm: 71.7,
     sensorRomCm: 77.3,
-    liveErrorPct: -0.6,
+    liveErrorPct: -0.66,
     notes:
       "Round thirty set 4, 135x5, file path, 0.5x, two other people in view. OVR 30.4in = 77.3cm, mean 0.78, peak 1.142. Forge 71.7cm " +
       "(-7.2%), 0.74, 1.09. LiDAR led with the feet read where they dwell (2.27m) and the hands by geometry (x0.933): 8.7% under " +
@@ -2741,7 +2751,7 @@ liveErrorPct: -0.38,
     shippedScaleX1000: 6.153371071944211,
     reportedRomCm: 72.5,
     sensorRomCm: 58.13,
-    liveErrorPct: 8.41,
+    liveErrorPct: 8.75,
     notes:
       "Round thirty-four, 135x8, live path, 0.5x, in pants on purpose, 8 of 8. OVR 23.4, 22.1, 23.7, 22.4, 23.6, 23.1, 23.0, 21.8in = " +
       "58.13cm, mean 0.78, peak 1.31. Forge 72.5cm (+24.7%), 0.94, 1.69. LiDAR led 22% over the scale the sensor requires: its floor " +
@@ -2769,7 +2779,7 @@ liveErrorPct: -0.38,
     shippedScaleX1000: 5.297835514948122,
     reportedRomCm: 71.8,
     sensorRomCm: 76.5,
-    liveErrorPct: 2.01,
+    liveErrorPct: 1.87,
     notes:
       "Round thirty-four, 135x5, file path, 0.5x, in pants on purpose, 5 of 5. OVR 29.0, 30.6, 30.5, 30.5, 30.0in = 76.5cm, mean 0.79, " +
       "peak 1.19. Forge 71.8cm (-6.1%), 0.73, 1.20. LiDAR led 8.7% under the scale the sensor requires, the same as on 11-30 set 4 " +
@@ -3050,7 +3060,7 @@ liveErrorPct: -0.38,
     shippedScaleX1000: 4.155064859392136,
     reportedRomCm: 72.3,
     sensorRomCm: 74.78,
-    liveErrorPct: -1.59,
+    liveErrorPct: -1.69,
     notes:
       "Round thirty-eight, 135x5, live path, 0.5x, 5 of 5. OVR 28.3, 29.5, 30.3, 28.9, 30.2in = 74.78cm, mean 0.73, peak 1.07. " +
       "Forge 72.3cm (-3.3%), mean 0.73 (0.0%), peak 1.25 (+17%). LiDAR led with its learned version (x1.096 on a reading at the " +
@@ -3083,7 +3093,7 @@ liveErrorPct: -0.38,
     shippedScaleX1000: 4.961128722806143,
     reportedRomCm: 51.9,
     sensorRomCm: 51.72,
-    liveErrorPct: 2.08,
+    liveErrorPct: 2.15,
     notes:
       "Round thirty-eight, 135x8, live path, 0.5x, 8 of 8. OVR 21.5, 20.9, 19.7, 19.3, 19.8, 21.0, 21.7, 19.0in = 51.72cm, mean " +
       "0.70, peak 1.20. The phone saved 44.2cm (-14.5%), mean 0.49, peak 0.89: at the bottom of the pulls the right wrist was seen " +
@@ -3114,7 +3124,7 @@ liveErrorPct: -0.38,
     shippedScaleX1000: 4.3852408189772926,
     reportedRomCm: 72.0,
     sensorRomCm: 75.54,
-    liveErrorPct: -3.95,
+    liveErrorPct: -4.08,
     notes:
       "Round thirty-nine (the second round of 12-14), set 2, 135x5, live path, 0.5x, 5 of 5, on build 951, the first take with " +
       "round thirty-eight on the phone. OVR 28.4, 30.0, 29.9, 30.4, 30.0in = 75.54cm, mean 0.74, peak 1.082. Forge 72.0cm " +
@@ -3425,7 +3435,7 @@ liveErrorPct: -0.38,
     shippedScaleX1000: 4.968418390262569,
     reportedRomCm: 60.6,
     sensorRomCm: 57.59,
-    liveErrorPct: 5.23,
+    liveErrorPct: 5.24,
     notes: "Round forty-two, 2026-12-17, set 1 on build 976, 0.5x. " +
       "OVR 21.7-23.9in (57.59cm), mean 0.81, peak 1.37. Phone 60.6cm, 0.74, 1.27, 8 of 8. LiDAR led (4.76 after its learned version, 5.13 raw) with the plate (5.01, box 0.99) and shoulder (5.02) agreeing; the scale the sensor needs is 4.70. Rep 8 crept into the lockout hold and read 1.3s at 0.50 m/s against the OVR's 0.87.",
   },
@@ -3514,7 +3524,7 @@ liveErrorPct: -0.38,
     shippedScaleX1000: 4.046207225272212,
     reportedRomCm: 44.9,
     sensorRomCm: 53.94,
-    liveErrorPct: -16.76,
+    liveErrorPct: -16.56,
     notes: "Round forty-two, 2026-12-17, set 4 on build 976, 0.5x. " +
       "OVR 19.8-22.7in (53.92cm), mean 0.81, peak 1.38. Phone 44.9cm, 0.71, 1.17, 8 of 8. Every ruler but the remembered bones read low: LiDAR 3.93 (raw 4.23) and the 3D pose 3.96 against the 4.85 the sensor needs; the bones (5.08) were the closest and were outvoted. The plate did not earn its vote.",
   },
@@ -3545,7 +3555,7 @@ liveErrorPct: -0.38,
     shippedScaleX1000: 4.890603461724977,
     reportedRomCm: 64.3,
     sensorRomCm: 56.04,
-    liveErrorPct: 14.76,
+    liveErrorPct: 14.8,
     notes: "Round forty-two, 2026-12-17, set 5 on build 976, 0.5x. " +
       "OVR 20.8-23.1in (56.36cm), mean 0.83, peak 1.40. Phone 64.3cm, 1.01, 1.66, 8 of 8. The bar path and skeleton frames were not stored (numbers and diagnostics were): see the round's note on the save. Every ruler read high; the earned plate (5.82, box 0.79) joined and moved the scale from 4.60 to 4.89 against the 4.25 needed.",
   },
@@ -3576,7 +3586,7 @@ liveErrorPct: -0.38,
     shippedScaleX1000: 5.349340409596612,
     reportedRomCm: 73.9,
     sensorRomCm: 73.0,
-    liveErrorPct: 1.93,
+    liveErrorPct: 1.84,
     notes: "Round forty-two, 2026-12-17, set 1 on build 976, 0.5x. " +
       "OVR 27.2-29.8in (73.0cm), mean 0.75, peak 1.14. Phone 73.9cm (+1.2%), 0.78 (+3.7%), 1.15 (+0.5%), 5 of 5. LiDAR read over the feet; every rep's range within 3cm of the sensor's.",
   },
@@ -3606,7 +3616,7 @@ liveErrorPct: -0.38,
     shippedScaleX1000: 4.652626958791137,
     reportedRomCm: 73.3,
     sensorRomCm: 74.27,
-    liveErrorPct: -0.72,
+    liveErrorPct: -0.82,
     notes: "Round forty-two, 2026-12-17, set 2 on build 976, 0.5x. " +
       "OVR 28.7-30.5in (74.3cm), mean 0.83, peak 1.23. Phone 73.3cm (-1.3%), 0.84 (+0.7%), 1.23 (-0.2%), 5 of 5.",
   },
@@ -3636,7 +3646,7 @@ liveErrorPct: -0.38,
     shippedScaleX1000: 4.519166178777981,
     reportedRomCm: 73.9,
     sensorRomCm: 74.68,
-    liveErrorPct: -0.2,
+    liveErrorPct: -0.34,
     notes: "Round forty-two, 2026-12-17, set 3 on build 976, 0.5x. " +
       "OVR 28.6-29.8in (74.7cm), mean 0.92, peak 1.33. Phone 73.9cm (-1.0%), 0.94 (+2.0%), 1.31 (-2.1%), 5 of 5. Rep 5 read 78.7cm against 75.7.",
   },
@@ -3666,7 +3676,7 @@ liveErrorPct: -0.38,
     shippedScaleX1000: 4.386468278583961,
     reportedRomCm: 68.8,
     sensorRomCm: 70.36,
-    liveErrorPct: -1.44,
+    liveErrorPct: -1.56,
     notes: "Round forty-two, 2026-12-17, set 4 on build 976, 0.5x. " +
       "OVR 26.5-28.9in (70.4cm), mean 0.88, peak 1.28. Phone 68.8cm (-2.2%), 0.88 (-0.7%), 1.24 (-3.1%), 5 of 5; every rep mean within 0.03 m/s.",
   },
@@ -3696,7 +3706,7 @@ liveErrorPct: -0.38,
     shippedScaleX1000: 4.32807346328525,
     reportedRomCm: 67.1,
     sensorRomCm: 69.6,
-    liveErrorPct: -3.07,
+    liveErrorPct: -3.17,
     notes: "Round forty-two, 2026-12-17, set 5 on build 976, 0.5x. " +
       "OVR 26.7-29.4in (69.6cm), mean 0.85, peak 1.24. Phone 67.1cm (-3.6%), 0.87 (+1.4%), 1.23 (-1.4%), 5 of 5. Rep 5 the shortest against the sensor (70.6 vs 74.7cm).",
   },
@@ -4162,7 +4172,7 @@ liveErrorPct: -0.38,
     shippedScaleX1000: 3.5537786027833143,
     reportedRomCm: 76.1,
     sensorRomCm: 74.93,
-    liveErrorPct: 1.0,
+    liveErrorPct: -0.21,
     notes: "Round forty-four, 2026-12-21, set 1 on build 991, 1x. " +
       "OVR 74.93cm, mean 0.672, peak 0.968. Phone 76.1cm (+1.6%), 0.71 (+5.7%), 1.01 (+4.3%), 5 of 5. Set 2 of this lift was filmed with a second person in the picture and has no row.",
   },
@@ -4193,7 +4203,7 @@ liveErrorPct: -0.38,
     shippedScaleX1000: 3.626152532969533,
     reportedRomCm: 73.4,
     sensorRomCm: 73.76,
-    liveErrorPct: -1.16,
+    liveErrorPct: -2.18,
     notes: "Round forty-four, 2026-12-21, set 3 on build 991, 1x. " +
       "OVR 73.76cm, mean 0.732, peak 1.2. Phone 73.4cm (-0.5%), 0.85 (+16.1%), 1.19 (-0.8%), 5 of 5. Set 2 of this lift was filmed with a second person in the picture and has no row.",
   },
@@ -4224,7 +4234,7 @@ liveErrorPct: -0.38,
     shippedScaleX1000: 3.3192497606254414,
     reportedRomCm: 73.3,
     sensorRomCm: 72.75,
-    liveErrorPct: 0.13,
+    liveErrorPct: 0.09,
     notes: "Round forty-four, 2026-12-21, set 4 on build 991, 1x. " +
       "OVR 72.75cm, mean 0.854, peak 1.3. Phone 73.3cm (+0.8%), 0.94 (+10.1%), 1.26 (-3.1%), 5 of 5. Set 2 of this lift was filmed with a second person in the picture and has no row.",
   },
@@ -4256,7 +4266,7 @@ liveErrorPct: -0.38,
     shippedScaleX1000: 3.5424866726565543,
     reportedRomCm: 72.4,
     sensorRomCm: 71.22,
-    liveErrorPct: 0.91,
+    liveErrorPct: 0.49,
     notes: "Round forty-four, 2026-12-21, set 5 on build 991, 1x. " +
       "OVR 71.22cm, mean 0.828, peak 1.22. Phone 72.4cm (+1.7%), 0.9 (+8.7%), 1.17 (-4.1%), 5 of 5. Set 2 of this lift was filmed with a second person in the picture and has no row.",
   },
@@ -4286,7 +4296,7 @@ liveErrorPct: -0.38,
     shippedScaleX1000: 3.2791971828933737,
     reportedRomCm: 53.2,
     sensorRomCm: 50.23,
-    liveErrorPct: 6.52,
+    liveErrorPct: 6.79,
     notes: "Round forty-four, 2026-12-21, set 1 on build 991, 1x. " +
       "OVR 50.23cm, mean 0.7063, peak 1.1988. Phone 53.2cm (+5.9%), 0.75 (+6.2%), 1.26 (+5.1%), 8 of 8. Set 2 of this lift was filmed with a second person in the picture and has no row.",
   },
@@ -4317,7 +4327,7 @@ liveErrorPct: -0.38,
     shippedScaleX1000: 3.4535055173077285,
     reportedRomCm: 53.3,
     sensorRomCm: 56.42,
-    liveErrorPct: -4.65,
+    liveErrorPct: -4.47,
     notes: "Round forty-four, 2026-12-21, set 3 on build 991, 1x. " +
       "OVR 56.42cm, mean 0.865, peak 1.4825. Phone 53.3cm (-5.5%), 0.81 (-6.4%), 1.35 (-8.9%), 8 of 8. Set 2 of this lift was filmed with a second person in the picture and has no row.",
   },
@@ -4347,7 +4357,7 @@ liveErrorPct: -0.38,
     shippedScaleX1000: 3.6247041193114233,
     reportedRomCm: 50.2,
     sensorRomCm: 55.09,
-    liveErrorPct: -8.06,
+    liveErrorPct: -7.86,
     notes: "Round forty-four, 2026-12-21, set 4 on build 991, 1x. " +
       "OVR 55.09cm, mean 0.7813, peak 1.3212. Phone 50.2cm (-8.9%), 0.71 (-9.1%), 1.14 (-13.7%), 8 of 8. Set 2 of this lift was filmed with a second person in the picture and has no row.",
   },
@@ -4377,7 +4387,7 @@ liveErrorPct: -0.38,
     shippedScaleX1000: 3.3163762231790392,
     reportedRomCm: 57.4,
     sensorRomCm: 54.64,
-    liveErrorPct: 5.69,
+    liveErrorPct: 5.85,
     notes: "Round forty-four, 2026-12-21, set 5 on build 991, 1x. " +
       "OVR 54.64cm, mean 0.76, peak 1.315. Phone 57.4cm (+5.1%), 0.84 (+10.5%), 1.41 (+7.2%), 8 of 8. Set 2 of this lift was filmed with a second person in the picture and has no row.",
   },
@@ -4886,6 +4896,255 @@ liveErrorPct: -0.38,
       "Round forty-five, 70lb x 8, right arm, pair 5, a second person in the picture, 1x on build 1000. OVR (Pendlay " +
       "Row; reps under 0.8 m/s dropped, the first 8 kept are the right arm, the rest the left) 48.07cm, mean 0.976, " +
       "peak 1.524. Forge 50cm (+4.0%), mean 0.97 (-0.6%), peak 1.53 (+0.4%), 8 of 8. At the working hand's scale.",
+  },
+  // ROUND FORTY-SIX, 2026-12-28: four sets each of Back Squat 135x5 and Romanian Deadlift 135x8 on build
+  // 1016 at 1x, all from one spot. LiDAR led every take and read the athlete 1.9 to 2.2m away on the takes
+  // whose scan saw 5-6% floor and 3.7 to 4.2m on the takes whose scan saw none; its own depth at the feet
+  // read 2.7 to 2.9m. The four box jump sets of the day are in the fixture with no row here.
+  {
+    id: "2026-12-28-back-squat-set-1",
+    date: "2026-12-28",
+    build: 1016,
+    exercise: "Back Squat",
+    filmedOnCommit: "4a6ad5ae",
+    candidates: [
+      { source: "lidar", scaleX1000: 2.737277094815 },
+      { source: "body_3d", scaleX1000: 3.81172 },
+      { source: "depth", scaleX1000: 3.51343 },
+      { source: "body_model", scaleX1000: 3.19502 },
+      { source: "height", scaleX1000: 3.11069 },
+      { source: "shoulder_width", scaleX1000: 4.05776 },
+    ],
+    uncertaintiesAsFilmed: { lidar: 0.08402676977044957, body_3d: 0.2, depth: 0.8, body_model: 0.3, height: 0.18, shoulder_width: 0.42033098330765517 },
+    heightRulerVotedAsFilmed: true,
+    shoulderSpanSpreadFraction: 0.036,
+    lidarReadAt: "over_the_feet",
+    lidarLens: "wide",
+    lidarVersionAsFilmed: "lidar-back-squat-v2",
+    lidarFeetDepthOverDistance: 1.4251,
+    bodyModel: { scaleX1000: 3.849819196098626, uncertaintyFraction: 0.08 },
+    plateRodeWithHands: true,
+    shippedScaleX1000: 3.111621346661836,
+    reportedRomCm: 64.6,
+    sensorRomCm: 73.3,
+    liveErrorPct: 4.49,
+    notes:
+      "Round forty-six, 135x5, set 1, 1x on build 1016. OVR 73.3cm, mean 0.694, peak 1.01. Forge 64.6cm (-11.9%), mean " +
+      "0.63 (-9.2%), peak 0.9 (-10.9%), 5 of 5. As filmed the floor scan saw 6% floor and LiDAR led at 1.976m where its " +
+      "own depth at the feet read 2.816m.",
+  },
+  {
+    id: "2026-12-28-back-squat-set-2",
+    date: "2026-12-28",
+    build: 1016,
+    exercise: "Back Squat",
+    filmedOnCommit: "4a6ad5ae",
+    candidates: [
+      { source: "lidar", scaleX1000: 4.38895 },
+      { source: "body_3d", scaleX1000: 3.58081 },
+      { source: "depth", scaleX1000: 3.58706 },
+      { source: "body_model", scaleX1000: 3.1619 },
+      { source: "height", scaleX1000: 3.05903 },
+      { source: "shoulder_width", scaleX1000: 3.8869 },
+    ],
+    uncertaintiesAsFilmed: { lidar: 0.12118974850006264, body_3d: 0.2, depth: 0.8, body_model: 0.3, height: 0.18, shoulder_width: 0.41483578905067087 },
+    heightRulerVotedAsFilmed: true,
+    shoulderSpanSpreadFraction: 0.035,
+    lidarLens: "wide",
+    lidarSceneReadOnTheFeet: true,
+    bodyModel: { scaleX1000: 3.6822365620244613, uncertaintyFraction: 0.08 },
+    plateRodeWithHands: true,
+    shippedScaleX1000: 3.836734716727267,
+    reportedRomCm: 82.4,
+    sensorRomCm: 73.1,
+    liveErrorPct: 0.68,
+    notes:
+      "Round forty-six, 135x5, set 2, 1x on build 1016. OVR 73.1cm, mean 0.716, peak 1.038. Forge 82.4cm (+12.7%), mean " +
+      "0.83 (+15.9%), peak 1.19 (+14.6%), 5 of 5. As filmed the floor scan saw no floor and LiDAR led from the scene's " +
+      "depth, 3.66m, read before the athlete stood there.",
+  },
+  {
+    id: "2026-12-28-back-squat-set-3",
+    date: "2026-12-28",
+    build: 1016,
+    exercise: "Back Squat",
+    filmedOnCommit: "4a6ad5ae",
+    candidates: [
+      { source: "lidar", scaleX1000: 2.49140543583 },
+      { source: "body_3d", scaleX1000: 4.07917 },
+      { source: "depth", scaleX1000: 4.00428 },
+      { source: "body_model", scaleX1000: 3.77342 },
+      { source: "height", scaleX1000: 3.61237 },
+      { source: "shoulder_width", scaleX1000: 4.35357 },
+    ],
+    uncertaintiesAsFilmed: { lidar: 0.09808518353261395, body_3d: 0.2, depth: 0.8, body_model: 0.3, height: 0.18, shoulder_width: 0.42005306562601286 },
+    heightRulerVotedAsFilmed: true,
+    shoulderSpanSpreadFraction: 0.046,
+    lidarReadAt: "over_the_feet",
+    lidarLens: "wide",
+    lidarVersionAsFilmed: "lidar-back-squat-v2",
+    lidarFeetDepthOverDistance: 1.5387,
+    bodyModel: { scaleX1000: 3.925791894661115, uncertaintyFraction: 0.08 },
+    plateRodeWithHands: true,
+    shippedScaleX1000: 2.8953108456160974,
+    reportedRomCm: 55.8,
+    sensorRomCm: 74.32,
+    liveErrorPct: 1.32,
+    notes:
+      "Round forty-six, 135x5, set 3, 1x on build 1016. OVR 74.32cm, mean 0.804, peak 1.208. Forge 55.8cm (-24.9%), " +
+      "mean 0.62 (-22.9%), peak 0.91 (-24.7%), 5 of 5. As filmed the floor scan saw 6% floor and LiDAR led at 1.875m " +
+      "where its own depth at the feet read 2.885m.",
+  },
+  {
+    id: "2026-12-28-back-squat-set-4",
+    date: "2026-12-28",
+    build: 1016,
+    exercise: "Back Squat",
+    filmedOnCommit: "4a6ad5ae",
+    candidates: [
+      { source: "lidar", scaleX1000: 4.6388 },
+      { source: "body_3d", scaleX1000: 3.73131 },
+      { source: "depth", scaleX1000: 3.68264 },
+      { source: "body_model", scaleX1000: 3.40942 },
+      { source: "height", scaleX1000: 3.40019 },
+      { source: "shoulder_width", scaleX1000: 4.09145 },
+    ],
+    uncertaintiesAsFilmed: { lidar: 0.12190723499627708, body_3d: 0.2, depth: 0.8, body_model: 0.3, height: 0.18, shoulder_width: 0.39386952619871307 },
+    heightRulerVotedAsFilmed: true,
+    shoulderSpanSpreadFraction: 0.042,
+    lidarLens: "wide",
+    lidarSceneReadOnTheFeet: true,
+    bodyModel: { scaleX1000: 3.756811933677499, uncertaintyFraction: 0.08 },
+    plateRodeWithHands: true,
+    shippedScaleX1000: 4.083219103138956,
+    reportedRomCm: 85.2,
+    sensorRomCm: 73.41,
+    liveErrorPct: 4.25,
+    notes:
+      "Round forty-six, 135x5, set 4, 1x on build 1016. OVR 73.41cm, mean 0.764, peak 1.086. Forge 85.2cm (+16.1%), " +
+      "mean 0.9 (+17.8%), peak 1.29 (+18.8%), 5 of 5. As filmed the floor scan saw no floor and LiDAR led from the " +
+      "scene's depth, 3.83m, read before the athlete stood there.",
+  },
+  {
+    id: "2026-12-28-romanian-deadlift-set-1",
+    date: "2026-12-28",
+    build: 1016,
+    exercise: "Romanian Deadlift",
+    filmedOnCommit: "4a6ad5ae",
+    candidates: [
+      { source: "lidar", scaleX1000: 4.93303 },
+      { source: "body_3d", scaleX1000: 3.45902 },
+      { source: "depth", scaleX1000: 3.84798 },
+      { source: "shoulder_width", scaleX1000: 4.45157 },
+    ],
+    uncertaintiesAsFilmed: { lidar: 0.12179137886903768, body_3d: 0.09, depth: 0.3, shoulder_width: 0.16 },
+    heightRulerVotedAsFilmed: false,
+    shoulderSpanSpreadFraction: 0.105,
+    lidarLens: "wide",
+    lidarSceneReadOnTheFeet: true,
+    bodyModel: { scaleX1000: 3.3227348339685414, uncertaintyFraction: 0.08 },
+    bodyModelVotedAsFilmed: true,
+    plateRodeWithHands: true,
+    shippedScaleX1000: 4.756401281443124,
+    reportedRomCm: 57.9,
+    sensorRomCm: 48.77,
+    liveErrorPct: -11.61,
+    notes:
+      "Round forty-six, 135x8, set 1, 1x on build 1016. OVR (Deadlift on the OVR, all 8 reps) 48.77cm, mean 0.68, peak " +
+      "1.177. Forge 57.9cm (+18.7%), mean 0.77 (+13.2%), peak 1.29 (+9.6%), 8 of 8. As filmed the floor scan saw no " +
+      "floor and LiDAR led from the scene's depth, 4.04m, read before the athlete stood there.",
+  },
+  {
+    id: "2026-12-28-romanian-deadlift-set-2",
+    date: "2026-12-28",
+    build: 1016,
+    exercise: "Romanian Deadlift",
+    filmedOnCommit: "4a6ad5ae",
+    candidates: [
+      { source: "lidar", scaleX1000: 4.80955 },
+      { source: "body_3d", scaleX1000: 3.46499 },
+      { source: "depth", scaleX1000: 3.88027 },
+      { source: "shoulder_width", scaleX1000: 4.31122 },
+    ],
+    uncertaintiesAsFilmed: { lidar: 0.12266187896631249, body_3d: 0.09, depth: 0.3, shoulder_width: 0.16 },
+    heightRulerVotedAsFilmed: false,
+    shoulderSpanSpreadFraction: 0.102,
+    lidarLens: "wide",
+    lidarSceneReadOnTheFeet: true,
+    bodyModel: { scaleX1000: 3.3184398947949445, uncertaintyFraction: 0.08 },
+    bodyModelVotedAsFilmed: true,
+    plateRodeWithHands: false,
+    shippedScaleX1000: 4.625083644454707,
+    reportedRomCm: 59.6,
+    sensorRomCm: 48.39,
+    liveErrorPct: -6.19,
+    notes:
+      "Round forty-six, 135x8, set 2, 1x on build 1016. OVR (Deadlift on the OVR, all 8 reps) 48.39cm, mean 0.699, peak " +
+      "1.225. Forge 59.6cm (+23.2%), mean 0.88 (+25.9%), peak 1.49 (+21.6%), 8 of 8. As filmed the floor scan saw no " +
+      "floor and LiDAR led from the scene's depth, 4m, read before the athlete stood there.",
+  },
+  {
+    id: "2026-12-28-romanian-deadlift-set-3",
+    date: "2026-12-28",
+    build: 1016,
+    exercise: "Romanian Deadlift",
+    filmedOnCommit: "4a6ad5ae",
+    candidates: [
+      { source: "lidar", scaleX1000: 5.07421 },
+      { source: "body_3d", scaleX1000: 3.57112 },
+      { source: "depth", scaleX1000: 4.05982 },
+      { source: "shoulder_width", scaleX1000: 4.36467 },
+    ],
+    uncertaintiesAsFilmed: { lidar: 0.12129682809500042, body_3d: 0.09, depth: 0.3, shoulder_width: 0.16 },
+    heightRulerVotedAsFilmed: false,
+    shoulderSpanSpreadFraction: 0.118,
+    lidarLens: "wide",
+    lidarSceneReadOnTheFeet: true,
+    bodyModel: { scaleX1000: 3.368302716833344, uncertaintyFraction: 0.08 },
+    bodyModelVotedAsFilmed: true,
+    plateRodeWithHands: true,
+    shippedScaleX1000: 4.815252428929755,
+    reportedRomCm: 52.3,
+    sensorRomCm: 48.07,
+    liveErrorPct: -18.73,
+    notes:
+      "Round forty-six, 135x8, set 3, 1x on build 1016. OVR (Deadlift on the OVR, all 8 reps) 48.07cm, mean 0.661, peak " +
+      "1.154. Forge 52.3cm (+8.8%), mean 0.8 (+21.0%), peak 1.35 (+17.0%), 8 of 8. As filmed the floor scan saw no " +
+      "floor and LiDAR led from the scene's depth, 4.16m, read before the athlete stood there.",
+  },
+  {
+    id: "2026-12-28-romanian-deadlift-set-4",
+    date: "2026-12-28",
+    build: 1016,
+    exercise: "Romanian Deadlift",
+    filmedOnCommit: "4a6ad5ae",
+    candidates: [
+      { source: "plate", scaleX1000: 3.8462 },
+      { source: "lidar", scaleX1000: 2.720081919307 },
+      { source: "body_3d", scaleX1000: 3.41732 },
+      { source: "depth", scaleX1000: 4.61396 },
+      { source: "shoulder_width", scaleX1000: 4.2551 },
+    ],
+    uncertaintiesAsFilmed: { plate: 0.08408828195392086, lidar: 0.17769818007805535, body_3d: 0.09, depth: 0.3, shoulder_width: 0.16 },
+    heightRulerVotedAsFilmed: false,
+    shoulderSpanSpreadFraction: 0.106,
+    lidarReadAt: "pose_depth",
+    lidarLens: "wide",
+    lidarVersionAsFilmed: "lidar-romanian-deadlift-v2",
+    lidarFeetDepthOverDistance: 1.2113,
+    plateMeanCoreMlConfidence: 0.92,
+    bodyModel: { scaleX1000: 3.2491953463289387, uncertaintyFraction: 0.08 },
+    bodyModelVotedAsFilmed: true,
+    plateRodeWithHands: true,
+    plateJoinedAsFilmed: { beforeX1000: 3.2842855094461116, afterX1000: 3.4555864723510843 },
+    shippedScaleX1000: 3.4555864723510843,
+    reportedRomCm: 47.9,
+    sensorRomCm: 47.69,
+    liveErrorPct: 4.03,
+    notes:
+      "Round forty-six, 135x8, set 4, 1x on build 1016. OVR (Deadlift on the OVR, all 8 reps) 47.69cm, mean 0.629, peak " +
+      "1.073. Forge 47.9cm (+0.4%), mean 0.61 (-3.0%), peak 1.01 (-5.9%), 8 of 8. As filmed the floor scan saw 5% floor " +
+      "and LiDAR led at 2.243m where its own depth at the feet read 2.717m.",
   },
 ];
 

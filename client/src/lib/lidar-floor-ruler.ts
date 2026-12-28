@@ -105,7 +105,7 @@ export type LidarFloorReading = {
   uncertaintyFraction: number;
   /** WHICH LENS HEIGHT GAVE THE DISTANCE: the floor scan's, or the one the athlete's own standing
    *  height gives when a thin scan disagrees with it. See lensHeightFromStanding. */
-  lensHeightFrom?: "scan" | "standing_height";
+  lensHeightFrom?: "scan" | "standing_height" | "feet_depth";
   /** The lens height the athlete's standing height gives, on every take that can say (recorded
    *  whether or not it was used), and the scan's height over it. */
   lensHeightFromStandingM?: number | null;
@@ -134,7 +134,8 @@ export type LidarFloorRefusal =
   | "camera_height_out_of_range"
   | "no_gravity"
   | "no_field_of_view"
-  | "no_feet_on_the_floor";
+  | "no_feet_on_the_floor"
+  | "scene_read_before_the_athlete_stood_there";
 
 /** Gravity as a unit vector in the UPRIGHT image frame (x right, y down, z out of the lens),
  *  rebuilt from the recorded pitch and roll (stopGravitySampling: pitch = -asin(g.z),
@@ -328,6 +329,21 @@ export const LENS_HEIGHT_DISAGREEMENT = 0.05;
 /** What the standing-height lens height can be off by: shoulder height as a share of stature
  *  varies a few percent between people. Stated, not measured. */
 export const LENS_FROM_STANDING_UNCERTAINTY = 0.04;
+/* A THIN SCAN'S DISTANCE IS HELD AGAINST LIDAR'S OWN DEPTH AT THE FEET (round forty-six,
+ * 2026-12-28). Four squats, four RDLs and four box jumps from one spot: the floor scan saw 5-8%
+ * floor on every take that had one, its lens height read 0.50 to 0.76m between takes, the
+ * standing-height check put it at 0.27 to 0.64m, and the feet's distance came out 1.55 to 2.24m.
+ * The depth picture read at the place the feet stand (lidarFloorDepthAtFeet) said 2.60 to 2.89m
+ * on the same six takes, and the OVR's range of motion needs 2.55 / 2.90 / 2.84m on the three bar
+ * lifts among them. With LiDAR leading, the squat shipped -11.9% and -24.9%. A measured depth
+ * beats a distance worked out from a lens height the scan could not fix, so on a thin scan whose
+ * distance sits this far from the depth at the feet, the depth at the feet is the distance. A
+ * well-floored scan is left alone: nothing on record says its geometry is wrong. */
+export const FEET_DEPTH_DISAGREEMENT = 0.1;
+/** How far the depth at the feet sat from the distance the OVR needs on the three takes that can
+ *  say (+10.5%, -0.6%, -4.2%), stated as one number. Three takes; re-measure as more arrive. */
+export const FEET_DEPTH_UNCERTAINTY = 0.1;
+const MIN_FEET_DEPTH_CELLS = 4;
 
 type StandingFrame = {
   ankle: [number, number];
@@ -554,13 +570,14 @@ export function lidarFloorScale(input: LidarFloorInput): LidarFloorResult {
     ankleHeightM,
   });
   const recorded = { scene, feetSpot, sceneGrid: input.scene ?? null, recheck: readRecheck(input, floor, ankleHeightM) };
+  const atFeetDepth = readAtTheFeetsOwnDepth(floor.reading, input.scan, feetSpot);
+  if (atFeetDepth) return { ...floor, reading: atFeetDepth, ...recorded };
   if (floor.reading || !scene || !input.fovDeg) return { ...floor, ...recorded };
   const first = input.frames.find((f) => f.tracked && f.frameWidth > 0 && f.frameHeight > 0);
   if (!first) return { ...floor, ...recorded };
   const toHands = input.measureAt === "wrists" ? depthRatioToFeet(input.frames, TORSO_3D, wristsToMeasure(input.workingHand)) : null;
   const metresPerPixelPerMetre = (TWO * Math.tan(input.fovDeg * DEG_TO_RAD * HALF)) / Math.max(first.frameWidth, first.frameHeight);
-  return {
-    reading: {
+  const sceneReading: LidarFloorReading = {
       scale: scene.distanceM * (toHands?.ratio ?? 1) * metresPerPixelPerMetre,
       distanceM: scene.distanceM,
       framesUsed: scene.cellsUsed,
@@ -571,11 +588,50 @@ export function lidarFloorScale(input: LidarFloorInput): LidarFloorResult {
       measuredAt: toHands ? "wrists" : "scene",
       anchoredOn: "scene",
       uncertaintyFraction: toHands ? Math.hypot(LIDAR_SCENE_RULER_UNCERTAINTY, toHands.sigmaFraction) : LIDAR_SCENE_RULER_UNCERTAINTY,
-    },
+  };
+  // THE SCENE'S DEPTH IS TAKEN AT RECORD, BEFORE A STANDING ATHLETE HAS WALKED INTO PLACE (round
+  // forty-six, 2026-12-28). It was built for the bench, where the lifter is already lying under
+  // the bar when Record is tapped. On a lift done on the feet it reads the room behind where the
+  // athlete will stand: the floor scan found no floor on six of that day's twelve takes, the
+  // scene answered 3.66 to 4.16m where the athlete stood about 2.8m away, and with LiDAR leading
+  // the squat shipped +12.7% and +16.1% and the RDL +18.7%, +23.2% and +8.8%. On such a lift the
+  // scene's reading is recorded (readingIfAdmitted, so it can still be scored) and does not vote;
+  // the take runs on its other rulers, which read those two squats -2.5% and +1.6%.
+  if (input.standsTall || input.standsUpright) {
+    return {
+      reading: null,
+      refusedBecause: "scene_read_before_the_athlete_stood_there",
+      readingIfAdmitted: sceneReading,
+      ...recorded,
+      floorRefusedBecause: floor.refusedBecause,
+    };
+  }
+  return {
+    reading: sceneReading,
     refusedBecause: null,
     readingIfAdmitted: floor.readingIfAdmitted,
     ...recorded,
     floorRefusedBecause: floor.refusedBecause,
+  };
+}
+
+/** A thin scan's feet-anchored reading, moved to LiDAR's own depth at the feet when the two
+ *  disagree (FEET_DEPTH_DISAGREEMENT). Null when the reading stands as it is. */
+function readAtTheFeetsOwnDepth(
+  reading: LidarFloorReading | null,
+  scan: LidarFloorInput["scan"],
+  feetSpot: LidarFeetSpotReading | null,
+): LidarFloorReading | null {
+  if (!reading || reading.anchoredOn !== "feet" || !scan || !(scan.floorShare < THIN_FLOOR_SHARE)) return null;
+  if (!feetSpot || !(feetSpot.cellsUsed >= MIN_FEET_DEPTH_CELLS) || !(feetSpot.ankleDepthM > 0) || !(reading.distanceM > 0)) return null;
+  const over = feetSpot.ankleDepthM / reading.distanceM;
+  if (!(Math.abs(over - 1) > FEET_DEPTH_DISAGREEMENT)) return null;
+  return {
+    ...reading,
+    scale: reading.scale * over,
+    distanceM: feetSpot.ankleDepthM,
+    uncertaintyFraction: Math.hypot(reading.uncertaintyFraction, FEET_DEPTH_UNCERTAINTY),
+    lensHeightFrom: "feet_depth",
   };
 }
 

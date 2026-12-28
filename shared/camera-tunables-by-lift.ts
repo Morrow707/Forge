@@ -491,8 +491,8 @@ export const FITTED_OVERRIDES: Record<string, Partial<CameraTunables>> = {
   // SCALE numbers (ruler uncertainties) survive 2026-11-05; every VELOCITY number fitted before
   // it was fitted on the lowering and is gone -- see VELOCITY_OVERRIDES_REMOVED_2026_11_05 and
   // the-concentric-is-the-way-up.test.ts.
-  "Romanian Deadlift": { depthRulerUncertainty: 0.3, driveOnsetFraction: 0, maxPeakToMeanRatio: 1.66, biacromialToleranceFraction: 0.16, body3DCorrectedUncertainty: 0.09, maxArmLengthMismatch: 0.15, plateOverHandsDisputeGrips: 0.08, earnedPlateJoins: 1, plateFirstLookInput: 480 },
-  "Back Squat": { heightRulerUncertainty: 0.18, biacromialToleranceFraction: 0.2, depthRulerUncertainty: 0.8, driveOnsetFraction: 0.01, velocitySmoothingMs: 130, speedLineFit: 1, driveDistanceFromRaw: 1, plateFirstLookInput: 480 },
+  "Romanian Deadlift": { depthRulerUncertainty: 0.3, driveOnsetFraction: 0, maxPeakToMeanRatio: 1.66, biacromialToleranceFraction: 0.15, body3DCorrectedUncertainty: 0.09, maxArmLengthMismatch: 0.15, plateOverHandsDisputeGrips: 0.08, earnedPlateJoins: 1, plateFirstLookInput: 480 },
+  "Back Squat": { heightRulerUncertainty: 0.18, biacromialToleranceFraction: 0.21, depthRulerUncertainty: 0.8, driveOnsetFraction: 0.01, velocitySmoothingMs: 130, speedLineFit: 1, driveDistanceFromRaw: 1, plateFirstLookInput: 480 },
   "Box Jump": { boxRulerUncertainty: 0.07, heightRulerUncertainty: 0.05, body3DCorrectedUncertainty: 0.2 },
   "Pendlay Row": { depthRulerUncertainty: 0.6 },
   "Dumbbell Shoulder Press": {
@@ -625,6 +625,11 @@ export const FITTED_OVERRIDE_EVIDENCE: Record<string, string> = {
     "about -0.1%, peak -7.3%. Set 1 is unchanged (its box ruler stepped out of the cluster). 0.08 is " +
     "the next step. No box-jump ledger row exists yet; the next filmed box jump is its test.",
   "Back Squat":
+    "2026-12-28, round forty-six, biacromialToleranceFraction 0.2 -> 0.21 (the step gate): across the 35 squat sets on record " +
+    "the average goes 1.99% -> 1.97%, the wobble 2.5% -> 2.48%, held out 1.97%, lean -0.08%. The day's four sets (135x5, build " +
+    "1016, 1x) shipped -11.9, +12.7, -24.9 and +16.1% on range because LiDAR led from a distance that read 1.9 to 3.8m where " +
+    "the athlete stood about 2.8m away; that is fixed as two shared LiDAR rules (lidar-floor-ruler.ts), through which the four " +
+    "read +4.7, +1.0, +1.5 and +4.6%. " +
     "2026-12-22, plateFirstLookInput 480 (no take filmed; held-back frames): the plate reader's first look squeezes the whole " +
     "picture to 320 and found 1 to 8 of 34 edge-on bar plates on the 2026-12-17 squats (scripts/med-ball-detector/heldout); " +
     "at 480 the same four models find 10, 21, 21 and 28, at 640 14, 32, 27 and 32. The plate's reading is recorded only on " +
@@ -794,6 +799,12 @@ export const FITTED_OVERRIDE_EVIDENCE: Record<string, string> = {
     "high ones, about +0.8% on the blend, replayed on all six squat ledger rows and no other lift's. " +
     "Not a refit of HEIGHT_RULER_UNCERTAINTY, which is shared and was fitted on a squat AND an RDL.",
   "Romanian Deadlift":
+    "2026-12-28, round forty-six, biacromialToleranceFraction 0.16 -> 0.15 (the step gate): across the 33 RDL sets on record the average goes " +
+    "7.58% -> 7.54%, the wobble stays 9.33%, held out 7.54%, lean +0.3%. (plateScaleBias 0.98 passed the gate too and was not taken: " +
+    "it moved the 12-14 set 2's earned plate from -10.69% to -11.21%.) The day's four sets (135x8, build 1016, 1x) " +
+    "shipped +18.7, +23.2, +8.8 and +0.4% on range with LiDAR leading from the scene's depth on three of them; through the " +
+    "two shared LiDAR rules of the day they read -12.0, -6.5, -19.0 and +3.8%. The bar travelled 109 to 139 picture units a " +
+    "rep between sets filmed from one spot, so the rest is the trace, not a scale setting. " +
     "2026-12-22, plateFirstLookInput 480 (no take filmed; held-back frames): the plate reader's first look squeezes the whole " +
     "picture to 320 and found 1 to 8 of 34 edge-on bar plates on the 2026-12-17 squats (scripts/med-ball-detector/heldout); " +
     "at 480 the same four models find 10, 21, 21 and 28, at 640 14, 32, 27 and 32. The plate's reading is recorded only on " +

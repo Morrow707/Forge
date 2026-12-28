@@ -15,6 +15,7 @@ import {
 import { postureForExercise, postureAllowsHeightCalibration, romBucketForExercise } from "./exercise-camera-profile";
 import { cameraTunablesFor } from "@shared/camera-tunables-by-lift";
 import { learnedLidarFor, LIDAR_VERSIONS } from "@shared/lidar-learning";
+import { FEET_DEPTH_UNCERTAINTY } from "./lidar-floor-ruler";
 
 /* THE LEDGER REPLAY, moved out of the-ledger-replays-every-paired-take.test.ts on 2026-11-11 so
  * the same code that PINS every sealed take also SWEEPS a proposed setting across them
@@ -155,7 +156,24 @@ export function liveX1000(row: LedgerRow, patch: LedgerSettingsPatch = {}, opts:
   // LIDAR'S LEARNED VERSION FOR THE LIFT, applied exactly as the phone applies it
   // (shared/lidar-learning.ts), so the replay never certifies a blend no phone produces. The
   // learner itself replays with it off and supplies its own candidate correction.
-  const learned = opts.applyLearnedLidar === false ? null : learnedLidarFor(row.exercise, undefined, row.lidarReadAt, lidarLensOfRow(row));
+  // ROUND FORTY-SIX: a scene read before a standing athlete stood there does not vote, and a thin
+  // scan's distance gives way to LiDAR's own depth at the feet (lidar-floor-ruler.ts). Neither
+  // reading takes a version learned from the lens-height geometry.
+  const atFeetDepth = row.lidarFeetDepthOverDistance != null && row.uncertaintiesAsFilmed.lidar != null;
+  if (row.lidarSceneReadOnTheFeet) {
+    row = { ...row, candidates: row.candidates.filter((c) => c.source !== "lidar") };
+  } else if (atFeetDepth) {
+    const over = row.lidarFeetDepthOverDistance as number;
+    row = {
+      ...row,
+      candidates: row.candidates.map((c) => (c.source === "lidar" ? { ...c, scaleX1000: c.scaleX1000 * over } : c)),
+      uncertaintiesAsFilmed: { ...row.uncertaintiesAsFilmed, lidar: Math.hypot(row.uncertaintiesAsFilmed.lidar as number, FEET_DEPTH_UNCERTAINTY) },
+    };
+  }
+  const learned =
+    opts.applyLearnedLidar === false || row.lidarSceneReadOnTheFeet || atFeetDepth
+      ? null
+      : learnedLidarFor(row.exercise, undefined, row.lidarReadAt, lidarLensOfRow(row));
   if (learned) row = learnedLidarRow(row, learned);
   const heightVotesToday = postureAllowsHeightCalibration(postureForExercise(row.exercise));
   // THE STATURE YARDSTICK RUNS EXACTLY WHERE THE HEIGHT RULER VOTES (2026-11-06), so a candidate it

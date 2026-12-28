@@ -9752,3 +9752,19 @@ knows Smith Machine, Safety Squat Bar, Flywheel, GHD, Stability Ball, Slider, Hu
   (they were newest first). Classes: favorites first, then the sort the page already offers. A Free Agent has no
   Skill Bank page (a stub since before this), so there is nothing there to mark. Checked in a phone-sized browser on
   a local server as coach, Free Agent and admin.
+- **ROUND FORTY-SIX, 2026-12-28: FOUR SETS EACH OF SQUAT, RDL, BOX JUMP ON BUILD 1016 AT 1x. READ THE STATUS BOARD ENTRY FIRST.**
+  OVR rules (Scott): RDL is "Deadlift", all 8 reps; box jump is "Jump Squat", first reps are set-ups; set 3 he hit the
+  box and fell (reps 2-5 and 8 are the jumps). As saved the squat's range read -11.9, +12.7, -24.9, +16.1%. Cause:
+  LiDAR led the scale and read the athlete 1.55 to 2.24m away on a thin floor scan and 3.1 to 4.16m from the scene's
+  depth when the scan saw no floor; he stood about 2.8m away, and LiDAR's own depth at the feet read 2.60 to 2.89m. Two
+  shared rules in `lidar-floor-ruler.ts`: on a lift done on the feet a scene-anchored reading does not vote (recorded
+  only; the bench keeps it), and a thin scan more than 10% from the depth at the feet takes that depth as its distance
+  (`lensHeightFrom: "feet_depth"`, no learned version). Through them the squat reads +4.5, +0.7, +1.3, +4.3% and the
+  RDL -11.6, -6.2, -18.7, +4.0% (its scatter is the trace). Steps: squat shoulder floor 0.21, RDL shoulder floor 0.15.
+  `lidar-back-squat-v3`. Standings: squat 1.97% over 35 sets, RDL 7.54% over 33. Legs pinned again
+  (`the-legs-of-12-28-hold-until-they-are-filmed-again.test.ts`). Five NO FIX lines on the board. Not run on a phone.
+- **2026-12-28: AVERAGE OR PEAK BAR SPEED, ONE CHOICE FOR EVERY EXERCISE.** Scott: "have there be a toggle between peak
+  and average m/s ... have that transfer over from one exercise to the next". `client/src/lib/speed-view.ts`
+  (`useSpeedView`, `speedToShow`): kept on the device, shared by every exercise card. On the workout screen a filmed
+  bar or jump set shows a small Average / Peak switch under its pill; the pill, the rep chips and a jump's speed chip
+  follow it. Both numbers were always stored; nothing about saving changed. Not opened in a browser or on a phone.

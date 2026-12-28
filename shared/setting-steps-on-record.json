@@ -115,6 +115,22 @@
       "from": 0.85,
       "to": 0.9,
       "why": "Round forty-five. Average 8.32% -> 8.3%, wobble 13.06% -> 13.04%, held out 8.3%, over 51 sets."
+    },
+    {
+      "date": "2026-12-28",
+      "lift": "Back Squat",
+      "field": "biacromialToleranceFraction",
+      "from": 0.2,
+      "to": 0.21,
+      "why": "Round forty-six. Average 1.99% -> 1.97%, wobble 2.5% -> 2.48%, held out 1.97%, over 35 sets."
+    },
+    {
+      "date": "2026-12-28",
+      "lift": "Romanian Deadlift",
+      "field": "biacromialToleranceFraction",
+      "from": 0.16,
+      "to": 0.15,
+      "why": "Round forty-six. Average 7.58% -> 7.54%, wobble 9.33% -> 9.33%, held out 7.54%, over 33 sets."
     }
   ],
   "withdrawn": [

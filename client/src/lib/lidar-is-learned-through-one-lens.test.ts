@@ -64,8 +64,9 @@ describe("which version a reading takes", () => {
 
   it("a lift with no version through the reading's lens keeps the one it has", () => {
     expect(learnedLidarFor("Bench Press", LIDAR_VERSIONS, "pose_depth", "wide")?.id).toBe("lidar-bench-press-v1");
-    // The squat had none at 1x until its four clean 12-21 sets taught one (v2).
-    expect(learnedLidarFor("Back Squat", LIDAR_VERSIONS, "over_the_feet", "wide")?.id).toBe("lidar-back-squat-v2");
+    // The squat had none at 1x until its four clean 12-21 sets taught one (v2); the 12-28 sets
+    // taught v3 (same bias, stated looser).
+    expect(learnedLidarFor("Back Squat", LIDAR_VERSIONS, "over_the_feet", "wide")?.id).toBe("lidar-back-squat-v3");
     expect(learnedLidarFor("Back Squat", LIDAR_VERSIONS, "over_the_feet", "ultraWide")?.id).toBe("lidar-back-squat-v1");
   });
 

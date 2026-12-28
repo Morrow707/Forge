@@ -14,7 +14,72 @@ check that withholds a number the pipeline already computed is wrong as written:
 
 See the RULE #1 section at the top of CLAUDE.md for the full statement.
 
-## STATUS BOARD -- READ THIS FIRST ON ANY CALIBRATION DAY (updated 2026-12-22 evening, depth through the take built; round forty-five: the upper body at 1x in a jacket, in shirt and shorts, and with a second person; the 12-22 upper-body pin)
+## STATUS BOARD -- READ THIS FIRST ON ANY CALIBRATION DAY (updated 2026-12-28, round forty-six: the legs on build 1016, LiDAR's distance wrong on every take and two shared LiDAR rules for it; the 12-28 leg pin)
+
+**2026-12-28, ROUND FORTY-SIX: FOUR SETS EACH OF BACK SQUAT 135x5, RDL 135x8, BOX JUMP ONTO A 24in BOX, BUILD 1016, 1x.**
+Scott ran out of time after four sets. OVR rules (Scott): RDL is "Deadlift", all 8 reps; box jump is "Jump Squat", the
+first reps are set-ups (set 1 reps 2-6, set 2 reps 3-7, set 4 reps 2-6); set 3 he hit the box and fell: reps 2-5 and 8
+are the five jumps, reps 6 and 7 (9.4in) are the fall. Fixture `ovr-2026-12-28-export.json`, truth
+`ovr-2026-12-28-truth.json`, pin `the-legs-of-12-28-hold-until-they-are-filmed-again.test.ts`, eight ledger rows
+`2026-12-28-*`.
+
+As saved against the OVR (range / mean / peak):
+
+| Lift | Set 1 | Set 2 | Set 3 | Set 4 |
+|---|---|---|---|---|
+| Back Squat | -11.9 / -9.2 / -10.9% | +12.7 / +15.9 / +14.6% | -24.9 / -22.9 / -24.7% | +16.1 / +17.8 / +18.8% |
+| RDL | +18.7 / +13.2 / +9.6% | +23.2 / +25.9 / +21.6% | +8.8 / +21.0 / +17.0% | +0.4 / -3.0 / -5.8% |
+| Box Jump (mean / hip peak) | -1.7 / +0.7% | +8.6 / +11.8% | -14.0 / -21.6% | -8.5 / -6.5% |
+
+Every squat and RDL take counted every rep; every box jump set counted five jumps.
+
+- **THE CAUSE: LIDAR LED THE SCALE AND ITS DISTANCE WAS WRONG ON EVERY TAKE.** All twelve takes were filmed from one spot
+  (the phone is picked up between sets to log, so the lens height moves a little). The floor scan saw 5-8% floor on six
+  takes and none on the other six ("timed out after 0 floor reading(s)").
+  - Thin scan (squat 1 and 3, RDL 4, box jump 2-4): the scan's lens height read 0.50 to 0.76m, the standing-height check
+    replaced it with 0.27 to 0.64m, and the feet came out 1.55 to 2.24m away.
+  - No scan (squat 2 and 4, RDL 1-3, box jump 1): the scene's depth answered, 3.1 to 4.16m. That picture is taken at
+    Record, before a standing athlete has walked into place, so it is the room behind him.
+  - LiDAR's own depth at the feet (`feetSpotAnkleDepthM`, recorded since 12-22) read 2.60 to 2.89m on the six takes that
+    have it, and the OVR's range needs 2.55 / 2.90 / 2.84m on the three bar lifts among them.
+  - Overwatch did not unlock LiDAR because its agreement window is 0.4 wide: a ruler 1.45x away still "agreed".
+- **FIXED, TWO SHARED RULES (`lidar-floor-ruler.ts`, tests in `lidar-scene-ruler.test.ts`):**
+  1. On a lift done on the feet (`standsTall` or `standsUpright`), a scene-anchored reading does not vote. It is still
+     recorded (`readingIfAdmitted`, refusal `scene_read_before_the_athlete_stood_there`). A lying lift (the bench) keeps
+     it, as built.
+  2. On a thin scan (under 15% floor) whose distance sits more than 10% from the depth at the feet, the depth at the feet
+     is the distance (`lensHeightFrom: "feet_depth"`), stated 0.1 looser, and no learned LiDAR version is applied to it
+     (`lidarReadAtOf` returns `feet_depth`). A well-floored scan is left alone.
+- **WHAT THE TAKES READ THROUGH THE RULES (ledger live replay, range):** squat +4.5, +0.7, +1.3, +4.3% (16.4% -> 2.7% on
+  average); RDL -11.6, -6.2, -18.7, +4.0% (12.8% -> 10.1%). With the phone's own as-filmed uncertainties the squat reads
+  +3.9, -2.5, -0.3, +1.6%. Box jump: sets 2 and 4 already had LiDAR stepped out and do not move; set 1 moves 1.4%; set
+  3's scale goes x1.30, so its hip peak goes from -21.6% to about +2% and its mean from -14% to about +12%.
+- **Steps through the gate:** squat `biacromialToleranceFraction` 0.2 -> 0.21 (35 sets: 1.99% -> 1.97%, wobble 2.5 ->
+  2.48%); RDL `biacromialToleranceFraction` 0.16 -> 0.15 (33 sets: 7.58% -> 7.54%, wobble 9.33%). RDL `plateScaleBias`
+  0.98 also passed and was not taken (it moved the 12-14 set 2's earned plate from -10.69% to -11.21%). Box jump: no
+  ledger rows, no step.
+- **Learned:** `lidar-back-squat-v3` (same bias as v2, uncertainty floor 0.06 -> 0.2364; 2.62% -> 1.92% held out over 8
+  takes). MediaPipe versions for box jump and RDL re-learned. Standings: squat 1.97% over 35 sets, RDL 7.54% over 33.
+- **Net of scale, the timing held:** the squat's mean reads 2 to 4 points above its range error and its peak within 3
+  points, on all four sets. The RDL's mean and peak sit -9 to +12 points from its range error (the trace).
+- **Not run on a phone.** The first leg take on the next build is the test: read `calibration.lidarFloor.lensHeightFrom`
+  (`feet_depth` on a thin scan), `refusedBecause`, `distanceM` against `feetSpotAnkleDepthM`, then the range.
+- NO FIX: the floor scan found no floor on six of twelve takes from a spot where it found 5-8% on the other six. Tried:
+  read the scan record of all twelve (`scan`, `unavailableBecause`); the phone sends no reason beyond "timed out after 0
+  floor reading(s)". Measurement: 6 of 12 with no floor, 6 with `floorShare` 0.051 to 0.076. The next take must record
+  how many depth frames the scan saw and how many points each put on the floor plane (native change in the floor scan).
+- NO FIX: RDL range still -18.7% to +4.0% through the rules. Tried: every scale setting through the step gate (one
+  0.04-point step passed). Measurement: the bar travelled 109, 122, 129 and 139 picture units a rep on the four sets
+  against an OVR range of 47.7 to 48.8cm from one spot, so the scatter is in the trace. The next take must record depth
+  through the take (the "Depth" switch) so the hands' distance is known on every frame.
+- NO FIX: box jump hip peak +11.8% on set 2 and -6.5% on set 4 with LiDAR already stepped out. Tried: the depth at the
+  feet as the distance (0.00333 and 0.00320 against the shipped 0.00332 and 0.00310: 0% and +3%). Measurement: neither
+  closes it. The next take must record depth through the take on a box jump set.
+- NO FIX: the squat's mean still reads 2 to 4 points above its range error. Tried on 12-21 (window, smoothing, raw
+  travel); nothing new tried today. Measurement: +4.1, +1.8, +3.3, +1.7 points on the four sets. The next take must
+  record depth through the take on a squat so the bottom of the rep is seen in metres.
+- NO FIX: the average / peak speed toggle on the workout screen was not opened in a browser or on a phone. Tried: unit
+  test and type-check only. The next build's first filmed set shows it under the set's pill.
 
 **2026-12-22, EVENING: DEPTH THROUGH THE WHOLE TAKE IS BUILT (RECORDS ONLY), AND FOUR SIDE FIXES. No take filmed.**
 Scott: "Why don't we get depth? We can't track the bars depth on object and the wrist depth on body detectors? And I

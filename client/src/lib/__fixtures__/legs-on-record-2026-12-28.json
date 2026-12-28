@@ -1,0 +1,81 @@
+{
+  "note": "Round forty-six (2026-12-28, build 1016, 1x): the squat and RDL takes' replayed reps, range and speeds at the scale each take shipped with, and the leg lifts' own settings. Pinned by the-legs-of-12-28-hold-until-they-are-filmed-again.test.ts. The shipped scales were wrong (LiDAR led from a distance that read 1.9 to 4.2m where the athlete stood about 2.8m away), so these pins hold the TRACE and the rep rules still, not the scale; the scale each take reads through today's rules is its accuracy-ledger row. Re-record only with the change that moves them, and say which take moved and by how much.",
+  "takes": {
+    "2026-12-28-back-squat-set-1": {
+      "reps": 5,
+      "romCm": 64.6,
+      "mean": 0.64,
+      "peak": 0.9
+    },
+    "2026-12-28-back-squat-set-2": {
+      "reps": 5,
+      "romCm": 82.4,
+      "mean": 0.82,
+      "peak": 1.19
+    },
+    "2026-12-28-back-squat-set-3": {
+      "reps": 5,
+      "romCm": 55.8,
+      "mean": 0.63,
+      "peak": 0.9
+    },
+    "2026-12-28-back-squat-set-4": {
+      "reps": 5,
+      "romCm": 85.2,
+      "mean": 0.9,
+      "peak": 1.29
+    },
+    "2026-12-28-romanian-deadlift-set-1": {
+      "reps": 8,
+      "romCm": 57.9,
+      "mean": 0.77,
+      "peak": 1.29
+    },
+    "2026-12-28-romanian-deadlift-set-2": {
+      "reps": 8,
+      "romCm": 59.6,
+      "mean": 0.88,
+      "peak": 1.49
+    },
+    "2026-12-28-romanian-deadlift-set-3": {
+      "reps": 8,
+      "romCm": 52.3,
+      "mean": 0.8,
+      "peak": 1.35
+    },
+    "2026-12-28-romanian-deadlift-set-4": {
+      "reps": 8,
+      "romCm": 47.9,
+      "mean": 0.61,
+      "peak": 1.01
+    }
+  },
+  "settings": {
+    "Back Squat": {
+      "heightRulerUncertainty": 0.18,
+      "biacromialToleranceFraction": 0.21,
+      "depthRulerUncertainty": 0.8,
+      "driveOnsetFraction": 0.01,
+      "velocitySmoothingMs": 130,
+      "speedLineFit": 1,
+      "driveDistanceFromRaw": 1,
+      "plateFirstLookInput": 480
+    },
+    "Romanian Deadlift": {
+      "depthRulerUncertainty": 0.3,
+      "driveOnsetFraction": 0,
+      "maxPeakToMeanRatio": 1.66,
+      "biacromialToleranceFraction": 0.15,
+      "body3DCorrectedUncertainty": 0.09,
+      "maxArmLengthMismatch": 0.15,
+      "plateOverHandsDisputeGrips": 0.08,
+      "earnedPlateJoins": 1,
+      "plateFirstLookInput": 480
+    },
+    "Box Jump": {
+      "boxRulerUncertainty": 0.07,
+      "heightRulerUncertainty": 0.05,
+      "body3DCorrectedUncertainty": 0.2
+    }
+  }
+}
