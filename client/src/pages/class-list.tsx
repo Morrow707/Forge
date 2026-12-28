@@ -40,6 +40,7 @@ import type { ClassAiDraft } from "@shared/schema";
 import { CLASS_READING_LEVELS, CLASS_READING_LEVEL_LABELS, type ClassReadingLevel } from "@shared/class-reading-level";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { ReadFailed } from "@/components/read-failed";
+import { useLibraryFavorites, FavoriteHeart, FavoritesSwitch } from "@/hooks/use-library-favorites";
 import { msg, useT } from "@/i18n";
 
 type ClassSummary = {
@@ -118,6 +119,9 @@ export function ClassListPage({
   const [search, setSearch] = useState("");
   const [activeCategory, setActiveCategory] = useState<string | null>(null);
   const [sort, setSort] = useState<ClassSort>("unlocked");
+  const favorites = useLibraryFavorites("class");
+  const [favoritesOnly, setFavoritesOnly] = useState(false);
+  const favoriteCount = classes.filter((c) => favorites.favoriteIds.has(c.id)).length;
 
   // Chips are derived from whatever categories actually exist rather than a
   // hardcoded list -- see classes.category in shared/schema.ts.
@@ -126,12 +130,16 @@ export function ClassListPage({
   ).sort();
   const filteredClasses = classes
     .filter((c) => {
+      if (favoritesOnly && !favorites.favoriteIds.has(c.id)) return false;
       if (activeCategory && c.category !== activeCategory) return false;
       if (!search.trim()) return true;
       const q = search.trim().toLowerCase();
       return c.name.toLowerCase().includes(q) || (c.description ?? "").toLowerCase().includes(q);
     })
     .sort((a, b) => {
+      // Favorites first, whatever the sort (2026-12-28).
+      const af = favorites.orderBy.has(a.id);
+      if (af !== favorites.orderBy.has(b.id)) return af ? -1 : 1;
       if (sort === "unlocked") {
         // Unlocked classes first; within each group, newest first -- id is
         // a reliable stand-in for createdAt ordering (serial PK).
@@ -317,6 +325,15 @@ export function ClassListPage({
               ))}
             </div>
           </div>
+          {!favorites.failed && (
+            <FavoritesSwitch
+              favoritesOnly={favoritesOnly}
+              onChange={setFavoritesOnly}
+              count={favoriteCount}
+              label={t("Which classes to show")}
+              testIdPrefix="button-classes"
+            />
+          )}
           {categories.length > 0 && (
             <div className="flex flex-wrap gap-1.5">
               <button
@@ -352,7 +369,11 @@ export function ClassListPage({
       )}
 
       {classes.length > 0 && filteredClasses.length === 0 && (
-        <p className="py-8 text-center text-sm text-muted-foreground">{t("No classes match your search.")}</p>
+        <p className="py-8 text-center text-sm text-muted-foreground" data-testid="text-no-class-match">
+          {favoritesOnly && favoriteCount === 0
+            ? t("No favorites yet. Tap the heart on a class to keep it here.")
+            : t("No classes match your search.")}
+        </p>
       )}
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -363,6 +384,14 @@ export function ClassListPage({
                 <div className="flex items-start justify-between gap-2">
                   <p className="font-display text-xl font-bold uppercase tracking-wide">{c.name}</p>
                   <div className="flex shrink-0 items-center gap-1.5">
+                    {!favorites.failed && (
+                      <FavoriteHeart
+                        name={c.name}
+                        on={favorites.favoriteIds.has(c.id)}
+                        onToggle={() => favorites.toggle(c.id)}
+                        testId={`button-favorite-class-${c.id}`}
+                      />
+                    )}
                     {c.isDraft && (
                       <Badge variant="secondary" className="text-[10px]">
                         {t("DRAFT")}

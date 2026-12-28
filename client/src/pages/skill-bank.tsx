@@ -9,7 +9,7 @@ import { ExerciseOwnershipBadge } from "@/components/exercise-ownership-badge";
 import { SkillFaultThresholdsDialog } from "@/components/skill-fault-thresholds-dialog";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { apiRequest, getJson } from "@/lib/queryClient";
-import { Plus, Trash2, Target, Search, Video, SlidersHorizontal, Star, Clock, Lock } from "lucide-react";
+import { Plus, Trash2, Target, Search, Video, SlidersHorizontal, Clock, Lock } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { SkillExerciseWithOwnership } from "@/lib/skill-types";
 import { SKILL_TYPES } from "@/lib/skill-taxonomy";
@@ -24,6 +24,8 @@ import {
 import { toast } from "sonner";
 import { ApiError } from "@/lib/queryClient";
 import { ReadFailed } from "@/components/read-failed";
+import { useLibraryFavorites, FavoriteHeart, FavoritesSwitch } from "@/hooks/use-library-favorites";
+import { orderProgramsForLibrary } from "@/lib/library-program-order";
 import { useT } from "@/i18n";
 
 /** Skill Bank list -- deliberately separate from ExerciseBankPage, its own
@@ -69,7 +71,9 @@ export function SkillBankPage({
     [allRows, hiddenOnly],
   );
 
-  const canFavorite = apiBase === "/api/coach";
+  // Recently-used is the coach's own history; the heart is everybody's (2026-12-28).
+  const hasRecentlyUsed = apiBase === "/api/coach";
+  const favorites = useLibraryFavorites("skill-exercise");
 
   const [search, setSearch] = useState("");
   // Sport is now the top-level accordion axis (single-select) instead of a
@@ -135,7 +139,7 @@ export function SkillBankPage({
       const matchesSport = !activeSport || (sk.sports ?? []).includes(activeSport);
       const matchesSkillType = skillTypeFilter.size === 0 || skillTypeFilter.has(sk.skillType);
       const matchesOwner = ownerFilter.size === 0 || ownerFilter.has(sk.ownerLabel);
-      const matchesFavorite = !favoritesOnly || !!sk.isFavorite;
+      const matchesFavorite = !favoritesOnly || favorites.favoriteIds.has(sk.id);
       const matchesRecentlyUsed = !recentlyUsedOnly || sk.lastUsedAt != null;
       return (
         matchesSearch &&
@@ -146,18 +150,23 @@ export function SkillBankPage({
         matchesRecentlyUsed
       );
     });
-  }, [skills, search, activeSport, skillTypeFilter, ownerFilter, favoritesOnly, recentlyUsedOnly]);
+  }, [skills, search, activeSport, skillTypeFilter, ownerFilter, favoritesOnly, favorites.favoriteIds, recentlyUsedOnly]);
 
   // Only reorders (never re-filters) -- see exercise-bank.tsx's identical
   // comment on its own displayed useMemo.
   const displayed = useMemo(() => {
-    if (!recentlyUsedOnly) return filtered;
+    // Favorites first, then A to Z.
+    if (!recentlyUsedOnly) return orderProgramsForLibrary(filtered, favorites.orderBy, false);
     return [...filtered].sort((a, b) => {
       const at = a.lastUsedAt ? new Date(a.lastUsedAt).getTime() : 0;
       const bt = b.lastUsedAt ? new Date(b.lastUsedAt).getTime() : 0;
       return bt - at;
     });
-  }, [filtered, recentlyUsedOnly]);
+  }, [filtered, recentlyUsedOnly, favorites.orderBy]);
+  const favoriteCount = useMemo(
+    () => skills.filter((s) => favorites.favoriteIds.has(s.id)).length,
+    [skills, favorites.favoriteIds],
+  );
 
   const deleteMutation = useMutation({
     mutationFn: async (id: number) => {
@@ -180,14 +189,6 @@ export function SkillBankPage({
       toast.success(t("Skill drill restored to the library"));
     },
     onError: (err: ApiError) => toast.error(err.message ? t(err.message) : t("Could not restore skill drill")),
-  });
-
-  const favoriteMutation = useMutation({
-    mutationFn: async ({ id, next }: { id: number; next: boolean }) => {
-      await apiRequest(next ? "POST" : "DELETE", `${apiBase}/skill-exercises/${id}/favorite`);
-    },
-    onSuccess: () => qc.invalidateQueries({ queryKey: [`${apiBase}/skill-exercises`] }),
-    onError: () => toast.error(t("Couldn't update favorite")),
   });
 
   const isBrowsing = !search.trim();
@@ -230,22 +231,17 @@ export function SkillBankPage({
             className="pl-9"
           />
         </div>
-        {canFavorite && (
+        {!favorites.failed && (
+          <FavoritesSwitch
+            favoritesOnly={favoritesOnly}
+            onChange={setFavoritesOnly}
+            count={favoriteCount}
+            label={t("Which skill drills to show")}
+            testIdPrefix="button-skill-drills"
+          />
+        )}
+        {hasRecentlyUsed && (
           <div className="flex flex-wrap gap-1.5">
-            <button
-              type="button"
-              onClick={() => setFavoritesOnly((v) => !v)}
-              aria-pressed={favoritesOnly}
-              className={cn(
-                "flex items-center gap-1 rounded-full border px-2.5 py-1 text-xs font-medium transition-colors",
-                favoritesOnly
-                  ? "border-amber-500 bg-amber-500/15 text-amber-400"
-                  : "border-border text-muted-foreground hover:border-amber-500/50 hover:text-amber-400",
-              )}
-            >
-              <Star className={cn("h-3.5 w-3.5", favoritesOnly && "fill-amber-400")} />
-              {t("Favorites")}
-            </button>
             <button
               type="button"
               onClick={() => setRecentlyUsedOnly((v) => !v)}
@@ -352,20 +348,14 @@ export function SkillBankPage({
               <CardContent className="flex flex-1 flex-col gap-3 p-4">
                 <div className="flex items-start justify-between gap-2">
                   <div className="flex min-w-0 items-start gap-1.5">
-                    {canFavorite && (
-                      <button
-                        type="button"
-                        aria-label={sk.isFavorite ? t("Unfavorite {name}", { name: t.exercise(sk.name) }) : t("Favorite {name}", { name: t.exercise(sk.name) })}
-                        aria-pressed={!!sk.isFavorite}
-                        onClick={(e) => {
-                          e.preventDefault();
-                          e.stopPropagation();
-                          favoriteMutation.mutate({ id: sk.id, next: !sk.isFavorite });
-                        }}
-                        className="mt-0.5 shrink-0 text-muted-foreground hover:text-amber-400"
-                      >
-                        <Star className={cn("h-4 w-4", sk.isFavorite && "fill-amber-400 text-amber-400")} />
-                      </button>
+                    {!favorites.failed && (
+                      <FavoriteHeart
+                        name={t.exercise(sk.name)}
+                        on={favorites.favoriteIds.has(sk.id)}
+                        onToggle={() => favorites.toggle(sk.id)}
+                        testId={`button-favorite-skill-drill-${sk.id}`}
+                        className="-ml-1 -mt-0.5"
+                      />
                     )}
                     <div className="min-w-0">
                       <p className="font-semibold leading-tight">{t.exercise(sk.name)}</p>

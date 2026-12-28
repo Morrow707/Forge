@@ -7863,5 +7863,9 @@
   "Search skill programs": "Buscar programas de habilidades",
   "Which skill programs to show": "Qué programas de habilidades mostrar",
   "No favorites yet. Tap the heart on a skill program to keep it here.": "Aún no hay favoritos. Toca el corazón de un programa de habilidades para guardarlo aquí.",
-  "No skill programs match \"{search}\".": "Ningún programa de habilidades coincide con \"{search}\"."
+  "No skill programs match \"{search}\".": "Ningún programa de habilidades coincide con \"{search}\".",
+  "Which exercises to show": "Qué ejercicios mostrar",
+  "Which skill drills to show": "Qué ejercicios de habilidad mostrar",
+  "Which classes to show": "Qué clases mostrar",
+  "No favorites yet. Tap the heart on a class to keep it here.": "Aún no hay favoritos. Toca el corazón de una clase para guardarla aquí."
 }

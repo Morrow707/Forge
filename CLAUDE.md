@@ -9741,5 +9741,14 @@ knows Smith Machine, Safety Squat Bar, Flywheel, GHD, Stability Ball, Slider, Hu
   **Skill programs have the same thing (2026-12-28):** table `skill_program_favorites`, `GET /api/skill-program-favorites`,
   `PUT /api/skill-program-favorites/:skillProgramId` (same file, library = `getVisibleSkillProgramsForCoach`), and
   `skill-program-list.tsx` has the heart, the All / Favorites switch, favorites first then A to Z, and a search box
-  (name and description; it had none). Checked in a phone-sized browser as the local demo coach. The exercise bank
-  still has no program-style heart.
+  (name and description; it had none). Checked in a phone-sized browser as the local demo coach. The Exercise Bank, the Skill Bank and both
+  Classes pages got it the same day (Scott: "do the favorites tab for everything"): one shared hook and two
+  components in `client/src/hooks/use-library-favorites.tsx` (heart, All / Favorites switch, order by the hearts as
+  they stood at open), `GET /api/{exercise,skill-exercise,class}-favorites` -> `{ids}` and `PUT .../:itemId` in
+  `server/program-favorites.ts` for athlete, coach and admin, only on an item the person's own library lists.
+  Exercises and skill drills reuse the old coach-only star's tables (`favorite_exercises`,
+  `favorite_skill_exercises`; `coach_id` is simply the person), so a coach's old stars are their hearts and the
+  pickers' `isFavorite` still reads them; classes use the new `class_favorites`. Banks: favorites first, then A to Z
+  (they were newest first). Classes: favorites first, then the sort the page already offers. A Free Agent has no
+  Skill Bank page (a stub since before this), so there is nothing there to mark. Checked in a phone-sized browser on
+  a local server as coach, Free Agent and admin.

@@ -24,6 +24,7 @@ import { cn } from "@/lib/utils";
 import { todayIso } from "@/lib/local-date";
 import { CLASS_PRICING_LINE } from "@shared/class-pricing-rule";
 
+import { useLibraryFavorites, FavoriteHeart, FavoritesSwitch } from "@/hooks/use-library-favorites";
 import { msg, useT } from "@/i18n";
 type EnrolledClass = {
   classId: number;
@@ -124,6 +125,17 @@ export default function AthleteClasses() {
   const [search, setSearch] = useState("");
   const [activeCategory, setActiveCategory] = useState<string | null>(null);
   const [sort, setSort] = useState<ClassSort>("unlocked");
+  // Hearts (2026-12-28): one set for the athlete's own classes and the catalog below them.
+  const favorites = useLibraryFavorites("class");
+  const [favoritesOnly, setFavoritesOnly] = useState(false);
+  const favoriteCount =
+    myClasses.filter((c) => favorites.favoriteIds.has(c.classId)).length +
+    catalog.filter((c) => !enrolledIds.has(c.id) && favorites.favoriteIds.has(c.id)).length;
+  // The athlete's own classes: favorites first, the rest in the order they came.
+  const shownMyClasses = [
+    ...myClasses.filter((c) => favorites.orderBy.has(c.classId)),
+    ...myClasses.filter((c) => !favorites.orderBy.has(c.classId)),
+  ].filter((c) => !favoritesOnly || favorites.favoriteIds.has(c.classId));
 
   const unenrolledCatalog = catalog.filter((c) => !enrolledIds.has(c.id));
   const categories = Array.from(
@@ -131,12 +143,16 @@ export default function AthleteClasses() {
   ).sort();
   const filteredCatalog = unenrolledCatalog
     .filter((c) => {
+      if (favoritesOnly && !favorites.favoriteIds.has(c.id)) return false;
       if (activeCategory && c.category !== activeCategory) return false;
       if (!search.trim()) return true;
       const q = search.trim().toLowerCase();
       return c.name.toLowerCase().includes(q) || (c.description ?? "").toLowerCase().includes(q);
     })
     .sort((a, b) => {
+      // Favorites first, then the athlete's own sport, whatever the sort.
+      const af = favorites.orderBy.has(a.id);
+      if (af !== favorites.orderBy.has(b.id)) return af ? -1 : 1;
       // The athlete's own sport first, whatever the sort (Scott, 2026-10-04).
       if (!!a.forYourSport !== !!b.forYourSport) return a.forYourSport ? -1 : 1;
       if (sort === "unlocked") {
@@ -167,6 +183,22 @@ export default function AthleteClasses() {
   return (
     <AppShell title={t("Classes")}>
       <div className="space-y-8">
+        {!favorites.failed && myClasses.length + catalog.length > 0 && (
+          <div className="space-y-2">
+            <FavoritesSwitch
+              favoritesOnly={favoritesOnly}
+              onChange={setFavoritesOnly}
+              count={favoriteCount}
+              label={t("Which classes to show")}
+              testIdPrefix="button-classes"
+            />
+            {favoritesOnly && favoriteCount === 0 && (
+              <p className="text-sm text-muted-foreground" data-testid="text-no-class-match">
+                {t("No favorites yet. Tap the heart on a class to keep it here.")}
+              </p>
+            )}
+          </div>
+        )}
         <div>
           <h2 className="mb-3 font-display text-lg font-bold uppercase tracking-wide text-muted-foreground">
             {t("My Classes")}
@@ -213,7 +245,7 @@ export default function AthleteClasses() {
             </Card>
           )}
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {myClasses.map((c) => (
+            {shownMyClasses.map((c) => (
               <Card
                 key={c.classId}
                 className="flex cursor-pointer flex-col overflow-hidden transition-colors hover:border-primary/50"
@@ -225,6 +257,15 @@ export default function AthleteClasses() {
                 <CardContent className="flex flex-1 flex-col gap-3 p-5">
                   <div className="flex items-start justify-between gap-2">
                     <p className="font-display text-xl font-bold uppercase tracking-wide">{c.name}</p>
+                    {!favorites.failed && (
+                      <FavoriteHeart
+                        name={c.name}
+                        on={favorites.favoriteIds.has(c.classId)}
+                        onToggle={() => favorites.toggle(c.classId)}
+                        testId={`button-favorite-class-${c.classId}`}
+                        className="ml-auto"
+                      />
+                    )}
                     {c.completedAt && (
                       <span title={t("Class completed")}>
                         <Trophy className="h-5 w-5 shrink-0 fill-amber-400 text-amber-400" />
@@ -360,6 +401,15 @@ export default function AthleteClasses() {
                   <CardContent className="flex flex-1 flex-col gap-3 p-5">
                     <div className="flex items-start justify-between gap-2">
                       <p className="font-display text-xl font-bold uppercase tracking-wide">{c.name}</p>
+                      {!favorites.failed && (
+                        <FavoriteHeart
+                          name={c.name}
+                          on={favorites.favoriteIds.has(c.id)}
+                          onToggle={() => favorites.toggle(c.id)}
+                          testId={`button-favorite-class-${c.id}`}
+                          className="ml-auto"
+                        />
+                      )}
                       {c.fullAccess ? (
                         <Badge variant="success" className="shrink-0 gap-1 text-[10px]">
                           <Unlock className="h-2.5 w-2.5" />

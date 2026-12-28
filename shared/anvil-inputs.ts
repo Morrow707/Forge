@@ -210,6 +210,8 @@ export const NOT_A_SIGNAL_TABLE: Record<string, string> = {
     "A person's own heart on a program in their library (server/program-favorites.ts). A bookmark for finding a program again, not anything the athlete did or measured.",
   skill_program_favorites:
     "A person's own heart on a skill program in their library (server/program-favorites.ts). A bookmark for finding a skill program again, not anything the athlete did or measured.",
+  class_favorites:
+    "A person's own heart on a class in their library (server/program-favorites.ts). A bookmark for finding a class again, not anything the athlete did or measured.",
   // A COACH'S OWN QUESTIONS (2026-11-19). Free-form answers to questions each program writes for
   // itself, worded differently on every roster and reworded at will; nothing compares across
   // athletes or across time, so there is no signal to read.

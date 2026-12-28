@@ -11,7 +11,7 @@ import { ConfirmDialog } from "@/components/confirm-dialog";
 import { SwipeableRow } from "@/components/swipeable-row";
 import { apiRequest, getJson } from "@/lib/queryClient";
 import { cn } from "@/lib/utils";
-import { Plus, Trash2, Dumbbell, Search, Video, Stethoscope, Star, Clock, ChevronDown } from "lucide-react";
+import { Plus, Trash2, Dumbbell, Search, Video, Stethoscope, Clock, ChevronDown } from "lucide-react";
 import type { ExerciseWithOwnership } from "@/lib/exercise-types";
 import {
   MOVEMENT_TYPES,
@@ -48,6 +48,8 @@ import { ReadFailed } from "@/components/read-failed";
 import { exerciseMatchScore, searchExercises } from "@shared/exercise-search";
 import { roomAllows } from "@shared/exercise-needs";
 import { useEquipmentRoom } from "@/hooks/use-equipment-room";
+import { useLibraryFavorites, FavoriteHeart, FavoritesSwitch } from "@/hooks/use-library-favorites";
+import { orderProgramsForLibrary } from "@/lib/library-program-order";
 import { useT } from "@/i18n";
 
 const CATEGORIES = [
@@ -102,10 +104,10 @@ export function ExerciseBankPage({
     () => allRows.filter((e) => (hiddenOnly ? e.retiredAt != null : e.retiredAt == null)),
     [allRows, hiddenOnly],
   );
-  // Admin's Forge-library browse doesn't get favoriting/recently-used --
-  // both are a coach's own shortlist/history for building their programs
-  // faster, not concepts that apply to curating the shared library.
-  const canFavorite = apiBase === "/api/coach";
+  // Recently-used is a coach's own program-building history, so only the coach's bank has it.
+  // The heart is everybody's (2026-12-28): coach, Free Agent and admin each keep their own.
+  const hasRecentlyUsed = apiBase === "/api/coach";
+  const favorites = useLibraryFavorites("exercise");
 
   const [search, setSearch] = useState("");
   const [favoritesOnly, setFavoritesOnly] = useState(false);
@@ -213,7 +215,7 @@ export function ExerciseBankPage({
         sportFilter.size === 0 || (ex.sports ?? []).some((s) => sportFilter.has(s));
       const matchesOwner = ownerFilter.size === 0 || ownerFilter.has(ex.ownerLabel);
       const matchesCorrective = !correctivesOnly || ex.isCorrective;
-      const matchesFavorite = !favoritesOnly || !!ex.isFavorite;
+      const matchesFavorite = !favoritesOnly || favorites.favoriteIds.has(ex.id);
       const matchesRecentlyUsed = !recentlyUsedOnly || ex.lastUsedAt != null;
       const matchesRoom = !roomOnly || !room || roomAllows(ex, room);
       return (
@@ -251,6 +253,7 @@ export function ExerciseBankPage({
     ownerFilter,
     correctivesOnly,
     favoritesOnly,
+    favorites.favoriteIds,
     recentlyUsedOnly,
     roomOnly,
     room,
@@ -261,13 +264,21 @@ export function ExerciseBankPage({
   // instead of leaving them to scan the whole (still favorites-first)
   // default order for the ones with a real lastUsedAt.
   const displayed = useMemo(() => {
-    if (!recentlyUsedOnly) return search.trim() ? searchExercises(filtered, search) : filtered;
+    // Favorites first, then A to Z; a search keeps its best-answer-first order under the favorites.
+    if (!recentlyUsedOnly) {
+      const searching = !!search.trim();
+      return orderProgramsForLibrary(searching ? searchExercises(filtered, search) : filtered, favorites.orderBy, searching);
+    }
     return [...filtered].sort((a, b) => {
       const at = a.lastUsedAt ? new Date(a.lastUsedAt).getTime() : 0;
       const bt = b.lastUsedAt ? new Date(b.lastUsedAt).getTime() : 0;
       return bt - at;
     });
-  }, [filtered, recentlyUsedOnly, search]);
+  }, [filtered, recentlyUsedOnly, search, favorites.orderBy]);
+  const favoriteCount = useMemo(
+    () => exercises.filter((e) => favorites.favoriteIds.has(e.id)).length,
+    [exercises, favorites.favoriteIds],
+  );
 
   const deleteMutation = useMutation({
     mutationFn: async (id: number) => {
@@ -290,14 +301,6 @@ export function ExerciseBankPage({
       toast.success(t("Exercise restored to the library"));
     },
     onError: (err: ApiError) => toast.error(err.message ? t(err.message) : t("Could not restore exercise")),
-  });
-
-  const favoriteMutation = useMutation({
-    mutationFn: async ({ id, next }: { id: number; next: boolean }) => {
-      await apiRequest(next ? "POST" : "DELETE", `${apiBase}/exercises/${id}/favorite`);
-    },
-    onSuccess: () => qc.invalidateQueries({ queryKey: [`${apiBase}/exercises`] }),
-    onError: () => toast.error(t("Couldn't update favorite")),
   });
 
   const isBrowsing = !search.trim();
@@ -325,22 +328,17 @@ export function ExerciseBankPage({
             className="pl-9"
           />
         </div>
-        {canFavorite && (
+        {!favorites.failed && (
+          <FavoritesSwitch
+            favoritesOnly={favoritesOnly}
+            onChange={setFavoritesOnly}
+            count={favoriteCount}
+            label={t("Which exercises to show")}
+            testIdPrefix="button-exercises"
+          />
+        )}
+        {hasRecentlyUsed && (
           <div className="flex flex-wrap gap-1.5">
-            <button
-              type="button"
-              onClick={() => setFavoritesOnly((v) => !v)}
-              aria-pressed={favoritesOnly}
-              className={cn(
-                "flex items-center gap-1 rounded-full border px-2.5 py-1 text-xs font-medium transition-colors",
-                favoritesOnly
-                  ? "border-amber-500 bg-amber-500/15 text-amber-400"
-                  : "border-border text-muted-foreground hover:border-amber-500/50 hover:text-amber-400",
-              )}
-            >
-              <Star className={cn("h-3.5 w-3.5", favoritesOnly && "fill-amber-400")} />
-              {t("Favorites")}
-            </button>
             <button
               type="button"
               onClick={() => setRecentlyUsedOnly((v) => !v)}
@@ -591,20 +589,14 @@ export function ExerciseBankPage({
                 <CardContent className="flex flex-1 flex-col gap-3 p-4">
                   <div className="flex items-start justify-between gap-2">
                     <div className="flex min-w-0 items-start gap-1.5">
-                      {canFavorite && (
-                        <button
-                          type="button"
-                          aria-label={ex.isFavorite ? t("Unfavorite {name}", { name: t.exercise(ex.name) }) : t("Favorite {name}", { name: t.exercise(ex.name) })}
-                          aria-pressed={!!ex.isFavorite}
-                          onClick={(e) => {
-                            e.preventDefault();
-                            e.stopPropagation();
-                            favoriteMutation.mutate({ id: ex.id, next: !ex.isFavorite });
-                          }}
-                          className="mt-0.5 shrink-0 text-muted-foreground hover:text-amber-400"
-                        >
-                          <Star className={cn("h-4 w-4", ex.isFavorite && "fill-amber-400 text-amber-400")} />
-                        </button>
+                      {!favorites.failed && (
+                        <FavoriteHeart
+                          name={t.exercise(ex.name)}
+                          on={favorites.favoriteIds.has(ex.id)}
+                          onToggle={() => favorites.toggle(ex.id)}
+                          testId={`button-favorite-exercise-${ex.id}`}
+                          className="-ml-1 -mt-0.5"
+                        />
                       )}
                       <div className="min-w-0">
                         <p className="font-semibold leading-tight">{t.exercise(ex.name)}</p>

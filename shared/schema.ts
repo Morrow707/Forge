@@ -5245,6 +5245,25 @@ export const classUnlockRuleEnum = pgEnum("class_unlock_rule", [
   "manual",
 ]);
 
+// A person's own heart on a class in their library (2026-12-28). Same rule as program_favorites:
+// never shared, changes nothing about the class, goes with the person or the class.
+export const classFavorites = pgTable(
+  "class_favorites",
+  {
+    id: serial("id").primaryKey(),
+    userId: integer("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    classId: integer("class_id")
+      .notNull()
+      .references(() => classes.id, { onDelete: "cascade" }),
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+  },
+  (table) => ({
+    pairIdx: uniqueIndex("class_favorites_pair_idx").on(table.userId, table.classId),
+  }),
+);
+
 export const classLessons = pgTable(
   "class_lessons",
   {

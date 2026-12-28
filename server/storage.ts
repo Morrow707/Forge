@@ -15223,6 +15223,16 @@ Hard rules, no exceptions:
   // wellness -- nothing here runs on a schedule, it's brought up to date
   // whenever an athlete's progress is actually read.
 
+  // The class ids an athlete is enrolled in, nothing else -- the class-favorites route's check of
+  // which classes are this athlete's to mark (server/program-favorites.ts). No progress recompute.
+  async getEnrolledClassIdsForAthlete(athleteId: number): Promise<number[]> {
+    const rows = await db
+      .select({ classId: classEnrollments.classId })
+      .from(classEnrollments)
+      .where(eq(classEnrollments.athleteId, athleteId));
+    return rows.map((r) => r.classId);
+  },
+
   // athleteId is used only to resolve whether THIS athlete has already
   // cleared each class's optional prerequisite -- the underlying catalog
   // (every Forge-official class) is the same for everyone.
