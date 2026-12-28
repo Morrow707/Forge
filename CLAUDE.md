@@ -9725,3 +9725,16 @@ knows Smith Machine, Safety Squat Bar, Flywheel, GHD, Stability Ball, Slider, Hu
   storage idea, not built: drop the per-exercise clip limits for a size limit, 1 GB free for a Free Agent, a program's
   pool shared by its roster (flat 5 GB or 5 GB plus 1 GB per athlete is undecided), $5 per extra 5 GB. Audit fix in the
   same push: es-toolkit 1.54.0, postcss-selector-parser 7.2.1.
+- **2026-12-28: PROGRAM FAVORITES, AND A PROGRAM WRITTEN FOR ONE ACCOUNT.** (1) Every program card has a heart
+  and the list has an All / Favorites switch under the search (`server/program-favorites.ts`, table
+  `program_favorites`, `GET /api/program-favorites`, `PUT /api/program-favorites/:programId`; athlete, coach, admin).
+  A heart is the person's own, only a program their own library lists can be marked, and it goes with the program.
+  The library opens favorites first, then A to Z (`client/src/lib/library-program-order.ts`; it was newest first);
+  the order follows the hearts as they stood when the library opened, and the hearts are asked from the server on
+  every open (the device's saved copy drew a new heart empty after a reload). Skill programs and the exercise bank
+  have no heart yet. (2) `server/seed-account-programs.ts` creates a hand-written program ONCE on a named account
+  (named by the SHA-256 of its email, never the address; `renamedFrom` renames it once). Used when the AI program
+  builder had no credit. A missing account or a refused create is logged, never thrown. (3) The nutrition page's
+  7-day bars no longer rise over their heading. Tests: `program-favorites.itest.ts`,
+  `a-program-is-made-for-one-account.itest.ts`, `library-program-order.test.ts`. Checked in a phone-sized browser as
+  a Free Agent; not on a phone, and not as a coach or admin in a browser.

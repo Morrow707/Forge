@@ -42,6 +42,7 @@ import {
   Heart,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { orderProgramsForLibrary } from "@/lib/library-program-order";
 import { ProgramPhotoImportDialog } from "@/components/program-photo-import-dialog";
 import { SelfSeasonAssignDialog } from "@/components/self-season-assign-dialog";
 import { ReadFailed } from "@/components/read-failed";
@@ -137,8 +138,15 @@ export function ProgramListPage({
     window.scrollTo({ top: 0 });
   }, [search]);
   // A person's own hearts (server/program-favorites.ts). Never anybody else's.
-  const { data: favoriteData, isError: favoritesFailed } = useQuery<{ programIds: number[] }>({
+  // Asked again every time the library opens: the app keeps a copy of answers on the device, and
+  // a copy from before a heart was tapped (here or on another device) would draw it empty.
+  const {
+    data: favoriteData,
+    isError: favoritesFailed,
+    isFetchedAfterMount: favoritesAreFresh,
+  } = useQuery<{ programIds: number[] }>({
     queryKey: ["/api/program-favorites"],
+    refetchOnMount: "always",
   });
   const favoriteIds = useMemo(() => new Set(favoriteData?.programIds ?? []), [favoriteData]);
   const [favoritesOnly, setFavoritesOnly] = useState(false);
@@ -163,10 +171,20 @@ export function ProgramListPage({
     },
     onSuccess: (data) => qc.setQueryData(["/api/program-favorites"], data),
   });
+  // Favorites lead the library, then A to Z. The order follows the hearts as they stood when the
+  // library was opened: a card tapped halfway down the list stays under the finger and is at the
+  // top the next time the library is opened.
+  const [favoritesAtOpen, setFavoritesAtOpen] = useState<ReadonlySet<number> | null>(null);
+  useEffect(() => {
+    if (favoriteData && favoritesAreFresh && favoritesAtOpen === null) {
+      setFavoritesAtOpen(new Set(favoriteData.programIds));
+    }
+  }, [favoriteData, favoritesAreFresh, favoritesAtOpen]);
   const shown = useMemo(() => {
     const matched = searchPrograms(programs, search);
-    return favoritesOnly ? matched.filter((p) => favoriteIds.has(p.id)) : matched;
-  }, [programs, search, favoritesOnly, favoriteIds]);
+    const ordered = orderProgramsForLibrary(matched, favoritesAtOpen ?? favoriteIds, search.trim() !== "");
+    return favoritesOnly ? ordered.filter((p) => favoriteIds.has(p.id)) : ordered;
+  }, [programs, search, favoritesOnly, favoriteIds, favoritesAtOpen]);
   const favoriteCount = useMemo(() => programs.filter((p) => favoriteIds.has(p.id)).length, [programs, favoriteIds]);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [name, setName] = useState("");
