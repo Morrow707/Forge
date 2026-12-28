@@ -920,6 +920,9 @@ export type ScaleBlendTrace = {
   /** Overwatch unlocked LiDAR on this take: nothing agreed with it and two or more independent
    *  rulers agreed with each other. The others decided the scale. */
   lidarSteppedOut?: boolean;
+  /** LiDAR stepped out because the other rulers, agreeing with each other, sat further from it
+   *  than this lift's `lidarOutvotedBeyond` (rather than because nothing agreed with it). */
+  lidarOutvoted?: boolean;
   /** What the take would have read had LiDAR led, on a take where overwatch unlocked it. */
   scaleIfLidarLed?: number;
   /** LiDAR had a reading and was the main ruler on this take (see LIDAR IS THE MAIN RULER). */
@@ -1269,6 +1272,15 @@ export function reconcileScaleEstimates(
    *  it shared while that became per-lift would have broken the link between a ruler's floor and
    *  the ceiling meant to mirror it. It can only ever make the agreement test stricter. */
   maxAgreementTolerance: number = MAX_SCALE_AGREEMENT_TOLERANCE,
+  /** THIS LIFT'S LINE FOR LETTING LIDAR GO WHEN THE OTHER RULERS OUTVOTE IT (2026-12-28). 0 is
+   *  off, which is every lift but the two that earned it. When two or more independent rulers
+   *  agree with each other and LiDAR sits further than this fraction from their blend, overwatch
+   *  unlocks LiDAR on that take: the others decide it and LiDAR is recorded as the outlier
+   *  (`lidarSteppedOut`, `scaleIfLidarLed`). The old unlock needed NO ruler inside LiDAR's 40%
+   *  agreement window, so on 2026-12-28 a LiDAR read 20 to 30% from five rulers that agreed with
+   *  each other still led every squat. Per lift on purpose: on the single-arm row LiDAR is the
+   *  better ruler and the same line at 0.2 takes its 33 LiDAR sets from 8.0% to 11.4%. */
+  lidarOutvotedBeyond: number = 0,
 ): ScaleVerdict {
   const usable = estimates.filter((e) => Number.isFinite(e.scale) && e.scale > 0);
   if (usable.length === 0) {
@@ -1416,7 +1428,12 @@ export function reconcileScaleEstimates(
     const withLidar = ranked.filter(
       (other) => other === lidarLead || scalesAgree(lidarLead, other, agreementTolerance(lidarLead, other, maxAgreementTolerance)),
     );
-    if (withLidar.length === 1 && withoutLidar?.corroborated && withoutLidar.scale != null) {
+    const outvoted =
+      lidarOutvotedBeyond > 0 &&
+      withoutLidar?.corroborated === true &&
+      withoutLidar.scale != null &&
+      Math.abs(lidarLead.scale / withoutLidar.scale - 1) > lidarOutvotedBeyond;
+    if ((withLidar.length === 1 || outvoted) && withoutLidar?.corroborated && withoutLidar.scale != null) {
       return {
         ...withoutLidar,
         outliers: [
@@ -1433,6 +1450,7 @@ export function reconcileScaleEstimates(
               lidarSteppedOut: true,
               lidarLed: false,
               scaleIfLidarLed: lidarLead.scale,
+              ...(outvoted && withLidar.length > 1 ? { lidarOutvoted: true } : {}),
             }
           : undefined,
       };

@@ -210,8 +210,9 @@ export function liveX1000(row: LedgerRow, patch: LedgerSettingsPatch = {}, opts:
   // AN EARNED PLATE IS NOT OUTVOTED (round thirty-nine): see plate-earns-its-vote.ts, which the bar
   // tracker calls with the same inputs. A row records whether its plate rode with the hands.
   const voters = withBodyModel.map((c) => ({ source: c.source, scale: c.scaleX1000 / 1000, uncertaintyFraction: uncertaintyOf(c.source) }));
-  const verdict = reconcileScaleEstimates(voters as ScaleEstimate[]);
-  const plateFree = voters.some((v) => v.source === "plate") ? reconcileScaleEstimates(voters.filter((v) => v.source !== "plate") as ScaleEstimate[]).scale : null;
+  const outvotedBeyond = cameraTunablesFor(row.exercise, romBucketForExercise(row.exercise)).values.lidarOutvotedBeyond;
+  const verdict = reconcileScaleEstimates(voters as ScaleEstimate[], undefined, outvotedBeyond);
+  const plateFree = voters.some((v) => v.source === "plate") ? reconcileScaleEstimates(voters.filter((v) => v.source !== "plate") as ScaleEstimate[], undefined, outvotedBeyond).scale : null;
   const joined = joinEarnedPlate({
     voters,
     agreedSources: verdict.agreedSources,

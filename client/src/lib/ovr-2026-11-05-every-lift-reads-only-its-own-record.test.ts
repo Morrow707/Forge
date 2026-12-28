@@ -190,7 +190,7 @@ describe("the 2026-11-05 export replays through each lift's own record", () => {
     expect(own.values.driveOnsetFraction).toBe(0);
     expect(own.sources.driveOnsetFraction).toBe("fitted");
     expect(own.values.velocitySmoothingMs).toBe(VELOCITY_SMOOTHING_MS);
-    expect(Object.keys(FITTED_OVERRIDES["Romanian Deadlift"]).sort()).toEqual(["biacromialToleranceFraction", "body3DCorrectedUncertainty", "depthRulerUncertainty", "driveOnsetFraction", "earnedPlateJoins", "maxArmLengthMismatch", "maxPeakToMeanRatio", "plateFirstLookInput", "plateOverHandsDisputeGrips"]); // the two hand checks since round thirty-eight, the earned plate since thirty-nine
+    expect(Object.keys(FITTED_OVERRIDES["Romanian Deadlift"]).sort()).toEqual(["biacromialToleranceFraction", "body3DCorrectedUncertainty", "depthRulerUncertainty", "driveOnsetFraction", "earnedPlateJoins", "lidarOutvotedBeyond", "maxArmLengthMismatch", "maxPeakToMeanRatio", "plateFirstLookInput", "plateOverHandsDisputeGrips"]); // the two hand checks since round thirty-eight, the earned plate since thirty-nine
     const s = OVR_ROMANIAN_DEADLIFT_2026_11_05.sensor.reported;
     const m = replay(byId(RDL));
     expect(m.meanVelocityMps! / s.meanVelocityMps - 1).toBeCloseTo(0.161, 2);
@@ -226,8 +226,8 @@ describe("the 2026-11-05 export replays through each lift's own record", () => {
   it("the RDL's scale was +3.6% over its eight pulls; the shoulder floor step (0.3, round eighteen, RULE #7) reads it -0.4%", () => {
     const row = ledgerRow("2026-11-05-romanian-deadlift");
     expect(row.reportedRomCm).toBe(63.4);
-    expect(row.liveErrorPct).toBeCloseTo(-1.63, 1); // -1.63 at the shoulder floor 0.15 (round forty-six, 2026-12-28); -1.91 at the depth ruler 0.28 (round forty-two until 2026-12-21, withdrawn); -2.15 at the shoulder floor 0.16 (round thirty-nine); -2.60 at the learned ruler trust (round thirty-eight); -4.33 at the 3D-pose 0.13 (round thirty-four); -3.68 at 0.14 (round thirty); -3.02 at 0.15 (round twenty-five set 4);-0.39 at 0.3; +0.23 at the 0.28 floor (round twenty-three); -2.36 with the 3D-pose 0.16 (round twenty-five); -2.69 at 0.155 (its set 3)
-    expect(cameraTunablesFor("Romanian Deadlift", "deadlift").values.biacromialToleranceFraction).toBe(0.15); // 0.16 until round forty-six (2026-12-28), 0.17 until round thirty-nine, 0.28 until round thirty-eight, 0.3 until round twenty-three
+    expect(row.liveErrorPct).toBeCloseTo(-2.15, 1); // -1.63 at the shoulder floor 0.15 (2026-12-28, withdrawn the same day); -1.91 at the depth ruler 0.28 (round forty-two until 2026-12-21, withdrawn); -2.15 at the shoulder floor 0.16 (round thirty-nine); -2.60 at the learned ruler trust (round thirty-eight); -4.33 at the 3D-pose 0.13 (round thirty-four); -3.68 at 0.14 (round thirty); -3.02 at 0.15 (round twenty-five set 4);-0.39 at 0.3; +0.23 at the 0.28 floor (round twenty-three); -2.36 with the 3D-pose 0.16 (round twenty-five); -2.69 at 0.155 (its set 3)
+    expect(cameraTunablesFor("Romanian Deadlift", "deadlift").values.biacromialToleranceFraction).toBe(0.16); // 0.15 for a few hours on 2026-12-28, withdrawn; 0.17 until round thirty-nine, 0.28 until round thirty-eight, 0.3 until round twenty-three
     expect(cameraTunablesFor("Romanian Deadlift", "deadlift").sources.biacromialToleranceFraction).toBe("fitted");
   });
 

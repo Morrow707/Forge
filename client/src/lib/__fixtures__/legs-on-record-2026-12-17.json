@@ -1,5 +1,5 @@
 {
-  "note": "Round forty-two (2026-12-17): the leg takes' replayed reps, range and speeds, and the leg lifts' own settings. Pinned by the-legs-hold-until-they-are-filmed-again.test.ts. Re-record only with the change that moves them, and say which take moved and by how much. boxJumps: each 12-17 box jump set's jumps onto the 30in box (cm), replayed with the landing gate armed. Re-recorded 2026-12-22: Back Squat and Romanian Deadlift gained plateFirstLookInput 480 (the plate reader's first look at the saved clip; the plate's reading is recorded only on both lifts, so no take's reps, range, mean or peak moved). Re-recorded 2026-12-28 (round forty-six): Back Squat biacromialToleranceFraction 0.2 -> 0.21 and Romanian Deadlift biacromialToleranceFraction 0.16 -> 0.15, both scale settings passed by the step gate; a pinned take replays at the scale it shipped with, so no take's reps, range, mean or peak moved.",
+  "note": "Round forty-two (2026-12-17): the leg takes' replayed reps, range and speeds, and the leg lifts' own settings. Pinned by the-legs-hold-until-they-are-filmed-again.test.ts. Re-record only with the change that moves them, and say which take moved and by how much. boxJumps: each 12-17 box jump set's jumps onto the 30in box (cm), replayed with the landing gate armed. Re-recorded 2026-12-22: Back Squat and Romanian Deadlift gained plateFirstLookInput 480 (the plate reader's first look at the saved clip; the plate's reading is recorded only on both lifts, so no take's reps, range, mean or peak moved). Re-recorded 2026-12-28 (round forty-six): Back Squat biacromialToleranceFraction 0.2 -> 0.21 and Romanian Deadlift biacromialToleranceFraction 0.16 -> 0.15, both scale settings passed by the step gate; a pinned take replays at the scale it shipped with, so no take's reps, range, mean or peak moved. Settings re-recorded later on 2026-12-28: lidarOutvotedBeyond 0.1 on the squat and the RDL (overwatch lets LiDAR go when the other rulers outvote it), and the RDL's shoulder floor back at 0.16 (the 0.15 step withdrawn).",
   "takes": {
     "2026-12-17-back-squat-set-1": {
       "reps": 5,
@@ -65,18 +65,20 @@
       "velocitySmoothingMs": 130,
       "speedLineFit": 1,
       "driveDistanceFromRaw": 1,
-      "plateFirstLookInput": 480
+      "plateFirstLookInput": 480,
+      "lidarOutvotedBeyond": 0.1
     },
     "Romanian Deadlift": {
       "depthRulerUncertainty": 0.3,
       "driveOnsetFraction": 0,
       "maxPeakToMeanRatio": 1.66,
-      "biacromialToleranceFraction": 0.15,
+      "biacromialToleranceFraction": 0.16,
       "body3DCorrectedUncertainty": 0.09,
       "maxArmLengthMismatch": 0.15,
       "plateOverHandsDisputeGrips": 0.08,
       "earnedPlateJoins": 1,
-      "plateFirstLookInput": 480
+      "plateFirstLookInput": 480,
+      "lidarOutvotedBeyond": 0.1
     },
     "Box Jump": {
       "boxRulerUncertainty": 0.07,

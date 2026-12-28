@@ -123,6 +123,10 @@ export type CameraTunables = {
    *  away); it did not choose the number, which is the width every take used before any floor
    *  existed. Verified inert on all four 2026-10-19 takes -- each sat at the natural tolerance. */
   maxScaleAgreementTolerance: number;
+  /** How far LiDAR may sit from the blend of the other rulers, when two or more of them agree
+   *  with each other, before overwatch unlocks it on that take. 0 is off. See
+   *  `reconcileScaleEstimates`. Added 2026-12-28; on for Back Squat and Romanian Deadlift only. */
+  lidarOutvotedBeyond: number;
   /** The 3D body ruler's uncertainty once the skeleton has been corrected by a stated height.
    *
    *  FITTED ON SEVEN SENSOR-PAIRED BENCHES, 2026-09-30 (`260d479b`), and named in CLAUDE.md as
@@ -313,6 +317,7 @@ export const SHARED_CAMERA_TUNABLES: Readonly<CameraTunables> = Object.freeze({
   maxShoulderSpanSpread: 0.4, // MAX_SHOULDER_SPAN_SPREAD
   biacromialToleranceFraction: 0.2, // BIACROMIAL_TOLERANCE_FRACTION
   maxScaleAgreementTolerance: 0.4, // MAX_SCALE_AGREEMENT_TOLERANCE
+  lidarOutvotedBeyond: 0, // off
   body3DCorrectedUncertainty: 0.2, // BODY_3D_CORRECTED_UNCERTAINTY
   velocitySmoothingMs: 165, // VELOCITY_SMOOTHING_MS
   edgeOversizedAmplitudeRatio: 1.6, // EDGE_OVERSIZED_AMPLITUDE_RATIO
@@ -491,8 +496,8 @@ export const FITTED_OVERRIDES: Record<string, Partial<CameraTunables>> = {
   // SCALE numbers (ruler uncertainties) survive 2026-11-05; every VELOCITY number fitted before
   // it was fitted on the lowering and is gone -- see VELOCITY_OVERRIDES_REMOVED_2026_11_05 and
   // the-concentric-is-the-way-up.test.ts.
-  "Romanian Deadlift": { depthRulerUncertainty: 0.3, driveOnsetFraction: 0, maxPeakToMeanRatio: 1.66, biacromialToleranceFraction: 0.15, body3DCorrectedUncertainty: 0.09, maxArmLengthMismatch: 0.15, plateOverHandsDisputeGrips: 0.08, earnedPlateJoins: 1, plateFirstLookInput: 480 },
-  "Back Squat": { heightRulerUncertainty: 0.18, biacromialToleranceFraction: 0.21, depthRulerUncertainty: 0.8, driveOnsetFraction: 0.01, velocitySmoothingMs: 130, speedLineFit: 1, driveDistanceFromRaw: 1, plateFirstLookInput: 480 },
+  "Romanian Deadlift": { depthRulerUncertainty: 0.3, driveOnsetFraction: 0, maxPeakToMeanRatio: 1.66, biacromialToleranceFraction: 0.16, body3DCorrectedUncertainty: 0.09, lidarOutvotedBeyond: 0.1, maxArmLengthMismatch: 0.15, plateOverHandsDisputeGrips: 0.08, earnedPlateJoins: 1, plateFirstLookInput: 480 },
+  "Back Squat": { heightRulerUncertainty: 0.18, biacromialToleranceFraction: 0.21, depthRulerUncertainty: 0.8, lidarOutvotedBeyond: 0.1, driveOnsetFraction: 0.01, velocitySmoothingMs: 130, speedLineFit: 1, driveDistanceFromRaw: 1, plateFirstLookInput: 480 },
   "Box Jump": { boxRulerUncertainty: 0.07, heightRulerUncertainty: 0.05, body3DCorrectedUncertainty: 0.2 },
   "Pendlay Row": { depthRulerUncertainty: 0.6 },
   "Dumbbell Shoulder Press": {
@@ -625,6 +630,11 @@ export const FITTED_OVERRIDE_EVIDENCE: Record<string, string> = {
     "about -0.1%, peak -7.3%. Set 1 is unchanged (its box ruler stepped out of the cluster). 0.08 is " +
     "the next step. No box-jump ledger row exists yet; the next filmed box jump is its test.",
   "Back Squat":
+    "2026-12-28, later the same day, lidarOutvotedBeyond 0.1: LiDAR led all four of the day's squats 20 to 30% from five rulers that agreed with each " +
+    "other (set 3: LiDAR 2.68, the others 3.61 to 4.35), because the unlock needed NO ruler inside LiDAR's 40% window. With this line, when two or more " +
+    "of the other rulers agree with each other and LiDAR sits more than 10% from their blend, LiDAR steps out of that take and is recorded. On the 18 " +
+    "squat sets with a LiDAR reading, as filmed: 6.36% -> 2.50% (the 14 before 12-28, which did not choose the line: 3.49% -> 2.72%). Through the live " +
+    "rules, which already carry the day's two LiDAR distance fixes, no squat row moves (1.97% over 35 sets): it is the guard for a LiDAR miss of a kind not seen yet. " +
     "2026-12-28, round forty-six, biacromialToleranceFraction 0.2 -> 0.21 (the step gate): across the 35 squat sets on record " +
     "the average goes 1.99% -> 1.97%, the wobble 2.5% -> 2.48%, held out 1.97%, lean -0.08%. The day's four sets (135x5, build " +
     "1016, 1x) shipped -11.9, +12.7, -24.9 and +16.1% on range because LiDAR led from a distance that read 1.9 to 3.8m where " +
@@ -799,7 +809,13 @@ export const FITTED_OVERRIDE_EVIDENCE: Record<string, string> = {
     "high ones, about +0.8% on the blend, replayed on all six squat ledger rows and no other lift's. " +
     "Not a refit of HEIGHT_RULER_UNCERTAINTY, which is shared and was fitted on a squat AND an RDL.",
   "Romanian Deadlift":
-    "2026-12-28, round forty-six, biacromialToleranceFraction 0.16 -> 0.15 (the step gate): across the 33 RDL sets on record the average goes " +
+    "2026-12-28, later the same day, lidarOutvotedBeyond 0.1: LiDAR led all four of the day's sets while one to three rulers sat inside its 40% window, so " +
+    "overwatch never unlocked it. With this line, when two or more of the other rulers agree with each other and LiDAR sits more than 10% from " +
+    "their blend, LiDAR steps out of that take and is recorded. On the 17 RDL sets with a LiDAR reading: as filmed 10.29% -> 9.47% (the 13 before " +
+    "12-28: 9.52% -> 9.17%); through the live rules one set moves, 12-17 set 5, +14.8% -> +7.9%, and the 33-set average goes 7.54% -> 7.37% (with the shoulder floor back at 0.16). " +
+    "Shared at 0.2 the same line takes the single-arm row's 33 LiDAR sets from 8.03% to 11.44%, so it is this lift's own. " +
+    "The 0.15 shoulder step below was WITHDRAWN with it (wobble 9.06% -> 9.07% once the line is in); the floor is 0.16 again. " +
+    "2026-12-28, round forty-six, biacromialToleranceFraction 0.16 -> 0.15 (the step gate, withdrawn the same day): across the 33 RDL sets on record the average goes " +
     "7.58% -> 7.54%, the wobble stays 9.33%, held out 7.54%, lean +0.3%. (plateScaleBias 0.98 passed the gate too and was not taken: " +
     "it moved the 12-14 set 2's earned plate from -10.69% to -11.21%.) The day's four sets (135x8, build 1016, 1x) " +
     "shipped +18.7, +23.2, +8.8 and +0.4% on range with LiDAR leading from the scene's depth on three of them; through the " +

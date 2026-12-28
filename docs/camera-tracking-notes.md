@@ -16,6 +16,29 @@ See the RULE #1 section at the top of CLAUDE.md for the full statement.
 
 ## STATUS BOARD -- READ THIS FIRST ON ANY CALIBRATION DAY (updated 2026-12-28, round forty-six: the legs on build 1016, LiDAR's distance wrong on every take and two shared LiDAR rules for it; the 12-28 leg pin)
 
+**2026-12-28, LATER: OVERWATCH LETS LIDAR GO WHEN THE OTHER RULERS OUTVOTE IT (SQUAT AND RDL ONLY).**
+Scott: "why does distance matter completely if we are tracking the object too? ... we talked about last week everything
+working in unison", then "Yes build the rule if you think it truly brings us more to the positive."
+Why LiDAR won on 12-28: the unlock needed NO ruler inside LiDAR's 40% agreement window. Squat set 3: LiDAR 2.68, the five
+other rulers 3.61 to 4.35, one of them inside the window, so LiDAR led. A plate was a candidate on 1 of the 8 bar takes.
+- **The rule** (`reconcileScaleEstimates`, third argument; per-lift field `lidarOutvotedBeyond`, 0 = off): when two or more
+  of the other rulers agree with each other and LiDAR sits further than the lift's line from their blend, LiDAR steps out of
+  that take (`scaleBlend.lidarSteppedOut`, `lidarOutvoted`, `scaleIfLidarLed`). Back Squat 0.1, Romanian Deadlift 0.1.
+- **Measured.** As filmed, squat's 18 LiDAR sets 6.36% -> 2.50% (the 14 before 12-28: 3.49% -> 2.72%); RDL's 17: 10.29% ->
+  9.47% (the 13 before: 9.52% -> 9.17%). Through the live rules one row moves (12-17 RDL set 5, +14.8% -> +7.9%): RDL 7.54%
+  -> 7.37% over 33 sets, squat 1.97% unchanged over 35.
+- **TRIED, DOES NOT WORK: the same line shared.** At 0.2 the single-arm row's 33 LiDAR sets go 8.03% -> 11.44% and at 0.15
+  the dumbbell press 7.52% -> 8.21%: on those lifts LiDAR is the better ruler. "LiDAR leads only when most rulers agree"
+  as first proposed does nothing on 12-28: three of the four squats had all five rulers inside the 40% window.
+- **WITHDRAWN: the RDL shoulder floor 0.15** (the morning's step). With the line in, its wobble goes 9.06% -> 9.07%; back
+  to 0.16, recorded under `withdrawn` in `setting-steps-on-record.json`.
+- Test `client/src/lib/lidar-is-outvoted.test.ts` (removing the rule reds it and the 12-17 set 5 ledger row). Leg pins'
+  settings re-recorded. Bar tracker only; the jump tracker does not pass the line. Not run on a phone.
+- NO FIX: the upper-body lifts have no such guard. Tried: this line on the row, press and bench. Measured: row 8.03% -> 11.44%
+  at 0.2, press 7.52% -> 8.21% at 0.15, bench 4.50% -> 4.55%. The next take must record: on each upper-body take,
+  `lidarFloor.anchoredOn`, `distanceM` and `feetSpotAnkleDepthM`, so a wrong LiDAR distance on a row or press can be told
+  from a right one and a rule fitted to it.
+
 **2026-12-28, ROUND FORTY-SIX: FOUR SETS EACH OF BACK SQUAT 135x5, RDL 135x8, BOX JUMP ONTO A 24in BOX, BUILD 1016, 1x.**
 Scott ran out of time after four sets. OVR rules (Scott): RDL is "Deadlift", all 8 reps; box jump is "Jump Squat", the
 first reps are set-ups (set 1 reps 2-6, set 2 reps 3-7, set 4 reps 2-6); set 3 he hit the box and fell: reps 2-5 and 8

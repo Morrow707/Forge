@@ -1,5 +1,5 @@
 {
-  "note": "Round forty-six (2026-12-28, build 1016, 1x): the squat and RDL takes' replayed reps, range and speeds at the scale each take shipped with, and the leg lifts' own settings. Pinned by the-legs-of-12-28-hold-until-they-are-filmed-again.test.ts. The shipped scales were wrong (LiDAR led from a distance that read 1.9 to 4.2m where the athlete stood about 2.8m away), so these pins hold the TRACE and the rep rules still, not the scale; the scale each take reads through today's rules is its accuracy-ledger row. Re-record only with the change that moves them, and say which take moved and by how much.",
+  "note": "Round forty-six (2026-12-28, build 1016, 1x): the squat and RDL takes' replayed reps, range and speeds at the scale each take shipped with, and the leg lifts' own settings. Pinned by the-legs-of-12-28-hold-until-they-are-filmed-again.test.ts. The shipped scales were wrong (LiDAR led from a distance that read 1.9 to 4.2m where the athlete stood about 2.8m away), so these pins hold the TRACE and the rep rules still, not the scale; the scale each take reads through today's rules is its accuracy-ledger row. Re-record only with the change that moves them, and say which take moved and by how much. Settings re-recorded later on 2026-12-28: lidarOutvotedBeyond 0.1 on the squat and the RDL (overwatch lets LiDAR go when the other rulers outvote it), and the RDL's shoulder floor back at 0.16 (the 0.15 step withdrawn).",
   "takes": {
     "2026-12-28-back-squat-set-1": {
       "reps": 5,
@@ -59,18 +59,20 @@
       "velocitySmoothingMs": 130,
       "speedLineFit": 1,
       "driveDistanceFromRaw": 1,
-      "plateFirstLookInput": 480
+      "plateFirstLookInput": 480,
+      "lidarOutvotedBeyond": 0.1
     },
     "Romanian Deadlift": {
       "depthRulerUncertainty": 0.3,
       "driveOnsetFraction": 0,
       "maxPeakToMeanRatio": 1.66,
-      "biacromialToleranceFraction": 0.15,
+      "biacromialToleranceFraction": 0.16,
       "body3DCorrectedUncertainty": 0.09,
       "maxArmLengthMismatch": 0.15,
       "plateOverHandsDisputeGrips": 0.08,
       "earnedPlateJoins": 1,
-      "plateFirstLookInput": 480
+      "plateFirstLookInput": 480,
+      "lidarOutvotedBeyond": 0.1
     },
     "Box Jump": {
       "boxRulerUncertainty": 0.07,

@@ -11573,6 +11573,7 @@ export const trackingDiagnosticsSchema = z.object({
           blended: z.boolean(),
           plateSteppedOut: z.boolean(),
           lidarSteppedOut: z.boolean().optional(),
+          lidarOutvoted: z.boolean().optional(),
           lidarLed: z.boolean().optional(),
           scaleIfLidarLed: z.number().optional(),
           scaleWithoutLidar: z.number().nullable().optional(),

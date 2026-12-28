@@ -1711,6 +1711,7 @@ export function AvBarTrackerDialog({
     const scaleVerdict = reconcileScaleEstimates(
       plausibleScales,
       scaleTunables.maxScaleAgreementTolerance,
+      scaleTunables.lidarOutvotedBeyond,
     );
     // AN EARNED PLATE IS NOT OUTVOTED (plate-earns-its-vote.ts, round thirty-nine). How steadily the
     // plate rode with the hands is measured here, before the scale, in pixels against the grip

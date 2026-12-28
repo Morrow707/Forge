@@ -773,6 +773,7 @@ export type TrackingDiagnostics = {
       blended: boolean;
       plateSteppedOut: boolean;
       lidarSteppedOut?: boolean;
+      lidarOutvoted?: boolean;
       /** LiDAR was the main ruler; what the others read without it; who joined it. */
       lidarLed?: boolean;
       scaleIfLidarLed?: number;

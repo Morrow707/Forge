@@ -33,5 +33,5 @@ describe("overwatch learns only from takes it can replay", () => {
   it("proposes no RDL version from that mismatch", () => {
     const rdl = overwatchLearnings().find((l) => l.exercise === "Romanian Deadlift");
     expect(rdl?.status).not.toBe("adopt");
-  }, 30_000);
+  }, 90_000); // 30s timed out in the whole-suite run on 2026-12-28 (it passes alone in seconds)
 });

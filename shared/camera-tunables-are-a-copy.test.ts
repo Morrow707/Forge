@@ -132,6 +132,8 @@ describe("the per-lift numbers are a copy of today's numbers", () => {
     // audit confirmed are a bench press -- and each must keep the value it was copied from.
     expect(SHARED_CAMERA_TUNABLES.biacromialToleranceFraction).toBe(BIACROMIAL_TOLERANCE_FRACTION);
     expect(SHARED_CAMERA_TUNABLES.maxScaleAgreementTolerance).toBe(MAX_SCALE_AGREEMENT_TOLERANCE);
+    // Off for every lift that has not earned it (2026-12-28): reconcileScaleEstimates' own default.
+    expect(SHARED_CAMERA_TUNABLES.lidarOutvotedBeyond).toBe(0);
     expect(SHARED_CAMERA_TUNABLES.body3DCorrectedUncertainty).toBe(BODY_3D_CORRECTED_UNCERTAINTY);
     expect(SHARED_CAMERA_TUNABLES.velocitySmoothingMs).toBe(VELOCITY_SMOOTHING_MS);
     expect(SHARED_CAMERA_TUNABLES.edgeOversizedAmplitudeRatio).toBe(EDGE_OVERSIZED_AMPLITUDE_RATIO);

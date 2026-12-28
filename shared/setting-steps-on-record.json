@@ -123,14 +123,6 @@
       "from": 0.2,
       "to": 0.21,
       "why": "Round forty-six. Average 1.99% -> 1.97%, wobble 2.5% -> 2.48%, held out 1.97%, over 35 sets."
-    },
-    {
-      "date": "2026-12-28",
-      "lift": "Romanian Deadlift",
-      "field": "biacromialToleranceFraction",
-      "from": 0.16,
-      "to": 0.15,
-      "why": "Round forty-six. Average 7.58% -> 7.54%, wobble 9.33% -> 9.33%, held out 7.54%, over 33 sets."
     }
   ],
   "withdrawn": [
@@ -153,6 +145,16 @@
       "why": "Round forty-two. Average 2.03% -> 2.01%, wobble 2.48% -> 2.48%, held out 2.01%, over 27 sets.",
       "withdrawn": "2026-12-21",
       "whyWithdrawn": "With the eight leg sets of 2026-12-21 on record the step no longer beats the value before it (a tie to 0.01%), so the setting is back where it was."
+    },
+    {
+      "date": "2026-12-28",
+      "lift": "Romanian Deadlift",
+      "field": "biacromialToleranceFraction",
+      "from": 0.16,
+      "to": 0.15,
+      "why": "Round forty-six. Average 7.58% -> 7.54%, wobble 9.33% -> 9.33%, held out 7.54%, over 33 sets.",
+      "withdrawn": "2026-12-28",
+      "whyWithdrawn": "With overwatch letting LiDAR go when the other rulers outvote it (lidarOutvotedBeyond 0.1, the same day) the step no longer beats the value before it: the wobble goes 9.06% -> 9.07%, so the setting is back at 0.16."
     }
   ]
 }

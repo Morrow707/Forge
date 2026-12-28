@@ -9769,3 +9769,10 @@ knows Smith Machine, Safety Squat Bar, Flywheel, GHD, Stability Ball, Slider, Hu
   bar or jump set shows a small Average / Peak switch under its pill; the pill, the rep chips and a jump's speed chip
   follow it. Both numbers were always stored; nothing about saving changed. Not opened in a browser or on a phone.
 - **2026-12-28: THE BUILD TO FILM ON IS 1018** (`cfca1aa0`: round forty-six's two LiDAR rules and the average / peak speed switch). 1017 was never given a Mac by GitHub and built nothing. Not run on a phone. Read the run list for anything newer.
+- **2026-12-28, LATER: OVERWATCH LETS LIDAR GO WHEN THE OTHER RULERS OUTVOTE IT, ON THE SQUAT AND RDL ONLY.** Per-lift field
+  `lidarOutvotedBeyond` (0 = off; Back Squat 0.1, Romanian Deadlift 0.1): when two or more other rulers agree with each
+  other and LiDAR sits more than that from their blend, LiDAR steps out of the take and is recorded
+  (`scaleBlend.lidarOutvoted`). Before, one ruler inside LiDAR's 40% window kept it leading, which is why 12-28's squats
+  started 12-25% off. Squat's LiDAR sets as filmed 6.36% -> 2.50%; RDL 7.54% -> 7.37% over 33 sets. Do NOT share it: the
+  row goes 8.0% -> 11.4% and the press gets worse (LiDAR is the better ruler there). The morning's RDL shoulder step 0.15
+  is withdrawn (0.16). Not run on a phone. See the STATUS BOARD.
