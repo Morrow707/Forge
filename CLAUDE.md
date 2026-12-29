@@ -9804,3 +9804,12 @@ knows Smith Machine, Safety Squat Bar, Flywheel, GHD, Stability Ball, Slider, Hu
   `missingDocuments`, and the coach's "needs you today" and the athlete's checklist still name what is missing.
   Server-only for the unblock (the client gate already reads `enforced`). Queued on the work branch with the
   calendar; it reaches Sophia only when main is deployed.
+- **2026-12-29: AN ATHLETE WITH CAMERA TRACKING OFF COULD NOT SAVE ANY WORKOUT.** Sophia (a minor, no parent video
+  consent, so `trackingOptOut`) typed 15 lb for her first set of lunges, went back, and it was gone: every
+  `POST /api/athlete/log` from her phone answered 403. The workout screen sends `medBallRepBreakdown: []` on every
+  set, and `setHasTrackedData` read `!= null`, so an empty list counted as camera data and the route refused the
+  WHOLE save. Fixed three ways: an empty list or object is not camera data (`holdsData`); with tracking off the route
+  drops only the camera fields (`withoutCameraData`) and saves the typed sets, answering `cameraDataNotKept: true`;
+  the screen sends null instead of an empty throw list, and reloads the day when a save held on the phone lands
+  (before, it kept showing the server's older copy, so the set looked lost). `tracking-off-still-saves-typed-sets.itest.ts`
+  (403 on the old code). Saves refused before the fix are held on the phone and go through on the next retry.
