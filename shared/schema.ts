@@ -11621,6 +11621,9 @@ export const trackingDiagnosticsSchema = z.object({
           scaleAtHand: z.number().nullable(),
           framesUsed: z.number(),
           applied: z.boolean(),
+          // Where the body's distance came from: LiDAR, or the agreed scale when overwatch let
+          // LiDAR go (2026-12-29).
+          bodyDistanceFrom: z.enum(["lidar", "agreed_scale"]).nullable().optional(),
         })
         .nullable()
         .optional(),

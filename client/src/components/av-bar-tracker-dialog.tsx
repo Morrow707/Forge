@@ -63,7 +63,7 @@ import {
   type AvObjectLockTelemetry,
 } from "@/lib/native-av-preview";
 import { referenceObjectVerdict, MIN_YARDSTICK_PX } from "@shared/tracker-arbiter";
-import { workingHandDepth, type WorkingHandDepth } from "@/lib/working-hand-depth";
+import { bodyDistanceForHand, workingHandDepth, type WorkingHandDepth } from "@/lib/working-hand-depth";
 import { EquipmentOffsetLearner, PLATE_DISPUTE_RECORD_LINE_GRIPS, PlateRiding, chooseBarPoint, equipmentBoxForBarPath } from "@/lib/equipment-bar-point";
 import { ARM_LENGTH_RECORD_LINE, ArmLengthWatch } from "@/lib/arm-length-watch";
 import { joinEarnedPlate, measurePlateRiding } from "@/lib/plate-earns-its-vote";
@@ -1776,11 +1776,20 @@ export function AvBarTrackerDialog({
     // arm as the near one and shipped +11.8% and +9.3% of the sensor at the body's scale; at the
     // hand they read -0.8% and -3.0%. Recorded since 12-08 as `workingHandDepth`, applied now.
     // Only where the facing is clear and LiDAR gave a distance; otherwise the body's scale stands.
+    // 2026-12-29: a LiDAR distance overwatch let go of is not used here either (four left-arm rows
+    // read 0.46 to 0.71m and had their scale cut by a third to a half); the agreed scale's own
+    // distance is. See bodyDistanceForHand.
+    const handDistance = bodyDistanceForHand({
+      lidarDistanceM: lidarRuler.reading?.distanceM ?? null,
+      lidarScale: lidarRuler.reading?.scale ?? null,
+      lidarLetGo: scaleVerdict.blendTrace?.lidarSteppedOut === true,
+      scaleAtBody,
+    });
     const handDepth = workingHandDepth({
       frames: liftFrames,
       workingHand: unilateralWorkingHand,
       heightIn,
-      bodyDistanceM: lidarRuler.reading?.distanceM ?? null,
+      bodyDistanceM: handDistance.distanceM,
       scaleAtBody,
     });
     const scaleAtHandApplies =
@@ -2838,7 +2847,7 @@ export function AvBarTrackerDialog({
       calibrationDiagnostics.bodyLoss = measureBodyLoss(rawFrames);
       // One-arm lifts: which arm is nearer the phone, the scale at that hand, and whether the take
       // used it -- see working-hand-depth.ts.
-      calibrationDiagnostics.workingHandDepth = handDepth ? { ...handDepth, applied: scaleAtHandApplies } : null;
+      calibrationDiagnostics.workingHandDepth = handDepth ? { ...handDepth, applied: scaleAtHandApplies, bodyDistanceFrom: handDistance.from } : null;
       calibrationDiagnostics.lidarFloor = {
         scan: recordingStats.lidarFloor ?? null,
         unavailableBecause: recordingStats.lidarFloorUnavailableBecause ?? null,

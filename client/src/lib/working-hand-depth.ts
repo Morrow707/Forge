@@ -40,6 +40,8 @@ export type WorkingHandDepth = {
   framesUsed: number;
   /** Whether the take's scale was taken at the hand. Set by the caller. */
   applied: boolean;
+  /** Where the body's distance came from. Set by the caller. */
+  bodyDistanceFrom?: "lidar" | "agreed_scale" | null;
 };
 
 function median(values: number[]): number {
@@ -98,4 +100,33 @@ export function workingHandDepth(input: {
     framesUsed: leans.length,
     applied: false,
   };
+}
+
+/**
+ * THE BODY'S DISTANCE FOR THE HAND'S SCALE, WHEN OVERWATCH LET LIDAR GO (2026-12-29).
+ *
+ * Five single-arm rows were filmed left arm working that day. On four of them LiDAR read the
+ * athlete 0.46 to 0.71m from the phone (the right-arm takes read 2.2 to 3.0m), overwatch let it
+ * go and the other rulers set the scale. The hand's scale was still worked out from LiDAR's
+ * distance: at half a metre, half a shoulder breadth is 31 to 48% of the distance, so the scale
+ * was cut by that much and the four takes saved 15 to 50% short of the sensor.
+ *
+ * A distance overwatch let go of feeds nothing. The distance used is then the one the agreed scale
+ * itself implies: LiDAR's scale is its distance over the lens's focal length, so the same lens puts
+ * a body at `scaleAtBody` this far away. With no LiDAR reading at all there is no lens figure and
+ * no distance, and the body's scale stands, as before.
+ */
+export function bodyDistanceForHand(input: {
+  lidarDistanceM: number | null | undefined;
+  lidarScale: number | null | undefined;
+  lidarLetGo: boolean;
+  scaleAtBody: number | null | undefined;
+}): { distanceM: number | null; from: "lidar" | "agreed_scale" | null } {
+  const d = input.lidarDistanceM;
+  if (d == null || !(d > 0)) return { distanceM: null, from: null };
+  if (!input.lidarLetGo) return { distanceM: d, from: "lidar" };
+  const s = input.lidarScale;
+  const body = input.scaleAtBody;
+  if (s == null || !(s > 0) || body == null || !(body > 0)) return { distanceM: null, from: null };
+  return { distanceM: (body * d) / s, from: "agreed_scale" };
 }
