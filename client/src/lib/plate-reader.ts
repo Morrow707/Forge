@@ -12,6 +12,7 @@
  * The <video> is handed the take's own blob URL, which is same-origin; it still asks for CORS, as
  * every video read into a canvas here does (a-video-made-in-code-is-cross-origin.test.ts).
  */
+import { equalizeLocalContrast } from "@/lib/local-contrast";
 import * as ort from "onnxruntime-web/wasm";
 import { decodePlateBoxes, type PlateBox } from "./plate-ruler";
 
@@ -108,7 +109,7 @@ export type PlateReader = {
   close: () => void;
 };
 
-export async function openPlateReader(url: string): Promise<PlateReader> {
+export async function openPlateReader(url: string, localContrast = false): Promise<PlateReader> {
   const session = await loadPlateReaderModel();
   const video = document.createElement("video");
   video.crossOrigin = "anonymous";
@@ -185,7 +186,8 @@ export async function openPlateReader(url: string): Promise<PlateReader> {
       }
       lastPicture = picture;
       stats.reads += 1;
-      const tensor = new ort.Tensor("float32", rgbaToPlanar(pixels, inputSize), [BATCH, CHANNELS, inputSize, inputSize]);
+      const shown = localContrast ? equalizeLocalContrast(pixels, inputSize, inputSize) : pixels;
+      const tensor = new ort.Tensor("float32", rgbaToPlanar(shown, inputSize), [BATCH, CHANNELS, inputSize, inputSize]);
       const out = await session.run({ [inputName]: tensor });
       const result = out[outputName];
       const anchors = result.dims[result.dims.length - 1];
