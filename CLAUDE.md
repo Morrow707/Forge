@@ -9787,7 +9787,7 @@ knows Smith Machine, Safety Squat Bar, Flywheel, GHD, Stability Ball, Slider, Hu
   bad-LiDAR stress test (`client/src/lib/lidar-stress.ts`, `shared/lidar-stress-on-record.json`) and
   `scripts/start-of-day.ts` (run it before a filming day; `--write` re-records the stress numbers). (5)
   `lidarOutvotedBeyond` 0.2 on Bench Press and Dumbbell Shoulder Press. (6) Floor-scan counters in the phone code
-  (`recording.lidarFloorScanCounts`), uncompiled. (7) 48 edge-on plate frames in Roboflow, tag
+  (`recording.lidarFloorScanCounts`); the pre-flight passed on the branch (run 1021, no upload). (7) 48 edge-on plate frames in Roboflow, tag
   `edge-on-plates-2026-12-29-to-check`. (8) Overwatch's learner needs 0.1 of a point held out to adopt
   (`MIN_HELD_OUT_GAIN_PCT`). The squat's 0.21 shoulder step is withdrawn (0.2). Tested and not kept: the live edge-on
   plate voting, depth at the feet on thick scans, a row outvote line, the frame hand-off leading, the RDL read whole from
