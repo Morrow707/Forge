@@ -1,5 +1,5 @@
 {
-  "note": "Round forty-four (2026-12-21, build 991, 1x): the leg takes' replayed reps, range and speeds, and the leg lifts' own settings. Pinned by the-legs-of-12-21-hold-until-they-are-filmed-again.test.ts. Set 2 of each lift had a second person in the picture on purpose and is pinned as it reads (short of its count). Re-record only with the change that moves them, and say which take moved and by how much. Re-recorded 2026-12-22: Back Squat and Romanian Deadlift gained plateFirstLookInput 480 (the plate reader's first look at the saved clip; the plate's reading is recorded only on both lifts, so no take's reps, range, mean or peak moved). Re-recorded 2026-12-28 (round forty-six): Back Squat biacromialToleranceFraction 0.2 -> 0.21 and Romanian Deadlift biacromialToleranceFraction 0.16 -> 0.15, both scale settings passed by the step gate; a pinned take replays at the scale it shipped with, so no take's reps, range, mean or peak moved. Settings re-recorded later on 2026-12-28: lidarOutvotedBeyond 0.1 on the squat and the RDL (overwatch lets LiDAR go when the other rulers outvote it), and the RDL's shoulder floor back at 0.16 (the 0.15 step withdrawn).",
+  "note": "Round forty-four (2026-12-21, build 991, 1x): the leg takes' replayed reps, range and speeds, and the leg lifts' own settings. Pinned by the-legs-of-12-21-hold-until-they-are-filmed-again.test.ts. Set 2 of each lift had a second person in the picture on purpose and is pinned as it reads (short of its count). Re-record only with the change that moves them, and say which take moved and by how much. Re-recorded 2026-12-22: Back Squat and Romanian Deadlift gained plateFirstLookInput 480 (the plate reader's first look at the saved clip; the plate's reading is recorded only on both lifts, so no take's reps, range, mean or peak moved). Re-recorded 2026-12-28 (round forty-six): Back Squat biacromialToleranceFraction 0.2 -> 0.21 and Romanian Deadlift biacromialToleranceFraction 0.16 -> 0.15, both scale settings passed by the step gate; a pinned take replays at the scale it shipped with, so no take's reps, range, mean or peak moved. Settings re-recorded later on 2026-12-28: lidarOutvotedBeyond 0.1 on the squat and the RDL (overwatch lets LiDAR go when the other rulers outvote it), and the RDL's shoulder floor back at 0.16 (the 0.15 step withdrawn). Settings re-recorded 2026-12-29: plateRulerSetsScale 1 on the squat and the RDL (the plate's own height sets the size of the hands' reading when the saved clip's plate read gives three alike reps); the trace replays above are unchanged, since a stored take carries no clip to read. The squat's shoulder floor is back at 0.2 the same day (the 0.21 step withdrawn: with the plate's ruler reading the 12-28 sets it no longer earns).",
   "takes": {
     "2026-12-21-back-squat-set-1": {
       "reps": 5,
@@ -65,14 +65,15 @@
   "settings": {
     "Back Squat": {
       "heightRulerUncertainty": 0.18,
-      "biacromialToleranceFraction": 0.21,
+      "biacromialToleranceFraction": 0.2,
       "depthRulerUncertainty": 0.8,
       "driveOnsetFraction": 0.01,
       "velocitySmoothingMs": 130,
       "speedLineFit": 1,
       "driveDistanceFromRaw": 1,
       "plateFirstLookInput": 480,
-      "lidarOutvotedBeyond": 0.1
+      "lidarOutvotedBeyond": 0.1,
+      "plateRulerSetsScale": 1
     },
     "Romanian Deadlift": {
       "depthRulerUncertainty": 0.3,
@@ -84,7 +85,8 @@
       "plateOverHandsDisputeGrips": 0.08,
       "earnedPlateJoins": 1,
       "plateFirstLookInput": 480,
-      "lidarOutvotedBeyond": 0.1
+      "lidarOutvotedBeyond": 0.1,
+      "plateRulerSetsScale": 1
     },
     "Box Jump": {
       "boxRulerUncertainty": 0.07,

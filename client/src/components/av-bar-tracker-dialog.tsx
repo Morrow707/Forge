@@ -3144,6 +3144,7 @@ export function AvBarTrackerDialog({
       : null;
     const plateRulerRead = decideByPlateRuler({
       leads: liftTunables.values.plateRulerLeads > 0,
+      setsScale: liftTunables.values.plateRulerSetsScale > 0,
       loggedReps: targetReps ?? null,
       hands: barTrackRead.metrics,
       plate: plateRulerMetrics,

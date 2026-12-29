@@ -270,6 +270,11 @@ export type CameraTunables = {
    *  that reading earned the take (client/src/lib/plate-ruler-read.ts, 2026-12-21); 0 = both
    *  readings are recorded on the take (calibration.plateRuler) and the hands' stands. */
   plateRulerLeads: number;
+  /** 1 = on this lift the plate's own height sets the SIZE of the hands' reading whenever the plate
+   *  read gave three or more alike reps, even when the read did not reach the end of the clip
+   *  (plate-ruler-read.ts, 2026-12-29): the hands keep the count and the timing, the distance is
+   *  the plate's. 0 = the hands' reading keeps the blended scale. */
+  plateRulerSetsScale: number;
   /** On this lift a rep the bar's rest cut short is reported to where the bar stopped moving at this
    *  share of the rep's peak speed (bar-tracking.ts driveEndAfterArrival, 2026-12-21); 0 = to where
    *  it came within reach of its rest. */
@@ -348,6 +353,7 @@ export const SHARED_CAMERA_TUNABLES: Readonly<CameraTunables> = Object.freeze({
   plateScaleBias: 1, // the plate's reading as measured
   speedLineFit: 0, // SPEED_LINE_FIT_OFF
   plateRulerLeads: 0, // recorded only until a lift's own takes earn it
+  plateRulerSetsScale: 0, // the blended scale, until a lift's own takes earn the plate's
   plateRulerBias: 1, // the plate's own reading as measured
   plateFirstLookInput: 320, // PLATE_READER_INPUT: the first look the size of the locked look
   restDriveEndFraction: 0, // the arrival, until a lift's own takes earn the drive's end
@@ -496,8 +502,8 @@ export const FITTED_OVERRIDES: Record<string, Partial<CameraTunables>> = {
   // SCALE numbers (ruler uncertainties) survive 2026-11-05; every VELOCITY number fitted before
   // it was fitted on the lowering and is gone -- see VELOCITY_OVERRIDES_REMOVED_2026_11_05 and
   // the-concentric-is-the-way-up.test.ts.
-  "Romanian Deadlift": { depthRulerUncertainty: 0.3, driveOnsetFraction: 0, maxPeakToMeanRatio: 1.66, biacromialToleranceFraction: 0.16, body3DCorrectedUncertainty: 0.09, lidarOutvotedBeyond: 0.1, maxArmLengthMismatch: 0.15, plateOverHandsDisputeGrips: 0.08, earnedPlateJoins: 1, plateFirstLookInput: 480 },
-  "Back Squat": { heightRulerUncertainty: 0.18, biacromialToleranceFraction: 0.21, depthRulerUncertainty: 0.8, lidarOutvotedBeyond: 0.1, driveOnsetFraction: 0.01, velocitySmoothingMs: 130, speedLineFit: 1, driveDistanceFromRaw: 1, plateFirstLookInput: 480 },
+  "Romanian Deadlift": { depthRulerUncertainty: 0.3, driveOnsetFraction: 0, maxPeakToMeanRatio: 1.66, biacromialToleranceFraction: 0.16, body3DCorrectedUncertainty: 0.09, lidarOutvotedBeyond: 0.1, maxArmLengthMismatch: 0.15, plateOverHandsDisputeGrips: 0.08, earnedPlateJoins: 1, plateFirstLookInput: 480, plateRulerSetsScale: 1 },
+  "Back Squat": { heightRulerUncertainty: 0.18, biacromialToleranceFraction: 0.2, depthRulerUncertainty: 0.8, lidarOutvotedBeyond: 0.1, driveOnsetFraction: 0.01, velocitySmoothingMs: 130, speedLineFit: 1, driveDistanceFromRaw: 1, plateFirstLookInput: 480, plateRulerSetsScale: 1 },
   "Box Jump": { boxRulerUncertainty: 0.07, heightRulerUncertainty: 0.05, body3DCorrectedUncertainty: 0.2 },
   "Pendlay Row": { depthRulerUncertainty: 0.6 },
   "Dumbbell Shoulder Press": {
@@ -508,8 +514,9 @@ export const FITTED_OVERRIDES: Record<string, Partial<CameraTunables>> = {
     driveOnsetFraction: 0,
     maxPeakToMeanRatio: 1.52,
     driveDistanceFromRaw: 1,
+    lidarOutvotedBeyond: 0.2,
   },
-  "Bench Press": { body3DCorrectedUncertainty: 0.29, depthRulerUncertainty: 0.105, driveOnsetFraction: 0.01, lowVisibilityWristFloor: 0.1, maxPeakToMeanRatio: 1.45, biacromialToleranceFraction: 0.18, plateScaleBias: 1.06, plateRulerLeads: 1, driveDistanceFromRaw: 1, plateRulerBias: 0.975 },
+  "Bench Press": { body3DCorrectedUncertainty: 0.29, depthRulerUncertainty: 0.105, driveOnsetFraction: 0.01, lowVisibilityWristFloor: 0.1, maxPeakToMeanRatio: 1.45, biacromialToleranceFraction: 0.18, plateScaleBias: 1.06, plateRulerLeads: 1, driveDistanceFromRaw: 1, plateRulerBias: 0.975, lidarOutvotedBeyond: 0.2 },
   "Single-Arm Dumbbell Row": { depthRulerUncertainty: 0.9, driveOnsetFraction: 0, biacromialToleranceFraction: 0.25, body3DCorrectedUncertainty: 0.196, velocitySmoothingMs: 240, maxPeakToMeanRatio: 1.6, driveDistanceFromRaw: 1 },
 };
 
@@ -630,6 +637,15 @@ export const FITTED_OVERRIDE_EVIDENCE: Record<string, string> = {
     "about -0.1%, peak -7.3%. Set 1 is unchanged (its box ruler stepped out of the cluster). 0.08 is " +
     "the next step. No box-jump ledger row exists yet; the next filmed box jump is its test.",
   "Back Squat":
+    "2026-12-29, the plate's own height sets the size (plateRulerSetsScale 1; no take was filmed for it). On the four 12-28 sets LiDAR led from a " +
+    "distance 30 to 45% wrong and the range saved -11.9 / +12.7 / -24.9 / +16.1%; the phone's own read of the saved clip had measured the plate by " +
+    "its 45cm height at 71.7 / 73.5 / 72.3 / 72.7cm against the OVR's 73.3 / 73.1 / 74.3 / 73.4 and it was recorded and not used. With the hands' " +
+    "reps measured by that ruler (count and timing the hands', distance the plate's; three alike reps and half the reads followed, the read need " +
+    "not reach the end of the clip) those four replay to -2.0 / +0.5 / -1.9 / -1.6% range, mean inside 2.3%, peak inside 3.1%, 5 of 5. Held out: the " +
+    "app's own reader on the 12-21 and 12-28 clips in a desktop browser (13 scored sets, the 12-17 clips at 0.5x gave no plate): average 1.31% " +
+    "against 1.65% from the blend through the same day's LiDAR rules, 1.13% against 1.77% on the seven it acted on. Standing 1.92% -> 1.81% over 35 " +
+    "sets. The 0.21 shoulder step of 12-28 no longer earns with those four sets read from the plate and is withdrawn (0.2). Also the ledger's " +
+    "replay now takes its blend with this lift's own outvote line (it did not on the squat). Not run on a phone. " +
     "2026-12-28, later the same day, lidarOutvotedBeyond 0.1: LiDAR led all four of the day's squats 20 to 30% from five rulers that agreed with each " +
     "other (set 3: LiDAR 2.68, the others 3.61 to 4.35), because the unlock needed NO ruler inside LiDAR's 40% window. With this line, when two or more " +
     "of the other rulers agree with each other and LiDAR sits more than 10% from their blend, LiDAR steps out of that take and is recorded. On the 18 " +
@@ -809,6 +825,13 @@ export const FITTED_OVERRIDE_EVIDENCE: Record<string, string> = {
     "high ones, about +0.8% on the blend, replayed on all six squat ledger rows and no other lift's. " +
     "Not a refit of HEIGHT_RULER_UNCERTAINTY, which is shared and was fitted on a squat AND an RDL.",
   "Romanian Deadlift":
+    "2026-12-29, the plate's own height sets the size (plateRulerSetsScale 1; no take was filmed for it). The 12-28 sets saved +18.7 / +23.2 / +8.8 / " +
+    "+0.4% range; the phone's own plate read measured 49.7 / 50.0 / 49.3cm against the OVR's 48.8 / 48.4 / 48.1 on sets 1 to 3 (set 4's path gave no " +
+    "reps, so it keeps the blend). With the hands' reps measured by the plate's ruler those three replay to +1.9 / +3.3 / +2.6%, 8 of 8. Held out, " +
+    "the app's own reader on the 12-21 and 12-28 clips in a desktop browser (12 scored sets): average 4.65% against 7.71% from the blend, 3.40% " +
+    "against 8.66% on the seven it acted on. Standing 7.44% -> 6.54% over 33 sets. Reading the whole set from the plate's path was tried and not " +
+    "taken: it counted 8 of 8 on all seven and its mean sat 4.6% out against 5.9%, but its peak sat 11.1% out against 6.5% (the path is read at 7.5 " +
+    "moments a second). Not run on a phone. " +
     "2026-12-28, later the same day, lidarOutvotedBeyond 0.1: LiDAR led all four of the day's sets while one to three rulers sat inside its 40% window, so " +
     "overwatch never unlocked it. With this line, when two or more of the other rulers agree with each other and LiDAR sits more than 10% from " +
     "their blend, LiDAR steps out of that take and is recorded. On the 17 RDL sets with a LiDAR reading: as filmed 10.29% -> 9.47% (the 13 before " +
@@ -963,6 +986,10 @@ export const FITTED_OVERRIDE_EVIDENCE: Record<string, string> = {
     "correction. Replayed through reconcileScaleEstimates on all four; no squat, RDL or bench row " +
     "moves, since each reads its own record.",
   "Dumbbell Shoulder Press":
+    "2026-12-29, lidarOutvotedBeyond 0.2 (no take was filmed for it), from the bad-LiDAR stress test (client/src/lib/lidar-stress.ts): with the " +
+    "press's 17 LiDAR takes pushed 30% long and short the lift read 23.1 / 18.2% without a line and 13.7 / 10.5% with it; no take on record moves " +
+    "(8.30% over 27 sets both ways). A tighter line costs the lift (0.1: 9.11%), so the press is still listed as unguarded " +
+    "(shared/lidar-stress-on-record.json). " +
     "2026-12-22, round forty-five, later the same day, PEAK CAP: maxPeakToMeanRatio 1.58 -> 1.52, judged on every press take with a stored " +
     "trace and an OVR peak (22 takes, 11-06 to 12-22), not on one day. What the replay showed first: the raw peak reads " +
     "+36% on average with the cap lifted (as much as +105%), so on this lift EVERY rep's peak is the cap times its mean, " +
@@ -1129,6 +1156,10 @@ export const FITTED_OVERRIDE_EVIDENCE: Record<string, string> = {
   // ROUND FOURTEEN, 2026-11-10, build 728 beside the OVR. Costed by
   // client/src/lib/ovr-2026-11-10-every-lift-reads-only-its-own-record.test.ts.
   "Bench Press":
+    "2026-12-29, lidarOutvotedBeyond 0.2 (no take was filmed for it), from the bad-LiDAR stress test (client/src/lib/lidar-stress.ts): with the " +
+    "bench's eight LiDAR takes pushed 30% long and short the lift read 7.2 / 15.1% without a line and 4.8 / 4.7% with it. Across all 16 sets the " +
+    "line costs 0.03 of a point (6.26% -> 6.29%: 12-15 set 2 -9.1 -> -7.8%, 12-22 set 3 -7.2 -> -8.9%). The bench is read from the plate where the " +
+    "plate read earns the take; this guards the takes where it does not. " +
     "2026-12-22, round forty-five (RULE #7), five sets, 135x8, build 1000 at 1x: sets 1-2 in a jacket, 3-4 in shirt and " +
     "shorts, set 5 with a second person in the picture. As filmed: range -45.7 / -35.6 / -7.4 / +3.6 / -7.0%; set 2 saved 3 " +
     "of 8 reps. The plate reader was cut short by its time budget on all five sets; set 1 shipped the hands at half range " +

@@ -142,6 +142,30 @@ export function plateAsRulerShortfall(report: PlateReaderReport | null, plate: S
   return null;
 }
 
+/** For setting the scale the plate has to have been followed on half the reads. Lower than the
+ *  share it needs to READ the set (0.6), because the size is carried by three alike reps, not by
+ *  every moment of the clip: on the sixteen 12-21 and 12-28 squat and RDL clips read by the app's
+ *  own reader, the four takes followed on 0.56 to 0.58 of reads measured the range within 2.3% of
+ *  the OVR, and the two the plate truly lost (0.49 and 0.53) gave one and two reps and are turned
+ *  away by the rep count. */
+export const PLATE_SETS_SCALE_MIN_FOLLOWED_SHARE = 0.5;
+
+/** Why the plate cannot set the SIZE of the hands' reading on a lift whose record asks it to
+ *  (`plateRulerSetsScale`), or null when it can. Unlike plateAsRulerShortfall it does not need the
+ *  read to reach the end of the clip: the plate's height and the travel of three alike reps are
+ *  the ruler, and they are the same in the first half of a set as in the whole of it. 2026-12-28:
+ *  the phone's read was cut short on all eight squat and RDL takes and still read the range within
+ *  3.3% of the OVR on the seven that gave three reps. */
+export function plateSetsScaleShortfall(report: PlateReaderReport | null, plate: SetReading | null, plateRepSpread: number | null): string | null {
+  const ruler = report?.ruler ?? null;
+  if (!report || !ruler) return "no moving plate found on the saved clip";
+  if (!plate || plate.reps < PLATE_MIN_REPS_FOR_RULER || plate.romCm == null) return "the plate's path gave too few reps to be a ruler";
+  if (ruler.followed < ruler.reads * PLATE_SETS_SCALE_MIN_FOLLOWED_SHARE) return "the plate was followed on too few reads";
+  if (ruler.travelHeights < PLATE_RULER_MIN_TRAVEL_HEIGHTS) return "the plate barely moved";
+  if (plateRepSpread == null || plateRepSpread > PLATE_REPS_ALIKE) return "the plate's own reps are not alike";
+  return null;
+}
+
 const repRanges = (m: SummarizedSet | null): number[] =>
   (m?.repBreakdown ?? [])
     .map((r) => (r as { romCm?: unknown } | null | undefined)?.romCm)
@@ -181,6 +205,10 @@ export function decideByPlateRuler<M extends SummarizedSet>(input: {
   plate: M | null;
   report: PlateReaderReport | null;
   plateDiameterM: number;
+  /** This lift's own setting (`plateRulerSetsScale`): the plate's height sets the size of the
+   *  hands' reading whenever the plate read can serve as a ruler, whatever the two readings' ratio
+   *  and whether or not the read reached the end of the clip. */
+  setsScale?: boolean;
   /** The hands' trace read again with its distances multiplied by `factor`. */
   remeasureHands?: (factor: number) => M | null;
 }): { metrics: M | null; decision: PlateRulerDecision } {
@@ -197,7 +225,10 @@ export function decideByPlateRuler<M extends SummarizedSet>(input: {
   const ratio = hands?.romCm != null && plate?.romCm != null && hands.romCm > 0 ? plate.romCm / hands.romCm : null;
   const handsDisagree = ratio != null && (1 / ratio < HANDS_AGREE_WITH_PLATE_LOW || 1 / ratio > HANDS_AGREE_WITH_PLATE_HIGH);
   const rulerShortfall = plateAsRulerShortfall(input.report, plate, plateRepSpread);
-  const mayRemeasure = input.leads && !acted && handsDisagree && rulerShortfall == null && input.remeasureHands != null && input.hands != null;
+  const scaleShortfall = input.setsScale ? plateSetsScaleShortfall(input.report, plate, plateRepSpread) : "this lift's record does not let the plate set the scale";
+  const bySetting = input.setsScale === true && scaleShortfall == null && ratio != null;
+  const mayRemeasure =
+    !acted && input.remeasureHands != null && input.hands != null && (bySetting || (input.leads && handsDisagree && rulerShortfall == null));
   const remeasured = mayRemeasure && ratio != null ? (input.remeasureHands?.(ratio) ?? null) : null;
   const remeasuredReading = reading(remeasured);
   // The re-read is kept only when it did not lose the count the hands had.
@@ -209,7 +240,9 @@ export function decideByPlateRuler<M extends SummarizedSet>(input: {
   const useRemeasured = mayRemeasure && remeasured != null && keepsCount;
 
   const rule = ruleThatDecided(acted, useRemeasured, input.leads || shortfall != null);
-  const because = useRemeasured
+  const because = useRemeasured && bySetting
+    ? `the plate's own height sets the size on this lift: the hands' reps were ${hands?.romCm ?? "-"}cm beside the plate's ${plate?.romCm ?? "-"}cm`
+    : useRemeasured
     ? `${shortfall ?? "the hands' reading stands"}; the hands' reps were ${hands?.romCm ?? "-"}cm beside the plate's ${plate?.romCm ?? "-"}cm, so the hands' trace was measured with the plate's ruler`
     : (shortfall ?? earned);
   const decision: PlateRulerDecision = {

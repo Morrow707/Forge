@@ -10,6 +10,7 @@
  * plate miss on each take, and the guard below names any take it still cannot reproduce.
  */
 import { describe, expect, it } from "vitest";
+import { MIN_HELD_OUT_GAIN_PCT } from "@shared/overwatch-learning";
 import { learnableTakes, MAX_REPLAY_DISAGREEMENT_PCT, overwatchLearnings, unreproducibleTakes } from "./overwatch-learning-score";
 
 describe("overwatch learns only from takes it can replay", () => {
@@ -33,5 +34,10 @@ describe("overwatch learns only from takes it can replay", () => {
   it("proposes no RDL version from that mismatch", () => {
     const rdl = overwatchLearnings().find((l) => l.exercise === "Romanian Deadlift");
     expect(rdl?.status).not.toBe("adopt");
+    // 2026-12-29: with the ledger's replay taking its blend through the lift's own outvote line,
+    // the learner finds an RDL setting 0.47 of a point better on all 20 takes and 0.07 held out.
+    // That is held, by the least-gain rule, and reported with its numbers.
+    expect(rdl?.why).toMatch(/held out/);
+    expect((rdl?.currentMeanAbsPct ?? 0) - (rdl?.heldOutMeanAbsPct ?? 0)).toBeLessThan(MIN_HELD_OUT_GAIN_PCT);
   }, 90_000); // 30s timed out in the whole-suite run on 2026-12-28 (it passes alone in seconds)
 });

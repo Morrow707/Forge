@@ -209,6 +209,7 @@ export type AvAnalysisResult = {
   lidarRecheckScene?: AvLidarScene;
   /** The 0.5x-with-LiDAR test (AvMultiCamProbe in AvBodyTrackingPlugin.swift). Records only. */
   multiCam?: AvMultiCamReport;
+  lidarFloorScanCounts?: Record<string, number>;
   liveFallbackReason?: string;
   liveCoverage?: number;
   liveDropRate?: number;
@@ -419,6 +420,7 @@ interface AvBodyTrackingPlugin {
     lidarRecheckUnavailableBecause?: string;
     lidarRecheckScene?: AvLidarScene;
     multiCam?: AvMultiCamReport;
+    lidarFloorScanCounts?: Record<string, number>;
     /** Depth read through the whole take, when the camera was opened with it (depth-through-take.ts). */
     depthTrack?: AvDepthTrack;
   }>;
@@ -612,6 +614,7 @@ export type AvCameraTilt = {
   lidarRecheckScene?: AvLidarScene;
   /** The 0.5x-with-LiDAR test: what the phone says it can run together, and one live try. */
   multiCam?: AvMultiCamReport;
+  lidarFloorScanCounts?: Record<string, number>;
   /** Depth read at the wrists, ankles and object through the take. Records only. */
   depthThroughTake?: DepthThroughTakeRecord;
 };
@@ -654,7 +657,7 @@ export type AvMultiCamReport = {
 
 export async function stopAvRecordingToPath(): Promise<{ path: string; uploadPath?: string; tilt: AvCameraTilt }> {
   const { path, uploadPath, ...tilt } = await AvBodyTracking.stopRecording();
-  const { cameraPitchDeg, cameraRollDeg, cameraTiltSamples, lidarFloor, lidarFloorUnavailableBecause, lidarScene, multiCam } = tilt;
+  const { cameraPitchDeg, cameraRollDeg, cameraTiltSamples, lidarFloor, lidarFloorUnavailableBecause, lidarScene, multiCam, lidarFloorScanCounts } = tilt;
   const { lidarRecheck, lidarRecheckUnavailableBecause, lidarRecheckScene } = tilt;
   const depthThroughTake = summarizeDepthTrack(tilt.depthTrack) ?? undefined;
   return {
@@ -671,6 +674,7 @@ export async function stopAvRecordingToPath(): Promise<{ path: string; uploadPat
       lidarRecheckUnavailableBecause,
       lidarRecheckScene,
       multiCam,
+      ...(lidarFloorScanCounts ? { lidarFloorScanCounts } : {}),
       ...(depthThroughTake ? { depthThroughTake } : {}),
     },
   };

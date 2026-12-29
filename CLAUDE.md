@@ -9776,3 +9776,20 @@ knows Smith Machine, Safety Squat Bar, Flywheel, GHD, Stability Ball, Slider, Hu
   started 12-25% off. Squat's LiDAR sets as filmed 6.36% -> 2.50%; RDL 7.54% -> 7.37% over 33 sets. Do NOT share it: the
   row goes 8.0% -> 11.4% and the press gets worse (LiDAR is the better ruler there). The morning's RDL shoulder step 0.15
   is withdrawn (0.16). Not run on a phone. See the STATUS BOARD.
+- **2026-12-29: THE FOURTEEN-ITEM LIST AFTER THE 12-28 LEG DAY: BUILT AND TESTED ON THE BRANCH, NOT SHIPPED. READ THE STATUS BOARD ENTRY FIRST.**
+  Scott: "do all of them, test them all and come back, don't ship anything yet". No take filmed. Kept: (1) `plateRulerSetsScale`
+  (per lift; 1 on Back Squat and Romanian Deadlift): the hands keep the count and timing, the distance is the plate's own
+  45cm height from the saved clip's plate read when it gave three alike reps on half its reads, even when the read was cut
+  short. 12-28 squat range -11.9 / +12.7 / -24.9 / +16.1% as saved, -2.0 / +0.5 / -1.9 / -1.6% through it; RDL +18.7 / +23.2 /
+  +8.8% -> +1.9 / +3.3 / +2.6%. Held out on the 12-21 and 12-28 clips with the app's own reader: squat 1.31% (blend 1.65%),
+  RDL 4.65% (blend 7.71%). (2) Ledger rows carry `plateRuler` and `errorPctFor` reads it; standings squat 1.81% over 35,
+  RDL 6.54% over 33. (3) **My 12-28 bug:** the ledger replay's blend did not pass the lift's outvote line; fixed. (4) The
+  bad-LiDAR stress test (`client/src/lib/lidar-stress.ts`, `shared/lidar-stress-on-record.json`) and
+  `scripts/start-of-day.ts` (run it before a filming day; `--write` re-records the stress numbers). (5)
+  `lidarOutvotedBeyond` 0.2 on Bench Press and Dumbbell Shoulder Press. (6) Floor-scan counters in the phone code
+  (`recording.lidarFloorScanCounts`), uncompiled. (7) 48 edge-on plate frames in Roboflow, tag
+  `edge-on-plates-2026-12-29-to-check`. (8) Overwatch's learner needs 0.1 of a point held out to adopt
+  (`MIN_HELD_OUT_GAIN_PCT`). The squat's 0.21 shoulder step is withdrawn (0.2). Tested and not kept: the live edge-on
+  plate voting, depth at the feet on thick scans, a row outvote line, the frame hand-off leading, the RDL read whole from
+  the plate's path, an RDL overwatch version. The row has no LiDAR guard and the press half of one (NO FIX lines on the
+  board). Not run on a phone.

@@ -115,14 +115,6 @@
       "from": 0.85,
       "to": 0.9,
       "why": "Round forty-five. Average 8.32% -> 8.3%, wobble 13.06% -> 13.04%, held out 8.3%, over 51 sets."
-    },
-    {
-      "date": "2026-12-28",
-      "lift": "Back Squat",
-      "field": "biacromialToleranceFraction",
-      "from": 0.2,
-      "to": 0.21,
-      "why": "Round forty-six. Average 1.99% -> 1.97%, wobble 2.5% -> 2.48%, held out 1.97%, over 35 sets."
     }
   ],
   "withdrawn": [
@@ -155,6 +147,16 @@
       "why": "Round forty-six. Average 7.58% -> 7.54%, wobble 9.33% -> 9.33%, held out 7.54%, over 33 sets.",
       "withdrawn": "2026-12-28",
       "whyWithdrawn": "With overwatch letting LiDAR go when the other rulers outvote it (lidarOutvotedBeyond 0.1, the same day) the step no longer beats the value before it: the wobble goes 9.06% -> 9.07%, so the setting is back at 0.16."
+    },
+    {
+      "date": "2026-12-28",
+      "lift": "Back Squat",
+      "field": "biacromialToleranceFraction",
+      "from": 0.2,
+      "to": 0.21,
+      "why": "Round forty-six. Average 1.99% -> 1.97%, wobble 2.5% -> 2.48%, held out 1.97%, over 35 sets.",
+      "withdrawn": "2026-12-29",
+      "whyWithdrawn": "With the plate's own height setting the size of a squat where its read gives three alike reps (plateRulerSetsScale 1, 2026-12-29), the four 12-28 sets no longer read from the blend, and across the 35 sets the step does not beat the value before it (1.8% both ways), so the setting is back at 0.2."
     }
   ]
 }

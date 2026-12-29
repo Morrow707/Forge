@@ -16,6 +16,9 @@ import { postureForExercise, postureAllowsHeightCalibration, romBucketForExercis
 import { cameraTunablesFor } from "@shared/camera-tunables-by-lift";
 import { learnedLidarFor, LIDAR_VERSIONS } from "@shared/lidar-learning";
 import { FEET_DEPTH_UNCERTAINTY } from "./lidar-floor-ruler";
+import { PLATE_MIN_REPS_FOR_RULER, PLATE_REPS_ALIKE, PLATE_SETS_SCALE_MIN_FOLLOWED_SHARE } from "./plate-ruler-read";
+
+const PER_CENT = 100;
 
 /* THE LEDGER REPLAY, moved out of the-ledger-replays-every-paired-take.test.ts on 2026-11-11 so
  * the same code that PINS every sealed take also SWEEPS a proposed setting across them
@@ -31,7 +34,7 @@ import { FEET_DEPTH_UNCERTAINTY } from "./lidar-floor-ruler";
  *
  * Read by a test and a script, never by a page. */
 
-export type ReplayOptions = { applyLearnedLidar?: boolean };
+export type ReplayOptions = { applyLearnedLidar?: boolean; /** Read the take from its blended scale though its plate could set the size (the stress test and the scale sweeps ask about the blend). */ withoutPlateRuler?: boolean };
 
 /** The row with a learned LiDAR correction applied to its LiDAR candidate, as the phone applies it. */
 export function learnedLidarRow(row: LedgerRow, v: { biasFraction: number; uncertaintyFloor: number }): LedgerRow {
@@ -51,6 +54,7 @@ export type LedgerSettingsPatch = Partial<{
   biacromialToleranceFraction: number;
   depthRulerUncertainty: number;
   body3DCorrectedUncertainty: number;
+  lidarOutvotedBeyond: number;
 }>;
 
 /** The live pipeline's uncertainty for a ruler, EVERY ONE READ BY NAME so a refit of any of the
@@ -88,6 +92,12 @@ export function liveUncertainty(source: string, exercise: string, row?: LedgerRo
   if (source === "lidar") {
     const u = row?.uncertaintiesAsFilmed.lidar;
     if (u == null) throw new Error(`${row?.id ?? exercise}: a LiDAR candidate with no as-filmed uncertainty`);
+    return u;
+  }
+  // The plate's own height, read off the saved clip (plate-ruler.ts), states what the take stated.
+  if (source === "plate_ruler") {
+    const u = row?.uncertaintiesAsFilmed.plate_ruler;
+    if (u == null) throw new Error(`${row?.id ?? exercise}: a plate-ruler candidate with no as-filmed uncertainty`);
     return u;
   }
   if (source === "plate") {
@@ -206,12 +216,15 @@ export function liveX1000(row: LedgerRow, patch: LedgerSettingsPatch = {}, opts:
   const bodyModel = row.bodyModel && !skeletonInRow && bonesEarned ? row.bodyModel : null;
   const withBodyModel = bodyModel ? [...voting, { source: "body_model", scaleX1000: bodyModel.scaleX1000 }] : voting;
   const uncertaintyOf = (s: string) => (s === "body_model" && bodyModel ? bodyModel.uncertaintyFraction : liveUncertainty(s, row.exercise, row, patch));
-  const blendBefore = blendX1000(withBodyModel, uncertaintyOf);
   // AN EARNED PLATE IS NOT OUTVOTED (round thirty-nine): see plate-earns-its-vote.ts, which the bar
   // tracker calls with the same inputs. A row records whether its plate rode with the hands.
   const voters = withBodyModel.map((c) => ({ source: c.source, scale: c.scaleX1000 / 1000, uncertaintyFraction: uncertaintyOf(c.source) }));
-  const outvotedBeyond = cameraTunablesFor(row.exercise, romBucketForExercise(row.exercise)).values.lidarOutvotedBeyond;
+  const outvotedBeyond = patch.lidarOutvotedBeyond ?? cameraTunablesFor(row.exercise, romBucketForExercise(row.exercise)).values.lidarOutvotedBeyond;
   const verdict = reconcileScaleEstimates(voters as ScaleEstimate[], undefined, outvotedBeyond);
+  // The blend is this verdict's, with the lift's own outvote line: a blend taken without it would
+  // certify a scale the phone does not produce on a take where the line lets LiDAR go.
+  if (verdict.scale == null) throw new Error("the blend returned no scale");
+  const blendBefore = verdict.scale * 1000;
   const plateFree = voters.some((v) => v.source === "plate") ? reconcileScaleEstimates(voters.filter((v) => v.source !== "plate") as ScaleEstimate[], undefined, outvotedBeyond).scale : null;
   const joined = joinEarnedPlate({
     voters,
@@ -230,8 +243,21 @@ function plateBiasFor(exercise: string, patch: LedgerSettingsPatch): number {
   return patch.plateScaleBias ?? cameraTunablesFor(exercise, romBucketForExercise(exercise)).values.plateScaleBias;
 }
 
+/** THE PLATE'S OWN HEIGHT SETS THE SIZE where the lift's record asks for it and the take's plate
+ *  read can serve as a ruler (plate-ruler-read.ts, 2026-12-29): three or more alike reps, followed
+ *  on half its reads. Then the take reads at the plate's range, whatever the blend says, exactly
+ *  as the bar tracker measures the hands' reps with the plate's ruler. Null when the blend stands. */
+export function plateRulerErrorPct(row: LedgerRow, opts: ReplayOptions = {}): number | null {
+  const p = row.plateRuler;
+  if (!p || opts.withoutPlateRuler) return null;
+  if (!(cameraTunablesFor(row.exercise, romBucketForExercise(row.exercise)).values.plateRulerSetsScale > 0)) return null;
+  const alike = p.repSpread != null && p.repSpread <= PLATE_REPS_ALIKE;
+  if (p.reps < PLATE_MIN_REPS_FOR_RULER || !alike || p.followedShare < PLATE_SETS_SCALE_MIN_FOLLOWED_SHARE) return null;
+  return (p.romCm / row.sensorRomCm - 1) * PER_CENT;
+}
+
 /** The take's error against its sensor, in per cent, through the live pipeline with an optional
  *  proposed patch to its lift's settings. */
 export function errorPctFor(row: LedgerRow, patch: LedgerSettingsPatch = {}, opts: ReplayOptions = {}): number {
-  return errorPctAgainstSensor(liveX1000(row, patch, opts), row);
+  return plateRulerErrorPct(row, opts) ?? errorPctAgainstSensor(liveX1000(row, patch, opts), row);
 }

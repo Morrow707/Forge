@@ -1,5 +1,5 @@
 {
-  "note": "Round forty-six (2026-12-28, build 1016, 1x): the squat and RDL takes' replayed reps, range and speeds at the scale each take shipped with, and the leg lifts' own settings. Pinned by the-legs-of-12-28-hold-until-they-are-filmed-again.test.ts. The shipped scales were wrong (LiDAR led from a distance that read 1.9 to 4.2m where the athlete stood about 2.8m away), so these pins hold the TRACE and the rep rules still, not the scale; the scale each take reads through today's rules is its accuracy-ledger row. Re-record only with the change that moves them, and say which take moved and by how much. Settings re-recorded later on 2026-12-28: lidarOutvotedBeyond 0.1 on the squat and the RDL (overwatch lets LiDAR go when the other rulers outvote it), and the RDL's shoulder floor back at 0.16 (the 0.15 step withdrawn).",
+  "note": "Round forty-six (2026-12-28, build 1016, 1x): the squat and RDL takes' replayed reps, range and speeds at the scale each take shipped with, and the leg lifts' own settings. Pinned by the-legs-of-12-28-hold-until-they-are-filmed-again.test.ts. The shipped scales were wrong (LiDAR led from a distance that read 1.9 to 4.2m where the athlete stood about 2.8m away), so these pins hold the TRACE and the rep rules still, not the scale; the scale each take reads through today's rules is its accuracy-ledger row. Re-record only with the change that moves them, and say which take moved and by how much. Settings re-recorded later on 2026-12-28: lidarOutvotedBeyond 0.1 on the squat and the RDL (overwatch lets LiDAR go when the other rulers outvote it), and the RDL's shoulder floor back at 0.16 (the 0.15 step withdrawn). Settings re-recorded 2026-12-29: plateRulerSetsScale 1 on the squat and the RDL (the plate's own height sets the size of the hands' reading when the saved clip's plate read gives three alike reps); the trace replays above are unchanged, since a stored take carries no clip to read. The squat's shoulder floor is back at 0.2 the same day (the 0.21 step withdrawn: with the plate's ruler reading the 12-28 sets it no longer earns).",
   "takes": {
     "2026-12-28-back-squat-set-1": {
       "reps": 5,
@@ -53,14 +53,15 @@
   "settings": {
     "Back Squat": {
       "heightRulerUncertainty": 0.18,
-      "biacromialToleranceFraction": 0.21,
+      "biacromialToleranceFraction": 0.2,
       "depthRulerUncertainty": 0.8,
       "driveOnsetFraction": 0.01,
       "velocitySmoothingMs": 130,
       "speedLineFit": 1,
       "driveDistanceFromRaw": 1,
       "plateFirstLookInput": 480,
-      "lidarOutvotedBeyond": 0.1
+      "lidarOutvotedBeyond": 0.1,
+      "plateRulerSetsScale": 1
     },
     "Romanian Deadlift": {
       "depthRulerUncertainty": 0.3,
@@ -72,7 +73,8 @@
       "plateOverHandsDisputeGrips": 0.08,
       "earnedPlateJoins": 1,
       "plateFirstLookInput": 480,
-      "lidarOutvotedBeyond": 0.1
+      "lidarOutvotedBeyond": 0.1,
+      "plateRulerSetsScale": 1
     },
     "Box Jump": {
       "boxRulerUncertainty": 0.07,

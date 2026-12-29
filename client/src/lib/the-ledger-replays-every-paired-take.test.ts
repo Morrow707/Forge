@@ -13,7 +13,7 @@ import {
 } from "./pose-tracking";
 import { BODY_3D_CORRECTED_UNCERTAINTY, DEPTH_RULER_UNCERTAINTY } from "./body-3d-ruler";
 import { cameraTunablesFor } from "@shared/camera-tunables-by-lift";
-import { asFilmedX1000, liveX1000 } from "./ledger-replay";
+import { asFilmedX1000, errorPctFor, liveX1000 } from "./ledger-replay";
 
 /* EVERY SENSOR-PAIRED TAKE, REPLAYED TWICE: AS FILMED, AND THROUGH TODAY'S CONSTANTS.
  *
@@ -93,7 +93,8 @@ describe("every ledger row is a record of a real take", () => {
      * is information, not a failure: replay the ledger, update liveErrorPct, and the diff carries
      * the cost. */
     it(`${row.id}: the live pipeline still reads ${row.liveErrorPct.toFixed(2)}% against the sensor`, () => {
-      const measured = errorPctAgainstSensor(liveX1000(row), row);
+      // errorPctFor: the blend, or the plate's own range where the lift lets the plate set the size.
+      const measured = errorPctFor(row);
       expect(
         Math.abs(measured - row.liveErrorPct),
         `${row.id}: the live constants now read ${measured.toFixed(2)}% where this row records ` +

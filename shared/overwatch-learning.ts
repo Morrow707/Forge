@@ -307,6 +307,9 @@ export type LearnableTake = {
  *  is about the registry's per-take fix, which this does not replace). */
 export const MIN_TAKES_TO_DECIDE = 3;
 
+/** The least a proposed version has to gain held out, in points, before it is adopted. */
+export const MIN_HELD_OUT_GAIN_PCT = 0.1;
+
 export type LiftLearning = {
   exercise: string;
   takes: number;
@@ -380,6 +383,19 @@ export function learnLift(exercise: string, takes: LearnableTake[], current: Ove
     heldOutMeanAbsPct: heldOutMean,
   };
   if (proposedSame) return { ...result, status: "hold", why: "the current settings are already the best on record" };
+  // A HELD-OUT GAIN UNDER A TENTH OF A POINT IS NOT A REASON TO CHANGE WHAT THE PHONE DOES
+  // (2026-12-29). The first version this learner ever proposed was the RDL's: 6.10% -> 5.63% on 20
+  // takes and 6.03% held out, five takes closer and two further (12-14 set 2 -10.7 -> -17.2%). A
+  // version changes which boxes the live tracker keeps and when it lets a lock go, on takes nobody
+  // has filmed yet; seven hundredths of a point held out does not pay for that. It is reported as
+  // held, with its numbers, so a person can still choose it.
+  if (heldOutMean != null && heldOutMean < base.currentMeanAbsPct && base.currentMeanAbsPct - heldOutMean < MIN_HELD_OUT_GAIN_PCT) {
+    return {
+      ...result,
+      status: "hold",
+      why: `better on all takes (${best.m.toFixed(DISPLAY_DECIMALS)}% vs ${base.currentMeanAbsPct.toFixed(DISPLAY_DECIMALS)}%) and held out (${heldOutMean.toFixed(DISPLAY_DECIMALS)}%), but by under ${MIN_HELD_OUT_GAIN_PCT} of a point held out`,
+    };
+  }
   if (heldOutMean == null || heldOutMean >= base.currentMeanAbsPct) {
     return {
       ...result,

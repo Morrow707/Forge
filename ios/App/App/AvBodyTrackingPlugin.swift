@@ -1762,6 +1762,8 @@ public class AvBodyTrackingPlugin: CAPPlugin, CAPBridgedPlugin, AVCaptureFileOut
     /// Nil until a scan ran; reset at every Record so one take's floor is never another's.
     private var lastLidarScan: (result: AvLidarFloorScan.Result?, note: String)?
     private var activeLidarScan: AvLidarFloorScan?
+    /// What became of each depth frame in this take's floor scan (AvLidarFloorScan.counts).
+    private var lastLidarScanCounts: [String: Any]?
     /// The longest Record may wait on the floor scan before recording starts anyway (Rule #1).
     private static let lidarScanTimeoutSeconds: TimeInterval = 1.5
     /// A floor reading that worked, kept for the life of this camera session: the tripod has not
@@ -1789,6 +1791,7 @@ public class AvBodyTrackingPlugin: CAPPlugin, CAPBridgedPlugin, AVCaptureFileOut
         }
         lastLidarScan = nil
         lastLidarScene = nil
+        lastLidarScanCounts = nil
         lastLidarRecheck = nil
         var recheckOnly = false
         if call.getBool("lidarFloorScan") == true, let cached = cachedLidarScan, cached.session === self.session {
@@ -1894,6 +1897,7 @@ public class AvBodyTrackingPlugin: CAPPlugin, CAPBridgedPlugin, AVCaptureFileOut
                                 self.logDiag("lidar: could not restore the filming format: \(error.localizedDescription)")
                             }
                         }
+                        if !isRecheck { self.lastLidarScanCounts = scan.counts }
                         if isRecheck {
                             // The first reading stays the take's reading; this one rides beside it.
                             self.lastLidarRecheck = (result, note, scan.scene)
@@ -2195,6 +2199,9 @@ public class AvBodyTrackingPlugin: CAPPlugin, CAPBridgedPlugin, AVCaptureFileOut
                 } else {
                     result["lidarFloorUnavailableBecause"] = scan.note
                 }
+            }
+            if let counts = self.lastLidarScanCounts {
+                result["lidarFloorScanCounts"] = counts
             }
             if let scene = self.lastLidarScene {
                 result["lidarScene"] = [
@@ -6888,6 +6895,33 @@ private final class AvLidarFloorScan: NSObject, AVCaptureDepthDataOutputDelegate
     private var finished = false
     private var completion: ((Result?, String) -> Void)?
     private var fallbackFovDeg: Double?
+    /// WHY A SCAN FOUND NO FLOOR (2026-12-29). On 2026-12-28 six of twelve takes ended with no
+    /// floor reading and the export could not say why. Every depth frame the scan was handed is
+    /// counted by what became of it, with the best floor share any frame showed. Records only.
+    private var countFrames = 0
+    private var countNoGravity = 0
+    private var countNoIntrinsics = 0
+    private var countFewDepthPoints = 0
+    private var countThinFloor = 0
+    private var countHeightOutOfRange = 0
+    private var bestFloorShare = 0.0
+    private var lastValidDepthShare = 0.0
+    private var lastFloorCandidateM = 0.0
+    var counts: [String: Any] {
+        return [
+            "depthFrames": countFrames,
+            "noGravity": countNoGravity,
+            "noIntrinsics": countNoIntrinsics,
+            "fewDepthPoints": countFewDepthPoints,
+            "thinFloor": countThinFloor,
+            "heightOutOfRange": countHeightOutOfRange,
+            "accepted": heights.count,
+            "bestFloorShare": (bestFloorShare * 1000).rounded() / 1000,
+            "validDepthShare": (lastValidDepthShare * 1000).rounded() / 1000,
+            "lowestSurfaceBelowLensM": (lastFloorCandidateM * 1000).rounded() / 1000,
+            "minFloorShare": AvLidarFloorScan.minFloorShare,
+        ]
+    }
     /// Whether the video is filmed upright in portrait (the depth map arrives in the sensor's
     /// own landscape and is turned to match).
     private let portrait: Bool
@@ -6983,14 +7017,16 @@ private final class AvLidarFloorScan: NSObject, AVCaptureDepthDataOutputDelegate
         timestamp: CMTime,
         connection: AVCaptureConnection
     ) {
-        guard !finished, let g = motion.deviceMotion?.gravity else { return }
+        guard !finished else { return }
+        countFrames += 1
+        guard let g = motion.deviceMotion?.gravity else { countNoGravity += 1; return }
         // Image x right = device -y, image y down = device -x, lens forward = device -z. The y term
         // was +g.x until 2026-11-30, which is not a rotation of the device's axes (its determinant
         // is -1); with the phone upright g.x is near zero, so only a rolled phone read differently.
         // Not yet confirmed on a rolled phone.
         let gx = -g.y, gy = -g.x, gz = -g.z
         let gNorm = (gx * gx + gy * gy + gz * gz).squareRoot()
-        guard gNorm > 0.5 else { return }
+        guard gNorm > 0.5 else { countNoGravity += 1; return }
         let depth = depthData.depthDataType == kCVPixelFormatType_DepthFloat32
             ? depthData : depthData.converting(toDepthDataType: kCVPixelFormatType_DepthFloat32)
         let map = depth.depthDataMap
@@ -7013,6 +7049,7 @@ private final class AvLidarFloorScan: NSObject, AVCaptureDepthDataOutputDelegate
             fx = (Double(width) / 2) / tan(fov * .pi / 360); fy = fx
             cx = Double(width) / 2; cy = Double(height) / 2
         } else {
+            countNoIntrinsics += 1
             return
         }
         accumulateScene(base: base, width: width, height: height, rowBytes: rowBytes, fx: fx, fy: fy)
@@ -7029,15 +7066,19 @@ private final class AvLidarFloorScan: NSObject, AVCaptureDepthDataOutputDelegate
                 below.append((x * gx + y * gy + zd * gz) / gNorm)
             }
         }
-        guard below.count > 100 else { return }
+        let sampled = max(1, (width / Self.pixelStride) * (height / Self.pixelStride))
+        lastValidDepthShare = Double(below.count) / Double(sampled)
+        guard below.count > 100 else { countFewDepthPoints += 1; return }
         below.sort()
         // The floor is the lowest flat surface in view: the far end of "how far below the lens".
         let candidate = below[Int(Double(below.count - 1) * 0.98)]
         let floorPts = below.filter { $0 >= candidate - 0.06 && $0 <= candidate + 0.03 }
         let share = Double(floorPts.count) / Double(below.count)
-        guard share >= Self.minFloorShare, !floorPts.isEmpty else { return }
+        lastFloorCandidateM = candidate
+        if share > bestFloorShare { bestFloorShare = share }
+        guard share >= Self.minFloorShare, !floorPts.isEmpty else { countThinFloor += 1; return }
         let mid = floorPts[floorPts.count / 2]
-        guard mid >= Self.minCameraHeightM, mid <= Self.maxCameraHeightM else { return }
+        guard mid >= Self.minCameraHeightM, mid <= Self.maxCameraHeightM else { countHeightOutOfRange += 1; return }
         let q1 = floorPts[floorPts.count / 4], q3 = floorPts[(floorPts.count * 3) / 4]
         heights.append(mid)
         shares.append(share)

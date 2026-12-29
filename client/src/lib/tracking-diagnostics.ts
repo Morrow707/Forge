@@ -269,6 +269,8 @@ export type TrackingDiagnostics = {
     readerSecondsWaitingForForeground?: number;
     /** The 0.5x-with-LiDAR test (AvMultiCamProbe). Records only. */
     multiCam?: AvMultiCamReport;
+    /** What became of each depth frame in the floor scan at Record (the phone's own counts). */
+    lidarFloorScanCounts?: Record<string, number>;
     /** Depth read through the whole take (depth-through-take.ts). Records only. */
     depthThroughTake?: DepthThroughTakeRecord;
     // See shared/schema.ts's trackingDiagnosticsSchema comment on this pair -- which of the
@@ -1201,6 +1203,8 @@ export function buildTrackingDiagnostics(args: {
     readerSecondsWaitingForForeground?: number;
     /** The 0.5x-with-LiDAR test (AvMultiCamProbe). Records only. */
     multiCam?: AvMultiCamReport;
+    /** What became of each depth frame in the floor scan at Record (the phone's own counts). */
+    lidarFloorScanCounts?: Record<string, number>;
     /** Depth read through the whole take (depth-through-take.ts). Records only. */
     depthThroughTake?: DepthThroughTakeRecord;
     // See shared/schema.ts's trackingDiagnosticsSchema comment on this pair -- which of the

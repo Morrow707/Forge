@@ -10629,6 +10629,9 @@ export const trackingDiagnosticsSchema = z.object({
           series: z.record(z.string(), z.array(z.number())).optional(),
         })
         .optional(),
+      // What became of each depth frame in the floor scan at Record (AvLidarFloorScan.counts,
+      // 2026-12-29): how many arrived, why each was not a floor reading, the best floor share seen.
+      lidarFloorScanCounts: z.record(z.string(), z.number()).optional(),
       // The 0.5x-with-LiDAR test, 2026-12-15 (AvMultiCamProbe in AvBodyTrackingPlugin.swift):
       // which camera pairs the phone can run at once and one live try. Records only.
       multiCam: z
