@@ -313,3 +313,24 @@ What it says:
 * **Nothing shipped.** No candidate beat the current model. What adds information is new SCENES:
   frames from Scott's own filmed sets (`import_frames.py`, reviewed first) and the takes where the
   plate was boxed the wrong size (the training page lists them first), not more of the same photos.
+
+## 2026-12-29: a dumbbell candidate, kept for dumbbell lifts only (not in the app yet)
+
+`heldout/dumbbell-candidate-2026-12-29.pt` is `forge-equipment-detector-v3-5` fine-tuned here (CPU, 8 epochs,
+AdamW, lr 0.001, every image of Roboflow version 5 plus 91 new dumbbell press and single-arm row frames, each
+four times). The new frames' boxes came from Grounding DINO (`IDEA-Research/grounding-dino-base`, prompt
+"a dumbbell.") after a size and shape filter and a check by eye. `heldout/dumbbells-2026-12-29.json` holds the 48
+held-back frames' boxes (clips the training never saw).
+
+| Test, held-back clips | v3-5 (in the app) | this candidate |
+|---|---|---|
+| Press dumbbells found, 640 / 480 / 320 | 9, 4, 0 of 26 | 26, 22, 14 of 26 |
+| Row dumbbell found, 640 / 480 / 320 | 34, 32, 23 of 35 | 34, 34, 24 of 35 |
+| Squat plates found (2026-12-17), 640 / 480 / 320 | 32, 28, 8 of 34 | 25, 9, 0 of 34 |
+| Bench plates found (2026-12-18), 640 / 480 / 320 | 16, 16, 14 of 16 | 16, 15, 6 of 16 |
+
+It finds held dumbbells far more often and finds squat plates far less often, so it must NOT replace
+`client/public/models/plate-reader.onnx` or the phone's CoreML model. It is a candidate for a separate dumbbell
+read on dumbbell lifts. A first run on a 985-image subset with the early layers frozen lost plates the same way.
+Tried and not usable for labelling: YOLO-World (6 dumbbells on 40 press frames) and Grounding DINO on plates
+(it boxes the OVR sensor on the floor; a real plate on 1 of 8 frames).
