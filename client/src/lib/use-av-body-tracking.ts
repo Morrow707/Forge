@@ -555,10 +555,23 @@ export function useAvBodyTracking(active: boolean, orientation?: "portrait" | "l
     // THE PLATE READER (2026-12-21) starts here too, on a lift that asked the detector for a plate:
     // the detector on the saved copy, every frame it can reach in its budget, so the plate's own
     // height can be the ruler (plate-ruler.ts). Never refuses a take.
+    // AFTER THE PHONE'S OWN READ OF THE TAKE, NOT BESIDE IT (2026-12-29). Four bench takes that the
+    // phone re-read from the file had the plate reader running at the same time: 39 and 20 seeks
+    // never answered on two of them (two seconds lost on each, 58 and 60 reads in 85 and 110
+    // seconds), 188 pictures from before the seek on a third. The one take of that day the phone
+    // did not re-read made 245 reads in 16 seconds with no seek unanswered. The reader's budget is
+    // counted from the end of the phone's read already, so starting it then costs a take nothing
+    // it was getting; a take the phone does not re-read starts it at once, as before.
+    const phoneRead: { settled: () => void } = { settled: () => {} };
+    const phoneReadSettled = new Promise<void>((resolve) => {
+      phoneRead.settled = resolve;
+    });
+    const plateBlob = Promise.all([blobPromise, phoneReadSettled]).then(([ready]) => ready);
+    plateBlob.catch(() => {});
     const plateReader = PLATE_READER_TRACKING_MODES.includes(options?.trackingMode ?? "")
       ? startPlateReader(
-          blobPromise,
-          async (url) => (await import("./plate-reader")).openPlateReader(url),
+          plateBlob,
+          async (url) => (await import("./plate-reader")).openPlateReader(url, options?.liftName != null ? cameraTunablesFor(options.liftName).values.plateReaderModel : 0),
           options?.liftName != null ? cameraTunablesFor(options.liftName).values.plateFirstLookInput : undefined,
         )
       : null;
@@ -627,6 +640,7 @@ export function useAvBodyTracking(active: boolean, orientation?: "portrait" | "l
       ),
     ).finally(() => {
       takesInFlightRef.current = takesInFlightRef.current.filter((t) => t !== take);
+      phoneRead.settled();
     });
     try {
       recordingStats = await read;

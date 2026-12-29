@@ -68,11 +68,13 @@ export const BUDGET_POLL_MS = 250;
 
 type Region = { x: number; y: number; side: number };
 export type PlateClipReader = {
+  /** The detector it reads with; absent (a test's fake), the shared one's name is recorded. */
+  model?: string;
   clipWidth: number;
   clipHeight: number;
   duration: number;
   readAt: (t: number, region: Region, inputSize: number) => Promise<PlateBox[] | null>;
-  stats?: () => { staleRetries: number; staleDropped: number; seekTimeouts: number };
+  stats?: () => { staleRetries: number; staleDropped: number; seekTimeouts: number; hazeLevel?: number | null };
   close: () => void;
 };
 
@@ -85,6 +87,8 @@ export type PlateReaderReport = {
   staleDropped?: number;
   /** Seeks the view never answered. */
   seekTimeouts?: number;
+  /** How hazy the take's picture measured (haze.ts). Recorded; nothing acts on it. */
+  hazeLevel?: number | null;
   /** Whether the pass around the plate covered the whole clip at every EVEN_READ_STRIDE-th moment. */
   evenReadDone?: boolean;
   /** How long past its budget the take waited for that even read. */
@@ -220,7 +224,8 @@ type Progress = {
   /** Moments around the plate the reader was asked for so far, read or not: the even read is done
    *  when the first two groups have been asked for, however many came back. */
   regionAsked: number;
-  stats: { staleRetries: number; staleDropped: number; seekTimeouts: number } | null;
+  stats: { staleRetries: number; staleDropped: number; seekTimeouts: number; hazeLevel: number | null } | null;
+  model: string | null;
 };
 
 const inOrder = (reads: Map<number, PlateRead>) => Array.from(reads.values()).sort((a, b) => a.t - b.t);
@@ -242,11 +247,11 @@ export function startPlateReader(
     reader: null,
     openedAt: null,
   };
-  const progress: Progress = { planned: 0, seed: new Map(), region: new Map(), seedMs: 0, seedDone: false, regionMs: 0, regionStartedAt: null, where: null, clip: null, done: false, regionAsked: 0, stats: null };
+  const progress: Progress = { planned: 0, seed: new Map(), region: new Map(), seedMs: 0, seedDone: false, regionMs: 0, regionStartedAt: null, where: null, clip: null, done: false, regionAsked: 0, stats: null, model: null };
   const stopped = () => state.abandoned || performance.now() > state.stopAt;
   const cleanUp = () => {
     const s = state.reader?.stats?.();
-    if (s) progress.stats = { staleRetries: s.staleRetries, staleDropped: s.staleDropped, seekTimeouts: s.seekTimeouts };
+    if (s) progress.stats = { staleRetries: s.staleRetries, staleDropped: s.staleDropped, seekTimeouts: s.seekTimeouts, hazeLevel: s.hazeLevel ?? null };
     state.reader?.close();
     state.reader = null;
     if (state.url) URL.revokeObjectURL(state.url);
@@ -281,6 +286,7 @@ export function startPlateReader(
         return "abandoned";
       }
       state.reader = reader;
+      progress.model = reader.model ?? null;
       state.openedAt = performance.now();
       progress.clip = { width: reader.clipWidth, height: reader.clipHeight };
       progress.planned = Math.max(0, Math.floor(Math.min(reader.duration, MAX_SECONDS) * READ_HZ));
@@ -365,6 +371,7 @@ export function startPlateReader(
         const seedMs = progress.seedMs || (state.openedAt != null ? Math.round(performance.now() - state.openedAt) : 0);
         const report: PlateReaderReport = {
           ...emptyPlateReaderReport(failed, elapsed()),
+          model: progress.model ?? PLATE_READER_MODEL_NAME,
           ran: progress.seed.size > 0,
           modelLoadMs: state.openedAt != null ? Math.round(state.openedAt - startedAt) : null,
           readsPlanned: progress.planned,
@@ -377,6 +384,7 @@ export function startPlateReader(
           staleRetries: progress.stats?.staleRetries ?? 0,
           staleDropped: progress.stats?.staleDropped ?? 0,
           seekTimeouts: progress.stats?.seekTimeouts ?? 0,
+          hazeLevel: progress.stats?.hazeLevel ?? null,
           evenReadDone: evenReadDone(),
           waitedPastBudgetMs: leadMaxMs > 0 ? waitedPastBudgetMs : 0,
           coversWholeTake: progress.seedDone,

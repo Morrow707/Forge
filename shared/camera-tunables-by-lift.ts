@@ -291,6 +291,11 @@ export type CameraTunables = {
    *  behind the plate is edge-on and about 25 by 8 pixels at 320, which no model finds; measured on
    *  the held-back 12-17 squat frames, 2026-12-22 (docs/camera-tracking-notes.md). A multiple of 32. */
   plateFirstLookInput: number;
+  /** Which detector reads the saved clip for the plate (PLATE_READER_MODELS in
+   *  client/src/lib/plate-reader.ts): 0 = the shared one; 1 = the one retrained 2026-12-29 on a
+   *  bench plate seen at an angle in haze. A lift takes another only where its own clips read
+   *  closer to the OVR with it (client/public/models/README-plate-reader.md). */
+  plateReaderModel: number;
   /** Multiplies the plate's own reading of the saved clip (plate-ruler.ts): the detector's box runs
    *  a little taller or shorter than the plate on a given lift's view of it. 1 = as measured. */
   plateRulerBias: number;
@@ -365,6 +370,7 @@ export const SHARED_CAMERA_TUNABLES: Readonly<CameraTunables> = Object.freeze({
   lidarOverBodyExpected: 1, // read only where the check is on
   plateRulerBias: 1, // the plate's own reading as measured
   plateFirstLookInput: 320, // PLATE_READER_INPUT: the first look the size of the locked look
+  plateReaderModel: 0, // the shared detector, until a lift's own clips earn another
   restDriveEndFraction: 0, // the arrival, until a lift's own takes earn the drive's end
   frameHandoffLeads: 0, // recorded only until a lift's own takes earn it
   handoffHandTrust: 1, // a hand's confidence as reported
@@ -525,7 +531,7 @@ export const FITTED_OVERRIDES: Record<string, Partial<CameraTunables>> = {
     driveDistanceFromRaw: 1,
     lidarOutvotedBeyond: 0.2,
   },
-  "Bench Press": { body3DCorrectedUncertainty: 0.29, depthRulerUncertainty: 0.105, driveOnsetFraction: 0.01, lowVisibilityWristFloor: 0.1, maxPeakToMeanRatio: 1.45, biacromialToleranceFraction: 0.18, plateScaleBias: 1.06, plateRulerLeads: 1, driveDistanceFromRaw: 1, plateRulerBias: 0.975, lidarOutvotedBeyond: 0.2 },
+  "Bench Press": { body3DCorrectedUncertainty: 0.29, depthRulerUncertainty: 0.105, driveOnsetFraction: 0.01, lowVisibilityWristFloor: 0.1, maxPeakToMeanRatio: 1.45, biacromialToleranceFraction: 0.18, plateScaleBias: 1.06, plateRulerLeads: 1, driveDistanceFromRaw: 1, plateRulerBias: 0.975, lidarOutvotedBeyond: 0.2, plateReaderModel: 1 },
   "Single-Arm Dumbbell Row": { depthRulerUncertainty: 0.9, driveOnsetFraction: 0, biacromialToleranceFraction: 0.25, body3DCorrectedUncertainty: 0.196, velocitySmoothingMs: 240, maxPeakToMeanRatio: 1.6, driveDistanceFromRaw: 1, lidarBodyCheckBeyond: 0.25, lidarOverBodyExpected: 1.184 },
 };
 
@@ -1165,6 +1171,13 @@ export const FITTED_OVERRIDE_EVIDENCE: Record<string, string> = {
   // ROUND FOURTEEN, 2026-11-10, build 728 beside the OVR. Costed by
   // client/src/lib/ovr-2026-11-10-every-lift-reads-only-its-own-record.test.ts.
   "Bench Press":
+    "2026-12-29, plateReaderModel 1 (five sets, 135x8, build 1020 at 1x, filmed into low sun through an open door; sets 1-2 in a jacket): " +
+    "the shared detector found no usable plate on any of the five saved clips and the sets were saved from the hands at -46.0 / +57.5 / " +
+    "-64.9 / -58.0 / -36.6% of the OVR's range, two of them 3 reps of 8. A detector retrained on plate boxes followed through sets 1, 2, 3 " +
+    "and 5 (set 4 held out) reads the five clips through the app's own reader at -7.3 / +0.1 / -1.5 / +4.6 / -2.8%, 8 of 8 on all five " +
+    "(set 4, the one held out: +4.6%, mean +3.7%). The same ten clear bench clips with each detector: 12-22 2.58% against 2.90%, 12-18 " +
+    "1.03% against 0.97%. NOT taken by the squat or the RDL: on 12-28 sets 1 and 3 of each it read 3.6% from the OVR with one lost rep " +
+    "against the shared detector's 2.8% (squat set 3 -7.6% against +0.9%). Not run on a phone. " +
     "2026-12-29, lidarOutvotedBeyond 0.2 (no take was filmed for it), from the bad-LiDAR stress test (client/src/lib/lidar-stress.ts): with the " +
     "bench's eight LiDAR takes pushed 30% long and short the lift read 7.2 / 15.1% without a line and 4.8 / 4.7% with it. Across all 16 sets the " +
     "line costs 0.03 of a point (6.26% -> 6.29%: 12-15 set 2 -9.1 -> -7.8%, 12-22 set 3 -7.2 -> -8.9%). The bench is read from the plate where the " +

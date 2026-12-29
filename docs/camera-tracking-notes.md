@@ -14,7 +14,40 @@ check that withholds a number the pipeline already computed is wrong as written:
 
 See the RULE #1 section at the top of CLAUDE.md for the full statement.
 
-## STATUS BOARD -- READ THIS FIRST ON ANY CALIBRATION DAY (updated 2026-12-29: the fourteen-item list, built and tested, not shipped; before it 2026-12-28, round forty-six: the legs on build 1016, LiDAR's distance wrong on every take and two shared LiDAR rules for it; the 12-28 leg pin)
+## STATUS BOARD -- READ THIS FIRST ON ANY CALIBRATION DAY (updated 2026-12-29, later: round forty-seven, bench only so far, five bench sets filmed into low sun; before it the same day: the fourteen-item list, built and tested, not shipped; before it 2026-12-28, round forty-six: the legs on build 1016, LiDAR's distance wrong on every take and two shared LiDAR rules for it; the 12-28 leg pin)
+
+**ROUND FORTY-SEVEN, 2026-12-29 (BENCH ONLY SO FAR): FIVE BENCH SETS FILMED INTO LOW SUN THROUGH AN OPEN DOOR, BUILD 1020 AT 1x. ON THE BRANCH, NOT SHIPPED (Scott: "Hold for now").**
+Scott filmed 5 bench (135x8; sets 1-2 in a jacket), 5 dumbbell shoulder press and 10 single-arm row takes, with every OVR screen. He left the door open on purpose: "we should still be able to get a picture". OVR rules: bench all 8 reps; press ("Push Press" on the OVR) the last 8 reps of each set; row ("Pendlay Row") skips every rep under 0.8 m/s, right arm first. The row and the press have had a first read only; their ledger rows, the fixture, the truth file and the pin for the 20 takes are not written yet.
+
+Bench as saved against the OVR's range: -46.0 / +57.5 / -64.9 / -58.0 / -36.6%, two sets with 3 reps of 8.
+
+Causes, each measured:
+- **The shared detector could not see the plate**: a black plate at an angle against the rack, a knee in front of it, an even grey of stray light over the picture (haze level 0.32-0.35 against 0.22-0.28 on the ten clear bench clips of 12-18 and 12-22). The phone's reader and a desktop re-run with unlimited time both found no usable plate on 5 of 5, so the hands read every set.
+- **Where a filter did find the plate, the bottom third of every press was still lost**: the detector's box stayed on the plate all the way down and its confidence fell from 0.8 at lockout to under 0.03 near the chest.
+- **The phone's reader was starved on sets 1-4**: it ran beside the phone's own re-read of the take from the file. 39 and 20 seeks never answered on sets 1 and 2 (two seconds lost each; 58 and 60 reads in 85 and 110s), 188 stale pictures on set 4. Set 5, which the phone did not re-read, made 245 reads in 16s with no seek unanswered.
+- **The follower threw away sure boxes**: on set 1 the plate rested 69px wide and was pressed at 107-118px (it comes toward the phone and turns), outside the 15-20% size lines, so boxes the detector was 0.6-0.94 sure of were dropped.
+
+What is kept (each scored on the fifteen bench clips of 12-18, 12-22 and 12-29 through the app's own reader in a desktop browser):
+- **The bench reads its saved clip with its own detector** (`plateReaderModel` 1, per lift; `client/public/models/plate-reader-bench.onnx`, README-plate-reader.md). Retrained from the shared weights on 476 squares cut from sets 1, 2, 3 and 5 with boxes followed by machine and checked by eye on fifty frames; set 4 held out. Today's five: -7.3 / +0.1 / -1.5 / +4.6 / -2.8%, 8 of 8 on all five (3.3% average; set 4, held out, +4.6% range, +3.7% mean, +9.6% peak). 12-22: 2.58% against the shared detector's 2.90%. 12-18: 1.03% against 0.97%. The squat and the RDL do NOT take it: 3.6% with a lost rep against 2.8% on four 12-28 clips.
+- **A lost plate that comes back a different size and stays that size is picked up again** (`resizedPlateBox` in plate-ruler.ts, shared): sure boxes only, inside wider size lines, confirmed by five of the next fifteen reads at that same size. Set 1 7 reps -> 8. Moves one pinned number: 12-18 bench set 3 mean 0.85 -> 0.84, peak 1.22 -> 1.21 (OVR mean 0.81), re-recorded. Squat and RDL reads with the shared detector do not move.
+- **The plate reader starts when the phone's own read of the take has settled** (use-av-body-tracking.ts), not beside it. Not run on a phone.
+- **The haze level is recorded on every take** (`recording.plateReader.hazeLevel`, `client/src/lib/haze.ts`). Nothing acts on it.
+- **The left-arm row's scale no longer uses a LiDAR distance overwatch let go** (`bodyDistanceForHand`, commit 833c5bd1): by calculation takes 2, 4, 8, 10 go from -50.2 / -33.8 / -22.9 / -15.0% to -16.6 / -11.5 / +5.2 / +11.0%. Not replayed through the app.
+
+Tried and NOT kept (do not re-propose from the notes):
+- **A local contrast boost (CLAHE) before the detector**: the plate found more often, with the lifter's head, shirt and a wall strip boxed as plates; ranges -11.6 to -57.9%.
+- **Haze removal (dark channel) before the detector**: with the shared detector a lock on 3 of 5 clips and none on sets 2 and 4, even with the first look at 640; with the retrained detector it made set 1 worse (5 reps against 7).
+- **Letting a box under the confidence line continue the plate's path**: with the retrained detector no set moved, and set 1 went from 7 reps to 6.
+- **The retrained detector as the shared one**: see the squat and RDL numbers above.
+- **A detector trained on Grounding DINO's dumbbell boxes** (earlier the same day): it finds dumbbells and loses squat plates; kept only as a candidate file in heldout/.
+
+Not done, named:
+- No ledger rows for 12-29 and no pin. The bench ranges above come from the plate's own height, not the blended scale, so they would be `plateRuler` rows.
+- The bench fallback when no plate read earns the take is still the hands at the blended scale (LiDAR-led from the feet on this day). The phone's live plate scale had no weight; by calculation it would have read sets 3-5 at -25 / -27 / -6%.
+- The row's take 7 (a second person on 197 frames, a 2.0s trace hole, 4 reps saved) and the press's set 2 (+24%, every ruler high under the jacket) are as saved.
+- The held-out bench set is the same room and afternoon as the four it trained on. One other day of haze is what tests it.
+
+What the next bench has to show, read first off the export: `recording.plateReader.model` (the bench's own), `hazeLevel`, `seedReads` / `seedMs` / `seekTimeouts` (the reader no longer starved), `calibration.plateRuler` (acted, 8 reps).
 
 **2026-12-29: THE FOURTEEN-ITEM LIST AFTER THE 12-28 LEG DAY. BUILT AND TESTED ON THE BRANCH, NOT SHIPPED (Scott: "do all of them, test them all and come back, don't ship anything yet").**
 No take was filmed. Everything below was measured on stored takes, on the phone's own records in the 12-28 export, and on 28 stored squat and RDL clips read by the app's own plate reader in a desktop browser.

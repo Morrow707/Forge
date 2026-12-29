@@ -182,6 +182,8 @@ describe("the per-lift numbers are a copy of today's numbers", () => {
     expect(SHARED_CAMERA_TUNABLES.plateRulerBias).toBe(1);
     // The plate reader's first look is the size of its locked look on every lift without its own (2026-12-22).
     expect(SHARED_CAMERA_TUNABLES.plateFirstLookInput).toBe(320);
+    // Every lift reads its saved clip with the shared detector until its own clips earn another (2026-12-29).
+    expect(SHARED_CAMERA_TUNABLES.plateReaderModel).toBe(0);
     expect(SHARED_CAMERA_TUNABLES.frameHandoffLeads).toBe(0);
     expect(SHARED_CAMERA_TUNABLES.handoffHandTrust).toBe(1);
     expect(SHARED_CAMERA_TUNABLES.handoffObjectTrust).toBe(1);

@@ -13,10 +13,19 @@
  * every video read into a canvas here does (a-video-made-in-code-is-cross-origin.test.ts).
  */
 import * as ort from "onnxruntime-web/wasm";
+import { hazeLevel } from "./haze";
 import { decodePlateBoxes, type PlateBox } from "./plate-ruler";
 
 export const PLATE_READER_MODEL = "forge-equipment-detector-v3-5-yolov8n";
 export const PLATE_READER_MODEL_URL = "/models/plate-reader.onnx";
+/** The detectors a lift may read its saved clip with, by its own `plateReaderModel`
+ *  (shared/camera-tunables-by-lift.ts). 0 is the shared one. 1 was retrained 2026-12-29 on a bench
+ *  plate seen at an angle in haze and reads the bench only (README-plate-reader.md says why). */
+export const PLATE_READER_MODELS: readonly { name: string; url: string }[] = [
+  { name: PLATE_READER_MODEL, url: PLATE_READER_MODEL_URL },
+  { name: "forge-equipment-detector-v3-5-bench-2026-12-29", url: "/models/plate-reader-bench.onnx" },
+];
+export const plateReaderModelFor = (index: number | null | undefined) => PLATE_READER_MODELS[index ?? 0] ?? PLATE_READER_MODELS[0];
 /** The model's class order (client/public/models/README-plate-reader.md). */
 export const PLATE_READER_CLASSES = [
   "barbell", "baseball", "dumbbell", "golf_ball", "kettlebell", "med_ball", "plate", "tennis_ball",
@@ -53,7 +62,14 @@ export function pictureFingerprint(pixels: Uint8ClampedArray | Uint8Array): numb
   return samples.reduce((h, byte) => Math.imul(h ^ byte, FNV_PRIME), FNV_OFFSET) >>> 0;
 }
 
-export type PlateReaderStats = { reads: number; staleRetries: number; staleDropped: number; seekTimeouts: number };
+/** `hazeLevel`: how hazy the take's picture measured before the first read (haze.ts); recorded,
+ *  nothing acts on it. Null when it could not be measured. */
+export type PlateReaderStats = { reads: number; staleRetries: number; staleDropped: number; seekTimeouts: number; hazeLevel: number | null };
+// The whole picture, small, for measuring haze once per take.
+const HAZE_MEASURE_WIDTH = 180;
+const HAZE_LEVEL_PLACES = 1000;
+const HAZE_MEASURE_SHARES = [0.25, 0.5, 0.75];
+const HAZE_MIDDLE = 2;
 
 /**
  * Whether a picture just drawn is the one from before the seek: the same bytes as the last picture
@@ -66,25 +82,26 @@ export function isStalePicture(
   return last != null && last.key === now.key && last.fingerprint === now.fingerprint && Math.abs(last.t - now.t) > SAME_TIME_SECONDS;
 }
 
-let sessionPromise: Promise<ort.InferenceSession> | null = null;
+const sessions = new Map<string, Promise<ort.InferenceSession>>();
 
-async function createSession(): Promise<ort.InferenceSession> {
+async function createSession(url: string): Promise<ort.InferenceSession> {
   try {
-    return await ort.InferenceSession.create(PLATE_READER_MODEL_URL, { executionProviders: ["wasm"] });
+    return await ort.InferenceSession.create(url, { executionProviders: ["wasm"] });
   } catch (err) {
     // A failed load is tried again on the next take rather than remembered forever.
-    sessionPromise = null;
+    sessions.delete(url);
     throw err;
   }
 }
 
-/** The model, loaded once per app session. Rejects when it cannot load; the runner records why. */
-export function loadPlateReaderModel(): Promise<ort.InferenceSession> {
-  if (!sessionPromise) {
-    ort.env.wasm.wasmPaths = WASM_BASE_PATH;
-    sessionPromise = createSession();
-  }
-  return sessionPromise;
+/** A detector, loaded once per app session. Rejects when it cannot load; the runner records why. */
+export function loadPlateReaderModel(url: string = PLATE_READER_MODEL_URL): Promise<ort.InferenceSession> {
+  const loaded = sessions.get(url);
+  if (loaded) return loaded;
+  ort.env.wasm.wasmPaths = WASM_BASE_PATH;
+  const session = createSession(url);
+  sessions.set(url, session);
+  return session;
 }
 
 /** RGBA canvas pixels to the model's planar RGB, 0 to 1. */
@@ -97,6 +114,8 @@ export function rgbaToPlanar(rgba: Uint8ClampedArray | Uint8Array, size: number)
 export type ReadRegion = { x: number; y: number; side: number };
 
 export type PlateReader = {
+  /** The detector this reader reads with. */
+  model: string;
   clipWidth: number;
   clipHeight: number;
   duration: number;
@@ -108,8 +127,9 @@ export type PlateReader = {
   close: () => void;
 };
 
-export async function openPlateReader(url: string): Promise<PlateReader> {
-  const session = await loadPlateReaderModel();
+export async function openPlateReader(url: string, modelIndex: number = 0): Promise<PlateReader> {
+  const model = plateReaderModelFor(modelIndex);
+  const session = await loadPlateReaderModel(model.url);
   const video = document.createElement("video");
   video.crossOrigin = "anonymous";
   video.src = url;
@@ -149,7 +169,32 @@ export async function openPlateReader(url: string): Promise<PlateReader> {
     if (!ctx) throw new Error("No 2D canvas for the plate reader.");
     const inputName = session.inputNames[0];
     const outputName = session.outputNames[0];
-    const stats: PlateReaderStats = { reads: 0, staleRetries: 0, staleDropped: 0, seekTimeouts: 0 };
+    const stats: PlateReaderStats = { reads: 0, staleRetries: 0, staleDropped: 0, seekTimeouts: 0, hazeLevel: null };
+    const measureCanvas = document.createElement("canvas");
+    const measureCtx = measureCanvas.getContext("2d", { willReadFrequently: true });
+    // Measured before the first read, at three moments across the take, and the middle value kept:
+    // one frame is too noisy a measure (the clear bench clips of 12-22 reach 0.31 on single frames).
+    const measureOnce = (): number | null => {
+      if (!measureCtx || !(clipWidth > 0)) return null;
+      const width = HAZE_MEASURE_WIDTH;
+      const height = Math.max(1, Math.round((clipHeight / clipWidth) * width));
+      measureCanvas.width = width;
+      measureCanvas.height = height;
+      measureCtx.drawImage(video, 0, 0, width, height);
+      return hazeLevel(measureCtx.getImageData(0, 0, width, height).data, width, height);
+    };
+    const measureHaze = async (): Promise<number | null> => {
+      const duration = Number.isFinite(video.duration) ? video.duration : 0;
+      const levels = await HAZE_MEASURE_SHARES.reduce<Promise<number[]>>(async (soFar, share) => {
+        const got = await soFar;
+        const level = (await seekTo(share * duration)) ? measureOnce() : null;
+        return level == null ? got : [...got, level];
+      }, Promise.resolve([]));
+      if (levels.length === 0) return null;
+      const level = [...levels].sort((p, q) => p - q)[Math.floor(levels.length / HAZE_MIDDLE)];
+      return Math.round(level * HAZE_LEVEL_PLACES) / HAZE_LEVEL_PLACES;
+    };
+    stats.hazeLevel = await measureHaze();
     let lastPicture: { fingerprint: number; t: number; key: string } | null = null;
     const draw = (region: ReadRegion, inputSize: number) => {
       const perPixel = inputSize / region.side;
@@ -191,7 +236,7 @@ export async function openPlateReader(url: string): Promise<PlateReader> {
       const anchors = result.dims[result.dims.length - 1];
       return decodePlateBoxes(result.data as Float32Array, anchors, PLATE_READER_CLASSES.length, PLATE_CLASS_INDEX, inputSize, region);
     };
-    return { clipWidth, clipHeight, duration: Number.isFinite(video.duration) ? video.duration : 0, readAt, stats: () => ({ ...stats }), close };
+    return { model: model.name, clipWidth, clipHeight, duration: Number.isFinite(video.duration) ? video.duration : 0, readAt, stats: () => ({ ...stats }), close };
   } catch (err) {
     close();
     throw err;

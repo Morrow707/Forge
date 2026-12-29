@@ -9799,3 +9799,16 @@ knows Smith Machine, Safety Squat Bar, Flywheel, GHD, Stability Ball, Slider, Hu
   (10) The plate reader has the clip first on the squat and RDL and the take waits up to 65s for its first look to
   finish; a thinner first look that spans the clip was tried and removed (squat 3.1% against 1.2%). (11) Overwatch's
   learner replays each take at the settings it was filmed with. Still branch only.
+- **ROUND FORTY-SEVEN, 2026-12-29 (BENCH ONLY SO FAR): FIVE BENCH SETS FILMED INTO LOW SUN, BUILD 1020 AT 1x. ON THE BRANCH, NOT SHIPPED (Scott: "Hold for now"). READ THE STATUS BOARD ENTRY FIRST.**
+  Scott left the door open on purpose ("we should still be able to get a picture"). As saved the bench read -46.0 / +57.5 / -64.9 /
+  -58.0 / -36.6% of the OVR's range: the shared detector could not see a black plate at an angle in the haze, so the hands read
+  every set. Kept: (1) the bench reads its saved clip with its own detector (`plateReaderModel` 1; `plate-reader-bench.onnx`,
+  retrained on four of the five clips, set 4 held out): -7.3 / +0.1 / -1.5 / +4.6 / -2.8%, 8 of 8 on all five; 12-22 2.58% against
+  2.90%, 12-18 1.03% against 0.97%. The squat and RDL keep the shared detector (the retrained one read them worse). (2) A lost
+  plate that comes back a different size and stays that size is picked up again (`resizedPlateBox`, shared). (3) The plate reader
+  starts after the phone's own read of the take, not beside it (39 and 20 seeks went unanswered on sets 1 and 2). (4)
+  `recording.plateReader.hazeLevel` on every take. (5) The left-arm row's working-hand scale no longer uses a LiDAR distance
+  overwatch let go. Tried and not kept: a contrast boost, haze removal before the detector, following boxes under the confidence
+  line, the retrained detector for every lift. OVR rules: bench all 8; press ("Push Press") the last 8 of each set; row ("Pendlay
+  Row") skips reps under 0.8 m/s, right arm first; sets 1-2 of each in a jacket. Not written yet: ledger rows, fixture, truth and
+  pin for the 20 takes; the row and press have had a first read only. Nothing here has run on a phone.

@@ -76,6 +76,26 @@ const REACQUIRE_WIDTH_FRACTION = 0.2;
 const REACQUIRE_MIN_HEIGHT_FRACTION = 0.85;
 const REACQUIRE_MAX_HEIGHT_FRACTION = 1.15;
 const REACQUIRE_REACH_HEIGHTS = 1.6;
+/** THE PLATE CAME BACK A DIFFERENT SIZE, AND STAYED THAT SIZE (2026-12-29). A plate that leaves the
+ *  rack toward the phone, turning as it comes, is boxed half again as wide within a few reads: on
+ *  12-29 bench set 1 it rested 69px wide and was pressed at 107 to 118, the detector 0.6 to 0.94
+ *  sure of it, and the size lines above turned every one of those boxes away (the plate followed
+ *  on 55% of the reads, 7 reps of 8). A lost plate is also picked up by a sure box inside these
+ *  wider size lines when the reads straight after it hold a sure box of that same size beside it:
+ *  somebody passing the rack is boxed "plate" on a few frames at changing sizes, and the plate is
+ *  the same size on every frame. */
+const RESIZED_MIN_WIDTH_FRACTION = 0.6;
+const RESIZED_MAX_WIDTH_FRACTION = 1.8;
+const RESIZED_MIN_HEIGHT_FRACTION = 0.85;
+const RESIZED_MAX_HEIGHT_FRACTION = 1.3;
+/** Confirmed by this many of the next RESIZED_CONFIRM_WINDOW_READS reads, all within
+ *  RESIZED_CONFIRM_WINDOW_SECONDS. Half a second's reads and not a tighter run: in the haze of
+ *  12-29 set 1 the detector was sure of the plate on about every other read, and asking for five
+ *  of the next seven lost it again (6 reps of 8 against 8 of 8). */
+const RESIZED_CONFIRMING_READS = 5;
+const RESIZED_CONFIRM_WINDOW_READS = 15;
+const RESIZED_SAME_SIZE_FRACTION = 0.1;
+const RESIZED_CONFIRM_WINDOW_SECONDS = 0.5;
 /** A box within this many pixels of the edge of the picture that was read is cut by it, and a
  *  cut box is not a whole object. */
 const EDGE_MARGIN_PX = 2;
@@ -239,6 +259,40 @@ function nearestPlateSizedBox(boxes: PlateBox[], rest: RestingPlate, at: Cursor,
   return within.length ? within.reduce((a, x) => (x.d < a.d ? x : a)).b : null;
 }
 
+const sizeOf = (b: PlateBox) => ({ w: b.x2 - b.x1, h: b.y2 - b.y1 });
+const sameSize = (a: PlateBox, b: PlateBox) =>
+  Math.abs(sizeOf(a).w - sizeOf(b).w) <= RESIZED_SAME_SIZE_FRACTION * sizeOf(a).w && Math.abs(sizeOf(a).h - sizeOf(b).h) <= RESIZED_SAME_SIZE_FRACTION * sizeOf(a).h;
+
+/** A lost plate come back at a new size: the sure box nearest where it was, inside the wider size
+ *  lines, that the reads after it (in the direction being followed) confirm at that same size. */
+function resizedPlateBox(reads: PlateRead[], order: number[], position: number, at: Cursor, bounds: ReadBounds | null, plateDiameterM: number): PlateBox | null {
+  const here = reads[order[position]];
+  if (Math.abs(here.t - at.t) <= LOST_AFTER_SECONDS) return null;
+  const later = order
+    .slice(position + 1, position + 1 + RESIZED_CONFIRM_WINDOW_READS)
+    .map((i) => reads[i])
+    .filter((r) => Math.abs(r.t - here.t) <= RESIZED_CONFIRM_WINDOW_SECONDS);
+  const stepReach = (from: PlateRead, to: PlateRead, h: number) => h * (FOLLOW_SLACK_HEIGHTS + (FOLLOW_MAX_SPEED_MPS / plateDiameterM) * Math.abs(to.t - from.t));
+  const confirmed = (b: PlateBox) =>
+    later.reduce<{ last: PlateBox; lastRead: PlateRead; seen: number }>(
+      (run, r) => {
+        const next = r.boxes
+          .filter((o) => o.c >= REACQUIRE_MIN_CONFIDENCE && sameSize(b, o))
+          .find((o) => Math.hypot(centreX(o) - centreX(run.last), o.y1 - run.last.y1) <= stepReach(run.lastRead, r, sizeOf(b).h));
+        return next ? { last: next, lastRead: r, seen: run.seen + 1 } : run;
+      },
+      { last: b, lastRead: here, seen: 0 },
+    ).seen >= RESIZED_CONFIRMING_READS;
+  const candidates = here.boxes
+    .filter((b) => b.c >= REACQUIRE_MIN_CONFIDENCE && !cutByEdge(b, bounds))
+    .filter((b) => sizeOf(b).w >= RESIZED_MIN_WIDTH_FRACTION * at.w && sizeOf(b).w <= RESIZED_MAX_WIDTH_FRACTION * at.w)
+    .filter((b) => sizeOf(b).h >= RESIZED_MIN_HEIGHT_FRACTION * at.h && sizeOf(b).h <= RESIZED_MAX_HEIGHT_FRACTION * at.h)
+    .map((b) => ({ b, d: Math.hypot(centreX(b) - at.cx, b.y1 - at.top) }))
+    .filter((x) => x.d <= REACQUIRE_REACH_HEIGHTS * Math.max(at.h, sizeOf(x.b).h))
+    .sort((p, q) => p.d - q.d);
+  return candidates.find((x) => confirmed(x.b))?.b ?? null;
+}
+
 /** The resting plate followed forwards and backwards through the take, one box per read at most:
  *  the plate-sized box nearest where the plate last was. "Plate-sized" is the plate's own recent
  *  size, not its size at rest: it grows a few percent as it comes off the rack toward the lens,
@@ -252,9 +306,19 @@ export function followPlate(reads: PlateRead[], rest: RestingPlate, bounds: Read
   const blend = (was: number, now: number) => was + SIZE_FOLLOW_RATE * (now - was);
   [forwards, backwards].forEach((order) => {
     order.reduce<Cursor>(
-      (at, i) => {
-        const pick = nearestPlateSizedBox(reads[i].boxes, rest, at, reads[i].t, bounds, plateDiameterM, coarse);
+      (at, i, position) => {
+        const usual = nearestPlateSizedBox(reads[i].boxes, rest, at, reads[i].t, bounds, plateDiameterM, coarse);
+        const resized = usual ? null : resizedPlateBox(reads, order, position, at, bounds, plateDiameterM);
+        const pick = usual ?? resized;
         if (!pick) return at;
+        // A plate come back at a new size is taken at that size, not blended toward it.
+        if (resized) {
+          out.top[i] = resized.y1;
+          out.bottom[i] = resized.y2;
+          out.cx[i] = centreX(resized);
+          out.c[i] = resized.c;
+          return { cx: centreX(resized), top: resized.y1, t: reads[i].t, w: sizeOf(resized).w, h: sizeOf(resized).h };
+        }
         out.top[i] = pick.y1;
         out.bottom[i] = pick.y2;
         out.cx[i] = centreX(pick);

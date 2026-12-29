@@ -10943,6 +10943,8 @@ export const trackingDiagnosticsSchema = z.object({
           staleRetries: z.number().optional(),
           staleDropped: z.number().optional(),
           seekTimeouts: z.number().optional(),
+          // How hazy the take's picture measured (2026-12-29, client/src/lib/haze.ts). Recorded only.
+          hazeLevel: z.number().nullable().optional(),
           evenReadDone: z.boolean().optional(),
           waitedPastBudgetMs: z.number().optional(),
           region: z.object({ x: z.number(), y: z.number(), side: z.number() }).nullable().optional(),
