@@ -373,6 +373,12 @@ function stateFromProgram(program: any) {
   };
 }
 
+/** A header button that shrinks on a phone so Back, Assign Program and Add to My Calendar share one
+ *  line: smaller type, tighter padding, and a label that may break onto two short lines inside the
+ *  button. From the sm breakpoint up it is the ordinary button. */
+const PHONE_ROW_BUTTON =
+  "h-auto min-h-10 min-w-0 gap-1.5 whitespace-normal px-2 py-1.5 text-center text-xs leading-tight sm:h-10 sm:gap-2 sm:whitespace-nowrap sm:px-4 sm:py-2 sm:text-sm";
+
 export function ProgramBuilderPage({
   apiBase,
   routeBase,
@@ -736,20 +742,21 @@ export function ProgramBuilderPage({
       title={t("Program Builder")}
       actions={
         <div className="flex flex-col items-end gap-2 sm:flex-row sm:items-center">
-          {/* flex-wrap + justify-end -- Back/Assign Program/Add to My Calendar together are
-              wider than a phone screen, and the AppShell actions wrapper scrolls horizontally
-              rather than clipping, which left the last button cut off at the screen edge with
-              no visible way to reach it. Wrapping to a second line keeps every button in view
-              without scrolling; justify-end keeps a lone wrapped button right-aligned under
-              the row above it, matching this container's own items-end on mobile. */}
-          <div className="flex flex-wrap items-center justify-end gap-2">
-            <Button variant="outline" onClick={() => navigate(routeBase)}>
-              <ArrowLeft className="h-4 w-4" />
+          {/* ONE LINE ON EVERY SCREEN (Scott, 2026-12-29: "make sure the back assign program and add
+              to my calendar are all on the same line, make sure that's everywhere every profile").
+              This builder is the one every role uses (coach, admin, a Free Agent). It used to wrap,
+              which put Add to My Calendar alone on a second line on a phone. Now the row never
+              wraps; on a phone each button shrinks and its label may break onto two short lines
+              inside the button (PHONE_ROW_BUTTON), so all three stay side by side and in view. */}
+          <div className="flex flex-nowrap items-stretch justify-end gap-1.5 sm:gap-2" data-testid="builder-header-row">
+            <Button variant="outline" className={PHONE_ROW_BUTTON} onClick={() => navigate(routeBase)}>
+              <ArrowLeft className="h-4 w-4 shrink-0" />
               {t("Back")}
             </Button>
             {showAssign && (
               <Button
                 variant="secondary"
+                className={PHONE_ROW_BUTTON}
                 disabled={saveMutation.isPending}
                 onClick={async () => {
                   // AssignProgramDialog's submit only sends programId to the
@@ -770,13 +777,14 @@ export function ProgramBuilderPage({
                   setAssignOpen(true);
                 }}
               >
-                <Send className="h-4 w-4" />
+                <Send className="h-4 w-4 shrink-0" />
                 {t("Assign Program")}
               </Button>
             )}
             {showSelfAssign && (
               <Button
                 variant="secondary"
+                className={PHONE_ROW_BUTTON}
                 disabled={saveMutation.isPending}
                 onClick={async () => {
                   // Same reasoning as "Assign Program" above -- save first
@@ -793,7 +801,7 @@ export function ProgramBuilderPage({
                   setSelfAssignOpen(true);
                 }}
               >
-                <CalendarPlus className="h-4 w-4" />
+                <CalendarPlus className="h-4 w-4 shrink-0" />
                 {t("Add to My Calendar")}
               </Button>
             )}
