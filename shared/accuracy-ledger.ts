@@ -2623,7 +2623,7 @@ liveErrorPct: -0.38,
     shippedScaleX1000: 2.963384864263383,
     reportedRomCm: 29,
     sensorRomCm: 42.89,
-    liveErrorPct: -16.4,
+    liveErrorPct: 30.49,
     notes:
       "Round thirty-three, 70lb, OVR 18 reps, the two at about 0.5 m/s (rep 1 and rep 10) the set-ups (Scott): right arm reps 2-9, " +
       "16.89in = 42.89cm, mean 0.881, peak 1.39. Forge 29.0cm (-32.4%), mean 0.59, peak 0.97, 8 of 8, the declared side traced. " +
@@ -2649,7 +2649,7 @@ liveErrorPct: -0.38,
     shippedScaleX1000: 2.3003863217064165,
     reportedRomCm: 21.6,
     sensorRomCm: 43.62,
-    liveErrorPct: -43.7,
+    liveErrorPct: -7.72,
     notes:
       "Round thirty-three, 70lb, left arm OVR reps 11-18: 17.18in = 43.62cm, mean 0.895, peak 1.44. Forge 21.6cm (-50.5%), mean 0.52, " +
       "peak 0.75, 8 of 8 (6 in the range), the declared side traced. LiDAR led (hands at 0.529 of the feet's distance) with the 3D pair " +

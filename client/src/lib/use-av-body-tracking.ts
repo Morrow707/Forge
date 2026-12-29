@@ -570,7 +570,14 @@ export function useAvBodyTracking(active: boolean, orientation?: "portrait" | "l
     // stopped reading it. They still run, inside their own budgets (Rule #3: nothing is switched
     // off); on every other lift all three start together exactly as before.
     const plateLeadsHere = plateReader != null && options?.liftName != null && cameraTunablesFor(options.liftName).values.plateRulerLeads > 0;
-    const skeletonBlob = plateLeadsHere && plateReader ? Promise.all([blobPromise, plateReader.idle]).then(([ready]) => ready) : blobPromise;
+    // THE SAME FIRST TURN WHERE THE PLATE SETS THE SIZE (2026-12-29: the squat and the RDL). On
+    // 2026-12-28 the plate reader shared the decoder with both skeleton readers on those lifts and
+    // had six seconds: 130 to 186 of about 280 first-look reads on eight takes, none of the pass
+    // around the plate, and one take with 60 reads and 20 seeks unanswered. There the take waits
+    // for the whole-picture first look to reach the end of the clip, not for the full even read.
+    const plateSetsScaleHere = !plateLeadsHere && plateReader != null && options?.liftName != null && cameraTunablesFor(options.liftName).values.plateRulerSetsScale > 0;
+    const plateReadsFirst = plateLeadsHere || plateSetsScaleHere;
+    const skeletonBlob = plateReadsFirst && plateReader ? Promise.all([blobPromise, plateReader.idle]).then(([ready]) => ready) : blobPromise;
     skeletonBlob.catch(() => {});
     // THE SECOND SKELETON STARTS HERE, beside Apple's file read: MediaPipe reads the saved copy as
     // soon as it exists. Loaded on demand, so MediaPipe never enters the app's first download.
@@ -704,7 +711,9 @@ export function useAvBodyTracking(active: boolean, orientation?: "portrait" | "l
     // Only then do the skeleton readers get the clip. Never refuses: at the limit it reports what
     // it has.
     const plateReadEarly: PlateReaderResult | null =
-      plateReader && plateLeadsHere ? await plateReader.finish(PLATE_READER_BUDGET_MS, PLATE_READER_LEAD_MAX_MS) : null;
+      plateReader && plateReadsFirst
+        ? await plateReader.finish(PLATE_READER_BUDGET_MS, PLATE_READER_LEAD_MAX_MS, plateSetsScaleHere ? "first_look" : "even_read")
+        : null;
     const second = await secondSkeleton.finish(lifterFrames, appleFrameSize, learnedSecondSkeletonFor(options?.liftName));
     const rawFrames = second.frames;
     // THE OBJECT DETECTOR'S SURE FRAMES, marked for training (detector-teaching.ts): read off

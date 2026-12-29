@@ -275,6 +275,13 @@ export type CameraTunables = {
    *  (plate-ruler-read.ts, 2026-12-29): the hands keep the count and the timing, the distance is
    *  the plate's. 0 = the hands' reading keeps the blended scale. */
   plateRulerSetsScale: number;
+  /** LIDAR CHECKED AGAINST THE BODY (pose-tracking.ts reconcileScaleEstimates, 2026-12-29), for a
+   *  lift whose body rulers cannot outvote LiDAR by agreeing with each other. `lidarOverBodyExpected`
+   *  is what LiDAR's reading over the other rulers' blend has been across this lift's takes;
+   *  `lidarBodyCheckBeyond` is how far from it a take's ratio may sit before LiDAR steps out and the
+   *  take reads at the others' blend moved by the expected ratio. 0 = off. */
+  lidarBodyCheckBeyond: number;
+  lidarOverBodyExpected: number;
   /** On this lift a rep the bar's rest cut short is reported to where the bar stopped moving at this
    *  share of the rep's peak speed (bar-tracking.ts driveEndAfterArrival, 2026-12-21); 0 = to where
    *  it came within reach of its rest. */
@@ -354,6 +361,8 @@ export const SHARED_CAMERA_TUNABLES: Readonly<CameraTunables> = Object.freeze({
   speedLineFit: 0, // SPEED_LINE_FIT_OFF
   plateRulerLeads: 0, // recorded only until a lift's own takes earn it
   plateRulerSetsScale: 0, // the blended scale, until a lift's own takes earn the plate's
+  lidarBodyCheckBeyond: 0, // off, until a lift's own takes earn it
+  lidarOverBodyExpected: 1, // read only where the check is on
   plateRulerBias: 1, // the plate's own reading as measured
   plateFirstLookInput: 320, // PLATE_READER_INPUT: the first look the size of the locked look
   restDriveEndFraction: 0, // the arrival, until a lift's own takes earn the drive's end
@@ -517,7 +526,7 @@ export const FITTED_OVERRIDES: Record<string, Partial<CameraTunables>> = {
     lidarOutvotedBeyond: 0.2,
   },
   "Bench Press": { body3DCorrectedUncertainty: 0.29, depthRulerUncertainty: 0.105, driveOnsetFraction: 0.01, lowVisibilityWristFloor: 0.1, maxPeakToMeanRatio: 1.45, biacromialToleranceFraction: 0.18, plateScaleBias: 1.06, plateRulerLeads: 1, driveDistanceFromRaw: 1, plateRulerBias: 0.975, lidarOutvotedBeyond: 0.2 },
-  "Single-Arm Dumbbell Row": { depthRulerUncertainty: 0.9, driveOnsetFraction: 0, biacromialToleranceFraction: 0.25, body3DCorrectedUncertainty: 0.196, velocitySmoothingMs: 240, maxPeakToMeanRatio: 1.6, driveDistanceFromRaw: 1 },
+  "Single-Arm Dumbbell Row": { depthRulerUncertainty: 0.9, driveOnsetFraction: 0, biacromialToleranceFraction: 0.25, body3DCorrectedUncertainty: 0.196, velocitySmoothingMs: 240, maxPeakToMeanRatio: 1.6, driveDistanceFromRaw: 1, lidarBodyCheckBeyond: 0.25, lidarOverBodyExpected: 1.184 },
 };
 
 /** THE VELOCITY OVERRIDES REMOVED ON 2026-11-05, AND WHY -- kept as data so the next reader does
@@ -1305,6 +1314,14 @@ export const FITTED_OVERRIDE_EVIDENCE: Record<string, string> = {
     "0.04, and +33.1% and +4.6% at 0.03; both takes move toward the sensor, no rep count moves, and " +
     "the peak does not move. 0.02 is the next step.",
   "Single-Arm Dumbbell Row":
+    "2026-12-29, LiDAR checked against the body (lidarBodyCheckBeyond 0.25, lidarOverBodyExpected 1.184; no take was filmed for it). The row had no " +
+    "guard against a wrong LiDAR distance: its body rulers read short by a steady amount, so they never outvote LiDAR by agreeing with each " +
+    "other. Across its 32 LiDAR takes with two or more other rulers, LiDAR over the others' blend is 1.184 at the middle (0.86 to 1.33). When a " +
+    "take's ratio sits more than 25% from that, LiDAR steps out and the take reads at the others' blend times 1.184. Judged held out (each take " +
+    "against the middle ratio of the other takes): all 51 sets 8.30% -> 7.87%, worst 43.7% -> 35.3%. Two takes act, both from 2026-12-04, " +
+    "where LiDAR put the hand in front of the feet: the left -43.7 -> -7.7%, the right -16.4 -> +30.5% (it gets worse). With LiDAR pushed 30% long " +
+    "and short the 33 LiDAR takes read 18.4 / 11.1% where they read 36.5 / 26.5%. A line of 0.15 or 0.2 acts on five takes and costs the lift " +
+    "(9.11%); 0.3 changes no take. Not run on a phone. " +
     "2026-12-22, round forty-five (RULE #7), five pairs, 70lb x8 each arm, build 1000 at 1x, all ten takes 8 of 8: pairs " +
     "1-2 in a jacket, 3-4 in shirt and shorts, pair 5 with a second person in the picture. OVR (Pendlay Row; reps under 0.8 " +
     "m/s dropped, right arm first). Range as filmed, right +9.8 / +2.7 / +2.7 / +3.9 / +4.0%, left -1.1 / -3.3 / +5.5 / " +

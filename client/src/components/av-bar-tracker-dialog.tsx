@@ -1712,6 +1712,10 @@ export function AvBarTrackerDialog({
       plausibleScales,
       scaleTunables.maxScaleAgreementTolerance,
       scaleTunables.lidarOutvotedBeyond,
+      // This lift's check of LiDAR against the body (the single-arm row, 2026-12-29).
+      scaleTunables.lidarBodyCheckBeyond > 0
+        ? { expectedOverBody: scaleTunables.lidarOverBodyExpected, beyond: scaleTunables.lidarBodyCheckBeyond }
+        : null,
     );
     // AN EARNED PLATE IS NOT OUTVOTED (plate-earns-its-vote.ts, round thirty-nine). How steadily the
     // plate rode with the hands is measured here, before the scale, in pixels against the grip

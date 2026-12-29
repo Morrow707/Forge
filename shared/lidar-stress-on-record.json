@@ -30,14 +30,14 @@
     },
     "Single-Arm Dumbbell Row": {
       "sets": 33,
-      "today": 8.03,
-      "pushedLong": 36.55,
-      "pushedShort": 26.49,
+      "today": 7.37,
+      "pushedLong": 18.45,
+      "pushedShort": 11.07,
       "worstMove": 151.73
     }
   },
   "unguarded": {
     "Dumbbell Shoulder Press": "Its own outvote line (0.2) halves the damage (LiDAR pushed 30%: 23.1 / 18.2% without it, 13.7 / 10.5% with it, average over every set unchanged at 8.30%), and no tighter line holds without costing the lift: at 0.1 the average rises to 9.11%. Its body rulers are loose (shoulder 0.8, height 0.42, depth 0.8), so two of them rarely agree closely enough to check LiDAR. Next take must record calibration.heldObject.learned (the dumbbell's learned size) and lidarFloor.feetSpotAnkleDepthM.",
-    "Single-Arm Dumbbell Row": "No outvote line helps: the row's body rulers read about 25% short, so they cannot check LiDAR, and every line from 0.1 to 0.3 costs the lift (average 8.30% -> 12.75% at 0.1, 8.40% at 0.3) while the pushed takes still read 21.7 / 26.5%. The depth-at-the-feet check only acts on a thin floor scan and the row's scans are thick (0.46 to 0.63 floor) and agree with it within 5%. Next take must record calibration.heldObject.learned and calibration.workingHandDepth so a known-size object can check the distance."
+    "Single-Arm Dumbbell Row": "Half guarded since 2026-12-29 by its check of LiDAR against the body (lidarBodyCheckBeyond 0.25 around an expected ratio of 1.184): with LiDAR pushed 30% the 33 LiDAR takes read 18.4 / 11.1% where they read 36.5 / 26.5%, against 7.6% today. A tighter line (0.15, 0.2) acts on five real takes and costs the lift (9.11%), because LiDAR over the body's blend itself ranges from 0.86 to 1.33 on this lift. An outvote line does not help at any value. Next take must record calibration.heldObject.learned and calibration.workingHandDepth so a known-size object can check the distance."
   }
 }

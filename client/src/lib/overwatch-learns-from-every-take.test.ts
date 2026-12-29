@@ -41,3 +41,33 @@ describe("overwatch learns only from takes it can replay", () => {
     expect((rdl?.currentMeanAbsPct ?? 0) - (rdl?.heldOutMeanAbsPct ?? 0)).toBeLessThan(MIN_HELD_OUT_GAIN_PCT);
   }, 90_000); // 30s timed out in the whole-suite run on 2026-12-28 (it passes alone in seconds)
 });
+
+describe("a take is replayed at the settings it was filmed with", () => {
+  // 2026-12-29: the replay corrected every take against the lift's CURRENT settings, which is the
+  // filmed settings only while a lift has never had a version. The first version ever written (the
+  // RDL's, backed out the same hour) made the learner propose the same change again at a tie.
+  it("after a version is adopted the learner's baseline is that version's own result, and it does not adopt again", async () => {
+    const { learnLift } = await import("@shared/overwatch-learning");
+    const { currentOverwatchSettings } = await import("./overwatch-learning-score");
+    const lift = "Romanian Deadlift";
+    const takes = learnableTakes().filter((t) => t.exercise === lift);
+    const first = learnLift(lift, takes, currentOverwatchSettings(lift));
+    expect(first.proposed).not.toBeNull();
+    const second = learnLift(lift, takes, first.proposed!);
+    expect(second.currentMeanAbsPct).toBeCloseTo(first.proposedMeanAbsPct!, 6);
+    expect(second.status).not.toBe("adopt");
+  }, 90_000);
+
+  it("a setting that changes which boxes are kept moves the take; calling it the filmed setting hides the move", async () => {
+    const { takesWithLogs, errorPctWithOverwatch } = await import("./overwatch-learning-score");
+    const take = takesWithLogs().find((t) => t.row.id === "2026-12-07-romanian-deadlift")!;
+    const proposed = { maxLockDistanceInYardsticks: 1.5, maxPlateSizeInYardsticks: 1.6, maxYardstickDeviationRatio: 1.75 };
+    const asFilmed = errorPctWithOverwatch(take.row, take.log, take.filmedAt, take.filmedAt)!;
+    expect(asFilmed).toBeCloseTo(take.row.liveErrorPct, 1);
+    const moved = errorPctWithOverwatch(take.row, take.log, proposed, take.filmedAt)!;
+    expect(Math.abs(moved - asFilmed)).toBeGreaterThan(5);
+    // The old replay, once `proposed` was the lift's current setting, corrected against it and
+    // read the take exactly where it shipped: the change it had just made was invisible to it.
+    expect(errorPctWithOverwatch(take.row, take.log, proposed, proposed)!).toBeCloseTo(asFilmed, 6);
+  }, 90_000);
+});

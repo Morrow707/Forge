@@ -923,6 +923,13 @@ export type ScaleBlendTrace = {
   /** LiDAR stepped out because the other rulers, agreeing with each other, sat further from it
    *  than this lift's `lidarOutvotedBeyond` (rather than because nothing agreed with it). */
   lidarOutvoted?: boolean;
+  /** LiDAR stepped out because its reading over the other rulers' blend sat further from this
+   *  lift's expected ratio than its line (`lidarBodyCheck`); the take reads at the others' blend
+   *  moved by that expected ratio. */
+  lidarFailedBodyCheck?: boolean;
+  /** LiDAR's reading over the other rulers' blend on this take, and what this lift expects. */
+  lidarOverBody?: number;
+  lidarOverBodyExpected?: number;
   /** What the take would have read had LiDAR led, on a take where overwatch unlocked it. */
   scaleIfLidarLed?: number;
   /** LiDAR had a reading and was the main ruler on this take (see LIDAR IS THE MAIN RULER). */
@@ -1246,6 +1253,10 @@ export const IMPLAUSIBLE_GRIP_HIGH_M = 1.4;
 // and rejections this produces, so the next revision can be made from takes instead of from
 // reasoning. Do not widen these back without that data -- widening is what made the check
 // decorative the first time.
+/** LiDAR is checked against the body only when two or more other rulers read the take. */
+const MIN_RULERS_TO_CHECK_LIDAR = 2;
+const HUNDREDTHS_PER_UNIT = 100;
+
 /** The widest a barbell grip gets, in metres -- a wide competition bench grip.
  *
  *  The same 0.81 the plate-to-grip window above is derived from, named so the shoulder ruler
@@ -1281,6 +1292,13 @@ export function reconcileScaleEstimates(
    *  each other still led every squat. Per lift on purpose: on the single-arm row LiDAR is the
    *  better ruler and the same line at 0.2 takes its 33 LiDAR sets from 8.0% to 11.4%. */
   lidarOutvotedBeyond: number = 0,
+  /** THIS LIFT'S CHECK OF LIDAR AGAINST THE BODY (2026-12-29), for a lift whose body rulers are too
+   *  loose or too biased to outvote LiDAR by agreeing with each other. `expectedOverBody` is what
+   *  LiDAR's reading over the other rulers' blend has been on this lift's takes (the row's body
+   *  rulers read short by a steady amount; that amount is this number). When LiDAR's ratio on this
+   *  take sits further than `beyond` from it, LiDAR steps out and the take reads at the other
+   *  rulers' blend moved by the expected ratio. Null is off. Needs two or more other rulers. */
+  lidarBodyCheck: { expectedOverBody: number; beyond: number } | null = null,
 ): ScaleVerdict {
   const usable = estimates.filter((e) => Number.isFinite(e.scale) && e.scale > 0);
   if (usable.length === 0) {
@@ -1433,6 +1451,36 @@ export function reconcileScaleEstimates(
       withoutLidar?.corroborated === true &&
       withoutLidar.scale != null &&
       Math.abs(lidarLead.scale / withoutLidar.scale - 1) > lidarOutvotedBeyond;
+    const overBody = withoutLidar?.scale != null && withoutLidar.scale > 0 ? lidarLead.scale / withoutLidar.scale : null;
+    const failsBodyCheck =
+      lidarBodyCheck != null &&
+      lidarBodyCheck.beyond > 0 &&
+      lidarBodyCheck.expectedOverBody > 0 &&
+      others.length >= MIN_RULERS_TO_CHECK_LIDAR &&
+      overBody != null &&
+      Math.abs(overBody / lidarBodyCheck.expectedOverBody - 1) > lidarBodyCheck.beyond;
+    if (failsBodyCheck && lidarBodyCheck && withoutLidar?.scale != null) {
+      return {
+        ...withoutLidar,
+        scale: withoutLidar.scale * lidarBodyCheck.expectedOverBody,
+        outliers: [
+          ...withoutLidar.outliers,
+          { source: "lidar", scale: lidarLead.scale, ratioToChosen: Math.round((lidarLead.scale / (withoutLidar.scale * lidarBodyCheck.expectedOverBody)) * HUNDREDTHS_PER_UNIT) / HUNDREDTHS_PER_UNIT },
+        ],
+        blendTrace: withoutLidar.blendTrace
+          ? {
+              ...withoutLidar.blendTrace,
+              inputs: [...withoutLidar.blendTrace.inputs, { source: "lidar", scale: lidarLead.scale, uncertaintyFraction: lidarLead.uncertaintyFraction }],
+              lidarSteppedOut: true,
+              lidarLed: false,
+              scaleIfLidarLed: lidarLead.scale,
+              lidarFailedBodyCheck: true,
+              lidarOverBody: overBody ?? undefined,
+              lidarOverBodyExpected: lidarBodyCheck.expectedOverBody,
+            }
+          : undefined,
+      };
+    }
     if ((withLidar.length === 1 || outvoted) && withoutLidar?.corroborated && withoutLidar.scale != null) {
       return {
         ...withoutLidar,

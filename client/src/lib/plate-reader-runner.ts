@@ -126,7 +126,10 @@ export type PlateReaderRun = {
   abandon: () => void;
   /** Waits inside the budget, then reports. Never throws. With `leadMaxMs`, waits past the budget,
    *  up to that long, for the even read (PLATE_READER_LEAD_MAX_MS says why). */
-  finish: (budgetMs?: number, leadMaxMs?: number) => Promise<PlateReaderResult>;
+  /** `waitFor` says what the lead waits past the budget for: the even read around the plate (a lift
+   *  whose set is read from the plate), or only the whole-picture first look reaching the end of the clip
+   *  (a lift where the plate sets the size of the hands' reading). */
+  finish: (budgetMs?: number, leadMaxMs?: number, waitFor?: "even_read" | "first_look") => Promise<PlateReaderResult>;
   /** Settles when the reader has stopped reading the clip for any reason (done, failed, abandoned
    *  or finished). The other clip readers wait on it where the plate leads, so one reader has the
    *  phone's video decoder at a time. Never rejects. */
@@ -283,6 +286,12 @@ export function startPlateReader(
       progress.planned = Math.max(0, Math.floor(Math.min(reader.duration, MAX_SECONDS) * READ_HZ));
       const all = Array.from({ length: progress.planned }, (_, k) => k);
       const seedAt = performance.now();
+      // IN CLIP ORDER, AT FULL DENSITY (measured 2026-12-29). Visiting every eighth moment first, so
+      // a first look cut short still spans the clip, was tried and taken out: on the sixteen 12-21
+      // and 12-28 squat and RDL clips the plate's range read off that thinner pass sat 3.1% from the
+      // OVR on the squat (one set 9.3% out) against 1.2% off the full pass, because a squat's
+      // turnaround falls between reads. A dense read of the first reps is the better ruler: the
+      // phone's own cut-short reads of 12-28 measured the range within 2.7% on four squats.
       await readPass(reader, all.filter((k) => k % SEED_STRIDE === 0), wholePictureRegion(reader.clipWidth, reader.clipHeight), progress.seed, firstLookInput);
       progress.seedMs = Math.round(performance.now() - seedAt);
       progress.seedDone = !stopped();
@@ -316,7 +325,7 @@ export function startPlateReader(
       cleanUp();
       idleGate.release();
     },
-    async finish(budgetMs = PLATE_READER_BUDGET_MS, leadMaxMs = 0) {
+    async finish(budgetMs = PLATE_READER_BUDGET_MS, leadMaxMs = 0, waitFor: "even_read" | "first_look" = "even_read") {
       const elapsed = () => Math.round(performance.now() - startedAt);
       try {
         const budgetEndsAt = performance.now() + budgetMs;
@@ -325,7 +334,8 @@ export function startPlateReader(
         // then at the even read, or at the lead limit, whichever is first.
         const timeToStop = () => {
           const now = performance.now();
-          return now >= hardStopAt || (now >= budgetEndsAt && (leadMaxMs <= 0 || evenReadDone()));
+          const waitedFor = waitFor === "first_look" ? progress.seedDone : evenReadDone();
+          return now >= hardStopAt || (now >= budgetEndsAt && (leadMaxMs <= 0 || waitedFor));
         };
         state.stopAt = hardStopAt;
         const pollUntilStop = async (): Promise<null> => {

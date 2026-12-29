@@ -9793,3 +9793,9 @@ knows Smith Machine, Safety Squat Bar, Flywheel, GHD, Stability Ball, Slider, Hu
   plate voting, depth at the feet on thick scans, a row outvote line, the frame hand-off leading, the RDL read whole from
   the plate's path, an RDL overwatch version. The row has no LiDAR guard and the press half of one (NO FIX lines on the
   board). Not run on a phone.
+  **Later the same night** ("build all of them, test them, don't ship yet"): (9) the single-arm row is checked against
+  the body (`lidarBodyCheckBeyond` 0.25, `lidarOverBodyExpected` 1.184): 8.30% -> 7.87% over 51 sets, a 30% LiDAR push
+  36.5 / 26.5% -> 18.4 / 11.1%; it acts on two 12-04 takes, one far better and one worse. Left off the press (costed).
+  (10) The plate reader has the clip first on the squat and RDL and the take waits up to 65s for its first look to
+  finish; a thinner first look that spans the clip was tried and removed (squat 3.1% against 1.2%). (11) Overwatch's
+  learner replays each take at the settings it was filmed with. Still branch only.

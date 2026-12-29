@@ -110,7 +110,7 @@ function plateDiameterM(): number {
  *  is rebuilt only where the phone let a plate reach the blend, and the rest of the take goes
  *  through the ledger's own live replay (ledger-replay.ts: posture gate, refusals, the bones, the
  *  take's grip floor), so at the settings the phone ran the replay lands where the ledger does. */
-export function errorPctWithOverwatch(row: LedgerRow, log: OverwatchFrameLog, settings: OverwatchSettings): number | null {
+export function errorPctWithOverwatch(row: LedgerRow, log: OverwatchFrameLog, settings: OverwatchSettings, filmedAt?: OverwatchSettings): number | null {
   const shippedPlate = row.candidates.find((c) => c.source === PLATE);
   if (!shippedPlate) return errorPctFor(row);
   const replay = replayFrameLog(log, settings, true);
@@ -121,9 +121,14 @@ export function errorPctWithOverwatch(row: LedgerRow, log: OverwatchFrameLog, se
   // settings read 5.2% away from the plate that shipped. That ratio is how wrong the replay is
   // about THIS take; scaling every setting's plate by it makes the current settings reproduce the
   // phone exactly, and leaves what a setting CHANGES -- which boxes overwatch keeps -- to move it.
-  const atCurrent = replayFrameLog(log, currentOverwatchSettings(row.exercise), true);
+  // AT THE SETTINGS THE TAKE WAS FILMED WITH, not the lift's current ones (2026-12-29). The plate
+  // that shipped was built by the settings the phone ran that day. Correcting against the current
+  // settings is the same thing only while a lift has never had a version; the first time one was
+  // written (the RDL's, backed out the same hour) every older take was scaled to "reproduce" a
+  // phone that never ran those settings, and the learner proposed the same change again at a tie.
+  const atFilmed = replayFrameLog(log, filmedAt ?? currentOverwatchSettings(row.exercise), true);
   const correction =
-    atCurrent.medianEdgePx != null ? shippedPlate.scaleX1000 / ((plateDiameterM() / atCurrent.medianEdgePx) * X1000) : 1;
+    atFilmed.medianEdgePx != null ? shippedPlate.scaleX1000 / ((plateDiameterM() / atFilmed.medianEdgePx) * X1000) : 1;
   const plateX1000 = (plateDiameterM() / replay.medianEdgePx) * X1000 * correction;
   return errorPctFor({
     ...row,
@@ -145,24 +150,40 @@ export const MAX_REPLAY_DISAGREEMENT_PCT = 0.5;
 
 export type UnreproducibleTake = { id: string; exercise: string; replayPct: number | null; ledgerPct: number };
 
-function takesWithLogs(rows: readonly LedgerRow[]): { row: LedgerRow; log: OverwatchFrameLog }[] {
+export type LoggedTake = { row: LedgerRow; log: OverwatchFrameLog; filmedAt: OverwatchSettings };
+
+/** The settings the phone ran on this take: what it recorded (calibration.overwatch.settings, in
+ *  the export since 2026-11-23), else the registry's, which is what every take before then ran. */
+export function settingsFilmedAt(capture: LoggedCapture, exercise: string): OverwatchSettings {
+  const recorded = (capture.trackingDiagnostics.calibration as { overwatch?: { settings?: Partial<OverwatchSettings> } }).overwatch?.settings;
+  const { values } = cameraTunablesFor(exercise, romBucketForExercise(exercise));
+  const registry = overwatchSettingsFor(exercise, values, []).settings;
+  return {
+    maxLockDistanceInYardsticks: recorded?.maxLockDistanceInYardsticks ?? registry.maxLockDistanceInYardsticks,
+    maxPlateSizeInYardsticks: recorded?.maxPlateSizeInYardsticks ?? registry.maxPlateSizeInYardsticks,
+    maxYardstickDeviationRatio: recorded?.maxYardstickDeviationRatio ?? registry.maxYardstickDeviationRatio,
+  };
+}
+
+export function takesWithLogs(rows: readonly LedgerRow[] = ACCURACY_LEDGER): LoggedTake[] {
   const captures = fixtureCaptures();
   return rows.flatMap((row) => {
     const capture = captureForRow(row, captures);
     const log = capture ? plateFrameLog(capture) : null;
-    return log ? [{ row, log }] : [];
+    return capture && log ? [{ row, log, filmedAt: settingsFilmedAt(capture, row.exercise) }] : [];
   });
 }
 
-function reproduces(row: LedgerRow, log: OverwatchFrameLog): { ok: boolean; replayPct: number | null } {
-  const replayPct = errorPctWithOverwatch(row, log, currentOverwatchSettings(row.exercise));
-  return { ok: replayPct != null && Math.abs(replayPct - row.liveErrorPct) <= MAX_REPLAY_DISAGREEMENT_PCT, replayPct };
+/** At the settings it was filmed with, the take's replay has to land where the ledger says. */
+function reproduces(take: LoggedTake): { ok: boolean; replayPct: number | null } {
+  const replayPct = errorPctWithOverwatch(take.row, take.log, take.filmedAt, take.filmedAt);
+  return { ok: replayPct != null && Math.abs(replayPct - take.row.liveErrorPct) <= MAX_REPLAY_DISAGREEMENT_PCT, replayPct };
 }
 
 export function learnableTakes(rows: readonly LedgerRow[] = ACCURACY_LEDGER): LearnableTake[] {
-  return takesWithLogs(rows).flatMap(({ row, log }) =>
-    reproduces(row, log).ok
-      ? [{ id: row.id, exercise: row.exercise, errorPct: (s: OverwatchSettings) => errorPctWithOverwatch(row, log, s) }]
+  return takesWithLogs(rows).flatMap((take) =>
+    reproduces(take).ok
+      ? [{ id: take.row.id, exercise: take.row.exercise, errorPct: (s: OverwatchSettings) => errorPctWithOverwatch(take.row, take.log, s, take.filmedAt) }]
       : [],
   );
 }
@@ -170,9 +191,9 @@ export function learnableTakes(rows: readonly LedgerRow[] = ACCURACY_LEDGER): Le
 /** The takes that carry overwatch's record and that the replay cannot reproduce: named in the
  *  learner's output so a take left out is a stated fact, never a silent one. */
 export function unreproducibleTakes(rows: readonly LedgerRow[] = ACCURACY_LEDGER): UnreproducibleTake[] {
-  return takesWithLogs(rows).flatMap(({ row, log }) => {
-    const r = reproduces(row, log);
-    return r.ok ? [] : [{ id: row.id, exercise: row.exercise, replayPct: r.replayPct, ledgerPct: row.liveErrorPct }];
+  return takesWithLogs(rows).flatMap((take) => {
+    const r = reproduces(take);
+    return r.ok ? [] : [{ id: take.row.id, exercise: take.row.exercise, replayPct: r.replayPct, ledgerPct: take.row.liveErrorPct }];
   });
 }
 

@@ -34,7 +34,7 @@ const PER_CENT = 100;
  *
  * Read by a test and a script, never by a page. */
 
-export type ReplayOptions = { applyLearnedLidar?: boolean; /** Read the take from its blended scale though its plate could set the size (the stress test and the scale sweeps ask about the blend). */ withoutPlateRuler?: boolean };
+export type ReplayOptions = { applyLearnedLidar?: boolean; /** Read the take from its blended scale though its plate could set the size (the stress test and the scale sweeps ask about the blend). */ withoutPlateRuler?: boolean; /** Filled by the replay with LiDAR's reading over the other rulers' blend, as the blend saw them. */ probe?: { lidarOverBody?: number | null } };
 
 /** The row with a learned LiDAR correction applied to its LiDAR candidate, as the phone applies it. */
 export function learnedLidarRow(row: LedgerRow, v: { biasFraction: number; uncertaintyFloor: number }): LedgerRow {
@@ -55,6 +55,8 @@ export type LedgerSettingsPatch = Partial<{
   depthRulerUncertainty: number;
   body3DCorrectedUncertainty: number;
   lidarOutvotedBeyond: number;
+  lidarBodyCheckBeyond: number;
+  lidarOverBodyExpected: number;
 }>;
 
 /** The live pipeline's uncertainty for a ruler, EVERY ONE READ BY NAME so a refit of any of the
@@ -220,12 +222,20 @@ export function liveX1000(row: LedgerRow, patch: LedgerSettingsPatch = {}, opts:
   // tracker calls with the same inputs. A row records whether its plate rode with the hands.
   const voters = withBodyModel.map((c) => ({ source: c.source, scale: c.scaleX1000 / 1000, uncertaintyFraction: uncertaintyOf(c.source) }));
   const outvotedBeyond = patch.lidarOutvotedBeyond ?? cameraTunablesFor(row.exercise, romBucketForExercise(row.exercise)).values.lidarOutvotedBeyond;
-  const verdict = reconcileScaleEstimates(voters as ScaleEstimate[], undefined, outvotedBeyond);
+  const tuned = { ...cameraTunablesFor(row.exercise, romBucketForExercise(row.exercise)).values, ...patch };
+  const bodyCheck = tuned.lidarBodyCheckBeyond > 0 ? { expectedOverBody: tuned.lidarOverBodyExpected, beyond: tuned.lidarBodyCheckBeyond } : null;
+  const verdict = reconcileScaleEstimates(voters as ScaleEstimate[], undefined, outvotedBeyond, bodyCheck);
+  if (opts.probe) {
+    const lidar = voters.find((v) => v.source === "lidar");
+    const rest = voters.filter((v) => v.source !== "lidar");
+    const without = rest.length >= 2 ? reconcileScaleEstimates(rest as ScaleEstimate[]).scale : null;
+    opts.probe.lidarOverBody = lidar && without ? lidar.scale / without : null;
+  }
   // The blend is this verdict's, with the lift's own outvote line: a blend taken without it would
   // certify a scale the phone does not produce on a take where the line lets LiDAR go.
   if (verdict.scale == null) throw new Error("the blend returned no scale");
   const blendBefore = verdict.scale * 1000;
-  const plateFree = voters.some((v) => v.source === "plate") ? reconcileScaleEstimates(voters.filter((v) => v.source !== "plate") as ScaleEstimate[], undefined, outvotedBeyond).scale : null;
+  const plateFree = voters.some((v) => v.source === "plate") ? reconcileScaleEstimates(voters.filter((v) => v.source !== "plate") as ScaleEstimate[], undefined, outvotedBeyond, bodyCheck).scale : null;
   const joined = joinEarnedPlate({
     voters,
     agreedSources: verdict.agreedSources,

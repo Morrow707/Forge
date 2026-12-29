@@ -148,14 +148,45 @@ describe("where the plate leads, the take waits for the even read and no longer"
     await abandoned.idle;
   });
 
-  it("the hook gives the plate reader the clip first only on a lift where the plate leads", () => {
+  it("the hook gives the plate reader the clip first only on a lift where the plate leads or sets the size", () => {
     const hook = readFileSync(join(process.cwd(), "client/src/lib/use-av-body-tracking.ts"), "utf8")
       .replace(/\/\*[\s\S]*?\*\//g, "")
       .replace(/^\s*\/\/.*$/gm, "");
     expect(hook).toMatch(/const plateLeadsHere = plateReader != null && options\?\.liftName != null && cameraTunablesFor\(options\.liftName\)\.values\.plateRulerLeads > 0;/);
-    expect(hook).toMatch(/plateReader && plateLeadsHere \? await plateReader\.finish\(PLATE_READER_BUDGET_MS, PLATE_READER_LEAD_MAX_MS\) : null/);
+    // 2026-12-29: the squat and the RDL, where the plate sets the size, get the same first turn and
+    // wait only for the whole-picture first look to reach the end of the clip.
+    expect(hook).toMatch(/const plateSetsScaleHere = !plateLeadsHere && plateReader != null && options\?\.liftName != null && cameraTunablesFor\(options\.liftName\)\.values\.plateRulerSetsScale > 0;/);
+    expect(hook).toMatch(/const plateReadsFirst = plateLeadsHere \|\| plateSetsScaleHere;/);
+    expect(hook).toMatch(/plateReader && plateReadsFirst\s*\? await plateReader\.finish\(PLATE_READER_BUDGET_MS, PLATE_READER_LEAD_MAX_MS, plateSetsScaleHere \? "first_look" : "even_read"\)\s*: null/);
+    expect(hook).toMatch(/const skeletonBlob = plateReadsFirst && plateReader \?/);
     // And it is collected before the skeleton readers are.
-    expect(hook.indexOf("plateReader.finish(PLATE_READER_BUDGET_MS, PLATE_READER_LEAD_MAX_MS)")).toBeLessThan(hook.indexOf("secondSkeleton.finish("));
+    expect(hook.indexOf("plateReader.finish(PLATE_READER_BUDGET_MS, PLATE_READER_LEAD_MAX_MS")).toBeLessThan(hook.indexOf("secondSkeleton.finish("));
+  });
+
+  it("a lift where the plate sets the size waits past the budget only until the first look has reached the end of the clip", async () => {
+    const planned = 300; // a 10 second clip
+    const asked: { k: number; side: number }[] = [];
+    const slow: PlateClipReader = {
+      clipWidth: 720,
+      clipHeight: 1280,
+      duration: planned / 30,
+      readAt: async (t, region) => {
+        asked.push({ k: Math.round(t * 30), side: region.side });
+        await new Promise((r) => setTimeout(r, 6));
+        return [{ x1: 100, y1: 400, x2: 160, y2: 540, c: 0.9 }];
+      },
+      close: () => {},
+    };
+    const run = startPlateReader(Promise.resolve(new Blob()), async () => slow, 480);
+    const out = await run.finish(1, 8000, "first_look");
+    expect(out.report.coversWholeTake).toBe(true);
+    // The whole-picture pass ran in clip order at every fourth moment, to the end of the clip...
+    const firstLook = asked.slice(0, planned / 4).map((a) => a.k);
+    expect(firstLook).toEqual(Array.from({ length: planned / 4 }, (_, i) => i * 4));
+    // ...and the take did not then wait for the even read around the plate (150 more reads): it
+    // stopped at the next look at the clock (a quarter of a second, about 40 reads here).
+    expect(asked.length).toBeLessThan(planned / 4 + 120);
+    expect(out.report.evenReadDone).toBe(false);
   });
 });
 

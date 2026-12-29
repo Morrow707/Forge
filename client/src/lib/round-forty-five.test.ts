@@ -101,9 +101,8 @@ describe("round forty-five: one step per lift, each through the step gate", () =
     expect(FITTED_OVERRIDES[PRESS]?.body3DCorrectedUncertainty).toBe(0.08);
     expect(FITTED_OVERRIDES[BENCH]?.depthRulerUncertainty).toBe(0.105);
     expect(FITTED_OVERRIDES[ROW]?.depthRulerUncertainty).toBe(0.9);
-    // The round is in each lift's evidence; later entries (2026-12-29) sit above it on the bench and the press.
+    // The round is in each lift's evidence; later entries (2026-12-29) sit above it on all three.
     [BENCH, PRESS, ROW].forEach((lift) => expect(FITTED_OVERRIDE_EVIDENCE[lift], lift).toMatch(/2026-12-22, round forty-five/));
-    expect(FITTED_OVERRIDE_EVIDENCE[ROW]).toMatch(/^2026-12-22, round forty-five/);
   });
 
   it("no leg lift's record moved", () => {
