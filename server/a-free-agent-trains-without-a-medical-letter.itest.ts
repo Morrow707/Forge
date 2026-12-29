@@ -28,8 +28,9 @@ describe("the document wall and the medical clearance", () => {
     const client = await loginAs(server.baseUrl, athlete);
     const res = await client.get("/api/account/document-compliance");
     expect(res.status).toBe(200);
-    // The premise: this is the enforcing configuration, so "not blocked" is a real answer.
-    expect(res.body.enforced).toBe(true);
+    // Since 2026-12-29 a missing document never blocks anybody (MISSING_DOCUMENTS_BLOCK_TRAINING);
+    // the checklist is still read, which is what this case is about.
+    expect(res.body.enforced).toBe(false);
     expect(res.body.complete).toBe(true);
     expect(res.body.missing).toEqual([]);
   });

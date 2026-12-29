@@ -200,6 +200,7 @@ import { RESEARCH_CONSENT_TEXT, RESEARCH_CONSENT_VERSION } from "@shared/researc
 import {
   documentAudienceFor,
   missingRequiredDocuments,
+  MISSING_DOCUMENTS_BLOCK_TRAINING,
   uploadableKindsFor,
   type DocumentStatus,
 } from "@shared/required-documents";
@@ -10710,7 +10711,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         // platform right now; a gate that read `complete` alone would have locked the whole
         // roster out of training the moment it shipped. The client requires this to be true
         // before it blocks anything.
-        enforced: ENFORCEMENT_ENABLED,
+        // And since 2026-12-29 never at all: MISSING_DOCUMENTS_BLOCK_TRAINING (shared/required-documents.ts).
+        enforced: MISSING_DOCUMENTS_BLOCK_TRAINING,
       });
     } catch (err) {
       next(err);
