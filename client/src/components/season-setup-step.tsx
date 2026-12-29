@@ -88,6 +88,8 @@ export type SeasonProgramRequest = {
   dateOverrides?: Record<string, string>;
   seasonPhase?: ProgramSeasonPhase | null;
   clearance?: { confirmed: true; restrictions: string | null } | null;
+  /** Lay the program on these weekdays until this date (shared/weekday-schedule.ts). */
+  repeat?: { weekdays: number[]; endDate: string } | null;
 };
 
 export type SeasonSetupRequest = {
@@ -112,6 +114,7 @@ export function useSeasonSetup({
   startDate,
   durationWeeks,
   dateOverrides,
+  repeat,
 }: {
   open: boolean;
   mode: "coach" | "self";
@@ -122,6 +125,8 @@ export function useSeasonSetup({
   startDate: string;
   durationWeeks: number;
   dateOverrides?: Record<string, string>;
+  /** The weekday repeat chosen for the single program (no season plan). */
+  repeat?: { weekdays: number[]; endDate: string } | null;
 }) {
   const allIds = useMemo(
     () => Array.from(new Set([...(primaryProgramId ? [primaryProgramId] : []), ...programIds])).sort((a, b) => a - b),
@@ -237,7 +242,11 @@ export function useSeasonSetup({
 
   /** What would be assigned right now, before the clearance is attached. */
   const single: SeasonProgramRequest[] = primaryProgramId
-    ? [{ programId: primaryProgramId, startDate, durationWeeks, dateOverrides, seasonPhase: null }]
+    ? [
+        repeat
+          ? { programId: primaryProgramId, startDate, durationWeeks: 1, seasonPhase: null, repeat }
+          : { programId: primaryProgramId, startDate, durationWeeks, dateOverrides, seasonPhase: null },
+      ]
     : [];
   const outgoing: SeasonProgramRequest[] = planOn
     ? planned.map((p) => ({ programId: p.programId, startDate: p.startDate, durationWeeks: p.durationWeeks, seasonPhase: p.seasonPhase }))

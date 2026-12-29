@@ -8,6 +8,7 @@ import { CalendarView, type CalendarEntry } from "@/components/calendar-view";
 import { useCalendarEventsLayer } from "@/components/calendar-event-dialog";
 import { CalendarLinkDialog } from "@/components/calendar-link-dialog";
 import { EditMyCalendarDialog } from "@/components/edit-my-calendar-dialog";
+import { useCalendarActions } from "@/components/calendar-entry-menu";
 import { apiRequest } from "@/lib/queryClient";
 import { ReadFailed } from "@/components/read-failed";
 import { Dumbbell, CalendarDays, TrendingUp, CalendarCog } from "lucide-react";
@@ -19,6 +20,19 @@ export default function AdminMyCalendar() {
   const [, navigate] = useLocation();
   const [range, setRange] = useState<{ start: string; end: string }>({ start: "", end: "" });
   const eventsLayer = useCalendarEventsLayer(range);
+  const openWorkout = (e: CalendarEntry) => {
+    // Admins have no roster to assign skill programs to yet, so this branch is unreachable today --
+    // guarded anyway since this route wouldn't understand a skill day's IDs if it ever were.
+    if (e.kind === "skill") return;
+    navigate(`/admin/my/day/${e.assignmentId}/${e.programDayId}/${e.date}`);
+  };
+  const actions = useCalendarActions({
+    apiBase: "/api/admin",
+    baseFor: () => "/api/my/calendar",
+    canCreate: true,
+    openWorkout,
+    addNote: eventsLayer.addOnDate,
+  });
   const [syncOpen, setSyncOpen] = useState(false);
   const [editOpen, setEditOpen] = useState(false);
 
@@ -64,13 +78,9 @@ export default function AdminMyCalendar() {
         events={eventsLayer.events}
         onEventClick={eventsLayer.onEventClick}
         onRangeChange={(start, end) => setRange({ start, end })}
-        onEntryClick={(e) => {
-          // Admins have no roster to assign skill programs to yet, so this
-          // branch is unreachable today -- guarded anyway since this route
-          // wouldn't understand a skill day's IDs if it ever were.
-          if (e.kind === "skill") return;
-          navigate(`/admin/my/day/${e.assignmentId}/${e.programDayId}/${e.date}`);
-        }}
+        onEntryClick={openWorkout}
+        onEntryMenu={actions.onEntryMenu}
+        onAddOnDate={actions.onAddOnDate}
       />
 
       {isError && (
@@ -103,6 +113,7 @@ export default function AdminMyCalendar() {
       />
       <EditMyCalendarDialog open={editOpen} onOpenChange={setEditOpen} />
       {eventsLayer.dialog}
+      {actions.dialogs}
       <OwnWeightRequired />
     </AppShell>
   );

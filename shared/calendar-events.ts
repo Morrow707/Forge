@@ -14,6 +14,8 @@ export const CALENDAR_EVENT_LABELS = [
   { id: "testing", name: "Testing" },
   { id: "meeting", name: "Meeting" },
   { id: "travel", name: "Travel" },
+  // A day marked as rest on the calendar, beside the program (2026-12-29). A note, never training.
+  { id: "rest", name: "Rest day" },
   { id: "other", name: "Other" },
 ] as const;
 export type CalendarEventLabel = (typeof CALENDAR_EVENT_LABELS)[number]["id"];
@@ -44,6 +46,7 @@ export const DEFAULT_COLOR_FOR_LABEL: Record<CalendarEventLabel, CalendarEventCo
   testing: "amber",
   meeting: "violet",
   travel: "teal",
+  rest: "green",
   other: "slate",
 };
 

@@ -10,6 +10,8 @@ import { CoachDayEditDialog } from "@/components/coach-day-edit-dialog";
 import { SkillDayViewDialog } from "@/components/skill-day-view-dialog";
 import { CoachDayDetailDialog } from "@/components/coach-day-detail-dialog";
 import { CoachDayBriefing } from "@/components/coach-day-briefing";
+import { useCalendarActions } from "@/components/calendar-entry-menu";
+import { AssignProgramDialog } from "@/components/assign-program-dialog";
 import {
   Select,
   SelectContent,
@@ -122,6 +124,22 @@ export default function CoachCalendar() {
     }
   }
 
+  // The menu beside a workout and the "+" on a day (2026-12-29). An athlete's program goes through
+  // the roster calendar routes; the coach's own lift through their own.
+  const [assignOn, setAssignOn] = useState<string | null>(null);
+  const { data: programs = [] } = useQuery<{ id: number; name: string }[]>({
+    queryKey: ["/api/coach/programs"],
+    enabled: assignOn !== null,
+  });
+  const actions = useCalendarActions({
+    apiBase: "/api/coach",
+    baseFor: (e) => (e.isSelfAssigned || !e.athleteId ? "/api/my/calendar" : `/api/coach/roster/${e.athleteId}/calendar`),
+    canCreate: true,
+    openWorkout: openEntry,
+    addNote: eventsLayer.addOnDate,
+    addProgram: (date) => setAssignOn(date),
+  });
+
   return (
     <AppShell
       title={t("Calendar")}
@@ -154,6 +172,8 @@ export default function CoachCalendar() {
         onEventClick={eventsLayer.onEventClick}
         onRangeChange={(start, end) => setRange({ start, end })}
         onEntryClick={openEntry}
+        onEntryMenu={actions.onEntryMenu}
+        onAddOnDate={actions.onAddOnDate}
         onDayClick={(date, dayEntries) => setViewingDay({ date, entries: dayEntries })}
         singleDayContent={(date) => <CoachDayBriefing date={date} />}
       />
@@ -228,6 +248,15 @@ export default function CoachCalendar() {
         onEntryClick={openEntry}
       />
       {eventsLayer.dialog}
+      {actions.dialogs}
+      <AssignProgramDialog
+        open={assignOn !== null}
+        onOpenChange={(open) => !open && setAssignOn(null)}
+        roster={roster.map((a) => ({ ...a, email: "" }))}
+        programs={programs}
+        initialStartDate={assignOn ?? undefined}
+        initialAthleteIds={athleteId !== "all" ? [Number(athleteId)] : []}
+      />
       <CalendarLinkDialog open={syncOpen} onOpenChange={setSyncOpen} title={t("Calendar Sync")} fetchUrl="/api/coach/my/calendar-link" />
     </AppShell>
   );

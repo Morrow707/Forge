@@ -44,40 +44,20 @@ describe("the dialog shell", () => {
   });
 });
 
-describe("the assign-program schedule rows", () => {
-  const assign = readFileSync(
-    join(process.cwd(), "client/src/components/assign-program-dialog.tsx"),
-    "utf8",
-  );
+describe("the assign-program schedule", () => {
+  // The per-day date list this block used to guard was replaced on 2026-12-29 by the repeat
+  // picker's month calendar (Scott: "let's make it a calendar view"). The property is the same:
+  // nothing inside the dialog may take an intrinsic width that outgrows a phone.
+  const assign = readFileSync(join(process.cwd(), "client/src/components/assign-program-dialog.tsx"), "utf8");
+  const picker = readFileSync(join(process.cwd(), "client/src/components/repeat-schedule-picker.tsx"), "utf8");
 
-  it("bounds every date input instead of taking its intrinsic width", () => {
-    // `w-auto` on a native date input means "as wide as iOS says", which was the specific child
-    // that broke the grid. This asserts the PROPERTY rather than one class string: the first
-    // version pinned the exact className, and the next change to this screen's layout broke the
-    // test without breaking the thing it guards -- which teaches people to edit the assertion.
-    // Only the ones INSIDE a day row. The Start date field is a full-width block input with
-    // nothing beside it, so it has no intrinsic-width problem and needs no fixed width; an
-    // assertion that caught it too would be demanding a bound for its own sake.
-    // Split on the tag rather than matching to the first ">": these props contain an arrow
-    // function, so `[^>]*` stops at the "=>" in onChange and never reaches the className.
-    const dateInputs = assign
-      .split("<Input")
-      .slice(1)
-      .map((chunk) => chunk.slice(0, chunk.indexOf("/>")))
-      .filter((tag) => tag.includes("Date for day"));
-    expect(dateInputs.length).toBeGreaterThan(0);
-    for (const tag of dateInputs) {
-      expect(tag).toMatch(/\bw-\[[\d.]+rem\]/); // an explicit width, not the intrinsic one
-      expect(tag).toContain("min-w-0");
-      expect(tag).not.toContain("w-auto");
-    }
+  it("draws no native per-day date input beside a workout any more", () => {
+    expect(assign).not.toContain("Date for day");
+    expect(assign).toContain("<RepeatSchedulePicker");
   });
 
-  it("lets the scrolling day list shrink", () => {
-    // One missing min-w-0 anywhere up the chain reinstates the min-content floor, so the
-    // dialog-level fix alone is not enough.
-    const list = assign.match(/className="[^"]*overflow-y-auto[^"]*"/);
-    expect(list).not.toBeNull();
-    expect(list![0]).toContain("min-w-0");
+  it("lays the calendar out in seven shrinking columns inside a container that can shrink", () => {
+    expect(picker).toContain("grid grid-cols-7");
+    expect(picker).toMatch(/className="min-w-0 space-y-3"/);
   });
 });

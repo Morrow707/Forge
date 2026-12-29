@@ -31,6 +31,7 @@ import type { Exercise } from "@shared/schema";
 import { todayIso } from "@/lib/local-date";
 import { ReadFailed } from "@/components/read-failed";
 import { useT } from "@/i18n";
+import { RepeatSchedulePicker, type RepeatChoice } from "@/components/repeat-schedule-picker";
 
 const DURATION_OPTIONS = Array.from({ length: 12 }, (_, i) => String(i + 1));
 
@@ -68,6 +69,7 @@ export function AssignProgramDialog({
   programs,
   programId,
   initialAthleteIds = [],
+  initialStartDate,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -75,6 +77,8 @@ export function AssignProgramDialog({
   programs: ProgramSummary[];
   programId?: number;
   initialAthleteIds?: number[];
+  /** The day a calendar "+" was tapped on; today otherwise. */
+  initialStartDate?: string;
 }) {
   const t = useT();
   const qc = useQueryClient();
@@ -85,28 +89,20 @@ export function AssignProgramDialog({
   const [startDate, setStartDate] = useState(() => todayIso());
   const [durationWeeks, setDurationWeeks] = useState(1);
   const [correctivesQueue, setCorrectivesQueue] = useState<CorrectivesQueueItem[] | null>(null);
-  const [dateOverrides, setDateOverrides] = useState<Map<number, string>>(new Map());
+  const [repeat, setRepeat] = useState<RepeatChoice>({ weekdays: [], endDate: null });
 
   useEffect(() => {
     if (open) {
       setAssignAthletes(new Map(initialAthleteIds.map((id) => [id, true])));
       setSelectedProgramId(programId ? String(programId) : "");
-      setStartDate(todayIso());
+      setStartDate(initialStartDate ?? todayIso());
       setDurationWeeks(1);
-      setDateOverrides(new Map());
+      setRepeat({ weekdays: [], endDate: null });
     }
     // Reset only when the dialog transitions open -- initialAthleteIds/programId
     // are read fresh at that moment.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
-
-  // Discard any per-day overrides whenever the program, start date, or
-  // weekday pattern changes -- they were computed against a schedule that
-  // no longer applies, and silently keeping stale ones would land
-  // exercises on the wrong dates.
-  useEffect(() => {
-    setDateOverrides(new Map());
-  }, [selectedProgramId, startDate]);
 
   const { data: schedule = [], isError: scheduleFailed, refetch: refetchSchedule } = useQuery<
     ScheduleDay[]
@@ -127,8 +123,8 @@ export function AssignProgramDialog({
   // to re-derive the others from, and a partial map would silently fall back to a back-to-back
   // grid for whatever was not touched.
   const effectiveOverrides = useMemo(
-    () => Object.fromEntries(schedule.map((d) => [String(d.programDayId), dateOverrides.get(d.programDayId) ?? d.defaultDate])),
-    [schedule, dateOverrides],
+    () => Object.fromEntries(schedule.map((d) => [String(d.programDayId), d.defaultDate])),
+    [schedule],
   );
 
   // THE SEASON SETUP STEP (2026-11-22): position, team, the loading note, the season plan and the
@@ -142,6 +138,7 @@ export function AssignProgramDialog({
     startDate,
     durationWeeks,
     dateOverrides: Object.keys(effectiveOverrides).length > 0 ? effectiveOverrides : undefined,
+    repeat: repeat.weekdays.length > 0 && repeat.endDate ? { weekdays: repeat.weekdays, endDate: repeat.endDate } : null,
   });
   const rosterNames = useMemo(() => new Map(roster.map((r) => [r.id, r.name])), [roster]);
 
@@ -267,26 +264,26 @@ export function AssignProgramDialog({
               )}
             </div>
             {!setup.planOn && (<>
-            <div className="space-y-1.5">
-              <Label>{t("Start date")}</Label>
-              <Input
-                type="date"
-                value={startDate}
-                onChange={(e) => setStartDate(e.target.value)}
-                required
-                // iOS renders a native date input's value in its own larger,
-                // centered, bolder styling that page CSS can't fully
-                // override -- text-base (not text-sm like other inputs)
-                // keeps it above the 16px iOS auto-zooms-on-focus below,
-                // and the extra height gives that native rendering room
-                // instead of looking cramped against the field's edges.
-                className="h-12 text-base"
-              />
-              <p className="text-xs text-muted-foreground">
-                {t("Day 1 of Week 1 lands on this date by default, adjust individual days below for games, travel, or extra rest.")}
+            {/* A CALENDAR AND WEEKDAY CHIPS (2026-12-29), in place of the per-day list: Scott, "let's
+                make it a calendar view" with "Repeat every:" boxes and an end date. A single day is
+                moved afterwards from the calendar's own menu. With no weekday ticked the program runs
+                as written, its week pattern repeated the number of times chosen below. */}
+            {scheduleFailed ? (
+              <p className="text-sm text-destructive">
+                {t("Couldn't load this program's days.")}{" "}
+                <button type="button" className="font-semibold underline" onClick={() => void refetchSchedule()}>
+                  {t("Try again")}
+                </button>
               </p>
-            </div>
-
+            ) : (
+              <RepeatSchedulePicker
+                days={schedule}
+                startDate={startDate}
+                onStartDate={setStartDate}
+                choice={repeat}
+                onChoice={setRepeat}
+                cycles={durationWeeks}
+              >
             <div className="space-y-1.5">
               <Label className="flex items-center gap-1.5">
                 <Repeat className="h-3.5 w-3.5 text-muted-foreground" />
@@ -312,77 +309,7 @@ export function AssignProgramDialog({
               </p>
             </div>
 
-            {/* PER DAY, ALWAYS, AND THE WORKOUT IS ON SCREEN WHILE YOU PICK. Scott,
-                2026-10-02: "It should be per day, day one is what day, day two is what day,
-                day 3 is what day, and so on", and "have it give the workout too so they can
-                see it and select which day."
-
-                The weekday pattern is GONE, not hidden. It could only ever say "these days,
-                every week", so a program whose rest day falls mid-week walked onto dates
-                nobody chose -- the reported four-day program started on a Friday and
-                scattered week 1 across Fri, Mon, Tue and Thu, and the only way to find that
-                out was to look at the calendar afterwards. Every day now names itself, lists
-                what is actually in it, and takes its own date. Nothing is inferred and nothing
-                is behind a disclosure. The server still accepts trainingWeekdays; this screen
-                simply stops sending it and sends every day's date explicitly instead. */}
-            {schedule.length > 0 && (
-              <div className="space-y-1.5">
-                <Label>{t("When is each day?")}</Label>
-                <div className="max-h-72 min-w-0 space-y-1.5 overflow-y-auto rounded-md border border-border p-2">
-                  {schedule.map((day, i) => (
-                    <div
-                      key={day.programDayId}
-                      className="min-w-0 rounded-md border border-border/60 p-2"
-                    >
-                      <div className="flex min-w-0 items-start justify-between gap-2">
-                        <div className="min-w-0 flex-1">
-                          <div className="flex flex-wrap items-center gap-1.5">
-                            <span className="rounded bg-primary/15 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-primary">
-                              {t("Day {n}", { n: i + 1 })}
-                            </span>
-                            {programWeekCount > 1 && (
-                              <span className="text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
-                                {t("Wk {n}", { n: day.weekNumber })}
-                              </span>
-                            )}
-                            <span className="text-xs font-semibold">{day.title}</span>
-                            {day.isRestDay && (
-                              <span className="shrink-0 rounded-full border border-border px-1.5 py-0 text-[9px] font-bold uppercase text-muted-foreground">
-                                {t("Rest")}
-                              </span>
-                            )}
-                          </div>
-                          {/* The whole workout, wrapped rather than cut off at one line. It
-                              used to be truncated, which is the half that made this list
-                              unusable for choosing: a coach could see there WAS a session on
-                              that day without seeing which one. */}
-                          {day.exercisePreview && (
-                            <p className="mt-1 text-[11px] leading-snug text-muted-foreground">
-                              {day.exercisePreview}
-                            </p>
-                          )}
-                        </div>
-                        <Input
-                          type="date"
-                          aria-label={t("Date for day {n}, {title}", { n: i + 1, title: day.title })}
-                          value={dateOverrides.get(day.programDayId) ?? day.defaultDate}
-                          onChange={(e) =>
-                            setDateOverrides((prev) => {
-                              const next = new Map(prev);
-                              next.set(day.programDayId, e.target.value);
-                              return next;
-                            })
-                          }
-                          className="h-8 w-[8.5rem] min-w-0 shrink-0 px-1.5 text-xs"
-                        />
-                      </div>
-                    </div>
-                  ))}
-                </div>
-                <p className="text-xs text-muted-foreground">
-                  {t("Each day starts out the day after the one before it. Set any date to fit games, practice or rest.")}
-                </p>
-              </div>
+              </RepeatSchedulePicker>
             )}
             </>)}
 

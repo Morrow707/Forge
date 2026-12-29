@@ -27,7 +27,7 @@ import { formatISO } from "date-fns";
 import { db } from "./db";
 import { notifyUser } from "./notify";
 import { requireAuth, requireRole } from "./auth";
-import { assignmentWeekOccurrences, occurrenceOverrideKey, resolveAssignmentDate, storage } from "./storage";
+import { assignmentWeekOccurrences, occurrenceOverrideKey, reconcileOverlappingAssignments, resolveAssignmentDate, storage } from "./storage";
 import {
   CAMERA_DERIVED_SET_COLUMNS,
   assignments,
@@ -40,6 +40,16 @@ import {
   workoutSetEntries,
 } from "@shared/schema";
 import { ROLES_THAT_FILM_THEIR_OWN_TRAINING } from "@shared/roles-that-film-their-own-training";
+import {
+  SKIPPED_OCCURRENCE,
+  ScheduleError,
+  addDaysIso,
+  layOutOnWeekdays,
+  occurrenceKey,
+  occurrencesInOrder,
+  withNamedWeekdays,
+  type ScheduleWeek,
+} from "@shared/weekday-schedule";
 
 const BAD_REQUEST = 400;
 const FORBIDDEN = 403;
@@ -49,6 +59,7 @@ const CONFLICT = 409;
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 const ISO_DATE_LENGTH = 10;
 const MS_PER_DAY = 86_400_000;
+const DAYS_PER_WEEK = 7;
 /** How many upcoming days of one program the list carries. A 12-week, 6-day program is 72. */
 const MAX_DAYS_LISTED = 120;
 
@@ -61,8 +72,8 @@ export type OwnCalendarDay = {
   title: string;
   isRestDay: boolean;
   logged: boolean;
-  /** Another program shown on this date in place of this day (the newest program on a date is
-   * the one the calendar shows). Null when this day is the one showing. */
+  /** Another program shown on this date in place of this day: a rest day is not shown when
+   * another program trains that date (every training day shows). Null when this day is showing. */
   hiddenBy: string | null;
 };
 
@@ -87,7 +98,14 @@ type Occurrence = Omit<OwnCalendarDay, "hiddenBy">;
 type LoadedAssignment = {
   kind: OwnCalendarKind;
   id: number;
+  /** The program (exercise) or skill program the assignment runs. */
+  programId: number;
   programName: string;
+  startDate: string;
+  /** The program's own week pattern, for laying it out again. */
+  weeks: ScheduleWeek[];
+  /** Exercise programs only: carried onto a copy. */
+  correctivesEnabled: boolean;
   dateOverrides: Record<string, string> | null;
   occurrences: Occurrence[];
   /** Days with something recorded on them: a set, a warm-up tick, or marked complete. */
@@ -197,7 +215,11 @@ async function loadOwnExercise(scope: CalendarScope, assignmentId?: number): Pro
       return {
         kind: "exercise",
         id: a.id,
+        programId: a.programId,
         programName: a.program.name,
+        startDate: a.startDate,
+        weeks: withNamedWeekdays(a.program.weeks),
+        correctivesEnabled: a.correctivesEnabled,
         dateOverrides: a.dateOverrides ?? null,
         occurrences: occurrencesOf(a, a.program, loggedKeys),
         loggedKeys,
@@ -237,7 +259,11 @@ async function loadOwnSkill(scope: CalendarScope, assignmentId?: number): Promis
       return {
         kind: "skill",
         id: a.id,
+        programId: a.skillProgramId,
         programName: a.program.name,
+        startDate: a.startDate,
+        weeks: withNamedWeekdays(a.program.weeks),
+        correctivesEnabled: false,
         dateOverrides: a.dateOverrides ?? null,
         occurrences: occurrencesOf(a, a.program, loggedKeys),
         loggedKeys,
@@ -257,30 +283,32 @@ async function loadOwn(scope: CalendarScope, only?: { kind: OwnCalendarKind; ass
   return [...exercise, ...skill];
 }
 
-/** Which strength program the calendar shows on each date: the most recently added one, the rule
- * the calendar itself applies (reconcileOverlappingAssignments in storage.ts). Every program on
- * the reader's calendar counts, a coach's included. */
-async function programShownOnEachDate(userId: number): Promise<Map<string, { assignmentId: number; programName: string }>> {
+/** Which strength programs the calendar shows on each date, by the rule the calendar itself applies
+ * (reconcileOverlappingAssignments in storage.ts): every training day shows; a rest day shows only
+ * when nothing else trains that date. Every program on the reader's calendar counts, a coach's
+ * included. */
+async function programsShownOnEachDate(userId: number): Promise<Map<string, { assignmentId: number; programName: string }[]>> {
   const rows = await db.query.assignments.findMany({
     where: eq(assignments.athleteId, userId),
     with: { program: programWith },
   });
   const none = new Set<string>();
-  return [...rows]
-    .sort((x, y) => new Date(x.createdAt).getTime() - new Date(y.createdAt).getTime())
-    .reduce((shown, a) => {
-      // Later rows overwrite earlier ones, so the newest program on a date is the one kept.
-      occurrencesOf(a, a.program, none).forEach((o) => shown.set(o.date, { assignmentId: a.id, programName: a.program.name }));
-      return shown;
-    }, new Map<string, { assignmentId: number; programName: string }>());
+  const entries = rows.flatMap((a) =>
+    occurrencesOf(a, a.program, none).map((o) => ({ ...o, assignmentId: a.id, programName: a.program.name })),
+  );
+  const createdAt = new Map(rows.map((a) => [a.id, new Date(a.createdAt)]));
+  return reconcileOverlappingAssignments(entries, (e) => e.date, createdAt).reduce((shown, e) => {
+    shown.set(e.date, [...(shown.get(e.date) ?? []), { assignmentId: e.assignmentId, programName: e.programName }]);
+    return shown;
+  }, new Map<string, { assignmentId: number; programName: string }[]>());
 }
 
 export async function listOwnCalendarPrograms(scope: CalendarScope, today: string): Promise<OwnCalendarProgram[]> {
-  const [loaded, shown] = await Promise.all([loadOwn(scope), programShownOnEachDate(scope.athleteId)]);
+  const [loaded, shown] = await Promise.all([loadOwn(scope), programsShownOnEachDate(scope.athleteId)]);
   const hiddenBy = (a: LoadedAssignment, date: string): string | null => {
     if (a.kind !== "exercise") return null;
-    const winner = shown.get(date);
-    return winner && winner.assignmentId !== a.id ? winner.programName : null;
+    const onDate = shown.get(date) ?? [];
+    return onDate.length > 0 && !onDate.some((p) => p.assignmentId === a.id) ? onDate[0]!.programName : null;
   };
   return loaded
     .filter((a) => !a.ended)
@@ -367,6 +395,198 @@ export async function removeOwnCalendarProgram(
   if (a.kind === "exercise") await db.update(assignments).set({ endedOn }).where(eq(assignments.id, a.id));
   else await db.update(skillAssignments).set({ endedOn }).where(eq(skillAssignments.id, a.id));
   return { outcome: "ended", endedOn, keptLoggedDays: loggedDates.length, programName: a.programName };
+}
+
+// ---------- Repeat, skip a week, delete, swap, copy (2026-12-29) ----------
+// Scott, on the calendar's three-line menu: "Change day, repeat ... then gives me boxes for each
+// day ... then ask me when it wants to end ... then give me another button to delete". Every act
+// below writes only `durationWeeks` and `dateOverrides` (or creates an assignment the same way an
+// add does), so the calendar readers need no change. A day with a workout logged never moves and
+// is never taken off the calendar.
+
+async function saveLayout(kind: OwnCalendarKind, id: number, patch: { dateOverrides: Record<string, string>; durationWeeks?: number }) {
+  if (kind === "exercise") await db.update(assignments).set(patch).where(eq(assignments.id, id));
+  else await db.update(skillAssignments).set(patch).where(eq(skillAssignments.id, id));
+}
+
+async function loadOne(scope: CalendarScope, kind: OwnCalendarKind, assignmentId: number): Promise<LoadedAssignment> {
+  const [a] = await loadOwn(scope, { kind, assignmentId });
+  if (!a || a.ended) throw new OwnCalendarError(NOT_FOUND, "That program is not on your calendar.");
+  return a;
+}
+
+function findOccurrence(a: LoadedAssignment, programDayId: number, calendarWeekNumber: number): Occurrence {
+  const day = a.occurrences.find((o) => o.programDayId === programDayId && o.calendarWeekNumber === calendarWeekNumber);
+  if (!day) throw new OwnCalendarError(NOT_FOUND, "That day is not on your calendar.");
+  return day;
+}
+
+/** Lay an assignment out on chosen weekdays from `from` to `endDate`. Logged days and days before
+ * `from` keep their dates. Exported for the add path (season-setup.ts), which lays a program out
+ * the moment it is created. */
+export async function layOutAssignmentOnWeekdays(
+  scope: CalendarScope,
+  input: { kind: OwnCalendarKind; assignmentId: number; weekdays: number[]; endDate: string; from?: string },
+  today: string,
+): Promise<{ programName: string; placed: number; lastDate: string | null }> {
+  const a = await loadOne(scope, input.kind, input.assignmentId);
+  const from = input.from ?? (a.startDate > today ? a.startDate : today);
+  const fixed = new Map(
+    a.occurrences.filter((o) => o.logged || o.date < from).map((o) => [occurrenceKey(o.programDayId, o.calendarWeekNumber), o.date]),
+  );
+  let layout;
+  try {
+    layout = layOutOnWeekdays({ weeks: a.weeks, weekdays: input.weekdays, from, endDate: input.endDate, fixed });
+  } catch (err) {
+    if (err instanceof ScheduleError) throw new OwnCalendarError(BAD_REQUEST, err.message);
+    throw err;
+  }
+  await saveLayout(a.kind, a.id, { dateOverrides: layout.dateOverrides, durationWeeks: layout.durationWeeks });
+  return { programName: a.programName, placed: layout.placed, lastDate: layout.lastDate };
+}
+
+/** Every day of the program not yet logged, from `weekStart` on, moves a week later. The days
+ * after it move with it, so the program ends a week later. */
+export async function skipOwnCalendarWeek(
+  scope: CalendarScope,
+  input: { kind: OwnCalendarKind; assignmentId: number; weekStart: string },
+): Promise<{ programName: string; moved: number }> {
+  const a = await loadOne(scope, input.kind, input.assignmentId);
+  const moving = a.occurrences.filter((o) => !o.logged && o.date >= input.weekStart);
+  if (moving.length === 0) throw new OwnCalendarError(CONFLICT, "Nothing from that week on is left to move.");
+  const overrides = { ...(a.dateOverrides ?? {}) };
+  moving.forEach((o) => {
+    overrides[occurrenceOverrideKey(o.programDayId, o.calendarWeekNumber)] = addDaysIso(o.date, DAYS_PER_WEEK);
+  });
+  await saveOverrides(a.kind, a.id, overrides);
+  await Promise.all(
+    moving.flatMap((o) => {
+      const emptyLogId = a.emptyLogIds.get(logKey(o.programDayId, o.date));
+      return emptyLogId == null ? [] : [carryEmptyLog(a.kind, emptyLogId, addDaysIso(o.date, DAYS_PER_WEEK))];
+    }),
+  );
+  return { programName: a.programName, moved: moving.length };
+}
+
+export type DeleteReach = "day" | "after" | "all";
+
+/** Take days off the calendar: this one day, this day and every later one, or the whole program.
+ * Logged days are always kept. */
+export async function deleteOwnCalendarDays(
+  scope: CalendarScope,
+  input: { kind: OwnCalendarKind; assignmentId: number; programDayId: number; calendarWeekNumber: number; reach: DeleteReach },
+  today: string,
+): Promise<{ programName: string; removed: number; keptLogged: number; deletedProgram: boolean }> {
+  if (input.reach === "all") {
+    const result = await removeOwnCalendarProgram(scope, input, today);
+    return {
+      programName: result.programName,
+      removed: 0,
+      keptLogged: result.outcome === "ended" ? result.keptLoggedDays : 0,
+      deletedProgram: result.outcome === "deleted",
+    };
+  }
+  const a = await loadOne(scope, input.kind, input.assignmentId);
+  const day = findOccurrence(a, input.programDayId, input.calendarWeekNumber);
+  if (input.reach === "day" && day.logged) {
+    throw new OwnCalendarError(CONFLICT, "That day already has a workout logged, so it stays on the calendar.");
+  }
+  const going = input.reach === "day" ? [day] : a.occurrences.filter((o) => o.date >= day.date && !o.logged);
+  const keptLogged = input.reach === "day" ? 0 : a.occurrences.filter((o) => o.date >= day.date && o.logged).length;
+  const left = a.occurrences.filter((o) => !going.includes(o));
+  if (left.length === 0 && a.loggedKeys.size === 0 && !a.hasLooseSessions) {
+    if (a.kind === "exercise") await db.delete(assignments).where(eq(assignments.id, a.id));
+    else await db.delete(skillAssignments).where(eq(skillAssignments.id, a.id));
+    return { programName: a.programName, removed: going.length, keptLogged: 0, deletedProgram: true };
+  }
+  const overrides = { ...(a.dateOverrides ?? {}) };
+  going.forEach((o) => {
+    overrides[occurrenceOverrideKey(o.programDayId, o.calendarWeekNumber)] = SKIPPED_OCCURRENCE;
+  });
+  await saveOverrides(a.kind, a.id, overrides);
+  return { programName: a.programName, removed: going.length, keptLogged, deletedProgram: false };
+}
+
+/** Put a different program in from this day on: the old one's unlogged days from this date are
+ * taken off, and the new program starts on this date, laid out on the chosen weekdays until the
+ * end date. Strength programs only. `assignerId` is who the new assignment is from (the reader on
+ * their own calendar, the coach on a roster athlete's). */
+export async function swapOwnCalendarProgram(
+  scope: CalendarScope,
+  assignerId: number,
+  input: {
+    assignmentId: number;
+    programDayId: number;
+    calendarWeekNumber: number;
+    newProgramId: number;
+    weekdays: number[];
+    endDate: string;
+  },
+  today: string,
+): Promise<{ fromProgram: string; toProgram: string; placed: number; newAssignmentId: number }> {
+  const a = await loadOne(scope, "exercise", input.assignmentId);
+  const day = findOccurrence(a, input.programDayId, input.calendarWeekNumber);
+  const program = await storage.getProgramIfUsableByCoach(assignerId, input.newProgramId);
+  if (!program) throw new OwnCalendarError(NOT_FOUND, "Program not found");
+  const start = day.date < today ? today : day.date;
+  // Check the layout before touching anything, so a bad end date changes nothing.
+  try {
+    layOutOnWeekdays({ weeks: [{ weekNumber: 1, days: [{ id: 0, dayNumber: 1, isRestDay: false }] }], weekdays: input.weekdays, from: start, endDate: input.endDate });
+  } catch (err) {
+    if (err instanceof ScheduleError) throw new OwnCalendarError(BAD_REQUEST, err.message);
+    throw err;
+  }
+  const { created } = await storage.createAssignment(
+    assignerId,
+    program.id,
+    [{ athleteId: scope.athleteId, correctivesEnabled: a.correctivesEnabled }],
+    start,
+  );
+  const row = created[0];
+  if (!row) throw new OwnCalendarError(BAD_REQUEST, "That program could not be added.");
+  const laid = await layOutAssignmentOnWeekdays(
+    { athleteId: scope.athleteId, assignerIds: [assignerId] },
+    { kind: "exercise", assignmentId: row.id, weekdays: input.weekdays, endDate: input.endDate, from: start },
+    today,
+  );
+  const old = { ...(a.dateOverrides ?? {}) };
+  a.occurrences
+    .filter((o) => !o.logged && o.date >= start)
+    .forEach((o) => {
+      old[occurrenceOverrideKey(o.programDayId, o.calendarWeekNumber)] = SKIPPED_OCCURRENCE;
+    });
+  await saveOverrides("exercise", a.id, old);
+  return { fromProgram: a.programName, toProgram: program.name, placed: laid.placed, newAssignmentId: row.id };
+}
+
+/** Copy this week's days of the program to the week after: a new assignment of the same program
+ * holding only those sessions, each a week later. */
+export async function copyOwnCalendarWeek(
+  scope: CalendarScope,
+  assignerId: number,
+  input: { kind: OwnCalendarKind; assignmentId: number; weekStart: string },
+): Promise<{ programName: string; copied: number; newAssignmentId: number }> {
+  const a = await loadOne(scope, input.kind, input.assignmentId);
+  const weekEnd = addDaysIso(input.weekStart, DAYS_PER_WEEK - 1);
+  const thisWeek = a.occurrences.filter((o) => !o.isRestDay && o.date >= input.weekStart && o.date <= weekEnd);
+  if (thisWeek.length === 0) throw new OwnCalendarError(CONFLICT, "That week has no training days to copy.");
+  const copiesOf = thisWeek.reduce((m, o) => m.set(o.programDayId, [...(m.get(o.programDayId) ?? []), o.date]), new Map<number, string[]>());
+  const cycles = Math.max(...Array.from(copiesOf.values(), (dates) => dates.length));
+  const dateOverrides = Object.fromEntries(
+    occurrencesInOrder(a.weeks, cycles).map(({ day, calendarWeekNumber, cycle }) => {
+      const date = copiesOf.get(day.id)?.[cycle];
+      return [occurrenceKey(day.id, calendarWeekNumber), date ? addDaysIso(date, DAYS_PER_WEEK) : SKIPPED_OCCURRENCE];
+    }),
+  );
+  const start = addDaysIso(input.weekStart, DAYS_PER_WEEK);
+  const athletes = [{ athleteId: scope.athleteId, correctivesEnabled: a.correctivesEnabled }];
+  const { created } =
+    a.kind === "exercise"
+      ? await storage.createAssignment(assignerId, a.programId, athletes, start, dateOverrides, cycles)
+      : await storage.createSkillAssignment(assignerId, a.programId, athletes, start, dateOverrides, cycles);
+  const row = created[0];
+  if (!row) throw new OwnCalendarError(BAD_REQUEST, "That week could not be copied.");
+  return { programName: a.programName, copied: thisWeek.length, newAssignmentId: row.id };
 }
 
 function reader(req: Request) {
@@ -485,4 +705,120 @@ export function registerOwnCalendarRoutes(app: Express): void {
       fail(res, err);
     }
   });
+
+  // ---------- Repeat, skip a week, delete, swap, copy: own calendar and a roster athlete's ----------
+  const weekdaysSchema = z.array(z.number().int().min(0).max(6)).min(1).max(7);
+  const occurrenceFields = {
+    kind: kindSchema,
+    assignmentId: z.number().int(),
+    programDayId: z.number().int(),
+    calendarWeekNumber: z.number().int().min(1),
+  };
+  const repeatBody = z.object({
+    kind: kindSchema,
+    assignmentId: z.number().int(),
+    weekdays: weekdaysSchema,
+    endDate: isoSchema,
+    from: isoSchema.optional(),
+    today: isoSchema.optional(),
+  });
+  const weekBody = z.object({ kind: kindSchema, assignmentId: z.number().int(), weekStart: isoSchema });
+  const deleteBody = z.object({ ...occurrenceFields, reach: z.enum(["day", "after", "all"]), today: isoSchema.optional() });
+  const swapBody = z.object({
+    assignmentId: z.number().int(),
+    programDayId: z.number().int(),
+    calendarWeekNumber: z.number().int().min(1),
+    newProgramId: z.number().int(),
+    weekdays: weekdaysSchema,
+    endDate: isoSchema,
+    today: isoSchema.optional(),
+  });
+
+  type Actor = { scope: CalendarScope; assignerId: number; coachActing: boolean };
+  type Action = {
+    path: string;
+    body: z.ZodTypeAny;
+    refusal: string;
+    /** Creates an assignment, so a coached athlete may not do it on their own calendar. */
+    creates?: boolean;
+    run: (actor: Actor, body: any) => Promise<unknown>;
+    /** What the athlete is told when their coach did it. */
+    tell: (result: any) => [string, string];
+  };
+  const actions: Action[] = [
+    {
+      path: "repeat",
+      body: repeatBody,
+      refusal: "Pick the days of the week and an end date.",
+      run: ({ scope }, b) => layOutAssignmentOnWeekdays(scope, b, b.today ?? utcToday()),
+      tell: (r) => ["Your coach changed when a program repeats", `${r.programName} is on your calendar again with its new days.`],
+    },
+    {
+      path: "skip-week",
+      body: weekBody,
+      refusal: "Pick the week to skip.",
+      run: ({ scope }, b) => skipOwnCalendarWeek(scope, b),
+      tell: (r) => ["Your coach skipped a week", `${r.programName} moved a week later from that week on.`],
+    },
+    {
+      path: "delete-days",
+      body: deleteBody,
+      refusal: "Choose what to delete.",
+      run: ({ scope }, b) => deleteOwnCalendarDays(scope, b, b.today ?? utcToday()),
+      tell: (r) => ["Your coach removed training days", `Days of ${r.programName} are off your calendar. Anything you logged is kept.`],
+    },
+    {
+      path: "swap-program",
+      body: swapBody,
+      refusal: "Choose a program, the days of the week and an end date.",
+      creates: true,
+      run: ({ scope, assignerId }, b) => swapOwnCalendarProgram(scope, assignerId, b, b.today ?? utcToday()),
+      tell: (r) => ["Your coach changed your program", `${r.toProgram} replaces ${r.fromProgram} from that day on.`],
+    },
+    {
+      path: "copy-week",
+      body: weekBody,
+      refusal: "Pick the week to copy.",
+      creates: true,
+      run: ({ scope, assignerId }, b) => copyOwnCalendarWeek(scope, assignerId, b),
+      tell: (r) => ["Your coach copied a week", `A week of ${r.programName} was copied to the week after.`],
+    },
+  ];
+
+  actions.forEach((action) => {
+    app.post(`/api/my/calendar/${action.path}`, requireAuth, trains, async (req, res) => {
+      const user = reader(req);
+      const parsed = action.body.safeParse(req.body);
+      if (!parsed.success) return res.status(BAD_REQUEST).json({ message: action.refusal });
+      if (action.creates && user.role === "athlete" && (await storage.getCoachesForAthlete(user.id)).length > 0) {
+        return res.status(FORBIDDEN).json({ message: "Your coach sets up your programs." });
+      }
+      try {
+        res.json(await action.run({ scope: ownScope(user.id), assignerId: user.id, coachActing: false }, parsed.data));
+      } catch (err) {
+        fail(res, err);
+      }
+    });
+
+    app.post(`/api/coach/roster/:athleteId/calendar/${action.path}`, requireRole("coach"), async (req, res) => {
+      // The roster read is the gate: an athlete outside this coach's roster or teams is a 404.
+      const user = reader(req);
+      const athlete = await storage.getRosterAthleteForCoach(user.id, Number(req.params.athleteId));
+      if (!athlete) return athleteNotFound(res);
+      const scope = await scopeFor(user.id, athlete.id);
+      const parsed = action.body.safeParse(req.body);
+      if (!parsed.success) return res.status(BAD_REQUEST).json({ message: action.refusal });
+      // A parked athlete is not scheduled; the refusal names the hold and how to lift it.
+      if (action.path !== "delete-days") await storage.assertSeatIsNotHeld(scope.athleteId, user.id);
+      try {
+        const result = await action.run({ scope, assignerId: user.id, coachActing: true }, parsed.data);
+        const [title, body] = action.tell(result);
+        tellAthlete(scope.athleteId, title, body);
+        res.json(result);
+      } catch (err) {
+        fail(res, err);
+      }
+    });
+  });
+
 }

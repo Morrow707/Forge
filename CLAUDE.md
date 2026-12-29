@@ -9776,3 +9776,31 @@ knows Smith Machine, Safety Squat Bar, Flywheel, GHD, Stability Ball, Slider, Hu
   started 12-25% off. Squat's LiDAR sets as filmed 6.36% -> 2.50%; RDL 7.54% -> 7.37% over 33 sets. Do NOT share it: the
   row goes 8.0% -> 11.4% and the press gets worse (LiDAR is the better ruler there). The morning's RDL shoulder step 0.15
   is withdrawn (0.16). Not run on a phone. See the STATUS BOARD.
+- **2026-12-29: THE CALENDAR GETS WEEKDAY REPEAT, A THREE-LINE MENU AND A "+" ON EACH DAY. QUEUED ON THE WORK
+  BRANCH, NOT ON MAIN** (Scott: "build it but queue it"; "Don't upload"). Scott, after a Free Agent's "Add to my
+  calendar" listed every day and put "Day 6, WK 1, Monday" on a Saturday: "let's make it a calendar view" with
+  "Repeat every:" weekday boxes and an end date picked on a calendar. (1) `shared/weekday-schedule.ts` lays a
+  program on chosen weekdays from a start to an end date: rest days take no slot, a day whose title names one
+  ticked weekday lands on that weekday, logged days keep their dates. It writes only `durationWeeks` and one
+  `dateOverrides` entry per occurrence; `"skip"` (SKIPPED_OCCURRENCE) takes an occurrence off the calendar
+  (resolveAssignmentDate returns null; throwing-workload filters it). No new column. (2) The picker
+  (`repeat-schedule-picker.tsx`: start date and end date on a small month calendar, Mon-Sun chips pre-ticked from
+  the day titles, a summary line, a calendar preview) replaces the per-day list in the builder's Add to my
+  calendar, the program list's Add to my calendar and the coach's Assign Program. With no chip ticked the program
+  runs as written. `repeat` is a new optional field on `/api/{coach,my}/season-assignments`. (3) The menu
+  (`calendar-entry-menu.tsx`, on day, 3-day and week views; the "+" on every view): Open workout, Change day,
+  Repeat, Skip a week, Swap program from this day on, Copy this week to next week, Delete (this day / this and
+  after / whole program). Server: `/api/my/calendar/{repeat,skip-week,delete-days,swap-program,copy-week}` and the
+  same under `/api/coach/roster/:athleteId/calendar/` (roster read is the gate, the athlete is notified). A logged
+  day never moves and is never deleted. A coached athlete's own calendar gets notes only, no menu. The "+" offers
+  Add a program, Game, Rest day (new event label `rest`), Travel, Other. (4) **Two programs on one date both
+  show now**: reconcileOverlappingAssignments keeps every training day and drops a rest day only when another
+  program trains that date. `calendar-menu.itest.ts` (8), `weekday-schedule.test.ts` (8). Watched in a browser at
+  390px as a Free Agent. Not on a phone; the coach roster calendar's menu was not opened in a browser.
+- **2026-12-29: A MISSING DOCUMENT NEVER STOPS TRAINING** (Scott, on a private client with no participation
+  waiver to give: "make it so the coach knows she doesn't have one, but don't limit her from any activity").
+  `MISSING_DOCUMENTS_BLOCK_TRAINING = false` in `shared/required-documents.ts`: the compliance route answers
+  `enforced: false`, the weight room station and sheets never refuse a save for paperwork, the station tile carries
+  `missingDocuments`, and the coach's "needs you today" and the athlete's checklist still name what is missing.
+  Server-only for the unblock (the client gate already reads `enforced`). Queued on the work branch with the
+  calendar; it reaches Sophia only when main is deployed.

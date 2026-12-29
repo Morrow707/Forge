@@ -4,6 +4,7 @@ import {
   ROLES_THAT_FILM_THEIR_OWN_TRAINING_LIST,
 } from "@shared/roles-that-film-their-own-training";
 import { ownTrainingCalendarRoute, ownTrainingDayRoute } from "@shared/own-training-routes";
+import { SKIPPED_OCCURRENCE } from "@shared/weekday-schedule";
 import { db } from "./db";
 import {
   COACH_COPPA_ATTESTATION,
@@ -1519,6 +1520,9 @@ export function resolveAssignmentDate(
 ): Date | null {
   const moved = assignment.dateOverrides?.[occurrenceOverrideKey(programDayId, calendarWeekNumber)];
   const override = moved ?? (applyOverride ? assignment.dateOverrides?.[String(programDayId)] : undefined);
+  // A layout on chosen weekdays (shared/weekday-schedule.ts) or a day deleted on its own takes the
+  // occurrence off the calendar.
+  if (override === SKIPPED_OCCURRENCE) return null;
   let date: Date;
   if (override) {
     date = parseISO(override);
@@ -1792,11 +1796,14 @@ function applySkillProgramWeekUpdates(
 }
 
 // A coach can run multiple assignments/programs for the same athlete at
-// once. When two or more land on the same date, the most recently assigned
-// program wins outright -- assigning a new program is meant to replace
-// whatever was previously scheduled for that day, rest day or not -- and
-// every other entry sharing that date is dropped entirely.
-function reconcileOverlappingAssignments<
+// once. Until 2026-12-29 the most recently assigned program won a shared date
+// outright and the others were dropped. Scott: show both, so two programs
+// added for the same dates (a warm-up program beside a main one) are both on
+// the calendar. What is still dropped is a REST day sharing a date with a
+// training day from another program (the rest day says nothing the training
+// day does not), and when every entry on a date is a rest day the newest is
+// kept, as before.
+export function reconcileOverlappingAssignments<
   T extends { isRestDay: boolean; assignmentId: number },
 >(
   entries: T[],
@@ -1813,20 +1820,18 @@ function reconcileOverlappingAssignments<
 
   const result: T[] = [];
   for (const list of groups.values()) {
-    if (list.length === 1) {
-      result.push(list[0]);
+    const training = list.filter((e) => !e.isRestDay);
+    if (training.length > 0) {
+      result.push(...training);
       continue;
     }
-    let winner = list[0];
-    let winnerCreatedAt = createdAtByAssignment.get(winner.assignmentId) ?? new Date(0);
-    for (const entry of list.slice(1)) {
-      const createdAt = createdAtByAssignment.get(entry.assignmentId) ?? new Date(0);
-      if (createdAt > winnerCreatedAt) {
-        winner = entry;
-        winnerCreatedAt = createdAt;
-      }
-    }
-    result.push(winner);
+    const newest = list.reduce((winner, entry) =>
+      (createdAtByAssignment.get(entry.assignmentId) ?? new Date(0)) >
+      (createdAtByAssignment.get(winner.assignmentId) ?? new Date(0))
+        ? entry
+        : winner,
+    );
+    result.push(newest);
   }
   return result;
 }
@@ -23497,6 +23502,7 @@ ${entriesText}${libraryReference ? `\n\n${libraryReference}` : ""}`;
       date: string;
       assignmentId: number;
       programDayId: number;
+      calendarWeekNumber: number;
       programId: number;
       programName: string;
       athleteId: number;
@@ -23521,6 +23527,7 @@ ${entriesText}${libraryReference ? `\n\n${libraryReference}` : ""}`;
               date: formatISO(date, { representation: "date" }),
               assignmentId: a.id,
               programDayId: day.id,
+              calendarWeekNumber,
               programId: a.program.id,
               programName: a.program.name,
               athleteId: a.athlete.id,
@@ -23572,6 +23579,7 @@ ${entriesText}${libraryReference ? `\n\n${libraryReference}` : ""}`;
       date: string;
       assignmentId: number;
       programDayId: number;
+      calendarWeekNumber: number;
       programId: number;
       programName: string;
       title: string;
@@ -23595,6 +23603,7 @@ ${entriesText}${libraryReference ? `\n\n${libraryReference}` : ""}`;
               date: formatISO(date, { representation: "date" }),
               assignmentId: a.id,
               programDayId: day.id,
+              calendarWeekNumber,
               programId: a.program.id,
               programName: a.program.name,
               title: day.title,
@@ -23704,6 +23713,7 @@ ${entriesText}${libraryReference ? `\n\n${libraryReference}` : ""}`;
       date: string;
       assignmentId: number;
       programDayId: number;
+      calendarWeekNumber: number;
       programId: number;
       programName: string;
       athleteId: number;
@@ -23734,6 +23744,7 @@ ${entriesText}${libraryReference ? `\n\n${libraryReference}` : ""}`;
               date: formatISO(date, { representation: "date" }),
               assignmentId: a.id,
               programDayId: day.id,
+              calendarWeekNumber,
               programId: a.program.id,
               programName: a.program.name,
               athleteId: a.athlete.id,

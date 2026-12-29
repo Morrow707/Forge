@@ -32,6 +32,8 @@ import { requireAuth, requireRole } from "./auth";
 import { storage } from "./storage";
 import { assignmentSeasonSetups, programWeeks, teamMembers, users } from "@shared/schema";
 import { calendarEventsFor } from "./calendar-events";
+import { layOutAssignmentOnWeekdays } from "./own-calendar";
+import { ScheduleError, layOutOnWeekdays } from "@shared/weekday-schedule";
 import { GAME_LOOKAHEAD_DAYS, isGameEvent, summarizeSeasonGames } from "@shared/season-games";
 import { PROGRAM_SEASON_PHASES, normalizePosition } from "@shared/exercise-tags";
 import { ageFromDateOfBirth } from "@shared/privacy-tiers";
@@ -130,6 +132,12 @@ const planProgramSchema = z.object({
   dateOverrides: z.record(z.string(), z.string()).optional(),
   seasonPhase: z.enum(PROGRAM_SEASON_PHASES).optional().nullable(),
   clearance: clearanceSchema.optional().nullable(),
+  /** Lay the program on chosen weekdays from its start date until this end date, in place of
+   * durationWeeks and dateOverrides (shared/weekday-schedule.ts). */
+  repeat: z
+    .object({ weekdays: z.array(z.number().int().min(0).max(6)).min(1).max(7), endDate: isoDay })
+    .optional()
+    .nullable(),
 });
 
 const setupCommon = {
@@ -287,6 +295,43 @@ async function viewerIsFreeAgentOrStaff(user: Me): Promise<boolean> {
   return coaches.length === 0;
 }
 
+/** A repeat that could never place a session, said before anything is created. */
+function repeatRefusal(programs: z.infer<typeof planProgramSchema>[]): string | null {
+  for (const p of programs) {
+    if (!p.repeat) continue;
+    try {
+      layOutOnWeekdays({
+        weeks: [{ weekNumber: 1, days: [{ id: 0, dayNumber: 1, isRestDay: false }] }],
+        weekdays: p.repeat.weekdays,
+        from: p.startDate,
+        endDate: p.repeat.endDate,
+      });
+    } catch (err) {
+      if (err instanceof ScheduleError) return err.message;
+      throw err;
+    }
+  }
+  return null;
+}
+
+/** Lay each repeated program out on its weekdays the moment it is created. */
+async function applyRepeats(
+  assignerId: number,
+  rows: { id: number; athleteId: number; programId: number }[],
+  programs: z.infer<typeof planProgramSchema>[],
+): Promise<void> {
+  await rows.reduce(async (prev, row) => {
+    await prev;
+    const plan = programs.find((p) => p.programId === row.programId && p.repeat);
+    if (!plan?.repeat) return;
+    await layOutAssignmentOnWeekdays(
+      { athleteId: row.athleteId, assignerIds: [assignerId] },
+      { kind: "exercise", assignmentId: row.id, weekdays: plan.repeat.weekdays, endDate: plan.repeat.endDate, from: plan.startDate },
+      plan.startDate,
+    );
+  }, Promise.resolve());
+}
+
 export function registerSeasonSetupRoutes(app: Express) {
   app.post("/api/season-setup/context", requireAuth, async (req, res) => {
     const user = currentUser(req);
@@ -325,6 +370,8 @@ export function registerSeasonSetupRoutes(app: Express) {
       return refuse(res, HTTP.badRequest, `${missing.join(", ")}: a return-to-training program needs the clinician clearance ticked.`);
     }
 
+    const repeatProblem = repeatRefusal(body.programs);
+    if (repeatProblem) return refuse(res, HTTP.badRequest, repeatProblem);
     const athletes = body.athletes.map((a) => ({ athleteId: a.athleteId, correctivesEnabled: a.correctivesEnabled }));
     const positionOf = new Map(body.athletes.map((a) => [a.athleteId, cleanPosition(a.position)]));
     const created: { id: number; athleteId: number; programId: number; correctivesEnabled: boolean }[] = [];
@@ -349,6 +396,7 @@ export function registerSeasonSetupRoutes(app: Express) {
         });
       });
     }, Promise.resolve());
+    await applyRepeats(user.id, created, body.programs);
     await recordSetups(setups);
     res.status(HTTP.created).json({ created });
   });
@@ -371,6 +419,8 @@ export function registerSeasonSetupRoutes(app: Express) {
       if (!me || me.age == null || me.age < ADULT_AGE) return refuse(res, HTTP.forbidden, RETURN_TO_TRAINING_MINOR_SELF);
     }
 
+    const repeatProblem = repeatRefusal(body.programs);
+    if (repeatProblem) return refuse(res, HTTP.badRequest, repeatProblem);
     const created: { id: number; athleteId: number; programId: number }[] = [];
     const setups: { assignmentId: number; setup: SetupFor }[] = [];
     await body.programs.reduce(async (prev, p) => {
@@ -398,6 +448,7 @@ export function registerSeasonSetupRoutes(app: Express) {
         });
       });
     }, Promise.resolve());
+    await applyRepeats(user.id, created, body.programs);
     await recordSetups(setups);
     res.status(HTTP.created).json({ created });
   });

@@ -47,8 +47,8 @@ type Draft = {
   team: string;
 };
 
-function draftFrom(ev: CalendarEventItem | null, date: string): Draft {
-  if (!ev) return { title: "", label: "practice", customLabel: "", color: DEFAULT_COLOR_FOR_LABEL.practice, date, startTime: "", endTime: "", location: "", note: "", team: PERSONAL };
+function draftFrom(ev: CalendarEventItem | null, date: string, label: CalendarEventLabel = "practice"): Draft {
+  if (!ev) return { title: "", label, customLabel: "", color: DEFAULT_COLOR_FOR_LABEL[label], date, startTime: "", endTime: "", location: "", note: "", team: PERSONAL };
   return {
     title: ev.title,
     label: (CALENDAR_EVENT_LABELS.find((l) => l.id === ev.label)?.id ?? "other") as CalendarEventLabel,
@@ -68,17 +68,20 @@ function CalendarEventDialog({
   onOpenChange,
   event,
   defaultDate,
+  defaultLabel,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   /** Null for a new event. */
   event: CalendarEventItem | null;
   defaultDate: string;
+  /** What a new event starts as: a "+" on a day can open straight on Game, Rest day or Travel. */
+  defaultLabel?: CalendarEventLabel;
 }) {
   const t = useT();
   const readOnly = !!event && !event.canEdit;
   const saveLabel = event ? t("Save") : t("Add event");
-  const [draft, setDraft] = useState<Draft>(() => draftFrom(event, defaultDate));
+  const [draft, setDraft] = useState<Draft>(() => draftFrom(event, defaultDate, defaultLabel));
   const [colorTouched, setColorTouched] = useState(!!event);
   const { data: teams = [] } = useQuery<{ id: number; name: string }[]>({
     queryKey: ["/api/calendar-events/teams"],
@@ -279,6 +282,8 @@ export function useCalendarEventsLayer(range: { start: string; end: string }): {
   onEventClick: (ev: CalendarEventItem) => void;
   addButton: ReactNode;
   dialog: ReactNode;
+  /** Open a new event on this date, starting on this label (the "+" on a calendar day). */
+  addOnDate: (date: string, label?: CalendarEventLabel) => void;
 } {
   const t = useT();
   const { data = [] } = useQuery<CalendarEventItem[]>({
@@ -292,8 +297,10 @@ export function useCalendarEventsLayer(range: { start: string; end: string }): {
   // A new dialog per open, so a draft never carries from one event into the next.
   const [nonce, setNonce] = useState(0);
   const today = format(new Date(), "yyyy-MM-dd");
-  const openFor = (ev: CalendarEventItem | null) => {
+  const [newOn, setNewOn] = useState<{ date: string; label?: CalendarEventLabel } | null>(null);
+  const openFor = (ev: CalendarEventItem | null, on: { date: string; label?: CalendarEventLabel } | null = null) => {
     setEditing(ev);
+    setNewOn(on);
     setNonce((n) => n + 1);
     setOpen(true);
   };
@@ -306,6 +313,16 @@ export function useCalendarEventsLayer(range: { start: string; end: string }): {
         {t("Add Event")}
       </Button>
     ),
-    dialog: open ? <CalendarEventDialog key={nonce} open={open} onOpenChange={setOpen} event={editing} defaultDate={editing?.date ?? today} /> : null,
+    addOnDate: (date, label) => openFor(null, { date, label }),
+    dialog: open ? (
+      <CalendarEventDialog
+        key={nonce}
+        open={open}
+        onOpenChange={setOpen}
+        event={editing}
+        defaultDate={editing?.date ?? newOn?.date ?? today}
+        defaultLabel={newOn?.label}
+      />
+    ) : null,
   };
 }

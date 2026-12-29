@@ -6,6 +6,8 @@ import { CalendarView, type CalendarEntry } from "@/components/calendar-view";
 import { useCalendarEventsLayer } from "@/components/calendar-event-dialog";
 import { CalendarLinkDialog } from "@/components/calendar-link-dialog";
 import { EditMyCalendarDialog } from "@/components/edit-my-calendar-dialog";
+import { useCalendarActions } from "@/components/calendar-entry-menu";
+import { useIsFreeAgent } from "@/hooks/use-is-free-agent";
 import { useQuery } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { usePullToRefresh } from "@/hooks/use-pull-to-refresh";
@@ -27,6 +29,22 @@ export default function AthleteCalendar() {
   const [, navigate] = useLocation();
   const [range, setRange] = useState<{ start: string; end: string }>({ start: "", end: "" });
   const eventsLayer = useCalendarEventsLayer(range);
+  // A coached athlete's programs are their coach's to change: the menu and "Add a program" are a
+  // Free Agent's. Notes (game, rest, travel) are anybody's.
+  const isFreeAgent = useIsFreeAgent() === true;
+  const openWorkout = (e: CalendarEntry) =>
+    navigate(
+      e.kind === "skill"
+        ? `/athlete/skill-day/${e.assignmentId}/${e.programDayId}/${e.date}`
+        : `/athlete/day/${e.assignmentId}/${e.programDayId}/${e.date}`,
+    );
+  const actions = useCalendarActions({
+    apiBase: "/api/athlete",
+    baseFor: () => "/api/my/calendar",
+    canCreate: isFreeAgent,
+    openWorkout,
+    addNote: eventsLayer.addOnDate,
+  });
   const [syncOpen, setSyncOpen] = useState(false);
   const [editOpen, setEditOpen] = useState(false);
 
@@ -101,13 +119,9 @@ export default function AthleteCalendar() {
           onEventClick={eventsLayer.onEventClick}
           initialView="day"
           onRangeChange={(start, end) => setRange({ start, end })}
-          onEntryClick={(e) =>
-            navigate(
-              e.kind === "skill"
-                ? `/athlete/skill-day/${e.assignmentId}/${e.programDayId}/${e.date}`
-                : `/athlete/day/${e.assignmentId}/${e.programDayId}/${e.date}`,
-            )
-          }
+          onEntryClick={openWorkout}
+          onEntryMenu={isFreeAgent ? actions.onEntryMenu : undefined}
+          onAddOnDate={actions.onAddOnDate}
           // SKILL DAYS GET THE PREVIEW TOO. The ids mean different things on the two
           // programmes, so the kind has to travel with them; without it the server would look a
           // skill assignment up in the strength tables and 404 on a day that exists.
@@ -125,6 +139,7 @@ export default function AthleteCalendar() {
       />
       <EditMyCalendarDialog open={editOpen} onOpenChange={setEditOpen} />
       {eventsLayer.dialog}
+      {actions.dialogs}
     </AppShell>
   );
 }
