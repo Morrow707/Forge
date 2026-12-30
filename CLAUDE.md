@@ -9883,3 +9883,7 @@ knows Smith Machine, Safety Squat Bar, Flywheel, GHD, Stability Ball, Slider, Hu
   headless Chromium at phone size, muted (it would not play with sound there): fills on the button and on turning,
   returns, resumed at 4s and 9s. The Swift is uncompiled until the build and NOT run on an iPhone; on iOS the reloaded
   frame may wait for a tap on Play.
+- **2026-12-30: THE BUILD TO FILM ON IS 1025** (`aea7ff73`, built on the Intel Mac pool; 1022, 1023 and 1024 were cancelled
+  as each later change landed). It carries the camera branch (the 12-29 fourteen-item list, round forty-seven's bench
+  work), Opus's calendar and tracking-off work with the correction, optional position, and the demo video player page,
+  full screen and turning. Not run on a phone. Read the run list for anything newer.
