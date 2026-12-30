@@ -39,8 +39,12 @@ describe("the demo video plays inside Forge", () => {
   });
 
   it("uses nocookie, because thirteen-year-olds use this", () => {
+    // The player is framed through Forge's own page since 2026-12-30 (YouTube refuses a player
+    // with no referring website, which the iPhone app cannot name), and that page frames nocookie.
     const player = read("client/src/components/exercise-video-player.tsx");
-    expect(player).toContain("youtube-nocookie.com/embed/");
+    expect(player).toContain("youTubeEmbedSrc(");
+    expect(read("client/src/lib/youtube-embed-src.ts")).toContain("/embed/youtube/");
+    expect(read("server/youtube-embed.ts")).toContain("https://www.youtube-nocookie.com/embed/${videoId}");
     // ...and the CSP has to allow it, or the frame is blocked once the policy is enforced.
     expect(read("server/index.ts")).toContain("https://www.youtube-nocookie.com");
   });

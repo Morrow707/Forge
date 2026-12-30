@@ -135,6 +135,10 @@ const OWNERSHIP_CHECKS = [
 // was read and judged, not because it was hard to classify -- adding to this
 // list is the thing to be suspicious of in review.
 const GLOBAL_BY_DESIGN = new Set([
+  // The page a YouTube demo plays in (server/youtube-embed.ts): the id is a public YouTube video
+  // id, checked against its 11-character shape. The page reads nothing from Forge's database and
+  // holds nothing about anybody, so there is no caller to scope against.
+  "/embed/youtube/:videoId",
   // A gym TV's display link (server/weight-room.ts): the token IS the credential, there is no
   // caller to scope against. It is looked up by its hash, revocable, read-only, and the boards it
   // serves are bounded to the one team the coach who made it chose.

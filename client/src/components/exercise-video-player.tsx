@@ -3,6 +3,7 @@ import { Play, RotateCcw, Volume2, VolumeX } from "lucide-react";
 import { extractYouTubeId } from "@/components/exercise-video";
 import { clipWindowFromUrl } from "@shared/exercise-video-match";
 import { youTubePlayerState } from "@/lib/youtube-player-state";
+import { youTubeEmbedSrc } from "@/lib/youtube-embed-src";
 
 import { msg, useT } from "@/i18n";
 /**
@@ -68,7 +69,6 @@ export function ExerciseVideoPlayer({
   // A demo cut from a chapter of a routine plays only its own chapter (see parseChapters).
   const clip = clipWindowFromUrl(url);
   const clipParams = `${clip.start != null ? `&start=${clip.start}` : ""}${clip.end != null ? `&end=${clip.end}` : ""}`;
-  const origin = typeof window !== "undefined" ? window.location.origin : "";
 
   const send = (func: string, args: unknown[] = []) =>
     frame.current?.contentWindow?.postMessage(JSON.stringify({ event: "command", func, args }), "*");
@@ -96,7 +96,12 @@ export function ExerciseVideoPlayer({
             <iframe
               ref={frame}
               onLoad={listen}
-              src={`https://www.youtube-nocookie.com/embed/${videoId}?autoplay=1&playsinline=1&rel=0&controls=0&disablekb=1&fs=0&iv_load_policy=3&modestbranding=1&enablejsapi=1&origin=${encodeURIComponent(origin)}${clipParams}`}
+              // Forge's own player page, which frames the youtube-nocookie.com/embed/ player and
+              // passes the messages both ways (see youtube-embed-src.ts for why).
+              src={youTubeEmbedSrc(
+                videoId,
+                `autoplay=1&playsinline=1&rel=0&controls=0&disablekb=1&fs=0&iv_load_policy=3&modestbranding=1&enablejsapi=1${clipParams}`,
+              )}
               title={t("{name} demo video", { name })}
               className="pointer-events-none h-full w-full"
               allow="autoplay; encrypted-media; picture-in-picture"

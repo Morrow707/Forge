@@ -9862,3 +9862,14 @@ knows Smith Machine, Safety Squat Bar, Flywheel, GHD, Stability Ball, Slider, Hu
   position so they have to double put in skiing". The box reads "Position (optional)"; a blank is stored as null; sport
   is still required (`server/auth.ts`, `claimProvisionalAthlete` in storage.ts, signup.tsx, claim.tsx).
   `position-is-optional-at-signup.itest.ts`. The claim link's screen was not opened in a browser.
+- **2026-12-30: A YOUTUBE DEMO PLAYS THROUGH FORGE'S OWN PLAYER PAGE.** Scott's phone: the demo's picture, then "This
+  video can't play in Forge." The video allows embedding. YouTube's player refuses a request that names no referring
+  website (its error 153, reproduced in headless Chromium), and neither side named one: helmet's default sent
+  `Referrer-Policy: no-referrer` on every page of the website, and the app's page is capacitor://localhost. Fix:
+  `GET /embed/youtube/:videoId` (`server/youtube-embed.ts`, public, mounted before the routes) is a page on Forge's
+  https host that frames the youtube-nocookie player and passes messages both ways; every YouTube frame in the client
+  goes through `youTubeEmbedSrc` (`client/src/lib/youtube-embed-src.ts`: the demo player, the public exercise page,
+  `getEmbedUrl` for lessons and drills). The site's referrer policy is `strict-origin-when-cross-origin`. Proven in a
+  browser from a no-referrer page on another origin: plays, pauses, plays again. NOT run on an iPhone: whether
+  WebKit honours `frame-ancestors capacitor:` and starts playback inside the nested frame is the first thing to check
+  on the build. Never frame youtube.com directly from the client again.

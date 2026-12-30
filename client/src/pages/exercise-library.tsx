@@ -22,6 +22,7 @@ import { EXERCISE_INDEX_META, exerciseMeta } from "@shared/public-library-meta";
 import exercisesJson from "@shared/public-library/exercises.json";
 import { msg, useT } from "@/i18n";
 import { readExerciseDetail } from "@/lib/exercise-detail-data";
+import { youTubeEmbedSrc } from "@/lib/youtube-embed-src";
 import { prescription } from "@/lib/prescription-text";
 
 /** THE PUBLIC EXERCISE LIBRARY: /exercises and one page per exercise (2026-12-16, the SEO pass).
@@ -292,7 +293,7 @@ function DemoVideo({ slug, name }: { slug: string; name: string }) {
         {playing ? (
           <iframe
             className="h-full w-full"
-            src={`https://www.youtube-nocookie.com/embed/${videoId}?autoplay=1`}
+            src={youTubeEmbedSrc(videoId, "autoplay=1")}
             title={t("{exercise} demo video", { exercise: t.exercise(name) })}
             allow="autoplay; encrypted-media; picture-in-picture"
             allowFullScreen

@@ -112,6 +112,7 @@ import { storage } from "./storage";
 import { signMediaUrlsDeep } from "./media-url-signing";
 import { verifyRequestOrigin } from "./csrf-protection";
 import { mountFeatureUsageCounter } from "./feature-usage";
+import { registerYouTubeEmbedRoute } from "./youtube-embed";
 import { NATIVE_APP_ORIGINS } from "./native-app-origins";
 import { pool } from "./db";
 import { requestMemoScope } from "./request-cache";
@@ -139,6 +140,11 @@ const app = express();
 // change for a same-origin request.
 app.use(
   helmet({
+    // Helmet's default is no-referrer, and YouTube's player refuses to play with no referring
+    // page (its error 153), so every YouTube frame on the website failed (2026-12-30). This is
+    // the browsers' own default: another site is told which site the visitor came from and never
+    // the page.
+    referrerPolicy: { policy: "strict-origin-when-cross-origin" },
     contentSecurityPolicy: {
       reportOnly: true,
       directives: {
@@ -183,7 +189,9 @@ app.use(
         // thirteen-year-olds on it. www.youtube.com stays for the lesson
         // reader and for the "Open on YouTube" fallback under a video whose
         // owner disabled embedding.
-        frameSrc: ["https://www.youtube.com", "https://www.youtube-nocookie.com"],
+        // 'self' is Forge's own player page (server/youtube-embed.ts), which is what a YouTube
+        // video is framed through since 2026-12-30.
+        frameSrc: ["'self'", "https://www.youtube.com", "https://www.youtube-nocookie.com"],
         connectSrc: ["'self'"],
         workerSrc: ["'self'"],
         manifestSrc: ["'self'"],
@@ -228,6 +236,9 @@ app.use(verifyRequestOrigin(NATIVE_APP_ORIGINS));
 // The usage counter goes in front of every route, the webhooks below included -- a route
 // registered before it is never counted. See server/feature-usage.ts.
 mountFeatureUsageCounter(app);
+// The page a YouTube demo plays in (server/youtube-embed.ts). Before the routes and the static
+// files, so the app shell never answers for it.
+registerYouTubeEmbedRoute(app);
 // Registered before registerRoutes(app) runs, so it's outside the general
 // /api limiter mounted in routes.ts -- needs its own. Keyed by IP only (no
 // session exists for a server-to-server webhook call); generous relative
