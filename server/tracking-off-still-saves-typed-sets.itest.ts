@@ -73,4 +73,35 @@ describe("an athlete with camera tracking off", () => {
     expect(rows[0].peakVelocityMps).toBeNull();
     expect(rows[0].romCm).toBeNull();
   });
+  it("keeps the camera numbers a set already holds, and takes only new ones out", async () => {
+    const { client, body } = await setup();
+    // Filmed while tracking was on.
+    const athlete = (await db.select().from(users).where(eq(users.role, "athlete")))[0];
+    await db.update(users).set({ trackingOptOut: false }).where(eq(users.id, athlete.id));
+    const first = await client.post("/api/athlete/log", body({ peakVelocityMps: 1.2, romCm: 40 }));
+    expect(first.status).toBe(200);
+    // Tracking goes off; the old day is opened and saved again as the screen sends it.
+    await db.update(users).set({ trackingOptOut: true }).where(eq(users.id, athlete.id));
+    const again = await client.post("/api/athlete/log", {
+      ...body({ peakVelocityMps: 1.2, romCm: 40, weight: "20" }),
+      baseRevision: first.body?.revision,
+    });
+    expect(again.status).toBe(200);
+    expect(again.body?.cameraDataNotKept).toBeUndefined();
+    const kept = await db.select().from(workoutSetEntries);
+    expect(kept).toHaveLength(1);
+    expect(kept[0].weight).toBe("20");
+    expect(kept[0].peakVelocityMps).toBe(1.2);
+    expect(kept[0].romCm).toBe(40);
+    // A new camera number is not kept; the stored one stays.
+    const fresh = await client.post("/api/athlete/log", {
+      ...body({ peakVelocityMps: 2.5, romCm: 40 }),
+      baseRevision: again.body?.revision,
+    });
+    expect(fresh.status).toBe(200);
+    expect(fresh.body?.cameraDataNotKept).toBe(true);
+    const after = await db.select().from(workoutSetEntries);
+    expect(after[0].peakVelocityMps).toBe(1.2);
+    expect(after[0].romCm).toBe(40);
+  });
 });

@@ -1145,15 +1145,41 @@ function setHasTrackedData(set: Record<string, unknown>): boolean {
   return CAMERA_DERIVED_SET_COLUMNS.some((column) => holdsData(set[column]));
 }
 
-/** The set with its camera data taken out and everything typed kept. For an athlete whose
- *  camera tracking is off, the camera part of a save is not kept; the weight, reps, RPE and
- *  notes always are. Refusing the whole save threw away what they typed (Rule #1). */
-function withoutCameraData<T extends Record<string, unknown>>(set: T): T {
-  const copy: Record<string, unknown> = { ...set, formCheckVideoUrl: null };
-  for (const column of CAMERA_DERIVED_SET_COLUMNS) {
-    if (column in copy) copy[column] = null;
-  }
-  return copy as T;
+/** Camera columns a save may leave out to mean "keep what is stored" (submitWorkoutLog carries
+ *  the stored value forward for an absent key, and an explicit null clears it). */
+const CAMERA_COLUMNS_KEPT_WHEN_ABSENT: ReadonlySet<string> = new Set([
+  "skeletonFrames",
+  "skeletonFramesPath",
+  "barPathTrace",
+  "armPathTrace",
+  "trackingDiagnostics",
+]);
+
+const sameValue = (a: unknown, b: unknown) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
+
+/** The set with its NEW camera data taken out and everything typed kept. For an athlete whose
+ *  camera tracking is off, camera data that arrives now is not kept; the weight, reps, RPE and
+ *  notes always are (Rule #1), and so is every camera number the set ALREADY holds: turning
+ *  tracking off stops collection, it does not delete what was measured before, and opening an
+ *  old day saves it (storage.ts says the same of the traces at captureField). `stored` is the
+ *  set as the database holds it, or undefined for a set that is not stored yet. `dropped` says
+ *  whether anything new was taken out. */
+function withoutNewCameraData<T extends Record<string, unknown>>(
+  set: T,
+  stored: Record<string, unknown> | undefined,
+): { set: T; dropped: boolean } {
+  const columns = ["formCheckVideoUrl", ...CAMERA_DERIVED_SET_COLUMNS];
+  const copy: Record<string, unknown> = { ...set };
+  const dropped = columns
+    .filter((column) => column in copy)
+    .map((column) => {
+      const isNew = holdsData(copy[column]) && !sameValue(copy[column], stored?.[column]);
+      if (CAMERA_COLUMNS_KEPT_WHEN_ABSENT.has(column)) delete copy[column];
+      else copy[column] = stored?.[column] ?? null;
+      return isNew;
+    })
+    .some(Boolean);
+  return { set: copy as T, dropped };
 }
 
 // Server-side backstop for a parent's request to stop future camera-tracking
@@ -14367,13 +14393,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
     // TRACKING OFF KEEPS THE TYPED SETS. This used to answer 403 for the whole save, which threw
     // away every weight and rep in it along with the camera numbers it was meant to stop. The
     // camera part is dropped and the rest is saved; the answer says so.
-    const cameraDataNotKept = hasTrackedSet && (await isTrackingOptedOut(user.id));
-    const input = cameraDataNotKept
-      ? {
-          ...parsed.data,
-          entries: parsed.data.entries.map((entry) => ({ ...entry, sets: entry.sets.map(withoutCameraData) })),
-        }
-      : parsed.data;
+    const trackingOff = hasTrackedSet && (await isTrackingOptedOut(user.id));
+    const storedSets = trackingOff
+      ? await storage.getStoredSetsForDay(user.id, parsed.data)
+      : new Map<string, Record<string, unknown>>();
+    const stripped = parsed.data.entries.map((entry) => {
+      const key = entry.programExerciseId != null ? `pe:${entry.programExerciseId}` : `c:${entry.correctiveId}`;
+      const sets = entry.sets.map((set) => withoutNewCameraData(set, storedSets.get(`${key}:${set.setNumber}`)));
+      return { entry: { ...entry, sets: sets.map((s) => s.set) }, dropped: sets.some((s) => s.dropped) };
+    });
+    const cameraDataNotKept = trackingOff && stripped.some((s) => s.dropped);
+    const input = trackingOff ? { ...parsed.data, entries: stripped.map((s) => s.entry) } : parsed.data;
     const log = await storage.submitWorkoutLog(user.id, input);
     if (!log) return res.status(404).json({ message: "Assignment not found" });
     const legDriveFlag = await storage.evaluateLegDriveAsymmetryFlags(

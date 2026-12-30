@@ -9849,3 +9849,12 @@ knows Smith Machine, Safety Squat Bar, Flywheel, GHD, Stability Ball, Slider, Hu
   the screen sends null instead of an empty throw list, and reloads the day when a save held on the phone lands
   (before, it kept showing the server's older copy, so the set looked lost). `tracking-off-still-saves-typed-sets.itest.ts`
   (403 on the old code). Saves refused before the fix are held on the phone and go through on the next retry.
+- **2026-12-30: OPUS'S FOUR COMMITS CHECKED, ONE CORRECTED, AND THE BRANCH SHIPPED.** Checked: a missing document never
+  stops training, the calendar's repeat-on-weekdays and per-workout menu, the program builder's button row, and tracking
+  off no longer refusing a save. Corrected: that last fix set every camera column of every set to null when tracking was
+  off, so opening an old filmed day (opening saves it) wiped its stored camera numbers. `withoutNewCameraData`
+  (routes.ts) with `storage.getStoredSetsForDay` now keeps what a set already holds and takes out only new camera data;
+  `cameraDataNotKept` is true only when something new was dropped. Third case in
+  `tracking-off-still-saves-typed-sets.itest.ts`. CI on main was red at step 10 (tar <=8.1.8 high, ua-parser-js
+  2.0.10 moderate): lockfile only, tar 8.2.3 and ua-parser-js 2.0.11, with the newer-npm recipe. The camera branch
+  (the 12-29 fourteen-item list and round forty-seven's bench work) went to main with it. None of it has run on a phone.

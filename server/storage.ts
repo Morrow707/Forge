@@ -26672,6 +26672,41 @@ ${catalog}`;
    * left out of the peers, so the answer does not move with whether this set has saved yet, and
    * an account ticked out of the comparisons still sees its own line.
    */
+  /** The sets a day's log holds now, keyed the way submitWorkoutLog keys them
+   * ("pe:<programExerciseId>:<setNumber>" or "c:<correctiveId>:<setNumber>"). The log route reads
+   * it for an athlete whose camera tracking is off, so a save keeps the camera numbers a set
+   * already has and takes only NEW ones out (2026-12-30). Skeleton frames are left out of the
+   * read: they are megabytes, and an absent key already carries them forward. */
+  async getStoredSetsForDay(
+    athleteId: number,
+    day: { assignmentId: number; programDayId: number; date: string },
+  ): Promise<Map<string, Record<string, unknown>>> {
+    const stored = new Map<string, Record<string, unknown>>();
+    const assignment = await db.query.assignments.findFirst({
+      where: and(eq(assignments.id, day.assignmentId), eq(assignments.athleteId, athleteId)),
+      columns: { id: true },
+    });
+    if (!assignment) return stored;
+    const log = await db.query.workoutLogs.findFirst({
+      where: and(
+        eq(workoutLogs.assignmentId, day.assignmentId),
+        eq(workoutLogs.programDayId, day.programDayId),
+        eq(workoutLogs.date, day.date),
+      ),
+      columns: { id: true },
+    });
+    if (!log) return stored;
+    const entries = await db.query.workoutLogEntries.findMany({
+      where: eq(workoutLogEntries.workoutLogId, log.id),
+      with: { sets: { columns: { skeletonFrames: false } } },
+    });
+    entries.forEach((entry) => {
+      const key = entry.programExerciseId != null ? `pe:${entry.programExerciseId}` : `c:${entry.correctiveId}`;
+      (entry.sets as Record<string, unknown>[]).forEach((set) => stored.set(`${key}:${set.setNumber}`, set));
+    });
+    return stored;
+  },
+
   /** The depth note's other half (shared/depth-note.ts): the average range of motion of this
    *  person's filmed sets of ONE exercise on the most recent day before `beforeDate` that has any.
    *  Own rows only; the exercise is matched the way the day screen matches it (the set's snapshot
