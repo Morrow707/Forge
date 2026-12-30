@@ -41,6 +41,11 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     // open. In memory on purpose, like the two flags above: a relaunch starts upright.
     static var videoLandscapeOpen = false
 
+    // A DEMO VIDEO TURNS WITH THE PHONE (Scott, 2026-12-30: "can we make it auto rotate when the
+    // screen rotates?"). Set by AppIconPlugin.setVideoFreeRotate while a demo video is playing:
+    // the screen may be held either way and follows the phone. In memory, like the flags above.
+    static var videoFreeRotateOpen = false
+
     func application(
         _ application: UIApplication,
         supportedInterfaceOrientationsFor window: UIWindow?
@@ -56,6 +61,9 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         // alike, not merely be allowed to.
         if AppDelegate.videoLandscapeOpen {
             return .landscape
+        }
+        if AppDelegate.videoFreeRotateOpen {
+            return UIDevice.current.userInterfaceIdiom == .pad ? .all : .allButUpsideDown
         }
         if AppDelegate.weightRoomStationOpen {
             return UIDevice.current.userInterfaceIdiom == .pad ? .all : .allButUpsideDown

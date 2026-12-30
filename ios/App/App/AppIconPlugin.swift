@@ -15,7 +15,8 @@ public class AppIconPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "getIcon", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "setIcon", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "setStationOpen", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "setVideoLandscape", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "setVideoLandscape", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "setVideoFreeRotate", returnType: CAPPluginReturnPromise)
     ]
 
     // THE VIDEO SCREENS TURN SIDEWAYS (2026-12-23). `open` true holds the screen in landscape
@@ -36,6 +37,27 @@ public class AppIconPlugin: CAPPlugin, CAPBridgedPlugin {
                 if open {
                     scene.requestGeometryUpdate(.iOS(interfaceOrientations: .landscape)) { _ in }
                 } else if UIDevice.current.userInterfaceIdiom != .pad {
+                    scene.requestGeometryUpdate(.iOS(interfaceOrientations: .portrait)) { _ in }
+                }
+            }
+            call.resolve(["open": open])
+        }
+    }
+
+    // A DEMO VIDEO TURNS WITH THE PHONE (2026-12-30). `open` true lets the screen follow the phone
+    // while a demo video is playing (AppDelegate reads the flag); false puts an iPhone back
+    // upright. Nothing is forced sideways: the screen turns when the phone does.
+    @objc func setVideoFreeRotate(_ call: CAPPluginCall) {
+        let open = call.getBool("open") ?? false
+        DispatchQueue.main.async {
+            AppDelegate.videoFreeRotateOpen = open
+            if #available(iOS 16.0, *),
+               let scene = UIApplication.shared.connectedScenes
+                   .compactMap({ $0 as? UIWindowScene })
+                   .first(where: { $0.activationState == .foregroundActive })
+                   ?? UIApplication.shared.connectedScenes.compactMap({ $0 as? UIWindowScene }).first {
+                scene.windows.first?.rootViewController?.setNeedsUpdateOfSupportedInterfaceOrientations()
+                if !open && UIDevice.current.userInterfaceIdiom != .pad {
                     scene.requestGeometryUpdate(.iOS(interfaceOrientations: .portrait)) { _ in }
                 }
             }

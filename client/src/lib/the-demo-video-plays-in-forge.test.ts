@@ -53,7 +53,11 @@ describe("the demo video plays inside Forge", () => {
     // An exercise page lists a dozen movements. A dozen iframes on mount is a dozen
     // third-party connections for videos most athletes never open.
     const player = read("client/src/components/exercise-video-player.tsx");
-    expect(player).toContain("started ? (");
+    // The frame is drawn only on the `started` branch (it moved into its own block on
+    // 2026-12-30, when full screen was added); until then only the picture is.
+    expect(player).toContain("if (started) {");
+    expect(player.indexOf("<iframe")).toBeLessThan(player.indexOf("if (started) {"));
+    expect(player).toContain("onClick={() => setStarted(true)}");
     expect(player).toContain("img.youtube.com/vi/");
   });
 

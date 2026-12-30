@@ -18,7 +18,10 @@
 import { useEffect, useState } from "react";
 import { Capacitor, registerPlugin } from "@capacitor/core";
 
-type VideoLandscapeApi = { setVideoLandscape(options: { open: boolean }): Promise<{ open: boolean }> };
+type VideoLandscapeApi = {
+  setVideoLandscape(options: { open: boolean }): Promise<{ open: boolean }>;
+  setVideoFreeRotate(options: { open: boolean }): Promise<{ open: boolean }>;
+};
 // The method lives on the AppIcon plugin for the reason setStationOpen does: a new Swift file
 // has to be added to the Xcode project by hand, and that one is already in it.
 const AppIcon = registerPlugin<VideoLandscapeApi>("AppIcon");
@@ -89,4 +92,53 @@ export function useStageLayout(): boolean {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   return stage;
+}
+
+/** How many demo videos are playing. The screen stops following the phone when the last stops. */
+let freeRotateVideos = 0;
+
+async function tellFreeRotate(open: boolean): Promise<void> {
+  if (!isIosApp()) return;
+  try {
+    await AppIcon.setVideoFreeRotate({ open });
+  } catch {
+    // An older build without the method: the video still plays upright.
+  }
+}
+
+/** A DEMO VIDEO TURNS WITH THE PHONE (Scott, 2026-12-30: "can we make it auto rotate when the
+ *  screen rotates?"). While a demo video is playing the iPhone app's screen may be held either
+ *  way; nothing is forced sideways. A browser already turns with the device. */
+export function useVideoFreeRotate(playing: boolean): void {
+  useEffect(() => {
+    if (!playing) return;
+    const opened = landscapeCallFor(freeRotateVideos, 1);
+    freeRotateVideos = opened.count;
+    if (opened.call != null) void tellFreeRotate(opened.call);
+    return () => {
+      const closed = landscapeCallFor(freeRotateVideos, -1);
+      freeRotateVideos = closed.count;
+      if (closed.call != null) void tellFreeRotate(closed.call);
+    };
+  }, [playing]);
+}
+
+/** True while a touch device is held sideways. */
+export function useHeldSideways(): boolean {
+  const read = () => typeof window !== "undefined" && !!window.matchMedia && window.matchMedia(SIDEWAYS_TOUCH).matches;
+  const [sideways, setSideways] = useState(read);
+  useEffect(() => {
+    if (typeof window === "undefined" || !window.matchMedia) return;
+    const query = window.matchMedia(SIDEWAYS_TOUCH);
+    const update = () => setSideways(query.matches);
+    query.addEventListener?.("change", update);
+    return () => query.removeEventListener?.("change", update);
+  }, []);
+  return sideways;
+}
+
+/** Pure, for the test: is the demo video filling the screen? Turning the phone decides it until
+ *  the button is pressed; the button's choice holds until the phone is turned again. */
+export function demoFillsTheScreen(heldSideways: boolean, chosen: boolean | null): boolean {
+  return chosen ?? heldSideways;
 }

@@ -9873,3 +9873,13 @@ knows Smith Machine, Safety Squat Bar, Flywheel, GHD, Stability Ball, Slider, Hu
   browser from a no-referrer page on another origin: plays, pauses, plays again. NOT run on an iPhone: whether
   WebKit honours `frame-ancestors capacitor:` and starts playback inside the nested frame is the first thing to check
   on the build. Never frame youtube.com directly from the client again.
+- **2026-12-30: A DEMO VIDEO GOES IN AND OUT OF FULL SCREEN AND TURNS WITH THE PHONE.** Scott: "make sure that page can
+  rotate into landscape mode and click in and out of full screen" and "can we make it auto rotate when the screen
+  rotates?" `exercise-video-player.tsx`: a corner button fills the screen and leaves it; while a demo plays the iPhone
+  app lets the screen follow the phone (`useVideoFreeRotate`, `AppIconPlugin.setVideoFreeRotate`,
+  `AppDelegate.videoFreeRotateOpen`, nothing forced sideways, upright again when the video closes); turning the phone
+  sideways fills the screen and turning it back returns it (`demoFillsTheScreen`). The full-screen video is drawn on
+  the page body, so the frame is loaded again when it moves and starts at the second it had reached. Checked in
+  headless Chromium at phone size, muted (it would not play with sound there): fills on the button and on turning,
+  returns, resumed at 4s and 9s. The Swift is uncompiled until the build and NOT run on an iPhone; on iOS the reloaded
+  frame may wait for a tap on Play.

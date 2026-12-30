@@ -3721,6 +3721,8 @@
   "Portrait": "Vertical",
   "Position": "Posición",
   "Position (optional)": "Posición (opcional)",
+  "Full screen": "Pantalla completa",
+  "Leave full screen": "Salir de pantalla completa",
   "Position for {name}": "Posición de {name}",
   "Position swap": "Cambio por posición",
   "Position/velocity/power scale correction": "Corrección de escala de posición/velocidad/potencia",

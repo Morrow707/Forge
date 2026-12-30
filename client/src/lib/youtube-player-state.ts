@@ -30,3 +30,20 @@ export function youTubePlayerState(data: unknown): YouTubeState | null {
   }
   return null;
 }
+
+/** Seconds played, when a message from the player carries them (it reports them as it plays). */
+export function youTubeSecondsPlayed(data: unknown): number | null {
+  let parsed: unknown = data;
+  if (typeof data === "string") {
+    try {
+      parsed = JSON.parse(data);
+    } catch {
+      return null;
+    }
+  }
+  if (!parsed || typeof parsed !== "object") return null;
+  const info = (parsed as { info?: unknown }).info;
+  if (!info || typeof info !== "object") return null;
+  const seconds = (info as { currentTime?: unknown }).currentTime;
+  return typeof seconds === "number" && Number.isFinite(seconds) ? seconds : null;
+}

@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from "react";
-import { Play, RotateCcw, Volume2, VolumeX } from "lucide-react";
+import { createPortal } from "react-dom";
+import { Maximize2, Minimize2, Play, RotateCcw, Volume2, VolumeX } from "lucide-react";
 import { extractYouTubeId } from "@/components/exercise-video";
 import { clipWindowFromUrl } from "@shared/exercise-video-match";
-import { youTubePlayerState } from "@/lib/youtube-player-state";
+import { youTubePlayerState, youTubeSecondsPlayed } from "@/lib/youtube-player-state";
 import { youTubeEmbedSrc } from "@/lib/youtube-embed-src";
+import { demoFillsTheScreen, useHeldSideways, useVideoFreeRotate } from "@/lib/video-landscape";
 
 import { msg, useT } from "@/i18n";
 /**
@@ -23,6 +25,15 @@ import { msg, useT } from "@/i18n";
  * nocookie, and click-to-load: an athlete who never presses play never touches Google, which
  * matters on a platform with thirteen-year-olds on it. playsinline keeps iOS from throwing it
  * into the system fullscreen player.
+ *
+ * FULL SCREEN AND TURNING THE PHONE (Scott, 2026-12-30: "make sure that page can rotate into
+ * landscape mode and click in and out of full screen" and "can we make it auto rotate when the
+ * screen rotates?"). Once a video is playing the iPhone app lets the screen follow the phone
+ * (useVideoFreeRotate). Turning the phone sideways fills the screen with the video and turning it
+ * back puts it where it was; the corner button does the same by hand and its choice holds until
+ * the phone is turned again. The full-screen video is drawn on the page body, because a pop-up
+ * that is moved into place with a transform would otherwise clip it; the frame is loaded again
+ * when it moves, so it picks up from the second it had reached.
  *
  * Driven through YouTube's documented iframe postMessage commands (enablejsapi=1), so no script
  * from YouTube is loaded into Forge's page.
@@ -51,12 +62,35 @@ export function ExerciseVideoPlayer({
   const [state, setState] = useState<PlayerState>("loading");
   const [muted, setMuted] = useState(false);
   const frame = useRef<HTMLIFrameElement>(null);
+  /** Seconds played, as the player last reported them. */
+  const playedSeconds = useRef<number | null>(null);
+  /** Where the frame starts when it is loaded again on the way in or out of full screen. */
+  const [resumeAt, setResumeAt] = useState<number | null>(null);
+  /** The button's choice; null follows how the phone is held. */
+  const [fullChosen, setFullChosen] = useState<boolean | null>(null);
+  const heldSideways = useHeldSideways();
+  const full = started && demoFillsTheScreen(heldSideways, fullChosen);
+  useVideoFreeRotate(started);
+  // Turning the phone takes over from the button again.
+  useEffect(() => setFullChosen(null), [heldSideways]);
+  // The frame is loaded again when it moves between the page and the full screen.
+  const wasFull = useRef(full);
+  useEffect(() => {
+    if (wasFull.current === full) return;
+    wasFull.current = full;
+    setResumeAt(playedSeconds.current != null ? Math.floor(playedSeconds.current) : null);
+    setState("loading");
+    // A frame loaded again starts with its sound on.
+    setMuted(false);
+  }, [full]);
   const videoId = url ? extractYouTubeId(url) : null;
 
   useEffect(() => {
     if (!started) return;
     const onMessage = (e: MessageEvent) => {
       if (e.source !== frame.current?.contentWindow) return;
+      const seconds = youTubeSecondsPlayed(e.data);
+      if (seconds != null) playedSeconds.current = seconds;
       const next = youTubePlayerState(e.data);
       if (next) setState(next);
     };
@@ -68,7 +102,8 @@ export function ExerciseVideoPlayer({
 
   // A demo cut from a chapter of a routine plays only its own chapter (see parseChapters).
   const clip = clipWindowFromUrl(url);
-  const clipParams = `${clip.start != null ? `&start=${clip.start}` : ""}${clip.end != null ? `&end=${clip.end}` : ""}`;
+  const startAt = resumeAt ?? clip.start;
+  const clipParams = `${startAt != null ? `&start=${startAt}` : ""}${clip.end != null ? `&end=${clip.end}` : ""}`;
 
   const send = (func: string, args: unknown[] = []) =>
     frame.current?.contentWindow?.postMessage(JSON.stringify({ event: "command", func, args }), "*");
@@ -88,11 +123,15 @@ export function ExerciseVideoPlayer({
     setMuted(!muted);
   };
 
-  return (
-    <div className={className}>
-      <div className="relative aspect-video w-full overflow-hidden rounded-md border border-border bg-black">
-        {started ? (
-          <>
+  const player = (
+    <div
+      className={
+        full
+          ? // pointer-events-auto: an open pop-up turns taps off for the rest of the page body.
+            "pointer-events-auto fixed inset-0 z-[300] bg-black"
+          : "relative aspect-video w-full overflow-hidden rounded-md border border-border bg-black"
+      }
+    >
             <iframe
               ref={frame}
               onLoad={listen}
@@ -126,6 +165,14 @@ export function ExerciseVideoPlayer({
                 )}
               </button>
             )}
+            <button
+              type="button"
+              onClick={() => setFullChosen(!full)}
+              aria-label={full ? t("Leave full screen") : t("Full screen")}
+              className={`absolute flex h-9 w-9 items-center justify-center rounded-full bg-black/70 text-white ${full ? "right-[max(0.5rem,env(safe-area-inset-right))] top-[max(0.5rem,env(safe-area-inset-top))]" : "right-2 top-2"}`}
+            >
+              {full ? <Minimize2 className="h-5 w-5" /> : <Maximize2 className="h-5 w-5" />}
+            </button>
             {state !== "error" && (
               // Sound on and off. The phone's own volume buttons set how loud it plays.
               <button
@@ -137,8 +184,28 @@ export function ExerciseVideoPlayer({
                 {muted ? <VolumeX className="h-5 w-5" /> : <Volume2 className="h-5 w-5" />}
               </button>
             )}
+    </div>
+  );
+
+  if (started) {
+    return (
+      <div className={className}>
+        {full ? (
+          <>
+            {/* Holds the video's place on the page while it fills the screen. */}
+            <div className="aspect-video w-full rounded-md border border-border bg-black" />
+            {createPortal(player, document.body)}
           </>
         ) : (
+          player
+        )}
+      </div>
+    );
+  }
+
+  return (
+    <div className={className}>
+      <div className="relative aspect-video w-full overflow-hidden rounded-md border border-border bg-black">
           <button
             type="button"
             onClick={() => setStarted(true)}
@@ -159,7 +226,6 @@ export function ExerciseVideoPlayer({
               </span>
             </span>
           </button>
-        )}
       </div>
     </div>
   );
