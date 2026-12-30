@@ -39,7 +39,7 @@ import { storage, leaderboardDisplayName, StaleWorkoutLogError } from "./storage
 import { comparePasswords } from "./auth-utils";
 import { ENFORCEMENT_ENABLED } from "./billing";
 import { weightRoomDisplayTokens, weightRoomStationEntries } from "@shared/schema";
-import { documentAudienceFor, missingRequiredDocuments, type DocumentStatus } from "@shared/required-documents";
+import { MISSING_DOCUMENTS_BLOCK_TRAINING, documentAudienceFor, missingRequiredDocuments, type DocumentStatus } from "@shared/required-documents";
 import { shiftIsoDate } from "@shared/athlete-day";
 import { hashDisplayToken, mergeStationSets, setWasFilmed, weekWindow, type StoredEntry } from "./weight-room-merge";
 
@@ -116,7 +116,8 @@ export async function documentGate(athleteId: number) {
     summary.map((line) => [line.kind, line.status as DocumentStatus]),
   );
   const missing = missingRequiredDocuments(audience, statusByKind, { beta: !ENFORCEMENT_ENABLED });
-  return { blocked: ENFORCEMENT_ENABLED && missing.length > 0, missing: missing.map((d) => d.label) };
+  // The tile still names what is missing; it never refuses the save (MISSING_DOCUMENTS_BLOCK_TRAINING).
+  return { blocked: MISSING_DOCUMENTS_BLOCK_TRAINING && missing.length > 0, missing: missing.map((d) => d.label) };
 }
 
 /** How many days back a station may still write a day. A save queued on the tablet when the
@@ -359,6 +360,8 @@ export function registerWeightRoomRoutes(app: Express) {
             athleteId: a.id,
             displayName: leaderboardDisplayName(a.name),
             blocked: gate.blocked ? { missing: gate.missing } : null,
+            // What is outstanding, for the coach, whether or not it blocks (it does not since 2026-12-29).
+            missingDocuments: gate.missing,
             workoutsToday: days.length,
             completedToday: days.filter((d) => d.completed).length,
           };

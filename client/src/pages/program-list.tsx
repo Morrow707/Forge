@@ -620,6 +620,7 @@ export function ProgramListPage({
           programId={selfAssignProgramId}
           programIds={programs.map((p) => p.id)}
           onClose={() => setSelfAssignProgramId(null)}
+          apiBase={apiBase}
         />
       )}
 

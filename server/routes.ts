@@ -200,6 +200,7 @@ import { RESEARCH_CONSENT_TEXT, RESEARCH_CONSENT_VERSION } from "@shared/researc
 import {
   documentAudienceFor,
   missingRequiredDocuments,
+  MISSING_DOCUMENTS_BLOCK_TRAINING,
   uploadableKindsFor,
   type DocumentStatus,
 } from "@shared/required-documents";
@@ -1127,9 +1128,32 @@ async function requireFreeAgent(req: any, res: any, next: any) {
 // horizontal-load or skeleton-frame data past the opt-out when those four were null -- so the
 // test is EVERY camera-derived column (shared/schema.ts classifies them; a new capture mode
 // cannot skip this) plus the clip itself (2026-10-24 audit).
+/** A value that holds something. An empty list or an empty object is not camera data: the
+ *  workout screen sends `medBallRepBreakdown: []` on EVERY set, and while this test read
+ *  `!= null` that empty list made every typed set look like a camera set -- so an athlete with
+ *  tracking off (every minor whose parent has not given the video consent) had EVERY save of
+ *  their workout refused with 403, and nothing they typed was kept (Sophia, 2026-12-29). */
+function holdsData(value: unknown): boolean {
+  if (value == null) return false;
+  if (Array.isArray(value)) return value.length > 0;
+  if (typeof value === "object") return Object.keys(value as object).length > 0;
+  return true;
+}
+
 function setHasTrackedData(set: Record<string, unknown>): boolean {
-  if (set.formCheckVideoUrl != null) return true;
-  return CAMERA_DERIVED_SET_COLUMNS.some((column) => set[column] != null);
+  if (holdsData(set.formCheckVideoUrl)) return true;
+  return CAMERA_DERIVED_SET_COLUMNS.some((column) => holdsData(set[column]));
+}
+
+/** The set with its camera data taken out and everything typed kept. For an athlete whose
+ *  camera tracking is off, the camera part of a save is not kept; the weight, reps, RPE and
+ *  notes always are. Refusing the whole save threw away what they typed (Rule #1). */
+function withoutCameraData<T extends Record<string, unknown>>(set: T): T {
+  const copy: Record<string, unknown> = { ...set, formCheckVideoUrl: null };
+  for (const column of CAMERA_DERIVED_SET_COLUMNS) {
+    if (column in copy) copy[column] = null;
+  }
+  return copy as T;
 }
 
 // Server-side backstop for a parent's request to stop future camera-tracking
@@ -10710,7 +10734,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         // platform right now; a gate that read `complete` alone would have locked the whole
         // roster out of training the moment it shipped. The client requires this to be true
         // before it blocks anything.
-        enforced: ENFORCEMENT_ENABLED,
+        // And since 2026-12-29 never at all: MISSING_DOCUMENTS_BLOCK_TRAINING (shared/required-documents.ts).
+        enforced: MISSING_DOCUMENTS_BLOCK_TRAINING,
       });
     } catch (err) {
       next(err);
@@ -14339,16 +14364,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
       return res.status(400).json({ message: parsed.error.issues[0]?.message });
     }
     const hasTrackedSet = parsed.data.entries.some((entry) => entry.sets.some(setHasTrackedData));
-    if (hasTrackedSet && (await isTrackingOptedOut(user.id))) {
-      return res
-        .status(403)
-        .json({ message: "Camera-tracking collection is turned off for this athlete at a parent/guardian's request." });
-    }
-    const log = await storage.submitWorkoutLog(user.id, parsed.data);
+    // TRACKING OFF KEEPS THE TYPED SETS. This used to answer 403 for the whole save, which threw
+    // away every weight and rep in it along with the camera numbers it was meant to stop. The
+    // camera part is dropped and the rest is saved; the answer says so.
+    const cameraDataNotKept = hasTrackedSet && (await isTrackingOptedOut(user.id));
+    const input = cameraDataNotKept
+      ? {
+          ...parsed.data,
+          entries: parsed.data.entries.map((entry) => ({ ...entry, sets: entry.sets.map(withoutCameraData) })),
+        }
+      : parsed.data;
+    const log = await storage.submitWorkoutLog(user.id, input);
     if (!log) return res.status(404).json({ message: "Assignment not found" });
     const legDriveFlag = await storage.evaluateLegDriveAsymmetryFlags(
       parsed.data.assignmentId,
-      parsed.data.entries,
+      input.entries,
     );
     if (legDriveFlag) {
       const body = legDriveFlag.flags
@@ -14366,7 +14396,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     // /api/athlete/skill-session-logs) -- strength-side form faults
     // previously only ever surfaced if a coach happened to open the set
     // itself.
-    const formFaultFlag = await storage.evaluateFormFaultFlags(parsed.data.assignmentId, parsed.data.entries);
+    const formFaultFlag = await storage.evaluateFormFaultFlags(parsed.data.assignmentId, input.entries);
     if (formFaultFlag) {
       const body = formFaultFlag.flags.map((f) => `${f.exerciseName}: ${f.faultLabels.join("; ")}`).join(" · ");
       await notifyUser(
@@ -14414,7 +14444,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } else {
       await storage.touchCaraSession(user.id);
     }
-    res.status(200).json({ ...log, newlyUnlockedTrophies });
+    res.status(200).json({ ...log, newlyUnlockedTrophies, ...(cameraDataNotKept ? { cameraDataNotKept: true } : {}) });
   });
 
   // Reattaches a deferred-upload video (recorded with no Wi-Fi, uploaded

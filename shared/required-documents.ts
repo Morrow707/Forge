@@ -293,3 +293,10 @@ export function missingRequiredDocuments(
     return documentNeedsAction(statusByKind[doc.kind] ?? "missing");
   });
 }
+
+/** A MISSING DOCUMENT NEVER STOPS TRAINING (2026-12-29). Scott, on a private client with no
+ * participation waiver to give: "make it so the coach knows she doesn't have one, but don't limit
+ * her from any activity until this is signed". The checklist, the athlete's banner and the coach's
+ * view of what is outstanding stay; the wall that blocked the workout, the log and the weight room
+ * station is off for every athlete. Turning it back on is this one line. */
+export const MISSING_DOCUMENTS_BLOCK_TRAINING = false;

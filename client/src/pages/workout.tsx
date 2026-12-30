@@ -1555,7 +1555,8 @@ export function WorkoutPage({
           medBallPeakSpeedMps: s.medBallPeakSpeedMps,
           medBallReleaseHeightCm: s.medBallReleaseHeightCm,
           medBallTrustScore: s.medBallTrustScore,
-          medBallRepBreakdown: s.medBallRepBreakdown,
+          // null, never [], when there were no throws: an empty list is not camera data (2026-12-29).
+          medBallRepBreakdown: s.medBallRepBreakdown.length > 0 ? s.medBallRepBreakdown : null,
           kbSwingPeakSpeedMps: s.kbSwingPeakSpeedMps,
           kbSwingPeakHeightCm: s.kbSwingPeakHeightCm,
           kbSwingTrustScore: s.kbSwingTrustScore,
@@ -1794,7 +1795,9 @@ export function WorkoutPage({
         return { synced: false as const, data: null, silent };
       }
     },
-    onSuccess: ({ synced, silent, data }, { payload }) => {
+    onSuccess: ({ synced, silent, data }, { payload, replay }) => {
+      // Read before the line below clears it: did anybody type on THIS screen since it loaded?
+      const screenHadEditsSinceLoad = dirtySinceSyncRef.current;
       consecutiveAutosaveFailuresRef.current = 0;
       lastPermanentRejectionRef.current = null;
       // synced, not merely reaching onSuccess. An offline save resolves here with
@@ -1836,6 +1839,19 @@ export function WorkoutPage({
       // Anything still queued for this day is now behind what the server holds, so it is not
       // a rescue any more -- replaying it would just be refused as stale. Drop it.
       if (synced) clearPendingLog(dayKey);
+      // A HELD SAVE THAT LANDS IS SHOWN. When the day opens, this screen draws what the server
+      // has, and a save still held on the phone (refused or offline last time) is sent a moment
+      // later. Before 2026-12-29 the screen kept drawing the server's older copy after that save
+      // landed, so a weight typed earlier looked lost (Sophia's first set of lunges) and the next
+      // edit was refused as stale. Now the screen reloads the day it just saved, unless somebody
+      // has typed here since it opened, in which case their edits are kept and the next save
+      // catches up through the 409 path.
+      if (synced && replay && !screenHadEditsSinceLoad) {
+        logDebug("SAVE", "a held save landed: reloading the day so it shows");
+        hydrateFromFetchesAfterRef.current = Date.now();
+        setHydrated(false);
+        qc.invalidateQueries({ queryKey: [`${apiBase}/day`] });
+      }
       // ONLY WHAT THIS PAYLOAD ACTUALLY CARRIED. Reading itemsRef.current here instead marked a
       // capture that finished WHILE this save was in flight -- one the payload was built before
       // and never contained -- as server-held, after which every later save omitted it and

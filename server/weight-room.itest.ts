@@ -35,7 +35,6 @@ const CREATED = 201;
 const NO_CONTENT = 204;
 const BAD_REQUEST = 400;
 const UNAUTHORIZED = 401;
-const FORBIDDEN = 403;
 const NOT_FOUND = 404;
 const CONFLICT = 409;
 const ISO_DATE_LENGTH = 10;
@@ -128,7 +127,7 @@ afterAll(async () => {
 beforeEach(() => clearTvCacheForTests());
 
 describe("the weight room station", () => {
-  it("lists the team's in-season athletes by first name and last initial, and says who is blocked", async () => {
+  it("lists the team's in-season athletes by first name and last initial, and names missing paperwork", async () => {
     await dayFor(jordan.id, coach.id);
     const res = await coachClient.get(`/api/coach/weight-room/station/${teamA}`);
     expect(res.status).toBe(OK);
@@ -136,7 +135,9 @@ describe("the weight room station", () => {
     expect(names).toEqual(["Blake N.", "Jordan R."]);
     expect(names).not.toContain("Parker O.");
     const blake = res.body.athletes.find((a: { displayName: string }) => a.displayName === "Blake N.");
-    expect(blake.blocked.missing.length).toBeGreaterThan(0);
+    // A missing document is named for the coach and never blocks (MISSING_DOCUMENTS_BLOCK_TRAINING).
+    expect(blake.blocked).toBeNull();
+    expect(blake.missingDocuments.length).toBeGreaterThan(0);
     const jordanTile = res.body.athletes.find((a: { displayName: string }) => a.displayName === "Jordan R.");
     expect(jordanTile.blocked).toBeNull();
     expect(jordanTile.workoutsToday).toBeGreaterThanOrEqual(1);
@@ -241,7 +242,7 @@ describe("the weight room station", () => {
     expect(written).toEqual([[], [], []]);
   });
 
-  it("blocks an athlete the document gate blocks, and names what is missing", async () => {
+  it("logs an athlete whose paperwork is missing: a missing document never stops training (2026-12-29)", async () => {
     const d = await dayFor(blocked.id, coach.id);
     const res = await coachClient.post(`/api/coach/weight-room/station/${teamA}/athletes/${blocked.id}/log`, {
       assignmentId: d.assignment.id,
@@ -249,9 +250,8 @@ describe("the weight room station", () => {
       date: today,
       sets: [{ programExerciseId: d.programExercises[0].id, setNumber: 1, reps: "5", weight: "95", weightUnit: "lbs" }],
     });
-    expect(res.status).toBe(FORBIDDEN);
-    expect(res.body.missing.length).toBeGreaterThan(0);
-    expect(await setsOnDay(blocked.id)).toEqual([]);
+    expect(res.status).toBeLessThan(300);
+    expect((await setsOnDay(blocked.id)).length).toBeGreaterThan(0);
   });
 
   it("lands a save the tablet queued yesterday, reads that day back, and still refuses a future or too-old day", async () => {

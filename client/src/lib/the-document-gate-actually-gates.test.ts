@@ -1,3 +1,4 @@
+import { MISSING_DOCUMENTS_BLOCK_TRAINING } from "@shared/required-documents";
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -32,8 +33,14 @@ describe("the document gate gates something", () => {
   // locked the whole roster out the moment it shipped. Enforcement is a separate answer and it
   // follows the same switch billing uses.
   it("refuses to block unless the server says enforcement is on", () => {
-    expect(routes).toContain("enforced: ENFORCEMENT_ENABLED");
+    expect(routes).toContain("enforced: MISSING_DOCUMENTS_BLOCK_TRAINING");
     expect(gate).toContain("data.enforced === true && !data.complete");
+  });
+
+  // Scott, 2026-12-29, on a private client with no waiver to give: "make it so the coach knows she
+  // doesn't have one, but don't limit her from any activity until this is signed".
+  it("a missing document blocks nobody", () => {
+    expect(MISSING_DOCUMENTS_BLOCK_TRAINING).toBe(false);
   });
 
   it("holds a tap made before the answer arrives instead of swallowing it", () => {

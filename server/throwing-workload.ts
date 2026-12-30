@@ -27,6 +27,7 @@ import {
   type ThrowingSet,
 } from "@shared/throwing-workload";
 import { singleSportNote, type AssignedSpan } from "@shared/single-sport-year";
+import { ISO_DATE } from "@shared/weekday-schedule";
 
 const NOT_FOUND = 404;
 const ISO_DATE_LENGTH = 10;
@@ -95,7 +96,7 @@ async function assignedSpans(athleteId: number): Promise<AssignedSpan[]> {
   const weeks = new Map(weekRows.map((w) => [w.programId, Number(w.weeks)]));
   return rows
     .map((r) => {
-      const overrides = Object.values(r.dateOverrides ?? {}).filter((d) => typeof d === "string").sort();
+      const overrides = Object.values(r.dateOverrides ?? {}).filter((d) => typeof d === "string" && ISO_DATE.test(d)).sort();
       return {
         sport: r.sport,
         startDate: String(r.startDate),

@@ -100,6 +100,11 @@ import {
   type LocalWarmup,
 } from "@/components/day-warmup-editor";
 import { useT } from "@/i18n";
+import { RepeatSchedulePicker, namedWeekdays, type RepeatChoice } from "@/components/repeat-schedule-picker";
+import { addDaysIso } from "@shared/weekday-schedule";
+
+const SEVEN_DAYS = 7;
+const MIN_REPEAT_WEEKS = 4;
 
 type RosterEntry = { id: number; name: string; email: string };
 type ScheduleDay = {
@@ -368,6 +373,12 @@ function stateFromProgram(program: any) {
   };
 }
 
+/** A header button that shrinks on a phone so Back, Assign Program and Add to My Calendar share one
+ *  line: smaller type, tighter padding, and a label that may break onto two short lines inside the
+ *  button. From the sm breakpoint up it is the ordinary button. */
+const PHONE_ROW_BUTTON =
+  "h-auto min-h-10 min-w-0 gap-1.5 whitespace-normal px-2 py-1.5 text-center text-xs leading-tight sm:h-10 sm:gap-2 sm:whitespace-nowrap sm:px-4 sm:py-2 sm:text-sm";
+
 export function ProgramBuilderPage({
   apiBase,
   routeBase,
@@ -424,22 +435,10 @@ export function ProgramBuilderPage({
   const [importOpen, setImportOpen] = useState(false);
   const [selfAssignOpen, setSelfAssignOpen] = useState(false);
   const [selfAssignDate, setSelfAssignDate] = useState(() => todayIso());
-  // 0=Sun..6=Sat -- which weekdays this program's non-rest days land on.
-  // Empty means the old "every day in a row from the start date" default.
-  // Per-day manual overrides on top of the weekday pattern above -- lets a
-  // game/practice bump one specific day without abandoning the pattern for
-  // the rest of the program. Same mechanism as AssignProgramDialog.
-  const [selfAssignDateOverrides, setSelfAssignDateOverrides] = useState<Map<number, string>>(
-    new Map(),
-  );
-
-  // Discard manual overrides whenever the start date or weekday pattern
-  // changes -- they were computed against a schedule that no longer
-  // applies, and silently keeping stale ones would land exercises on the
-  // wrong dates.
-  useEffect(() => {
-    setSelfAssignDateOverrides(new Map());
-  }, [selfAssignDate]);
+  // The weekdays the program repeats on and the day it ends (shared/weekday-schedule.ts). No
+  // weekday ticked means the program runs as written from the start date.
+  const [selfAssignRepeat, setSelfAssignRepeat] = useState<RepeatChoice>({ weekdays: [], endDate: null });
+  const [selfAssignRepeatTouched, setSelfAssignRepeatTouched] = useState(false);
 
   const { data: selfAssignSchedule = [] } = useQuery<ScheduleDay[]>({
     queryKey: [`${apiBase}/programs`, programId, "schedule", selfAssignDate],
@@ -452,9 +451,19 @@ export function ProgramBuilderPage({
   });
 
   // Only worth labelling the week when there is more than one of them.
-  const selfAssignWeekCount = selfAssignSchedule.length
-    ? Math.max(...selfAssignSchedule.map((d) => d.weekNumber))
-    : 1;
+  // Start the Repeat chips on the weekdays the program's own day titles name ("Day 6, WK 1,
+  // Monday: Upper Body A"), until the person changes them.
+  useEffect(() => {
+    if (!selfAssignOpen) {
+      setSelfAssignRepeatTouched(false);
+      return;
+    }
+    if (selfAssignRepeatTouched || selfAssignSchedule.length === 0) return;
+    const named = namedWeekdays(selfAssignSchedule);
+    // The program's own length, and never under four weeks.
+    const weeks = Math.max(MIN_REPEAT_WEEKS, ...selfAssignSchedule.map((d) => d.weekNumber));
+    setSelfAssignRepeat(named.length > 0 ? { weekdays: named, endDate: addDaysIso(selfAssignDate, weeks * SEVEN_DAYS - 1) } : { weekdays: [], endDate: null });
+  }, [selfAssignOpen, selfAssignSchedule, selfAssignRepeatTouched, selfAssignDate]);
 
   useEffect(() => {
     if (program && !hydrated) {
@@ -673,15 +682,21 @@ export function ProgramBuilderPage({
     mutationFn: async () => {
       const saved = needsSaveFirst ? await saveMutation.mutateAsync() : null;
       const assignId = saved?.savedAsCopy && saved.id ? saved.id : programId;
-      // Every day is chosen on screen now, so every day is sent. No pattern is left for
-      // the server to re-derive the untouched days from, and a partial map would
-      // silently fall back to a back-to-back grid for whatever was not edited.
-      const effectiveOverrides = new Map(
-        selfAssignSchedule.map((d) => [
-          d.programDayId,
-          selfAssignDateOverrides.get(d.programDayId) ?? d.defaultDate,
-        ]),
-      );
+      if (selfAssignRepeat.weekdays.length > 0 && selfAssignRepeat.endDate) {
+        const res = await apiRequest("POST", "/api/my/season-assignments", {
+          programs: [
+            {
+              programId: assignId,
+              startDate: selfAssignDate,
+              repeat: { weekdays: selfAssignRepeat.weekdays, endDate: selfAssignRepeat.endDate },
+            },
+          ],
+        });
+        return res.json();
+      }
+      // As written: every day is sent on the date the schedule shows it, so nothing is left for the
+      // server to re-derive.
+      const effectiveOverrides = new Map(selfAssignSchedule.map((d) => [d.programDayId, d.defaultDate]));
       const res = await apiRequest("POST", `${apiBase}/my/assignments`, {
         programId: assignId,
         startDate: selfAssignDate,
@@ -727,20 +742,21 @@ export function ProgramBuilderPage({
       title={t("Program Builder")}
       actions={
         <div className="flex flex-col items-end gap-2 sm:flex-row sm:items-center">
-          {/* flex-wrap + justify-end -- Back/Assign Program/Add to My Calendar together are
-              wider than a phone screen, and the AppShell actions wrapper scrolls horizontally
-              rather than clipping, which left the last button cut off at the screen edge with
-              no visible way to reach it. Wrapping to a second line keeps every button in view
-              without scrolling; justify-end keeps a lone wrapped button right-aligned under
-              the row above it, matching this container's own items-end on mobile. */}
-          <div className="flex flex-wrap items-center justify-end gap-2">
-            <Button variant="outline" onClick={() => navigate(routeBase)}>
-              <ArrowLeft className="h-4 w-4" />
+          {/* ONE LINE ON EVERY SCREEN (Scott, 2026-12-29: "make sure the back assign program and add
+              to my calendar are all on the same line, make sure that's everywhere every profile").
+              This builder is the one every role uses (coach, admin, a Free Agent). It used to wrap,
+              which put Add to My Calendar alone on a second line on a phone. Now the row never
+              wraps; on a phone each button shrinks and its label may break onto two short lines
+              inside the button (PHONE_ROW_BUTTON), so all three stay side by side and in view. */}
+          <div className="flex flex-nowrap items-stretch justify-end gap-1.5 sm:gap-2" data-testid="builder-header-row">
+            <Button variant="outline" className={PHONE_ROW_BUTTON} onClick={() => navigate(routeBase)}>
+              <ArrowLeft className="h-4 w-4 shrink-0" />
               {t("Back")}
             </Button>
             {showAssign && (
               <Button
                 variant="secondary"
+                className={PHONE_ROW_BUTTON}
                 disabled={saveMutation.isPending}
                 onClick={async () => {
                   // AssignProgramDialog's submit only sends programId to the
@@ -761,13 +777,14 @@ export function ProgramBuilderPage({
                   setAssignOpen(true);
                 }}
               >
-                <Send className="h-4 w-4" />
+                <Send className="h-4 w-4 shrink-0" />
                 {t("Assign Program")}
               </Button>
             )}
             {showSelfAssign && (
               <Button
                 variant="secondary"
+                className={PHONE_ROW_BUTTON}
                 disabled={saveMutation.isPending}
                 onClick={async () => {
                   // Same reasoning as "Assign Program" above -- save first
@@ -784,7 +801,7 @@ export function ProgramBuilderPage({
                   setSelfAssignOpen(true);
                 }}
               >
-                <CalendarPlus className="h-4 w-4" />
+                <CalendarPlus className="h-4 w-4 shrink-0" />
                 {t("Add to My Calendar")}
               </Button>
             )}
@@ -1106,79 +1123,20 @@ export function ProgramBuilderPage({
               }}
               className="space-y-4"
             >
-              <div className="space-y-1.5">
-                <Label htmlFor="self-assign-date">{t("Start date")}</Label>
-                <Input
-                  id="self-assign-date"
-                  type="date"
-                  value={selfAssignDate}
-                  onChange={(e) => setSelfAssignDate(e.target.value)}
-                  required
-                />
-              </div>
-              {/* PER DAY, ALWAYS, AND THE WORKOUT IS ON SCREEN WHILE YOU PICK. Scott,
-                  2026-10-02: "It should be per day, day one is what day, day two is what day,
-                  day 3 is what day, and so on", and "have it give the workout too so they can
-                  see it and select which day." Same change as AssignProgramDialog -- see the
-                  longer note there for why the weekday pattern went rather than being hidden. */}
-              {selfAssignSchedule.length > 0 && (
-                <div className="space-y-1.5">
-                  <Label>{t("When is each day?")}</Label>
-                  <div className="max-h-72 min-w-0 space-y-1.5 overflow-y-auto rounded-md border border-border p-2">
-                    {selfAssignSchedule.map((day, i) => (
-                      <div
-                        key={day.programDayId}
-                        className="min-w-0 rounded-md border border-border/60 p-2"
-                      >
-                        <div className="flex min-w-0 items-start justify-between gap-2">
-                          <div className="min-w-0 flex-1">
-                            <div className="flex flex-wrap items-center gap-1.5">
-                              <span className="rounded bg-primary/15 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-primary">
-                                {t("Day {number}", { number: i + 1 })}
-                              </span>
-                              {selfAssignWeekCount > 1 && (
-                                <span className="text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
-                                  {t("Wk {number}", { number: day.weekNumber })}
-                                </span>
-                              )}
-                              <span className="text-xs font-semibold">{day.title}</span>
-                              {day.isRestDay && (
-                                <span className="shrink-0 rounded-full border border-border px-1.5 py-0 text-[9px] font-bold uppercase text-muted-foreground">
-                                  {t("Rest")}
-                                </span>
-                              )}
-                            </div>
-                            {/* The whole workout, wrapped rather than cut off at one line --
-                                seeing WHICH session it is is the point of choosing its day. */}
-                            {day.exercisePreview && (
-                              <p className="mt-1 text-[11px] leading-snug text-muted-foreground">
-                                {day.exercisePreview}
-                              </p>
-                            )}
-                          </div>
-                          <Input
-                            type="date"
-                            aria-label={t("Date for day {number}, {title}", { number: i + 1, title: day.title })}
-                            value={selfAssignDateOverrides.get(day.programDayId) ?? day.defaultDate}
-                            onChange={(e) =>
-                              setSelfAssignDateOverrides((prev) => {
-                                const next = new Map(prev);
-                                next.set(day.programDayId, e.target.value);
-                                return next;
-                              })
-                            }
-                            className="h-8 w-[8.5rem] min-w-0 shrink-0 px-1.5 text-xs"
-                          />
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                  <p className="text-xs text-muted-foreground">
-                    {t("Each day starts out the day after the one before it. Set any date to fit games, practice or rest.")}
-                  </p>
-                </div>
-              )}
-
+              {/* A CALENDAR, NOT A RUNNING LIST (2026-12-29). Scott, after a Free Agent's long "When is each
+                  day?" list put "Day 6, WK 1, Monday" on a Saturday: "let's make it a calendar view"
+                  with "Repeat every:" weekday boxes and an end date. A single day moves later from
+                  the calendar's own menu (Change day). */}
+              <RepeatSchedulePicker
+                days={selfAssignSchedule}
+                startDate={selfAssignDate}
+                onStartDate={setSelfAssignDate}
+                choice={selfAssignRepeat}
+                onChoice={(next) => {
+                  setSelfAssignRepeatTouched(true);
+                  setSelfAssignRepeat(next);
+                }}
+              />
               <DialogFooter>
                 <Button type="button" variant="outline" onClick={() => setSelfAssignOpen(false)}>
                   {t("Cancel")}

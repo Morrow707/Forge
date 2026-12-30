@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useSearch } from "wouter";
 import { linkedCalendarDate } from "@/lib/calendar-linked-date";
@@ -33,7 +33,9 @@ import {
   ChevronDown,
   CheckCircle2,
   Dumbbell,
+  Menu,
   MoonStar,
+  Plus,
   Target,
 } from "lucide-react";
 import { msg, useT } from "@/i18n";
@@ -49,6 +51,8 @@ export type CalendarEntry = {
   date: string;
   assignmentId: number;
   programDayId: number;
+  /** Which time through a repeated program this day is: the calendar menu's address for it. */
+  calendarWeekNumber?: number;
   programId: number;
   programName: string;
   title: string;
@@ -67,6 +71,62 @@ export type CalendarEntry = {
 };
 
 export type CalendarViewMode = "single-day" | "month" | "week" | "day";
+
+/** THE CALENDAR'S MENU AND ITS "+" (2026-12-29). Scott: "a 3 line button that gives us options" on
+ * a workout, and "I should be able to quick add from my calendar, click add program and then select
+ * program". A page that can change the calendar passes the two callbacks; a page that cannot passes
+ * neither and draws exactly what it drew before. */
+type CalendarActions = {
+  onEntryMenu?: (entry: CalendarEntry) => void;
+  onAddOnDate?: (dateISO: string) => void;
+};
+const CalendarActionsContext = createContext<CalendarActions>({});
+
+function EntryMenuButton({ entry, className }: { entry: CalendarEntry; className?: string }) {
+  const { onEntryMenu } = useContext(CalendarActionsContext);
+  const t = useT();
+  if (!onEntryMenu) return null;
+  return (
+    <button
+      type="button"
+      aria-label={t("Options for {title}", { title: entry.title })}
+      data-testid={`button-entry-menu-${entry.assignmentId}-${entry.programDayId}-${entry.date}`}
+      onClick={(ev) => {
+        ev.stopPropagation();
+        onEntryMenu(entry);
+      }}
+      className={cn(
+        "flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground",
+        className,
+      )}
+    >
+      <Menu className="h-4 w-4" />
+    </button>
+  );
+}
+
+function AddOnDateButton({ date, className }: { date: string; className?: string }) {
+  const { onAddOnDate } = useContext(CalendarActionsContext);
+  const t = useT();
+  if (!onAddOnDate) return null;
+  return (
+    <button
+      type="button"
+      aria-label={t("Add to {date}", { date: t.date(new Date(`${date}T12:00:00`), { month: "short", day: "numeric" }) })}
+      data-testid={`button-add-on-${date}`}
+      onClick={(ev) => {
+        ev.stopPropagation();
+        onAddOnDate(date);
+      }}
+      className={cn(
+        "flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-primary/15 hover:text-primary",
+        className,
+      )}
+    >
+      <Plus className="h-4 w-4" />
+    </button>
+  );
+}
 
 const VIEW_LABEL: Record<CalendarViewMode, string> = {
   "single-day": msg("Today"),
@@ -202,8 +262,14 @@ export function CalendarView({
   dayPreviewFetchUrl,
   events = NO_EVENTS,
   onEventClick,
+  onEntryMenu,
+  onAddOnDate,
 }: {
   entries: CalendarEntry[];
+  /** The three-line menu beside a workout (Change day, Repeat, Skip a week, ...). */
+  onEntryMenu?: (entry: CalendarEntry) => void;
+  /** The "+" on a day: add a program or a note on that date. */
+  onAddOnDate?: (dateISO: string) => void;
   /** Calendar events beside the training days (2026-11-22): drawn in their own colour, never
    * counted as a workout. useCalendarEventsLayer reads them. */
   events?: CalendarEventItem[];
@@ -294,6 +360,7 @@ export function CalendarView({
           : `${t.date(start, { month: "short", day: "numeric" })} – ${t.date(end, { month: "short", day: "numeric" })}`;
 
   return (
+    <CalendarActionsContext.Provider value={{ onEntryMenu, onAddOnDate }}>
     <div>
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2">
@@ -358,6 +425,14 @@ export function CalendarView({
           <EventRows events={eventsByDate.get(startISO) ?? []} onEventClick={onEventClick} />
         </div>
       )}
+      {view === "single-day" && onAddOnDate && (
+        <div className="mb-2 flex justify-end">
+          <Button type="button" size="sm" variant="outline" onClick={() => onAddOnDate(startISO)} data-testid={`button-add-on-${startISO}`}>
+            <Plus className="h-4 w-4" />
+            {t("Add")}
+          </Button>
+        </div>
+      )}
       {view === "single-day" &&
         (singleDayContent ? (
           singleDayContent(startISO)
@@ -370,6 +445,7 @@ export function CalendarView({
           />
         ))}
     </div>
+    </CalendarActionsContext.Provider>
   );
 }
 
@@ -486,15 +562,17 @@ export function DayDetailList({
             </div>
             <div className="space-y-1.5 pl-9">
               {group.map((e) => (
-                <button
-                  key={e.assignmentId}
-                  type="button"
-                  onClick={() => onEntryClick(e)}
-                  className="flex w-full items-center justify-between gap-2 rounded-md border border-border px-3 py-2 text-left text-sm transition-colors hover:bg-surface-elevated"
-                >
-                  <span className="truncate font-medium">{e.athleteName}</span>
-                  {e.completed && <CheckCircle2 className="h-4 w-4 shrink-0 text-success" />}
-                </button>
+                <div key={e.assignmentId} className="flex items-center gap-1">
+                  <button
+                    type="button"
+                    onClick={() => onEntryClick(e)}
+                    className="flex min-w-0 flex-1 items-center justify-between gap-2 rounded-md border border-border px-3 py-2 text-left text-sm transition-colors hover:bg-surface-elevated"
+                  >
+                    <span className="truncate font-medium">{e.athleteName}</span>
+                    {e.completed && <CheckCircle2 className="h-4 w-4 shrink-0 text-success" />}
+                  </button>
+                  <EntryMenuButton entry={e} />
+                </div>
               ))}
             </div>
           </div>
@@ -633,6 +711,7 @@ function PreviewableEntryRow({
         {previewFetchUrl && (
           <DayPreviewChevron open={open} onToggle={() => setOpen((v) => !v)} label={entry.title} />
         )}
+        <EntryMenuButton entry={entry} />
       </div>
       {open && previewFetchUrl && <DayPreviewList fetchUrl={previewFetchUrl} />}
     </div>
@@ -715,6 +794,7 @@ function MonthGrid({
                   "border-primary/40 bg-primary/5 shadow-[0_0_0_1px_hsl(var(--primary)/0.15),0_8px_22px_-10px_hsl(var(--primary)/0.5)]",
               )}
             >
+              <div className="flex items-center justify-between">
               {onDayClick && dayEntries.length > 0 ? (
                 <button
                   type="button"
@@ -741,6 +821,8 @@ function MonthGrid({
                   {isToday(day) && <span className="sr-only">{` (${t("Today")})`}</span>}
                 </span>
               )}
+                <AddOnDateButton date={dateStr} className="hidden h-5 w-5 sm:flex" />
+              </div>
 
               {/* Mobile: icon-only dots so a full month fits on one screen
                   without scrolling -- tapping still opens that entry (or,
@@ -858,7 +940,10 @@ function DayAgendaRow({
         >
           {label}
         </span>
-        <span className="text-xs text-muted-foreground">{t.date(day, { month: "short", day: "numeric" })}</span>
+        <span className="flex items-center gap-1 text-xs text-muted-foreground">
+          {t.date(day, { month: "short", day: "numeric" })}
+          <AddOnDateButton date={formatISO(day, { representation: "date" })} />
+        </span>
       </div>
       {dayEvents.length > 0 && (
         <div className={cn(dayEntries.length > 0 && "mb-2")}>
@@ -884,9 +969,10 @@ function DayAgendaRow({
               key={`${e.assignmentId}-${e.programDayId}`}
               className="overflow-hidden rounded-md border border-border"
             >
+            <div className="flex items-center">
             <button
               onClick={() => onEntryClick(e)}
-              className="flex w-full items-center justify-between gap-3 p-3.5 text-left transition-colors hover:bg-surface-elevated"
+              className="flex min-w-0 flex-1 items-center justify-between gap-3 p-3.5 text-left transition-colors hover:bg-surface-elevated"
             >
               <div className="flex items-center gap-3">
                 <div
@@ -916,6 +1002,8 @@ function DayAgendaRow({
               </div>
               {e.completed && <CheckCircle2 className="h-5 w-5 shrink-0 text-success" />}
             </button>
+            <EntryMenuButton entry={e} className="mr-2" />
+            </div>
             {/* WHAT IS ACTUALLY BEING LIFTED, on all three days at once. "2 exercises" above is
                 a count; this is the answer. Capped at THREE_DAY_PREVIEW_LIMIT so the card's
                 height stays bounded and the three days keep fitting on one screen. */}
@@ -1028,13 +1116,16 @@ function WeekRow({
                 >
                   {today ? t("Today") : t.date(day, { weekday: "short" })}
                 </span>
-                <span
-                  className={cn(
-                    "flex h-5 w-5 items-center justify-center rounded-full text-sm font-bold",
-                    today && "bg-primary text-primary-foreground",
-                  )}
-                >
-                  {format(day, "d")}
+                <span className="flex items-center gap-1">
+                  <AddOnDateButton date={dateStr} className="h-5 w-5" />
+                  <span
+                    className={cn(
+                      "flex h-5 w-5 items-center justify-center rounded-full text-sm font-bold",
+                      today && "bg-primary text-primary-foreground",
+                    )}
+                  >
+                    {format(day, "d")}
+                  </span>
                 </span>
               </div>
               <div className="flex flex-1 flex-col gap-1.5">
@@ -1045,12 +1136,12 @@ function WeekRow({
                   <span className="text-xs text-muted-foreground">—</span>
                 )}
                 {dayEntries.map((e) => (
-                  <EntryPill
-                    key={`${e.assignmentId}-${e.programDayId}`}
-                    entry={e}
-                    onClick={() => onEntryClick(e)}
-                    compact={false}
-                  />
+                  <div key={`${e.assignmentId}-${e.programDayId}`} className="flex min-w-0 items-center gap-0.5">
+                    <div className="min-w-0 flex-1">
+                      <EntryPill entry={e} onClick={() => onEntryClick(e)} compact={false} />
+                    </div>
+                    <EntryMenuButton entry={e} className="h-6 w-6" />
+                  </div>
                 ))}
               </div>
             </div>

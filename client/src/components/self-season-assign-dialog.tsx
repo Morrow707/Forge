@@ -5,34 +5,72 @@
  * self-assign routes used.
  */
 import { useEffect, useState } from "react";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { SeasonSetupStep, useSeasonSetup } from "@/components/season-setup-step";
 import { apiRequest, ApiError } from "@/lib/queryClient";
 import { todayIso } from "@/lib/local-date";
 import { useT } from "@/i18n";
+import {
+  RepeatSchedulePicker,
+  namedWeekdays,
+  type PickerDay,
+  type RepeatChoice,
+} from "@/components/repeat-schedule-picker";
+import { addDaysIso } from "@shared/weekday-schedule";
+
+const DAYS_PER_WEEK = 7;
+const MIN_REPEAT_WEEKS = 4;
 
 export function SelfSeasonAssignDialog({
   programId,
   programIds,
   onClose,
+  apiBase,
+  initialDate,
 }: {
   programId: number | null;
   /** Every program on the list, so the season plan can offer the tagged ones. */
   programIds: number[];
   onClose: () => void;
+  /** "/api/coach", "/api/admin" or "/api/athlete": where the program's day list is read. */
+  apiBase: string;
+  /** The day the program starts on: today, or the day a calendar "+" was tapped on. */
+  initialDate?: string;
 }) {
   const t = useT();
   const qc = useQueryClient();
   const open = programId !== null;
-  const [startDate, setStartDate] = useState(() => todayIso());
+  const [startDate, setStartDate] = useState(() => initialDate ?? todayIso());
+  const [repeat, setRepeat] = useState<RepeatChoice>({ weekdays: [], endDate: null });
+  const [repeatTouched, setRepeatTouched] = useState(false);
   useEffect(() => {
-    if (open) setStartDate(todayIso());
-  }, [open]);
+    if (open) {
+      setStartDate(initialDate ?? todayIso());
+      setRepeatTouched(false);
+    }
+  }, [open, initialDate]);
+
+  const schedule = useQuery<PickerDay[]>({
+    queryKey: [`${apiBase}/programs`, programId, "schedule", startDate],
+    queryFn: async () => {
+      const params = new URLSearchParams({ startDate });
+      const res = await apiRequest("GET", `${apiBase}/programs/${programId}/schedule?${params.toString()}`);
+      return res.json();
+    },
+    enabled: open && programId !== null && !!startDate,
+  });
+  const days = schedule.data ?? [];
+  // The Repeat chips start on the weekdays the program's own day titles name, until changed.
+  useEffect(() => {
+    if (repeatTouched || days.length === 0) return;
+    const named = namedWeekdays(days);
+    const weeks = Math.max(MIN_REPEAT_WEEKS, ...days.map((d) => d.weekNumber));
+    setRepeat(named.length > 0 ? { weekdays: named, endDate: addDaysIso(startDate, weeks * DAYS_PER_WEEK - 1) } : { weekdays: [], endDate: null });
+  }, [days, repeatTouched, startDate]);
+  const repeatToSend = repeat.weekdays.length > 0 && repeat.endDate ? { weekdays: repeat.weekdays, endDate: repeat.endDate } : null;
 
   const setup = useSeasonSetup({
     open,
@@ -42,6 +80,7 @@ export function SelfSeasonAssignDialog({
     athleteIds: [],
     startDate,
     durationWeeks: 1,
+    repeat: repeatToSend,
   });
 
   const mutation = useMutation({
@@ -80,20 +119,21 @@ export function SelfSeasonAssignDialog({
           }}
           className="min-w-0 space-y-4"
         >
-          {!setup.planOn && (
-            <div className="space-y-1.5">
-              <Label htmlFor="self-assign-date">{t("Start date")}</Label>
-              <Input
-                id="self-assign-date"
-                type="date"
-                value={startDate}
-                onChange={(e) => setStartDate(e.target.value)}
-                required
-                className="h-12 text-base"
+          {!setup.planOn &&
+            (schedule.isError ? (
+              <p className="text-sm text-destructive">{t("Couldn't load this program's days. Try again.")}</p>
+            ) : (
+              <RepeatSchedulePicker
+                days={days}
+                startDate={startDate}
+                onStartDate={setStartDate}
+                choice={repeat}
+                onChoice={(next) => {
+                  setRepeatTouched(true);
+                  setRepeat(next);
+                }}
               />
-              <p className="text-xs text-muted-foreground">{t("Day 1 of Week 1 lands on this date.")}</p>
-            </div>
-          )}
+            ))}
           <SeasonSetupStep setup={setup} />
           {setup.blockReason && (
             <p className="text-xs text-muted-foreground" data-testid="text-season-block-reason">
@@ -104,7 +144,15 @@ export function SelfSeasonAssignDialog({
             <Button type="button" variant="outline" onClick={onClose}>
               {t("Cancel")}
             </Button>
-            <Button type="submit" disabled={mutation.isPending || !!setup.blockReason || setup.request.programs.length === 0}>
+            <Button
+              type="submit"
+              disabled={
+                mutation.isPending ||
+                !!setup.blockReason ||
+                setup.request.programs.length === 0 ||
+                (!setup.planOn && repeat.weekdays.length > 0 && !repeat.endDate)
+              }
+            >
               {mutation.isPending ? t("Adding…") : t("Add to Calendar")}
             </Button>
           </DialogFooter>
