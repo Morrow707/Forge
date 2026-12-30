@@ -75,7 +75,13 @@ const built = existsSync(join(DIST, "index.html"));
 // routes (the page for three roles, and the two addresses a review link opens), their two lazy
 // imports and three nav entries are in the router and the shell, which are on the first paint by
 // construction. The page, the recorder, the picker and the editor are all lazy chunks.
-const EAGER_BUDGET_BYTES = 593 * 1024;
+// RAISED 2026-12-30, raw 593 -> 594 kB (measured 607,884 bytes). Main was already at 607,442
+// (210 over) from the favorites pages and the speed switch of 12-28, unnoticed because CI runs
+// this test before the build. The other 442 bytes are not code on the first paint: the entry's
+// list of lazy chunk file names grew with the calendar's repeat picker and workout menu and the
+// plate reader's new modules. No string in the entry is new (compared against a build of the old
+// main). Gzip is inside its own line.
+const EAGER_BUDGET_BYTES = 594 * 1024;
 // Gzip 179 -> 180 kB with the same change (measured 183,403 bytes gzipped, 107 over the old line).
 // RAISED 2026-12-23 later, gzip 180 -> 181 kB (measured 184,356 bytes gzipped, 36 over the old
 // line; raw is inside its own): the Forge reference library's admin page adds one route, one

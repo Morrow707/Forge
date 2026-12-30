@@ -9858,3 +9858,7 @@ knows Smith Machine, Safety Squat Bar, Flywheel, GHD, Stability Ball, Slider, Hu
   `tracking-off-still-saves-typed-sets.itest.ts`. CI on main was red at step 10 (tar <=8.1.8 high, ua-parser-js
   2.0.10 moderate): lockfile only, tar 8.2.3 and ua-parser-js 2.0.11, with the newer-npm recipe. The camera branch
   (the 12-29 fourteen-item list and round forty-seven's bench work) went to main with it. None of it has run on a phone.
+- **2026-12-30: POSITION IS OPTIONAL AT SIGNUP AND ON A CLAIM LINK.** Scott: "someone who is a skier doesn't have a
+  position so they have to double put in skiing". The box reads "Position (optional)"; a blank is stored as null; sport
+  is still required (`server/auth.ts`, `claimProvisionalAthlete` in storage.ts, signup.tsx, claim.tsx).
+  `position-is-optional-at-signup.itest.ts`. The claim link's screen was not opened in a browser.

@@ -729,8 +729,10 @@ export function setupAuth(app: Express) {
       // Only an athlete needs these (a coach doesn't play the sport they
       // coach) -- same "required by the route, not the schema" posture as
       // guardianEmail below, since the schema alone can't see role.
-      if (role === "athlete" && (!sport || !position)) {
-        return res.status(400).json({ message: "Sport and position are required." });
+      // Position is optional since 2026-12-30 (Scott: a skier has no position and was typing
+      // the sport twice). A blank position is stored as null.
+      if (role === "athlete" && !sport) {
+        return res.status(400).json({ message: "Sport is required." });
       }
 
       // Same "required by the route, not the schema" posture as the athlete fields below: only
@@ -861,7 +863,7 @@ export function setupAuth(app: Express) {
         emailConfirmationRequired: true,
         dateOfBirth,
         sport: role === "athlete" ? sport : null,
-        position: role === "athlete" ? position : null,
+        position: role === "athlete" ? position || null : null,
         // STORED FOR ANY ROLE THAT FILMS ITS OWN TRAINING, not for athletes alone.
         //
         // This was `role === "athlete" ? heightIn : null`, which DISCARDED a height the caller

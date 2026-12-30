@@ -32665,9 +32665,10 @@ These are heuristic biomechanics flags (knee angle, valgus knee-vs-ankle ratio, 
     // `||`, not `??`: a slot made before 2026-11-30 can hold "" or 0 for a box that was blank on
     // the sheet, and the claim page asks for exactly those (`needsSport: !provisional.sport`).
     const sport = provisional.sport?.trim() || input.sport;
-    const position = provisional.position?.trim() || input.position;
-    if (!sport || !position) {
-      return { error: "Sport and position are required to finish creating this account." as const };
+    // Position is optional since 2026-12-30: many sports have none. Blank is stored as null.
+    const position = provisional.position?.trim() || input.position || null;
+    if (!sport) {
+      return { error: "Sport is required to finish creating this account." as const };
     }
     // Same "whichever of the two actually has one" pattern as sport/position above -- camera
     // calibration hard-requires a real height (see pose-tracking.ts's calibrateFromFrames), so a

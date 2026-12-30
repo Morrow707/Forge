@@ -191,10 +191,9 @@ export default function ClaimPage() {
             )}
             {preview?.needsPosition && (
               <div className="space-y-1.5">
-                <Label htmlFor="claim-position">{t("Position")}</Label>
+                <Label htmlFor="claim-position">{t("Position (optional)")}</Label>
                 <Input
                   id="claim-position"
-                  required
                   value={position}
                   onChange={(e) => setPosition(e.target.value)}
                   placeholder={t("e.g. Linebacker")}
@@ -291,7 +290,6 @@ export default function ClaimPage() {
                 claimMutation.isPending ||
                 !passwordIsAcceptable(password) ||
                 (!!preview?.needsSport && !sport) ||
-                (!!preview?.needsPosition && !position.trim()) ||
                 (!!preview?.needsHeight && !heightIn.trim()) ||
                 (!!preview?.needsWeight && !bodyWeightLbs.trim())
               }

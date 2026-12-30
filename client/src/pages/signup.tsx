@@ -274,7 +274,7 @@ export default function SignupPage() {
       dateOfBirth,
       guardianEmail: isMinorAthlete ? guardianEmail.trim() || undefined : undefined,
       sport: role === "athlete" ? sport : undefined,
-      position: role === "athlete" ? position.trim() : undefined,
+      position: role === "athlete" ? position.trim() || undefined : undefined,
       heightIn: role === "athlete" && heightIn ? Number(heightIn) : undefined,
       bodyWeightLbs: role === "athlete" && bodyWeightLbs ? Number(bodyWeightLbs) : undefined,
       expectedAthletes: role === "coach" && !joiningStaff ? expectedAthletesNum : undefined,
@@ -596,10 +596,9 @@ export default function SignupPage() {
               )}
               {role === "athlete" && (
                 <div className="space-y-1.5">
-                  <Label htmlFor="position">{t("Position")}</Label>
+                  <Label htmlFor="position">{t("Position (optional)")}</Label>
                   <Input
                     id="position"
-                    required
                     value={position}
                     onChange={(e) => setPosition(e.target.value)}
                     placeholder={t("e.g. Linebacker")}
@@ -745,7 +744,7 @@ export default function SignupPage() {
                   !termsSigned ||
                   !passwordIsAcceptable(password) ||
                   (isMinorAthlete && !guardianEmail.trim()) ||
-                  (role === "athlete" && (!sport || !position.trim())) ||
+                  (role === "athlete" && !sport) ||
                   (role === "athlete" && (!heightIn.trim() || !bodyWeightLbs.trim())) ||
                   (role === "coach" && !joiningStaff && !expectedAthletesValid)
                 }
