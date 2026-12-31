@@ -27,6 +27,7 @@ import { NutritionSheetImportDialog } from "@/components/nutrition-sheet-import-
 import { InjuryIntakeImportDialog } from "@/components/injury-intake-import-dialog";
 import { TestingDataImportDialog } from "@/components/testing-data-import-dialog";
 import { PlayerIntakeImportDialog } from "@/components/player-intake-import-dialog";
+import { CoachHistoryImportDialog } from "@/components/coach-history-import-dialog";
 import { ProvisionalRosterPanel } from "@/components/provisional-roster-panel";
 import { ManageRosterGroupsDialog } from "@/components/manage-roster-groups-dialog";
 import { toggleInSet } from "@/components/filter-chip-group";
@@ -75,6 +76,7 @@ import {
   Stethoscope,
   Gauge,
   UserPlus2,
+  History,
   Palette,
   Trash2,
   Download,
@@ -93,7 +95,7 @@ import {
 import { ReadFailed } from "@/components/read-failed";
 import { msg, useT } from "@/i18n";
 
-type PhotoImportKind = "testing-day" | "weigh-in" | "nutrition" | "injury" | "testing-data" | "player-intake";
+type PhotoImportKind = "testing-day" | "weigh-in" | "nutrition" | "injury" | "testing-data" | "player-intake" | "lift-history";
 
 const PHOTO_IMPORT_OPTIONS: { kind: PhotoImportKind; label: string; description: string; icon: typeof Camera }[] = [
   {
@@ -121,6 +123,12 @@ const PHOTO_IMPORT_OPTIONS: { kind: PhotoImportKind; label: string; description:
     label: msg("Player Intake Sheet"),
     description: msg("New tryout/sign-up sheet, creates claim codes"),
     icon: UserPlus2,
+  },
+  {
+    kind: "lift-history",
+    label: msg("Old Lifting History"),
+    description: msg("Old program sheets or a spreadsheet of what athletes lifted"),
+    icon: History,
   },
 ];
 
@@ -1617,6 +1625,10 @@ export default function CoachRoster() {
       <PlayerIntakeImportDialog
         open={activePhotoImport === "player-intake"}
         onOpenChange={(o) => setActivePhotoImport(o ? "player-intake" : null)}
+      />
+      <CoachHistoryImportDialog
+        open={activePhotoImport === "lift-history"}
+        onOpenChange={(o) => setActivePhotoImport(o ? "lift-history" : null)}
       />
 
       <ConfirmDialog

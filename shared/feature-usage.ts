@@ -51,6 +51,7 @@ export const USAGE_RETENTION_DAYS = 400;
 export const ATHLETE_PAGE_TABS = {
   metrics: "Body Metrics",
   testing: "Testing History",
+  "before-forge": "Before Forge",
   "bar-speed": "Bar Speed",
   throwing: "Throwing",
   rom: "Goniometer",

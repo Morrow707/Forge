@@ -20,14 +20,13 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { apiRequest } from "@/lib/queryClient";
 import { downscalePhotoFile } from "@/lib/photo-capture";
 import { KNOWN_HISTORY_APPS, MAX_SCREENSHOTS, OTHER_APP, type HistoryRow } from "@shared/lift-history-import";
 import type { ImportMatch, LibraryExercise } from "@shared/program-import";
-import { searchExercises } from "@shared/exercise-search";
+import { HistoryLiftMatcher, initialLiftChoices, type LiftChoice } from "@/components/history-lift-matcher";
 import { toast } from "sonner";
 import { useT } from "@/i18n";
 
@@ -41,8 +40,6 @@ type Draft = {
   library: LibraryExercise[];
 };
 
-/** What the athlete chose for one lift as the file named it. */
-type Choice = { kind: "exercise"; id: number; name: string } | { kind: "own_name" } | { kind: "leave_out" };
 
 const todayIso = () => new Date().toISOString().slice(0, 10);
 
@@ -61,27 +58,14 @@ async function fileForUpload(file: File): Promise<Blob> {
   return file;
 }
 
-/** A clear match is taken; otherwise Forge's best guess is picked and marked for the athlete to
- *  check, and a lift with no guess at all keeps its own name. */
-function initialChoices(draft: Draft): Map<string, Choice> {
-  return new Map(draft.exercises.map((e) => {
-    const pick = e.match.status === "matched" ? e.match.exercise : e.match.suggestions[0];
-    return [e.nameAsWritten, pick ? { kind: "exercise", id: pick.id, name: pick.name } : { kind: "own_name" }];
-  }));
-}
-
 export function LiftHistoryImportDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
   const t = useT();
   const qc = useQueryClient();
   const [app, setApp] = useState<string>(KNOWN_HISTORY_APPS[0]);
   const [otherApp, setOtherApp] = useState("");
   const [draft, setDraft] = useState<Draft | null>(null);
-  const [choices, setChoices] = useState<Map<string, Choice>>(new Map());
+  const [choices, setChoices] = useState<Map<string, LiftChoice>>(new Map());
   const [undatedDate, setUndatedDate] = useState("");
-  // The lift whose library search is open, and what is typed in it. The search runs over the
-  // library the server matched against, so it works the same for a coached athlete and a Free Agent.
-  const [picking, setPicking] = useState<string | null>(null);
-  const [query, setQuery] = useState("");
   const [error, setError] = useState<string | null>(null);
   // A new key empties the file input after each pick, so the same file can be chosen again.
   const [inputKey, setInputKey] = useState(0);
@@ -108,7 +92,7 @@ export function LiftHistoryImportDialog({ open, onOpenChange }: { open: boolean;
     onMutate: () => setError(null),
     onSuccess: (result) => {
       setDraft(result);
-      setChoices(initialChoices(result));
+      setChoices(initialLiftChoices(result.exercises));
       const known = KNOWN_HISTORY_APPS.find((a) => result.suggestedApp && a.toLowerCase() === result.suggestedApp.toLowerCase());
       if (known) setApp(known);
     },
@@ -253,76 +237,12 @@ export function LiftHistoryImportDialog({ open, onOpenChange }: { open: boolean;
               </div>
             )}
 
-            <div className="space-y-2">
-              <p className="text-sm font-medium">{t("Match each lift to Forge's library")}</p>
-              {draft.exercises.map((e) => {
-                const choice = choices.get(e.nameAsWritten) ?? { kind: "own_name" as const };
-                const suggestions = e.match.status === "flagged" ? e.match.suggestions : [e.match.exercise];
-                const value = choice.kind === "exercise" ? `id:${choice.id}` : choice.kind;
-                const listed = choice.kind === "exercise" && !suggestions.some((s) => s.id === choice.id)
-                  ? [...suggestions, { id: choice.id, name: choice.name }]
-                  : suggestions;
-                return (
-                  <div key={e.nameAsWritten} className="rounded-md border border-border p-2">
-                    <div className="flex items-center justify-between gap-2">
-                      <p className="text-sm font-medium">{e.nameAsWritten}</p>
-                      <Badge variant="outline">{t.plural(e.setCount, "{count} set", "{count} sets")}</Badge>
-                    </div>
-                    <select
-                      aria-label={t("Match for {name}", { name: e.nameAsWritten })}
-                      className="mt-2 h-9 w-full rounded-md border border-border bg-background px-2 text-sm"
-                      value={value}
-                      onChange={(ev) => {
-                        const v = ev.target.value;
-                        if (v === "search") {
-                          setQuery(e.nameAsWritten);
-                          return setPicking(e.nameAsWritten);
-                        }
-                        const ex = listed.find((s) => `id:${s.id}` === v);
-                        const next: Choice = ex ? { kind: "exercise", id: ex.id, name: ex.name } : v === "leave_out" ? { kind: "leave_out" } : { kind: "own_name" };
-                        setChoices((prev) => new Map(prev).set(e.nameAsWritten, next));
-                      }}
-                    >
-                      {listed.map((s) => (
-                        <option key={s.id} value={`id:${s.id}`}>{t.exercise(s.name)}</option>
-                      ))}
-                      <option value="search">{t("Search the library…")}</option>
-                      <option value="own_name">{t("Keep its own name")}</option>
-                      <option value="leave_out">{t("Leave it out")}</option>
-                    </select>
-                    {e.match.status === "flagged" && choice.kind === "exercise" && (
-                      <p className="mt-1 text-xs text-muted-foreground">{t("Forge's best guess. Check it's the same lift.")}</p>
-                    )}
-                    {picking === e.nameAsWritten && (
-                      <div className="mt-2 space-y-1">
-                        <Input
-                          autoFocus
-                          aria-label={t("Search the library…")}
-                          placeholder={t("Search the library…")}
-                          value={query}
-                          onChange={(ev) => setQuery(ev.target.value)}
-                        />
-                        {searchExercises(draft.library, query).slice(0, 8).map((ex) => (
-                          <Button
-                            key={ex.id}
-                            type="button"
-                            variant="ghost"
-                            size="sm"
-                            className="w-full justify-start"
-                            onClick={() => {
-                              setChoices((prev) => new Map(prev).set(e.nameAsWritten, { kind: "exercise", id: ex.id, name: ex.name }));
-                              setPicking(null);
-                            }}
-                          >
-                            {t.exercise(ex.name)}
-                          </Button>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
+            <HistoryLiftMatcher
+              exercises={draft.exercises}
+              library={draft.library}
+              choices={choices}
+              onChoose={(name, choice) => setChoices((prev) => new Map(prev).set(name, choice))}
+            />
           </div>
         )}
 

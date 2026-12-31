@@ -9887,3 +9887,24 @@ knows Smith Machine, Safety Squat Bar, Flywheel, GHD, Stability Ball, Slider, Hu
   as each later change landed). It carries the camera branch (the 12-29 fourteen-item list, round forty-seven's bench
   work), Opus's calendar and tracking-off work with the correction, optional position, and the demo video player page,
   full screen and turning. Not run on a phone. Read the run list for anything newer.
+- **2026-12-31: A COACH BRINGS IN OLD LIFTING HISTORY FOR THE ROSTER.** Scott: "if they scan old programs, or
+  screenshots from an excel on a computer or whatever, that needs to be collected ... I want the coach to be able to
+  pull it up and for the history to belong where it belongs so date, date needs to correspond to the workout."
+  Two doors: Roster -> Import Photo -> **Old Lifting History** (one file can hold the whole team), and the coach's
+  athlete page -> **Before Forge** tab -> Bring in old history. Rules in `shared/coach-history-import.ts`, routes in
+  `server/coach-history-import.ts`; the table is still read only by `server/lift-history-import.ts`. A spreadsheet or
+  CSV with date, exercise, weight and reps columns is read with no model (an Athlete and a Workout column are found
+  by heading); scans, photos, screenshots and other files go to the model (feature `coach-history-import`, needs the
+  program's plan). The coach confirms three things before Save: who each name is (proposed from THEIR roster only by
+  `matchSheetAthlete`; never saved to anyone off it), the date of each workout the sheet did not date, and each
+  lift's library match. Stored in `imported_lift_records` on the athlete and the date, with four new columns:
+  `imported_by_user_id`, `program_name`, `workout_label`, `position`. So it stays out of percentiles, leaderboards
+  and PR notices like an athlete's own import. The history card (`imported-history-section.tsx`, now on both the
+  athlete's Full Lift History page and the coach's athlete page) has a **By workout** list: each day's sets together,
+  in the sheet's order, under the workout's name. Whoever brought an import in removes it: the athlete cannot remove
+  a coach's, the coach cannot remove the athlete's own. The scan or file itself is NOT kept, only the numbers. An
+  athletic trainer can read it and cannot upload. `a-coach-brings-in-old-history.itest.ts` (7 cases, two mutations
+  caught), `shared/coach-history-import.test.ts`. Watched in a browser at 390px on a local server with CSV files
+  (the coach's review, save, both history pages). The photo/scan read has NOT run against the real model (no key
+  here): the first real scanned sheet is its test. Not on a phone. Not built: old workouts on the calendar, keeping
+  the scan, editing one set after saving, one page listing every upload for the team.

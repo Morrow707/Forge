@@ -18,7 +18,7 @@
 import type { Express, Request, RequestHandler } from "express";
 import multer from "multer";
 import { randomUUID } from "node:crypto";
-import { and, asc, eq } from "drizzle-orm";
+import { and, asc, eq, inArray, isNull, or } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "./db";
 import { requireRole } from "./auth";
@@ -52,6 +52,10 @@ const INSERT_CHUNK = 1000;
 const MODEL_MAX_TOKENS = 12000;
 const MAX_APP_NAME = 60;
 const MAX_NAME = 200;
+const MAX_LABEL = 120;
+/** A user id no account has, for an empty "uploaded by one of these" list. */
+const NOBODY = -1;
+const FORBIDDEN = 403;
 const YEAR_MONTH = "YYYY-MM".length;
 const CENTS = 100;
 const HTTP = { badRequest: 400, notFound: 404, unprocessable: 422 } as const;
@@ -168,13 +172,13 @@ function rowsFromModel(raw: RawHistory, defaultUnit: WeightUnit, today: string):
 // Reading the upload
 // ---------------------------------------------------------------------------------------------
 
-type Upload = { buffer: Buffer; originalname?: string };
+export type Upload = { buffer: Buffer; originalname?: string };
 type OneRead = { kind: "file" | "screenshot"; read: ReadRows; app: string | null; notice: string | null };
 
 const isZip = (buf: Buffer) => ZIP_MAGIC.every((b, i) => buf[i] === b);
 
 /** A spreadsheet's grid when the bytes are one, else null (a photo, a PDF, something else). */
-function gridOf(file: Upload): string[][] | null {
+export function gridOf(file: Upload): string[][] | null {
   if (isZip(file.buffer) && !(file.originalname ?? "").toLowerCase().endsWith(".numbers")) {
     try {
       return readXlsx(file.buffer).flatMap((sheet) => sheet.rows);
@@ -238,7 +242,7 @@ export function matchHistoryName(nameAsWritten: string, library: readonly Librar
   return { status: "flagged", suggestions: unique.slice(0, MAX_SUGGESTIONS) };
 }
 
-function toLibrary(rows: Array<{ id: number; name: string; category?: string | null; muscleGroup?: string | null; equipment?: string | null }>): LibraryExercise[] {
+export function toLibrary(rows: Array<{ id: number; name: string; category?: string | null; muscleGroup?: string | null; equipment?: string | null }>): LibraryExercise[] {
   return rows.map((r) => ({ id: r.id, name: r.name, category: r.category ?? null, muscleGroup: r.muscleGroup ?? null, equipment: r.equipment ?? null }));
 }
 
@@ -277,7 +281,7 @@ export async function draftHistoryFromUploads(files: Upload[], defaultUnit: Weig
 // Saving and reading back
 // ---------------------------------------------------------------------------------------------
 
-const today = () => new Date().toISOString().slice(0, "YYYY-MM-DD".length);
+export const today = () => new Date().toISOString().slice(0, "YYYY-MM-DD".length);
 
 export const saveSchema = z.object({
   sourceApp: z.string().trim().min(1).max(MAX_APP_NAME),
@@ -293,27 +297,56 @@ export const saveSchema = z.object({
     reps: z.number().int().positive(),
     sets: z.number().int().positive().default(1),
     markedPr: z.boolean().default(false),
+    // Only a coach's import carries these (shared/coach-history-import.ts).
+    workoutLabel: z.string().trim().max(MAX_LABEL).nullish(),
+    position: z.number().int().min(0).nullish(),
   })).min(1).max(MAX_ROWS_PER_SAVE),
 });
+
+/** What a coach's import adds to every row it saves. Absent for an athlete's own import. */
+export type ImportProvenance = {
+  /** One id for the whole upload, shared by every athlete on it. */
+  importId: string;
+  importedByUserId: number;
+  programName: string | null;
+};
+
+const sameSetKey = (r: { date: string | null; exerciseNameAsWritten: string; weight: number; unit: string; reps: number }) =>
+  [r.date ?? "", r.exerciseNameAsWritten.toLowerCase(), r.weight, r.unit, r.reps].join("|");
 
 /** `saved` and `alreadyThere` are sets; `refused` is rows the checks turned away. */
 export type SaveResult = { importId: string; saved: number; alreadyThere: number; refused: number };
 
 /** The reviewed rows, kept. A row that fails the same checks as the reader, names an exercise the
  *  athlete cannot see, or carries a future date is refused and counted, never stored. */
-export async function saveImportedHistory(athleteId: number, input: z.infer<typeof saveSchema>, visibleIds: ReadonlySet<number>): Promise<SaveResult> {
+export async function saveImportedHistory(
+  athleteId: number,
+  input: z.infer<typeof saveSchema>,
+  visibleIds: ReadonlySet<number>,
+  provenance: ImportProvenance | null = null,
+): Promise<SaveResult> {
   const now = today();
   const checked = keepAndCollapse(input.rows.map((r) => ({ ...r, date: readHistoryDate(r.date, now) })));
   const byName = new Map(input.rows.map((r) => [r.exerciseNameAsWritten, r.exerciseId]));
+  // The workout and place of the first line that makes up each kept set.
+  const placeOf = input.rows.reduce((m, r) => {
+    const key = sameSetKey({ ...r, date: readHistoryDate(r.date, now) });
+    return m.has(key) ? m : m.set(key, { workoutLabel: r.workoutLabel?.trim() || null, position: r.position ?? null });
+  }, new Map<string, { workoutLabel: string | null; position: number | null }>());
   const usable = checked.rows.filter((r) => r.date != null);
   const refused = input.rows.length - input.rows.filter((r) => readHistoryDate(r.date, now)).length
     + Object.values(checked.skipped).reduce((a, b) => a + b, 0);
-  const importId = randomUUID();
+  const importId = provenance?.importId ?? randomUUID();
   const values = usable.map((r) => {
     const chosen = byName.get(r.exerciseNameAsWritten) ?? null;
+    const place = placeOf.get(sameSetKey(r));
     return {
       athleteId,
       importId,
+      importedByUserId: provenance?.importedByUserId ?? null,
+      programName: provenance?.programName ?? null,
+      workoutLabel: place?.workoutLabel ?? null,
+      position: place?.position ?? null,
       sourceApp: input.sourceApp,
       sourceKind: input.sourceKind,
       exerciseId: chosen != null && visibleIds.has(chosen) ? chosen : null,
@@ -348,8 +381,37 @@ export type ImportedBest = {
   markedPr: boolean;
 };
 
+/** One workout as it was done: every imported set of one day, in the order the sheet wrote them. */
+export type ImportedSession = {
+  date: string;
+  /** The workout's name on the sheet ("Week 3 Day 2"), when it had one. */
+  workoutLabel: string | null;
+  /** The old program it came from, when the coach named one. */
+  programName: string | null;
+  sourceApp: string;
+  addedByCoach: boolean;
+  lifts: Array<{
+    exerciseId: number | null;
+    exerciseName: string;
+    sets: Array<{ weight: number; unit: WeightUnit; reps: number; sets: number; markedPr: boolean }>;
+  }>;
+};
+
 export type ImportedHistorySummary = {
-  imports: Array<{ importId: string; sourceApp: string; sourceKind: string; savedAt: string; sets: number; firstDate: string; lastDate: string }>;
+  imports: Array<{
+    importId: string;
+    sourceApp: string;
+    sourceKind: string;
+    savedAt: string;
+    sets: number;
+    firstDate: string;
+    lastDate: string;
+    programName: string | null;
+    /** A coach uploaded it, so the coach removes it; the athlete's own are the athlete's to remove. */
+    addedByCoach: boolean;
+  }>;
+  /** Every workout, newest first. */
+  sessions: ImportedSession[];
   /** The heaviest set per lift (more reps breaks a tie), labelled with its app. */
   bests: ImportedBest[];
   /** Total weight moved per month, in pounds. */
@@ -373,17 +435,31 @@ export async function importedHistoryFor(athleteId: number): Promise<ImportedHis
       reps: importedLiftRecords.reps,
       sets: importedLiftRecords.sets,
       markedPr: importedLiftRecords.markedPr,
+      importedByUserId: importedLiftRecords.importedByUserId,
+      programName: importedLiftRecords.programName,
+      workoutLabel: importedLiftRecords.workoutLabel,
     })
     .from(importedLiftRecords)
     .leftJoin(exercises, eq(importedLiftRecords.exerciseId, exercises.id))
     .where(eq(importedLiftRecords.athleteId, athleteId))
-    .orderBy(asc(importedLiftRecords.date));
+    .orderBy(asc(importedLiftRecords.date), asc(importedLiftRecords.position), asc(importedLiftRecords.id));
+  const byCoach = (r: { importedByUserId: number | null }) => r.importedByUserId != null && r.importedByUserId !== athleteId;
 
   const imports = [...rows.reduce((m, r) => {
     const prior = m.get(r.importId);
     m.set(r.importId, prior
       ? { ...prior, sets: prior.sets + r.sets, lastDate: r.date > prior.lastDate ? r.date : prior.lastDate }
-      : { importId: r.importId, sourceApp: r.sourceApp, sourceKind: r.sourceKind, savedAt: r.createdAt.toISOString(), sets: r.sets, firstDate: r.date, lastDate: r.date });
+      : {
+        importId: r.importId,
+        sourceApp: r.sourceApp,
+        sourceKind: r.sourceKind,
+        savedAt: r.createdAt.toISOString(),
+        sets: r.sets,
+        firstDate: r.date,
+        lastDate: r.date,
+        programName: r.programName,
+        addedByCoach: byCoach(r),
+      });
     return m;
   }, new Map<string, ImportedHistorySummary["imports"][number]>()).values()].sort((a, b) => b.savedAt.localeCompare(a.savedAt));
 
@@ -416,7 +492,27 @@ export async function importedHistoryFor(athleteId: number): Promise<ImportedHis
     .map((v) => ({ ...v, volumeLbs: Math.round(v.volumeLbs) }))
     .sort((a, b) => a.month.localeCompare(b.month));
 
-  return { imports, bests, volumeByMonth };
+  // One session per day, per upload, per workout name: two programs on one date stay two workouts.
+  const sessions = [...rows.reduce((m, r) => {
+    const key = [r.date, r.importId, (r.workoutLabel ?? "").toLowerCase()].join("|");
+    const session = m.get(key) ?? {
+      date: r.date,
+      workoutLabel: r.workoutLabel,
+      programName: r.programName,
+      sourceApp: r.sourceApp,
+      addedByCoach: byCoach(r),
+      lifts: [],
+    };
+    const liftName = r.libraryName ?? r.exerciseNameAsWritten;
+    const set = { weight: r.weight, unit: r.weightUnit as WeightUnit, reps: r.reps, sets: r.sets, markedPr: r.markedPr };
+    const known = session.lifts.some((l) => l.exerciseName === liftName);
+    const lifts = known
+      ? session.lifts.map((l) => (l.exerciseName === liftName ? { ...l, sets: [...l.sets, set] } : l))
+      : [...session.lifts, { exerciseId: r.exerciseId, exerciseName: liftName, sets: [set] }];
+    return m.set(key, { ...session, lifts });
+  }, new Map<string, ImportedSession>()).values()].sort((a, b) => b.date.localeCompare(a.date));
+
+  return { imports, sessions, bests, volumeByMonth };
 }
 
 export type ImportedPoint = { date: string; weight: number; weightUnit: WeightUnit; reps: number; sets: number; estimatedOneRm: number; sourceApp: string; markedPr: boolean };
@@ -445,12 +541,24 @@ export async function importedPointsFor(athleteId: number, exerciseId: number): 
   }));
 }
 
-export async function deleteImport(athleteId: number, importId: string): Promise<number> {
+/** Who is taking an import back out: the athlete (their own uploads only) or a coach's staff
+ *  (what that staff uploaded only). Neither removes what the other brought in. */
+export type ImportRemover = { kind: "athlete" } | { kind: "staff"; coachIds: number[] };
+
+export type DeleteImportResult = { removed: number; belongsToSomeoneElse: boolean };
+
+export async function deleteImport(athleteId: number, importId: string, by: ImportRemover = { kind: "athlete" }): Promise<DeleteImportResult> {
+  const thisImport = and(eq(importedLiftRecords.athleteId, athleteId), eq(importedLiftRecords.importId, importId));
+  const theirs = by.kind === "athlete"
+    ? or(isNull(importedLiftRecords.importedByUserId), eq(importedLiftRecords.importedByUserId, athleteId))
+    : inArray(importedLiftRecords.importedByUserId, by.coachIds.length > 0 ? by.coachIds : [NOBODY]);
   const removed = await db
     .delete(importedLiftRecords)
-    .where(and(eq(importedLiftRecords.athleteId, athleteId), eq(importedLiftRecords.importId, importId)))
+    .where(and(thisImport, theirs))
     .returning({ id: importedLiftRecords.id });
-  return removed.length;
+  if (removed.length > 0) return { removed: removed.length, belongsToSomeoneElse: false };
+  const [left] = await db.select({ id: importedLiftRecords.id }).from(importedLiftRecords).where(thisImport).limit(1);
+  return { removed: 0, belongsToSomeoneElse: !!left };
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -459,7 +567,7 @@ export async function deleteImport(athleteId: number, importId: string): Promise
 
 const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: MAX_IMPORT_BYTES, files: MAX_SCREENSHOTS } });
 
-const receiveFiles: RequestHandler = (req, res, next) => {
+export const receiveFiles: RequestHandler = (req, res, next) => {
   upload.array("files", MAX_SCREENSHOTS)(req, res, (err: unknown) => {
     if (!err) return next();
     const code = (err as { code?: string }).code ?? "";
@@ -523,9 +631,12 @@ export function registerLiftHistoryImportRoutes(app: Express): void {
   });
 
   app.delete("/api/athlete/imported-history/:importId", requireRole("athlete"), async (req, res) => {
-    const removed = await deleteImport(athleteId(req), String(req.params.importId));
-    if (removed === 0) return res.status(HTTP.notFound).json({ message: "That import isn't on your account." });
-    res.json({ removed });
+    const result = await deleteImport(athleteId(req), String(req.params.importId));
+    if (result.belongsToSomeoneElse) {
+      return res.status(FORBIDDEN).json({ message: "Your coach added that history, so it is your coach's to remove. Ask them if it is wrong." });
+    }
+    if (result.removed === 0) return res.status(HTTP.notFound).json({ message: "That import isn't on your account." });
+    res.json({ removed: result.removed });
   });
 }
 

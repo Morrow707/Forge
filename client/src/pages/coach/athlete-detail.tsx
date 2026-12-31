@@ -26,6 +26,7 @@ import { EditMyCalendarDialog } from "@/components/edit-my-calendar-dialog";
 import { BodyMetricsPanel } from "@/components/body-metrics-panel";
 import { AthleteDeviceData } from "@/components/athlete-device-data";
 import { StandingHeightPanel } from "@/components/standing-height-panel";
+import { ImportedHistorySection } from "@/components/imported-history-section";
 import { ImportedTestingDataPanel } from "@/components/imported-testing-data-panel";
 import { TestingHistoryPanel } from "@/components/testing-history-panel";
 import { GoniometerPanel } from "@/components/goniometer-panel";
@@ -652,6 +653,7 @@ export default function AthleteDetailPage() {
               <TabsList className="h-auto flex-wrap justify-start">
                 <TabsTrigger value="metrics">{t("Body Metrics")}</TabsTrigger>
                 <TabsTrigger value="testing">{t("Testing History")}</TabsTrigger>
+                <TabsTrigger value="before-forge">{t("Before Forge")}</TabsTrigger>
                 <TabsTrigger value="bar-speed">{t("Bar Speed")}</TabsTrigger>
                 <TabsTrigger value="throwing">{t("Throwing")}</TabsTrigger>
                 <TabsTrigger value="rom">{t("Goniometer")}</TabsTrigger>
@@ -695,6 +697,13 @@ export default function AthleteDetailPage() {
                 <div className="mt-4">
                   <AthleteDeviceData athleteId={athlete.id} />
                 </div>
+              </TabsContent>
+
+              <TabsContent value="before-forge">
+                <ImportedHistorySection
+                  unit={user?.preferredWeightUnit ?? "lbs"}
+                  forAthlete={{ id: athlete.id, name: athlete.name }}
+                />
               </TabsContent>
 
               <TabsContent value="bar-speed">

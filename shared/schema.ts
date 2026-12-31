@@ -4707,6 +4707,15 @@ export const importedLiftRecords = pgTable(
     /** The other app called this a personal record. */
     markedPr: boolean("marked_pr").notNull().default(false),
     createdAt: timestamp("created_at").notNull().defaultNow(),
+    // A COACH BRINGS IN OLD HISTORY (2026-12-31). Null on every row an athlete brought themselves.
+    /** Who uploaded it when that was not the athlete: the coach. Decides who may remove the import. */
+    importedByUserId: integer("imported_by_user_id").references(() => users.id, { onDelete: "set null" }),
+    /** The old program the sets came from, as the coach named it ("Fall 2024 Off-Season"). */
+    programName: text("program_name"),
+    /** The workout the set belonged to, as the sheet wrote it ("Week 3 Day 2", "Monday Lower"). */
+    workoutLabel: text("workout_label"),
+    /** The set's place in its workout, so a day reads back in the order it was written. */
+    position: integer("position"),
   },
   (table) => ({
     athleteIdx: index("imported_lift_records_athlete_idx").on(table.athleteId, table.date),

@@ -1548,6 +1548,12 @@ CREATE TABLE IF NOT EXISTS "imported_lift_records" (
 );
 CREATE INDEX IF NOT EXISTS "imported_lift_records_athlete_idx" ON "imported_lift_records" ("athlete_id", "date");
 CREATE UNIQUE INDEX IF NOT EXISTS "imported_lift_records_same_set" ON "imported_lift_records" ("athlete_id", "date", "exercise_name_as_written", "weight_lbs", "reps", "sets");
+-- A coach brings in old history for the roster (2026-12-31): who uploaded it, the old program's
+-- name, the workout each set belonged to and its place in that workout.
+ALTER TABLE "imported_lift_records" ADD COLUMN IF NOT EXISTS "imported_by_user_id" integer REFERENCES "users"("id") ON DELETE SET NULL;
+ALTER TABLE "imported_lift_records" ADD COLUMN IF NOT EXISTS "program_name" text;
+ALTER TABLE "imported_lift_records" ADD COLUMN IF NOT EXISTS "workout_label" text;
+ALTER TABLE "imported_lift_records" ADD COLUMN IF NOT EXISTS "position" integer;
 
 CREATE TABLE IF NOT EXISTS "provisional_athletes" (
   "id" serial PRIMARY KEY,

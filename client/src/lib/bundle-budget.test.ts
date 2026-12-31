@@ -81,7 +81,11 @@ const built = existsSync(join(DIST, "index.html"));
 // list of lazy chunk file names grew with the calendar's repeat picker and workout menu and the
 // plate reader's new modules. No string in the entry is new (compared against a build of the old
 // main). Gzip is inside its own line.
-const EAGER_BUDGET_BYTES = 594 * 1024;
+// RAISED 2026-12-31, raw 594 -> 595 kB (measured 608,259 bytes, 3 over the old line, +375): the
+// coach's old-history import. What reached the entry is one more lazy chunk file name
+// (coach-history-import-dialog) in its list and the "Before Forge" tab's name in the list of
+// tabs What People Use counts; the dialog, the matcher and the history card are lazy chunks.
+const EAGER_BUDGET_BYTES = 595 * 1024;
 // Gzip 179 -> 180 kB with the same change (measured 183,403 bytes gzipped, 107 over the old line).
 // RAISED 2026-12-23 later, gzip 180 -> 181 kB (measured 184,356 bytes gzipped, 36 over the old
 // line; raw is inside its own): the Forge reference library's admin page adds one route, one
