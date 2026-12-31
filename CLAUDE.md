@@ -9908,3 +9908,8 @@ knows Smith Machine, Safety Squat Bar, Flywheel, GHD, Stability Ball, Slider, Hu
   (the coach's review, save, both history pages). The photo/scan read has NOT run against the real model (no key
   here): the first real scanned sheet is its test. Not on a phone. Not built: old workouts on the calendar, keeping
   the scan, editing one set after saving, one page listing every upload for the team.
+- **2026-12-31: CI STEP 10 AGAIN (glob <=15.0.13 and minimatch 11.0.0-11.0.24, both moderate, dev tree).** Overrides
+  moved to `glob ^15.0.14` (resolved 15.0.20) and `minimatch ^11.0.25` (11.0.33), lockfile written with the newer npm
+  from the scratchpad. Two packages left the tree and both trace to it: `minipass` (glob 15 and path-scurry 4 no longer
+  use it; nothing else declares it) and path-scurry's own `lru-cache`. Proven: `npm ci` on CI's npm, both audits 0,
+  `npm run build` green with the service worker (756 precache entries), `npx cap sync ios` clean with no file changed.
