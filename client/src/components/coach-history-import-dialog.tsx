@@ -11,7 +11,7 @@
  * NOTHING IS SAVED UNTIL "Save". Each set is then kept on its athlete, on its date, under its
  * workout's name, labelled as imported everywhere it shows.
  */
-import { useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { FileUp, Loader2 } from "lucide-react";
 import {
@@ -30,7 +30,8 @@ import { apiRequest } from "@/lib/queryClient";
 import { downscalePhotoFile } from "@/lib/photo-capture";
 import { HistoryLiftMatcher, initialLiftChoices, type LiftChoice, type LiftToMatch } from "@/components/history-lift-matcher";
 import { KNOWN_HISTORY_APPS, MAX_SCREENSHOTS, OTHER_APP } from "@shared/lift-history-import";
-import { COACH_DEFAULT_SOURCE, personKey, undatedWorkoutKey, type AthleteMatch, type CoachHistoryRow } from "@shared/coach-history-import";
+import { HistorySetsReview } from "@/components/history-sets-review";
+import { COACH_DEFAULT_SOURCE, applyRowEdits, personKey, undatedWorkoutKey, type AthleteMatch, type CoachHistoryRow, type RowEdit } from "@shared/coach-history-import";
 import type { LibraryExercise } from "@shared/program-import";
 import { toast } from "sonner";
 import { useT } from "@/i18n";
@@ -92,6 +93,9 @@ export function CoachHistoryImportDialog({
   const [people, setPeople] = useState<Map<string, number | null>>(new Map());
   const [workoutDates, setWorkoutDates] = useState<Map<string, string>>(new Map());
   const [choices, setChoices] = useState<Map<string, LiftChoice>>(new Map());
+  // What the coach typed over a set, and the sets taken off, by the row's place in the draft.
+  const [edits, setEdits] = useState<Map<number, RowEdit>>(new Map());
+  const [removed, setRemoved] = useState<Set<number>>(new Set());
   const [error, setError] = useState<string | null>(null);
   // A new key empties the file input after each pick, so the same file can be chosen again.
   const [inputKey, setInputKey] = useState(0);
@@ -103,6 +107,8 @@ export function CoachHistoryImportDialog({
     setPeople(new Map());
     setWorkoutDates(new Map());
     setChoices(new Map());
+    setEdits(new Map());
+    setRemoved(new Set());
     setError(null);
   }
 
@@ -136,28 +142,51 @@ export function CoachHistoryImportDialog({
     return [...found.values()];
   }, [draft]);
 
-  const rowsToSave = useMemo(() => {
+  // Every set that has an athlete and a lift to be saved under, as it reads after the coach's
+  // changes. A set still waiting for its workout's date is listed too, so it can be checked.
+  const reviewed = useMemo(() => {
     if (!draft) return [];
-    return draft.rows.flatMap((r) => {
-      const athleteId = people.get(lower(r.athleteNameAsWritten)) ?? null;
-      const choice = choices.get(r.exerciseNameAsWritten) ?? { kind: "own_name" };
-      const date = r.date ?? (workoutDates.get(undatedWorkoutKey(r.workoutLabel)) || null);
-      if (athleteId == null || choice.kind === "leave_out" || !date) return [];
-      return [{
-        athleteId,
-        exerciseNameAsWritten: r.exerciseNameAsWritten,
-        exerciseId: choice.kind === "exercise" ? choice.id : null,
-        date,
-        weight: r.weight,
-        unit: r.unit,
-        reps: r.reps,
-        sets: r.sets,
-        markedPr: r.markedPr,
-        workoutLabel: r.workoutLabel,
-        position: r.position,
-      }];
+    return applyRowEdits(draft.rows, edits, removed).filter((r) => {
+      const choice = choices.get(r.row.exerciseNameAsWritten) ?? { kind: "own_name" };
+      return people.get(lower(r.row.athleteNameAsWritten)) != null && choice.kind !== "leave_out";
     });
-  }, [draft, people, choices, workoutDates]);
+  }, [draft, edits, removed, people, choices]);
+
+  const dateOf = useCallback(
+    (r: CoachHistoryRow) => r.date ?? (workoutDates.get(undatedWorkoutKey(r.workoutLabel)) || null),
+    [workoutDates],
+  );
+
+  const rowsToSave = useMemo(() => reviewed.flatMap(({ row: r, valid }) => {
+    const athleteId = people.get(lower(r.athleteNameAsWritten)) ?? null;
+    const choice = choices.get(r.exerciseNameAsWritten) ?? { kind: "own_name" };
+    const date = dateOf(r);
+    if (!valid || athleteId == null || choice.kind === "leave_out" || !date) return [];
+    return [{
+      athleteId,
+      exerciseNameAsWritten: r.exerciseNameAsWritten,
+      exerciseId: choice.kind === "exercise" ? choice.id : null,
+      date,
+      weight: r.weight,
+      unit: r.unit,
+      reps: r.reps,
+      sets: r.sets,
+      markedPr: r.markedPr,
+      workoutLabel: r.workoutLabel,
+      position: r.position,
+    }];
+  }), [reviewed, people, choices, dateOf]);
+
+  const rosterName = useCallback(
+    (r: CoachHistoryRow) => draft?.roster.find((a) => a.id === people.get(lower(r.athleteNameAsWritten)))?.name ?? null,
+    [draft, people],
+  );
+  const headingOf = useCallback((r: CoachHistoryRow) => {
+    const date = dateOf(r);
+    const when = date ? t.date(new Date(`${date}T00:00:00`), { weekday: "short", month: "short", day: "numeric", year: "numeric" }) : t("no date yet");
+    return { who: rosterName(r), workout: r.workoutLabel ? `${r.workoutLabel} · ${when}` : when };
+  }, [dateOf, rosterName, t]);
+  const whoOf = useCallback((r: CoachHistoryRow) => lower(r.athleteNameAsWritten), []);
 
   const saveMutation = useMutation({
     mutationFn: async () => {
@@ -347,6 +376,15 @@ export function CoachHistoryImportDialog({
               library={draft.library}
               choices={choices}
               onChoose={(name, choice) => setChoices((prev) => new Map(prev).set(name, choice))}
+            />
+
+            <HistorySetsReview
+              rows={reviewed}
+              edits={edits}
+              headingOf={headingOf}
+              whoOf={whoOf}
+              onEdit={(index, edit) => setEdits((prev) => new Map(prev).set(index, edit))}
+              onRemove={(index) => setRemoved((prev) => new Set(prev).add(index))}
             />
           </div>
         )}

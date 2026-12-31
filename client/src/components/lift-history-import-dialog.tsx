@@ -8,7 +8,7 @@
  * (server/lift-history-import.ts); here the athlete matches each lift to Forge's library (or keeps
  * its own name, or leaves it out) and gives a date to any set the source had none for.
  */
-import { useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { FileUp, Loader2 } from "lucide-react";
 import {
@@ -26,6 +26,8 @@ import { apiRequest } from "@/lib/queryClient";
 import { downscalePhotoFile } from "@/lib/photo-capture";
 import { KNOWN_HISTORY_APPS, MAX_SCREENSHOTS, OTHER_APP, type HistoryRow } from "@shared/lift-history-import";
 import type { ImportMatch, LibraryExercise } from "@shared/program-import";
+import { HistorySetsReview } from "@/components/history-sets-review";
+import { applyRowEdits, type RowEdit } from "@shared/coach-history-import";
 import { HistoryLiftMatcher, initialLiftChoices, type LiftChoice } from "@/components/history-lift-matcher";
 import { toast } from "sonner";
 import { useT } from "@/i18n";
@@ -66,6 +68,9 @@ export function LiftHistoryImportDialog({ open, onOpenChange }: { open: boolean;
   const [draft, setDraft] = useState<Draft | null>(null);
   const [choices, setChoices] = useState<Map<string, LiftChoice>>(new Map());
   const [undatedDate, setUndatedDate] = useState("");
+  // What the athlete typed over a set, and the sets taken off, by the row's place in the draft.
+  const [edits, setEdits] = useState<Map<number, RowEdit>>(new Map());
+  const [removed, setRemoved] = useState<Set<number>>(new Set());
   const [error, setError] = useState<string | null>(null);
   // A new key empties the file input after each pick, so the same file can be chosen again.
   const [inputKey, setInputKey] = useState(0);
@@ -76,6 +81,8 @@ export function LiftHistoryImportDialog({ open, onOpenChange }: { open: boolean;
     setDraft(null);
     setChoices(new Map());
     setUndatedDate("");
+    setEdits(new Map());
+    setRemoved(new Set());
     setError(null);
   }
 
@@ -99,25 +106,37 @@ export function LiftHistoryImportDialog({ open, onOpenChange }: { open: boolean;
     onError: (err: unknown) => setError(err instanceof Error && err.message ? err.message : t("Forge couldn't read that. Try again.")),
   });
 
-  const rowsToSave = useMemo(() => {
+  // Every set whose lift is being kept, as it reads after the athlete's changes.
+  const reviewed = useMemo(() => {
     if (!draft) return [];
-    return draft.rows.flatMap((r) => {
-      const choice = choices.get(r.exerciseNameAsWritten) ?? { kind: "own_name" };
-      if (choice.kind === "leave_out") return [];
-      const date = r.date ?? (undatedDate || null);
-      if (!date) return [];
-      return [{
-        exerciseNameAsWritten: r.exerciseNameAsWritten,
-        exerciseId: choice.kind === "exercise" ? choice.id : null,
-        date,
-        weight: r.weight,
-        unit: r.unit,
-        reps: r.reps,
-        sets: r.sets,
-        markedPr: r.markedPr,
-      }];
-    });
-  }, [draft, choices, undatedDate]);
+    return applyRowEdits(draft.rows, edits, removed)
+      .filter((r) => (choices.get(r.row.exerciseNameAsWritten) ?? { kind: "own_name" }).kind !== "leave_out");
+  }, [draft, edits, removed, choices]);
+
+  const rowsToSave = useMemo(() => reviewed.flatMap(({ row: r, valid }) => {
+    const choice = choices.get(r.exerciseNameAsWritten) ?? { kind: "own_name" };
+    const date = r.date ?? (undatedDate || null);
+    if (!valid || choice.kind === "leave_out" || !date) return [];
+    return [{
+      exerciseNameAsWritten: r.exerciseNameAsWritten,
+      exerciseId: choice.kind === "exercise" ? choice.id : null,
+      date,
+      weight: r.weight,
+      unit: r.unit,
+      reps: r.reps,
+      sets: r.sets,
+      markedPr: r.markedPr,
+    }];
+  }), [reviewed, choices, undatedDate]);
+
+  const headingOf = useCallback((r: HistoryRow) => {
+    const date = r.date ?? (undatedDate || null);
+    return {
+      who: null,
+      workout: date ? t.date(new Date(`${date}T00:00:00`), { weekday: "short", month: "short", day: "numeric", year: "numeric" }) : t("no date yet"),
+    };
+  }, [undatedDate, t]);
+  const whoOf = useCallback(() => "", []);
 
   const saveMutation = useMutation({
     mutationFn: async () => {
@@ -242,6 +261,15 @@ export function LiftHistoryImportDialog({ open, onOpenChange }: { open: boolean;
               library={draft.library}
               choices={choices}
               onChoose={(name, choice) => setChoices((prev) => new Map(prev).set(name, choice))}
+            />
+
+            <HistorySetsReview
+              rows={[...reviewed].sort((a, b) => (a.row.date ?? "").localeCompare(b.row.date ?? ""))}
+              edits={edits}
+              headingOf={headingOf}
+              whoOf={whoOf}
+              onEdit={(index, edit) => setEdits((prev) => new Map(prev).set(index, edit))}
+              onRemove={(index) => setRemoved((prev) => new Set(prev).add(index))}
             />
           </div>
         )}

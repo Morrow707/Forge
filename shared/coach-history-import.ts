@@ -167,3 +167,70 @@ export const personKey = (athleteNameAsWritten: string | null) => athleteNameAsW
 
 /** The source offered first to a coach: most old programs are paper or a spreadsheet. */
 export const COACH_DEFAULT_SOURCE = "A notebook or spreadsheet";
+
+// ---------------------------------------------------------------------------------------------
+// The look-over before saving (2026-12-31)
+// ---------------------------------------------------------------------------------------------
+// Scott: "they double check the weights also, but make it easy one look over, not 785 buttons
+// they have to press, have it look like our log they can go over and easily change and easily
+// accept." Every set is shown once, laid out like the workout log, with its numbers typed over in
+// place. Nothing has to be pressed per set: one Save accepts everything as it reads on screen.
+
+/** What the coach typed over a row. A null is a box left empty, which keeps the row out. */
+export type RowEdit = { weight?: number | null; reps?: number | null; sets?: number | null };
+
+export type ReviewedRow<T> = { index: number; row: T; edited: boolean; valid: boolean };
+
+const wholeAtLeastOne = (n: number | null | undefined): n is number => n != null && Number.isInteger(n) && n >= 1;
+
+/** Each row as it reads on screen after the coach's changes, with the ones taken off left out. A
+ *  row whose box was emptied or holds a number that is not a lift stays listed, marked invalid. */
+export function applyRowEdits<T extends { weight: number; reps: number; sets: number }>(
+  rows: readonly T[],
+  edits: ReadonlyMap<number, RowEdit>,
+  removed: ReadonlySet<number>,
+): Array<ReviewedRow<T>> {
+  return rows.flatMap((row, index) => {
+    if (removed.has(index)) return [];
+    const edit = edits.get(index);
+    if (!edit) return [{ index, row, edited: false, valid: true }];
+    const weight = "weight" in edit ? edit.weight : row.weight;
+    const reps = "reps" in edit ? edit.reps : row.reps;
+    const sets = "sets" in edit ? edit.sets : row.sets;
+    const valid = weight != null && weight > 0 && wholeAtLeastOne(reps) && wholeAtLeastOne(sets);
+    const changed = weight !== row.weight || reps !== row.reps || sets !== row.sets;
+    return [{ index, row: valid ? { ...row, weight, reps, sets } : row, edited: changed, valid }];
+  });
+}
+
+/** How far above a lifter's usual weight on a lift a set must sit to be pointed out. */
+const FAR_ABOVE = 1.6;
+/** How far below. Warm-up sets are light on purpose, so only a set a small fraction of the usual
+ *  weight (185 read as 18) is pointed out. */
+const FAR_BELOW = 0.25;
+/** A lift needs this many sets in the upload before there is a "usual" to compare with. */
+const MIN_SETS_TO_COMPARE = 3;
+const KG_TO_LBS = 2.20462;
+
+/**
+ * The rows worth a second look: a weight far from what the same person lifted on the same lift
+ * elsewhere in this upload (185 read as 1850, or as 18). It points; it never changes or drops a
+ * row. `who` is whatever tells two people apart (the name as written).
+ */
+export function weightsWorthChecking(
+  rows: ReadonlyArray<{ index: number; who: string; exerciseNameAsWritten: string; weight: number; unit: "lbs" | "kg" }>,
+): Set<number> {
+  const lbs = (r: { weight: number; unit: "lbs" | "kg" }) => (r.unit === "kg" ? r.weight * KG_TO_LBS : r.weight);
+  const groups = rows.reduce((m, r) => {
+    const key = `${r.who.toLowerCase()}\u0000${r.exerciseNameAsWritten.toLowerCase()}`;
+    return m.set(key, [...(m.get(key) ?? []), r]);
+  }, new Map<string, Array<(typeof rows)[number]>>());
+  const flagged = [...groups.values()].flatMap((group) => {
+    if (group.length < MIN_SETS_TO_COMPARE) return [];
+    const sorted = group.map(lbs).sort((a, b) => a - b);
+    const middle = Math.floor(sorted.length / 2);
+    const usual = sorted.length % 2 === 1 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2;
+    return group.filter((r) => lbs(r) > usual * FAR_ABOVE || lbs(r) < usual * FAR_BELOW).map((r) => r.index);
+  });
+  return new Set(flagged);
+}

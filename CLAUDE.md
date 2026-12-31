@@ -9913,3 +9913,14 @@ knows Smith Machine, Safety Squat Bar, Flywheel, GHD, Stability Ball, Slider, Hu
   from the scratchpad. Two packages left the tree and both trace to it: `minipass` (glob 15 and path-scurry 4 no longer
   use it; nothing else declares it) and path-scurry's own `lru-cache`. Proven: `npm ci` on CI's npm, both audits 0,
   `npm run build` green with the service worker (756 precache entries), `npx cap sync ios` clean with no file changed.
+- **2026-12-31, LATER: THE HISTORY IMPORT HAS ONE LOOK-OVER BEFORE SAVE.** Scott: "they double check the weights
+  also, but make it easy one look over, not 785 buttons they have to press, have it look like our log they can go
+  over and easily change and easily accept." `client/src/components/history-sets-review.tsx`, in BOTH the coach's and
+  the athlete's import: every set that will be saved, under its athlete, workout and date, each lift's name on its own
+  line with Sets, Reps and Weight boxes typed over in place and a ✕ to take a line off. Nothing is pressed per set;
+  the one Save keeps what reads on screen. `applyRowEdits` and `weightsWorthChecking` in
+  `shared/coach-history-import.ts`: a weight over 1.6x or under 0.25x the same person's usual on that lift in the
+  upload (3+ sets) is outlined, never changed; a line with an emptied or zero box is marked and not saved. Shows the
+  first 150 lines with "Show all". Driven in a browser at 390px (type over a weight, empty a box, take a line off,
+  date a workout, save, read back). A weight over 2,000 lb is still dropped by the reader with a notice, before the
+  look-over.

@@ -7960,5 +7960,17 @@
   "Imports": "Importaciones",
   "Brought in by the athlete": "Traído por el atleta",
   "Old Lifting History": "Historial de levantamientos anterior",
-  "Old program sheets or a spreadsheet of what athletes lifted": "Hojas de programas anteriores o una hoja de cálculo con lo que levantaron los atletas"
+  "Old program sheets or a spreadsheet of what athletes lifted": "Hojas de programas anteriores o una hoja de cálculo con lo que levantaron los atletas",
+  "no date yet": "sin fecha todavía",
+  "Look over the numbers": "Revisa los números",
+  "This is what will be saved. Type over anything that was read wrong, or take a line off with the ✕. You don't need to press anything else: Save keeps it as it reads here.": "Esto es lo que se guardará. Escribe encima de lo que se haya leído mal, o quita una línea con la ✕. No hace falta pulsar nada más: Guardar lo conserva tal como se lee aquí.",
+  "{count} weight is far from that lifter's other sets of the same lift. It is outlined; check it against the sheet.": "{count} peso está lejos de las otras series de ese atleta en el mismo levantamiento. Está resaltado; compáralo con la hoja.",
+  "{count} weights are far from that lifter's other sets of the same lift. They are outlined; check them against the sheet.": "{count} pesos están lejos de las otras series de ese atleta en el mismo levantamiento. Están resaltados; compáralos con la hoja.",
+  "{count} line has an empty or zero box and will not be saved.": "{count} línea tiene una casilla vacía o en cero y no se guardará.",
+  "{count} lines have an empty or zero box and will not be saved.": "{count} líneas tienen una casilla vacía o en cero y no se guardarán.",
+  "Sets for {name}": "Series de {name}",
+  "Reps for {name}": "Repeticiones de {name}",
+  "Weight for {name}": "Peso de {name}",
+  "Take {name} off": "Quitar {name}",
+  "Show all {count} lines": "Mostrar las {count} líneas"
 }

@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { findHistoryColumns } from "./lift-history-import";
 import {
+  applyRowEdits,
+  weightsWorthChecking,
+  type RowEdit,
   findPeopleColumns,
   keepAndCollapseByWorkout,
   matchSheetAthlete,
@@ -97,5 +100,50 @@ describe("who a name on the sheet is", () => {
 
   it("proposes nobody for a name that is not on the roster", () => {
     expect(matchSheetAthlete("Taylor Kim", roster)).toEqual({ status: "unmatched" });
+  });
+});
+
+describe("the look-over before saving", () => {
+  const rows = [
+    { weight: 185, reps: 5, sets: 3 },
+    { weight: 225, reps: 3, sets: 1 },
+    { weight: 135, reps: 8, sets: 2 },
+  ];
+
+  it("keeps a row as read when nothing was typed over it", () => {
+    expect(applyRowEdits(rows, new Map(), new Set())).toEqual([
+      { index: 0, row: rows[0], edited: false, valid: true },
+      { index: 1, row: rows[1], edited: false, valid: true },
+      { index: 2, row: rows[2], edited: false, valid: true },
+    ]);
+  });
+
+  it("saves what was typed over, and only that field", () => {
+    const out = applyRowEdits(rows, new Map([[0, { weight: 195 }]]), new Set());
+    expect(out[0]).toEqual({ index: 0, row: { weight: 195, reps: 5, sets: 3 }, edited: true, valid: true });
+  });
+
+  it("leaves out a row taken off, and keeps the others' places", () => {
+    expect(applyRowEdits(rows, new Map(), new Set([1])).map((r) => r.index)).toEqual([0, 2]);
+  });
+
+  it("marks a row with an emptied, zero or fractional-reps box, and never invents a number for it", () => {
+    const out = applyRowEdits(rows, new Map<number, RowEdit>([[0, { weight: null }], [1, { reps: 0 }], [2, { sets: 1.5 }]]), new Set());
+    expect(out.map((r) => r.valid)).toEqual([false, false, false]);
+    expect(out[0].row).toEqual(rows[0]);
+  });
+
+  it("points out a weight far above or far below the same lifter's other sets of that lift", () => {
+    const set = (index: number, weight: number, who = "jordan", lift = "Bench Press") => ({ index, who, exerciseNameAsWritten: lift, weight, unit: "lbs" as const });
+    const flagged = weightsWorthChecking([
+      set(0, 185), set(1, 185), set(2, 195), set(3, 1850), set(4, 18),
+      // A warm-up is light on purpose and is not pointed out.
+      set(5, 95),
+      // Another lifter's heavier bench is their own usual.
+      set(6, 315, "sam"), set(7, 315, "sam"), set(8, 325, "sam"),
+      // Two sets of a lift are too few to have a usual.
+      set(9, 100, "jordan", "Curl"), set(10, 900, "jordan", "Curl"),
+    ]);
+    expect([...flagged].sort((a, b) => a - b)).toEqual([3, 4]);
   });
 });
