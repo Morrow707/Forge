@@ -15813,6 +15813,3174 @@
    "girlsTeam": null,
    "postSeason": null,
    "evidence": []
+  },
+  {
+   "name": "Machines and Cables Only Full Body (Beginner, 20 min)",
+   "sport": null,
+   "seasonPhase": null,
+   "purposes": [],
+   "positions": [],
+   "joints": [],
+   "weeks": 1,
+   "daysPerWeek": 1,
+   "audience": "For anyone training on their own or filling a day. Load a lift once you can hold the weight and do the lift correctly and safely.",
+   "note": "Machines and a cable stack only, for a gym where the free weights are taken or a day you want the weight guided. About 20 minutes: a short warm-up, then four exercises done in pairs. Beginner: the simplest version of each movement, and every set stopped well before the last possible rep.",
+   "blocks": [
+    {
+     "name": "Workout",
+     "weeks": [
+      1
+     ],
+     "lighterWeek": null,
+     "days": [
+      {
+       "title": "Machines and Cables Only: Full Body",
+       "focus": "One lift for each big movement.",
+       "warmup": [
+        {
+         "exercise": "Inchworm",
+         "sets": 1,
+         "reps": "5",
+         "seconds": null,
+         "note": null
+        },
+        {
+         "exercise": "World's Greatest Stretch",
+         "sets": 1,
+         "reps": "3 each",
+         "seconds": null,
+         "note": "Move through it; no long holds."
+        },
+        {
+         "exercise": "Bodyweight Squat",
+         "sets": 1,
+         "reps": "10",
+         "seconds": null,
+         "note": null
+        }
+       ],
+       "exercises": [
+        {
+         "exercise": "Leg Press",
+         "sets": 3,
+         "reps": "8-10",
+         "load": "Light to moderate: finish every set with 3 good reps left",
+         "rest": "0 s",
+         "note": "Before the first lift, do 1-2 lighter build-up sets of it.",
+         "supersetWithNext": true
+        },
+        {
+         "exercise": "Machine Chest Press",
+         "sets": 3,
+         "reps": "8-10",
+         "load": "Light to moderate: finish every set with 3 good reps left",
+         "rest": "75 s",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Seated Cable Row",
+         "sets": 3,
+         "reps": "8-10",
+         "load": "Light to moderate: 3 reps left at the end",
+         "rest": "0 s",
+         "note": "Pair with the next exercise: one set of each, then rest.",
+         "supersetWithNext": true
+        },
+        {
+         "exercise": "Back Extension",
+         "sets": 3,
+         "reps": "8-10",
+         "load": "Light to moderate: 3 reps left at the end",
+         "rest": "60 s",
+         "note": null,
+         "supersetWithNext": false
+        }
+       ],
+       "care": [],
+       "skillNotes": null
+      }
+     ]
+    }
+   ],
+   "positionLayers": {},
+   "girlsTeam": null,
+   "postSeason": null,
+   "evidence": []
+  },
+  {
+   "name": "Machines and Cables Only Full Body (Beginner, 45 min)",
+   "sport": null,
+   "seasonPhase": null,
+   "purposes": [],
+   "positions": [],
+   "joints": [],
+   "weeks": 1,
+   "daysPerWeek": 1,
+   "audience": "For anyone training on their own or filling a day. Load a lift once you can hold the weight and do the lift correctly and safely.",
+   "note": "Machines and a cable stack only, for a gym where the free weights are taken or a day you want the weight guided. About 45 minutes: warm-up, the main work, then accessory work. Beginner: the simplest version of each movement, and every set stopped well before the last possible rep.",
+   "blocks": [
+    {
+     "name": "Workout",
+     "weeks": [
+      1
+     ],
+     "lighterWeek": null,
+     "days": [
+      {
+       "title": "Machines and Cables Only: Full Body",
+       "focus": "One lift for each big movement.",
+       "warmup": [
+        {
+         "exercise": "Inchworm",
+         "sets": 1,
+         "reps": "5",
+         "seconds": null,
+         "note": null
+        },
+        {
+         "exercise": "World's Greatest Stretch",
+         "sets": 1,
+         "reps": "3 each",
+         "seconds": null,
+         "note": "Move through it; no long holds."
+        },
+        {
+         "exercise": "Bodyweight Squat",
+         "sets": 1,
+         "reps": "10",
+         "seconds": null,
+         "note": null
+        },
+        {
+         "exercise": "Scapular Wall Slide",
+         "sets": 1,
+         "reps": "10",
+         "seconds": null,
+         "note": null
+        },
+        {
+         "exercise": "Glute Bridge",
+         "sets": 1,
+         "reps": "12",
+         "seconds": null,
+         "note": null
+        }
+       ],
+       "exercises": [
+        {
+         "exercise": "Leg Press",
+         "sets": 3,
+         "reps": "8-10",
+         "load": "Light to moderate: finish every set with 3 good reps left",
+         "rest": "90 s",
+         "note": "Before the first lift, do 1-2 lighter build-up sets of it.",
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Machine Chest Press",
+         "sets": 3,
+         "reps": "8-10",
+         "load": "Light to moderate: finish every set with 3 good reps left",
+         "rest": "90 s",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Seated Cable Row",
+         "sets": 3,
+         "reps": "8-10",
+         "load": "Light to moderate: 3 reps left at the end",
+         "rest": "90 s",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Back Extension",
+         "sets": 3,
+         "reps": "8-10",
+         "load": "Light to moderate: 3 reps left at the end",
+         "rest": "90 s",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Machine Shoulder Press",
+         "sets": 3,
+         "reps": "8-10",
+         "load": "Light to moderate: 3 reps left at the end",
+         "rest": "90 s",
+         "note": null,
+         "supersetWithNext": false
+        }
+       ],
+       "care": [],
+       "skillNotes": null
+      }
+     ]
+    }
+   ],
+   "positionLayers": {},
+   "girlsTeam": null,
+   "postSeason": null,
+   "evidence": []
+  },
+  {
+   "name": "Machines and Cables Only Full Body (Beginner, 60 min)",
+   "sport": null,
+   "seasonPhase": null,
+   "purposes": [],
+   "positions": [],
+   "joints": [],
+   "weeks": 1,
+   "daysPerWeek": 1,
+   "audience": "For anyone training on their own or filling a day. Load a lift once you can hold the weight and do the lift correctly and safely.",
+   "note": "Machines and a cable stack only, for a gym where the free weights are taken or a day you want the weight guided. About 60 minutes: warm-up, the main work, then a full block of accessory work. Beginner: the simplest version of each movement, and every set stopped well before the last possible rep.",
+   "blocks": [
+    {
+     "name": "Workout",
+     "weeks": [
+      1
+     ],
+     "lighterWeek": null,
+     "days": [
+      {
+       "title": "Machines and Cables Only: Full Body",
+       "focus": "One lift for each big movement.",
+       "warmup": [
+        {
+         "exercise": "Inchworm",
+         "sets": 1,
+         "reps": "5",
+         "seconds": null,
+         "note": null
+        },
+        {
+         "exercise": "World's Greatest Stretch",
+         "sets": 1,
+         "reps": "3 each",
+         "seconds": null,
+         "note": "Move through it; no long holds."
+        },
+        {
+         "exercise": "Bodyweight Squat",
+         "sets": 1,
+         "reps": "10",
+         "seconds": null,
+         "note": null
+        },
+        {
+         "exercise": "Scapular Wall Slide",
+         "sets": 1,
+         "reps": "10",
+         "seconds": null,
+         "note": null
+        },
+        {
+         "exercise": "Glute Bridge",
+         "sets": 1,
+         "reps": "12",
+         "seconds": null,
+         "note": null
+        }
+       ],
+       "exercises": [
+        {
+         "exercise": "Leg Press",
+         "sets": 3,
+         "reps": "8-10",
+         "load": "Light to moderate: finish every set with 3 good reps left",
+         "rest": "90 s",
+         "note": "Before the first lift, do 1-2 lighter build-up sets of it.",
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Machine Chest Press",
+         "sets": 3,
+         "reps": "8-10",
+         "load": "Light to moderate: finish every set with 3 good reps left",
+         "rest": "90 s",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Seated Cable Row",
+         "sets": 3,
+         "reps": "8-10",
+         "load": "Light to moderate: 3 reps left at the end",
+         "rest": "90 s",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Back Extension",
+         "sets": 3,
+         "reps": "8-10",
+         "load": "Light to moderate: 3 reps left at the end",
+         "rest": "90 s",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Machine Shoulder Press",
+         "sets": 3,
+         "reps": "8-10",
+         "load": "Light to moderate: 3 reps left at the end",
+         "rest": "90 s",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Lat Pulldown",
+         "sets": 3,
+         "reps": "8-10",
+         "load": "Light to moderate: 3 reps left at the end",
+         "rest": "90 s",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Cable Pallof Press",
+         "sets": 3,
+         "reps": "10-12 each side",
+         "load": "Light: smooth reps, 3 left at the end",
+         "rest": "60 s",
+         "note": null,
+         "supersetWithNext": false
+        }
+       ],
+       "care": [],
+       "skillNotes": null
+      }
+     ]
+    }
+   ],
+   "positionLayers": {},
+   "girlsTeam": null,
+   "postSeason": null,
+   "evidence": []
+  },
+  {
+   "name": "Machines and Cables Only Full Body (Intermediate, 20 min)",
+   "sport": null,
+   "seasonPhase": null,
+   "purposes": [],
+   "positions": [],
+   "joints": [],
+   "weeks": 1,
+   "daysPerWeek": 1,
+   "audience": "For anyone training on their own or filling a day. Load a lift once you can hold the weight and do the lift correctly and safely.",
+   "note": "Machines and a cable stack only, for a gym where the free weights are taken or a day you want the weight guided. About 20 minutes: a short warm-up, then four exercises done in pairs. Intermediate: harder versions and harder sets.",
+   "blocks": [
+    {
+     "name": "Workout",
+     "weeks": [
+      1
+     ],
+     "lighterWeek": null,
+     "days": [
+      {
+       "title": "Machines and Cables Only: Full Body",
+       "focus": "One lift for each big movement.",
+       "warmup": [
+        {
+         "exercise": "Inchworm",
+         "sets": 1,
+         "reps": "5",
+         "seconds": null,
+         "note": null
+        },
+        {
+         "exercise": "World's Greatest Stretch",
+         "sets": 1,
+         "reps": "3 each",
+         "seconds": null,
+         "note": "Move through it; no long holds."
+        },
+        {
+         "exercise": "Bodyweight Squat",
+         "sets": 1,
+         "reps": "10",
+         "seconds": null,
+         "note": null
+        }
+       ],
+       "exercises": [
+        {
+         "exercise": "Machine Hack Squat",
+         "sets": 3,
+         "reps": "5-8",
+         "load": "Moderate to heavy: finish with 2 reps left",
+         "rest": "0 s",
+         "note": "Before the first lift, do 1-2 lighter build-up sets of it.",
+         "supersetWithNext": true
+        },
+        {
+         "exercise": "Machine Chest Press",
+         "sets": 3,
+         "reps": "5-8",
+         "load": "Moderate to heavy: finish with 2 reps left",
+         "rest": "75 s",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Seated Cable Row",
+         "sets": 3,
+         "reps": "6-10",
+         "load": "Moderate: 2 reps left at the end",
+         "rest": "0 s",
+         "note": "Pair with the next exercise: one set of each, then rest.",
+         "supersetWithNext": true
+        },
+        {
+         "exercise": "Cable Pull-Through",
+         "sets": 3,
+         "reps": "6-10",
+         "load": "Moderate: 2 reps left at the end",
+         "rest": "60 s",
+         "note": null,
+         "supersetWithNext": false
+        }
+       ],
+       "care": [],
+       "skillNotes": null
+      }
+     ]
+    }
+   ],
+   "positionLayers": {},
+   "girlsTeam": null,
+   "postSeason": null,
+   "evidence": []
+  },
+  {
+   "name": "Machines and Cables Only Full Body (Intermediate, 45 min)",
+   "sport": null,
+   "seasonPhase": null,
+   "purposes": [],
+   "positions": [],
+   "joints": [],
+   "weeks": 1,
+   "daysPerWeek": 1,
+   "audience": "For anyone training on their own or filling a day. Load a lift once you can hold the weight and do the lift correctly and safely.",
+   "note": "Machines and a cable stack only, for a gym where the free weights are taken or a day you want the weight guided. About 45 minutes: warm-up, the main work, then accessory work. Intermediate: harder versions and harder sets.",
+   "blocks": [
+    {
+     "name": "Workout",
+     "weeks": [
+      1
+     ],
+     "lighterWeek": null,
+     "days": [
+      {
+       "title": "Machines and Cables Only: Full Body",
+       "focus": "One lift for each big movement.",
+       "warmup": [
+        {
+         "exercise": "Inchworm",
+         "sets": 1,
+         "reps": "5",
+         "seconds": null,
+         "note": null
+        },
+        {
+         "exercise": "World's Greatest Stretch",
+         "sets": 1,
+         "reps": "3 each",
+         "seconds": null,
+         "note": "Move through it; no long holds."
+        },
+        {
+         "exercise": "Bodyweight Squat",
+         "sets": 1,
+         "reps": "10",
+         "seconds": null,
+         "note": null
+        },
+        {
+         "exercise": "Scapular Wall Slide",
+         "sets": 1,
+         "reps": "10",
+         "seconds": null,
+         "note": null
+        },
+        {
+         "exercise": "Glute Bridge",
+         "sets": 1,
+         "reps": "12",
+         "seconds": null,
+         "note": null
+        }
+       ],
+       "exercises": [
+        {
+         "exercise": "Machine Hack Squat",
+         "sets": 4,
+         "reps": "5-8",
+         "load": "Moderate to heavy: finish with 2 reps left",
+         "rest": "2 min",
+         "note": "Before the first lift, do 1-2 lighter build-up sets of it.",
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Machine Chest Press",
+         "sets": 4,
+         "reps": "5-8",
+         "load": "Moderate to heavy: finish with 2 reps left",
+         "rest": "2 min",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Seated Cable Row",
+         "sets": 3,
+         "reps": "6-10",
+         "load": "Moderate: 2 reps left at the end",
+         "rest": "90 s",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Cable Pull-Through",
+         "sets": 3,
+         "reps": "6-10",
+         "load": "Moderate: 2 reps left at the end",
+         "rest": "90 s",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Machine Shoulder Press",
+         "sets": 3,
+         "reps": "6-10",
+         "load": "Moderate: 2 reps left at the end",
+         "rest": "90 s",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Lat Pulldown",
+         "sets": 3,
+         "reps": "6-10",
+         "load": "Moderate: 2 reps left at the end",
+         "rest": "90 s",
+         "note": null,
+         "supersetWithNext": false
+        }
+       ],
+       "care": [],
+       "skillNotes": null
+      }
+     ]
+    }
+   ],
+   "positionLayers": {},
+   "girlsTeam": null,
+   "postSeason": null,
+   "evidence": []
+  },
+  {
+   "name": "Machines and Cables Only Full Body (Intermediate, 60 min)",
+   "sport": null,
+   "seasonPhase": null,
+   "purposes": [],
+   "positions": [],
+   "joints": [],
+   "weeks": 1,
+   "daysPerWeek": 1,
+   "audience": "For anyone training on their own or filling a day. Load a lift once you can hold the weight and do the lift correctly and safely.",
+   "note": "Machines and a cable stack only, for a gym where the free weights are taken or a day you want the weight guided. About 60 minutes: warm-up, the main work, then a full block of accessory work. Intermediate: harder versions and harder sets.",
+   "blocks": [
+    {
+     "name": "Workout",
+     "weeks": [
+      1
+     ],
+     "lighterWeek": null,
+     "days": [
+      {
+       "title": "Machines and Cables Only: Full Body",
+       "focus": "One lift for each big movement.",
+       "warmup": [
+        {
+         "exercise": "Inchworm",
+         "sets": 1,
+         "reps": "5",
+         "seconds": null,
+         "note": null
+        },
+        {
+         "exercise": "World's Greatest Stretch",
+         "sets": 1,
+         "reps": "3 each",
+         "seconds": null,
+         "note": "Move through it; no long holds."
+        },
+        {
+         "exercise": "Bodyweight Squat",
+         "sets": 1,
+         "reps": "10",
+         "seconds": null,
+         "note": null
+        },
+        {
+         "exercise": "Scapular Wall Slide",
+         "sets": 1,
+         "reps": "10",
+         "seconds": null,
+         "note": null
+        },
+        {
+         "exercise": "Glute Bridge",
+         "sets": 1,
+         "reps": "12",
+         "seconds": null,
+         "note": null
+        }
+       ],
+       "exercises": [
+        {
+         "exercise": "Machine Hack Squat",
+         "sets": 4,
+         "reps": "5-8",
+         "load": "Moderate to heavy: finish with 2 reps left",
+         "rest": "2 min",
+         "note": "Before the first lift, do 1-2 lighter build-up sets of it.",
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Machine Chest Press",
+         "sets": 4,
+         "reps": "5-8",
+         "load": "Moderate to heavy: finish with 2 reps left",
+         "rest": "2 min",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Seated Cable Row",
+         "sets": 3,
+         "reps": "6-10",
+         "load": "Moderate: 2 reps left at the end",
+         "rest": "90 s",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Cable Pull-Through",
+         "sets": 3,
+         "reps": "6-10",
+         "load": "Moderate: 2 reps left at the end",
+         "rest": "90 s",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Machine Shoulder Press",
+         "sets": 3,
+         "reps": "6-10",
+         "load": "Moderate: 2 reps left at the end",
+         "rest": "90 s",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Lat Pulldown",
+         "sets": 3,
+         "reps": "6-10",
+         "load": "Moderate: 2 reps left at the end",
+         "rest": "90 s",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Cable Woodchop",
+         "sets": 3,
+         "reps": "8-12 each side",
+         "load": "Moderate: 2 reps left at the end",
+         "rest": "60 s",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Machine Hip Thrust",
+         "sets": 3,
+         "reps": "6-10",
+         "load": "Moderate: 2 reps left at the end",
+         "rest": "90 s",
+         "note": null,
+         "supersetWithNext": false
+        }
+       ],
+       "care": [],
+       "skillNotes": null
+      }
+     ]
+    }
+   ],
+   "positionLayers": {},
+   "girlsTeam": null,
+   "postSeason": null,
+   "evidence": []
+  },
+  {
+   "name": "Machines and Cables Only Full Body (Advanced, 20 min)",
+   "sport": null,
+   "seasonPhase": null,
+   "purposes": [],
+   "positions": [],
+   "joints": [],
+   "weeks": 1,
+   "daysPerWeek": 1,
+   "audience": "For anyone training on their own or filling a day. Load a lift once you can hold the weight and do the lift correctly and safely.",
+   "note": "Machines and a cable stack only, for a gym where the free weights are taken or a day you want the weight guided. About 20 minutes: a short warm-up, then four exercises done in pairs. Advanced: the hardest versions, with more work in each session.",
+   "blocks": [
+    {
+     "name": "Workout",
+     "weeks": [
+      1
+     ],
+     "lighterWeek": null,
+     "days": [
+      {
+       "title": "Machines and Cables Only: Full Body",
+       "focus": "One lift for each big movement.",
+       "warmup": [
+        {
+         "exercise": "Inchworm",
+         "sets": 1,
+         "reps": "5",
+         "seconds": null,
+         "note": null
+        },
+        {
+         "exercise": "World's Greatest Stretch",
+         "sets": 1,
+         "reps": "3 each",
+         "seconds": null,
+         "note": "Move through it; no long holds."
+        },
+        {
+         "exercise": "Bodyweight Squat",
+         "sets": 1,
+         "reps": "10",
+         "seconds": null,
+         "note": null
+        }
+       ],
+       "exercises": [
+        {
+         "exercise": "Belt Squat",
+         "sets": 3,
+         "reps": "3-6",
+         "load": "Heavy: finish with 1-2 reps left",
+         "rest": "0 s",
+         "note": "Before the first lift, do 1-2 lighter build-up sets of it.",
+         "supersetWithNext": true
+        },
+        {
+         "exercise": "Machine Single-Arm Chest Press",
+         "sets": 3,
+         "reps": "3-6 each side",
+         "load": "Heavy: finish with 1-2 reps left",
+         "rest": "75 s",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Cable Single-Arm Row",
+         "sets": 3,
+         "reps": "6-8 each side",
+         "load": "Moderate to heavy: 2 reps left at the end",
+         "rest": "0 s",
+         "note": "Pair with the next exercise: one set of each, then rest.",
+         "supersetWithNext": true
+        },
+        {
+         "exercise": "Glute Ham Raise",
+         "sets": 3,
+         "reps": "6-8",
+         "load": "Moderate to heavy: 2 reps left at the end",
+         "rest": "60 s",
+         "note": null,
+         "supersetWithNext": false
+        }
+       ],
+       "care": [],
+       "skillNotes": null
+      }
+     ]
+    }
+   ],
+   "positionLayers": {},
+   "girlsTeam": null,
+   "postSeason": null,
+   "evidence": []
+  },
+  {
+   "name": "Machines and Cables Only Full Body (Advanced, 45 min)",
+   "sport": null,
+   "seasonPhase": null,
+   "purposes": [],
+   "positions": [],
+   "joints": [],
+   "weeks": 1,
+   "daysPerWeek": 1,
+   "audience": "For anyone training on their own or filling a day. Load a lift once you can hold the weight and do the lift correctly and safely.",
+   "note": "Machines and a cable stack only, for a gym where the free weights are taken or a day you want the weight guided. About 45 minutes: warm-up, the main work, then accessory work. Advanced: the hardest versions, with more work in each session.",
+   "blocks": [
+    {
+     "name": "Workout",
+     "weeks": [
+      1
+     ],
+     "lighterWeek": null,
+     "days": [
+      {
+       "title": "Machines and Cables Only: Full Body",
+       "focus": "One lift for each big movement.",
+       "warmup": [
+        {
+         "exercise": "Inchworm",
+         "sets": 1,
+         "reps": "5",
+         "seconds": null,
+         "note": null
+        },
+        {
+         "exercise": "World's Greatest Stretch",
+         "sets": 1,
+         "reps": "3 each",
+         "seconds": null,
+         "note": "Move through it; no long holds."
+        },
+        {
+         "exercise": "Bodyweight Squat",
+         "sets": 1,
+         "reps": "10",
+         "seconds": null,
+         "note": null
+        },
+        {
+         "exercise": "Scapular Wall Slide",
+         "sets": 1,
+         "reps": "10",
+         "seconds": null,
+         "note": null
+        },
+        {
+         "exercise": "Glute Bridge",
+         "sets": 1,
+         "reps": "12",
+         "seconds": null,
+         "note": null
+        }
+       ],
+       "exercises": [
+        {
+         "exercise": "Belt Squat",
+         "sets": 4,
+         "reps": "3-6",
+         "load": "Heavy: finish with 1-2 reps left",
+         "rest": "3 min",
+         "note": "Before the first lift, do 1-2 lighter build-up sets of it.",
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Machine Single-Arm Chest Press",
+         "sets": 4,
+         "reps": "3-6 each side",
+         "load": "Heavy: finish with 1-2 reps left",
+         "rest": "3 min",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Cable Single-Arm Row",
+         "sets": 3,
+         "reps": "6-8 each side",
+         "load": "Moderate to heavy: 2 reps left at the end",
+         "rest": "90 s",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Glute Ham Raise",
+         "sets": 3,
+         "reps": "6-8",
+         "load": "Moderate to heavy: 2 reps left at the end",
+         "rest": "90 s",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Machine Single-Arm Shoulder Press",
+         "sets": 3,
+         "reps": "6-8 each side",
+         "load": "Moderate to heavy: 2 reps left at the end",
+         "rest": "90 s",
+         "note": null,
+         "supersetWithNext": false
+        }
+       ],
+       "care": [],
+       "skillNotes": null
+      }
+     ]
+    }
+   ],
+   "positionLayers": {},
+   "girlsTeam": null,
+   "postSeason": null,
+   "evidence": []
+  },
+  {
+   "name": "Machines and Cables Only Full Body (Advanced, 60 min)",
+   "sport": null,
+   "seasonPhase": null,
+   "purposes": [],
+   "positions": [],
+   "joints": [],
+   "weeks": 1,
+   "daysPerWeek": 1,
+   "audience": "For anyone training on their own or filling a day. Load a lift once you can hold the weight and do the lift correctly and safely.",
+   "note": "Machines and a cable stack only, for a gym where the free weights are taken or a day you want the weight guided. About 60 minutes: warm-up, the main work, then a full block of accessory work. Advanced: the hardest versions, with more work in each session.",
+   "blocks": [
+    {
+     "name": "Workout",
+     "weeks": [
+      1
+     ],
+     "lighterWeek": null,
+     "days": [
+      {
+       "title": "Machines and Cables Only: Full Body",
+       "focus": "One lift for each big movement.",
+       "warmup": [
+        {
+         "exercise": "Inchworm",
+         "sets": 1,
+         "reps": "5",
+         "seconds": null,
+         "note": null
+        },
+        {
+         "exercise": "World's Greatest Stretch",
+         "sets": 1,
+         "reps": "3 each",
+         "seconds": null,
+         "note": "Move through it; no long holds."
+        },
+        {
+         "exercise": "Bodyweight Squat",
+         "sets": 1,
+         "reps": "10",
+         "seconds": null,
+         "note": null
+        },
+        {
+         "exercise": "Scapular Wall Slide",
+         "sets": 1,
+         "reps": "10",
+         "seconds": null,
+         "note": null
+        },
+        {
+         "exercise": "Glute Bridge",
+         "sets": 1,
+         "reps": "12",
+         "seconds": null,
+         "note": null
+        }
+       ],
+       "exercises": [
+        {
+         "exercise": "Belt Squat",
+         "sets": 4,
+         "reps": "3-6",
+         "load": "Heavy: finish with 1-2 reps left",
+         "rest": "3 min",
+         "note": "Before the first lift, do 1-2 lighter build-up sets of it.",
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Machine Single-Arm Chest Press",
+         "sets": 4,
+         "reps": "3-6 each side",
+         "load": "Heavy: finish with 1-2 reps left",
+         "rest": "3 min",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Cable Single-Arm Row",
+         "sets": 3,
+         "reps": "6-8 each side",
+         "load": "Moderate to heavy: 2 reps left at the end",
+         "rest": "90 s",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Glute Ham Raise",
+         "sets": 3,
+         "reps": "6-8",
+         "load": "Moderate to heavy: 2 reps left at the end",
+         "rest": "90 s",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Machine Single-Arm Shoulder Press",
+         "sets": 3,
+         "reps": "6-8 each side",
+         "load": "Moderate to heavy: 2 reps left at the end",
+         "rest": "90 s",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Lat Pulldown",
+         "sets": 3,
+         "reps": "6-8",
+         "load": "Moderate to heavy: 2 reps left at the end",
+         "rest": "90 s",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Cable Half-Kneeling Lift",
+         "sets": 3,
+         "reps": "8-12 each side",
+         "load": "Moderate: 1-2 reps left; slow on the way down",
+         "rest": "60 s",
+         "note": null,
+         "supersetWithNext": false
+        }
+       ],
+       "care": [],
+       "skillNotes": null
+      }
+     ]
+    }
+   ],
+   "positionLayers": {},
+   "girlsTeam": null,
+   "postSeason": null,
+   "evidence": []
+  },
+  {
+   "name": "Machines and Cables Only Upper Body (Beginner, 20 min)",
+   "sport": null,
+   "seasonPhase": null,
+   "purposes": [],
+   "positions": [],
+   "joints": [],
+   "weeks": 1,
+   "daysPerWeek": 1,
+   "audience": "For anyone training on their own or filling a day. Load a lift once you can hold the weight and do the lift correctly and safely.",
+   "note": "Machines and a cable stack only, for a gym where the free weights are taken or a day you want the weight guided. About 20 minutes: a short warm-up, then four exercises done in pairs. Beginner: the simplest version of each movement, and every set stopped well before the last possible rep.",
+   "blocks": [
+    {
+     "name": "Workout",
+     "weeks": [
+      1
+     ],
+     "lighterWeek": null,
+     "days": [
+      {
+       "title": "Machines and Cables Only: Upper Body",
+       "focus": "Pressing and pulling, balanced.",
+       "warmup": [
+        {
+         "exercise": "Shoulder CARs",
+         "sets": 1,
+         "reps": "5 each side",
+         "seconds": null,
+         "note": "Slow, big circles."
+        },
+        {
+         "exercise": "Scapular Wall Slide",
+         "sets": 1,
+         "reps": "10",
+         "seconds": null,
+         "note": null
+        },
+        {
+         "exercise": "Inchworm",
+         "sets": 1,
+         "reps": "5",
+         "seconds": null,
+         "note": null
+        }
+       ],
+       "exercises": [
+        {
+         "exercise": "Machine Chest Press",
+         "sets": 3,
+         "reps": "8-10",
+         "load": "Light to moderate: finish every set with 3 good reps left",
+         "rest": "0 s",
+         "note": "Before the first lift, do 1-2 lighter build-up sets of it.",
+         "supersetWithNext": true
+        },
+        {
+         "exercise": "Seated Cable Row",
+         "sets": 3,
+         "reps": "8-10",
+         "load": "Light to moderate: finish every set with 3 good reps left",
+         "rest": "75 s",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Machine Shoulder Press",
+         "sets": 3,
+         "reps": "8-10",
+         "load": "Light to moderate: 3 reps left at the end",
+         "rest": "0 s",
+         "note": "Pair with the next exercise: one set of each, then rest.",
+         "supersetWithNext": true
+        },
+        {
+         "exercise": "Lat Pulldown",
+         "sets": 3,
+         "reps": "8-10",
+         "load": "Light to moderate: 3 reps left at the end",
+         "rest": "60 s",
+         "note": null,
+         "supersetWithNext": false
+        }
+       ],
+       "care": [],
+       "skillNotes": null
+      }
+     ]
+    }
+   ],
+   "positionLayers": {},
+   "girlsTeam": null,
+   "postSeason": null,
+   "evidence": []
+  },
+  {
+   "name": "Machines and Cables Only Upper Body (Beginner, 45 min)",
+   "sport": null,
+   "seasonPhase": null,
+   "purposes": [],
+   "positions": [],
+   "joints": [],
+   "weeks": 1,
+   "daysPerWeek": 1,
+   "audience": "For anyone training on their own or filling a day. Load a lift once you can hold the weight and do the lift correctly and safely.",
+   "note": "Machines and a cable stack only, for a gym where the free weights are taken or a day you want the weight guided. About 45 minutes: warm-up, the main work, then accessory work. Beginner: the simplest version of each movement, and every set stopped well before the last possible rep.",
+   "blocks": [
+    {
+     "name": "Workout",
+     "weeks": [
+      1
+     ],
+     "lighterWeek": null,
+     "days": [
+      {
+       "title": "Machines and Cables Only: Upper Body",
+       "focus": "Pressing and pulling, balanced.",
+       "warmup": [
+        {
+         "exercise": "Shoulder CARs",
+         "sets": 1,
+         "reps": "5 each side",
+         "seconds": null,
+         "note": "Slow, big circles."
+        },
+        {
+         "exercise": "Scapular Wall Slide",
+         "sets": 1,
+         "reps": "10",
+         "seconds": null,
+         "note": null
+        },
+        {
+         "exercise": "Inchworm",
+         "sets": 1,
+         "reps": "5",
+         "seconds": null,
+         "note": null
+        },
+        {
+         "exercise": "Push-Up (Incline)",
+         "sets": 1,
+         "reps": "8",
+         "seconds": null,
+         "note": "Easy reps to get the shoulders and elbows warm."
+        },
+        {
+         "exercise": "Cat-Cow",
+         "sets": 1,
+         "reps": "8",
+         "seconds": null,
+         "note": null
+        }
+       ],
+       "exercises": [
+        {
+         "exercise": "Machine Chest Press",
+         "sets": 3,
+         "reps": "8-10",
+         "load": "Light to moderate: finish every set with 3 good reps left",
+         "rest": "90 s",
+         "note": "Before the first lift, do 1-2 lighter build-up sets of it.",
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Seated Cable Row",
+         "sets": 3,
+         "reps": "8-10",
+         "load": "Light to moderate: finish every set with 3 good reps left",
+         "rest": "90 s",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Machine Shoulder Press",
+         "sets": 3,
+         "reps": "8-10",
+         "load": "Light to moderate: 3 reps left at the end",
+         "rest": "90 s",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Lat Pulldown",
+         "sets": 3,
+         "reps": "8-10",
+         "load": "Light to moderate: 3 reps left at the end",
+         "rest": "90 s",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Face Pull",
+         "sets": 3,
+         "reps": "15",
+         "load": "Bodyweight",
+         "rest": "75 s",
+         "note": null,
+         "supersetWithNext": false
+        }
+       ],
+       "care": [],
+       "skillNotes": null
+      }
+     ]
+    }
+   ],
+   "positionLayers": {},
+   "girlsTeam": null,
+   "postSeason": null,
+   "evidence": []
+  },
+  {
+   "name": "Machines and Cables Only Upper Body (Beginner, 60 min)",
+   "sport": null,
+   "seasonPhase": null,
+   "purposes": [],
+   "positions": [],
+   "joints": [],
+   "weeks": 1,
+   "daysPerWeek": 1,
+   "audience": "For anyone training on their own or filling a day. Load a lift once you can hold the weight and do the lift correctly and safely.",
+   "note": "Machines and a cable stack only, for a gym where the free weights are taken or a day you want the weight guided. About 60 minutes: warm-up, the main work, then a full block of accessory work. Beginner: the simplest version of each movement, and every set stopped well before the last possible rep.",
+   "blocks": [
+    {
+     "name": "Workout",
+     "weeks": [
+      1
+     ],
+     "lighterWeek": null,
+     "days": [
+      {
+       "title": "Machines and Cables Only: Upper Body",
+       "focus": "Pressing and pulling, balanced.",
+       "warmup": [
+        {
+         "exercise": "Shoulder CARs",
+         "sets": 1,
+         "reps": "5 each side",
+         "seconds": null,
+         "note": "Slow, big circles."
+        },
+        {
+         "exercise": "Scapular Wall Slide",
+         "sets": 1,
+         "reps": "10",
+         "seconds": null,
+         "note": null
+        },
+        {
+         "exercise": "Inchworm",
+         "sets": 1,
+         "reps": "5",
+         "seconds": null,
+         "note": null
+        },
+        {
+         "exercise": "Push-Up (Incline)",
+         "sets": 1,
+         "reps": "8",
+         "seconds": null,
+         "note": "Easy reps to get the shoulders and elbows warm."
+        },
+        {
+         "exercise": "Cat-Cow",
+         "sets": 1,
+         "reps": "8",
+         "seconds": null,
+         "note": null
+        }
+       ],
+       "exercises": [
+        {
+         "exercise": "Machine Chest Press",
+         "sets": 3,
+         "reps": "8-10",
+         "load": "Light to moderate: finish every set with 3 good reps left",
+         "rest": "90 s",
+         "note": "Before the first lift, do 1-2 lighter build-up sets of it.",
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Seated Cable Row",
+         "sets": 3,
+         "reps": "8-10",
+         "load": "Light to moderate: finish every set with 3 good reps left",
+         "rest": "90 s",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Machine Shoulder Press",
+         "sets": 3,
+         "reps": "8-10",
+         "load": "Light to moderate: 3 reps left at the end",
+         "rest": "90 s",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Lat Pulldown",
+         "sets": 3,
+         "reps": "8-10",
+         "load": "Light to moderate: 3 reps left at the end",
+         "rest": "90 s",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Face Pull",
+         "sets": 3,
+         "reps": "15",
+         "load": "Bodyweight",
+         "rest": "75 s",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Tricep Rope Pushdown",
+         "sets": 3,
+         "reps": "10-12",
+         "load": "Light: smooth reps, 3 left at the end",
+         "rest": "60 s",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Machine Chest Fly",
+         "sets": 3,
+         "reps": "10-12",
+         "load": "Light: smooth reps, 3 left at the end",
+         "rest": "60 s",
+         "note": null,
+         "supersetWithNext": false
+        }
+       ],
+       "care": [],
+       "skillNotes": null
+      }
+     ]
+    }
+   ],
+   "positionLayers": {},
+   "girlsTeam": null,
+   "postSeason": null,
+   "evidence": []
+  },
+  {
+   "name": "Machines and Cables Only Upper Body (Intermediate, 20 min)",
+   "sport": null,
+   "seasonPhase": null,
+   "purposes": [],
+   "positions": [],
+   "joints": [],
+   "weeks": 1,
+   "daysPerWeek": 1,
+   "audience": "For anyone training on their own or filling a day. Load a lift once you can hold the weight and do the lift correctly and safely.",
+   "note": "Machines and a cable stack only, for a gym where the free weights are taken or a day you want the weight guided. About 20 minutes: a short warm-up, then four exercises done in pairs. Intermediate: harder versions and harder sets.",
+   "blocks": [
+    {
+     "name": "Workout",
+     "weeks": [
+      1
+     ],
+     "lighterWeek": null,
+     "days": [
+      {
+       "title": "Machines and Cables Only: Upper Body",
+       "focus": "Pressing and pulling, balanced.",
+       "warmup": [
+        {
+         "exercise": "Shoulder CARs",
+         "sets": 1,
+         "reps": "5 each side",
+         "seconds": null,
+         "note": "Slow, big circles."
+        },
+        {
+         "exercise": "Scapular Wall Slide",
+         "sets": 1,
+         "reps": "10",
+         "seconds": null,
+         "note": null
+        },
+        {
+         "exercise": "Inchworm",
+         "sets": 1,
+         "reps": "5",
+         "seconds": null,
+         "note": null
+        }
+       ],
+       "exercises": [
+        {
+         "exercise": "Machine Chest Press",
+         "sets": 3,
+         "reps": "5-8",
+         "load": "Moderate to heavy: finish with 2 reps left",
+         "rest": "0 s",
+         "note": "Before the first lift, do 1-2 lighter build-up sets of it.",
+         "supersetWithNext": true
+        },
+        {
+         "exercise": "Seated Cable Row",
+         "sets": 3,
+         "reps": "5-8",
+         "load": "Moderate to heavy: finish with 2 reps left",
+         "rest": "75 s",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Machine Shoulder Press",
+         "sets": 3,
+         "reps": "6-10",
+         "load": "Moderate: 2 reps left at the end",
+         "rest": "0 s",
+         "note": "Pair with the next exercise: one set of each, then rest.",
+         "supersetWithNext": true
+        },
+        {
+         "exercise": "Lat Pulldown",
+         "sets": 3,
+         "reps": "6-10",
+         "load": "Moderate: 2 reps left at the end",
+         "rest": "60 s",
+         "note": null,
+         "supersetWithNext": false
+        }
+       ],
+       "care": [],
+       "skillNotes": null
+      }
+     ]
+    }
+   ],
+   "positionLayers": {},
+   "girlsTeam": null,
+   "postSeason": null,
+   "evidence": []
+  },
+  {
+   "name": "Machines and Cables Only Upper Body (Intermediate, 45 min)",
+   "sport": null,
+   "seasonPhase": null,
+   "purposes": [],
+   "positions": [],
+   "joints": [],
+   "weeks": 1,
+   "daysPerWeek": 1,
+   "audience": "For anyone training on their own or filling a day. Load a lift once you can hold the weight and do the lift correctly and safely.",
+   "note": "Machines and a cable stack only, for a gym where the free weights are taken or a day you want the weight guided. About 45 minutes: warm-up, the main work, then accessory work. Intermediate: harder versions and harder sets.",
+   "blocks": [
+    {
+     "name": "Workout",
+     "weeks": [
+      1
+     ],
+     "lighterWeek": null,
+     "days": [
+      {
+       "title": "Machines and Cables Only: Upper Body",
+       "focus": "Pressing and pulling, balanced.",
+       "warmup": [
+        {
+         "exercise": "Shoulder CARs",
+         "sets": 1,
+         "reps": "5 each side",
+         "seconds": null,
+         "note": "Slow, big circles."
+        },
+        {
+         "exercise": "Scapular Wall Slide",
+         "sets": 1,
+         "reps": "10",
+         "seconds": null,
+         "note": null
+        },
+        {
+         "exercise": "Inchworm",
+         "sets": 1,
+         "reps": "5",
+         "seconds": null,
+         "note": null
+        },
+        {
+         "exercise": "Push-Up (Incline)",
+         "sets": 1,
+         "reps": "8",
+         "seconds": null,
+         "note": "Easy reps to get the shoulders and elbows warm."
+        },
+        {
+         "exercise": "Cat-Cow",
+         "sets": 1,
+         "reps": "8",
+         "seconds": null,
+         "note": null
+        }
+       ],
+       "exercises": [
+        {
+         "exercise": "Machine Chest Press",
+         "sets": 4,
+         "reps": "5-8",
+         "load": "Moderate to heavy: finish with 2 reps left",
+         "rest": "2 min",
+         "note": "Before the first lift, do 1-2 lighter build-up sets of it.",
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Seated Cable Row",
+         "sets": 4,
+         "reps": "5-8",
+         "load": "Moderate to heavy: finish with 2 reps left",
+         "rest": "2 min",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Machine Shoulder Press",
+         "sets": 3,
+         "reps": "6-10",
+         "load": "Moderate: 2 reps left at the end",
+         "rest": "90 s",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Lat Pulldown",
+         "sets": 3,
+         "reps": "6-10",
+         "load": "Moderate: 2 reps left at the end",
+         "rest": "90 s",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Face Pull",
+         "sets": 3,
+         "reps": "15",
+         "load": "Bodyweight",
+         "rest": "75 s",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Tricep Rope Pushdown",
+         "sets": 3,
+         "reps": "8-12",
+         "load": "Moderate: 2 reps left at the end",
+         "rest": "60 s",
+         "note": null,
+         "supersetWithNext": false
+        }
+       ],
+       "care": [],
+       "skillNotes": null
+      }
+     ]
+    }
+   ],
+   "positionLayers": {},
+   "girlsTeam": null,
+   "postSeason": null,
+   "evidence": []
+  },
+  {
+   "name": "Machines and Cables Only Upper Body (Intermediate, 60 min)",
+   "sport": null,
+   "seasonPhase": null,
+   "purposes": [],
+   "positions": [],
+   "joints": [],
+   "weeks": 1,
+   "daysPerWeek": 1,
+   "audience": "For anyone training on their own or filling a day. Load a lift once you can hold the weight and do the lift correctly and safely.",
+   "note": "Machines and a cable stack only, for a gym where the free weights are taken or a day you want the weight guided. About 60 minutes: warm-up, the main work, then a full block of accessory work. Intermediate: harder versions and harder sets.",
+   "blocks": [
+    {
+     "name": "Workout",
+     "weeks": [
+      1
+     ],
+     "lighterWeek": null,
+     "days": [
+      {
+       "title": "Machines and Cables Only: Upper Body",
+       "focus": "Pressing and pulling, balanced.",
+       "warmup": [
+        {
+         "exercise": "Shoulder CARs",
+         "sets": 1,
+         "reps": "5 each side",
+         "seconds": null,
+         "note": "Slow, big circles."
+        },
+        {
+         "exercise": "Scapular Wall Slide",
+         "sets": 1,
+         "reps": "10",
+         "seconds": null,
+         "note": null
+        },
+        {
+         "exercise": "Inchworm",
+         "sets": 1,
+         "reps": "5",
+         "seconds": null,
+         "note": null
+        },
+        {
+         "exercise": "Push-Up (Incline)",
+         "sets": 1,
+         "reps": "8",
+         "seconds": null,
+         "note": "Easy reps to get the shoulders and elbows warm."
+        },
+        {
+         "exercise": "Cat-Cow",
+         "sets": 1,
+         "reps": "8",
+         "seconds": null,
+         "note": null
+        }
+       ],
+       "exercises": [
+        {
+         "exercise": "Machine Chest Press",
+         "sets": 4,
+         "reps": "5-8",
+         "load": "Moderate to heavy: finish with 2 reps left",
+         "rest": "2 min",
+         "note": "Before the first lift, do 1-2 lighter build-up sets of it.",
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Seated Cable Row",
+         "sets": 4,
+         "reps": "5-8",
+         "load": "Moderate to heavy: finish with 2 reps left",
+         "rest": "2 min",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Machine Shoulder Press",
+         "sets": 3,
+         "reps": "6-10",
+         "load": "Moderate: 2 reps left at the end",
+         "rest": "90 s",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Lat Pulldown",
+         "sets": 3,
+         "reps": "6-10",
+         "load": "Moderate: 2 reps left at the end",
+         "rest": "90 s",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Face Pull",
+         "sets": 3,
+         "reps": "15",
+         "load": "Bodyweight",
+         "rest": "75 s",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Tricep Rope Pushdown",
+         "sets": 3,
+         "reps": "8-12",
+         "load": "Moderate: 2 reps left at the end",
+         "rest": "60 s",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Cable Fly",
+         "sets": 3,
+         "reps": "8-12",
+         "load": "Moderate: 2 reps left at the end",
+         "rest": "60 s",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Cable Curl",
+         "sets": 3,
+         "reps": "8-12",
+         "load": "Moderate: 2 reps left at the end",
+         "rest": "60 s",
+         "note": null,
+         "supersetWithNext": false
+        }
+       ],
+       "care": [],
+       "skillNotes": null
+      }
+     ]
+    }
+   ],
+   "positionLayers": {},
+   "girlsTeam": null,
+   "postSeason": null,
+   "evidence": []
+  },
+  {
+   "name": "Machines and Cables Only Upper Body (Advanced, 20 min)",
+   "sport": null,
+   "seasonPhase": null,
+   "purposes": [],
+   "positions": [],
+   "joints": [],
+   "weeks": 1,
+   "daysPerWeek": 1,
+   "audience": "For anyone training on their own or filling a day. Load a lift once you can hold the weight and do the lift correctly and safely.",
+   "note": "Machines and a cable stack only, for a gym where the free weights are taken or a day you want the weight guided. About 20 minutes: a short warm-up, then four exercises done in pairs. Advanced: the hardest versions, with more work in each session.",
+   "blocks": [
+    {
+     "name": "Workout",
+     "weeks": [
+      1
+     ],
+     "lighterWeek": null,
+     "days": [
+      {
+       "title": "Machines and Cables Only: Upper Body",
+       "focus": "Pressing and pulling, balanced.",
+       "warmup": [
+        {
+         "exercise": "Shoulder CARs",
+         "sets": 1,
+         "reps": "5 each side",
+         "seconds": null,
+         "note": "Slow, big circles."
+        },
+        {
+         "exercise": "Scapular Wall Slide",
+         "sets": 1,
+         "reps": "10",
+         "seconds": null,
+         "note": null
+        },
+        {
+         "exercise": "Inchworm",
+         "sets": 1,
+         "reps": "5",
+         "seconds": null,
+         "note": null
+        }
+       ],
+       "exercises": [
+        {
+         "exercise": "Machine Single-Arm Chest Press",
+         "sets": 3,
+         "reps": "3-6 each side",
+         "load": "Heavy: finish with 1-2 reps left",
+         "rest": "0 s",
+         "note": "Before the first lift, do 1-2 lighter build-up sets of it.",
+         "supersetWithNext": true
+        },
+        {
+         "exercise": "Cable Single-Arm Row",
+         "sets": 3,
+         "reps": "3-6 each side",
+         "load": "Heavy: finish with 1-2 reps left",
+         "rest": "75 s",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Machine Single-Arm Shoulder Press",
+         "sets": 3,
+         "reps": "6-8 each side",
+         "load": "Moderate to heavy: 2 reps left at the end",
+         "rest": "0 s",
+         "note": "Pair with the next exercise: one set of each, then rest.",
+         "supersetWithNext": true
+        },
+        {
+         "exercise": "Lat Pulldown",
+         "sets": 3,
+         "reps": "6-8",
+         "load": "Moderate to heavy: 2 reps left at the end",
+         "rest": "60 s",
+         "note": null,
+         "supersetWithNext": false
+        }
+       ],
+       "care": [],
+       "skillNotes": null
+      }
+     ]
+    }
+   ],
+   "positionLayers": {},
+   "girlsTeam": null,
+   "postSeason": null,
+   "evidence": []
+  },
+  {
+   "name": "Machines and Cables Only Upper Body (Advanced, 45 min)",
+   "sport": null,
+   "seasonPhase": null,
+   "purposes": [],
+   "positions": [],
+   "joints": [],
+   "weeks": 1,
+   "daysPerWeek": 1,
+   "audience": "For anyone training on their own or filling a day. Load a lift once you can hold the weight and do the lift correctly and safely.",
+   "note": "Machines and a cable stack only, for a gym where the free weights are taken or a day you want the weight guided. About 45 minutes: warm-up, the main work, then accessory work. Advanced: the hardest versions, with more work in each session.",
+   "blocks": [
+    {
+     "name": "Workout",
+     "weeks": [
+      1
+     ],
+     "lighterWeek": null,
+     "days": [
+      {
+       "title": "Machines and Cables Only: Upper Body",
+       "focus": "Pressing and pulling, balanced.",
+       "warmup": [
+        {
+         "exercise": "Shoulder CARs",
+         "sets": 1,
+         "reps": "5 each side",
+         "seconds": null,
+         "note": "Slow, big circles."
+        },
+        {
+         "exercise": "Scapular Wall Slide",
+         "sets": 1,
+         "reps": "10",
+         "seconds": null,
+         "note": null
+        },
+        {
+         "exercise": "Inchworm",
+         "sets": 1,
+         "reps": "5",
+         "seconds": null,
+         "note": null
+        },
+        {
+         "exercise": "Push-Up (Incline)",
+         "sets": 1,
+         "reps": "8",
+         "seconds": null,
+         "note": "Easy reps to get the shoulders and elbows warm."
+        },
+        {
+         "exercise": "Cat-Cow",
+         "sets": 1,
+         "reps": "8",
+         "seconds": null,
+         "note": null
+        }
+       ],
+       "exercises": [
+        {
+         "exercise": "Machine Single-Arm Chest Press",
+         "sets": 4,
+         "reps": "3-6 each side",
+         "load": "Heavy: finish with 1-2 reps left",
+         "rest": "3 min",
+         "note": "Before the first lift, do 1-2 lighter build-up sets of it.",
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Cable Single-Arm Row",
+         "sets": 4,
+         "reps": "3-6 each side",
+         "load": "Heavy: finish with 1-2 reps left",
+         "rest": "3 min",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Machine Single-Arm Shoulder Press",
+         "sets": 3,
+         "reps": "6-8 each side",
+         "load": "Moderate to heavy: 2 reps left at the end",
+         "rest": "90 s",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Lat Pulldown",
+         "sets": 3,
+         "reps": "6-8",
+         "load": "Moderate to heavy: 2 reps left at the end",
+         "rest": "90 s",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Face Pull",
+         "sets": 3,
+         "reps": "15-20",
+         "load": "Bodyweight",
+         "rest": "75 s",
+         "note": null,
+         "supersetWithNext": false
+        }
+       ],
+       "care": [],
+       "skillNotes": null
+      }
+     ]
+    }
+   ],
+   "positionLayers": {},
+   "girlsTeam": null,
+   "postSeason": null,
+   "evidence": []
+  },
+  {
+   "name": "Machines and Cables Only Upper Body (Advanced, 60 min)",
+   "sport": null,
+   "seasonPhase": null,
+   "purposes": [],
+   "positions": [],
+   "joints": [],
+   "weeks": 1,
+   "daysPerWeek": 1,
+   "audience": "For anyone training on their own or filling a day. Load a lift once you can hold the weight and do the lift correctly and safely.",
+   "note": "Machines and a cable stack only, for a gym where the free weights are taken or a day you want the weight guided. About 60 minutes: warm-up, the main work, then a full block of accessory work. Advanced: the hardest versions, with more work in each session.",
+   "blocks": [
+    {
+     "name": "Workout",
+     "weeks": [
+      1
+     ],
+     "lighterWeek": null,
+     "days": [
+      {
+       "title": "Machines and Cables Only: Upper Body",
+       "focus": "Pressing and pulling, balanced.",
+       "warmup": [
+        {
+         "exercise": "Shoulder CARs",
+         "sets": 1,
+         "reps": "5 each side",
+         "seconds": null,
+         "note": "Slow, big circles."
+        },
+        {
+         "exercise": "Scapular Wall Slide",
+         "sets": 1,
+         "reps": "10",
+         "seconds": null,
+         "note": null
+        },
+        {
+         "exercise": "Inchworm",
+         "sets": 1,
+         "reps": "5",
+         "seconds": null,
+         "note": null
+        },
+        {
+         "exercise": "Push-Up (Incline)",
+         "sets": 1,
+         "reps": "8",
+         "seconds": null,
+         "note": "Easy reps to get the shoulders and elbows warm."
+        },
+        {
+         "exercise": "Cat-Cow",
+         "sets": 1,
+         "reps": "8",
+         "seconds": null,
+         "note": null
+        }
+       ],
+       "exercises": [
+        {
+         "exercise": "Machine Single-Arm Chest Press",
+         "sets": 4,
+         "reps": "3-6 each side",
+         "load": "Heavy: finish with 1-2 reps left",
+         "rest": "3 min",
+         "note": "Before the first lift, do 1-2 lighter build-up sets of it.",
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Cable Single-Arm Row",
+         "sets": 4,
+         "reps": "3-6 each side",
+         "load": "Heavy: finish with 1-2 reps left",
+         "rest": "3 min",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Machine Single-Arm Shoulder Press",
+         "sets": 3,
+         "reps": "6-8 each side",
+         "load": "Moderate to heavy: 2 reps left at the end",
+         "rest": "90 s",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Lat Pulldown",
+         "sets": 3,
+         "reps": "6-8",
+         "load": "Moderate to heavy: 2 reps left at the end",
+         "rest": "90 s",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Face Pull",
+         "sets": 3,
+         "reps": "15-20",
+         "load": "Bodyweight",
+         "rest": "75 s",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Tricep Rope Pushdown",
+         "sets": 3,
+         "reps": "8-12",
+         "load": "Moderate: 1-2 reps left; slow on the way down",
+         "rest": "60 s",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Cable Fly",
+         "sets": 3,
+         "reps": "8-12",
+         "load": "Moderate: 1-2 reps left; slow on the way down",
+         "rest": "60 s",
+         "note": null,
+         "supersetWithNext": false
+        }
+       ],
+       "care": [],
+       "skillNotes": null
+      }
+     ]
+    }
+   ],
+   "positionLayers": {},
+   "girlsTeam": null,
+   "postSeason": null,
+   "evidence": []
+  },
+  {
+   "name": "Machines and Cables Only Lower Body (Beginner, 20 min)",
+   "sport": null,
+   "seasonPhase": null,
+   "purposes": [],
+   "positions": [],
+   "joints": [],
+   "weeks": 1,
+   "daysPerWeek": 1,
+   "audience": "For anyone training on their own or filling a day. Load a lift once you can hold the weight and do the lift correctly and safely.",
+   "note": "Machines and a cable stack only, for a gym where the free weights are taken or a day you want the weight guided. About 20 minutes: a short warm-up, then four exercises done in pairs. Beginner: the simplest version of each movement, and every set stopped well before the last possible rep.",
+   "blocks": [
+    {
+     "name": "Workout",
+     "weeks": [
+      1
+     ],
+     "lighterWeek": null,
+     "days": [
+      {
+       "title": "Machines and Cables Only: Lower Body",
+       "focus": "Squat, hinge and single-leg work.",
+       "warmup": [
+        {
+         "exercise": "Leg Swings (Front-Back and Side)",
+         "sets": 1,
+         "reps": "10 each",
+         "seconds": null,
+         "note": null
+        },
+        {
+         "exercise": "World's Greatest Stretch",
+         "sets": 1,
+         "reps": "3 each",
+         "seconds": null,
+         "note": "Move through it; no long holds."
+        },
+        {
+         "exercise": "Glute Bridge",
+         "sets": 1,
+         "reps": "12",
+         "seconds": null,
+         "note": null
+        }
+       ],
+       "exercises": [
+        {
+         "exercise": "Leg Press",
+         "sets": 3,
+         "reps": "8-10",
+         "load": "Light to moderate: finish every set with 3 good reps left",
+         "rest": "0 s",
+         "note": "Before the first lift, do 1-2 lighter build-up sets of it.",
+         "supersetWithNext": true
+        },
+        {
+         "exercise": "Back Extension",
+         "sets": 3,
+         "reps": "8-10",
+         "load": "Light to moderate: finish every set with 3 good reps left",
+         "rest": "75 s",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Single-Leg Leg Press",
+         "sets": 3,
+         "reps": "8-10 each side",
+         "load": "Light to moderate: 3 reps left at the end",
+         "rest": "0 s",
+         "note": "Pair with the next exercise: one set of each, then rest.",
+         "supersetWithNext": true
+        },
+        {
+         "exercise": "Hip Abduction Machine",
+         "sets": 3,
+         "reps": "8-10",
+         "load": "Light to moderate: 3 reps left at the end",
+         "rest": "60 s",
+         "note": null,
+         "supersetWithNext": false
+        }
+       ],
+       "care": [],
+       "skillNotes": null
+      }
+     ]
+    }
+   ],
+   "positionLayers": {},
+   "girlsTeam": null,
+   "postSeason": null,
+   "evidence": []
+  },
+  {
+   "name": "Machines and Cables Only Lower Body (Beginner, 45 min)",
+   "sport": null,
+   "seasonPhase": null,
+   "purposes": [],
+   "positions": [],
+   "joints": [],
+   "weeks": 1,
+   "daysPerWeek": 1,
+   "audience": "For anyone training on their own or filling a day. Load a lift once you can hold the weight and do the lift correctly and safely.",
+   "note": "Machines and a cable stack only, for a gym where the free weights are taken or a day you want the weight guided. About 45 minutes: warm-up, the main work, then accessory work. Beginner: the simplest version of each movement, and every set stopped well before the last possible rep.",
+   "blocks": [
+    {
+     "name": "Workout",
+     "weeks": [
+      1
+     ],
+     "lighterWeek": null,
+     "days": [
+      {
+       "title": "Machines and Cables Only: Lower Body",
+       "focus": "Squat, hinge and single-leg work.",
+       "warmup": [
+        {
+         "exercise": "Leg Swings (Front-Back and Side)",
+         "sets": 1,
+         "reps": "10 each",
+         "seconds": null,
+         "note": null
+        },
+        {
+         "exercise": "World's Greatest Stretch",
+         "sets": 1,
+         "reps": "3 each",
+         "seconds": null,
+         "note": "Move through it; no long holds."
+        },
+        {
+         "exercise": "Glute Bridge",
+         "sets": 1,
+         "reps": "12",
+         "seconds": null,
+         "note": null
+        },
+        {
+         "exercise": "Bodyweight Squat",
+         "sets": 1,
+         "reps": "10",
+         "seconds": null,
+         "note": "Slow down, stand up tall."
+        },
+        {
+         "exercise": "Walking Knee Hug to Lunge",
+         "sets": 1,
+         "reps": "5 each",
+         "seconds": null,
+         "note": null
+        }
+       ],
+       "exercises": [
+        {
+         "exercise": "Leg Press",
+         "sets": 3,
+         "reps": "8-10",
+         "load": "Light to moderate: finish every set with 3 good reps left",
+         "rest": "90 s",
+         "note": "Before the first lift, do 1-2 lighter build-up sets of it.",
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Back Extension",
+         "sets": 3,
+         "reps": "8-10",
+         "load": "Light to moderate: finish every set with 3 good reps left",
+         "rest": "90 s",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Single-Leg Leg Press",
+         "sets": 3,
+         "reps": "8-10 each side",
+         "load": "Light to moderate: 3 reps left at the end",
+         "rest": "90 s",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Hip Abduction Machine",
+         "sets": 3,
+         "reps": "8-10",
+         "load": "Light to moderate: 3 reps left at the end",
+         "rest": "90 s",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Leg Extension",
+         "sets": 3,
+         "reps": "10-12",
+         "load": "Light: smooth reps, 3 left at the end",
+         "rest": "60 s",
+         "note": null,
+         "supersetWithNext": false
+        }
+       ],
+       "care": [],
+       "skillNotes": null
+      }
+     ]
+    }
+   ],
+   "positionLayers": {},
+   "girlsTeam": null,
+   "postSeason": null,
+   "evidence": []
+  },
+  {
+   "name": "Machines and Cables Only Lower Body (Beginner, 60 min)",
+   "sport": null,
+   "seasonPhase": null,
+   "purposes": [],
+   "positions": [],
+   "joints": [],
+   "weeks": 1,
+   "daysPerWeek": 1,
+   "audience": "For anyone training on their own or filling a day. Load a lift once you can hold the weight and do the lift correctly and safely.",
+   "note": "Machines and a cable stack only, for a gym where the free weights are taken or a day you want the weight guided. About 60 minutes: warm-up, the main work, then a full block of accessory work. Beginner: the simplest version of each movement, and every set stopped well before the last possible rep.",
+   "blocks": [
+    {
+     "name": "Workout",
+     "weeks": [
+      1
+     ],
+     "lighterWeek": null,
+     "days": [
+      {
+       "title": "Machines and Cables Only: Lower Body",
+       "focus": "Squat, hinge and single-leg work.",
+       "warmup": [
+        {
+         "exercise": "Leg Swings (Front-Back and Side)",
+         "sets": 1,
+         "reps": "10 each",
+         "seconds": null,
+         "note": null
+        },
+        {
+         "exercise": "World's Greatest Stretch",
+         "sets": 1,
+         "reps": "3 each",
+         "seconds": null,
+         "note": "Move through it; no long holds."
+        },
+        {
+         "exercise": "Glute Bridge",
+         "sets": 1,
+         "reps": "12",
+         "seconds": null,
+         "note": null
+        },
+        {
+         "exercise": "Bodyweight Squat",
+         "sets": 1,
+         "reps": "10",
+         "seconds": null,
+         "note": "Slow down, stand up tall."
+        },
+        {
+         "exercise": "Walking Knee Hug to Lunge",
+         "sets": 1,
+         "reps": "5 each",
+         "seconds": null,
+         "note": null
+        }
+       ],
+       "exercises": [
+        {
+         "exercise": "Leg Press",
+         "sets": 3,
+         "reps": "8-10",
+         "load": "Light to moderate: finish every set with 3 good reps left",
+         "rest": "90 s",
+         "note": "Before the first lift, do 1-2 lighter build-up sets of it.",
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Back Extension",
+         "sets": 3,
+         "reps": "8-10",
+         "load": "Light to moderate: finish every set with 3 good reps left",
+         "rest": "90 s",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Single-Leg Leg Press",
+         "sets": 3,
+         "reps": "8-10 each side",
+         "load": "Light to moderate: 3 reps left at the end",
+         "rest": "90 s",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Hip Abduction Machine",
+         "sets": 3,
+         "reps": "8-10",
+         "load": "Light to moderate: 3 reps left at the end",
+         "rest": "90 s",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Leg Extension",
+         "sets": 3,
+         "reps": "10-12",
+         "load": "Light: smooth reps, 3 left at the end",
+         "rest": "60 s",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Seated Leg Curl",
+         "sets": 3,
+         "reps": "10-12",
+         "load": "Light: smooth reps, 3 left at the end",
+         "rest": "60 s",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Seated Calf Raise",
+         "sets": 3,
+         "reps": "10-12",
+         "load": "Light: smooth reps, 3 left at the end",
+         "rest": "60 s",
+         "note": null,
+         "supersetWithNext": false
+        }
+       ],
+       "care": [],
+       "skillNotes": null
+      }
+     ]
+    }
+   ],
+   "positionLayers": {},
+   "girlsTeam": null,
+   "postSeason": null,
+   "evidence": []
+  },
+  {
+   "name": "Machines and Cables Only Lower Body (Intermediate, 20 min)",
+   "sport": null,
+   "seasonPhase": null,
+   "purposes": [],
+   "positions": [],
+   "joints": [],
+   "weeks": 1,
+   "daysPerWeek": 1,
+   "audience": "For anyone training on their own or filling a day. Load a lift once you can hold the weight and do the lift correctly and safely.",
+   "note": "Machines and a cable stack only, for a gym where the free weights are taken or a day you want the weight guided. About 20 minutes: a short warm-up, then four exercises done in pairs. Intermediate: harder versions and harder sets.",
+   "blocks": [
+    {
+     "name": "Workout",
+     "weeks": [
+      1
+     ],
+     "lighterWeek": null,
+     "days": [
+      {
+       "title": "Machines and Cables Only: Lower Body",
+       "focus": "Squat, hinge and single-leg work.",
+       "warmup": [
+        {
+         "exercise": "Leg Swings (Front-Back and Side)",
+         "sets": 1,
+         "reps": "10 each",
+         "seconds": null,
+         "note": null
+        },
+        {
+         "exercise": "World's Greatest Stretch",
+         "sets": 1,
+         "reps": "3 each",
+         "seconds": null,
+         "note": "Move through it; no long holds."
+        },
+        {
+         "exercise": "Glute Bridge",
+         "sets": 1,
+         "reps": "12",
+         "seconds": null,
+         "note": null
+        }
+       ],
+       "exercises": [
+        {
+         "exercise": "Machine Hack Squat",
+         "sets": 3,
+         "reps": "5-8",
+         "load": "Moderate to heavy: finish with 2 reps left",
+         "rest": "0 s",
+         "note": "Before the first lift, do 1-2 lighter build-up sets of it.",
+         "supersetWithNext": true
+        },
+        {
+         "exercise": "Cable Pull-Through",
+         "sets": 3,
+         "reps": "5-8",
+         "load": "Moderate to heavy: finish with 2 reps left",
+         "rest": "75 s",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Single-Leg Leg Press",
+         "sets": 3,
+         "reps": "6-10 each side",
+         "load": "Moderate: 2 reps left at the end",
+         "rest": "0 s",
+         "note": "Pair with the next exercise: one set of each, then rest.",
+         "supersetWithNext": true
+        },
+        {
+         "exercise": "Machine Hip Thrust",
+         "sets": 3,
+         "reps": "6-10",
+         "load": "Moderate: 2 reps left at the end",
+         "rest": "60 s",
+         "note": null,
+         "supersetWithNext": false
+        }
+       ],
+       "care": [],
+       "skillNotes": null
+      }
+     ]
+    }
+   ],
+   "positionLayers": {},
+   "girlsTeam": null,
+   "postSeason": null,
+   "evidence": []
+  },
+  {
+   "name": "Machines and Cables Only Lower Body (Intermediate, 45 min)",
+   "sport": null,
+   "seasonPhase": null,
+   "purposes": [],
+   "positions": [],
+   "joints": [],
+   "weeks": 1,
+   "daysPerWeek": 1,
+   "audience": "For anyone training on their own or filling a day. Load a lift once you can hold the weight and do the lift correctly and safely.",
+   "note": "Machines and a cable stack only, for a gym where the free weights are taken or a day you want the weight guided. About 45 minutes: warm-up, the main work, then accessory work. Intermediate: harder versions and harder sets.",
+   "blocks": [
+    {
+     "name": "Workout",
+     "weeks": [
+      1
+     ],
+     "lighterWeek": null,
+     "days": [
+      {
+       "title": "Machines and Cables Only: Lower Body",
+       "focus": "Squat, hinge and single-leg work.",
+       "warmup": [
+        {
+         "exercise": "Leg Swings (Front-Back and Side)",
+         "sets": 1,
+         "reps": "10 each",
+         "seconds": null,
+         "note": null
+        },
+        {
+         "exercise": "World's Greatest Stretch",
+         "sets": 1,
+         "reps": "3 each",
+         "seconds": null,
+         "note": "Move through it; no long holds."
+        },
+        {
+         "exercise": "Glute Bridge",
+         "sets": 1,
+         "reps": "12",
+         "seconds": null,
+         "note": null
+        },
+        {
+         "exercise": "Bodyweight Squat",
+         "sets": 1,
+         "reps": "10",
+         "seconds": null,
+         "note": "Slow down, stand up tall."
+        },
+        {
+         "exercise": "Walking Knee Hug to Lunge",
+         "sets": 1,
+         "reps": "5 each",
+         "seconds": null,
+         "note": null
+        }
+       ],
+       "exercises": [
+        {
+         "exercise": "Machine Hack Squat",
+         "sets": 4,
+         "reps": "5-8",
+         "load": "Moderate to heavy: finish with 2 reps left",
+         "rest": "2 min",
+         "note": "Before the first lift, do 1-2 lighter build-up sets of it.",
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Cable Pull-Through",
+         "sets": 4,
+         "reps": "5-8",
+         "load": "Moderate to heavy: finish with 2 reps left",
+         "rest": "2 min",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Single-Leg Leg Press",
+         "sets": 3,
+         "reps": "6-10 each side",
+         "load": "Moderate: 2 reps left at the end",
+         "rest": "90 s",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Machine Hip Thrust",
+         "sets": 3,
+         "reps": "6-10",
+         "load": "Moderate: 2 reps left at the end",
+         "rest": "90 s",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Leg Extension",
+         "sets": 3,
+         "reps": "8-12",
+         "load": "Moderate: 2 reps left at the end",
+         "rest": "60 s",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Lying Leg Curl",
+         "sets": 3,
+         "reps": "8-12",
+         "load": "Moderate: 2 reps left at the end",
+         "rest": "60 s",
+         "note": null,
+         "supersetWithNext": false
+        }
+       ],
+       "care": [],
+       "skillNotes": null
+      }
+     ]
+    }
+   ],
+   "positionLayers": {},
+   "girlsTeam": null,
+   "postSeason": null,
+   "evidence": []
+  },
+  {
+   "name": "Machines and Cables Only Lower Body (Intermediate, 60 min)",
+   "sport": null,
+   "seasonPhase": null,
+   "purposes": [],
+   "positions": [],
+   "joints": [],
+   "weeks": 1,
+   "daysPerWeek": 1,
+   "audience": "For anyone training on their own or filling a day. Load a lift once you can hold the weight and do the lift correctly and safely.",
+   "note": "Machines and a cable stack only, for a gym where the free weights are taken or a day you want the weight guided. About 60 minutes: warm-up, the main work, then a full block of accessory work. Intermediate: harder versions and harder sets.",
+   "blocks": [
+    {
+     "name": "Workout",
+     "weeks": [
+      1
+     ],
+     "lighterWeek": null,
+     "days": [
+      {
+       "title": "Machines and Cables Only: Lower Body",
+       "focus": "Squat, hinge and single-leg work.",
+       "warmup": [
+        {
+         "exercise": "Leg Swings (Front-Back and Side)",
+         "sets": 1,
+         "reps": "10 each",
+         "seconds": null,
+         "note": null
+        },
+        {
+         "exercise": "World's Greatest Stretch",
+         "sets": 1,
+         "reps": "3 each",
+         "seconds": null,
+         "note": "Move through it; no long holds."
+        },
+        {
+         "exercise": "Glute Bridge",
+         "sets": 1,
+         "reps": "12",
+         "seconds": null,
+         "note": null
+        },
+        {
+         "exercise": "Bodyweight Squat",
+         "sets": 1,
+         "reps": "10",
+         "seconds": null,
+         "note": "Slow down, stand up tall."
+        },
+        {
+         "exercise": "Walking Knee Hug to Lunge",
+         "sets": 1,
+         "reps": "5 each",
+         "seconds": null,
+         "note": null
+        }
+       ],
+       "exercises": [
+        {
+         "exercise": "Machine Hack Squat",
+         "sets": 4,
+         "reps": "5-8",
+         "load": "Moderate to heavy: finish with 2 reps left",
+         "rest": "2 min",
+         "note": "Before the first lift, do 1-2 lighter build-up sets of it.",
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Cable Pull-Through",
+         "sets": 4,
+         "reps": "5-8",
+         "load": "Moderate to heavy: finish with 2 reps left",
+         "rest": "2 min",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Single-Leg Leg Press",
+         "sets": 3,
+         "reps": "6-10 each side",
+         "load": "Moderate: 2 reps left at the end",
+         "rest": "90 s",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Machine Hip Thrust",
+         "sets": 3,
+         "reps": "6-10",
+         "load": "Moderate: 2 reps left at the end",
+         "rest": "90 s",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Leg Extension",
+         "sets": 3,
+         "reps": "8-12",
+         "load": "Moderate: 2 reps left at the end",
+         "rest": "60 s",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Lying Leg Curl",
+         "sets": 3,
+         "reps": "8-12",
+         "load": "Moderate: 2 reps left at the end",
+         "rest": "60 s",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Standing Calf Raise",
+         "sets": 3,
+         "reps": "8-12",
+         "load": "Moderate: 2 reps left at the end",
+         "rest": "60 s",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Cable Woodchop",
+         "sets": 3,
+         "reps": "8-12 each side",
+         "load": "Moderate: 2 reps left at the end",
+         "rest": "60 s",
+         "note": null,
+         "supersetWithNext": false
+        }
+       ],
+       "care": [],
+       "skillNotes": null
+      }
+     ]
+    }
+   ],
+   "positionLayers": {},
+   "girlsTeam": null,
+   "postSeason": null,
+   "evidence": []
+  },
+  {
+   "name": "Machines and Cables Only Lower Body (Advanced, 20 min)",
+   "sport": null,
+   "seasonPhase": null,
+   "purposes": [],
+   "positions": [],
+   "joints": [],
+   "weeks": 1,
+   "daysPerWeek": 1,
+   "audience": "For anyone training on their own or filling a day. Load a lift once you can hold the weight and do the lift correctly and safely.",
+   "note": "Machines and a cable stack only, for a gym where the free weights are taken or a day you want the weight guided. About 20 minutes: a short warm-up, then four exercises done in pairs. Advanced: the hardest versions, with more work in each session.",
+   "blocks": [
+    {
+     "name": "Workout",
+     "weeks": [
+      1
+     ],
+     "lighterWeek": null,
+     "days": [
+      {
+       "title": "Machines and Cables Only: Lower Body",
+       "focus": "Squat, hinge and single-leg work.",
+       "warmup": [
+        {
+         "exercise": "Leg Swings (Front-Back and Side)",
+         "sets": 1,
+         "reps": "10 each",
+         "seconds": null,
+         "note": null
+        },
+        {
+         "exercise": "World's Greatest Stretch",
+         "sets": 1,
+         "reps": "3 each",
+         "seconds": null,
+         "note": "Move through it; no long holds."
+        },
+        {
+         "exercise": "Glute Bridge",
+         "sets": 1,
+         "reps": "12",
+         "seconds": null,
+         "note": null
+        }
+       ],
+       "exercises": [
+        {
+         "exercise": "Belt Squat",
+         "sets": 3,
+         "reps": "3-6",
+         "load": "Heavy: finish with 1-2 reps left",
+         "rest": "0 s",
+         "note": "Before the first lift, do 1-2 lighter build-up sets of it.",
+         "supersetWithNext": true
+        },
+        {
+         "exercise": "Glute Ham Raise",
+         "sets": 3,
+         "reps": "3-6",
+         "load": "Heavy: finish with 1-2 reps left",
+         "rest": "75 s",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Single-Leg Belt Squat",
+         "sets": 3,
+         "reps": "6-8 each side",
+         "load": "Moderate to heavy: 2 reps left at the end",
+         "rest": "0 s",
+         "note": "Pair with the next exercise: one set of each, then rest.",
+         "supersetWithNext": true
+        },
+        {
+         "exercise": "Machine Single-Leg Hip Thrust",
+         "sets": 3,
+         "reps": "6-8 each side",
+         "load": "Moderate to heavy: 2 reps left at the end",
+         "rest": "60 s",
+         "note": null,
+         "supersetWithNext": false
+        }
+       ],
+       "care": [],
+       "skillNotes": null
+      }
+     ]
+    }
+   ],
+   "positionLayers": {},
+   "girlsTeam": null,
+   "postSeason": null,
+   "evidence": []
+  },
+  {
+   "name": "Machines and Cables Only Lower Body (Advanced, 45 min)",
+   "sport": null,
+   "seasonPhase": null,
+   "purposes": [],
+   "positions": [],
+   "joints": [],
+   "weeks": 1,
+   "daysPerWeek": 1,
+   "audience": "For anyone training on their own or filling a day. Load a lift once you can hold the weight and do the lift correctly and safely.",
+   "note": "Machines and a cable stack only, for a gym where the free weights are taken or a day you want the weight guided. About 45 minutes: warm-up, the main work, then accessory work. Advanced: the hardest versions, with more work in each session.",
+   "blocks": [
+    {
+     "name": "Workout",
+     "weeks": [
+      1
+     ],
+     "lighterWeek": null,
+     "days": [
+      {
+       "title": "Machines and Cables Only: Lower Body",
+       "focus": "Squat, hinge and single-leg work.",
+       "warmup": [
+        {
+         "exercise": "Leg Swings (Front-Back and Side)",
+         "sets": 1,
+         "reps": "10 each",
+         "seconds": null,
+         "note": null
+        },
+        {
+         "exercise": "World's Greatest Stretch",
+         "sets": 1,
+         "reps": "3 each",
+         "seconds": null,
+         "note": "Move through it; no long holds."
+        },
+        {
+         "exercise": "Glute Bridge",
+         "sets": 1,
+         "reps": "12",
+         "seconds": null,
+         "note": null
+        },
+        {
+         "exercise": "Bodyweight Squat",
+         "sets": 1,
+         "reps": "10",
+         "seconds": null,
+         "note": "Slow down, stand up tall."
+        },
+        {
+         "exercise": "Walking Knee Hug to Lunge",
+         "sets": 1,
+         "reps": "5 each",
+         "seconds": null,
+         "note": null
+        }
+       ],
+       "exercises": [
+        {
+         "exercise": "Belt Squat",
+         "sets": 4,
+         "reps": "3-6",
+         "load": "Heavy: finish with 1-2 reps left",
+         "rest": "3 min",
+         "note": "Before the first lift, do 1-2 lighter build-up sets of it.",
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Glute Ham Raise",
+         "sets": 4,
+         "reps": "3-6",
+         "load": "Heavy: finish with 1-2 reps left",
+         "rest": "3 min",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Single-Leg Belt Squat",
+         "sets": 3,
+         "reps": "6-8 each side",
+         "load": "Moderate to heavy: 2 reps left at the end",
+         "rest": "90 s",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Machine Single-Leg Hip Thrust",
+         "sets": 3,
+         "reps": "6-8 each side",
+         "load": "Moderate to heavy: 2 reps left at the end",
+         "rest": "90 s",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Single-Leg Leg Extension",
+         "sets": 3,
+         "reps": "8-12 each side",
+         "load": "Moderate: 1-2 reps left; slow on the way down",
+         "rest": "60 s",
+         "note": null,
+         "supersetWithNext": false
+        }
+       ],
+       "care": [],
+       "skillNotes": null
+      }
+     ]
+    }
+   ],
+   "positionLayers": {},
+   "girlsTeam": null,
+   "postSeason": null,
+   "evidence": []
+  },
+  {
+   "name": "Machines and Cables Only Lower Body (Advanced, 60 min)",
+   "sport": null,
+   "seasonPhase": null,
+   "purposes": [],
+   "positions": [],
+   "joints": [],
+   "weeks": 1,
+   "daysPerWeek": 1,
+   "audience": "For anyone training on their own or filling a day. Load a lift once you can hold the weight and do the lift correctly and safely.",
+   "note": "Machines and a cable stack only, for a gym where the free weights are taken or a day you want the weight guided. About 60 minutes: warm-up, the main work, then a full block of accessory work. Advanced: the hardest versions, with more work in each session.",
+   "blocks": [
+    {
+     "name": "Workout",
+     "weeks": [
+      1
+     ],
+     "lighterWeek": null,
+     "days": [
+      {
+       "title": "Machines and Cables Only: Lower Body",
+       "focus": "Squat, hinge and single-leg work.",
+       "warmup": [
+        {
+         "exercise": "Leg Swings (Front-Back and Side)",
+         "sets": 1,
+         "reps": "10 each",
+         "seconds": null,
+         "note": null
+        },
+        {
+         "exercise": "World's Greatest Stretch",
+         "sets": 1,
+         "reps": "3 each",
+         "seconds": null,
+         "note": "Move through it; no long holds."
+        },
+        {
+         "exercise": "Glute Bridge",
+         "sets": 1,
+         "reps": "12",
+         "seconds": null,
+         "note": null
+        },
+        {
+         "exercise": "Bodyweight Squat",
+         "sets": 1,
+         "reps": "10",
+         "seconds": null,
+         "note": "Slow down, stand up tall."
+        },
+        {
+         "exercise": "Walking Knee Hug to Lunge",
+         "sets": 1,
+         "reps": "5 each",
+         "seconds": null,
+         "note": null
+        }
+       ],
+       "exercises": [
+        {
+         "exercise": "Belt Squat",
+         "sets": 4,
+         "reps": "3-6",
+         "load": "Heavy: finish with 1-2 reps left",
+         "rest": "3 min",
+         "note": "Before the first lift, do 1-2 lighter build-up sets of it.",
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Glute Ham Raise",
+         "sets": 4,
+         "reps": "3-6",
+         "load": "Heavy: finish with 1-2 reps left",
+         "rest": "3 min",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Single-Leg Belt Squat",
+         "sets": 3,
+         "reps": "6-8 each side",
+         "load": "Moderate to heavy: 2 reps left at the end",
+         "rest": "90 s",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Machine Single-Leg Hip Thrust",
+         "sets": 3,
+         "reps": "6-8 each side",
+         "load": "Moderate to heavy: 2 reps left at the end",
+         "rest": "90 s",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Single-Leg Leg Extension",
+         "sets": 3,
+         "reps": "8-12 each side",
+         "load": "Moderate: 1-2 reps left; slow on the way down",
+         "rest": "60 s",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Single-Leg Lying Leg Curl",
+         "sets": 3,
+         "reps": "8-12 each side",
+         "load": "Moderate: 1-2 reps left; slow on the way down",
+         "rest": "60 s",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Leg Press Single-Leg Calf Raise",
+         "sets": 3,
+         "reps": "8-12 each side",
+         "load": "Moderate: 1-2 reps left; slow on the way down",
+         "rest": "60 s",
+         "note": null,
+         "supersetWithNext": false
+        }
+       ],
+       "care": [],
+       "skillNotes": null
+      }
+     ]
+    }
+   ],
+   "positionLayers": {},
+   "girlsTeam": null,
+   "postSeason": null,
+   "evidence": []
   }
  ]
 }

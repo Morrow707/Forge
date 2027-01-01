@@ -287,6 +287,25 @@ const BAND = {
   core: [["Pallof Press", "Dead Bug (Banded)"], ["Pallof Press", "Band Rotation"], ["Band Rotation", "Bird Dog (Banded)"]],
 };
 
+const MACHINE = {
+  squat: [["Leg Press", "Machine Hack Squat"], ["Machine Hack Squat", "Leg Press"], ["Belt Squat", "Machine Hack Squat"]],
+  hinge: [["Back Extension", "Cable Pull-Through"], ["Cable Pull-Through", "Back Extension"], ["Glute Ham Raise", "Reverse Hyper"]],
+  lunge: [["Single-Leg Leg Press"], ["Single-Leg Leg Press"], ["Single-Leg Belt Squat", "Single-Leg Leg Press"]],
+  glute: [["Hip Abduction Machine", "Machine Hip Thrust"], ["Machine Hip Thrust", "Cable Kickback"], ["Machine Single-Leg Hip Thrust", "Machine Hip Thrust"]],
+  quadAcc: [["Leg Extension"], ["Leg Extension", "Single-Leg Leg Extension"], ["Single-Leg Leg Extension", "Leg Extension"]],
+  hamAcc: [["Seated Leg Curl", "Lying Leg Curl"], ["Lying Leg Curl", "Seated Leg Curl"], ["Single-Leg Lying Leg Curl", "Single-Leg Seated Leg Curl"]],
+  calf: [["Seated Calf Raise", "Standing Calf Raise"], ["Standing Calf Raise", "Seated Calf Raise"], ["Leg Press Single-Leg Calf Raise", "Standing Calf Raise"]],
+  hpush: [["Machine Chest Press"], ["Machine Chest Press", "Cable Single-Arm Chest Press"], ["Machine Single-Arm Chest Press", "Machine Chest Press"]],
+  chestAcc: [["Machine Chest Fly", "Cable Fly"], ["Cable Fly", "Machine Chest Fly"], ["Cable Fly", "Machine Chest Fly"]],
+  vpush: [["Machine Shoulder Press"], ["Machine Shoulder Press"], ["Machine Single-Arm Shoulder Press", "Machine Shoulder Press"]],
+  hpull: [["Seated Cable Row"], ["Seated Cable Row", "Cable Single-Arm Row"], ["Cable Single-Arm Row", "Seated Cable Row"]],
+  vpull: [["Lat Pulldown", "Assisted Pull-Up"], ["Lat Pulldown", "Assisted Pull-Up"], ["Lat Pulldown", "Straight-Arm Pulldown"]],
+  rearDelt: [["Face Pull"], ["Face Pull"], ["Face Pull"]],
+  biceps: [["Cable Curl"], ["Cable Curl"], ["Cable Curl"]],
+  triceps: [["Tricep Rope Pushdown"], ["Tricep Rope Pushdown"], ["Tricep Rope Pushdown"]],
+  core: [["Cable Pallof Press", "Cable Crunch"], ["Cable Woodchop", "Cable Pallof Press"], ["Cable Half-Kneeling Lift", "Cable Woodchop"]],
+};
+
 /* ------------------------------------------------------------------ building one day */
 
 /**
@@ -424,6 +443,13 @@ const KIT = [
     full: { mains: 0, slots: ["squat", "hpush", "hpull", "hinge", "vpush", "vpull", "core", "glute"] },
     upper: { mains: 0, slots: ["hpush", "hpull", "vpush", "vpull", "rearDelt", "triceps", "chestAcc", "core"] },
     lower: { mains: 0, slots: ["squat", "hinge", "lunge", "glute", "quadAcc", "hamAcc", "core"] },
+  },
+  {
+    name: "Machines and Cables Only", pools: MACHINE, warm: { full: "full", upper: "upper", lower: "lower" },
+    note: "Machines and a cable stack only, for a gym where the free weights are taken or a day you want the weight guided.",
+    full: { mains: 2, slots: ["squat", "hpush", "hpull", "hinge", "vpush", "vpull", "core", "glute"] },
+    upper: { mains: 2, slots: ["hpush", "hpull", "vpush", "vpull", "rearDelt", "triceps", "chestAcc", "biceps"] },
+    lower: { mains: 2, slots: ["squat", "hinge", "lunge", "glute", "quadAcc", "hamAcc", "calf", "core"] },
   },
 ];
 const KIT_AREAS = [
@@ -819,6 +845,41 @@ for (const [level, levelName] of LEVELS.entries()) {
     }
   }
 
+  // MORE PROGRAMS (2027-01-01): a trip, a season, a general athlete, and running with lifting.
+  const noWeights = KIT.find((k) => k.name === "Bodyweight Only");
+  const trip = (key, title, variant) => buildDay({ pools: noWeights.pools, slots: noWeights[key].slots, mains: noWeights[key].mains, level, minutes: 20, variant, title, focus: KIT_AREAS.find((k) => k[0] === key)[2], warm: noWeights.warm[key], kit: noWeights.dose });
+  programs.push(entry(`Travel Program (${levelName})`, `Two weeks, four days a week, twenty minutes each, with no equipment. For a hotel room, a park or a spare room. ${KIT_LEVEL_LINE[level]} Do it again for as long as the trip lasts.`, 2, 4, [
+    { name: "Weeks 1-2", weeks: [1, 2], lighterWeek: null, lighterWeekNote: null, note: "Add a rep to each set in the second week.", days: [trip("full", "Day 1: Full body", 0), trip("upper", "Day 2: Upper body", 0), trip("lower", "Day 3: Lower body", 0), trip("full", "Day 4: Full body again", 1)] },
+  ]));
+
+  const keep = () => [gymDay("Full Body", level, "Day 1: Full body A", 0), gymDay("Full Body", level, "Day 2: Full body B", 1)];
+  programs.push(entry(`In-Season Maintenance, 2 Days a Week (${levelName})`, `Six weeks, two days a week, for a season when games and practice take most of the week. The weight stays up and the amount of work comes down, so strength is kept without adding soreness. Put a day of rest between a session and a game. ${LEVEL_LINE[level]}`, 6, 2, [
+    block("Weeks 1-3", [1, 2, 3], keep(), "Keep the weight where it was at the end of the off-season. Do not chase new numbers in season."),
+    block("Weeks 4-6", [4, 5, 6], keep(), "Same weights. If a week has extra games, do one session and skip the other."),
+  ]));
+
+  const athlete = () => [
+    gymDay("Full Body", level, "Day 1: Full body A", 0),
+    { ...anyDay(`Speed and Agility Day (${levelName})`), title: "Day 2: Speed and agility" },
+    gymDay("Full Body", level, "Day 3: Full body B", 1),
+    { ...anyDay(`Jump Day (${levelName})`), title: "Day 4: Jumps" },
+  ];
+  programs.push(entry(`General Athlete Off-Season (${levelName})`, `Eight weeks, four days a week, for an athlete who plays more than one sport or is between seasons: two lifting days, a speed and agility day and a jump day. ${LEVEL_LINE[level]} ${PROGRESS[level]} Weeks 4 and 8 are lighter.`, 8, 4, [
+    block("Block 1: Weeks 1-4", range(1, 4), athlete()),
+    block("Block 2: Weeks 5-8", range(5, 8), athlete(), "Start each lift a little heavier than week 3."),
+  ]));
+
+  const runLift = () => [
+    gymDay("Upper Body", level, "Day 1: Upper body", 0),
+    { ...anyDay(`Conditioning Day (${levelName}, 30 min)`), title: "Day 2: Conditioning" },
+    gymDay("Lower Body", level, "Day 3: Lower body", 0),
+    gymDay("Full Body", level, "Day 4: Full body", 1),
+  ];
+  programs.push(entry(`Run and Lift (${levelName})`, `Eight weeks, four days a week, for somebody who runs as well as lifts: three lifting days and a conditioning day. Do your runs on the other days, and keep an easy run, not a hard one, the day before the lower-body day. ${LEVEL_LINE[level]} ${PROGRESS[level]} Weeks 4 and 8 are lighter.`, 8, 4, [
+    block("Block 1: Weeks 1-4", range(1, 4), runLift()),
+    block("Block 2: Weeks 5-8", range(5, 8), runLift(), "Start each lift a little heavier than week 3."),
+  ]));
+
   // One-piece-of-equipment programs: three days a week.
   for (const kit of KIT) {
     const kd = (key, title, variant) => buildDay({ pools: kit.pools, slots: kit[key].slots, mains: kit[key].mains, level, minutes: 45, variant, title, focus: KIT_AREAS.find((k) => k[0] === key)[2], warm: kit.warm[key], kit: kit.dose });
@@ -917,6 +978,93 @@ const pushDays = () => [
 programs.push(entry("First Push-Up (Beginner)", "Six weeks, three days a week, for somebody who cannot do a push-up from the floor yet. Push-ups with the hands raised, lowering slowly and holding the bottom. Lower the hands a little each week. Weeks 3 and 6 are lighter.", 6, 3, [
   block("Weeks 1-3", [1, 2, 3], pushDays()),
   block("Weeks 4-6", [4, 5, 6], pushDays(), "Lower the hands from where they were in week 2. In week 6, try one push-up from the floor before the session, while you are fresh."),
+]));
+
+// Mobility, a desk reset, and preparing for a test day: one level each, written by hand.
+const ease = "Easy: move, do not force";
+const M = (exercise, reps, note = null) => X(exercise, 2, reps, ease, "15 s", note);
+const mobilityDays = () => [
+  handDay("Day 1: Hips", "Ten minutes for the hips.", [], [M("Hip CARs", "5 each side", "Slow circles, as big as you can control."), M("90/90 Hip Switch", "8"), M("Frog Stretch", "45 s"), M("Pigeon Stretch", "45 s each side"), M("Couch Stretch", "45 s each side")]),
+  handDay("Day 2: Shoulders and upper back", "Ten minutes for the shoulders and the upper back.", [], [M("Shoulder CARs", "5 each side"), M("Foam Roll Thoracic Spine", "60 s"), M("Quadruped Thoracic Rotation", "8 each side"), M("Doorway Chest Stretch", "45 s"), M("Band Pull-Apart", "15")]),
+  handDay("Day 3: Whole body", "Ten minutes from head to foot.", [], [M("World's Greatest Stretch", "5 each side"), M("Cat-Cow", "10"), M("Deep Squat Hold", "45 s"), M("Scorpion Stretch", "6 each side"), M("Child's Pose", "60 s")]),
+  handDay("Day 4: Legs and ankles", "Ten minutes for the ankles, quads and hamstrings.", [], [M("Ankle CARs", "8 each side"), M("Standing Quad Stretch", "45 s each side"), M("Lying Hamstring Stretch", "45 s each side"), M("Cossack Squat", "6 each side"), M("Deep Squat Hold", "45 s")]),
+  handDay("Day 5: Desk reset", "Ten minutes to undo a day of sitting.", [], [M("Chin Tuck", "10"), M("Doorway Chest Stretch", "45 s"), M("Cat-Cow", "10"), M("Couch Stretch", "45 s each side"), M("Band Pull-Apart", "15")]),
+];
+programs.push(entry("Daily Mobility, 10 Minutes", "Four weeks, five days a week, ten minutes a day, with no weights. A different part of the body each day. Do it on its own, before a workout or at the end of the day. It is general mobility work, not treatment for an injury.", 4, 5, [
+  { name: "Weeks 1-4", weeks: [1, 2, 3, 4], lighterWeek: null, lighterWeekNote: null, note: "Same drills each week. Go a little further into each position as it gets easier, never into pain.", days: mobilityDays() },
+]));
+
+const deskDays = () => [
+  handDay("Day 1: Upper back and shoulders", "Open the chest, then strengthen the upper back.", warmup("upper", 20), [M("Chin Tuck", "10"), M("Doorway Chest Stretch", "45 s"), X("Face Pull", 3, "15", "Light", "60 s"), X("Seated Cable Row", 3, "12", "Light to moderate", "60 s", "Pause with the shoulder blades together."), X("Band Pull-Apart", 3, "15", "Light band", "45 s")]),
+  handDay("Day 2: Hips and trunk", "Open the hips, then work the glutes and the trunk.", warmup("lower", 20), [M("Couch Stretch", "45 s each side"), M("90/90 Hip Switch", "8"), X("Glute Bridge", 3, "12", "Body weight", "45 s", "Pause at the top."), X("Dead Bug", 3, "8 each side", "Body weight", "45 s"), X("Bird Dog", 3, "8 each side", "Body weight", "45 s")]),
+  handDay("Day 3: Whole body", "A little of everything, then a carry to finish.", warmup("full", 20), [M("Cat-Cow", "10"), M("World's Greatest Stretch", "5 each side"), X("Goblet Squat", 3, "10", "Light to moderate", "60 s"), X("Single-Arm Dumbbell Row", 3, "10 each side", "Light to moderate", "60 s"), X("Farmer's Carry", 3, "40 yd", "Moderate: stand tall", "60 s")]),
+];
+programs.push(entry("Desk Worker Reset", "Four weeks, three days a week, about twenty minutes each, for somebody who sits most of the day. Each session opens what sitting shortens and strengthens what it leaves out. It is general training, not treatment for pain.", 4, 3, [
+  { name: "Weeks 1-4", weeks: [1, 2, 3, 4], lighterWeek: null, lighterWeekNote: null, note: "Add a rep or a little weight each week on the strength exercises.", days: deskDays() },
+]));
+
+const combineDays = () => [
+  handDay("Day 1: Speed and power", "Shuttle and broad jump practice while fresh, then power and leg strength.", warmup("full", 45), [
+    X("Pro Agility Shuttle", 6, "1", "Full speed", "2 min", "Time every one. Stay low through each turn."),
+    X("Broad Jump", 5, "3", "Body weight: stick every landing", "90 s"),
+    X("Hang Power Clean", 5, "3", "Moderate: every rep fast", "2 min", BUILD_UP),
+    X("Back Squat", 4, "5", "Heavy: 2 reps left", "3 min"),
+    X("Sled Push", 4, "20 yd", "Heavy enough to lean into", "2 min"),
+  ]),
+  handDay("Day 2: Upper body strength", "Heavy bench press, then pulling and shoulders.", warmup("upper", 45), [
+    X("Bench Press", 5, "5", "Heavy: 2 reps left", "3 min", BUILD_UP),
+    X("Pull-Up", 4, "6", "Body weight, or with help to finish the reps", "2 min"),
+    X("Dumbbell Shoulder Press", 3, "8", "Moderate: 2 reps left", "90 s"),
+    X("Single-Arm Dumbbell Row", 3, "10 each side", "Moderate: 2 reps left", "60 s"),
+    X("Face Pull", 3, "15", "Light", "60 s"),
+  ]),
+  handDay("Day 3: Jumps and agility", "Vertical jump practice and change of direction, then pulling from the floor.", warmup("full", 45), [
+    X("Countermovement Jump", 5, "3", "Body weight: jump as high as you can every rep", "90 s"),
+    X("Box Jump", 4, "3", "Body weight: land soft", "90 s"),
+    X("Lateral Bound", 3, "5 each side", "Body weight: stick the landing", "60 s"),
+    X("Pro Agility Shuttle", 4, "1", "Full speed", "2 min"),
+    X("Hex Bar Deadlift", 4, "4", "Heavy: 2 reps left", "3 min", BUILD_UP),
+    X("Walking Lunge", 3, "8 each side", "Moderate", "90 s"),
+  ]),
+  handDay("Day 4: Bench reps and trunk", "Bench press for reps, as the test asks, then arms and trunk.", warmup("upper", 45), [
+    X("Bench Press", 3, "8-10", "The weight your test uses, or lighter until you can do 8", "3 min", `${BUILD_UP} Every rep touches the chest and locks out, as it is judged on test day.`),
+    X("Lat Pulldown", 3, "10", "Moderate: 2 reps left", "90 s"),
+    X("Dip", 3, "8", "Body weight", "90 s"),
+    X("Hanging Leg Raise", 3, "10", "Body weight", "60 s"),
+    X("Farmer's Carry", 3, "40 yd", "Heavy: stand tall", "90 s"),
+  ]),
+];
+programs.push(entry("Combine Prep (Intermediate)", "Six weeks, four days a week, for a testing day with a shuttle, a broad jump, a vertical jump and bench press for reps. The tests are practiced while you are fresh, then the strength behind them is trained. Run your sprints on a track or field on two of the other days. For somebody who already lifts. Weeks 3 and 6 are lighter.", 6, 4, [
+  block("Weeks 1-3", [1, 2, 3], combineDays()),
+  block("Weeks 4-6", [4, 5, 6], combineDays(), "Start each lift a little heavier than week 2. In week 6 do the tests only, at full effort, with long rests."),
+]));
+
+const testDays = () => [
+  handDay("Day 1: Push, pull and hold", "The test movements first, then legs and intervals.", warmup("full", 45), [
+    X("Push-Up", 4, "Stop 2 short of your most", "Body weight", "90 s", "Chest to the floor, arms straight at the top. Use Push-Up (Incline) if the floor is too hard yet."),
+    X("Assisted Pull-Up", 4, "5", "As much help as you need to finish every rep", "90 s"),
+    X("Plank", 3, "45 s", "Body weight", "60 s"),
+    X("Goblet Squat", 3, "10", "Light to moderate", "90 s"),
+    X("Rowing Machine Intervals", 6, "1 min hard", "Hard but repeatable", "60 s"),
+  ]),
+  handDay("Day 2: Conditioning", "Intervals, then legs and trunk.", warmup("lower", 45), [
+    X("Assault Bike Intervals", 8, "30 s hard", "Hard but repeatable", "60 s"),
+    X("Mountain Climber", 3, "30 s", "Body weight", "45 s"),
+    X("Walking Lunge", 3, "10 each side", "Body weight", "60 s"),
+    X("Dead Bug", 3, "10 each side", "Body weight", "45 s"),
+    X("Farmer's Carry", 3, "40 yd", "Moderate: stand tall", "60 s"),
+  ]),
+  handDay("Day 3: More reps", "Easier versions for more reps, then a jump rope finish.", warmup("upper", 45), [
+    X("Push-Up (Incline)", 3, "12", "Body weight", "60 s"),
+    X("Inverted Row", 4, "8", "Body weight", "90 s"),
+    X("Hanging Knee Tuck", 3, "10", "Body weight", "60 s"),
+    X("Glute Bridge", 3, "12", "Body weight", "45 s"),
+    X("Jump Rope", 5, "1 min", "Steady", "30 s"),
+  ]),
+];
+programs.push(entry("Fitness Test Prep (Beginner)", "Eight weeks, three days a week, for a fitness test with push-ups, pull-ups, a plank and a run. The test movements are practiced every week and the run is trained with intervals. Do one or two easy runs on the other days. Weeks 4 and 8 are lighter.", 8, 3, [
+  block("Block 1: Weeks 1-4", range(1, 4), testDays()),
+  block("Block 2: Weeks 5-8", range(5, 8), testDays(), "Add a rep to each set from where block 1 ended. In week 8, do the whole test once, at full effort, in place of day 1."),
 ]));
 
 /* ------------------------------------------------------------------ write */
