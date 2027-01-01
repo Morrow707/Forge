@@ -20,7 +20,7 @@ import { DEFAULT_WEEK_DAYS, PICKER_WEEK_DAYS, buildWeek, weekDates, weekName } f
  */
 
 const ISO_DAY = "yyyy-MM-dd";
-const DAY_LABEL = "EEE, MMM d";
+const DAY_DATE_FORMAT = "EEE, MMM d";
 const AROUND_THE_LIFTS = new Set(["warm", "fin"]);
 
 type SavedWeek = { programId: number; dayPaths: string[] };
@@ -87,7 +87,7 @@ export function WorkoutPickerWeek({ lib, recent, choices, api, role }: { lib: re
             <div>
               <CardTitle className="text-base">{day.name}</CardTitle>
               <p className="text-sm text-muted-foreground">
-                {dates[at] ? format(parseISO(dates[at]), DAY_LABEL) : ""} · {t("About {minutes} minutes", { minutes: estimateMinutes(day.workout.items) })}
+                {dates[at] ? format(parseISO(dates[at]), DAY_DATE_FORMAT) : ""} · {t("About {minutes} minutes", { minutes: estimateMinutes(day.workout.items) })}
               </p>
             </div>
             <Button type="button" variant="outline" size="sm" onClick={() => shuffleDay(at)} data-testid="picker-week-shuffle">
