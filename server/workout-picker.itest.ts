@@ -285,4 +285,32 @@ describe("the workout picker", () => {
     const history = await client.get("/api/athlete/chat");
     expect(history.body.filter((m: { actions: unknown[] | null }) => m.actions?.length).length).toBeGreaterThan(1);
   });
+
+  it("saves a picked week as one program and puts each day on its own date", async () => {
+    const freeAgent = await makeLoginableUser({ role: "athlete" });
+    const lib = await libraryFor(freeAgent.id);
+    const client = await loginAs(server.baseUrl, freeAgent);
+    const days = [
+      { name: "Day 1: Full body, 30 min", items: outline(lib), date: "2027-01-04" },
+      { name: "Day 2: Full body, 30 min", items: outline(lib), date: "2027-01-07" },
+    ];
+    const saved = await client.post("/api/athlete/workout-picker/weeks", { name: "2 days a week, 30 min", choices: { minutes: HALF_HOUR }, days });
+    expect(saved.status).toBe(CREATED);
+    expect(saved.body.dayPaths).toHaveLength(days.length);
+    expect(saved.body.dayPaths[0]).toContain("2027-01-04");
+    expect(saved.body.dayPaths[1]).toContain("2027-01-07");
+    const detail = await client.get(`/api/athlete/programs/${saved.body.programId}`);
+    expect(detail.body.weeks[0].days.map((d: { title: string }) => d.title)).toEqual(days.map((d) => d.name));
+    const [, , , assignmentId, programDayId, date] = saved.body.dayPaths[1].split("/");
+    const second = await client.get(`/api/athlete/day?assignmentId=${assignmentId}&programDayId=${programDayId}&date=${date}`);
+    expect(second.status).toBe(OK);
+    expect(second.body.title ?? second.body.day?.title ?? JSON.stringify(second.body)).toContain("Day 2");
+
+    const onlySaved = await client.post("/api/athlete/workout-picker/weeks", { name: "Kept", choices: {}, days: days.map((d) => ({ name: d.name, items: d.items })) });
+    expect(onlySaved.body.dayPaths).toEqual([]);
+    const tooFew = await client.post("/api/athlete/workout-picker/weeks", { name: "One", choices: {}, days: days.slice(0, 1) });
+    expect(tooFew.status).toBe(BAD_REQUEST);
+    const unknown = await client.post("/api/athlete/workout-picker/weeks", { name: "Bad", choices: {}, days: days.map((d) => ({ ...d, items: [{ ...d.items[0], exerciseId: NO_SUCH_EXERCISE }] })) });
+    expect(unknown.status).toBe(BAD_REQUEST);
+  });
 });

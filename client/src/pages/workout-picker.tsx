@@ -15,6 +15,7 @@ import { ItemRow, OptionsDialog, SessionChoices, SetupChoices, WatchDialog, setu
 import { useAuth } from "@/hooks/use-auth";
 import { ApiError, apiRequest } from "@/lib/queryClient";
 import { programPageFor, usePickerLibrary } from "@/lib/workout-picker-api";
+import { WorkoutPickerWeek } from "@/components/workout-picker-week";
 import { useT } from "@/i18n";
 import {
   PICKER_AREAS,
@@ -78,6 +79,8 @@ export default function WorkoutPickerPage() {
   const [choices, setChoices] = useState<PickerChoices | null>(null);
   const [workout, setWorkout] = useState<PickerWorkout | null>(null);
   const [setupOpen, setSetupOpen] = useState(false);
+  // One session, or a week of them laid out as a split (shared/workout-picker-week.ts).
+  const [weekMode, setWeekMode] = useState(false);
   const [sheet, setSheet] = useState<Sheet>(null);
   const [watching, setWatching] = useState<PreparedExercise | null>(null);
   const [date, setDate] = useState(() => format(new Date(), ISO_DAY));
@@ -230,7 +233,17 @@ export default function WorkoutPickerPage() {
         </CardContent>
       </Card>
 
-      <Card className="mt-4">
+      <div className="mt-4 flex gap-2" role="group" aria-label={t("What to build")}>
+        <Button type="button" size="sm" variant={weekMode ? "outline" : "secondary"} aria-pressed={!weekMode} onClick={() => setWeekMode(false)} data-testid="picker-mode-one">
+          {t("One workout")}
+        </Button>
+        <Button type="button" size="sm" variant={weekMode ? "secondary" : "outline"} aria-pressed={weekMode} onClick={() => setWeekMode(true)} data-testid="picker-mode-week">
+          {t("A whole week")}
+        </Button>
+      </div>
+      {weekMode ? <WorkoutPickerWeek lib={lib} recent={recent} choices={choices} api={api} role={user?.role} /> : null}
+
+      <Card className={weekMode ? "hidden" : "mt-4"}>
         <CardHeader className="flex flex-row items-center justify-between gap-2 space-y-0">
           <div>
             <CardTitle data-testid="picker-title">{`${t(areaLabel)}, ${t("{minutes} min", { minutes: choices.minutes })}`}</CardTitle>
@@ -272,7 +285,7 @@ export default function WorkoutPickerPage() {
         </CardContent>
       </Card>
 
-      <Card className="mt-4">
+      <Card className={weekMode ? "hidden" : "mt-4"}>
         <CardContent className="space-y-3 pt-5">
           <Button type="button" className="w-full" disabled={nothing || save.isPending} onClick={() => save.mutate({ date: today, go: true })} data-testid="picker-start">
             <Play className="h-4 w-4" />

@@ -46,6 +46,7 @@ import {
   type PickerChoices,
   type PickerExercise,
 } from "@shared/workout-picker";
+import { PICKER_WEEK_DAYS } from "@shared/workout-picker-week";
 import { INJURY_NOTICE, mentionsPainOrInjury, workoutAskFrom, workoutFollowUpFrom } from "@shared/workout-picker-request";
 import { db } from "./db";
 import { requireRole } from "./auth";
@@ -187,8 +188,8 @@ type SavedItem = z.infer<typeof itemSchema>;
 const FINISHER_NOTE = "Finisher";
 const WARM_UP_NOTE = "Warm-up";
 
-/** One day of one week, in the shape every program is saved in. */
-function structureFor(name: string, c: PickerChoices, items: SavedItem[]) {
+/** One day, in the shape every program day is saved in. */
+function dayFor(name: string, items: SavedItem[], dayNumber: number) {
   const warm = items.filter((it) => it.role === "warm");
   const inBlock = warm.slice(0, MAX_WARMUP_ITEMS);
   const overflow = warm.slice(MAX_WARMUP_ITEMS);
@@ -198,30 +199,28 @@ function structureFor(name: string, c: PickerChoices, items: SavedItem[]) {
     return it.role === "warm" ? WARM_UP_NOTE : "";
   };
   return {
+    dayNumber,
+    title: name,
+    isRestDay: false,
+    warmup: { items: inBlock.map((it) => ({ exerciseId: it.exerciseId, sets: clampSets(it.sets), reps: it.reps })) },
+    exercises: lifts.map((it, i) => ({
+      exerciseId: it.exerciseId,
+      orderIndex: i,
+      sets: clampSets(it.sets),
+      reps: it.reps,
+      restSeconds: it.rest,
+      notes: [label(it), it.note ?? ""].filter((n) => n.length > 0).join(". ") || null,
+    })),
+  };
+}
+
+/** One week of one or more days, in the shape every program is saved in. */
+function structureFor(name: string, c: PickerChoices, days: { name: string; items: SavedItem[] }[]) {
+  return {
     name,
     description: `Built with the Workout Picker: ${choicesInWords(c)}.`,
     blocks: [],
-    weeks: [
-      {
-        weekNumber: 1,
-        days: [
-          {
-            dayNumber: 1,
-            title: name,
-            isRestDay: false,
-            warmup: { items: inBlock.map((it) => ({ exerciseId: it.exerciseId, sets: clampSets(it.sets), reps: it.reps })) },
-            exercises: lifts.map((it, i) => ({
-              exerciseId: it.exerciseId,
-              orderIndex: i,
-              sets: clampSets(it.sets),
-              reps: it.reps,
-              restSeconds: it.rest,
-              notes: [label(it), it.note ?? ""].filter((n) => n.length > 0).join(". ") || null,
-            })),
-          },
-        ],
-      },
-    ],
+    weeks: [{ weekNumber: 1, days: days.map((d, i) => dayFor(d.name, d.items, i + 1)) }],
   };
 }
 
@@ -230,7 +229,7 @@ type Saved = { programId: number; dayPath: string | null };
 /** Saves the outline as the person's own program, and puts it on their calendar when a date is given. */
 async function savePickedWorkout(user: Actor, body: z.infer<typeof saveSchema>): Promise<Saved> {
   const c = choicesFrom(body.choices, DEFAULT_PICKER_CHOICES);
-  const program = await storage.createProgramWithStructure(user.id, structureFor(body.name, c, body.items));
+  const program = await storage.createProgramWithStructure(user.id, structureFor(body.name, c, [{ name: body.name, items: body.items }]));
   // An admin's own program is theirs until they post it, like every program an admin makes.
   if (user.role === "admin") await storage.setProgramPublished(program.id, false);
   await savePickerChoices(user.id, c);
@@ -240,6 +239,33 @@ async function savePickedWorkout(user: Actor, body: z.infer<typeof saveSchema>):
   const { created } = await storage.createAssignment(user.id, program.id, [{ athleteId: user.id, correctivesEnabled: true }], body.date, { [String(day.programDayId)]: body.date }, 1);
   const assignmentId = created[0]?.id;
   return { programId: program.id, dayPath: assignmentId ? ownTrainingDayRoute(user.role, assignmentId, day.programDayId, body.date) : null };
+}
+
+const weekSchema = z.object({
+  name: z.string().trim().min(1).max(LONGEST_NAME),
+  choices: z.record(z.string(), z.unknown()),
+  days: z
+    .array(z.object({ name: z.string().trim().min(1).max(LONGEST_NAME), items: z.array(itemSchema).min(1).max(MOST_ITEMS), date: z.string().length(ISO_DAY_LENGTH).optional() }))
+    .min(PICKER_WEEK_DAYS[0])
+    .max(PICKER_WEEK_DAYS[PICKER_WEEK_DAYS.length - 1]),
+});
+
+/** Saves a picked week as one program of the person's own, and puts each day on its date when
+ * every day has one. */
+async function savePickedWeek(user: Actor, body: z.infer<typeof weekSchema>): Promise<{ programId: number; dayPaths: string[] }> {
+  const c = choicesFrom(body.choices, DEFAULT_PICKER_CHOICES);
+  const program = await storage.createProgramWithStructure(user.id, structureFor(body.name, c, body.days));
+  if (user.role === "admin") await storage.setProgramPublished(program.id, false);
+  await savePickerChoices(user.id, c);
+  const dates = body.days.map((d) => d.date).filter((d): d is string => d !== undefined);
+  if (dates.length !== body.days.length) return { programId: program.id, dayPaths: [] };
+  const start = [...dates].sort()[0];
+  const schedule = await storage.getProgramSchedule(program.id, start);
+  const on = schedule.map((day, i) => ({ programDayId: day.programDayId, date: dates[i] ?? start }));
+  const overrides = Object.fromEntries(on.map((d) => [String(d.programDayId), d.date]));
+  const { created } = await storage.createAssignment(user.id, program.id, [{ athleteId: user.id, correctivesEnabled: true }], start, overrides, 1);
+  const assignmentId = created[0]?.id;
+  return { programId: program.id, dayPaths: assignmentId ? on.map((d) => ownTrainingDayRoute(user.role, assignmentId, d.programDayId, d.date)) : [] };
 }
 
 /* ------------------------------------------------------------------ a sentence, for Hardy and the AI coach */
@@ -340,6 +366,17 @@ export function registerWorkoutPickerRoutes(app: Express): void {
       if (!parsed.success) return res.status(BAD_REQUEST).json({ message: "Those choices could not be read." });
       await savePickerChoices(user.id, choicesFrom(parsed.data.choices, DEFAULT_PICKER_CHOICES));
       res.json({ ok: true });
+    });
+
+    app.post(`${prefix}/weeks`, requireRole(role), async (req, res) => {
+      const user = currentUser(req);
+      if (await refused(user, res)) return;
+      const parsed = weekSchema.safeParse(req.body);
+      if (!parsed.success) return res.status(BAD_REQUEST).json({ message: "That week could not be read." });
+      const visible = new Set((await storage.getVisibleExercisesForCoach(user.id)).map((e) => e.id));
+      const unknown = parsed.data.days.flatMap((d) => d.items).filter((it) => !visible.has(it.exerciseId));
+      if (unknown.length > 0) return res.status(BAD_REQUEST).json({ message: "One of those exercises is not in your library any more. Build the week again." });
+      res.status(CREATED).json(await savePickedWeek(user, parsed.data));
     });
 
     app.post(`${prefix}/workouts`, requireRole(role), async (req, res) => {

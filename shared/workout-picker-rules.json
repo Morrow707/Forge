@@ -537,5 +537,62 @@
   "mostProgramButtons": 3,
   "mostPercent": 150,
   "cueLength": 420
+ },
+ "week": {
+  "days": [
+   2,
+   3,
+   4,
+   5
+  ],
+  "splits": {
+   "2": [
+    "full",
+    "full"
+   ],
+   "3": [
+    "full",
+    "full",
+    "full"
+   ],
+   "4": [
+    "upper",
+    "lower",
+    "upper",
+    "lower"
+   ],
+   "5": [
+    "push",
+    "pull",
+    "legs",
+    "upper",
+    "lower"
+   ]
+  },
+  "offsets": {
+   "2": [
+    0,
+    3
+   ],
+   "3": [
+    0,
+    2,
+    4
+   ],
+   "4": [
+    0,
+    1,
+    3,
+    4
+   ],
+   "5": [
+    0,
+    1,
+    2,
+    4,
+    5
+   ]
+  },
+  "defaultDays": 3
  }
 }

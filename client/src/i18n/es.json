@@ -8079,5 +8079,15 @@
   "Program level": "Nivel del programa",
   "No programs at this level in your list.": "No hay programas de este nivel en tu lista.",
   "Could not do that. Try again.": "No se pudo hacer. Inténtalo de nuevo.",
-  "Moved to tomorrow.": "Movido a mañana."
+  "Moved to tomorrow.": "Movido a mañana.",
+  "What to build": "Qué armar",
+  "One workout": "Un entrenamiento",
+  "A whole week": "Una semana completa",
+  "Days a week": "Días por semana",
+  "Starts on": "Empieza el",
+  "Plus a warm-up, and a finisher when the time allows.": "Más un calentamiento, y un cierre cuando el tiempo lo permite.",
+  "Add this week to my calendar": "Agregar esta semana a mi calendario",
+  "It is saved as one program of yours. Open it there to change a lift, or repeat it on your calendar.": "Se guarda como un programa tuyo. Ábrelo allí para cambiar un ejercicio, o repítelo en tu calendario.",
+  "The week is on your calendar": "La semana está en tu calendario",
+  "Couldn't save that week, try again": "No se pudo guardar la semana, inténtalo de nuevo"
 }
