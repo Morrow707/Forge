@@ -15,11 +15,11 @@
       "worstMove": 2.32
     },
     "Dumbbell Shoulder Press": {
-      "sets": 17,
-      "today": 7.52,
-      "pushedLong": 13.65,
-      "pushedShort": 10.52,
-      "worstMove": 12.68
+      "sets": 22,
+      "today": 7.77,
+      "pushedLong": 12.9,
+      "pushedShort": 10.28,
+      "worstMove": 12.7
     },
     "Romanian Deadlift": {
       "sets": 14,
@@ -29,11 +29,11 @@
       "worstMove": 12.21
     },
     "Single-Arm Dumbbell Row": {
-      "sets": 33,
-      "today": 7.37,
-      "pushedLong": 18.45,
-      "pushedShort": 11.07,
-      "worstMove": 151.73
+      "sets": 42,
+      "today": 7.49,
+      "pushedLong": 17.2,
+      "pushedShort": 11.61,
+      "worstMove": 151.6
     }
   },
   "unguarded": {

@@ -164,6 +164,15 @@ describe("the count-trim removes surplus and never a set", () => {
     // the count before it leads); whether the phone's stale plate pictures are cured is not proven
     // until the next bench is filmed.
     "ovr-2026-12-22-export.json:2026-12-22-bench-set-2": 3,
+    // Round forty-seven (2026-12-29, filmed into low sun through an open door): the shared detector
+    // could not see the plate in the haze, so the hands read every bench set, and on sets 1 and 2
+    // (in a jacket) they found 3 of 8. Read from the saved clip with the bench's own detector all
+    // five sets count 8 of 8; that reading is made on the phone from the clip and is not in a
+    // stored trace. The right row's take 7 saved 4 of 8: a second person was in the picture on 197
+    // frames and the trace has a 2.0s hole.
+    "ovr-2026-12-29-export.json:2026-12-29-bench-set-1": 3,
+    "ovr-2026-12-29-export.json:2026-12-29-bench-set-2": 3,
+    "ovr-2026-12-29-export.json:2026-12-29-single-arm-row-set-7-right": 4,
   };
 
   it.each(

@@ -22,10 +22,15 @@ import versionsOnRecord from "./lidar-versions-on-record.json";
 
 /** How a take's LiDAR reading got from the floor to the hands. A version is a correction for ONE
  *  of these and is never applied to another. */
-export type LidarReadAt = "feet" | "over_the_feet" | "pose_depth" | "feet_depth";
+export type LidarReadAt = "feet" | "over_the_feet" | "pose_depth" | "feet_depth" | "scene";
 
 /** The kind of a reading, from the fields lidar-floor-ruler.ts puts on it. */
-export function lidarReadAtOf(reading: { handsDistanceFrom?: "over_the_feet" | "pose_depth" | null; lensHeightFrom?: string | null }): LidarReadAt {
+export function lidarReadAtOf(reading: { handsDistanceFrom?: "over_the_feet" | "pose_depth" | null; lensHeightFrom?: string | null; anchoredOn?: string | null }): LidarReadAt {
+  // A reading taken from the scene's depth, with no floor under it (round forty-seven, 2026-12-29:
+  // four left-arm rows read the scene at 0.46 to 0.71m), is not a reading at the feet. It was
+  // named "feet" until then, so a version learned from feet readings would have been applied to
+  // it and it would have taught that version. No version on record was learned from either kind.
+  if (reading.anchoredOn === "scene") return "scene";
   // A reading whose distance is LiDAR's own depth at the feet (round forty-six, 2026-12-28) is a
   // different instrument from the lens-height geometry every version on record was learned from,
   // so none of them is applied to it.

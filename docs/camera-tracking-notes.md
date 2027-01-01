@@ -14,7 +14,37 @@ check that withholds a number the pipeline already computed is wrong as written:
 
 See the RULE #1 section at the top of CLAUDE.md for the full statement.
 
-## STATUS BOARD -- READ THIS FIRST ON ANY CALIBRATION DAY (updated 2026-12-29, later: round forty-seven, bench only so far, five bench sets filmed into low sun; before it the same day: the fourteen-item list, built and tested, not shipped; before it 2026-12-28, round forty-six: the legs on build 1016, LiDAR's distance wrong on every take and two shared LiDAR rules for it; the 12-28 leg pin)
+## STATUS BOARD -- READ THIS FIRST ON ANY CALIBRATION DAY (updated 2027-01-01: round forty-seven finished from the 12-29 export, all twenty takes on record; before it 2026-12-29, later: round forty-seven, bench only so far, five bench sets filmed into low sun; before it the same day: the fourteen-item list, built and tested, not shipped; before it 2026-12-28, round forty-six: the legs on build 1016, LiDAR's distance wrong on every take and two shared LiDAR rules for it; the 12-28 leg pin)
+
+**ROUND FORTY-SEVEN, FINISHED 2027-01-01 FROM THE 12-29 EXPORT: ALL TWENTY TAKES ON RECORD AND PINNED, THE BENCH'S FALLBACK, ONE STEP EACH FOR THE PRESS AND THE ROW.**
+No take was filmed for this. The 12-29 capture download was in the uploads folder all along.
+
+As saved against the OVR's range (truth: `ovr-2026-12-29-truth.json`; fixture `ovr-2026-12-29-export.json`):
+- Bench: -46.0 / +57.5 / -64.9 / -58.0 / -36.6% (sets 1-2 at 3 reps of 8).
+- Dumbbell press: +2.6 / +24.0 / -6.1 / +8.3 / +7.1%, every set 8 of 8.
+- Row, right arm: -6.2 / -0.9 / -5.6 / +8.1 (4 reps of 8) / -7.7%. Left arm: -50.2 / -33.8 / -1.2 / -22.9 / -15.0%.
+
+What is on record:
+- **15 ledger rows** (`2026-12-29-*`): five press, ten row. Each replays to the scale the phone shipped. The bench has no row: its saved ranges were not made by the blended scale (the scale each would need, 5.3 to 6.4, is above every ruler on the take).
+- **All twenty takes pinned** (`the-upper-body-of-12-29-holds-until-it-is-filmed-again.test.ts`, `upper-body-on-record-2026-12-29.json`). The 12-22, 12-18 and 12-15 pins stay.
+- **The left row's fix is now in the ledger's replay** (`workingHandAtAgreedScale`): the four left takes whose hand scale was cut by a scene-read LiDAR distance read -50.2 / -33.8 / -22.9 / -15.0% as saved and +0.9 / +4.9 / +26.8 / +33.7% through today's rules (the hand's distance from the agreed scale, and LiDAR checked against the body).
+- **A scene reading has its own kind** (`lidarReadAtOf` returns "scene"; it was named "feet"). It takes no learned version and teaches none.
+
+What is kept:
+- **The bench falls back to the live plate's scale** (`decideByPlateRuler` rule 3, `hands_count_live_plate_scale`): when the saved clip gives no usable plate, the hands met the logged count, and the live plate (with the lift's plate bias) says the take's scale is outside 0.75 to 1.33, the hands are read again at the live plate's scale. Asked on all fifteen bench takes of 12-18, 12-22 and 12-29 with the clip read taken away: it acts on 12-29 sets 3, 4, 5 only. Range -64.9 / -58.0 / -36.3% -> -20.6 / -22.6 / -0.4%; mean -39.4 / -55.6 / -37.1% -> +18.7 / -17.3 / -1.6%; peak -43.6 / -53.7 / -32.3% -> +20.1 / -14.5 / +5.6%. Chosen on those takes; not run on a phone. Test `the-bench-falls-back-to-the-live-plate.test.ts` (two mutations caught).
+- **Steps through the gate:** Dumbbell Shoulder Press `heightRulerUncertainty` 0.42 -> 0.44 (8.36% -> 8.32% over 32 sets); Single-Arm Dumbbell Row `depthRulerUncertainty` 0.9 -> 0.95 (8.15% -> 7.77% over 61 sets; the whole gain is one take, 12-08 left set 3, -35.3% -> -12.2%). No bench step (no new bench row).
+- Standings: squat 1.81% over 35, RDL 6.54% over 33, bench 6.29% over 16, press 8.32% over 32, row 7.77% over 61.
+
+Tried and NOT kept (do not re-propose from the notes):
+- **The fallback on a take whose hands missed the count.** 12-29 set 1 and 12-22 set 2 (3 reps of 8): range closer, mean +109% and +122% over the sensor. Three "reps" that are not reps cannot be re-measured.
+- **The learned dumbbell size as a ruler** (`calibration.heldObject.learned`, first scored here). On the fifteen press and row takes of 12-29 it reads the scale -16 to -71% on fourteen and +26% on one. The detector's dumbbell box ran 87 to 352px against 47 to 139px on 12-22. It stays recorded only.
+- **A lower expected LiDAR-over-body for the row** (1.0, 1.05, 1.1 against 1.184): 8.63 / 8.22 / 8.25% over 61 sets against 7.77%.
+
+NO FIX lines:
+- NO FIX: bench sets 1 and 2 (3 reps of 8 from the hands). Tried the live-plate fallback: the range moves closer and the speeds go to twice the sensor's. Read from the saved clip with the bench's own detector both count 8 of 8 (-7.3 / +0.1%), and that detector has been in the app since build 1025. The next bench has to show `recording.plateReader.model` (the bench's own) and `calibration.plateRuler.acted`.
+- NO FIX: row take 7 (4 reps of 8). The phone chose the right person (`afterTheTake.decidedBy` hand_travel, no change of person) and could not see him on 184 frames while someone stood across the picture; the trace has a 2.0s hole from 10.0s to 12.1s. There is nothing in the picture to read. The next take with someone crossing has to record `depthThroughTake` (the Depth switch on).
+- NO FIX: press set 2 (+24.0%, in a jacket). Every ruler read high together: LiDAR's depth at the feet 2.20, the 3D bone 2.43, the stored skeleton 2.27, against the 1.93 the sensor needs. The learned dumbbell size read -60%. No vote among them lands it. The next jacket press has to record `depthThroughTake` at the wrists.
+- NO FIX: left row takes 8 and 10 (+26.8 / +33.7% through today's rules). Their stored skeleton (2.63, 2.74) and shoulder span (3.27, 3.50) sit well over the 3D bone (1.97, 2.07) and the sensor's 2.10 and 2.14, and the body check multiplies that blend by 1.184. Turning the check off helps these two and costs the lift (8.17% against 7.77%). The next left row has to record a floor scan that sees the floor, or `depthThroughTake`.
 
 **ROUND FORTY-SEVEN, 2026-12-29 (BENCH ONLY SO FAR): FIVE BENCH SETS FILMED INTO LOW SUN THROUGH AN OPEN DOOR, BUILD 1020 AT 1x. ON THE BRANCH, NOT SHIPPED (Scott: "Hold for now").**
 Scott filmed 5 bench (135x8; sets 1-2 in a jacket), 5 dumbbell shoulder press and 10 single-arm row takes, with every OVR screen. He left the door open on purpose: "we should still be able to get a picture". OVR rules: bench all 8 reps; press ("Push Press" on the OVR) the last 8 reps of each set; row ("Pendlay Row") skips every rep under 0.8 m/s, right arm first. The row and the press have had a first read only; their ledger rows, the fixture, the truth file and the pin for the 20 takes are not written yet.

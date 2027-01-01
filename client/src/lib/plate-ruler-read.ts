@@ -43,6 +43,7 @@ export type PlateRulerRule =
   | "plate_reads_the_set"
   | "hands_read_the_set"
   | "hands_count_plate_ruler"
+  | "hands_count_live_plate_scale"
   | "plate_does_not_lead_on_this_lift";
 
 /** Loose on purpose: RepMetrics satisfies it without this module importing bar-tracking. */
@@ -179,9 +180,10 @@ export function repSpread(m: SummarizedSet | null): number | null {
   return middle > 0 ? round((sorted[sorted.length - 1] - sorted[0]) / middle) : null;
 }
 
-function ruleThatDecided(acted: boolean, remeasured: boolean, handsStand: boolean): PlateRulerRule {
+function ruleThatDecided(acted: boolean, remeasured: boolean, handsStand: boolean, atLivePlateScale = false): PlateRulerRule {
   if (acted) return "plate_reads_the_set";
   if (remeasured) return "hands_count_plate_ruler";
+  if (atLivePlateScale) return "hands_count_live_plate_scale";
   return handsStand ? "hands_read_the_set" : "plate_does_not_lead_on_this_lift";
 }
 
@@ -195,7 +197,18 @@ function ruleThatDecided(acted: boolean, remeasured: boolean, handsStand: boolea
  *     longer than the plate's, the hands' trace is read again with the plate as its ruler (the
  *     count and the rep timing stay the hands', the distance is the plate's). 2026-12-22 bench set
  *     1: eight hand "reps" of 11 to 15cm beside a plate that travelled 35cm.
- *  3. With no usable plate, the hands' reading stands exactly as before.
+ *  3. With no usable plate read from the saved clip, the phone's LIVE plate is asked (round
+ *     forty-seven, 2026-12-29). On that day's five bench sets the clip read found no plate in the
+ *     haze and the blend was led by a LiDAR distance at the feet: the hands' reps were saved at
+ *     -46 / -65 / -58 / -37% of the sensor's range, while the live detector had boxed the plate
+ *     on 31 to 521 frames at a size that said the blended scale was 1.5 to 2.1 times too small.
+ *     When the live plate's scale (as it votes, with the lift's plate bias) sits outside the same
+ *     band the hands and the plate must agree within, the hands' trace is read again at the live
+ *     plate's scale, only where the hands met the logged count: sets 3, 4 and 5 of that day go
+ *     from -64.9 / -58.0 / -36.3% to -20.6 / -22.6 / -0.4% on range, and their mean and peak move
+ *     the same way. Inside the band nothing changes (every bench take of 12-18 and 12-22 whose
+ *     hands met the count reads 0.88 to 1.22). Kept only when it does not lose the count.
+ *  4. Otherwise the hands' reading stands exactly as before.
  * Nothing is refused at any step (Rule #1), and which rule decided is recorded.
  */
 export function decideByPlateRuler<M extends SummarizedSet>(input: {
@@ -211,6 +224,9 @@ export function decideByPlateRuler<M extends SummarizedSet>(input: {
   setsScale?: boolean;
   /** The hands' trace read again with its distances multiplied by `factor`. */
   remeasureHands?: (factor: number) => M | null;
+  /** The phone's live plate scale (as it votes) over the scale the take used, when the live
+   *  detector measured a plate. Read only when the saved clip gave no usable plate. */
+  livePlateOverTakeScale?: number | null;
 }): { metrics: M | null; decision: PlateRulerDecision } {
   const loggedReps = input.loggedReps ?? null;
   const plate = reading(input.plate);
@@ -239,8 +255,27 @@ export function decideByPlateRuler<M extends SummarizedSet>(input: {
     (!counted || hands == null || Math.abs(remeasuredReading.reps - (loggedReps as number)) <= Math.abs(hands.reps - (loggedReps as number)));
   const useRemeasured = mayRemeasure && remeasured != null && keepsCount;
 
-  const rule = ruleThatDecided(acted, useRemeasured, input.leads || shortfall != null);
-  const because = useRemeasured && bySetting
+  // Rule 3: no usable plate from the saved clip, and the live plate says the take's scale is far off.
+  const live = input.livePlateOverTakeScale ?? null;
+  const liveDisagrees = live != null && live > 0 && (live < HANDS_AGREE_WITH_PLATE_LOW || live > HANDS_AGREE_WITH_PLATE_HIGH);
+  // Only where the hands met the logged count: their count is then trusted and their size is not.
+  // A take whose hands found 3 of 8 has no real reps to re-measure (12-29 set 1 and 12-22 set 2
+  // read their mean 109% and 122% over the sensor when rescaled).
+  const handsMetTheCount = counted && hands != null && hands.reps === loggedReps;
+  const mayUseLive =
+    !acted && !useRemeasured && input.leads && input.report != null && liveDisagrees && handsMetTheCount && input.remeasureHands != null && input.hands != null;
+  const atLive = mayUseLive && live != null ? (input.remeasureHands?.(live) ?? null) : null;
+  const atLiveReading = reading(atLive);
+  const liveKeepsCount =
+    atLiveReading != null &&
+    atLiveReading.reps > 0 &&
+    (!counted || hands == null || Math.abs(atLiveReading.reps - (loggedReps as number)) <= Math.abs(hands.reps - (loggedReps as number)));
+  const useLive = mayUseLive && atLive != null && liveKeepsCount;
+
+  const rule = ruleThatDecided(acted, useRemeasured, input.leads || shortfall != null, useLive);
+  const because = useLive
+    ? `${shortfall ?? "the hands' reading stands"}; the live plate put the take's scale ${round(live)} times off, so the hands' trace was measured at the live plate's scale`
+    : useRemeasured && bySetting
     ? `the plate's own height sets the size on this lift: the hands' reps were ${hands?.romCm ?? "-"}cm beside the plate's ${plate?.romCm ?? "-"}cm`
     : useRemeasured
     ? `${shortfall ?? "the hands' reading stands"}; the hands' reps were ${hands?.romCm ?? "-"}cm beside the plate's ${plate?.romCm ?? "-"}cm, so the hands' trace was measured with the plate's ruler`
@@ -250,8 +285,8 @@ export function decideByPlateRuler<M extends SummarizedSet>(input: {
     acted,
     because,
     rule,
-    handsRemeasuredBy: useRemeasured ? round(ratio) : null,
-    handsRemeasured: useRemeasured ? remeasuredReading : null,
+    handsRemeasuredBy: useLive ? round(live) : useRemeasured ? round(ratio) : null,
+    handsRemeasured: useLive ? atLiveReading : useRemeasured ? remeasuredReading : null,
     plateRepSpread,
     loggedReps,
     plate,
@@ -263,6 +298,7 @@ export function decideByPlateRuler<M extends SummarizedSet>(input: {
   const chosen: Record<PlateRulerRule, M | null> = {
     plate_reads_the_set: input.plate,
     hands_count_plate_ruler: remeasured,
+    hands_count_live_plate_scale: atLive,
     hands_read_the_set: input.hands,
     plate_does_not_lead_on_this_lift: input.hands,
   };

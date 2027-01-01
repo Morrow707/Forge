@@ -115,6 +115,22 @@
       "from": 0.85,
       "to": 0.9,
       "why": "Round forty-five. Average 8.32% -> 8.3%, wobble 13.06% -> 13.04%, held out 8.3%, over 51 sets."
+    },
+    {
+      "date": "2026-12-29",
+      "lift": "Dumbbell Shoulder Press",
+      "field": "heightRulerUncertainty",
+      "from": 0.42,
+      "to": 0.44,
+      "why": "Round forty-seven. Average 8.36% -> 8.32%, wobble 8.92% -> 8.91%, held out 8.32%, over 32 sets."
+    },
+    {
+      "date": "2026-12-29",
+      "lift": "Single-Arm Dumbbell Row",
+      "field": "depthRulerUncertainty",
+      "from": 0.9,
+      "to": 0.95,
+      "why": "Round forty-seven. Average 8.15% -> 7.77%, wobble 12.71% -> 11.95%, held out 7.77%, over 61 sets. The gain is one take (12-08 left set 3, -35.3% -> -12.2%)."
     }
   ],
   "withdrawn": [

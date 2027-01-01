@@ -20,11 +20,11 @@
     "meanAbsPct": 4.14
   },
   "Dumbbell Shoulder Press": {
-    "sets": 27,
-    "meanAbsPct": 8.3
+    "sets": 32,
+    "meanAbsPct": 8.32
   },
   "Single-Arm Dumbbell Row": {
-    "sets": 51,
-    "meanAbsPct": 7.87
+    "sets": 61,
+    "meanAbsPct": 7.77
   }
 }

@@ -748,6 +748,125 @@
         "heldOutGapBefore": 0.0497,
         "heldOutGapAfter": 0.0325
       }
+    },
+    {
+      "id": "ss-bench-press-v3",
+      "exercise": "Bench Press",
+      "date": "2027-01-01",
+      "jointOffsets": {
+        "leftEye": {
+          "dx": -0.0291,
+          "dy": 0.0395
+        },
+        "nose": {
+          "dx": -0.0282,
+          "dy": 0.0386
+        },
+        "rightEye": {
+          "dx": -0.0257,
+          "dy": 0.0254
+        },
+        "rightEar": {
+          "dx": -0.0942,
+          "dy": 0.034
+        }
+      },
+      "agreementMaxErrorTorso": 0.1139,
+      "evidence": {
+        "takes": 9,
+        "heldOutGapBefore": 0.0464,
+        "heldOutGapAfter": 0.03
+      }
+    },
+    {
+      "id": "ss-dumbbell-shoulder-press-v4",
+      "exercise": "Dumbbell Shoulder Press",
+      "date": "2027-01-01",
+      "jointOffsets": {
+        "leftEye": {
+          "dx": 0.0098,
+          "dy": 0.0211
+        },
+        "rightEye": {
+          "dx": 0.006,
+          "dy": 0.0242
+        },
+        "nose": {
+          "dx": 0.0052,
+          "dy": 0.0187
+        },
+        "rightEar": {
+          "dx": -0.0508,
+          "dy": 0.0117
+        },
+        "leftWrist": {
+          "dx": -0.0226,
+          "dy": 0.0403
+        },
+        "rightElbow": {
+          "dx": -0.0265,
+          "dy": -0.0031
+        },
+        "leftElbow": {
+          "dx": -0.0376,
+          "dy": 0.0339
+        },
+        "rightWrist": {
+          "dx": -0.0607,
+          "dy": 0.0397
+        },
+        "leftEar": {
+          "dx": -0.0037,
+          "dy": 0.0378
+        }
+      },
+      "agreementMaxErrorTorso": 0.1,
+      "evidence": {
+        "takes": 16,
+        "heldOutGapBefore": 0.0355,
+        "heldOutGapAfter": 0.0193
+      }
+    },
+    {
+      "id": "ss-single-arm-dumbbell-row-v4",
+      "exercise": "Single-Arm Dumbbell Row",
+      "date": "2027-01-01",
+      "jointOffsets": {
+        "rightEar": {
+          "dx": -0.0207,
+          "dy": 0.048
+        },
+        "rightEye": {
+          "dx": -0.0308,
+          "dy": -0.0212
+        },
+        "leftEye": {
+          "dx": -0.0167,
+          "dy": 0
+        },
+        "leftEar": {
+          "dx": -0.0246,
+          "dy": 0.0726
+        },
+        "nose": {
+          "dx": -0.0151,
+          "dy": 0.0116
+        },
+        "rightWrist": {
+          "dx": 0.0162,
+          "dy": 0.03
+        },
+        "rightAnkle": {
+          "dx": 0,
+          "dy": 0
+        }
+      },
+      "agreementMaxErrorTorso": 0.1045,
+      "evidence": {
+        "takes": 21,
+        "heldOutGapBefore": 0.0425,
+        "heldOutGapAfter": 0.0179
+      }
     }
   ]
 }

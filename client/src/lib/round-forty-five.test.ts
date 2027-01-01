@@ -100,7 +100,7 @@ describe("round forty-five: one step per lift, each through the step gate", () =
   it("each step is in its own lift's record, with the round written at the head of its evidence", () => {
     expect(FITTED_OVERRIDES[PRESS]?.body3DCorrectedUncertainty).toBe(0.08);
     expect(FITTED_OVERRIDES[BENCH]?.depthRulerUncertainty).toBe(0.105);
-    expect(FITTED_OVERRIDES[ROW]?.depthRulerUncertainty).toBe(0.9);
+    expect(FITTED_OVERRIDES[ROW]?.depthRulerUncertainty).toBe(0.95); // 0.9 from this round; 0.95 since round forty-seven (2026-12-29)
     // The round is in each lift's evidence; later entries (2026-12-29) sit above it on all three.
     [BENCH, PRESS, ROW].forEach((lift) => expect(FITTED_OVERRIDE_EVIDENCE[lift], lift).toMatch(/2026-12-22, round forty-five/));
   });
@@ -113,7 +113,7 @@ describe("round forty-five: one step per lift, each through the step gate", () =
   it("the standings on record count today's sets", () => {
     const byLift = Object.fromEntries(Object.entries(standing as Record<string, { sets: number }>).map(([lift, s]) => [lift, s.sets]));
     expect(byLift[BENCH]).toBe(16);
-    expect(byLift[PRESS]).toBe(27);
-    expect(byLift[ROW]).toBe(51);
+    expect(byLift[PRESS]).toBe(32); // 27 at this round; five more on 2026-12-29
+    expect(byLift[ROW]).toBe(61); // 51 at this round; ten more on 2026-12-29
   });
 });

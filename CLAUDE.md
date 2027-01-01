@@ -10109,3 +10109,11 @@ knows Smith Machine, Safety Squat Bar, Flywheel, GHD, Stability Ball, Slider, Hu
   download is not on this machine (only the OVR numbers and the plate reads are), and the ledger rows, fixture,
   pin and the bench fallback all need it. Also corrected: every one of the 1,106 ExLib exercises already has
   written instructions; an earlier reply said they had none.
+- **ROUND FORTY-SEVEN, FINISHED 2027-01-01 FROM THE 12-29 EXPORT. READ THE STATUS BOARD ENTRY FIRST.** The capture
+  download Scott sent on 12-29 was in the uploads folder (`/root/.claude/uploads/<session>/`): look there before
+  saying a download is missing. All twenty takes are a fixture, a truth file and a pin; 15 ledger rows (press and row;
+  the bench has none). Kept: the bench falls back to the live plate's scale when the saved clip gives no plate and the
+  hands met the count (`hands_count_live_plate_scale`; 12-29 sets 3-5 range -65 / -58 / -36% -> -21 / -23 / -0.4%);
+  a scene LiDAR reading has its own kind and teaches nothing; steps: press height ruler 0.44, row depth 0.95.
+  Standings: press 8.32% over 32 sets, row 7.77% over 61. Not kept: the fallback on a take that missed the count; the
+  learned dumbbell size as a ruler (-16 to -71%). Four NO FIX lines on the board. Not run on a phone.

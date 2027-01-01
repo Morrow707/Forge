@@ -64,25 +64,44 @@ describe("on the row's takes on record", () => {
   const lidar = rows.filter((r) => r.candidates.some((c) => c.source === "lidar"));
   const meanAbs = (xs: number[]) => xs.reduce((s, x) => s + Math.abs(x), 0) / xs.length;
 
-  it("the lift's average over every set falls from 8.30% to 7.87%", () => {
-    expect(meanAbs(rows.map((r) => errorPctFor(r, { lidarBodyCheckBeyond: 0 })))).toBeCloseTo(8.3, 1);
-    expect(meanAbs(rows.map((r) => errorPctFor(r)))).toBeCloseTo(7.87, 1);
+  // Figures re-recorded 2026-12-29 (round forty-seven): ten more row takes and the row's depth step.
+  it("the lift's average over every set falls from 8.17% to 7.77%", () => {
+    expect(meanAbs(rows.map((r) => errorPctFor(r, { lidarBodyCheckBeyond: 0 })))).toBeCloseTo(8.17, 1);
+    expect(meanAbs(rows.map((r) => errorPctFor(r)))).toBeCloseTo(7.77, 1);
   });
 
-  it("acts on the two 12-04 takes only: one far better, one worse, both recorded as they are", () => {
-    const moved = rows.filter((r) => Math.abs(errorPctFor(r) - errorPctFor(r, { lidarBodyCheckBeyond: 0 })) > 0.05).map((r) => r.id).sort();
-    expect(moved).toEqual(["2026-12-04-single-arm-dumbbell-row-left", "2026-12-04-single-arm-dumbbell-row-right"]);
-    const left = rows.find((r) => r.id.endsWith("12-04-single-arm-dumbbell-row-left"))!;
-    const right = rows.find((r) => r.id.endsWith("12-04-single-arm-dumbbell-row-right"))!;
-    expect(Math.abs(errorPctFor(left))).toBeLessThan(Math.abs(errorPctFor(left, { lidarBodyCheckBeyond: 0 })) - 30);
-    expect(Math.abs(errorPctFor(right))).toBeGreaterThan(Math.abs(errorPctFor(right, { lidarBodyCheckBeyond: 0 })));
+  it("acts on seven takes: two far better, two better, three worse, all recorded as they are", () => {
+    const off = { lidarBodyCheckBeyond: 0 };
+    const moved = rows.filter((r) => Math.abs(errorPctFor(r) - errorPctFor(r, off)) > 0.05).map((r) => r.id).sort();
+    expect(moved).toEqual([
+      "2026-12-04-single-arm-dumbbell-row-left",
+      "2026-12-04-single-arm-dumbbell-row-right",
+      "2026-12-08-single-arm-dumbbell-row-left-set-3",
+      "2026-12-29-single-arm-dumbbell-row-left-set-1",
+      "2026-12-29-single-arm-dumbbell-row-left-set-2",
+      "2026-12-29-single-arm-dumbbell-row-left-set-4",
+      "2026-12-29-single-arm-dumbbell-row-left-set-5",
+    ]);
+    const gain = (id: string) => {
+      const r = rows.find((x) => x.id === id)!;
+      return Math.abs(errorPctFor(r, off)) - Math.abs(errorPctFor(r));
+    };
+    expect(gain("2026-12-04-single-arm-dumbbell-row-left")).toBeGreaterThan(30);
+    expect(gain("2026-12-08-single-arm-dumbbell-row-left-set-3")).toBeGreaterThan(20);
+    expect(gain("2026-12-29-single-arm-dumbbell-row-left-set-1")).toBeGreaterThan(10);
+    expect(gain("2026-12-29-single-arm-dumbbell-row-left-set-2")).toBeGreaterThan(5);
+    // Worse, and written down: 12-04 right, and the two 12-29 left takes whose other rulers
+    // already read high (the stored skeleton and the shoulder span well over the 3D bone).
+    expect(gain("2026-12-04-single-arm-dumbbell-row-right")).toBeLessThan(0);
+    expect(gain("2026-12-29-single-arm-dumbbell-row-left-set-4")).toBeLessThan(-15);
+    expect(gain("2026-12-29-single-arm-dumbbell-row-left-set-5")).toBeLessThan(-15);
   });
 
-  it("with LiDAR pushed 30% the lift reads under 19% and 12% where it read 36.5% and 26.5%", () => {
+  it("with LiDAR pushed 30% the lift reads under 19% and 13% where it read 32.6% and 24.5%", () => {
     const pushed = (f: number, off: boolean) => meanAbs(lidar.map((r) => errorPctFor(rowWithLidarPushed(r, f), off ? { lidarBodyCheckBeyond: 0 } : {})));
-    expect(pushed(1.3, true)).toBeGreaterThan(36);
-    expect(pushed(0.7, true)).toBeGreaterThan(26);
+    expect(pushed(1.3, true)).toBeGreaterThan(32);
+    expect(pushed(0.7, true)).toBeGreaterThan(24);
     expect(pushed(1.3, false)).toBeLessThan(19);
-    expect(pushed(0.7, false)).toBeLessThan(12);
+    expect(pushed(0.7, false)).toBeLessThan(13);
   });
 });

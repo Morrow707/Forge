@@ -96,7 +96,9 @@ describe("what the lens rule does to the press against the OVR", () => {
   it("the learner teaches the press from the takes filmed through its newest take's lens", () => {
     const press = lidarLearnings().find((l) => l.exercise === PRESS);
     expect(press?.lens).toBe("wide");
-    expect(press?.takes).toBe(10); // the five of 2026-12-18 and the five of 2026-12-22, all at 1x
+    // The five of 2026-12-18, the five of 2026-12-22 and sets 1 and 5 of 2026-12-29, all at 1x. Sets 2 to 4 of
+    // 12-29 took their distance from LiDAR's own depth at the feet, a different kind of reading.
+    expect(press?.takes).toBe(12);
     // Held out, each set predicted from the other four: 8.62% against 10.17% under the 0.5x version.
     const v2 = LIDAR_VERSIONS.find((v) => v.id === "lidar-dumbbell-shoulder-press-v2");
     expect(v2?.evidence.heldOutMeanAbsErrorPct).toBeLessThan(v2?.evidence.meanAbsErrorPctBefore ?? 0);

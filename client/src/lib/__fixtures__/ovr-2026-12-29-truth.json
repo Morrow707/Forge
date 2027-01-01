@@ -1,0 +1,768 @@
+{
+ "about": "OVR bar-sensor truth for the 2026-12-29 upper-body session (build 1020, 1x, filmed into low sun through an open door on purpose), read off Scott's OVR screens, with his rules for which OVR reps count. Pairs with ovr-2026-12-29-export.json by setId. Set averages are over the reps that count; every counted rep as shown is under reps (range in inches). The export fixture is the day's download with the athlete label removed, a setId added, and recording.frameHandoff.frames dropped.",
+ "rules": {
+  "bench": "Bench Press 135x8. All 8 OVR reps count.",
+  "dumbbell-press": "Dumbbell Shoulder Press 30lb x8. The OVR calls it 'Push Press'. The LAST 8 OVR reps of each set count; earlier rows are the clean and set-up reps.",
+  "single-arm-row": "Single-Arm Dumbbell Row 70lb x8 each arm. The OVR calls it 'Pendlay Row', one OVR set = both arms. Skip every rep under 0.8 m/s average (set-up); RIGHT arm first, then LEFT. Pair 4 has 15 reps at or over 0.8 m/s: the first 7 are the right arm (take 7), the last 8 the left (take 8). Each row capture's setId names its take number and its side; odd takes are the right arm.",
+  "conditions": "Every take was filmed into low sun through an open door (Scott: 'we should still be able to get a picture'). Sets 1 and 2 of each lift were in a jacket. Nothing is excluded."
+ },
+ "sets": {
+  "2026-12-29-bench-set-1": {
+   "romCm": 35.4,
+   "meanVelocityMps": 0.75,
+   "peakVelocityMps": 1.076,
+   "condition": "in a jacket, filmed into low sun through an open door",
+   "reps": {
+    "romIn": [
+     13.6,
+     13.0,
+     13.7,
+     13.9,
+     13.8,
+     13.4,
+     14.1,
+     16.0
+    ],
+    "avg": [
+     0.71,
+     0.71,
+     0.74,
+     0.77,
+     0.8,
+     0.77,
+     0.8,
+     0.7
+    ],
+    "peak": [
+     1.02,
+     1.02,
+     1.07,
+     1.1,
+     1.11,
+     1.09,
+     1.1,
+     1.1
+    ]
+   }
+  },
+  "2026-12-29-bench-set-2": {
+   "romCm": 36.77,
+   "meanVelocityMps": 0.844,
+   "peakVelocityMps": 1.192,
+   "condition": "in a jacket, filmed into low sun through an open door",
+   "reps": {
+    "romIn": [
+     13.6,
+     14.4,
+     13.5,
+     14.3,
+     14.5,
+     14.4,
+     14.3,
+     16.8
+    ],
+    "avg": [
+     0.82,
+     0.88,
+     0.85,
+     0.88,
+     0.89,
+     0.88,
+     0.82,
+     0.73
+    ],
+    "peak": [
+     1.16,
+     1.25,
+     1.25,
+     1.27,
+     1.21,
+     1.21,
+     1.12,
+     1.07
+    ]
+   }
+  },
+  "2026-12-29-bench-set-3": {
+   "romCm": 37.27,
+   "meanVelocityMps": 0.792,
+   "peakVelocityMps": 1.099,
+   "condition": "filmed into low sun through an open door",
+   "reps": {
+    "romIn": [
+     14.3,
+     14.6,
+     14.0,
+     13.8,
+     14.1,
+     14.1,
+     15.3,
+     17.2
+    ],
+    "avg": [
+     0.8,
+     0.84,
+     0.81,
+     0.8,
+     0.78,
+     0.74,
+     0.8,
+     0.77
+    ],
+    "peak": [
+     1.07,
+     1.11,
+     1.16,
+     1.14,
+     1.09,
+     1.02,
+     1.1,
+     1.1
+    ]
+   }
+  },
+  "2026-12-29-bench-set-4": {
+   "romCm": 38.35,
+   "meanVelocityMps": 0.81,
+   "peakVelocityMps": 1.123,
+   "condition": "filmed into low sun through an open door",
+   "reps": {
+    "romIn": [
+     14.8,
+     14.6,
+     14.0,
+     15.1,
+     15.6,
+     14.8,
+     15.1,
+     16.8
+    ],
+    "avg": [
+     0.76,
+     0.86,
+     0.81,
+     0.83,
+     0.86,
+     0.84,
+     0.8,
+     0.72
+    ],
+    "peak": [
+     1.07,
+     1.21,
+     1.16,
+     1.17,
+     1.13,
+     1.13,
+     1.06,
+     1.05
+    ]
+   }
+  },
+  "2026-12-29-bench-set-5": {
+   "romCm": 37.85,
+   "meanVelocityMps": 0.874,
+   "peakVelocityMps": 1.212,
+   "condition": "filmed into low sun through an open door",
+   "reps": {
+    "romIn": [
+     13.6,
+     14.0,
+     14.6,
+     13.9,
+     14.6,
+     15.1,
+     15.4,
+     18.0
+    ],
+    "avg": [
+     0.82,
+     0.88,
+     0.92,
+     0.83,
+     0.89,
+     0.89,
+     0.93,
+     0.83
+    ],
+    "peak": [
+     1.18,
+     1.25,
+     1.28,
+     1.14,
+     1.24,
+     1.2,
+     1.24,
+     1.17
+    ]
+   }
+  },
+  "2026-12-29-dumbbell-press-set-1": {
+   "romCm": 50.29,
+   "meanVelocityMps": 1.011,
+   "peakVelocityMps": 1.488,
+   "condition": "in a jacket, filmed into low sun through an open door",
+   "reps": {
+    "romIn": [
+     20.8,
+     19.6,
+     19.8,
+     19.8,
+     20.1,
+     19.2,
+     19.5,
+     19.6
+    ],
+    "avg": [
+     0.92,
+     1.05,
+     1.06,
+     1.04,
+     1.02,
+     1.01,
+     1.0,
+     0.99
+    ],
+    "peak": [
+     1.46,
+     1.62,
+     1.61,
+     1.51,
+     1.47,
+     1.43,
+     1.42,
+     1.38
+    ]
+   }
+  },
+  "2026-12-29-dumbbell-press-set-2": {
+   "romCm": 50.8,
+   "meanVelocityMps": 1.071,
+   "peakVelocityMps": 1.581,
+   "condition": "in a jacket, filmed into low sun through an open door",
+   "reps": {
+    "romIn": [
+     21.9,
+     19.2,
+     19.4,
+     19.6,
+     19.8,
+     19.9,
+     19.5,
+     20.7
+    ],
+    "avg": [
+     1.0,
+     1.13,
+     1.14,
+     1.07,
+     1.08,
+     1.11,
+     1.03,
+     1.01
+    ],
+    "peak": [
+     1.54,
+     1.68,
+     1.71,
+     1.57,
+     1.62,
+     1.62,
+     1.51,
+     1.4
+    ]
+   }
+  },
+  "2026-12-29-dumbbell-press-set-3": {
+   "romCm": 50.7,
+   "meanVelocityMps": 1.051,
+   "peakVelocityMps": 1.565,
+   "condition": "filmed into low sun through an open door",
+   "reps": {
+    "romIn": [
+     21.3,
+     19.3,
+     19.6,
+     19.8,
+     19.7,
+     19.8,
+     19.9,
+     20.3
+    ],
+    "avg": [
+     0.92,
+     1.09,
+     1.13,
+     1.08,
+     1.06,
+     1.04,
+     1.06,
+     1.03
+    ],
+    "peak": [
+     1.34,
+     1.65,
+     1.68,
+     1.62,
+     1.65,
+     1.51,
+     1.57,
+     1.5
+    ]
+   }
+  },
+  "2026-12-29-dumbbell-press-set-4": {
+   "romCm": 52.83,
+   "meanVelocityMps": 0.979,
+   "peakVelocityMps": 1.491,
+   "condition": "filmed into low sun through an open door",
+   "reps": {
+    "romIn": [
+     20.3,
+     20.2,
+     20.2,
+     21.0,
+     21.1,
+     21.2,
+     21.2,
+     21.2
+    ],
+    "avg": [
+     0.93,
+     1.08,
+     1.08,
+     0.96,
+     0.96,
+     0.95,
+     0.95,
+     0.92
+    ],
+    "peak": [
+     1.43,
+     1.69,
+     1.57,
+     1.43,
+     1.54,
+     1.43,
+     1.46,
+     1.38
+    ]
+   }
+  },
+  "2026-12-29-dumbbell-press-set-5": {
+   "romCm": 50.96,
+   "meanVelocityMps": 1.129,
+   "peakVelocityMps": 1.677,
+   "condition": "filmed into low sun through an open door",
+   "reps": {
+    "romIn": [
+     21.3,
+     20.3,
+     19.6,
+     19.5,
+     18.9,
+     20.9,
+     19.7,
+     20.3
+    ],
+    "avg": [
+     1.09,
+     1.2,
+     1.16,
+     1.06,
+     1.13,
+     1.14,
+     1.07,
+     1.18
+    ],
+    "peak": [
+     1.69,
+     1.82,
+     1.78,
+     1.57,
+     1.67,
+     1.56,
+     1.57,
+     1.76
+    ]
+   }
+  },
+  "2026-12-29-single-arm-row-set-1-right": {
+   "romCm": 45.53,
+   "meanVelocityMps": 0.966,
+   "peakVelocityMps": 1.518,
+   "condition": "in a jacket, filmed into low sun through an open door",
+   "reps": {
+    "romIn": [
+     20.8,
+     16.9,
+     17.6,
+     17.4,
+     17.4,
+     18.0,
+     17.9,
+     17.4
+    ],
+    "avg": [
+     1.01,
+     0.99,
+     0.99,
+     0.96,
+     0.96,
+     0.94,
+     0.97,
+     0.91
+    ],
+    "peak": [
+     1.54,
+     1.54,
+     1.62,
+     1.51,
+     1.51,
+     1.49,
+     1.53,
+     1.4
+    ]
+   }
+  },
+  "2026-12-29-single-arm-row-set-2-left": {
+   "romCm": 48.01,
+   "meanVelocityMps": 1.001,
+   "peakVelocityMps": 1.595,
+   "condition": "in a jacket, filmed into low sun through an open door",
+   "reps": {
+    "romIn": [
+     24.1,
+     17.3,
+     17.9,
+     17.6,
+     17.5,
+     18.5,
+     18.2,
+     20.1
+    ],
+    "avg": [
+     1.08,
+     0.9,
+     0.99,
+     0.97,
+     0.95,
+     1.02,
+     1.01,
+     1.09
+    ],
+    "peak": [
+     1.76,
+     1.45,
+     1.57,
+     1.54,
+     1.5,
+     1.61,
+     1.6,
+     1.73
+    ]
+   }
+  },
+  "2026-12-29-single-arm-row-set-3-right": {
+   "romCm": 46.23,
+   "meanVelocityMps": 0.97,
+   "peakVelocityMps": 1.529,
+   "condition": "in a jacket, filmed into low sun through an open door",
+   "reps": {
+    "romIn": [
+     22.4,
+     18.9,
+     18.8,
+     17.2,
+     17.1,
+     16.4,
+     16.9,
+     17.9
+    ],
+    "avg": [
+     1.02,
+     1.05,
+     1.02,
+     0.95,
+     0.95,
+     0.92,
+     0.9,
+     0.95
+    ],
+    "peak": [
+     1.71,
+     1.68,
+     1.61,
+     1.46,
+     1.43,
+     1.4,
+     1.44,
+     1.5
+    ]
+   }
+  },
+  "2026-12-29-single-arm-row-set-4-left": {
+   "romCm": 46.96,
+   "meanVelocityMps": 0.968,
+   "peakVelocityMps": 1.542,
+   "condition": "in a jacket, filmed into low sun through an open door",
+   "reps": {
+    "romIn": [
+     24.4,
+     17.7,
+     17.8,
+     16.9,
+     17.6,
+     17.4,
+     17.7,
+     18.4
+    ],
+    "avg": [
+     1.11,
+     0.98,
+     0.99,
+     0.91,
+     0.95,
+     0.94,
+     0.96,
+     0.9
+    ],
+    "peak": [
+     1.84,
+     1.58,
+     1.57,
+     1.43,
+     1.49,
+     1.47,
+     1.5,
+     1.46
+    ]
+   }
+  },
+  "2026-12-29-single-arm-row-set-5-right": {
+   "romCm": 44.83,
+   "meanVelocityMps": 0.966,
+   "peakVelocityMps": 1.521,
+   "condition": "filmed into low sun through an open door",
+   "reps": {
+    "romIn": [
+     22.8,
+     17.5,
+     17.7,
+     17.7,
+     15.7,
+     16.2,
+     16.0,
+     17.6
+    ],
+    "avg": [
+     1.02,
+     0.99,
+     1.02,
+     0.98,
+     0.92,
+     0.91,
+     0.9,
+     0.99
+    ],
+    "peak": [
+     1.75,
+     1.62,
+     1.58,
+     1.51,
+     1.42,
+     1.4,
+     1.38,
+     1.51
+    ]
+   }
+  },
+  "2026-12-29-single-arm-row-set-6-left": {
+   "romCm": 48.99,
+   "meanVelocityMps": 1.015,
+   "peakVelocityMps": 1.62,
+   "condition": "filmed into low sun through an open door",
+   "reps": {
+    "romIn": [
+     23.7,
+     18.6,
+     18.6,
+     18.2,
+     17.3,
+     18.9,
+     19.3,
+     19.7
+    ],
+    "avg": [
+     1.1,
+     1.01,
+     1.01,
+     1.01,
+     0.94,
+     1.01,
+     1.01,
+     1.03
+    ],
+    "peak": [
+     1.88,
+     1.61,
+     1.6,
+     1.58,
+     1.46,
+     1.58,
+     1.61,
+     1.64
+    ]
+   }
+  },
+  "2026-12-29-single-arm-row-set-7-right": {
+   "romCm": 46.08,
+   "meanVelocityMps": 0.994,
+   "peakVelocityMps": 1.564,
+   "condition": "filmed into low sun through an open door",
+   "reps": {
+    "romIn": [
+     17.3,
+     17.6,
+     17.4,
+     17.0,
+     18.6,
+     18.7,
+     20.4
+    ],
+    "avg": [
+     0.96,
+     0.99,
+     0.98,
+     0.94,
+     1.01,
+     0.99,
+     1.09
+    ],
+    "peak": [
+     1.51,
+     1.56,
+     1.51,
+     1.49,
+     1.61,
+     1.56,
+     1.71
+    ]
+   }
+  },
+  "2026-12-29-single-arm-row-set-8-left": {
+   "romCm": 48.51,
+   "meanVelocityMps": 0.989,
+   "peakVelocityMps": 1.584,
+   "condition": "filmed into low sun through an open door",
+   "reps": {
+    "romIn": [
+     23.5,
+     19.0,
+     18.3,
+     19.0,
+     17.5,
+     17.7,
+     18.6,
+     19.2
+    ],
+    "avg": [
+     1.04,
+     1.05,
+     1.01,
+     0.97,
+     0.93,
+     0.94,
+     0.97,
+     1.0
+    ],
+    "peak": [
+     1.73,
+     1.68,
+     1.58,
+     1.55,
+     1.49,
+     1.5,
+     1.56,
+     1.58
+    ]
+   }
+  },
+  "2026-12-29-single-arm-row-set-9-right": {
+   "romCm": 48.55,
+   "meanVelocityMps": 1.0,
+   "peakVelocityMps": 1.573,
+   "condition": "filmed into low sun through an open door",
+   "reps": {
+    "romIn": [
+     24.3,
+     18.9,
+     18.1,
+     19.0,
+     19.0,
+     17.8,
+     16.8,
+     19.0
+    ],
+    "avg": [
+     1.04,
+     1.03,
+     1.0,
+     1.03,
+     1.01,
+     0.99,
+     0.89,
+     1.01
+    ],
+    "peak": [
+     1.76,
+     1.6,
+     1.56,
+     1.6,
+     1.57,
+     1.53,
+     1.4,
+     1.56
+    ]
+   }
+  },
+  "2026-12-29-single-arm-row-set-10-left": {
+   "romCm": 50.01,
+   "meanVelocityMps": 1.011,
+   "peakVelocityMps": 1.62,
+   "condition": "filmed into low sun through an open door",
+   "reps": {
+    "romIn": [
+     25.8,
+     19.3,
+     19.3,
+     19.0,
+     18.2,
+     18.4,
+     18.6,
+     18.9
+    ],
+    "avg": [
+     1.09,
+     1.05,
+     1.03,
+     1.01,
+     0.99,
+     0.96,
+     0.95,
+     1.01
+    ],
+    "peak": [
+     1.9,
+     1.67,
+     1.65,
+     1.6,
+     1.56,
+     1.51,
+     1.51,
+     1.56
+    ]
+   }
+  }
+ }
+}

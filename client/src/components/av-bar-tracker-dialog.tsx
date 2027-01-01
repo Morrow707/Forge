@@ -3165,6 +3165,12 @@ export function AvBarTrackerDialog({
       plateDiameterM: PLATE_DIAMETER_M * plateRulerBias,
       remeasureHands: (factor) =>
         chooseBarTrack(trace, targetReps ?? null, (points) => summarizeSetAtScale(points, (positionScaleCorrection ?? 1) * factor)).metrics,
+      // The live plate as it votes (with the lift's plate bias) over the scale the take used: asked
+      // only when the saved clip gave no usable plate (plate-ruler-read.ts, rule 3).
+      livePlateOverTakeScale:
+        plateScaleRaw?.scale != null && scaleFactor != null && scaleFactor > 0
+          ? (plateScaleRaw.scale * liftTunables.values.plateScaleBias) / scaleFactor
+          : null,
     });
     if (plateRead) {
       calibrationDiagnostics.plateRuler = plateRulerRead.decision;

@@ -78,6 +78,9 @@ function kindOf(row: LedgerRow, versions: readonly LidarVersion[] | undefined): 
   return row.lidarReadAt ?? learnedLidarFor(row.exercise, versions)?.readAt ?? null;
 }
 function rowsOfTheCurrentKind(mine: LedgerRow[], versions: readonly LidarVersion[] | undefined): { rows: LedgerRow[]; readAt: LidarReadAt | null; lens: LidarLens | null } {
+  // A scene reading is the room's depth, not a habit of the instrument at the athlete (round
+  // forty-seven): it teaches nothing and is not the lift's current kind.
+  mine = mine.filter((r) => r.lidarReadAt !== "scene");
   const newest = [...mine].sort((a, b) => a.date.localeCompare(b.date))[mine.length - 1];
   const readAt = newest ? kindOf(newest, versions) : null;
   // AND ONE LENS (2026-12-21): the lift is read through its newest row's lens now, and a take

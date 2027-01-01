@@ -246,6 +246,14 @@ export function liveX1000(row: LedgerRow, patch: LedgerSettingsPatch = {}, opts:
   const plateJoinsHere = cameraTunablesFor(row.exercise, romBucketForExercise(row.exercise)).values.earnedPlateJoins > 0;
   const blend = plateJoinsHere ? (joined.scaleAfter ?? blendBefore / 1000) * 1000 : blendBefore;
   // The scale is taken at the working hand on a bent-over one-arm lift (round thirty-seven).
+  const agreed = row.workingHandAtAgreedScale;
+  const lidarCandidate = row.candidates.find((c) => c.source === "lidar")?.scaleX1000;
+  if (agreed && lidarCandidate != null && lidarCandidate > 0) {
+    // The phone's rule (bodyDistanceForHand): the same lens puts a body at the agreed scale this far away.
+    const bodyDistanceM = (blend * agreed.lidarDistanceM) / lidarCandidate;
+    if (!(bodyDistanceM > agreed.halfShoulderM)) return blend;
+    return (blend * (bodyDistanceM + (agreed.near ? -agreed.halfShoulderM : agreed.halfShoulderM))) / bodyDistanceM;
+  }
   return row.workingHandScaleRatio != null ? blend * row.workingHandScaleRatio : blend;
 }
 

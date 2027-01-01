@@ -49,12 +49,12 @@ const SIX_DIGITS = 6;
 const CM_PER_M = 100;
 const RAW_LIDAR_SCALE = 0.003433741414168391;
 const RAW_LIDAR_UNCERTAINTY = 0.06;
-const ROW_TAKES_AT_THE_FEET = 20; // 20 after round forty-five (2026-12-22, the ten row takes of 2026-12-22 at 1x join the ten of 12-18); 10 before; the ten of 2026-12-18 at 1x; from 2026-12-21 a lift is taught by the takes filmed through its newest take's lens, and the eight earlier ones at the feet were at 0.5x
+const ROW_TAKES_OF_ITS_CURRENT_KIND = 5; // 5 after round forty-seven (2026-12-29): the five right-arm takes of that day took their distance from LiDAR's own depth at the feet (a thin floor scan), which is the row's newest kind of reading; the four left-arm scene reads teach nothing; 20 before (the feet readings of 12-18 and 12-22); 20 after round forty-five (2026-12-22, the ten row takes of 2026-12-22 at 1x join the ten of 12-18); 10 before; the ten of 2026-12-18 at 1x; from 2026-12-21 a lift is taught by the takes filmed through its newest take's lens, and the eight earlier ones at the feet were at 0.5x
 const OVERSIZED_RATIO = 1.6;
 const PICKUP_ABOVE_HANG = 0.2;
 const BENCH_DEPTH = 0.105; // 0.105 after round forty-five (2026-12-22, bench depth 0.105); 0.11 before
 const PRESS_3D = 0.08; // 0.08 after round forty-five (2026-12-22, press 3D 0.08); 0.07 before; round thirty-seven (2026-12-11) stepped it from this round's 0.06
-const ROW_DEPTH = 0.9; // 0.9 after round forty-five (2026-12-22, row depth 0.9); 0.85 before; 0.85 round forty-three's step gate (2026-12-18); 0.8 from the step gate (2026-12-15)
+const ROW_DEPTH = 0.95; // 0.95 after round forty-seven (2026-12-29, row depth 0.95); 0.9 before; 0.9 after round forty-five (2026-12-22, row depth 0.9); 0.85 before; 0.85 round forty-three's step gate (2026-12-18); 0.8 from the step gate (2026-12-15)
 const REPLAY_UNDER_SHIPPED = 0.75;
 const COMMENT_STARTS = ["//", "/*", "*"];
 
@@ -173,11 +173,11 @@ describe("a learned LiDAR version applies only to the kind of reading it was lea
 
   // Two takes at the feet this round left the row recording; the two of 2026-12-11 make four, and a
   // correction learned from them does not bring them closer, so it holds.
-  it("the row left its pose-depth version behind: takes read at the feet are scored on their own", () => {
+  it("the row left its pose-depth version behind: takes of its newest kind of reading are scored on their own", () => {
     const row = lidarLearnings().find((l) => l.exercise === ROW);
     expect(row?.status).toBe("hold");
-    expect(row?.readAt).toBe("feet");
-    expect(row?.takes).toBe(ROW_TAKES_AT_THE_FEET);
+    expect(row?.readAt).toBe("feet_depth");
+    expect(row?.takes).toBe(ROW_TAKES_OF_ITS_CURRENT_KIND);
   });
 
   it("the bar tracker reads a bent-over one-arm lift at the feet and names the reading's kind", () => {

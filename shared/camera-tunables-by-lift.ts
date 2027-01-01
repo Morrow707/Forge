@@ -523,7 +523,7 @@ export const FITTED_OVERRIDES: Record<string, Partial<CameraTunables>> = {
   "Pendlay Row": { depthRulerUncertainty: 0.6 },
   "Dumbbell Shoulder Press": {
     biacromialToleranceFraction: 0.8,
-    heightRulerUncertainty: 0.42,
+    heightRulerUncertainty: 0.44,
     depthRulerUncertainty: 0.8,
     body3DCorrectedUncertainty: 0.08,
     driveOnsetFraction: 0,
@@ -532,7 +532,7 @@ export const FITTED_OVERRIDES: Record<string, Partial<CameraTunables>> = {
     lidarOutvotedBeyond: 0.2,
   },
   "Bench Press": { body3DCorrectedUncertainty: 0.29, depthRulerUncertainty: 0.105, driveOnsetFraction: 0.01, lowVisibilityWristFloor: 0.1, maxPeakToMeanRatio: 1.45, biacromialToleranceFraction: 0.18, plateScaleBias: 1.06, plateRulerLeads: 1, driveDistanceFromRaw: 1, plateRulerBias: 0.975, lidarOutvotedBeyond: 0.2, plateReaderModel: 1 },
-  "Single-Arm Dumbbell Row": { depthRulerUncertainty: 0.9, driveOnsetFraction: 0, biacromialToleranceFraction: 0.25, body3DCorrectedUncertainty: 0.196, velocitySmoothingMs: 240, maxPeakToMeanRatio: 1.6, driveDistanceFromRaw: 1, lidarBodyCheckBeyond: 0.25, lidarOverBodyExpected: 1.184 },
+  "Single-Arm Dumbbell Row": { depthRulerUncertainty: 0.95, driveOnsetFraction: 0, biacromialToleranceFraction: 0.25, body3DCorrectedUncertainty: 0.196, velocitySmoothingMs: 240, maxPeakToMeanRatio: 1.6, driveDistanceFromRaw: 1, lidarBodyCheckBeyond: 0.25, lidarOverBodyExpected: 1.184 },
 };
 
 /** THE VELOCITY OVERRIDES REMOVED ON 2026-11-05, AND WHY -- kept as data so the next reader does
@@ -1001,6 +1001,13 @@ export const FITTED_OVERRIDE_EVIDENCE: Record<string, string> = {
     "correction. Replayed through reconcileScaleEstimates on all four; no squat, RDL or bench row " +
     "moves, since each reads its own record.",
   "Dumbbell Shoulder Press":
+    "2026-12-29, round forty-seven (RULE #7), five sets, 30lb x8, build 1020 at 1x, filmed into low sun through an open door (sets 1-2 in a " +
+    "jacket), every set 8 of 8. OVR (Push Press, the last 8 reps count). Range as filmed +2.6 / +24.0 / -6.1 / +8.3 / +7.1%, mean +6.8 / +24.2 / " +
+    "-5.8 / -3.0 / +2.7%. Set 2 (jacket): every ruler read high together (LiDAR's depth at the feet 2.20, the 3D bone 2.43, the stored skeleton " +
+    "2.27 against the 1.93 the sensor needs), so no vote can land it. STEP through the gate: heightRulerUncertainty 0.42 -> 0.44, average 8.36% " +
+    "-> 8.32%, wobble 8.92% -> 8.91%, held out 8.32%, over 32 sets; no take moves by more than 0.15 of a point. The 12-18 step 0.4 -> 0.42 " +
+    "stopped passing the gate on its own once these five sets were counted (wobble 8.91% -> 8.92%); it is kept because the setting it led to " +
+    "is the base of this one. " +
     "2026-12-29, lidarOutvotedBeyond 0.2 (no take was filmed for it), from the bad-LiDAR stress test (client/src/lib/lidar-stress.ts): with the " +
     "press's 17 LiDAR takes pushed 30% long and short the lift read 23.1 / 18.2% without a line and 13.7 / 10.5% with it; no take on record moves " +
     "(8.30% over 27 sets both ways). A tighter line costs the lift (0.1: 9.11%), so the press is still listed as unguarded " +
@@ -1327,6 +1334,15 @@ export const FITTED_OVERRIDE_EVIDENCE: Record<string, string> = {
     "0.04, and +33.1% and +4.6% at 0.03; both takes move toward the sensor, no rep count moves, and " +
     "the peak does not move. 0.02 is the next step.",
   "Single-Arm Dumbbell Row":
+    "2026-12-29, round forty-seven (RULE #7), ten takes, 70lb x8 each arm, build 1020 at 1x, filmed into low sun through an open door (pairs " +
+    "1-2 in a jacket). OVR (Pendlay Row; reps under 0.8 m/s dropped, right arm first). Range as filmed, right -6.2 / -0.9 / -5.6 / +8.1 (4 reps " +
+    "of 8, a second person across the picture) / -7.7%, left -50.2 / -33.8 / -1.2 / -22.9 / -15.0%. On four left takes the floor scan saw no " +
+    "floor, LiDAR read the scene at 0.46 to 0.71m, overwatch let it go, and build 1020 still worked out the hand's scale from that distance. " +
+    "Through today's rules (the hand's distance from the agreed scale, and LiDAR checked against the body) the left takes read +0.9 / +4.7 / " +
+    "-1.2 / +26.7 / +33.6%: takes 8 and 10 have the stored skeleton (2.63, 2.74) and the shoulder span (3.27, 3.50) well over the 3D bone (1.97, " +
+    "2.07) and the sensor's 2.10, 2.14. STEP through the gate: depthRulerUncertainty 0.9 -> 0.95, average 8.15% -> 7.77%, wobble 12.71% -> " +
+    "11.95%, held out 7.77%, over 61 sets. The whole gain is one take, 12-08 left set 3 (-35.3% -> -12.2%), where the looser depth ruler joins " +
+    "the agreeing group; no other take moves by more than 0.3 of a point. " +
     "2026-12-29, LiDAR checked against the body (lidarBodyCheckBeyond 0.25, lidarOverBodyExpected 1.184; no take was filmed for it). The row had no " +
     "guard against a wrong LiDAR distance: its body rulers read short by a steady amount, so they never outvote LiDAR by agreeing with each " +
     "other. Across its 32 LiDAR takes with two or more other rulers, LiDAR over the others' blend is 1.184 at the middle (0.86 to 1.33). When a " +
