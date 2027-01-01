@@ -48,5 +48,7 @@ describe("what the AI coach's chat answers with no AI", () => {
     const posted = [{ id: 1, name: "Build Muscle (Beginner)" }, { id: 2, name: "Get Stronger (Beginner)" }, { id: 3, name: "Deload Week" }];
     expect(programsNamedIn("Try Build Muscle (Beginner), it is in Programs.", posted).map((p) => p.id)).toEqual([1]);
     expect(programsNamedIn("Just keep training.", posted)).toEqual([]);
+    expect(programsNamedIn("Build strength first.", [{ id: 4, name: "Strength" }])).toEqual([]);
+    expect(programsNamedIn("The Strength program fits.", [{ id: 4, name: "Strength" }])).toHaveLength(1);
   });
 });

@@ -78,10 +78,11 @@ export function percentSentence(ask: Extract<CoachAsk, { kind: "percent" }>): st
 /** The posted Forge programs a reply names, longest name first so "Build Muscle (Beginner)" is
  * not also counted as a shorter name inside it. */
 export function programsNamedIn<P extends { name: string }>(reply: string, programs: readonly P[]): P[] {
-  const lower = reply.toLowerCase();
+  // The name as it is written, capitals included: a program called "Strength" is not named by
+  // a reply that only talks about strength.
   return [...programs]
     .sort((a, b) => b.name.length - a.name.length)
-    .filter((p) => lower.includes(p.name.toLowerCase()))
+    .filter((p) => reply.includes(p.name))
     .slice(0, WORDS.mostProgramButtons);
 }
 
