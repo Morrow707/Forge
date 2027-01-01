@@ -208,6 +208,8 @@ export const NOT_A_SIGNAL_TABLE: Record<string, string> = {
     "One party of a coach-athlete message thread stopped messages in it (server/coach-messages.ts). A switch on a conversation, not anything the athlete did or measured.",
   program_favorites:
     "A person's own heart on a program in their library (server/program-favorites.ts). A bookmark for finding a program again, not anything the athlete did or measured.",
+  workout_picker_preferences:
+    "What a person last chose in the Workout Picker: level, equipment, goal and movements to leave out (server/workout-picker.ts). A setting for building the next session, not anything the athlete did or measured.",
   skill_program_favorites:
     "A person's own heart on a skill program in their library (server/program-favorites.ts). A bookmark for finding a skill program again, not anything the athlete did or measured.",
   class_favorites:
@@ -985,11 +987,11 @@ export const ANVIL_SIGNALS = [
  *
  * Most of the columns the Anvil does not read are not read for one of a handful of reasons that
  * repeat dozens of times -- a row id, a foreign key, a timestamp, a file path. The obvious rule
- * for `NOT_AN_ANVIL_SIGNAL` is "every reason must be a sentence", and this repo has already
- * learned what that rule does: `every-marketing-page-has-a-way-out.test.ts` found that nine copies
- * of "a legal document, as /terms" is padding a per-entry length check would have FORCED, and
- * solved it with one shared reason. So the boilerplate is stated once, properly, and the length
- * rule applies only to a bespoke reason -- which is where the thinking actually is.
+ * for `NOT_AN_ANVIL_SIGNAL` is "every reason must be a sentence", and a per-entry length check
+ * forces padding: nine copies of "a legal document, as /terms" in
+ * `every-marketing-page-has-a-way-out.test.ts`, which uses one shared reason instead. So the
+ * boilerplate is stated once, properly, and the length rule applies only to a bespoke reason,
+ * which is where the thinking is.
  */
 export const NON_SIGNAL_REASON = {
   ROW_ID: "A surrogate primary key. It identifies a row and says nothing about an athlete.",
@@ -1387,13 +1389,15 @@ export function coverageFor(
   readings: Record<string, AnvilReading<unknown>>,
 ): AnvilCoverage {
   const declared = signalsForChannel(channel);
-  const absences: Record<string, AnvilAbsence> = {};
-  let present = 0;
-  for (const s of declared) {
-    const r = readings[s.id];
-    if (r && isPresent(r)) present++;
-    else if (r) absences[s.id] = r.absent;
-    else absences[s.id] = "no_data";
-  }
-  return { channel, declared: declared.length, present, absences };
+  const isRead = (id: string) => {
+    const r = readings[id];
+    return r !== undefined && isPresent(r);
+  };
+  const absenceOf = (id: string): AnvilAbsence => {
+    const r = readings[id];
+    return r && !isPresent(r) ? r.absent : "no_data";
+  };
+  const missing = declared.filter((s) => !isRead(s.id));
+  const absences: Record<string, AnvilAbsence> = Object.fromEntries(missing.map((s) => [s.id, absenceOf(s.id)]));
+  return { channel, declared: declared.length, present: declared.length - missing.length, absences };
 }

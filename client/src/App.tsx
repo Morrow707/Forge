@@ -136,6 +136,7 @@ const CoachTeamBoard = lazy(withLoadTimeout(() => import("@/pages/coach/team-boa
 const CoachMessages = lazy(withLoadTimeout(() => import("@/pages/coach/messages")));
 const CoachMyCalendar = lazy(withLoadTimeout(() => import("@/pages/coach/my-calendar")));
 const MyProgress = lazy(withLoadTimeout(() => import("@/pages/my-progress")));
+const WorkoutPicker = lazy(withLoadTimeout(() => import("@/pages/workout-picker")));
 const TeamAboutPage = lazy(withLoadTimeout(() => import("@/pages/team-about")));
 const AthleteDashboard = lazy(withLoadTimeout(() => import("@/pages/athlete/dashboard")));
 const GuardianDashboard = lazy(withLoadTimeout(() => import("@/pages/guardian-dashboard")));
@@ -693,6 +694,9 @@ function Router() {
         <Route path="/coach/my/progress">
           <ProtectedRoute role="coach" component={MyProgress} />
         </Route>
+        <Route path="/coach/my/workout-picker">
+          <ProtectedRoute role="coach" component={WorkoutPicker} />
+        </Route>
         <Route path="/coach/my">
           <ProtectedRoute role="coach" component={CoachMyCalendar} />
         </Route>
@@ -783,6 +787,9 @@ function Router() {
         <Route path="/athlete/coach/:addOnId">
           <ProtectedRoute role="athlete" component={AthleteSportCoach} />
         </Route>
+        <Route path="/athlete/workout-picker">
+          <ProtectedRoute role="athlete" component={WorkoutPicker} />
+        </Route>
         <Route path="/athlete/programs/:id">
           <ProtectedRoute role="athlete" component={AthleteProgramBuilder} />
         </Route>
@@ -851,6 +858,9 @@ function Router() {
         </Route>
         <Route path="/admin/my/progress">
           <ProtectedRoute role="admin" component={MyProgress} />
+        </Route>
+        <Route path="/admin/my/workout-picker">
+          <ProtectedRoute role="admin" component={WorkoutPicker} />
         </Route>
         <Route path="/admin/my">
           <ProtectedRoute role="admin" component={AdminMyCalendar} />

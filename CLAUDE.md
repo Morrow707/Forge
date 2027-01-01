@@ -9975,3 +9975,30 @@ knows Smith Machine, Safety Squat Bar, Flywheel, GHD, Stability Ball, Slider, Hu
   tell it again until it answers, and a moving clock counts as playing. The full screen button now turns the screen
   itself (`useVideoLandscape`), for a phone with its rotation lock on. Server half is live on deploy; the button's
   turn needs a build. Not run on a phone.
+- **2026-12-31, LATE: THE WORKOUT PICKER IS IN THE APP, AND HARDY AND THE AI COACH USE IT.** Scott: "build the
+  picker into the app with these additions, for Free Agents, coaches and admins only." Pages
+  `/athlete/workout-picker`, `/coach/my/workout-picker`, `/admin/my/workout-picker` (one page,
+  `client/src/pages/workout-picker.tsx`; a button on each Programs list). The rules are
+  `shared/workout-picker.ts` and use NO AI: every pick is a row of the person's own exercise library.
+  **Every number and word pattern the rules use is data in `shared/workout-picker-rules.json`** (the code
+  checker refuses numbers and patterns typed in the TypeScript); tune a workout there. Choices: body area,
+  time (20/30/45/60), level, goal, equipment (11 chips, Sled its own), four "leave out" filters (labels say
+  what is left out, never that the rest is safe), lighter today. Level, goal, equipment and leave-outs are
+  kept per person in the new table `workout_picker_preferences` (its own table: the users table is at its
+  column limit). The outline can be dragged, swapped (same muscle and movement), added to, locked (Shuffle
+  keeps a locked lift), and its sets, reps and rest changed; it avoids lifts logged in the last 2 days and
+  shows the last weight. Start now / Add to my calendar / Save as a program all save a one-day program
+  (warm-up in the day's warm-up block) through `createProgramWithStructure` and `createAssignment`; an
+  admin's is unposted. A coached athlete is refused with a sentence on every route; an athletic trainer's
+  writes are refused (mayUsePicker, and the trainer gate). **A sentence that asks for one workout** ("I have
+  20 minutes and dumbbells") is read by `shared/workout-picker-request.ts` with no model: Hardy (search and
+  ask) answers with the picker opened on those choices; the AI coach's chat answers with a card
+  (`athlete_chat_messages.picker_query`, `workout-picker-card.tsx`) and changes it on a follow-up ("shorter",
+  "no barbell", "swap the lunges"). A sentence that mentions pain or injury, or asks for weeks of training,
+  is never read this way. The AI coach's prompt also names the picker and lists up to 80 posted multi-week
+  Forge programs (rule 9: never name one off the list). Tests: `shared/workout-picker.test.ts` (runs every
+  area, length and level on a copy of the library), `shared/workout-picker-request.test.ts`,
+  `server/workout-picker.itest.ts` (three mutations caught). Driven in a phone-sized browser as Free Agent,
+  coach, admin and coached athlete on a local server. Not run on an iPhone; the AI coach's two new prompt
+  rules have not run against the real model (no key here). Not built: the level question after signup, the
+  "Start here" row, a level tag on programs. Client and server: `verify_build`.

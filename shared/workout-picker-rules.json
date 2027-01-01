@@ -1,0 +1,528 @@
+{
+ "minutes": [
+  20,
+  30,
+  45,
+  60
+ ],
+ "level": {
+  "beginner": 1,
+  "intermediate": 2,
+  "advanced": 3
+ },
+ "defaults": {
+  "minutes": 45
+ },
+ "shape": {
+  "20": {
+   "warm": 3,
+   "main": 1,
+   "acc": 2,
+   "fin": 0
+  },
+  "30": {
+   "warm": 3,
+   "main": 1,
+   "acc": 3,
+   "fin": 0
+  },
+  "45": {
+   "warm": 4,
+   "main": 2,
+   "acc": 3,
+   "fin": 1
+  },
+  "60": {
+   "warm": 5,
+   "main": 2,
+   "acc": 5,
+   "fin": 1
+  }
+ },
+ "patterns": {
+  "advancedName": "snatch|jerk|\\bclean\\b|depth|shock|drop jump|flywheel|eccentric|overload|supramax|accommodat|chain|bottoms-up|pistol|muscle-up|handstand|nordic|planche|lever\\b|single-leg.*(jump|hop|bound)|reactive|oscillat|zercher|deficit|overhead squat|turkish|dragon|one-arm push|sissy|copenhagen|razor|glute-ham|glute ham|weighted (pull|chin|dip)|ring ",
+  "notForABeginner": "pull-up|chin-up|\\bdip\\b|single-leg|one-arm|single-arm|kettlebell (swing|snatch|clean)|hanging|toes-to|l-sit|jump|bound|\\bhop|sprint|tempo|pause|skater|bulgarian|renegade|pike push|ab wheel|rollout",
+  "olympicTechnique": "muscle (snatch|clean)|tall (snatch|clean)|(clean|snatch) pull|high pull|hang power|balance|dumbbell.*snatch|kettlebell clean$",
+  "kettlebellCanStandIn": "goblet|farmer|suitcase|carry|romanian|deadlift|lunge|split squat|step-up|row|floor press|shoulder press|overhead press|halo|curl|calf raise|russian twist|windmill|squat|thruster",
+  "dumbbellCanStandIn": "deadlift|carry|halo|floor press|pullover",
+  "bracketed": "\\s*\\(.*?\\)\\s*",
+  "notAFinisher": "shuttle|\\bcut\\b|agility|sprint|shuffle|drill|jog|skip|\\brun|ladder|cone|throwing|progression|interval",
+  "skip": {
+   "knees": "jump|leg extension|sissy|pistol|step-up|step up|bound|\\bhop|burpee|skater|wall sit",
+   "overhead": "overhead|snatch|jerk|handstand|pike push|thruster|push press|wall ball|turkish|windmill|halo|arnold",
+   "lowback": "deadlift|good morning|bent-over|bent over|back extension|superman|kettlebell swing|\\bclean\\b|snatch",
+   "jumping": "jump|\\bhop|bound|burpee|skater"
+  },
+  "needsAPartner": "partner|manual resistance|spotter"
+ },
+ "nameNeeds": [
+  {
+   "chip": "bench",
+   "name": "bench|incline|decline|hip thrust|seated|preacher",
+   "unlessEq": [
+    "Machine",
+    "Cable",
+    "Smith Machine"
+   ]
+  },
+  {
+   "chip": "box",
+   "name": "\\bbox\\b|step-up|step up|depth",
+   "unlessEq": []
+  },
+  {
+   "chip": "pullup",
+   "name": "pull-up|chin-up|hanging|dead hang|toes-to|muscle-up",
+   "unlessEq": []
+  },
+  {
+   "chip": "machines",
+   "name": "cable",
+   "unlessEq": []
+  },
+  {
+   "chip": "bands",
+   "name": "band",
+   "unlessEq": []
+  },
+  {
+   "chip": "medball",
+   "name": "med ball|medicine ball|wall ball",
+   "unlessEq": []
+  },
+  {
+   "chip": "barbell",
+   "name": "barbell",
+   "unlessEq": []
+  },
+  {
+   "chip": "sled",
+   "name": "\\bsled\\b|prowler",
+   "unlessEq": []
+  }
+ ],
+ "beginnerEquipment": [
+  "Machine",
+  "Cable",
+  "Smith Machine",
+  "Bodyweight",
+  "Dumbbell",
+  "Band",
+  "Kettlebell",
+  "Stability Ball",
+  "Bench",
+  "Plate",
+  "Medicine Ball",
+  "TRX",
+  "Foam Roller",
+  "Cones",
+  "Jump Rope",
+  "Agility Ladder"
+ ],
+ "unweightedEquipment": [
+  "Bodyweight",
+  "Band",
+  "TRX",
+  "Pull-Up Bar",
+  "Rings"
+ ],
+ "advancedEquipment": [
+  "Flywheel",
+  "Rings",
+  "GHD"
+ ],
+ "equipmentRank": {
+  "Barbell": 6,
+  "Trap Bar": 5,
+  "Safety Squat Bar": 5,
+  "Dumbbell": 5,
+  "Kettlebell": 4,
+  "Machine": 4,
+  "Cable": 4,
+  "Smith Machine": 3,
+  "Pull-Up Bar": 4,
+  "Bodyweight": 3,
+  "Landmine": 3,
+  "Band": 2,
+  "TRX": 2
+ },
+ "weigh": {
+  "chance": 3,
+  "coreLibrary": 3,
+  "plainName": 2,
+  "mainIsStrength": 4,
+  "mainBothSides": 2,
+  "mainEquipment": 0.7,
+  "mainOwnLevel": 1.5,
+  "accIsAccessory": 2.5,
+  "accEquipment": 0.25,
+  "accOwnLevel": 1,
+  "olyBarbell": 3,
+  "sameMoveAgain": 4,
+  "doneLately": 3
+ },
+ "rx": {
+  "main": {
+   "balanced": {
+    "1": {
+     "sets": 3,
+     "reps": "8-10",
+     "rest": 75
+    },
+    "2": {
+     "sets": 4,
+     "reps": "5-6",
+     "rest": 120
+    },
+    "3": {
+     "sets": 5,
+     "reps": "3-5",
+     "rest": 150
+    }
+   },
+   "strength": {
+    "1": {
+     "sets": 3,
+     "reps": "6-8",
+     "rest": 105
+    },
+    "2": {
+     "sets": 4,
+     "reps": "4-6",
+     "rest": 150
+    },
+    "3": {
+     "sets": 5,
+     "reps": "3-5",
+     "rest": 180
+    }
+   },
+   "muscle": {
+    "1": {
+     "sets": 3,
+     "reps": "8-10",
+     "rest": 90
+    },
+    "2": {
+     "sets": 4,
+     "reps": "8-10",
+     "rest": 90
+    },
+    "3": {
+     "sets": 4,
+     "reps": "6-10",
+     "rest": 90
+    }
+   },
+   "conditioning": {
+    "1": {
+     "sets": 3,
+     "reps": "10-12",
+     "rest": 45
+    },
+    "2": {
+     "sets": 3,
+     "reps": "10-12",
+     "rest": 45
+    },
+    "3": {
+     "sets": 4,
+     "reps": "10-12",
+     "rest": 45
+    }
+   }
+  },
+  "acc": {
+   "balanced": {
+    "1": {
+     "sets": 2,
+     "reps": "10-12",
+     "rest": 45
+    },
+    "2": {
+     "sets": 3,
+     "reps": "8-12",
+     "rest": 60
+    },
+    "3": {
+     "sets": 3,
+     "reps": "8-10",
+     "rest": 60
+    }
+   },
+   "strength": {
+    "1": {
+     "sets": 2,
+     "reps": "8-10",
+     "rest": 60
+    },
+    "2": {
+     "sets": 3,
+     "reps": "8-10",
+     "rest": 75
+    },
+    "3": {
+     "sets": 3,
+     "reps": "6-8",
+     "rest": 75
+    }
+   },
+   "muscle": {
+    "1": {
+     "sets": 2,
+     "reps": "10-15",
+     "rest": 60
+    },
+    "2": {
+     "sets": 3,
+     "reps": "10-15",
+     "rest": 60
+    },
+    "3": {
+     "sets": 3,
+     "reps": "10-15",
+     "rest": 60
+    }
+   },
+   "conditioning": {
+    "1": {
+     "sets": 2,
+     "reps": "12-15",
+     "rest": 30
+    },
+    "2": {
+     "sets": 3,
+     "reps": "12-15",
+     "rest": 30
+    },
+    "3": {
+     "sets": 3,
+     "reps": "12-15",
+     "rest": 30
+    }
+   }
+  },
+  "oly": {
+   "1": {
+    "sets": 4,
+    "reps": "3",
+    "rest": 75
+   },
+   "2": {
+    "sets": 5,
+    "reps": "3",
+    "rest": 105
+   },
+   "3": {
+    "sets": 6,
+    "reps": "2",
+    "rest": 120
+   }
+  },
+  "fin": {
+   "1": {
+    "sets": 3,
+    "reps": "30 s",
+    "rest": 45
+   },
+   "2": {
+    "sets": 4,
+    "reps": "30 s",
+    "rest": 30
+   },
+   "3": {
+    "sets": 4,
+    "reps": "40 s",
+    "rest": 30
+   }
+  },
+  "unweightedMainReps": {
+   "1": "8-10",
+   "2": "8-12",
+   "3": "10-15"
+  },
+  "coreReps": {
+   "1": "8-10",
+   "2": "10-12",
+   "3": "12-15"
+  },
+  "holdReps": {
+   "1": "20 s",
+   "2": "30 s",
+   "3": "40 s"
+  },
+  "carryReps": {
+   "1": "20 m",
+   "2": "30 m",
+   "3": "30 m"
+  },
+  "jumpReps": "5",
+  "warmHold": {
+   "sets": 1,
+   "reps": "20 s",
+   "rest": 0
+  },
+  "warmRoll": {
+   "sets": 1,
+   "reps": "45 s",
+   "rest": 0
+  },
+  "warm": {
+   "sets": 1,
+   "reps": "8-10",
+   "rest": 0
+  }
+ },
+ "limit": {
+  "unweightedRest": 90,
+  "coreSets": 3,
+  "coreRest": 45,
+  "jumpRest": 60,
+  "shortSession": 20,
+  "longSession": 60,
+  "fewestSets": 1,
+  "mostSets": 8,
+  "fatSets": 2,
+  "jumpLevel": 2
+ },
+ "seconds": {
+  "warmUp": 60,
+  "work": 35,
+  "hold": 30,
+  "setUp": 45,
+  "buildUp": 120,
+  "eachSide": 1.8,
+  "minute": 60
+ },
+ "time": {
+  "over": 2,
+  "under": 3,
+  "trimTries": 40,
+  "growTries": 14,
+  "mostAccessory": 9,
+  "leanBeginner": 3,
+  "leanOthers": 4,
+  "shortBy": 6,
+  "jumpPool": 12
+ },
+ "seed": {
+  "area": 13,
+  "level": 7,
+  "spread": 97,
+  "multiplier": 2654435761,
+  "range": 4294967296,
+  "shiftA": 13,
+  "shiftB": 17,
+  "shiftC": 5
+ },
+ "swap": {
+  "shown": 10,
+  "fewExact": 3,
+  "noChance": 0.5,
+  "missedShown": 3
+ },
+ "query": {
+  "mostAvoidWords": 6,
+  "longestAvoidWord": 30
+ },
+ "rest": {
+  "step": 15,
+  "most": 300
+ },
+ "request": {
+  "asksForAWorkout": "\\b(build|make|give|create|generate|plan|pick|need|want|write|design|suggest|get)\\b.{0,40}\\b(workout|session|routine|lift|training)\\b|\\b(quick|short|fast) (workout|session|lift)\\b|\\bi('ve| have)( only| just)?( got)? (about )?(\\d+|an hour|half an hour) ?(min|minute|minutes)?\\b|\\b\\d+[- ]?(min|minute)s?\\b.{0,30}\\b(workout|session)\\b|\\b(workout|session)\\b.{0,30}\\b\\d+[- ]?(min|minute)s?\\b|\\bworkout picker\\b|\\b(leg|arm|chest|back|shoulder|core|ab|glute|push|pull|upper body|lower body|full body) (day|workout|session)\\b",
+  "asksWhatToday": "\\bwhat (should|do|can) i (do|train|lift)( today| now| tonight)?\\b|\\bwhat('s| is) (my|today's|todays) (workout|session|lift)\\b|\\bwhat to (do|train) today\\b",
+  "isAProgram": "\\bprogram\\b|\\bweeks?\\b|\\bmonths?\\b|\\bsplit\\b|\\bevery (day|week)\\b|\\bper week\\b|\\ba week\\b",
+  "painOrInjury": "\\bpain|\\bhurt|\\binjur|\\bsurgery|\\bdoctor|\\brehab|\\btear\\b|\\btorn\\b|\\bsprain|\\bstrain(ed)?\\b|\\bswollen|\\bsore\\b|\\bache|\\bconcuss",
+  "minutes": "(\\d{1,3})\\s*[- ]?(?:min|mins|minute|minutes)\\b",
+  "hour": "\\b(an|one|1|a full) hour\\b",
+  "halfHour": "\\bhalf an hour\\b|\\bhalf hour\\b",
+  "quick": "\\b(quick|short|fast)\\b",
+  "shorter": "\\bshorter\\b|\\bless time\\b|\\bquicker\\b|\\btoo long\\b",
+  "longer": "\\blonger\\b|\\bmore time\\b|\\btoo short\\b",
+  "easier": "\\beasier\\b|\\btoo hard\\b|\\bsimpler\\b",
+  "harder": "\\bharder\\b|\\btoo easy\\b|\\bmore advanced\\b",
+  "another": "\\b(another|different|new) (one|workout|session)\\b|\\bshuffle\\b|\\bchange it up\\b|\\bsomething else\\b",
+  "lighter": "\\blighter\\b|\\blight day\\b|\\beasy day\\b|\\btired\\b|\\blow energy\\b",
+  "noEquipment": "\\bno (equipment|gear|weights)\\b|\\bbody ?weight( only)?\\b|\\bnothing\\b.{0,12}\\b(equipment|home)\\b|\\bwithout (equipment|weights)\\b|\\bhotel\\b",
+  "fullGym": "\\b(full|whole|commercial|my) gym\\b|\\bat the gym\\b|\\beverything\\b",
+  "without": "\\b(?:no|without|minus|nothing|don'?t have(?: a| any)?|not the)\\s+([a-z][a-z -]{2,24})",
+  "equipment": {
+   "barbell": "\\bbarbells?\\b|\\bbar and plates\\b|\\bsquat rack\\b|\\brack\\b",
+   "dumbbell": "\\bdumbbells?\\b|\\bdbs?\\b",
+   "kettlebell": "\\bkettlebells?\\b|\\bkbs?\\b",
+   "bodyweight": "\\bbody ?weight\\b",
+   "bands": "\\bbands?\\b|\\bresistance bands?\\b",
+   "machines": "\\bmachines?\\b|\\bcables?\\b",
+   "bench": "\\bbench\\b",
+   "pullup": "\\bpull[- ]?up bar\\b|\\bchin[- ]?up bar\\b|\\brings\\b|\\btrx\\b",
+   "medball": "\\bmed(icine)? balls?\\b",
+   "box": "\\bbox\\b|\\bplyo box\\b",
+   "sled": "\\bsled\\b|\\bprowler\\b"
+  },
+  "area": {
+   "full": "\\b(full|total|whole)[- ]?body\\b",
+   "upper": "\\bupper( body)?\\b",
+   "lower": "\\blower( body)?\\b",
+   "legs": "\\blegs?\\b|\\bquads?\\b|\\bhamstrings?\\b",
+   "chest": "\\bchest\\b|\\bpecs?\\b",
+   "back": "\\bback\\b(?! squat)|\\blats?\\b",
+   "shoulders": "\\bshoulders?\\b|\\bdelts?\\b",
+   "arms": "\\barms?\\b|\\bbiceps?\\b|\\btriceps?\\b",
+   "core": "\\bcore\\b|\\babs?\\b",
+   "glutes": "\\bglutes?\\b|\\bbooty\\b",
+   "push": "\\bpush\\b(?!-?ups?)",
+   "pull": "\\bpull\\b(?![- ]?ups?)",
+   "oly": "\\bolympic\\b|\\bweightlifting\\b|\\bsnatch\\b|\\bclean and jerk\\b"
+  },
+  "level": {
+   "1": "\\bbeginner\\b|\\bnew to\\b|\\bnovice\\b|\\bnever lifted\\b|\\bjust starting\\b",
+   "2": "\\bintermediate\\b",
+   "3": "\\badvanced\\b|\\bexperienced\\b"
+  },
+  "goal": {
+   "strength": "\\bstrength\\b|\\bstronger\\b|\\bheavy\\b",
+   "muscle": "\\bmuscle\\b|\\bhypertrophy\\b|\\bsize\\b|\\bbulk\\b",
+   "conditioning": "\\bconditioning\\b|\\bcardio\\b|\\bsweat\\b|\\bendurance\\b|\\bhiit\\b"
+  },
+  "skip": {
+   "knees": "\\bknees?\\b",
+   "overhead": "\\boverhead\\b",
+   "lowback": "\\b(lower|low) back\\b",
+   "jumping": "\\bjump(s|ing)?\\b"
+  },
+  "longestQuestion": 240,
+  "quickMinutes": 20,
+  "hourMinutes": 60,
+  "halfHourMinutes": 30,
+  "takeOut": "\\b(?:no more|no|without|skip|swap out|swap|remove|drop|replace)(?: the| my| those| any)?\\s+([a-z][a-z-]{2,24})",
+  "notExerciseWords": [
+   "equipment",
+   "time",
+   "idea",
+   "gear",
+   "weights",
+   "weight",
+   "problem",
+   "thanks",
+   "more",
+   "the",
+   "that",
+   "this",
+   "it",
+   "one",
+   "way",
+   "need",
+   "rest",
+   "worries",
+   "on",
+   "overhead",
+   "jumping",
+   "jumps",
+   "jump",
+   "nothing"
+  ],
+  "shortestAvoidWord": 4,
+  "longestFollowUp": 120
+ }
+}

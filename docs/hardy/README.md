@@ -73,6 +73,11 @@ talking about or, just bring me to the page?", "It should be a master on forge."
 - **The map** (`shared/hardy-app-map.ts`): every signed-in page, per role, with what it does (read off
   the page components), who or which plan it needs, and everyday words. `hardy-app-map.test.ts` holds it
   to App.tsx: a new page fails until it is added or left off with a reason. No prices and no website.
+- **A workout asked for in a sentence, for everyone who may use the Workout Picker, with no model**
+  (`shared/workout-picker-request.ts`, `pickerAnswerFor` in `server/workout-picker.ts`): "I have 20
+  minutes and dumbbells" or "quick leg workout" answers with the Workout Picker opened on those choices;
+  "what should I do today" points to the calendar and the picker. Not for a coached athlete. A sentence
+  that mentions pain or an injury is never read this way.
 - **Take me there, for everyone on every plan, with no model** (`shared/hardy-navigation.ts`): Search
   shows matching pages first; in Ask, "take me to / bring me to / open / where is" answers with buttons.
   A coach asking for a page that also exists per athlete (nutrition, testing, goals...) gets "Do you want

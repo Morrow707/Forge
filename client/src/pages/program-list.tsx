@@ -40,6 +40,7 @@ import {
   Camera,
   Search,
   Heart,
+  Shuffle,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { orderProgramsForLibrary } from "@/lib/library-program-order";
@@ -47,6 +48,7 @@ import { ProgramPhotoImportDialog } from "@/components/program-photo-import-dial
 import { SelfSeasonAssignDialog } from "@/components/self-season-assign-dialog";
 import { ReadFailed } from "@/components/read-failed";
 import { useT } from "@/i18n";
+import { OWN_TRAINING_ROUTES } from "@shared/own-training-routes";
 
 type ProgramSummary = {
   id: number;
@@ -116,6 +118,9 @@ export function ProgramListPage({
   const t = useT();
   const qc = useQueryClient();
   const [, navigate] = useLocation();
+  // The Workout Picker builds one session for the reader's own training (Free Agent, coach,
+  // admin), and this list is where the session it saves ends up.
+  const pickerHref = OWN_TRAINING_ROUTES[apiBase.replace("/api/", "")]?.picker ?? null;
   const { data: programs = [], isLoading, isError, refetch } = useQuery<ProgramSummary[]>({
     queryKey: [`${apiBase}/programs`],
   });
@@ -393,6 +398,12 @@ export function ProgramListPage({
             <Button size="sm" variant="outline" onClick={() => setPhotoImportOpen(true)}>
               <Camera className="h-3.5 w-3.5" />
               {t("Import Photo")}
+            </Button>
+          )}
+          {pickerHref && (
+            <Button size="sm" variant="outline" onClick={() => navigate(pickerHref)} data-testid="open-workout-picker">
+              <Shuffle className="h-3.5 w-3.5" />
+              {t("Workout Picker")}
             </Button>
           )}
           <Button

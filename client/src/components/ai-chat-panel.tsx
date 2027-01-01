@@ -11,11 +11,14 @@ import { cn } from "@/lib/utils";
 import { copyToClipboard } from "@/lib/clipboard";
 import { useSwipeToDismissKeyboard } from "@/hooks/use-swipe-to-dismiss-keyboard";
 import { msg, useT } from "@/i18n";
+import { WorkoutPickerCard } from "@/components/workout-picker-card";
 
 type ChatMessage = {
   id: number;
   role: "athlete" | "assistant";
   content: string;
+  /** Set when the reply was a workout from the Workout Picker: its choices, as an address query. */
+  pickerQuery?: string | null;
   createdAt: string;
 };
 
@@ -173,6 +176,9 @@ export function AiChatPanel({
                   )}
                 </button>
                 <p className="whitespace-pre-wrap">{m.content}</p>
+                {/* The athlete's own view draws the workout and opens the picker on it. A coach
+                    reading the transcript sees the sentence, which says what was set up. */}
+                {postUrl && m.role === "assistant" && m.pickerQuery ? <WorkoutPickerCard query={m.pickerQuery} /> : null}
                 <p
                   className={cn(
                     "mt-1 text-[10px]",

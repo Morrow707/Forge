@@ -17,6 +17,7 @@ import { z } from "zod";
 import { and, desc, eq, gte, ilike, inArray, lte, or, sql } from "drizzle-orm";
 import { db } from "./db";
 import { requireAuth, requireRole } from "./auth";
+import { pickerAnswerFor } from "./workout-picker";
 import { storage } from "./storage";
 import { aiEnabled, askClaudeStructured, fastModel } from "./ai";
 import {
@@ -515,9 +516,13 @@ export function registerHardyRoutes(app: Express, deps: HardyDeps): void {
     const named = user.role === "coach" ? athletesNamedIn(q, people.filter((p) => p.id !== user.id)) : [];
     const tab = user.role === "coach" ? rosterTabFor(q, spanishTitle) : null;
     const athletePages: HardyPageChoice[] = named.length === 1 && tab ? [{ path: rosterAthleteHref(named[0].id, tab), title: `${named[0].name} · ${tab.title}`, what: tab.what, gate: null }] : [];
-    const pages = [...athletePages, ...hardyPagesFor(q, user.role as HardyRole, undefined, spanishTitle)];
+    // A sentence that asks for a workout ("I have 20 minutes and dumbbells") opens the Workout
+    // Picker on those choices: no model, every plan. See server/workout-picker.ts.
+    const picker = await pickerAnswerFor(user, q);
+    const pickerPages: HardyPageChoice[] = picker ? [{ ...picker.page, gate: null }] : [];
+    const pages = [...pickerPages, ...athletePages, ...hardyPagesFor(q, user.role as HardyRole, undefined, spanishTitle)];
     // "Take me to X" is a request for a page, not a search through the logs for the word "take".
-    const hits = asksToGo(q) && pages.length ? [] : await hardySearch(user, q, today);
+    const hits = (asksToGo(q) && pages.length) || picker ? [] : await hardySearch(user, q, today);
     void recordQuestion(user, q, hits.length || pages.length ? "answered" : "missed", today);
     res.json({ hits, pages });
   });
@@ -533,6 +538,14 @@ export function registerHardyRoutes(app: Express, deps: HardyDeps): void {
     const picked = parsed.data.athleteId != null ? roster.filter((p) => p.id === parsed.data.athleteId) : [];
     const namedInQuestion = user.role === "coach" ? athletesNamedIn(question, roster) : [];
     const named = picked.length ? picked : namedInQuestion;
+
+    // A WORKOUT ASKED FOR IN A SENTENCE is answered with the Workout Picker set to what was said:
+    // no model, nothing counted against the day, every plan.
+    const picker = user.role === "guardian" ? null : await pickerAnswerFor(user, question);
+    if (picker) {
+      void recordQuestion(user, question, "answered", today);
+      return res.json(reply({ answer: picker.answer, pages: [{ ...picker.page, gate: null }], link: picker.page.path }));
+    }
 
     // GOING SOMEWHERE is answered here: no model, nothing counted against the day, and open to
     // everyone who can open Hardy, whatever their plan.

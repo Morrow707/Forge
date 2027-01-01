@@ -1853,6 +1853,17 @@ export const programFavorites = pgTable(
   }),
 );
 
+// What a person last chose in the Workout Picker (2026-12-31): level, equipment, goal and what to
+// leave out, so the next visit asks only for the body area and the time. One row per person, its
+// own table because the users table is at its column limit. See server/workout-picker.ts.
+export const workoutPickerPreferences = pgTable("workout_picker_preferences", {
+  userId: integer("user_id")
+    .primaryKey()
+    .references(() => users.id, { onDelete: "cascade" }),
+  choices: json("choices").$type<Record<string, unknown>>().notNull(),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+});
+
 export const favoriteExercises = pgTable(
   "favorite_exercises",
   {
@@ -5095,6 +5106,10 @@ export const athleteChatMessages = pgTable(
       .references(() => users.id, { onDelete: "cascade" }),
     role: chatRoleEnum("role").notNull(),
     content: text("content").notNull(),
+    // Set on an assistant message that answered "build me a workout" with the Workout Picker
+    // (2026-12-31): the picker's choices as an address query, so the chat can draw the session
+    // and open the picker on it. Null on every other message.
+    pickerQuery: text("picker_query"),
     createdAt: timestamp("created_at").notNull().defaultNow(),
   },
   (table) => ({

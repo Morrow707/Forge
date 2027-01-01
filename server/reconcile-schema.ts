@@ -4222,6 +4222,15 @@ CREATE TABLE IF NOT EXISTS "program_favorites" (
 );
 CREATE UNIQUE INDEX IF NOT EXISTS "program_favorites_pair_idx" ON "program_favorites" ("user_id", "program_id");
 
+-- What a person last chose in the Workout Picker (2026-12-31). See server/workout-picker.ts.
+CREATE TABLE IF NOT EXISTS "workout_picker_preferences" (
+  "user_id" integer PRIMARY KEY REFERENCES "users"("id") ON DELETE CASCADE,
+  "choices" json NOT NULL,
+  "updated_at" timestamp NOT NULL DEFAULT now()
+);
+-- The picker's choices on an AI coach message that answered with a workout (2026-12-31).
+ALTER TABLE "athlete_chat_messages" ADD COLUMN IF NOT EXISTS "picker_query" text;
+
 -- The same shortlist for skill programs (2026-12-28).
 CREATE TABLE IF NOT EXISTS "skill_program_favorites" (
   "id" serial PRIMARY KEY,

@@ -27,6 +27,8 @@ export type OwnTrainingRoutes = {
   readonly calendar: string;
   /** Where the account's own progress lives: its weigh-ins, and what is added to them later. */
   readonly progress: string;
+  /** The Workout Picker, which builds one session for the account's own training. */
+  readonly picker: string;
   readonly day: (assignmentId: number, programDayId: number, date: string) => string;
 };
 
@@ -38,16 +40,19 @@ export const OWN_TRAINING_ROUTES: Readonly<Record<string, OwnTrainingRoutes>> = 
   athlete: {
     calendar: "/athlete/calendar",
     progress: "/athlete/progress",
+    picker: "/athlete/workout-picker",
     day: (a, d, date) => `/athlete/day/${a}/${d}/${date}`,
   },
   coach: {
     calendar: "/coach/my",
     progress: "/coach/my/progress",
+    picker: "/coach/my/workout-picker",
     day: (a, d, date) => `/coach/my/day/${a}/${d}/${date}`,
   },
   admin: {
     calendar: "/admin/my",
     progress: "/admin/my/progress",
+    picker: "/admin/my/workout-picker",
     day: (a, d, date) => `/admin/my/day/${a}/${d}/${date}`,
   },
 });

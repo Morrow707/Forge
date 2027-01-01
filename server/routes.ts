@@ -48,6 +48,7 @@ import { registerAttendanceRoutes } from "./attendance";
 import { registerOwnCalendarRoutes } from "./own-calendar";
 import { registerVideoHomeRoutes } from "./video-home";
 import { registerProgramFavoriteRoutes } from "./program-favorites";
+import { pickerChatReply, registerWorkoutPickerRoutes } from "./workout-picker";
 import { registerForgeReferenceLibraryRoutes } from "./forge-reference-library";
 import { refusedReturnToTrainingWithoutSetup, registerSeasonSetupRoutes } from "./season-setup";
 import { mountAthleticTrainerGate } from "./athletic-trainer-gate";
@@ -1976,6 +1977,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   registerVelocityZoneRoutes(app);
   registerCalendarEventRoutes(app);
   registerProgramFavoriteRoutes(app);
+  registerWorkoutPickerRoutes(app);
   registerAttendanceRoutes(app);
   registerOwnCalendarRoutes(app);
   // The Video home: clips that hang off no set, and "send to athlete" (server/video-home.ts).
@@ -13951,6 +13953,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const user = currentUser(req);
       const parsed = sendChatMessageSchema.safeParse(req.body);
       if (!parsed.success) return res.status(400).json({ message: "Invalid message" });
+      // "Build me a 30 minute leg workout", or "make it shorter" after one was shown, is answered
+      // with the Workout Picker's own rules and no model (server/workout-picker.ts). Everything
+      // else is the chat as it always was.
+      const today = formatISO(new Date(), { representation: "date" });
+      const picked = await pickerChatReply(user.id, parsed.data.content, today);
+      if (picked) return res.status(201).json(picked);
       const result = await storage.sendAthleteChatMessage(user.id, parsed.data.content);
       res.status(201).json(result);
     },
