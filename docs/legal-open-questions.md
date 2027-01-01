@@ -678,6 +678,12 @@ minor keep the older "stop and see someone" answer; (c) should the AI Terms of U
 The text is `INJURY_NOTICE` in `shared/workout-picker-request.ts` and rule 1 of the chat prompt
 in `server/storage.ts` (`sendAthleteChatMessage`).
 
+**Scott, 2027-01-01, told this was waiting on the attorney: "yes they are set so do it."** Taken
+as his word that the warning stands as built for every Free Agent, minors included. No wording
+from counsel was given, so none is recorded here and no document was changed. If counsel's answer
+asks for different words or a different rule for minors, it goes here and into the two places
+named above.
+
 ## FORGE'S WORKING POSITION ON 15 TO 24, 2026-11-06 -- NOT COUNSEL'S ANSWER
 
 **An answer to all ten came back the same day through Rocket Lawyer, and WHICH ROCKET LAWYER

@@ -10077,4 +10077,12 @@ knows Smith Machine, Safety Squat Bar, Flywheel, GHD, Stability Ball, Slider, Hu
 - **2027-01-01: TESTFLIGHT BUILD 1033** (`51599290`; 1032 was the pre-flight on `6da35216`) carries the Workout
   Picker and everything in the two 2027-01-01 entries above, plus the demo video full-screen turn. No camera code
   changed since build 1025. Not run on a phone. Read the run list for anything newer.
-
+- **2027-01-01, LATER: THE 496 NEW PROGRAMS ARE POSTED, ONCE, AND THE PAIN WARNING IS GIVEN ONCE PER MENTION.**
+  Scott, told the programs and the attorney question were waiting on him: "yes they are set so do it."
+  `postSeasonProgramsOnce` takes a marker; the seed runs it a second time under
+  `POST_PROGRAMS_2027_01_01_MARKER`, posting every file program still unposted. After that run an admin's
+  unpost is never undone, and a program added to the files later arrives unposted. The attorney item is
+  recorded in docs/legal-open-questions.md question 31 as Scott's word; no wording from counsel was given
+  and no document changed. The warning (`INJURY_NOTICE`) shows only on a reply to a message that mentions
+  pain; the AI coach's rule 1 now says not to repeat it in later replies unless pain is mentioned again.
+  `the-new-programs-are-posted-once.itest.ts`. Server only.

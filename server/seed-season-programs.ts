@@ -86,8 +86,18 @@ export async function seedSeasonPrograms(
  * program added to the files after this date still arrives unposted for Scott to post himself. */
 export const POST_SEASON_PROGRAMS_MARKER = "post_season_programs_2026_11_22";
 
-export async function postSeasonProgramsOnce(libraryOwnerId: number, files: string[] = seasonProgramFiles()): Promise<number | null> {
-  const done = await db.execute(sql`SELECT 1 FROM applied_backfills WHERE key = ${POST_SEASON_PROGRAMS_MARKER}`);
+/** Scott posted the 496 programs added since (the general programs, the goal programs and the 18
+ * sport families), 2027-01-01, told they were waiting on him to post: "yes they are set so do it".
+ * The same one-time step under its own marker. It posts every file program still unposted, so a
+ * program an admin unposted by hand before this date is posted again once; after it, never. */
+export const POST_PROGRAMS_2027_01_01_MARKER = "post_programs_2027_01_01";
+
+export async function postSeasonProgramsOnce(
+  libraryOwnerId: number,
+  files: string[] = seasonProgramFiles(),
+  marker: string = POST_SEASON_PROGRAMS_MARKER,
+): Promise<number | null> {
+  const done = await db.execute(sql`SELECT 1 FROM applied_backfills WHERE key = ${marker}`);
   if (done.rows.length > 0) return null;
   const names = files.flatMap((file) => readSeasonProgramFile(file).programs.map((program) => program.name));
   const posted =
@@ -98,7 +108,7 @@ export async function postSeasonProgramsOnce(libraryOwnerId: number, files: stri
           .set({ isPublished: true })
           .where(and(eq(programs.coachId, libraryOwnerId), inArray(programs.name, names), eq(programs.isPublished, false)))
           .returning({ id: programs.id });
-  await db.execute(sql`INSERT INTO applied_backfills (key) VALUES (${POST_SEASON_PROGRAMS_MARKER}) ON CONFLICT DO NOTHING`);
+  await db.execute(sql`INSERT INTO applied_backfills (key) VALUES (${marker}) ON CONFLICT DO NOTHING`);
   return posted.length;
 }
 

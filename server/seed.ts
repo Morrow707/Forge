@@ -26,7 +26,7 @@ import { eq, isNull, and, asc, sql } from "drizzle-orm";
 import { normalizeInjuryRegion } from "@shared/injury-taxonomy";
 import { AMERICAN_HITTING_CHAPTERS } from "./seed-data/american-hitting-content";
 import { seedForgeClasses } from "./seed-forge-classes";
-import { fillSeasonBlockPhasesOnce, postSeasonProgramsOnce, rewriteSeasonProgramAgeLinesOnce, seedSeasonPrograms } from "./seed-season-programs";
+import { fillSeasonBlockPhasesOnce, POST_PROGRAMS_2027_01_01_MARKER, postSeasonProgramsOnce, rewriteSeasonProgramAgeLinesOnce, seedSeasonPrograms } from "./seed-season-programs";
 import { seedAdminCameraPrograms } from "./seed-admin-camera-programs";
 import { seedAccountPrograms } from "./seed-account-programs";
 import { COACHES_CORNER_TRACKS_2026_10, COACHES_CORNER_TRACKS_2026_10_04, COACHES_CORNER_TRACKS_2026_11, COACHES_CORNER_PATHS_2026_10 } from "./seed-data/coaches-corner";
@@ -3470,6 +3470,8 @@ async function main() {
   }
   const postedSeasonPrograms = await postSeasonProgramsOnce(libraryOwner.id);
   if (postedSeasonPrograms !== null) console.log(`Posted ${postedSeasonPrograms} Forge season program(s) (one time, on Scott's word).`);
+  const postedNewPrograms = await postSeasonProgramsOnce(libraryOwner.id, undefined, POST_PROGRAMS_2027_01_01_MARKER);
+  if (postedNewPrograms !== null) console.log(`Posted ${postedNewPrograms} Forge program(s) added since 2026-11-22 (one time, on Scott's word, 2027-01-01).`);
   // The age lines come out of the programs already stored (2026-11-22, Scott: "age doesn't matter
   // in the weight room, its about weight room proficiency"). Exact-match guarded, once.
   const ageLines = await rewriteSeasonProgramAgeLinesOnce(libraryOwner.id);
