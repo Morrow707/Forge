@@ -9944,3 +9944,8 @@ knows Smith Machine, Safety Squat Bar, Flywheel, GHD, Stability Ball, Slider, Hu
   cases, `shared/coach-history-import.test.ts` (17). Driven in a browser with a stand-in reader (a misread 2450 fixed,
   a blank weight filled, lines added, the sheet kept and opened, the calendar entry opened). The real AI read of a
   photo is still untried.
+- **2027-01-01: CI STEP 9 WENT RED ON A DATE, NOT AN ADVISORY.** `scripts/npm-audit-allowlist.json` held `braces`
+  (GHSA-vfj7-8cjw-p6xm) with `expires: 2026-12-31`, and an expired entry fails the gate by design. Re-checked as the
+  message asks: `npm audit` now reports 0 advisories on both trees (neither the braces nor the picomatch advisory is
+  listed against the installed versions any more), so both entries were removed and the list is empty. If either
+  comes back the audit fails on it by name. A red step 9 whose log reads "allowlist entry ... expired" is this.
