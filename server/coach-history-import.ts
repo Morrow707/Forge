@@ -24,9 +24,11 @@ import { requireRole } from "./auth";
 import { storage } from "./storage";
 import { aiEnabled, askClaudeFileStructured, askClaudeStructured } from "./ai";
 import { ImportFileError, identifyUpload, type ImportSource } from "./program-import";
+import { keepHistoryImportFiles, keptSheetsFor, purgeHistoryImportFilesWithNoRows } from "./history-import-files";
 import {
   deleteImport,
   gridOf,
+  importWasBroughtInBy,
   importedHistoryFor,
   matchHistoryName,
   receiveFiles,
@@ -44,8 +46,7 @@ import {
   readHistoryDate,
   readHistoryNumber,
   readHistoryUnit,
-  skippedSentence,
-  type RowProblem,
+  incompleteSentence,
 } from "@shared/lift-history-import";
 import {
   findPeopleColumns,
@@ -55,6 +56,7 @@ import {
   readCoachHistoryGrid,
   type AthleteMatch,
   type CoachHistoryRow,
+  type CoachIncompleteRow,
   type CoachRawRow,
   type CoachReadRows,
 } from "@shared/coach-history-import";
@@ -71,6 +73,8 @@ export type CoachHistoryDraft = {
   /** The old program's name, when the sheet shows one. */
   programName: string | null;
   rows: CoachHistoryRow[];
+  /** Lines the sheet showed that still need a number: listed in the review with empty boxes. */
+  incomplete: CoachIncompleteRow[];
   exercises: Array<{ nameAsWritten: string; setCount: number; match: ImportMatch }>;
   /** Each name on the sheet (null: sets under no name) and who Forge proposes it is. */
   people: Array<{ nameAsWritten: string | null; setCount: number; match: AthleteMatch }>;
@@ -117,12 +121,12 @@ const COACH_HISTORY_TOOL = {
 const SYSTEM_PROMPT = [
   "You read a coach's old training records: scanned or photographed program sheets, screenshots of a spreadsheet, or a spreadsheet's cells. They show what athletes actually lifted. Report it through the tool exactly as shown.",
   "Rules:",
-  "1. Transcribe; never estimate. Report only sets that show a weight AND reps that were lifted. A prescription with no weight written in (\"3x5\", \"75%\") is not a lifted set: leave it out.",
+  "1. Transcribe; never estimate. Report EVERY exercise line the sheet shows, so nothing on it is lost. When a line's weight or reps is not written, or you cannot read it, leave that field out and still report the line.",
   "2. One row per distinct weight-and-reps line, with sets for a line that stands for several.",
   "3. When the sheet names athletes (a name per row, per column, per block or at the top of the page), give every set its athlete exactly as written. When it names nobody, leave athlete out.",
   "4. Give every set the workout it sits under, as the sheet labels it. A date at the top of a workout applies to every set under it: put a full date (with its year) in date, and a date with no year in workout.",
   "5. Never guess a date, a year, a unit, a name or a number. Leave a field out when it is not shown.",
-  "6. Bodyweight, timed and distance work has no weight: leave it out.",
+  "6. A line with no weight (bodyweight, timed, or a blank box) is still reported, with weight left out.",
 ].join("\n");
 
 type RawCoachHistory = { programName?: string | null; note?: string | null; rows: Array<Record<string, unknown>> };
@@ -213,13 +217,6 @@ async function readOne(file: Upload, defaultUnit: WeightUnit, now: string): Prom
   };
 }
 
-const addSkipped = (a: Record<RowProblem, number>, b: Record<RowProblem, number>): Record<RowProblem, number> => ({
-  no_weight: a.no_weight + b.no_weight,
-  no_reps: a.no_reps + b.no_reps,
-  out_of_range: a.out_of_range + b.out_of_range,
-  no_exercise: a.no_exercise + b.no_exercise,
-});
-
 /** Every file in, one draft out. Throws ImportFileError with the sentence the coach sees. */
 export async function draftCoachHistory(
   files: Upload[],
@@ -230,18 +227,23 @@ export async function draftCoachHistory(
 ): Promise<CoachHistoryDraft> {
   const reads = await files.reduce<Promise<OneRead[]>>(async (acc, f) => [...(await acc), await readOne(f, defaultUnit, now)], Promise.resolve([]));
   const merged = keepAndCollapseByWorkout(reads.flatMap((r) => r.read.rows));
-  const skipped = reads.reduce((sum, r) => addSkipped(sum, r.read.skipped), { no_weight: 0, no_reps: 0, out_of_range: 0, no_exercise: 0 });
   const rows = merged.rows;
-  if (rows.length === 0) {
-    throw new ImportFileError(skippedSentence(skipped)
-      ?? "Forge didn't find any lifted weight-and-reps sets in that. A program with no weights written in has no history to bring over.");
+  // NOTHING IS DROPPED: a line whose weight or reps could not be read is carried to the review with
+  // its boxes empty. A line with no lift name AND no number at all is an empty row of the sheet.
+  const incomplete = reads.flatMap((r) => r.read.incomplete)
+    .filter((l) => l.exerciseNameAsWritten.trim() || l.weight != null || l.reps != null);
+  if (rows.length === 0 && incomplete.length === 0) {
+    throw new ImportFileError("Forge didn't find any exercise lines in that. Check it is a training sheet and that the writing is readable.");
   }
-  const liftCounts = rows.reduce((m, r) => m.set(r.exerciseNameAsWritten, (m.get(r.exerciseNameAsWritten) ?? 0) + r.sets), new Map<string, number>());
+  const everyLine = [...rows, ...incomplete.map((l) => ({ ...l, sets: l.sets ?? 1 }))];
+  const liftCounts = everyLine
+    .filter((r) => r.exerciseNameAsWritten.trim())
+    .reduce((m, r) => m.set(r.exerciseNameAsWritten, (m.get(r.exerciseNameAsWritten) ?? 0) + r.sets), new Map<string, number>());
   const exercisesFound = [...liftCounts.entries()]
     .sort((a, b) => b[1] - a[1])
     .map(([nameAsWritten, setCount]) => ({ nameAsWritten, setCount, match: matchHistoryName(nameAsWritten, library) }));
   // Names differing only in capitals are one person; the first spelling seen is the one shown.
-  const peopleFound = [...rows.reduce((m, r) => {
+  const peopleFound = [...everyLine.reduce((m, r) => {
     const key = personKey(r.athleteNameAsWritten).toLowerCase();
     const prior = m.get(key);
     return m.set(key, { nameAsWritten: prior?.nameAsWritten ?? r.athleteNameAsWritten, setCount: (prior?.setCount ?? 0) + r.sets });
@@ -254,10 +256,11 @@ export async function draftCoachHistory(
     sourceKind: reads.some((r) => r.kind === "screenshot") ? "screenshot" : "file",
     programName: reads.map((r) => r.programName).find((n) => n) ?? null,
     rows,
+    incomplete,
     exercises: exercisesFound,
     people: peopleFound,
     roster,
-    notices: [skippedSentence(skipped), ...reads.map((r) => r.notice)].filter((n): n is string => !!n),
+    notices: [incompleteSentence(incomplete.length), ...reads.map((r) => r.notice)].filter((n): n is string => !!n),
     library,
   };
 }
@@ -364,13 +367,29 @@ export function registerCoachHistoryImportRoutes(app: Express, gates: CoachHisto
     return res.json(await saveCoachHistory(coachId, parsed.data, rosterIds, visible));
   });
 
+  // The sheets the upload was read from, sent after the save so a number can be checked later.
+  app.post("/api/coach/history-import/:importId/sheets", requireRole("coach"), receiveFiles, async (req, res) => {
+    const user = req.user as { id: number };
+    const importId = String(req.params.importId);
+    const staff = await storage.getEffectiveCoachIds(user.id);
+    if (!(await importWasBroughtInBy(importId, staff))) {
+      return res.status(HTTP.notFound).json({ message: "That upload isn't one of yours." });
+    }
+    const files = (req.files as Express.Multer.File[] | undefined) ?? [];
+    res.json(await keepHistoryImportFiles(importId, user.id, files));
+  });
+
   app.get("/api/coach/roster/:athleteId/imported-history", requireRole("coach"), async (req, res) => {
     const user = req.user as { id: number };
     const athleteId = Number(req.params.athleteId);
     if (!Number.isInteger(athleteId)) return res.status(HTTP.notFound).json({ message: "Athlete not found on your roster" });
     const athlete = await storage.getRosterAthleteForCoach(user.id, athleteId);
     if (!athlete) return res.status(HTTP.notFound).json({ message: "Athlete not found on your roster" });
-    res.json(await importedHistoryFor(athlete.id));
+    const history = await importedHistoryFor(athlete.id);
+    // The kept sheets of what this staff uploaded. Never sent to the athlete: a team sheet has
+    // their teammates on it.
+    const sheets = await keptSheetsFor(history.imports.filter((i) => i.addedByCoach).map((i) => i.importId));
+    res.json({ ...history, imports: history.imports.map((i) => ({ ...i, sheets: sheets.get(i.importId) ?? [] })) });
   });
 
   app.delete("/api/coach/roster/:athleteId/imported-history/:importId", requireRole("coach"), async (req, res) => {
@@ -384,6 +403,9 @@ export function registerCoachHistoryImportRoutes(app: Express, gates: CoachHisto
       return res.status(HTTP.forbidden).json({ message: "The athlete brought that history in themselves, so it is theirs to remove." });
     }
     if (result.removed === 0) return res.status(HTTP.notFound).json({ message: "That import isn't on this athlete." });
+    // The sheets go once the upload is off every athlete it was on. Best-effort: the rows are
+    // already gone, and a sheet that could not be removed is retried on the next pass.
+    await purgeHistoryImportFilesWithNoRows().catch((err) => console.error("history-import sheet cleanup failed:", err));
     res.json({ removed: result.removed });
   });
 }

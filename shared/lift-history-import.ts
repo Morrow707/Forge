@@ -206,7 +206,22 @@ export function checkHistoryNumbers(row: { exerciseNameAsWritten: string; weight
   return null;
 }
 
-export type ReadRows = { rows: HistoryRow[]; skipped: Record<RowProblem, number> };
+/** A line the source showed but that cannot be kept as it was read: a number is missing, or is not
+ *  a lift. It is never thrown away (Scott, 2026-12-31: "nothing should be dropped ... leave the line
+ *  blank that the coach can fill in, but we should know there's at least something there"): the
+ *  review lists it with its boxes empty for the reader to fill in. */
+export type IncompleteHistoryRow = {
+  exerciseNameAsWritten: string;
+  date: string | null;
+  weight: number | null;
+  unit: WeightUnit;
+  reps: number | null;
+  sets: number | null;
+  markedPr: boolean;
+  problem: RowProblem;
+};
+
+export type ReadRows = { rows: HistoryRow[]; skipped: Record<RowProblem, number>; incomplete: IncompleteHistoryRow[] };
 
 const emptySkipped = (): Record<RowProblem, number> => ({ no_weight: 0, no_reps: 0, out_of_range: 0, no_exercise: 0 });
 
@@ -238,10 +253,21 @@ export function keepAndCollapse(
   read: Array<{ exerciseNameAsWritten: string; date: string | null; weight: number | null; unit: WeightUnit; reps: number | null; sets: number | null; markedPr: boolean }>,
 ): ReadRows {
   const skipped = emptySkipped();
+  const incomplete: IncompleteHistoryRow[] = [];
   const kept = read.flatMap((r) => {
     const problem = checkHistoryNumbers(r);
     if (problem) {
       skipped[problem] += 1;
+      incomplete.push({
+        exerciseNameAsWritten: r.exerciseNameAsWritten,
+        date: r.date,
+        weight: r.weight,
+        unit: r.unit,
+        reps: r.reps,
+        sets: r.sets,
+        markedPr: r.markedPr,
+        problem,
+      });
       return [];
     }
     return [{ ...r, weight: r.weight as number, reps: Math.round(r.reps as number), sets: Math.round(r.sets ?? 1) }];
@@ -252,7 +278,15 @@ export function keepAndCollapse(
     map.set(key, prior ? { ...prior, sets: Math.min(MAX_SETS, prior.sets + r.sets), markedPr: prior.markedPr || r.markedPr } : r);
     return map;
   }, new Map<string, HistoryRow>());
-  return { rows: [...byKey.values()], skipped };
+  return { rows: [...byKey.values()], skipped, incomplete };
+}
+
+/** The sentence for lines that need a number before they can be kept, or null when none do. */
+export function incompleteSentence(count: number): string | null {
+  if (count === 0) return null;
+  return count === 1
+    ? "1 line was on the sheet but its weight or reps could not be read. It is listed with empty boxes: fill them in, or it is left out."
+    : `${count} lines were on the sheet but their weight or reps could not be read. They are listed with empty boxes: fill them in, or they are left out.`;
 }
 
 /** The sentence for rows left out, or null when none were. */

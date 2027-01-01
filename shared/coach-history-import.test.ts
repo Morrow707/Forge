@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { findHistoryColumns } from "./lift-history-import";
 import {
   applyRowEdits,
+  incompleteAsRow,
   weightsWorthChecking,
   type RowEdit,
   findPeopleColumns,
@@ -104,11 +105,8 @@ describe("who a name on the sheet is", () => {
 });
 
 describe("the look-over before saving", () => {
-  const rows = [
-    { weight: 185, reps: 5, sets: 3 },
-    { weight: 225, reps: 3, sets: 1 },
-    { weight: 135, reps: 8, sets: 2 },
-  ];
+  const set = (weight: number, reps: number, sets: number) => ({ exerciseNameAsWritten: "Bench Press", unit: "lbs" as const, weight, reps, sets });
+  const rows = [set(185, 5, 3), set(225, 3, 1), set(135, 8, 2)];
 
   it("keeps a row as read when nothing was typed over it", () => {
     expect(applyRowEdits(rows, new Map(), new Set())).toEqual([
@@ -120,7 +118,7 @@ describe("the look-over before saving", () => {
 
   it("saves what was typed over, and only that field", () => {
     const out = applyRowEdits(rows, new Map([[0, { weight: 195 }]]), new Set());
-    expect(out[0]).toEqual({ index: 0, row: { weight: 195, reps: 5, sets: 3 }, edited: true, valid: true });
+    expect(out[0]).toEqual({ index: 0, row: set(195, 5, 3), edited: true, valid: true });
   });
 
   it("leaves out a row taken off, and keeps the others' places", () => {
@@ -131,6 +129,27 @@ describe("the look-over before saving", () => {
     const out = applyRowEdits(rows, new Map<number, RowEdit>([[0, { weight: null }], [1, { reps: 0 }], [2, { sets: 1.5 }]]), new Set());
     expect(out.map((r) => r.valid)).toEqual([false, false, false]);
     expect(out[0].row).toEqual(rows[0]);
+  });
+
+  it("marks a number the reader itself would not keep as a lift, and a line with no lift name", () => {
+    const out = applyRowEdits(rows, new Map<number, RowEdit>([[0, { weight: 2350 }], [1, { exerciseNameAsWritten: "  " }]]), new Set());
+    expect(out.map((r) => r.valid)).toEqual([false, false, true]);
+  });
+
+  it("takes a lift name typed over a line", () => {
+    const out = applyRowEdits(rows, new Map<number, RowEdit>([[2, { exerciseNameAsWritten: "Incline Bench" }]]), new Set());
+    expect(out[2]).toMatchObject({ valid: true, edited: true, row: { exerciseNameAsWritten: "Incline Bench", weight: 135 } });
+  });
+
+  it("lists a line the sheet showed without a weight, with that box empty and the rest as read", () => {
+    const { rows: kept, incomplete } = keepAndCollapseByWorkout([line(), line({ exerciseNameAsWritten: "Bench Press", weight: null, reps: 8 })]);
+    expect(kept).toHaveLength(1);
+    expect(incomplete).toEqual([expect.objectContaining({ exerciseNameAsWritten: "Bench Press", weight: null, reps: 8, problem: "no_weight", athleteNameAsWritten: "Jordan Reyes", workoutLabel: "Week 1 Day 1" })]);
+    const { row, edit } = incompleteAsRow(incomplete[0]);
+    expect(edit).toEqual({ weight: null, reps: 8, sets: 1 });
+    // Listed and not savable until the box is filled; filled, it is an ordinary row.
+    expect(applyRowEdits([row], new Map([[0, edit]]), new Set())[0].valid).toBe(false);
+    expect(applyRowEdits([row], new Map([[0, { ...edit, weight: 155 }]]), new Set())[0]).toMatchObject({ valid: true, row: { weight: 155, reps: 8 } });
   });
 
   it("points out a weight far above or far below the same lifter's other sets of that lift", () => {

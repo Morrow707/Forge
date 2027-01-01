@@ -89,11 +89,14 @@ describe("an athlete brings their lift history from another app", () => {
     expect(res.body.sourceKind).toBe("file");
     expect(res.body.rows).toHaveLength(3);
     expect(res.body.rows.find((r: { exerciseNameAsWritten: string }) => r.exerciseNameAsWritten === "Bench Press (Barbell)")).toMatchObject({ weight: 185, reps: 5, sets: 3, date: "2023-01-04", unit: "lbs" });
-    expect(res.body.notices[0]).toMatch(/1 row left out: 1 with no weight/);
+    // NOTHING IS DROPPED: the set with no weight is carried to the review with that box empty.
+    expect(res.body.incomplete).toEqual([expect.objectContaining({ exerciseNameAsWritten: "Leg Raise", weight: null, reps: 15, problem: "no_weight" })]);
+    expect(res.body.notices[0]).toMatch(/1 line was on the sheet but its weight or reps could not be read/);
     // An app's "Name (Equipment)" is matched to the library's own name.
     expect(res.body.exercises).toEqual([
       expect.objectContaining({ nameAsWritten: "Bench Press (Barbell)", setCount: 3, match: expect.objectContaining({ status: "matched", exercise: expect.objectContaining({ id: benchId }) }) }),
       expect.objectContaining({ nameAsWritten: "Squat (Barbell)", setCount: 2 }),
+      expect.objectContaining({ nameAsWritten: "Leg Raise", setCount: 1 }),
     ]);
     const [stored] = await db.select({ n: count() }).from(importedLiftRecords);
     expect(stored.n).toBe(0);
@@ -161,10 +164,15 @@ describe("an athlete brings their lift history from another app", () => {
     expect(res.body.rows).toEqual([expect.objectContaining({ exerciseNameAsWritten: "Deadlift (Barbell)", weight: 405, markedPr: true })]);
   });
 
-  it("says what to do when a file has nothing to read", async () => {
-    const res = await upload(server.baseUrl, cookie, [csv("date,exercise,weight,reps\n2024-01-01,Plank,,\n")]);
-    expect(res.status).toBe(422);
-    expect(res.body.message).toMatch(/left out/);
+  it("says what to do when a file has nothing to read, and keeps a named line that has no numbers", async () => {
+    const empty = await upload(server.baseUrl, cookie, [csv("date,exercise,weight,reps\n")]);
+    expect(empty.status).toBe(422);
+    expect(empty.body.message).toMatch(/didn't find any lifts/);
+
+    const named = await upload(server.baseUrl, cookie, [csv("date,exercise,weight,reps\n2024-01-01,Plank,,\n")]);
+    expect(named.status).toBe(200);
+    expect(named.body.rows).toEqual([]);
+    expect(named.body.incomplete).toEqual([expect.objectContaining({ exerciseNameAsWritten: "Plank", weight: null, reps: null })]);
   });
 
   it("removes a whole import, and only the athlete's own", async () => {

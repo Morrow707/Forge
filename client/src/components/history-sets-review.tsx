@@ -7,7 +7,7 @@
  * from the same person's other sets of that lift is pointed out; it is never changed for them.
  */
 import { useMemo, useState } from "react";
-import { X } from "lucide-react";
+import { Plus, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { weightsWorthChecking, type ReviewedRow, type RowEdit } from "@shared/coach-history-import";
@@ -25,12 +25,17 @@ export type SetToReview = {
 /** How many sets are drawn before "Show all": a two-year export is thousands. */
 const SHOWN_AT_FIRST = 150;
 
-/** A workout's rows gathered under each lift's name, in the order the lifts first appear. */
-function liftsOf<R extends { row: { exerciseNameAsWritten: string } }>(rows: R[]): Array<{ name: string; rows: R[] }> {
+/** A workout's rows gathered under each lift's name, in the order the lifts first appear. A line
+ *  whose name is typed here stands alone, so typing in one never renames another. */
+function liftsOf<R extends { index: number; row: { exerciseNameAsWritten: string } }>(
+  rows: R[],
+  nameEditable: ReadonlySet<number>,
+): Array<{ name: string; named: boolean; rows: R[] }> {
   return [...rows.reduce((m, r) => {
-    const name = r.row.exerciseNameAsWritten;
-    return m.set(name, [...(m.get(name) ?? []), r]);
-  }, new Map<string, R[]>()).entries()].map(([name, list]) => ({ name, rows: list }));
+    const named = nameEditable.has(r.index);
+    const key = named ? `typed:${r.index}` : `read:${r.row.exerciseNameAsWritten}`;
+    return m.set(key, { name: r.row.exerciseNameAsWritten, named, rows: [...(m.get(key)?.rows ?? []), r] });
+  }, new Map<string, { name: string; named: boolean; rows: R[] }>()).values()];
 }
 
 const numberOrNull = (text: string) => {
@@ -43,8 +48,11 @@ export function HistorySetsReview<T extends SetToReview>({
   edits,
   headingOf,
   whoOf,
+  nameEditable,
   onEdit,
   onRemove,
+  onAddSet,
+  onAddLift,
 }: {
   /** The rows that will be saved, as `applyRowEdits` returns them. */
   rows: Array<ReviewedRow<T>>;
@@ -53,8 +61,14 @@ export function HistorySetsReview<T extends SetToReview>({
   headingOf: (row: T) => { who: string | null; workout: string };
   /** What tells two people apart, for the far-from-usual check. */
   whoOf: (row: T) => string;
+  /** The lines whose lift name is typed here: ones the reader found no name for, and ones added. */
+  nameEditable: ReadonlySet<number>;
   onEdit: (index: number, edit: RowEdit) => void;
   onRemove: (index: number) => void;
+  /** One more set of this lift, in this workout, with empty boxes. */
+  onAddSet: (like: T) => void;
+  /** One more lift in this workout, with its name and boxes empty. */
+  onAddLift: (inWorkoutOf: T) => void;
 }) {
   const t = useT();
   const [showAll, setShowAll] = useState(false);
@@ -115,7 +129,7 @@ export function HistorySetsReview<T extends SetToReview>({
       )}
       {notUsable > 0 && (
         <p className="text-xs text-destructive">
-          {t.plural(notUsable, "{count} line has an empty or zero box and will not be saved.", "{count} lines have an empty or zero box and will not be saved.")}
+          {t.plural(notUsable, "{count} line still needs a number or a lift name. It is shown in red: fill it in, or it is left out when you save.", "{count} lines still need a number or a lift name. They are shown in red: fill them in, or they are left out when you save.")}
         </p>
       )}
       {groups.map((g) => (
@@ -123,37 +137,65 @@ export function HistorySetsReview<T extends SetToReview>({
           <p className="text-sm font-semibold">
             {g.heading.who ? `${g.heading.who} · ` : ""}{g.heading.workout}
           </p>
-          {liftsOf(g.rows).map((lift) => (
+          {liftsOf(g.rows, nameEditable).map((lift) => (
             <div key={`${lift.name}-${lift.rows[0].index}`} className="mt-2">
-              <p className={`text-sm font-medium ${lift.rows.every((r) => r.valid) ? "" : "text-destructive"}`}>{lift.name}</p>
+              {lift.named ? (
+                <Input
+                  aria-label={t("Lift name")}
+                  placeholder={t("Lift name")}
+                  className={`h-8 text-sm ${lift.name.trim() ? "" : "border-destructive"}`}
+                  value={lift.name}
+                  maxLength={200}
+                  onChange={(e) => onEdit(lift.rows[0].index, { ...edits.get(lift.rows[0].index), exerciseNameAsWritten: e.target.value })}
+                />
+              ) : (
+                <p className={`text-sm font-medium ${lift.rows.every((r) => r.valid) ? "" : "text-destructive"}`}>{lift.name}</p>
+              )}
               <div className="mt-1 grid grid-cols-[auto_auto_auto_minmax(0,1fr)] items-center gap-x-2 gap-y-1">
                 <span className="text-center text-[11px] uppercase text-muted-foreground">{t("Sets")}</span>
                 <span className="text-center text-[11px] uppercase text-muted-foreground">{t("Reps")}</span>
                 <span className="text-[11px] uppercase text-muted-foreground">{t("Weight")}</span>
                 <span />
-                {lift.rows.map((r) => (
-                  <div key={r.index} className="contents">
-                    {box(r.index, "sets", r.row.sets, t("Sets for {name}", { name: lift.name }), false, false)}
-                    {box(r.index, "reps", r.row.reps, t("Reps for {name}", { name: lift.name }), false, false)}
-                    <span className="flex items-center gap-1">
-                      {box(r.index, "weight", r.row.weight, t("Weight for {name}", { name: lift.name }), true, worthChecking.has(r.index))}
-                      <span className="text-xs text-muted-foreground">{r.row.unit}</span>
-                    </span>
-                    <Button
-                      type="button"
-                      size="icon"
-                      variant="ghost"
-                      className="h-7 w-7 justify-self-end"
-                      aria-label={t("Take {name} off", { name: lift.name })}
-                      onClick={() => onRemove(r.index)}
-                    >
-                      <X className="h-3.5 w-3.5" />
-                    </Button>
-                  </div>
-                ))}
+                {lift.rows.map((r) => {
+                  const empty = (field: "sets" | "reps" | "weight") => {
+                    const edit = edits.get(r.index);
+                    return !r.valid && !!edit && field in edit && !edit[field];
+                  };
+                  const label = lift.name.trim() || t("this lift");
+                  return (
+                    <div key={r.index} className="contents">
+                      {box(r.index, "sets", r.row.sets, t("Sets for {name}", { name: label }), false, empty("sets"))}
+                      {box(r.index, "reps", r.row.reps, t("Reps for {name}", { name: label }), false, empty("reps"))}
+                      <span className="flex items-center gap-1">
+                        {box(r.index, "weight", r.row.weight, t("Weight for {name}", { name: label }), true, worthChecking.has(r.index) || empty("weight") || (!r.valid && !empty("sets") && !empty("reps") && lift.name.trim() !== ""))}
+                        <span className="text-xs text-muted-foreground">{r.row.unit}</span>
+                      </span>
+                      <Button
+                        type="button"
+                        size="icon"
+                        variant="ghost"
+                        className="h-7 w-7 justify-self-end"
+                        aria-label={t("Take {name} off", { name: label })}
+                        onClick={() => onRemove(r.index)}
+                      >
+                        <X className="h-3.5 w-3.5" />
+                      </Button>
+                    </div>
+                  );
+                })}
               </div>
+              {!lift.named && (
+                <Button type="button" variant="ghost" size="sm" className="mt-1 h-7 px-1.5 text-xs text-muted-foreground" onClick={() => onAddSet(lift.rows[lift.rows.length - 1].row)}>
+                  <Plus className="mr-1 h-3 w-3" />
+                  {t("Add a set")}
+                </Button>
+              )}
             </div>
           ))}
+          <Button type="button" variant="outline" size="sm" className="mt-2 h-8 text-xs" onClick={() => onAddLift(g.rows[g.rows.length - 1].row)}>
+            <Plus className="mr-1 h-3 w-3" />
+            {t("Add a lift the sheet had")}
+          </Button>
         </div>
       ))}
       {rows.length > SHOWN_AT_FIRST && (

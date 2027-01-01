@@ -40,9 +40,10 @@ import {
   readHistoryGrid,
   readHistoryNumber,
   readHistoryUnit,
-  skippedSentence,
+  incompleteSentence,
   weightInLbs,
   type HistoryRow,
+  type IncompleteHistoryRow,
   type ReadRows,
 } from "@shared/lift-history-import";
 import type { WeightUnit } from "@shared/weight-units";
@@ -67,6 +68,8 @@ export type HistoryDraft = {
   /** The app the model or the file's shape suggests, when it can tell. */
   suggestedApp: string | null;
   rows: HistoryRow[];
+  /** Lines the source showed that still need a number: listed in the review with empty boxes. */
+  incomplete: IncompleteHistoryRow[];
   exercises: Array<{ nameAsWritten: string; setCount: number; match: ImportMatch }>;
   /** Rows that need a date before they can be saved. */
   missingDates: number;
@@ -110,11 +113,11 @@ const HISTORY_TOOL = {
 const SYSTEM_PROMPT = [
   "You read an athlete's lifting history from another training app: screenshots of its history, workout or personal-record screens, or an exported file. Report it through the tool exactly as shown.",
   "Rules:",
-  "1. Transcribe; never estimate. Report only sets and records that show a weight and reps. Leave a field out when it is not shown; never guess a date, a unit or a number.",
-  "2. Report every such set you can see, one row per distinct weight-and-reps line, with sets for a line that stands for several.",
+  "1. Transcribe; never estimate. Leave a field out when it is not shown or you cannot read it; never guess a date, a unit or a number.",
+  "2. Report EVERY set and record line you can see, so nothing on the screen is lost: one row per distinct line, with sets for a line that stands for several. A line whose weight or reps is missing or unreadable is still reported, with that field left out.",
   "3. A screen that shows a workout's date at the top applies that date to every set under it.",
   "4. A row marked PR, record, best, or with a trophy or star beside it is isPersonalRecord true.",
-  "5. Bodyweight, timed and distance sets have no weight: leave them out.",
+  "5. A bodyweight, timed or distance set is still reported, with weight left out.",
 ].join("\n");
 
 type RawHistory = { appName?: string | null; note?: string | null; rows: Array<Record<string, unknown>> };
@@ -250,28 +253,29 @@ export function toLibrary(rows: Array<{ id: number; name: string; category?: str
 export async function draftHistoryFromUploads(files: Upload[], defaultUnit: WeightUnit, today: string, library: LibraryExercise[]): Promise<HistoryDraft> {
   const reads = await files.reduce<Promise<OneRead[]>>(async (acc, f) => [...(await acc), await readOne(f, defaultUnit, today)], Promise.resolve([]));
   const merged = keepAndCollapse(reads.flatMap((r) => r.read.rows));
-  const skipped = reads.reduce((sum, r) => ({
-    no_weight: sum.no_weight + r.read.skipped.no_weight,
-    no_reps: sum.no_reps + r.read.skipped.no_reps,
-    out_of_range: sum.out_of_range + r.read.skipped.out_of_range,
-    no_exercise: sum.no_exercise + r.read.skipped.no_exercise,
-  }), { no_weight: 0, no_reps: 0, out_of_range: 0, no_exercise: 0 });
   const rows = merged.rows;
-  if (rows.length === 0) {
-    throw new ImportFileError(skippedSentence(skipped)
-      ?? "Forge didn't find any weight-and-reps sets in that. Check it is your lifting history.");
+  // NOTHING IS DROPPED (2026-12-31): a line whose weight or reps could not be read is carried to
+  // the review with its boxes empty. A line with no lift name and no number is an empty row.
+  const incomplete = reads.flatMap((r) => r.read.incomplete)
+    .filter((l) => l.exerciseNameAsWritten.trim() || l.weight != null || l.reps != null);
+  if (rows.length === 0 && incomplete.length === 0) {
+    throw new ImportFileError("Forge didn't find any lifts in that. Check it is your lifting history.");
   }
-  const counts = rows.reduce((m, r) => m.set(r.exerciseNameAsWritten, (m.get(r.exerciseNameAsWritten) ?? 0) + r.sets), new Map<string, number>());
+  const everyLine = [...rows, ...incomplete.map((l) => ({ ...l, sets: l.sets ?? 1 }))];
+  const counts = everyLine
+    .filter((r) => r.exerciseNameAsWritten.trim())
+    .reduce((m, r) => m.set(r.exerciseNameAsWritten, (m.get(r.exerciseNameAsWritten) ?? 0) + r.sets), new Map<string, number>());
   const exercisesFound = [...counts.entries()]
     .sort((a, b) => b[1] - a[1])
     .map(([nameAsWritten, setCount]) => ({ nameAsWritten, setCount, match: matchHistoryName(nameAsWritten, library) }));
-  const notices = [skippedSentence(skipped), ...reads.map((r) => r.notice)].filter((n): n is string => !!n);
+  const notices = [incompleteSentence(incomplete.length), ...reads.map((r) => r.notice)].filter((n): n is string => !!n);
   return {
     sourceKind: reads.some((r) => r.kind === "screenshot") ? "screenshot" : "file",
     suggestedApp: reads.map((r) => r.app).find((a) => a) ?? null,
     rows,
+    incomplete,
     exercises: exercisesFound,
-    missingDates: rows.filter((r) => r.date == null).length,
+    missingDates: everyLine.filter((r) => r.date == null).length,
     notices,
     library,
   };
@@ -539,6 +543,28 @@ export async function importedPointsFor(athleteId: number, exerciseId: number): 
     sourceApp: r.sourceApp,
     markedPr: r.markedPr,
   }));
+}
+
+/** Which of these uploads still have a row on somebody. An upload with none is gone, and the
+ *  sheets kept for it go with it (server/history-import-files.ts). */
+export async function importIdsStillOnFile(importIds: readonly string[]): Promise<Set<string>> {
+  if (importIds.length === 0) return new Set();
+  const rows = await db
+    .selectDistinct({ importId: importedLiftRecords.importId })
+    .from(importedLiftRecords)
+    .where(inArray(importedLiftRecords.importId, [...importIds]));
+  return new Set(rows.map((r) => r.importId));
+}
+
+/** Whether this upload was brought in by one of these accounts (a coach's own staff). */
+export async function importWasBroughtInBy(importId: string, userIds: readonly number[]): Promise<boolean> {
+  if (userIds.length === 0) return false;
+  const [row] = await db
+    .select({ id: importedLiftRecords.id })
+    .from(importedLiftRecords)
+    .where(and(eq(importedLiftRecords.importId, importId), inArray(importedLiftRecords.importedByUserId, [...userIds])))
+    .limit(1);
+  return !!row;
 }
 
 /** Who is taking an import back out: the athlete (their own uploads only) or a coach's staff

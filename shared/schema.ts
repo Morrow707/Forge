@@ -4732,6 +4732,28 @@ export const importedLiftRecords = pgTable(
 );
 export type ImportedLiftRecord = typeof importedLiftRecords.$inferSelect;
 
+// THE SHEETS A COACH'S HISTORY IMPORT WAS READ FROM (2026-12-31, Scott: keep the scan so a number
+// can be checked against it later). One row per file, tied to the upload by its import id, which
+// many athletes' rows share: a team sheet names every athlete on it, so a file is shown only to
+// the staff that uploaded it, never to an athlete. Files live in the gated history-import-files
+// directory; server/history-import-files.ts removes a file once no imported row carries its
+// import id any more (the import removed, or the last athlete on it deleted).
+export const liftHistoryImportFiles = pgTable(
+  "lift_history_import_files",
+  {
+    id: serial("id").primaryKey(),
+    importId: text("import_id").notNull(),
+    uploadedByUserId: integer("uploaded_by_user_id").references(() => users.id, { onDelete: "set null" }),
+    path: text("path").notNull(),
+    originalName: text("original_name"),
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+  },
+  (table) => ({
+    importIdx: index("lift_history_import_files_import_idx").on(table.importId),
+  }),
+);
+export type LiftHistoryImportFile = typeof liftHistoryImportFiles.$inferSelect;
+
 // A roster slot created from a photographed intake sheet before the athlete
 // it describes has ever signed themselves up -- there's no existing path
 // for a coach to create a live, login-capable account on someone else's

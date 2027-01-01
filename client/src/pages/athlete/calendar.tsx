@@ -4,6 +4,7 @@ import { AppShell } from "@/components/app-shell";
 import { Button } from "@/components/ui/button";
 import { CalendarView, type CalendarEntry } from "@/components/calendar-view";
 import { useCalendarEventsLayer } from "@/components/calendar-event-dialog";
+import { useImportedWorkoutsLayer } from "@/components/imported-workouts-on-calendar";
 import { CalendarLinkDialog } from "@/components/calendar-link-dialog";
 import { EditMyCalendarDialog } from "@/components/edit-my-calendar-dialog";
 import { useCalendarActions } from "@/components/calendar-entry-menu";
@@ -29,6 +30,8 @@ export default function AthleteCalendar() {
   const [, navigate] = useLocation();
   const [range, setRange] = useState<{ start: string; end: string }>({ start: "", end: "" });
   const eventsLayer = useCalendarEventsLayer(range);
+  // Workouts from before Forge, on the days they were done. Shown, never counted as training.
+  const beforeForge = useImportedWorkoutsLayer(range);
   // A coached athlete's programs are their coach's to change: the menu and "Add a program" are a
   // Free Agent's. Notes (game, rest, travel) are anybody's.
   const isFreeAgent = useIsFreeAgent() === true;
@@ -115,8 +118,8 @@ export default function AthleteCalendar() {
 
         <CalendarView
           entries={entries}
-          events={eventsLayer.events}
-          onEventClick={eventsLayer.onEventClick}
+          events={[...eventsLayer.events, ...beforeForge.events]}
+          onEventClick={(ev) => (beforeForge.owns(ev) ? beforeForge.onEventClick(ev) : eventsLayer.onEventClick(ev))}
           initialView="day"
           onRangeChange={(start, end) => setRange({ start, end })}
           onEntryClick={openWorkout}
@@ -139,6 +142,7 @@ export default function AthleteCalendar() {
       />
       <EditMyCalendarDialog open={editOpen} onOpenChange={setEditOpen} />
       {eventsLayer.dialog}
+      {beforeForge.dialog}
       {actions.dialogs}
     </AppShell>
   );

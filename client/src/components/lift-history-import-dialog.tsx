@@ -24,10 +24,10 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { apiRequest } from "@/lib/queryClient";
 import { downscalePhotoFile } from "@/lib/photo-capture";
-import { KNOWN_HISTORY_APPS, MAX_SCREENSHOTS, OTHER_APP, type HistoryRow } from "@shared/lift-history-import";
+import { KNOWN_HISTORY_APPS, MAX_SCREENSHOTS, OTHER_APP, type HistoryRow, type IncompleteHistoryRow } from "@shared/lift-history-import";
 import type { ImportMatch, LibraryExercise } from "@shared/program-import";
 import { HistorySetsReview } from "@/components/history-sets-review";
-import { applyRowEdits, type RowEdit } from "@shared/coach-history-import";
+import { applyRowEdits, incompleteAsRow, type RowEdit } from "@shared/coach-history-import";
 import { HistoryLiftMatcher, initialLiftChoices, type LiftChoice } from "@/components/history-lift-matcher";
 import { toast } from "sonner";
 import { useT } from "@/i18n";
@@ -36,6 +36,7 @@ type Draft = {
   sourceKind: "file" | "screenshot";
   suggestedApp: string | null;
   rows: HistoryRow[];
+  incomplete: IncompleteHistoryRow[];
   exercises: Array<{ nameAsWritten: string; setCount: number; match: ImportMatch }>;
   missingDates: number;
   notices: string[];
@@ -71,6 +72,9 @@ export function LiftHistoryImportDialog({ open, onOpenChange }: { open: boolean;
   // What the athlete typed over a set, and the sets taken off, by the row's place in the draft.
   const [edits, setEdits] = useState<Map<number, RowEdit>>(new Map());
   const [removed, setRemoved] = useState<Set<number>>(new Set());
+  // Lines the athlete added that the reader missed, and the lines whose lift name is typed here.
+  const [added, setAdded] = useState<HistoryRow[]>([]);
+  const [nameEditable, setNameEditable] = useState<Set<number>>(new Set());
   const [error, setError] = useState<string | null>(null);
   // A new key empties the file input after each pick, so the same file can be chosen again.
   const [inputKey, setInputKey] = useState(0);
@@ -83,6 +87,8 @@ export function LiftHistoryImportDialog({ open, onOpenChange }: { open: boolean;
     setUndatedDate("");
     setEdits(new Map());
     setRemoved(new Set());
+    setAdded([]);
+    setNameEditable(new Set());
     setError(null);
   }
 
@@ -99,6 +105,9 @@ export function LiftHistoryImportDialog({ open, onOpenChange }: { open: boolean;
     onMutate: () => setError(null),
     onSuccess: (result) => {
       setDraft(result);
+      // An unread line's boxes start as the reader left them: empty where it could not read.
+      setEdits(new Map(result.incomplete.map((line, i) => [result.rows.length + i, incompleteAsRow(line).edit])));
+      setNameEditable(new Set(result.incomplete.flatMap((line, i) => (line.exerciseNameAsWritten.trim() ? [] : [result.rows.length + i]))));
       setChoices(initialLiftChoices(result.exercises));
       const known = KNOWN_HISTORY_APPS.find((a) => result.suggestedApp && a.toLowerCase() === result.suggestedApp.toLowerCase());
       if (known) setApp(known);
@@ -106,12 +115,26 @@ export function LiftHistoryImportDialog({ open, onOpenChange }: { open: boolean;
     onError: (err: unknown) => setError(err instanceof Error && err.message ? err.message : t("Forge couldn't read that. Try again.")),
   });
 
+  // Every line: what was read whole, then what the source showed but could not be read in full
+  // (listed with those boxes empty, never dropped), then what the athlete added.
+  const allRows = useMemo<HistoryRow[]>(() => {
+    if (!draft) return [];
+    return [...draft.rows, ...draft.incomplete.map((line) => incompleteAsRow(line).row), ...added];
+  }, [draft, added]);
+
+  function addLine(like: HistoryRow, withName: boolean) {
+    const index = allRows.length;
+    setAdded((prev) => [...prev, { ...like, exerciseNameAsWritten: withName ? like.exerciseNameAsWritten : "", weight: 0, reps: 0, sets: 1, markedPr: false }]);
+    setEdits((prev) => new Map(prev).set(index, { weight: null, reps: null, sets: 1 }));
+    if (!withName) setNameEditable((prev) => new Set(prev).add(index));
+  }
+
   // Every set whose lift is being kept, as it reads after the athlete's changes.
   const reviewed = useMemo(() => {
     if (!draft) return [];
-    return applyRowEdits(draft.rows, edits, removed)
+    return applyRowEdits(allRows, edits, removed)
       .filter((r) => (choices.get(r.row.exerciseNameAsWritten) ?? { kind: "own_name" }).kind !== "leave_out");
-  }, [draft, edits, removed, choices]);
+  }, [draft, allRows, edits, removed, choices]);
 
   const rowsToSave = useMemo(() => reviewed.flatMap(({ row: r, valid }) => {
     const choice = choices.get(r.exerciseNameAsWritten) ?? { kind: "own_name" };
@@ -161,7 +184,7 @@ export function LiftHistoryImportDialog({ open, onOpenChange }: { open: boolean;
   });
 
   const dates = (draft?.rows ?? []).flatMap((r) => (r.date ? [r.date] : [])).sort();
-  const setsFound = (draft?.rows ?? []).reduce((n, r) => n + r.sets, 0);
+  const setsFound = allRows.reduce((n, r) => n + r.sets, 0);
   const setsToSave = rowsToSave.reduce((n, r) => n + r.sets, 0);
   const lifts = draft?.exercises.length ?? 0;
 
@@ -268,8 +291,11 @@ export function LiftHistoryImportDialog({ open, onOpenChange }: { open: boolean;
               edits={edits}
               headingOf={headingOf}
               whoOf={whoOf}
+              nameEditable={nameEditable}
               onEdit={(index, edit) => setEdits((prev) => new Map(prev).set(index, edit))}
               onRemove={(index) => setRemoved((prev) => new Set(prev).add(index))}
+              onAddSet={(like) => addLine(like, true)}
+              onAddLift={(like) => addLine(like, false)}
             />
           </div>
         )}

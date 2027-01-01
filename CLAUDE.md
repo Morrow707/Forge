@@ -9924,3 +9924,23 @@ knows Smith Machine, Safety Squat Bar, Flywheel, GHD, Stability Ball, Slider, Hu
   first 150 lines with "Show all". Driven in a browser at 390px (type over a weight, empty a box, take a line off,
   date a workout, save, read back). A weight over 2,000 lb is still dropped by the reader with a notice, before the
   look-over.
+- **2026-12-31, NIGHT: NOTHING AN IMPORT READS IS DROPPED; THE SCAN IS KEPT; OLD WORKOUTS ARE ON THE CALENDAR.** Scott:
+  "nothing should be dropped, if the scan can't fully read it leave the line blank that the coach can fill in, but we
+  should know there's at least something there ... the coach should be able to add a line too", plus the scan beside
+  the list and old workouts on the calendar. (1) `keepAndCollapse` returns `incomplete` (a line with no weight, no
+  reps, or a number that is not a lift); both drafts carry it and the look-over lists each with its unread boxes
+  empty and red. The only line not carried is one with no lift name AND no number. Both reader prompts now say
+  report every line. An unfilled line is not stored at Save (a set with no weight cannot be a row), and the screen
+  says how many. (2) In the look-over: **Add a set** under a lift, **Add a lift the sheet had** under a workout
+  (name typed in place). (3) `server/history-import-files.ts`, table `lift_history_import_files`, gated directory
+  `history-import-files`: after Save the coach's files are sent to `POST /api/coach/history-import/:importId/sheets`
+  and kept (pictures, PDF, CSV, xlsx; anything else is never written). Shown as "Sheet N" links on the coach's
+  Before Forge tab, and NEVER to the athlete (a team sheet has teammates on it). Removed when the upload is off every
+  athlete, and on account deletion. During the look-over the pictures are shown from the screen's own copy: beside
+  the list on a wide screen, pinned above it on a phone with hide/show and a full-screen view
+  (`history-sheet-viewer.tsx`). The athlete's own import keeps no file. (4) `imported-workouts-on-calendar.tsx`: on the
+  ATHLETE's own calendar an imported workout is a grey "Before Forge" entry on its date that opens a read-only list
+  of its sets; never training, never counted. Not on the coach's calendars. Tests: 8 coach and 8 athlete database
+  cases, `shared/coach-history-import.test.ts` (17). Driven in a browser with a stand-in reader (a misread 2450 fixed,
+  a blank weight filled, lines added, the sheet kept and opened, the calendar entry opened). The real AI read of a
+  photo is still untried.

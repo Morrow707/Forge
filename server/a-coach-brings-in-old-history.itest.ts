@@ -13,7 +13,8 @@ import { count, eq } from "drizzle-orm";
 import { db, makeExercise, resetDatabase } from "./test-support/fixtures";
 import { addToRoster, loginAs, makeLoginableUser, startTestServer, type TestClient, type TestServer } from "./test-support/http-app";
 import { setCoachHistoryModelForTests } from "./coach-history-import";
-import { importedLiftRecords, workoutSetEntries } from "@shared/schema";
+import { isGatedUploadPath, signMediaUrlsDeep } from "./media-url-signing";
+import { importedLiftRecords, liftHistoryImportFiles, workoutSetEntries } from "@shared/schema";
 
 // One file for the whole team: an athlete column and a workout column beside the usual four.
 const TEAM_CSV = [
@@ -130,8 +131,10 @@ describe("a coach brings in old lifting history for the roster", () => {
     expect(res.status).toBe(200);
     expect(res.body.sourceKind).toBe("screenshot");
     expect(res.body.programName).toBe("Summer Strength");
-    // The prescription with no weight is not history.
+    // NOTHING IS DROPPED: the line with no weight is carried to the review with that box empty.
     expect(res.body.rows).toHaveLength(1);
+    expect(res.body.incomplete).toEqual([expect.objectContaining({ exerciseNameAsWritten: "Bench Press", weight: null, reps: 5, athleteNameAsWritten: "Jordan Reyes", workoutLabel: "Mon 6/3" })]);
+    expect(res.body.exercises.map((e: { nameAsWritten: string }) => e.nameAsWritten).sort()).toEqual(["Back Squat", "Bench Press"]);
     expect(res.body.rows[0]).toMatchObject({ date: null, workoutLabel: "Mon 6/3", sets: 3, athleteNameAsWritten: "Jordan Reyes" });
   });
 
@@ -229,6 +232,44 @@ describe("a coach brings in old lifting history for the roster", () => {
       rows: [row(jordanId)],
     });
     expect(theirSave.status).toBe(403);
+  });
+
+  it("keeps the sheets with the upload for the staff only, and they go when the upload is off everybody", async () => {
+    const saved = await saveTeam();
+    const importId = saved.body.importId;
+    const form = new FormData();
+    form.append("files", new Blob([new Uint8Array(PNG)], { type: "image/png" }), "page-1.png");
+    form.append("files", new Blob([new Uint8Array(Buffer.from("<svg/>"))], { type: "image/svg+xml" }), "evil.svg");
+    const kept = await fetch(`${server.baseUrl}/api/coach/history-import/${importId}/sheets`, { method: "POST", headers: { cookie: coach.cookieHeader() }, body: form });
+    expect(kept.status).toBe(200);
+    // The picture is kept; a kind that is not a sheet (an SVG can carry script) is never written.
+    expect(await kept.json()).toEqual({ kept: 1, skipped: 1 });
+
+    const onCoachPage = (await coach.get(`/api/coach/roster/${jordanId}/imported-history`)).body.imports[0];
+    expect(onCoachPage.sheets).toHaveLength(1);
+    expect(onCoachPage.sheets[0]).toMatchObject({ name: "page-1.png", isImage: true });
+    // A gated path: the production res.json hook (server/index.ts) signs it, which the test
+    // harness does not mount, so the signing is asked for here directly.
+    expect(onCoachPage.sheets[0].url).toMatch(/^\/uploads\/history-import-files\/.+\.png$/);
+    expect(isGatedUploadPath(onCoachPage.sheets[0].url)).toBe(true);
+    expect(signMediaUrlsDeep(onCoachPage).sheets[0].url).toMatch(/\?exp=\d+&sig=/);
+
+    // The athlete never gets the sheet: their teammates are on it.
+    const jordanUser = (await db.query.users.findFirst({ where: (u, { eq: is }) => is(u.id, jordanId) }))!;
+    const jordan = await loginAs(server.baseUrl, jordanUser);
+    expect((await jordan.get("/api/athlete/imported-history")).body.imports[0].sheets).toBeUndefined();
+
+    // Another program's coach cannot attach a file to this upload.
+    const otherCoach = await loginAs(server.baseUrl, await makeLoginableUser({ role: "coach" }));
+    const theirs = await fetch(`${server.baseUrl}/api/coach/history-import/${importId}/sheets`, { method: "POST", headers: { cookie: otherCoach.cookieHeader() }, body: form });
+    expect(theirs.status).toBe(404);
+
+    // Off Jordan only: Sam still carries the upload, so the sheet stays.
+    await coach.delete(`/api/coach/roster/${jordanId}/imported-history/${importId}`);
+    expect(await db.select({ n: count() }).from(liftHistoryImportFiles)).toEqual([{ n: 1 }]);
+    // Off Sam too: nobody carries it, and the sheet goes.
+    await coach.delete(`/api/coach/roster/${samId}/imported-history/${importId}`);
+    expect(await db.select({ n: count() }).from(liftHistoryImportFiles)).toEqual([{ n: 0 }]);
   });
 
   it("is a coach's tool: an athlete is refused", async () => {

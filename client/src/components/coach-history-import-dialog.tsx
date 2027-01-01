@@ -31,7 +31,8 @@ import { downscalePhotoFile } from "@/lib/photo-capture";
 import { HistoryLiftMatcher, initialLiftChoices, type LiftChoice, type LiftToMatch } from "@/components/history-lift-matcher";
 import { KNOWN_HISTORY_APPS, MAX_SCREENSHOTS, OTHER_APP } from "@shared/lift-history-import";
 import { HistorySetsReview } from "@/components/history-sets-review";
-import { COACH_DEFAULT_SOURCE, applyRowEdits, personKey, undatedWorkoutKey, type AthleteMatch, type CoachHistoryRow, type RowEdit } from "@shared/coach-history-import";
+import { HistorySheetViewer, type SheetToShow } from "@/components/history-sheet-viewer";
+import { COACH_DEFAULT_SOURCE, applyRowEdits, incompleteAsRow, personKey, undatedWorkoutKey, type AthleteMatch, type CoachHistoryRow, type CoachIncompleteRow, type RowEdit } from "@shared/coach-history-import";
 import type { LibraryExercise } from "@shared/program-import";
 import { toast } from "sonner";
 import { useT } from "@/i18n";
@@ -40,6 +41,7 @@ type Draft = {
   sourceKind: "file" | "screenshot";
   programName: string | null;
   rows: CoachHistoryRow[];
+  incomplete: CoachIncompleteRow[];
   exercises: LiftToMatch[];
   people: Array<{ nameAsWritten: string | null; setCount: number; match: AthleteMatch }>;
   roster: Array<{ id: number; name: string }>;
@@ -63,6 +65,18 @@ async function fileForUpload(file: File): Promise<Blob> {
     }
   }
   return file;
+}
+
+/** Sends the sheets to be kept with a saved upload. False when they could not be kept. */
+async function keepSheets(importId: string, sheets: SheetToShow[]): Promise<boolean> {
+  try {
+    const form = new FormData();
+    sheets.forEach((s) => form.append("files", s.blob, s.name));
+    await apiRequest("POST", `/api/coach/history-import/${encodeURIComponent(importId)}/sheets`, form);
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 /** Forge's proposal for each name: a clear match is taken, and sets under no name go to the
@@ -96,6 +110,11 @@ export function CoachHistoryImportDialog({
   // What the coach typed over a set, and the sets taken off, by the row's place in the draft.
   const [edits, setEdits] = useState<Map<number, RowEdit>>(new Map());
   const [removed, setRemoved] = useState<Set<number>>(new Set());
+  // Lines the coach added that the reader missed, and the lines whose lift name is typed here.
+  const [added, setAdded] = useState<CoachHistoryRow[]>([]);
+  const [nameEditable, setNameEditable] = useState<Set<number>>(new Set());
+  // The files as they were sent to be read: shown beside the numbers, then kept with the upload.
+  const [sheets, setSheets] = useState<SheetToShow[]>([]);
   const [error, setError] = useState<string | null>(null);
   // A new key empties the file input after each pick, so the same file can be chosen again.
   const [inputKey, setInputKey] = useState(0);
@@ -109,22 +128,46 @@ export function CoachHistoryImportDialog({
     setChoices(new Map());
     setEdits(new Map());
     setRemoved(new Set());
+    setAdded([]);
+    setNameEditable(new Set());
+    setSheets([]);
     setError(null);
+  }
+
+  // Every line: what was read whole, then what the sheet showed but could not be read in full
+  // (listed with those boxes empty, never dropped), then what the coach added.
+  const allRows = useMemo<CoachHistoryRow[]>(() => {
+    if (!draft) return [];
+    const unread = draft.incomplete.map((line, i) => ({ ...incompleteAsRow(line).row, position: draft.rows.length + i }));
+    return [...draft.rows, ...unread, ...added];
+  }, [draft, added]);
+
+  function addLine(like: CoachHistoryRow, withName: boolean) {
+    const index = allRows.length;
+    setAdded((prev) => [...prev, { ...like, exerciseNameAsWritten: withName ? like.exerciseNameAsWritten : "", weight: 0, reps: 0, sets: 1, markedPr: false, position: index }]);
+    setEdits((prev) => new Map(prev).set(index, { weight: null, reps: null, sets: 1 }));
+    if (!withName) setNameEditable((prev) => new Set(prev).add(index));
   }
 
   const readMutation = useMutation({
     mutationFn: async (files: File[]) => {
+      const prepared = await files.reduce<Promise<SheetToShow[]>>(
+        async (prior, f) => [...(await prior), { name: f.name, blob: await fileForUpload(f) }],
+        Promise.resolve([]),
+      );
       const form = new FormData();
-      await files.reduce(async (prior, f) => {
-        await prior;
-        form.append("files", await fileForUpload(f), f.name);
-      }, Promise.resolve());
+      prepared.forEach((s) => form.append("files", s.blob, s.name));
       const res = await apiRequest("POST", "/api/coach/history-import/read", form);
-      return (await res.json()) as Draft;
+      const read = (await res.json()) as Draft;
+      setSheets(prepared);
+      return read;
     },
     onMutate: () => setError(null),
     onSuccess: (result) => {
       setDraft(result);
+      // An unread line's boxes start as the reader left them: empty where it could not read.
+      setEdits(new Map(result.incomplete.map((line, i) => [result.rows.length + i, incompleteAsRow(line).edit])));
+      setNameEditable(new Set(result.incomplete.flatMap((line, i) => (line.exerciseNameAsWritten.trim() ? [] : [result.rows.length + i]))));
       setPeople(initialPeople(result, defaultAthlete?.id ?? null));
       setChoices(initialLiftChoices(result.exercises));
       if (result.programName && !programName.trim()) setProgramName(result.programName);
@@ -134,23 +177,23 @@ export function CoachHistoryImportDialog({
 
   // Each workout that has sets with no date, in the order the sheet wrote them.
   const undatedWorkouts = useMemo(() => {
-    const found = (draft?.rows ?? []).filter((r) => r.date == null).reduce((m, r) => {
+    const found = allRows.filter((r) => r.date == null).reduce((m, r) => {
       const key = undatedWorkoutKey(r.workoutLabel);
       const prior = m.get(key);
       return m.set(key, { key, label: r.workoutLabel, sets: (prior?.sets ?? 0) + r.sets });
     }, new Map<string, { key: string; label: string | null; sets: number }>());
     return [...found.values()];
-  }, [draft]);
+  }, [allRows]);
 
   // Every set that has an athlete and a lift to be saved under, as it reads after the coach's
   // changes. A set still waiting for its workout's date is listed too, so it can be checked.
   const reviewed = useMemo(() => {
     if (!draft) return [];
-    return applyRowEdits(draft.rows, edits, removed).filter((r) => {
+    return applyRowEdits(allRows, edits, removed).filter((r) => {
       const choice = choices.get(r.row.exerciseNameAsWritten) ?? { kind: "own_name" };
       return people.get(lower(r.row.athleteNameAsWritten)) != null && choice.kind !== "leave_out";
     });
-  }, [draft, edits, removed, people, choices]);
+  }, [draft, allRows, edits, removed, people, choices]);
 
   const dateOf = useCallback(
     (r: CoachHistoryRow) => r.date ?? (workoutDates.get(undatedWorkoutKey(r.workoutLabel)) || null),
@@ -196,7 +239,11 @@ export function CoachHistoryImportDialog({
         programName: programName.trim() || null,
         rows: rowsToSave,
       });
-      return (await res.json()) as { saved: number; alreadyThere: number; athletes: number; notOnRoster: number };
+      const result = (await res.json()) as { importId: string; saved: number; alreadyThere: number; athletes: number; notOnRoster: number };
+      // The sheets are kept with the upload so a number can be checked later. The history is
+      // already saved: if the sheets cannot be kept, say so and keep the history.
+      const sheetsKept = result.saved === 0 || sheets.length === 0 ? true : await keepSheets(result.importId, sheets);
+      return { ...result, sheetsKept };
     },
     onSuccess: (result) => {
       qc.invalidateQueries({ predicate: (q) => typeof q.queryKey[0] === "string" && q.queryKey[0].includes("/imported-history") });
@@ -204,16 +251,18 @@ export function CoachHistoryImportDialog({
         ? ` ${t.plural(result.alreadyThere, "{count} was already saved.", "{count} were already saved.")}`
         : "";
       toast.success(`${t.plural(result.saved, "Saved {count} set", "Saved {count} sets")} · ${t.plural(result.athletes, "{count} athlete", "{count} athletes")}.${extra}`);
+      if (!result.sheetsKept) toast.error(t("The history is saved, but the sheets themselves could not be kept with it."));
       reset();
       onOpenChange(false);
     },
     onError: (err: unknown) => toast.error(err instanceof Error && err.message ? err.message : t("Couldn't save the history. Try again.")),
   });
 
-  const setsFound = (draft?.rows ?? []).reduce((n, r) => n + r.sets, 0);
+  const setsFound = allRows.reduce((n, r) => n + r.sets, 0);
   const setsToSave = rowsToSave.reduce((n, r) => n + r.sets, 0);
   const athletesToSave = new Set(rowsToSave.map((r) => r.athleteId)).size;
   const setsLeftOut = setsFound - setsToSave;
+  const hasPictures = sheets.some((s) => s.blob.type.startsWith("image/"));
 
   return (
     <Dialog
@@ -223,7 +272,7 @@ export function CoachHistoryImportDialog({
         onOpenChange(next);
       }}
     >
-      <DialogContent className="max-h-[90dvh] max-w-lg overflow-y-auto">
+      <DialogContent className={`max-h-[90dvh] overflow-y-auto ${draft && hasPictures ? "max-w-lg md:max-w-5xl" : "max-w-lg"}`}>
         <DialogHeader>
           <DialogTitle>{t("Bring in old lifting history")}</DialogTitle>
           <DialogDescription>
@@ -297,6 +346,8 @@ export function CoachHistoryImportDialog({
         )}
 
         {draft && (
+          <div className={hasPictures ? "md:grid md:grid-cols-2 md:items-start md:gap-4" : ""}>
+          {hasPictures && <HistorySheetViewer sheets={sheets} className="sticky top-0 z-10 mb-3 md:top-2 md:mb-0" />}
           <div className="space-y-4">
             <p className="text-sm">
               {t("Found {sets} sets across {lifts} lifts", { sets: setsFound, lifts: draft.exercises.length })}
@@ -383,9 +434,13 @@ export function CoachHistoryImportDialog({
               edits={edits}
               headingOf={headingOf}
               whoOf={whoOf}
+              nameEditable={nameEditable}
               onEdit={(index, edit) => setEdits((prev) => new Map(prev).set(index, edit))}
               onRemove={(index) => setRemoved((prev) => new Set(prev).add(index))}
+              onAddSet={(like) => addLine(like, true)}
+              onAddLift={(like) => addLine(like, false)}
             />
+          </div>
           </div>
         )}
 
@@ -393,7 +448,7 @@ export function CoachHistoryImportDialog({
           <DialogFooter className="flex-col gap-2 sm:flex-col sm:items-stretch">
             {setsLeftOut > 0 && (
               <p className="text-xs text-muted-foreground">
-                {t.plural(setsLeftOut, "{count} set will not be saved: it has no athlete, no date, or its lift was left out.", "{count} sets will not be saved: they have no athlete, no date, or their lift was left out.")}
+                {t.plural(setsLeftOut, "{count} set will not be saved yet: it still needs an athlete, a date or a number, or its lift was left out.", "{count} sets will not be saved yet: they still need an athlete, a date or a number, or their lift was left out.")}
               </p>
             )}
             <div className="flex justify-end gap-2">

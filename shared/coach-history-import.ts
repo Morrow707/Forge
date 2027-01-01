@@ -18,12 +18,14 @@
  */
 import { matchAthleteName } from "./weight-room-sheet";
 import {
+  checkHistoryNumbers,
   keepAndCollapse,
   readHistoryDate,
   readHistoryNumber,
   readHistoryUnit,
   type HistoryColumns,
   type HistoryRow,
+  type IncompleteHistoryRow,
   type RowProblem,
 } from "./lift-history-import";
 import type { WeightUnit } from "./weight-units";
@@ -56,7 +58,10 @@ export type CoachRawRow = {
   workoutLabel: string | null;
 };
 
-export type CoachReadRows = { rows: CoachHistoryRow[]; skipped: Record<RowProblem, number> };
+/** A line the sheet showed that still needs a number, with the athlete and workout it sat under. */
+export type CoachIncompleteRow = IncompleteHistoryRow & { athleteNameAsWritten: string | null; workoutLabel: string | null };
+
+export type CoachReadRows = { rows: CoachHistoryRow[]; skipped: Record<RowProblem, number>; incomplete: CoachIncompleteRow[] };
 
 const MAX_LABEL = 120;
 const clean = (s: string | null | undefined) => {
@@ -82,6 +87,11 @@ export function keepAndCollapseByWorkout(read: readonly CoachRawRow[]): CoachRea
     const first = lines[0];
     return {
       skipped: kept.skipped,
+      incomplete: kept.incomplete.map((row) => ({
+        ...row,
+        athleteNameAsWritten: clean(first.athleteNameAsWritten),
+        workoutLabel: clean(first.workoutLabel),
+      })),
       rows: kept.rows.map((row) => ({
         ...row,
         athleteNameAsWritten: clean(first.athleteNameAsWritten),
@@ -95,7 +105,11 @@ export function keepAndCollapseByWorkout(read: readonly CoachRawRow[]): CoachRea
     out_of_range: sum.out_of_range + d.skipped.out_of_range,
     no_exercise: sum.no_exercise + d.skipped.no_exercise,
   }), { no_weight: 0, no_reps: 0, out_of_range: 0, no_exercise: 0 });
-  return { rows: done.flatMap((d) => d.rows).map((row, position) => ({ ...row, position })), skipped };
+  return {
+    rows: done.flatMap((d) => d.rows).map((row, position) => ({ ...row, position })),
+    skipped,
+    incomplete: done.flatMap((d) => d.incomplete),
+  };
 }
 
 // Runs of anything but letters and digits, to one space: "Athlete Name" -> "athlete name".
@@ -176,16 +190,17 @@ export const COACH_DEFAULT_SOURCE = "A notebook or spreadsheet";
 // accept." Every set is shown once, laid out like the workout log, with its numbers typed over in
 // place. Nothing has to be pressed per set: one Save accepts everything as it reads on screen.
 
-/** What the coach typed over a row. A null is a box left empty, which keeps the row out. */
-export type RowEdit = { weight?: number | null; reps?: number | null; sets?: number | null };
+/** What was typed over a row. A null is a box left empty, which keeps the row out until filled. */
+export type RowEdit = { weight?: number | null; reps?: number | null; sets?: number | null; exerciseNameAsWritten?: string };
 
 export type ReviewedRow<T> = { index: number; row: T; edited: boolean; valid: boolean };
 
-const wholeAtLeastOne = (n: number | null | undefined): n is number => n != null && Number.isInteger(n) && n >= 1;
+type Reviewable = { exerciseNameAsWritten: string; weight: number; unit: WeightUnit; reps: number; sets: number };
 
-/** Each row as it reads on screen after the coach's changes, with the ones taken off left out. A
- *  row whose box was emptied or holds a number that is not a lift stays listed, marked invalid. */
-export function applyRowEdits<T extends { weight: number; reps: number; sets: number }>(
+/** Each row as it reads on screen after the changes typed over it, with the ones taken off left
+ *  out. A row whose box is empty, or holds a number the reader itself would not keep as a lift
+ *  (`checkHistoryNumbers`), stays listed and is marked invalid: it is shown, never saved as it is. */
+export function applyRowEdits<T extends Reviewable>(
   rows: readonly T[],
   edits: ReadonlyMap<number, RowEdit>,
   removed: ReadonlySet<number>,
@@ -194,13 +209,30 @@ export function applyRowEdits<T extends { weight: number; reps: number; sets: nu
     if (removed.has(index)) return [];
     const edit = edits.get(index);
     if (!edit) return [{ index, row, edited: false, valid: true }];
-    const weight = "weight" in edit ? edit.weight : row.weight;
-    const reps = "reps" in edit ? edit.reps : row.reps;
-    const sets = "sets" in edit ? edit.sets : row.sets;
-    const valid = weight != null && weight > 0 && wholeAtLeastOne(reps) && wholeAtLeastOne(sets);
-    const changed = weight !== row.weight || reps !== row.reps || sets !== row.sets;
-    return [{ index, row: valid ? { ...row, weight, reps, sets } : row, edited: changed, valid }];
+    const weight = "weight" in edit ? edit.weight ?? null : row.weight;
+    const reps = "reps" in edit ? edit.reps ?? null : row.reps;
+    const sets = "sets" in edit ? edit.sets ?? null : row.sets;
+    const exerciseNameAsWritten = (edit.exerciseNameAsWritten ?? row.exerciseNameAsWritten).trim();
+    const whole = (n: number | null) => n == null || Number.isInteger(n);
+    const valid = sets != null && whole(reps) && whole(sets)
+      && checkHistoryNumbers({ exerciseNameAsWritten, weight, unit: row.unit, reps, sets }) == null;
+    const changed = weight !== row.weight || reps !== row.reps || sets !== row.sets || exerciseNameAsWritten !== row.exerciseNameAsWritten;
+    const shown = valid
+      ? { ...row, exerciseNameAsWritten, weight: weight as number, reps: reps as number, sets: sets as number }
+      : { ...row, exerciseNameAsWritten };
+    return [{ index, row: shown, edited: changed, valid }];
   });
+}
+
+/** An incomplete line as a row the review can list: its missing numbers become empty boxes. The
+ *  zeros are placeholders the review never shows or saves, because the edit beside it says what
+ *  each box holds. */
+export function incompleteAsRow<T extends IncompleteHistoryRow>(line: T): { row: Omit<T, "problem" | "weight" | "reps" | "sets"> & { weight: number; reps: number; sets: number }; edit: RowEdit } {
+  const { problem: _problem, weight, reps, sets, ...rest } = line;
+  return {
+    row: { ...rest, weight: 0, reps: 0, sets: 1 },
+    edit: { weight, reps: reps == null ? null : Math.round(reps), sets: sets == null ? 1 : Math.round(sets) },
+  };
 }
 
 /** How far above a lifter's usual weight on a lift a set must sit to be pointed out. */

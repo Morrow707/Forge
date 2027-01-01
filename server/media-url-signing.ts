@@ -153,6 +153,11 @@ const GATED_UPLOAD_DIRS = new Set([
   // server/testing-data-photos.ts). It names athletes and carries their numbers, so the bare
   // path is refused and only a signed URL in a coach's response opens it.
   "testing-data-photos",
+  // history-import-files: the old program sheets a coach's history import was read from
+  // (2026-12-31, server/history-import-files.ts). A team sheet names athletes, many of them
+  // minors, beside what they lifted, so the bare path is refused and only a signed URL in the
+  // uploading staff's own response opens it.
+  "history-import-files",
 ]);
 
 // Matches only a bare, freshly-stored path with no query string yet --

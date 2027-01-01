@@ -18,7 +18,7 @@ import { Button } from "@/components/ui/button";
 import { ReadFailed } from "@/components/read-failed";
 import { LiftHistoryImportDialog } from "@/components/lift-history-import-dialog";
 import { CoachHistoryImportDialog } from "@/components/coach-history-import-dialog";
-import { apiRequest, getJson } from "@/lib/queryClient";
+import { apiRequest, getJson, resolveApiUrl } from "@/lib/queryClient";
 import { convertWeight } from "@/lib/progression";
 import { toast } from "sonner";
 import { useT } from "@/i18n";
@@ -58,6 +58,8 @@ export type ImportedHistorySummary = {
     lastDate: string;
     programName: string | null;
     addedByCoach: boolean;
+    /** The kept sheets of an upload, sent to the staff that uploaded it and to nobody else. */
+    sheets?: Array<{ id: number; name: string; url: string; isImage: boolean }>;
   }>;
   sessions: ImportedSession[];
   bests: ImportedBest[];
@@ -236,6 +238,17 @@ export function ImportedHistorySection({
             {data.imports.map((i) => (
               <div key={i.importId} className="flex items-center justify-between gap-2 text-sm">
                 <span>
+                  {(i.sheets ?? []).map((sheet, n) => (
+                    <a
+                      key={sheet.id}
+                      href={resolveApiUrl(sheet.url)}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="mr-2 text-primary underline-offset-2 hover:underline"
+                    >
+                      {t("Sheet {n}", { n: n + 1 })}
+                    </a>
+                  ))}
                   {i.programName ? `${i.programName} · ` : ""}{i.sourceApp} · {t.plural(i.sets, "{count} set", "{count} sets")} · {t.date(parseISO(i.firstDate), { month: "short", year: "numeric" })}
                   {i.lastDate.slice(0, 7) !== i.firstDate.slice(0, 7) && ` – ${t.date(parseISO(i.lastDate), { month: "short", year: "numeric" })}`}
                   {!mayRemove(i) && ` · ${forAthlete ? t("Brought in by the athlete") : t("Added by your coach")}`}

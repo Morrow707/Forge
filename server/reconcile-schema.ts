@@ -1554,6 +1554,16 @@ ALTER TABLE "imported_lift_records" ADD COLUMN IF NOT EXISTS "imported_by_user_i
 ALTER TABLE "imported_lift_records" ADD COLUMN IF NOT EXISTS "program_name" text;
 ALTER TABLE "imported_lift_records" ADD COLUMN IF NOT EXISTS "workout_label" text;
 ALTER TABLE "imported_lift_records" ADD COLUMN IF NOT EXISTS "position" integer;
+-- The sheets a coach's history import was read from, kept so a number can be checked later.
+CREATE TABLE IF NOT EXISTS "lift_history_import_files" (
+  "id" serial PRIMARY KEY,
+  "import_id" text NOT NULL,
+  "uploaded_by_user_id" integer REFERENCES "users"("id") ON DELETE SET NULL,
+  "path" text NOT NULL,
+  "original_name" text,
+  "created_at" timestamp NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS "lift_history_import_files_import_idx" ON "lift_history_import_files" ("import_id");
 
 CREATE TABLE IF NOT EXISTS "provisional_athletes" (
   "id" serial PRIMARY KEY,

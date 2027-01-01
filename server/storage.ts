@@ -5512,6 +5512,15 @@ export const storage = {
     } catch (err) {
       console.error("testing-data photo cleanup on account delete failed:", err);
     }
+    // The same for a kept history-import sheet (2026-12-31): once no imported row carries its
+    // upload id, the sheet goes. Loaded here, not at the top, because that module reaches back
+    // into this one through the history import.
+    try {
+      const { purgeHistoryImportFilesWithNoRows } = await import("./history-import-files");
+      await purgeHistoryImportFilesWithNoRows();
+    } catch (err) {
+      console.error("history-import sheet cleanup on account delete failed:", err);
+    }
   },
 
   // Self-service change while already logged in -- the only OTHER way to
