@@ -755,6 +755,70 @@ for (const [level, levelName] of LEVELS.entries()) {
     { name: "Weeks 1-4", weeks: [1, 2, 3, 4], lighterWeek: null, lighterWeekNote: null, note: "No lighter week: it is only four weeks. Add a rep or a little weight each week.", days: challenge() },
   ]));
 
+  // GOAL PROGRAMS (2027-01-01).
+  const anyDay = (n) => [...singleDays, ...otherDays].find((p) => p.name === n).blocks[0].days[0];
+
+  // Lean and Strong: lifting kept heavy, with two conditioning days.
+  const lean = () => [
+    gymDay("Full Body", level, "Day 1: Full body A", 0),
+    { ...anyDay(`Conditioning Day (${levelName}, 30 min)`), title: "Day 2: Conditioning" },
+    gymDay("Full Body", level, "Day 3: Full body B", 1),
+    { ...anyDay(`Conditioning Day (${levelName}, 30 min)`), title: "Day 4: Conditioning" },
+  ];
+  programs.push(entry(`Lean and Strong (${levelName})`, `Eight weeks, four days a week: two full-body lifting days and two conditioning days. The lifting stays heavy so strength is kept while you lean out; what you eat decides how much comes off. ${LEVEL_LINE[level]} ${PROGRESS[level]} Weeks 4 and 8 are lighter.`, 8, 4, [
+    block("Block 1: Weeks 1-4", range(1, 4), lean()),
+    block("Block 2: Weeks 5-8", range(5, 8), lean(), "Start each lift a little heavier than week 3."),
+  ]));
+
+  // Three short sessions a week, for a busy stretch.
+  const short = () => [0, 1, 2].map((v) => gymDay("Full Body", level, `Day ${v + 1}: Full body ${"ABC"[v]}`, v, 20));
+  programs.push(entry(`Three 20-Minute Sessions a Week (${levelName})`, `Six weeks, three days a week, twenty minutes each. One lift for each big movement and nothing else, for a stretch when time is short. ${LEVEL_LINE[level]} ${PROGRESS[level]} Weeks 3 and 6 are lighter.`, 6, 3, [
+    block("Weeks 1-3", [1, 2, 3], short()),
+    block("Weeks 4-6", [4, 5, 6], short(), "Start a little heavier than week 2."),
+  ]));
+
+  // Add-on blocks: two short sessions a week on top of whatever else is being done.
+  for (const [areaName, label] of [["Arm Day", "Arms"], ["Glute Day", "Glutes"], ["Core Day", "Core"], ["Shoulder Day", "Shoulders"]]) {
+    const addOn = () => [gymDay(areaName, level, `Day 1: ${label} A`, 0, 20), gymDay(areaName, level, `Day 2: ${label} B`, 1, 20)];
+    programs.push(entry(`${label} Add-On (${levelName})`, `Four weeks, two twenty-minute sessions a week, to add to whatever else you are doing. Put them after a workout or on a day off. ${LEVEL_LINE[level]}`, 4, 2, [
+      { name: "Weeks 1-4", weeks: [1, 2, 3, 4], lighterWeek: null, lighterWeekNote: null, note: "Add a rep or a little weight each week.", days: addOn() },
+    ]));
+  }
+
+  // One-lift focus: the lift twice a week, the rest of the body once. Not for a first program.
+  if (level > 0) {
+    const focusOn = [
+      {
+        name: "Bigger Bench Press", other: ["Lower Body", "Day 2: Lower body"],
+        days: () => [
+          strongDay("Day 1: Heavy bench press", "The bench press heavy, then pressing and upper-back work.", "upper", "Bench Press", "Shoulder blades back and down, feet planted.", [acc("Close-Grip Bench Press", lv(level, "8", "6", "5")), acc("Seated Cable Row"), acc("Dumbbell Shoulder Press"), acc("Tricep Rope Pushdown", "12")]),
+          strongDay("Day 3: Paused bench press", "A lighter bench press with a pause, then rows and triceps.", "upper", "Paused Bench Press", "Lighter than day 1. Pause each rep on the chest for a count of one.", [acc("Dumbbell Bench Press"), acc("Single-Arm Dumbbell Row"), acc("Face Pull", "15"), acc("Dip", "8")]),
+        ],
+      },
+      {
+        name: "Bigger Squat", other: ["Upper Body", "Day 2: Upper body"],
+        days: () => [
+          strongDay("Day 1: Heavy squat", "The squat heavy, then single-leg and hamstring work.", "barbell", "Back Squat", "Same depth on every rep.", [acc("Pause Back Squat", lv(level, "5", "4", "3")), acc("Bulgarian Split Squat"), acc("Seated Leg Curl"), acc("Back Extension", "10")]),
+          strongDay("Day 3: Front squat", "A lighter squat day with the bar in front, then hips and legs.", "barbell", "Front Squat", "Lighter than day 1. Elbows high the whole way.", [acc("Romanian Deadlift"), acc("Leg Press", "10"), acc("Hip Thrust")]),
+        ],
+      },
+      {
+        name: "Bigger Deadlift", other: ["Upper Body", "Day 2: Upper body"],
+        days: () => [
+          strongDay("Day 1: Heavy deadlift", "The deadlift heavy, then back and hip work.", "barbell", "Deadlift", "Flat back; push the floor away. Reset on the floor every rep.", [acc("Romanian Deadlift"), acc("Lat Pulldown", "10"), acc("Hip Thrust"), acc("Back Extension", "10")]),
+          strongDay("Day 3: Deadlift variation", "A lighter pull that trains the part of the lift that is hardest, then legs and rows.", "barbell", lv(level, "Rack Pull", "Rack Pull", "Deficit Deadlift"), "Lighter than day 1. Every rep the same.", [acc("Front Squat", lv(level, "6", "5", "5")), acc("Single-Arm Dumbbell Row"), acc("Glute Bridge", "12")]),
+        ],
+      },
+    ];
+    for (const f of focusOn) {
+      const days = () => { const [heavy, light] = f.days(); return [heavy, gymDay(f.other[0], level, f.other[1], 0), light]; };
+      programs.push(entry(`${f.name} (${levelName})`, `Six weeks, three days a week. The lift is trained twice a week, once heavy and once lighter, and the rest of the body once. For somebody who already does the lift well. ${LEVEL_LINE[level]} ${PROGRESS[level]} Weeks 3 and 6 are lighter.`, 6, 3, [
+        block("Weeks 1-3", [1, 2, 3], days()),
+        block("Weeks 4-6", [4, 5, 6], days(), "Start the heavy day a little heavier than week 2."),
+      ]));
+    }
+  }
+
   // One-piece-of-equipment programs: three days a week.
   for (const kit of KIT) {
     const kd = (key, title, variant) => buildDay({ pools: kit.pools, slots: kit[key].slots, mains: kit[key].mains, level, minutes: 45, variant, title, focus: KIT_AREAS.find((k) => k[0] === key)[2], warm: kit.warm[key], kit: kit.dose });
@@ -795,6 +859,64 @@ programs.push(entry("Back From Time Off", "Two weeks for coming back after a bre
 ]));
 programs.push(entry("Deload Week", "One easy week to put between hard blocks of training, or to use when everything feels heavy. Three days. Same kinds of lifts as a normal week, about two thirds of the weight, and fewer sets. You should finish the week feeling fresh.", 1, 3, [
   { name: "Easy week", weeks: [1], lighterWeek: null, note: "About two thirds of your normal weights. Stop every set early.", days: back(0).map((d, i) => ({ ...d, title: `Day ${i + 1}: Easy full body` })) },
+]));
+
+// First pull-up and first push-up: one level, three days a week.
+const easy = "As much help as you need to finish every rep";
+const pullDays = () => [
+  handDay("Day 1: Hang and pull with help", "Grip and hanging first, then pull-ups with a band.", warmup("upper", 45), [
+    X("Dead Hang", 3, "20-30 s", "Body weight", "60 s", "Shoulders down, away from the ears."),
+    X("Band-Assisted Pull-Up", 4, "5", easy, "90 s", "Chin over the bar on every rep."),
+    X("Inverted Row", 3, "8", "Body weight: walk the feet forward to make it harder", "90 s"),
+    X("Lat Pulldown", 3, "10", "Moderate: 2 reps left", "90 s"),
+    X("Hollow Body Hold", 3, "20 s", "Body weight", "45 s"),
+  ]),
+  handDay("Day 2: The way down", "Lowering yourself slowly builds the strength to pull up.", warmup("upper", 45), [
+    X("Active Hang", 3, "8", "Body weight", "60 s", "Hang, then pull the shoulders down without bending the arms."),
+    X("Pull-Up (Assisted Eccentric)", 4, "3", "Body weight on the way down", "2 min", "Start at the top and lower for a count of five."),
+    X("Seated Cable Row", 3, "10", "Moderate: 2 reps left", "90 s"),
+    X("Hammer Curl", 3, "12", "Light to moderate", "60 s"),
+    X("Plank", 3, "30 s", "Body weight", "45 s"),
+  ]),
+  handDay("Day 3: Hold the top", "Holding the top position, then more pulling with help.", warmup("upper", 45), [
+    X("Pull-Up (Isometric Hold)", 3, "10 s", "Body weight", "90 s", "Chin over the bar. Step or jump up to get there."),
+    X("Assisted Pull-Up", 4, "6", easy, "90 s"),
+    X("Single-Arm Dumbbell Row", 3, "10 each side", "Moderate: 2 reps left", "60 s"),
+    X("Face Pull", 3, "15", "Light", "60 s"),
+    X("Hanging Knee Tuck", 3, "8", "Body weight", "60 s"),
+  ]),
+];
+programs.push(entry("First Pull-Up (Beginner)", "Eight weeks, three days a week, for somebody who cannot do a pull-up yet. Hanging, lowering slowly, holding the top and pulling with help. Use less help as the weeks go on. Weeks 4 and 8 are lighter.", 8, 3, [
+  block("Block 1: Weeks 1-4", range(1, 4), pullDays()),
+  block("Block 2: Weeks 5-8", range(5, 8), pullDays(), "Use a thinner band or less help than in block 1. In week 8, try one pull-up with no help before the session, while you are fresh."),
+]));
+
+const pushDays = () => [
+  handDay("Day 1: Hands raised", "Push-ups with the hands on a bench, then pressing and trunk work.", warmup("upper", 45), [
+    X("Push-Up (Incline)", 4, "6-8", "Body weight: lower the hands as it gets easy", "90 s", "A straight line from head to heels."),
+    X("Dumbbell Bench Press", 3, "10", "Moderate: 2 reps left", "90 s"),
+    X("Plank", 3, "30 s", "Body weight", "45 s"),
+    X("Tricep Rope Pushdown", 3, "12", "Light to moderate", "60 s"),
+    X("Band Pull-Apart", 3, "15", "Light band", "45 s"),
+  ]),
+  handDay("Day 2: The way down", "Lowering yourself slowly to the floor builds the strength to push back up.", warmup("upper", 45), [
+    X("Push-Up (Eccentric Only)", 4, "4", "Body weight on the way down", "90 s", "Lower for a count of five, then come up from the knees."),
+    X("Dumbbell Shoulder Press", 3, "10", "Moderate: 2 reps left", "90 s"),
+    X("High Plank Shoulder Tap", 3, "10 each side", "Body weight", "60 s"),
+    X("Seated Cable Row", 3, "10", "Moderate: 2 reps left", "90 s"),
+    X("Bench Dip", 3, "8", "Body weight", "60 s"),
+  ]),
+  handDay("Day 3: Hold and repeat", "Holding the bottom position, then more push-ups with the hands raised.", warmup("upper", 45), [
+    X("Push-Up (Isometric Hold)", 3, "10 s", "Body weight", "60 s", "Hold just above the floor."),
+    X("Push-Up (Incline)", 3, "8-10", "Body weight: lower the hands as it gets easy", "90 s"),
+    X("Dumbbell Bench Press", 3, "8", "Moderate: 2 reps left", "90 s"),
+    X("Plank", 3, "40 s", "Body weight", "45 s"),
+    X("Face Pull", 3, "15", "Light", "60 s"),
+  ]),
+];
+programs.push(entry("First Push-Up (Beginner)", "Six weeks, three days a week, for somebody who cannot do a push-up from the floor yet. Push-ups with the hands raised, lowering slowly and holding the bottom. Lower the hands a little each week. Weeks 3 and 6 are lighter.", 6, 3, [
+  block("Weeks 1-3", [1, 2, 3], pushDays()),
+  block("Weeks 4-6", [4, 5, 6], pushDays(), "Lower the hands from where they were in week 2. In week 6, try one push-up from the floor before the session, while you are fresh."),
 ]));
 
 /* ------------------------------------------------------------------ write */

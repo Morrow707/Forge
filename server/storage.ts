@@ -12252,13 +12252,15 @@ Write a short (3-5 sentence) plain-language weekly summary for the coach, highli
   /** Names of the posted Forge programs that run for weeks (not single sessions or warm-ups),
    * for the AI coach to name when asked which program to follow. Capped so the prompt stays small. */
   async getPostedProgramNamesForAi(): Promise<string[]> {
-    const MOST_PROGRAM_NAMES = 80;
+    // General programs first (no sport), then sport programs, so the goal programs are never
+    // the ones cut off when the list is long.
+    const MOST_PROGRAM_NAMES = 120;
     const rows = await db
       .select({ name: programs.name })
       .from(programs)
       .innerJoin(users, eq(programs.coachId, users.id))
       .where(and(eq(programs.isPublished, true), eq(users.role, "admin"), sql`${programs.name} NOT ILIKE '%warm-up%'`, sql`${programs.name} NOT LIKE '%min)%'`))
-      .orderBy(programs.name)
+      .orderBy(sql`(${programs.sport} IS NOT NULL AND ${programs.sport} <> '')`, programs.name)
       .limit(MOST_PROGRAM_NAMES);
     return rows.map((r) => r.name);
   },

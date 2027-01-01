@@ -10017,4 +10017,32 @@ knows Smith Machine, Safety Squat Bar, Flywheel, GHD, Stability Ball, Slider, Hu
   (`request.urgent` in workout-picker-rules.json) is never read into a workout and goes to the AI. With a workout
   already shown, a pain sentence changes it only when it asks for a change in words; a question goes to the AI. Hardy's own AI rule 7 (see a doctor, no other advice) is unchanged.
   Counsel question 31 (minors; the Assumption of Risk). Not run against the real AI (no key here). Server only.
+- **2027-01-01, LATER: THE FIRST FIVE OF SCOTT'S "BUILD ALL OF IT IN ORDER" LIST.** (1) **Start here and the
+  level question** (`shared/program-level.ts`, `start-here-card.tsx` on the Programs page): asks level and goal once
+  (the ones the Workout Picker already keeps in `workout_picker_preferences`), then names up to three programs from
+  the person's own list; a program's level is read from its name, so there is no level column; Beginner /
+  Intermediate / Advanced chips filter the list. Drawn only when `GET {picker}/choices` answers `allowed: true`, so a
+  coached athlete no longer sees a Workout Picker button that refused them. **It names only POSTED programs: the
+  general programs are unposted until Scott posts them, and until then the card says so and offers the picker.**
+  (2) **The AI coach's chat answers four things with no AI and carries buttons** (`shared/coach-chat-actions.ts`,
+  `server/coach-chat-actions.ts`, `athlete_chat_messages.actions`, `chat-action-buttons.tsx`): what is on today (an
+  Open button), moving today's workout (a button that posts to the calendar's own move route when tapped; nothing
+  moves before the tap), a percent of a weight with the plates a side, and how to do a library exercise (its own
+  instructions and a link). A posted Forge program an AI reply names gets an Open button. Pain sentences are never
+  read here. The chat sends the phone's own date. (3) **The picker builds a whole week**
+  (`shared/workout-picker-week.ts`, `POST {picker}/weeks`, `workout-picker-week.tsx`): 2 to 5 days as a split, each
+  day shuffled on its own, saved as ONE program and put on the calendar by date. (4) **26 goal programs**, unposted
+  (`scripts/generate-general-programs.mjs`): Lean and Strong, Three 20-Minute Sessions a Week, Arms / Glutes / Core /
+  Shoulders Add-On (three levels each), Bigger Bench Press / Squat / Deadlift (Intermediate, Advanced), First
+  Pull-Up and First Push-Up (Beginner). (5) **A coach saves a picked workout and assigns it**: "Save and assign to
+  athletes" opens the Programs page's Assign dialog on it (`?assign=<id>`). Found on the way: the Assign dialog's
+  season read refused more than 300 programs, which the library passes once the new programs are posted; the cap is
+  5000. The AI coach's program list now puts general programs before sport programs (120 names). Driven in a
+  phone-sized browser on a local server; not on an iPhone; the AI's use of the new buttons with the real model is
+  checked on the live site after deploy. Not built yet from the list: the rest of the AI coach items (swap in
+  today's workout from chat, weekly review chat, goal memory beyond the picker's), the other picker items (presets
+  for places, sport flavor, session style, focus lift, warm-up only, 10 minutes, conditioning and mobility sessions,
+  week balance from the log, starting weights, favorites, never-show list, repeat last, templates, print), the
+  other programs (life situation, more sport, equipment, recovery), next-step-after-a-program, workout of the day,
+  and the web pages for the 18 new sport families.
 
