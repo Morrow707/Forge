@@ -38,6 +38,8 @@ const ASKS_FOR_A_WORKOUT = pattern(WORDS.asksForAWorkout);
 const ASKS_WHAT_TODAY = pattern(WORDS.asksWhatToday);
 const IS_A_PROGRAM = pattern(WORDS.isAProgram);
 const PAIN_OR_INJURY = pattern(WORDS.painOrInjury);
+const URGENT = pattern(WORDS.urgent);
+const CLAUSE_BREAK = pattern(WORDS.clauseBreak);
 const MINUTES = pattern(WORDS.minutes);
 const EQUIPMENT = byName<PickerEquipId>(WORDS.equipment);
 const AREAS = byName<PickerAreaId>(WORDS.area);
@@ -123,7 +125,10 @@ function skipsFrom(text: string, without: string[]): PickerSkipId[] {
 function read(text: string, base: PickerChoices): Reading {
   const lower = text.toLowerCase();
   const without = leftOutPhrases(lower);
-  const spoken = without.reduce((t, p) => t.replace(p, " "), lower);
+  const said = without.reduce((t, p) => t.replace(p, " "), lower);
+  // The part that hurts is not the part to train: "my shoulder hurts, give me a leg workout" is
+  // a leg workout. The body area, level and goal are read from the clauses that do not mention pain.
+  const spoken = PAIN_OR_INJURY.test(said) ? said.split(CLAUSE_BREAK).filter((clause) => clause && !PAIN_OR_INJURY.test(clause)).join(" , ") : said;
   const minutes = minutesIn(lower);
   const equip = equipmentFrom(lower, without, base.equip);
   const area = AREAS.find((a) => a.test.test(spoken))?.id ?? null;
@@ -147,7 +152,9 @@ function read(text: string, base: PickerChoices): Reading {
   return { choices, changed };
 }
 
-const readable = (text: string) => text.trim().length > 0 && text.length <= WORDS.longestQuestion;
+// Chest pain, fainting, a blow to the head, numbness or trouble breathing is never read into a
+// workout: it goes to the assistant, whose rules send it to medical help.
+const readable = (text: string) => text.trim().length > 0 && text.length <= WORDS.longestQuestion && !URGENT.test(text);
 
 /** The warning given with a workout when the request mentions pain or an injury. It never blocks. */
 export const INJURY_NOTICE =
@@ -175,7 +182,13 @@ export function workoutFollowUpFrom(text: string, shown: PickerChoices): PickerC
     level: Number(SIMPLE.harder.test(text)) - Number(SIMPLE.easier.test(text)),
     seed: Number(SIMPLE.another.test(text)),
   };
-  if (!changed && nudges.minutes === 0 && nudges.level === 0 && nudges.seed === 0) return null;
+  const nudged = nudges.minutes !== 0 || nudges.level !== 0 || nudges.seed !== 0;
+  if (!changed && !nudged) return null;
+  // A sentence about pain changes the workout only when it asks for a change in words ("my back
+  // hurts, no deadlifts"). "My back hurts, what should I do?" is a question for the assistant.
+  const lower = text.toLowerCase();
+  const asksForChange = nudged || leftOutPhrases(lower).length > 0 || avoidWordsIn(lower).length > 0 || ASKS_FOR_A_WORKOUT.test(text);
+  if (PAIN_OR_INJURY.test(text) && !asksForChange) return null;
   return {
     ...choices,
     minutes: stepMinutes(choices.minutes, nudges.minutes),

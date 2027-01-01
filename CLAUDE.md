@@ -10012,6 +10012,9 @@ knows Smith Machine, Safety Squat Bar, Flywheel, GHD, Stability Ball, Slider, Hu
   3, 6 and 7 no longer say "your coach"; rule 3 never promises privacy (a coach joined later can read the transcript).
   (3) A workout sentence with pain words is read by the picker like any other; Hardy's answer and the AI coach's card
   message start with `INJURY_NOTICE` (shared/workout-picker-request.ts). "My knee hurts" still leaves knee-loaded
-  movements out. "Sore" is off the pain list. Hardy's own AI rule 7 (see a doctor, no other advice) is unchanged.
+  movements out. "Sore" is off the pain list. The part that hurts is not read as the part to train (area, level and
+  goal come from the clauses without pain words). Chest pain, fainting, a head injury, numbness or trouble breathing
+  (`request.urgent` in workout-picker-rules.json) is never read into a workout and goes to the AI. With a workout
+  already shown, a pain sentence changes it only when it asks for a change in words; a question goes to the AI. Hardy's own AI rule 7 (see a doctor, no other advice) is unchanged.
   Counsel question 31 (minors; the Assumption of Risk). Not run against the real AI (no key here). Server only.
 

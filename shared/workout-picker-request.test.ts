@@ -48,6 +48,23 @@ describe("a workout asked for in a sentence", () => {
     expect(INJURY_NOTICE).toMatch(/own risk/);
   });
 
+  it("trains the part asked for, not the part that hurts", () => {
+    expect(built("my shoulder hurts, give me a leg workout").area).toBe("legs");
+    expect(built("build me a workout, my chest hurts").area).toBe(BASE.area);
+    expect(built("give me a lower back workout").area).toBe("back");
+  });
+
+  it("never reads chest pain, fainting, a head injury or numbness into a workout", () => {
+    expect(workoutAskFrom("I get chest pain when I run, build me a workout", BASE)).toBeNull();
+    expect(workoutAskFrom("I fainted yesterday, give me a quick workout", BASE)).toBeNull();
+    expect(workoutAskFrom("I hit my head, make me a leg workout", BASE)).toBeNull();
+    expect(workoutFollowUpFrom("I got chest pain and felt dizzy, can I lift tomorrow?", SHOWN)).toBeNull();
+  });
+
+  it("leaves a question about pain to the assistant when a workout is already shown", () => {
+    expect(workoutFollowUpFrom("My lower back has been hurting after deadlifts. What should I do?", SHOWN)).toBeNull();
+  });
+
   it("does not build a workout from a program of weeks, or anything else", () => {
     expect(workoutAskFrom("make me a 12 week program", BASE)).toBeNull();
     expect(workoutAskFrom("how much protein should I eat", BASE)).toBeNull();
