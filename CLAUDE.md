@@ -10086,3 +10086,26 @@ knows Smith Machine, Safety Squat Bar, Flywheel, GHD, Stability Ball, Slider, Hu
   and no document changed. The warning (`INJURY_NOTICE`) shows only on a reply to a message that mentions
   pain; the AI coach's rule 1 now says not to repeat it in later replies unless pain is mentioned again.
   `the-new-programs-are-posted-once.itest.ts`. Server only.
+- **2027-01-01, EVENING: A SUGGESTED STARTING WEIGHT, THE ATHLETE'S OWN DRILL HISTORY, AND A SPANISH REVIEW OF THE
+  WHOLE APP.** (1) The Workout Picker shows "Suggested start: 195 lbs" under "Last time" for a lift the person
+  has logged (`shared/workout-picker-start-weight.ts`, numbers in workout-picker-rules.json under `startWeight`):
+  the last set carried to the top of today's rep range by the Epley estimate, never more than 10% over the last
+  weight, 10% off on a lighter day, rounded down to 5 lb or 2.5 kg; nothing for a lift never logged, a timed
+  set, or reps past 12. Hand-logged weight only. (2) An athlete sees their own sprint times and drill numbers:
+  `GET /api/athlete/skill-session-history` (`storage.getOwnSkillSessionHistory`, every session of their own,
+  whoever assigned the drill; the skills READ gate, so a parked athlete keeps it) drawn by `SkillsTrendsPanel`
+  (`ownUrl`) under "Your drill history" on the athlete's Progress page, under the camera caveat.
+  `an-athlete-sees-their-own-drill-history.itest.ts`. Both watched in a phone-sized browser on a local server.
+  (3) Every pair in es.json (8,124) and exercise-es.json (1,802) was read against its English by reviewers
+  working from one brief; 146 app lines and 64 exercise names were corrected. House terms are now held: roster
+  = plantel, athletic trainer = entrenador atlético, weight room = sala de pesas, taper = afinamiento, Coaches
+  Corner kept in English, Full Personalization = Personalización Completa. DeepL was used as a second opinion
+  on the contested terms and is NOT reliable for gym words on its own (it gave "conjuntos de tramas" for
+  tracked sets and "preparador físico" for athletic trainer). Left as they are and worth a Spanish-speaking
+  coach's eye: check-in (chequeo / registro diario, mixed), quiz (prueba / cuestionario), "Apple Salud",
+  "tumbado" against "acostado", Tantrum. No reviewer is a native speaker. (4) The first-load size line went
+  595 -> 596 kB: main was already 844 bytes over from the three picker routes and 18 new sport-page names on
+  the home page, and nothing had rebuilt to see it. (5) NOT done: the 12-29 camera leftovers. The 12-29 capture
+  download is not on this machine (only the OVR numbers and the plate reads are), and the ledger rows, fixture,
+  pin and the bench fallback all need it. Also corrected: every one of the 1,106 ExLib exercises already has
+  written instructions; an earlier reply said they had none.

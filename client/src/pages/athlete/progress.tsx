@@ -40,6 +40,9 @@ import { TrainingHistoryExportDialog } from "@/components/training-history-expor
 import { ExerciseTrendDialog } from "@/components/exercise-trend-dialog";
 import { MuscleHeatMap } from "@/components/muscle-heat-map";
 import { useIsFreeAgent } from "@/hooks/use-is-free-agent";
+import { useSkillsAccess } from "@/hooks/use-skills-access";
+import { CameraMetricCaveat } from "@/components/camera-metric-caveat";
+import { SkillsTrendsPanel } from "@/components/skills-trends-panel";
 
 import { msg, useT } from "@/i18n";
 type ProgressSummary = {
@@ -88,6 +91,7 @@ export default function AthleteProgress() {
    * So the two polarities are two names. `coachKnown` is the "not yet" the hook asks for, and a
    * coach-only block takes both: nothing about a coach is drawn until there is an answer. */
   const freeAgentAnswer = useIsFreeAgent();
+  const skillsAccess = useSkillsAccess();
   const isFreeAgent = freeAgentAnswer === true;
   const coachKnown = freeAgentAnswer !== undefined;
   const hasCoach = coachKnown && !isFreeAgent;
@@ -239,6 +243,18 @@ export default function AthleteProgress() {
               their own footage, their own phone. Gated on the add-on by the server, so it is
               simply absent for anybody without it. */}
           {isFreeAgent && <VideoWorkbenchCard />}
+
+          {/* The athlete's own drill history: sprint times and mechanics numbers, read back.
+              Before 2027-01-01 only their coach could see these again. Drawn only on an explicit
+              yes from the skills gate, and under the camera caveat: every number here is the
+              camera's. */}
+          {skillsAccess.allowed === true && (
+            <div className="mb-4" data-testid="own-skill-history">
+              <h2 className="mb-2 text-sm font-semibold uppercase tracking-wide text-muted-foreground">{t("Your drill history")}</h2>
+              <CameraMetricCaveat dismissible className="mb-3" />
+              <SkillsTrendsPanel athleteId="" ownUrl="/api/athlete/skill-session-history" />
+            </div>
+          )}
 
           {/* Where each movement sits against athletes the same age. Percentile only, never a
               rank, and never a name -- see getStrengthPercentilesForAthlete. */}

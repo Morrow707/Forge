@@ -29245,6 +29245,48 @@ These are heuristic biomechanics flags (knee angle, valgus knee-vs-ankle ratio, 
       .orderBy(desc(skillSessionLogs.createdAt));
   },
 
+  // The athlete's OWN skill sessions, every one of them, whoever assigned the drill (2027-01-01).
+  // The coach's read above is scoped to that coach's assignments; this one is scoped to the
+  // athlete alone, so a self-assigned drill and a drill from an earlier coach are both here.
+  // Until this existed an athlete could not see their own sprint times or mechanics numbers
+  // again after the moment they were captured: only their coach could.
+  async getOwnSkillSessionHistory(athleteId: number) {
+    return db
+      .select({
+        id: skillSessionLogs.id,
+        trackingLevel: skillSessionLogs.trackingLevel,
+        createdAt: skillSessionLogs.createdAt,
+        skillExerciseName: skillExercises.name,
+        elapsedSeconds: skillSessionLogs.elapsedSeconds,
+        distanceYards: skillSessionLogs.distanceYards,
+        cameraAngle: skillSessionLogs.cameraAngle,
+        faults: skillSessionLogs.faults,
+        hipShoulderSeparationDeg: skillSessionLogs.hipShoulderSeparationDeg,
+        weightTransferPct: skillSessionLogs.weightTransferPct,
+        hipRotationDeg: skillSessionLogs.hipRotationDeg,
+        armSlotDeg: skillSessionLogs.armSlotDeg,
+        armSlotLabel: skillSessionLogs.armSlotLabel,
+        wellSequenced: skillSessionLogs.wellSequenced,
+        peakWristSpeedMps: skillSessionLogs.peakWristSpeedMps,
+        strideLengthM: skillSessionLogs.strideLengthM,
+        elbowExtensionDeg: skillSessionLogs.elbowExtensionDeg,
+        releaseHeightM: skillSessionLogs.releaseHeightM,
+        setPointPauseSeconds: skillSessionLogs.setPointPauseSeconds,
+        kneeBendDepthDeg: skillSessionLogs.kneeBendDepthDeg,
+        videoUrl: skillSessionLogs.videoUrl,
+        // A hand-typed entry has no camera metrics at all -- the free-text "Result"
+        // box is exactly what a drill with trackingLevel "none" offers instead. Without
+        // this, those rows arrived with every metric null and the trends panel rendered
+        // them as a "Mechanics" capture with an empty chart, which reads as broken
+        // tracking rather than as a coach's own note.
+        manualResult: skillSessionLogs.manualResult,
+      })
+      .from(skillSessionLogs)
+      .innerJoin(skillExercises, eq(skillSessionLogs.skillExerciseId, skillExercises.id))
+      .where(eq(skillSessionLogs.athleteId, athleteId))
+      .orderBy(desc(skillSessionLogs.createdAt));
+  },
+
   // Counts only -- no name, no email.
   //
   // This joined users and selected u.name and u.email, and its result is

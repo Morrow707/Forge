@@ -14299,6 +14299,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
     res.status(201).json(log);
   });
 
+  // The athlete's own drill history: every sprint time and mechanics number they have recorded.
+  // A READ, so the skills read gate (a parked athlete keeps it); the numbers are the athlete's own.
+  app.get(
+    "/api/athlete/skill-session-history",
+    requireRole("athlete"),
+    requireSkillsAccess,
+    async (req, res) => {
+      const user = currentUser(req);
+      res.json(await storage.getOwnSkillSessionHistory(user.id));
+    },
+  );
+
   app.get(
     "/api/athlete/skill-session-logs",
     requireRole("athlete"),

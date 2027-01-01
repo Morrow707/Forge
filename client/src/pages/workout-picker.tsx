@@ -316,7 +316,7 @@ export default function WorkoutPickerPage() {
                     {workout.items
                       .filter((it) => sectionOf(it.role) === section.id)
                       .map((it) => (
-                        <ItemRow key={it.key} item={it} last={data.last[String(it.e.id)]} actions={actions} />
+                        <ItemRow key={it.key} item={it} last={data.last[String(it.e.id)]} lighter={choices.lighter} actions={actions} />
                       ))}
                   </ul>
                   <Button type="button" variant="ghost" size="sm" onClick={() => setSheet({ kind: "add", section: section.id })} data-testid={`picker-add-${section.id}`}>

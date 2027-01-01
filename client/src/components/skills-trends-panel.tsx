@@ -109,16 +109,16 @@ function fmtSpeed(elapsedSeconds: number | null, distanceYards: number | null): 
  * screen -- a coach had no way to see how a number trended over time
  * without rewatching every clip. Shares the athlete-picker state the
  * Performance/Videos tabs already lift, same as VideosTab. */
-export function SkillsTrendsPanel({ athleteId, athleteName }: { athleteId: string; athleteName?: string }) {
+export function SkillsTrendsPanel({ athleteId, athleteName, ownUrl }: { athleteId: string; athleteName?: string; /** Set on the athlete's own page: their own sessions, read from this address. */ ownUrl?: string }) {
   const t = useT();
   const [selectedKey, setSelectedKey] = useState<string>("");
   const [mechanicsMetric, setMechanicsMetric] = useState<MechanicsMetric>("hipShoulderSeparationDeg");
   const [analyzing, setAnalyzing] = useState<{ url: string; title: string } | null>(null);
 
   const { data: sessions = [], isLoading, isError, refetch } = useQuery<SkillSessionRow[]>({
-    queryKey: ["/api/coach/roster", athleteId, "skill-session-history"],
-    queryFn: () => getJson(`/api/coach/roster/${athleteId}/skill-session-history`),
-    enabled: !!athleteId,
+    queryKey: ownUrl ? [ownUrl] : ["/api/coach/roster", athleteId, "skill-session-history"],
+    queryFn: () => getJson(ownUrl ?? `/api/coach/roster/${athleteId}/skill-session-history`),
+    enabled: !!ownUrl || !!athleteId,
   });
 
   // One picker entry per (exercise, tracking level) pair actually seen --
@@ -152,7 +152,7 @@ export function SkillsTrendsPanel({ athleteId, athleteName }: { athleteId: strin
     return (
       <Card>
         <CardContent className="py-16">
-          <ReadFailed what={t("this athlete's skill sessions")} onRetry={() => void refetch()} />
+          <ReadFailed what={ownUrl ? t("your skill sessions") : t("this athlete's skill sessions")} onRetry={() => void refetch()} />
         </CardContent>
       </Card>
     );
@@ -164,7 +164,7 @@ export function SkillsTrendsPanel({ athleteId, athleteName }: { athleteId: strin
         <CardContent className="flex flex-col items-center gap-2 py-16 text-center">
           <TrendingUp className="h-8 w-8 text-muted-foreground" />
           <p className="text-muted-foreground">
-            {t("No Skills sessions logged yet for {name}.", { name: athleteName?.split(" ")[0] ?? t("this athlete") })}
+            {ownUrl ? t("No skill sessions recorded yet. Your sprint times and drill numbers show up here after you record one.") : t("No Skills sessions logged yet for {name}.", { name: athleteName?.split(" ")[0] ?? t("this athlete") })}
           </p>
         </CardContent>
       </Card>

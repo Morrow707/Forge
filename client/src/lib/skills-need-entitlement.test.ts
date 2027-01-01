@@ -307,9 +307,10 @@ describe("a parked seat reads its skill history and records nothing new", () => 
   const bare = strip(routes);
 
   it("the reads and the writes are gated by different middlewares, one each", () => {
-    // Five GETs open and four writes refused. Stated as a count rather than a list of paths: a
-    // tenth skills route added next year has to be classified as one or the other to pass.
-    expect([...bare.matchAll(/\brequireSkillsAccess,/g)].length).toBe(5);
+    // Six GETs open and four writes refused. Stated as a count rather than a list of paths: a
+    // skills route added next year has to be classified as one or the other to pass. The sixth
+    // read (2027-01-01) is the athlete's own drill history, /api/athlete/skill-session-history.
+    expect([...bare.matchAll(/\brequireSkillsAccess,/g)].length).toBe(6);
     expect([...bare.matchAll(/\brequireSkillsRecording,/g)].length).toBe(4);
     expect(bare).toContain("async function requireSkillsRecording(");
   });

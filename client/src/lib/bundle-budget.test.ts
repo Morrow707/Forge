@@ -85,7 +85,12 @@ const built = existsSync(join(DIST, "index.html"));
 // coach's old-history import. What reached the entry is one more lazy chunk file name
 // (coach-history-import-dialog) in its list and the "Before Forge" tab's name in the list of
 // tabs What People Use counts; the dialog, the matcher and the history card are lazy chunks.
-const EAGER_BUDGET_BYTES = 595 * 1024;
+// RAISED 2027-01-01, raw 595 -> 596 kB (measured 610,128 bytes; main was already at 610,124 and
+// nothing had rebuilt to see it). Cause, measured: the three Workout Picker routes in App.tsx
+// (about 450 bytes; the page itself is a lazy chunk and none of its rules are in this file) and
+// the 18 sport-family entries added to PUBLIC_SPORTS, about 1.1 kB, which the home page links (the sport
+// families added the same day). Today's own change adds 4 bytes.
+const EAGER_BUDGET_BYTES = 596 * 1024;
 // Gzip 179 -> 180 kB with the same change (measured 183,403 bytes gzipped, 107 over the old line).
 // RAISED 2026-12-23 later, gzip 180 -> 181 kB (measured 184,356 bytes gzipped, 36 over the old
 // line; raw is inside its own): the Forge reference library's admin page adds one route, one

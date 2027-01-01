@@ -1,0 +1,26 @@
+{
+  "_about": "Cases for workout-picker-start-weight.test.ts. 'want' is null where the log supports no suggestion.",
+  "tops": [
+    { "reps": "8", "want": 8 },
+    { "reps": "8-10", "want": 10 },
+    { "reps": "8–10", "want": 10 },
+    { "reps": "6 to 8", "want": 8 },
+    { "reps": "30 sec", "want": null },
+    { "reps": "AMRAP", "want": null },
+    { "reps": "", "want": null }
+  ],
+  "weights": [
+    { "why": "same reps as last time repeats the weight", "last": { "weight": 185, "unit": "lbs", "reps": "8" }, "today": "8", "lighter": false, "want": { "weight": 185, "unit": "lbs" } },
+    { "why": "225 x 5 is worth 262.5; at 10 reps that is 196.9, rounded down to 195", "last": { "weight": 225, "unit": "lbs", "reps": "5" }, "today": "8-10", "lighter": false, "want": { "weight": 195, "unit": "lbs" } },
+    { "why": "135 x 12 carried to 3 reps would be 171.8; the ceiling is 148.5, so 145", "last": { "weight": 135, "unit": "lbs", "reps": "12" }, "today": "3", "lighter": false, "want": { "weight": 145, "unit": "lbs" } },
+    { "why": "a lighter day takes a tenth off", "last": { "weight": 200, "unit": "lbs", "reps": "5" }, "today": "5", "lighter": true, "want": { "weight": 180, "unit": "lbs" } },
+    { "why": "100 kg x 5 carried to 8 reps is 92.1, rounded down to 90", "last": { "weight": 100, "unit": "kg", "reps": "5" }, "today": "8", "lighter": false, "want": { "weight": 90, "unit": "kg" } },
+    { "why": "no weight logged", "last": { "weight": 0, "unit": "lbs", "reps": "8" }, "today": "8", "lighter": false, "want": null },
+    { "why": "no reps logged", "last": { "weight": 100, "unit": "lbs", "reps": null }, "today": "8", "lighter": false, "want": null },
+    { "why": "last reps are not a number", "last": { "weight": 100, "unit": "lbs", "reps": "AMRAP" }, "today": "8", "lighter": false, "want": null },
+    { "why": "last set was past twelve reps", "last": { "weight": 100, "unit": "lbs", "reps": "20" }, "today": "8", "lighter": false, "want": null },
+    { "why": "today is timed, not counted", "last": { "weight": 100, "unit": "lbs", "reps": "8" }, "today": "30 sec", "lighter": false, "want": null },
+    { "why": "today is past twelve reps", "last": { "weight": 100, "unit": "lbs", "reps": "8" }, "today": "15-20", "lighter": false, "want": null },
+    { "why": "rounds down to nothing", "last": { "weight": 3, "unit": "lbs", "reps": "8" }, "today": "12", "lighter": false, "want": null }
+  ]
+}

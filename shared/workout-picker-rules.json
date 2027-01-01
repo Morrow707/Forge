@@ -666,5 +666,14 @@
    ]
   },
   "staleDays": 6
- }
+ },
+  "startWeight": {
+    "_about": "Suggested starting weight in the picker, from the person's own last logged set of that exercise. Epley estimate (reps over epleyDivisor), never more than maxRise above the last weight, lighterShare when 'lighter today' is on, rounded down to the plate step.",
+    "epleyDivisor": 30,
+    "maxReps": 12,
+    "maxRise": 0.1,
+    "lighterShare": 0.9,
+    "stepLb": 5,
+    "stepKg": 2.5
+  }
 }

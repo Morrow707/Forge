@@ -10,6 +10,7 @@ import { ExerciseVideoPlayer } from "@/components/exercise-video-player";
 import { cn } from "@/lib/utils";
 import { useT } from "@/i18n";
 import type { LastLift } from "@/lib/workout-picker-api";
+import { startingWeightFor } from "@shared/workout-picker-start-weight";
 import { SPORTS } from "@shared/exercise-taxonomy";
 import {
   ALL_PICKER_EQUIPMENT,
@@ -188,15 +189,17 @@ export function setupSummary(c: PickerChoices, t: ReturnType<typeof useT>): stri
 
 const SHORT_DATE = "MMM d";
 
-function LastTime({ last }: { last: LastLift | undefined }) {
+function LastTime({ last, reps, lighter }: { last: LastLift | undefined; reps: string; lighter: boolean }) {
   const t = useT();
   if (!last) return null;
   const when = format(parseISO(last.date), SHORT_DATE);
-  const reps = last.reps ? ` × ${last.reps}` : "";
+  const lastReps = last.reps ? ` × ${last.reps}` : "";
+  const start = startingWeightFor(last, reps, lighter);
   return (
-    <p className="text-xs text-muted-foreground">
-      {t("Last time: {lift} on {date}", { lift: `${last.weight} ${last.unit ?? ""}${reps}`.trim(), date: when })}
-    </p>
+    <div className="text-xs text-muted-foreground" data-testid="picker-last-time">
+      <p>{t("Last time: {lift} on {date}", { lift: `${last.weight} ${last.unit ?? ""}${lastReps}`.trim(), date: when })}</p>
+      {start ? <p className="text-foreground">{t("Suggested start: {lift}", { lift: `${start.weight} ${start.unit}`.trim() })}</p> : null}
+    </div>
   );
 }
 
@@ -225,7 +228,7 @@ export type ItemActions = {
 };
 
 /** One exercise: drag handle, name, what it is for, sets, reps and rest to change, and its buttons. */
-export function ItemRow({ item, last, actions }: { item: PickerItem; last: LastLift | undefined; actions: ItemActions }) {
+export function ItemRow({ item, last, lighter, actions }: { item: PickerItem; last: LastLift | undefined; lighter: boolean; actions: ItemActions }) {
   const t = useT();
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: item.key });
   const isWarmUp = item.role === "warm";
@@ -253,7 +256,7 @@ export function ItemRow({ item, last, actions }: { item: PickerItem; last: LastL
               {n.split(". ").map((part) => t(part)).join(". ")}
             </p>
           ))}
-          <LastTime last={last} />
+          <LastTime last={last} reps={item.reps} lighter={lighter} />
         </div>
         <div className="flex shrink-0 items-center">
           {item.e.video ? (
