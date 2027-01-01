@@ -57,7 +57,9 @@ const HTTP = { badRequest: BAD_REQUEST, forbidden: FORBIDDEN, notFound: NOT_FOUN
 /** The most programs one season plan assigns at once. */
 const MAX_PLAN_PROGRAMS = 12;
 /** The most programs the context read describes at once (a coach's whole library list). */
-const MAX_CONTEXT_PROGRAMS = 300;
+// The Assign dialog sends every program in the person's list. The Forge library alone passed 560
+// programs on 2026-12-31, and at 300 the request was refused and the season step read nothing.
+const MAX_CONTEXT_PROGRAMS = 5000;
 /** The most athletes one call names. */
 const MAX_ATHLETES = 500;
 /** The longest a position may be. */

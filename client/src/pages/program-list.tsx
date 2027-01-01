@@ -207,6 +207,15 @@ export function ProgramListPage({
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
   const [assignProgramId, setAssignProgramId] = useState<number | null>(null);
+  // The Workout Picker sends a coach here with ?assign=<program id> to assign the workout just
+  // saved. It opens once, when the list holds that program.
+  const askedToAssign = useRef(Number(new URLSearchParams(window.location.search).get("assign")) || null);
+  useEffect(() => {
+    const id = askedToAssign.current;
+    if (!showAssign || id === null || !programs.some((p) => p.id === id)) return;
+    askedToAssign.current = null;
+    setAssignProgramId(id);
+  }, [programs, showAssign]);
   const [deleteTarget, setDeleteTarget] = useState<ProgramSummary | null>(null);
   const [aiDialogOpen, setAiDialogOpen] = useState(false);
   const [photoImportOpen, setPhotoImportOpen] = useState(false);

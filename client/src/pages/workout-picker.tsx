@@ -5,7 +5,7 @@ import { DndContext, KeyboardSensor, PointerSensor, TouchSensor, closestCenter, 
 import { SortableContext, arrayMove, sortableKeyboardCoordinates, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import { format } from "date-fns";
 import { toast } from "sonner";
-import { CalendarPlus, Play, Plus, Save, Shuffle, SlidersHorizontal } from "lucide-react";
+import { CalendarPlus, Play, Plus, Save, Shuffle, SlidersHorizontal, Users } from "lucide-react";
 import { AppShell } from "@/components/app-shell";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -68,6 +68,9 @@ function openingChoices(saved: PickerChoices, lowCheckIn: boolean): PickerChoice
 }
 
 /** Keeps each section's exercises together after a drag, in the order the person left them. */
+/** Where a coach assigns a program to athletes. */
+const COACH_PROGRAMS = "/coach/programs";
+
 const bySection = (items: PickerItem[]): PickerItem[] => SECTION_IDS.flatMap((s) => items.filter((it) => sectionOf(it.role) === s));
 
 export default function WorkoutPickerPage() {
@@ -126,13 +129,15 @@ export default function WorkoutPickerPage() {
   );
 
   const save = useMutation({
-    mutationFn: async (when: { date: string | null; go: boolean }) => {
+    mutationFn: async (when: { date: string | null; go: boolean; assign?: boolean }) => {
       const items = (workout?.items ?? []).map((it) => ({ exerciseId: it.e.id, role: it.role, sets: it.sets, reps: it.reps.trim() || "10", rest: it.rest, note: it.notes.join(". ") }));
       const res = await apiRequest("POST", `${api}/workouts`, { name: workoutName(choices!), choices, items, ...(when.date ? { date: when.date } : {}) });
       return { saved: (await res.json()) as SavedWorkout, when };
     },
     onSuccess: ({ saved, when }) => {
       void qc.invalidateQueries();
+      // A coach assigning it: the Programs page opens its Assign dialog on the saved program.
+      if (when.assign) return navigate(`${COACH_PROGRAMS}?assign=${saved.programId}`);
       if (when.go && saved.dayPath) return navigate(saved.dayPath);
       if (when.date) return toast.success(t("Added to your calendar"), saved.dayPath ? { action: { label: t("Open"), onClick: () => navigate(saved.dayPath!) } } : undefined);
       return toast.success(t("Saved to your programs"), { action: { label: t("Open"), onClick: () => navigate(programPageFor(user?.role, saved.programId)) } });
@@ -302,6 +307,12 @@ export default function WorkoutPickerPage() {
               {t("Save as a program")}
             </Button>
           </div>
+          {user?.role === "coach" ? (
+            <Button type="button" variant="outline" className="w-full" disabled={nothing || save.isPending} onClick={() => save.mutate({ date: null, go: false, assign: true })} data-testid="picker-assign">
+              <Users className="h-4 w-4" />
+              {t("Save and assign to athletes")}
+            </Button>
+          ) : null}
           <p className="text-xs text-muted-foreground">{t("Starting or adding it saves it to your programs, where you can change it later.")}</p>
         </CardContent>
       </Card>
