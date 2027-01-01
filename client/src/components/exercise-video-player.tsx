@@ -5,7 +5,7 @@ import { extractYouTubeId } from "@/components/exercise-video";
 import { clipWindowFromUrl } from "@shared/exercise-video-match";
 import { youTubePlayerState, youTubeSecondsPlayed } from "@/lib/youtube-player-state";
 import { youTubeEmbedSrc } from "@/lib/youtube-embed-src";
-import { demoFillsTheScreen, useHeldSideways, useVideoFreeRotate } from "@/lib/video-landscape";
+import { demoFillsTheScreen, useHeldSideways, useVideoFreeRotate, useVideoLandscape } from "@/lib/video-landscape";
 
 import { msg, useT } from "@/i18n";
 /**
@@ -38,6 +38,9 @@ import { msg, useT } from "@/i18n";
  * Driven through YouTube's documented iframe postMessage commands (enablejsapi=1), so no script
  * from YouTube is loaded into Forge's page.
  */
+/** How often the player is told again that this page is listening, until it answers. */
+const LISTEN_AGAIN_MS = 500;
+
 type PlayerState = "playing" | "paused" | "ended" | "error" | "loading";
 
 /** What the layer over the frame says in each state; `word` null draws no label. */
@@ -68,9 +71,15 @@ export function ExerciseVideoPlayer({
   const [resumeAt, setResumeAt] = useState<number | null>(null);
   /** The button's choice; null follows how the phone is held. */
   const [fullChosen, setFullChosen] = useState<boolean | null>(null);
+  const videoId = url ? extractYouTubeId(url) : null;
   const heldSideways = useHeldSideways();
   const full = started && demoFillsTheScreen(heldSideways, fullChosen);
   useVideoFreeRotate(started);
+  // THE FULL SCREEN BUTTON TURNS THE SCREEN ITSELF (Scott, 2026-12-31: "I can't tilt my phone
+  // sideways"). A phone with its rotation lock on never turns with the hand, so the button asks
+  // the app to turn the screen, as the video screens do; the same button turns it back.
+  const [turnedByButton, setTurnedByButton] = useState(false);
+  useVideoLandscape(started && turnedByButton);
   // Turning the phone takes over from the button again.
   useEffect(() => setFullChosen(null), [heldSideways]);
   // The frame is loaded again when it moves between the page and the full screen.
@@ -83,20 +92,32 @@ export function ExerciseVideoPlayer({
     // A frame loaded again starts with its sound on.
     setMuted(false);
   }, [full]);
-  const videoId = url ? extractYouTubeId(url) : null;
-
   useEffect(() => {
     if (!started) return;
     const onMessage = (e: MessageEvent) => {
       if (e.source !== frame.current?.contentWindow) return;
       const seconds = youTubeSecondsPlayed(e.data);
+      // The clock moving forward means it is playing, even when no state message said so.
+      const movedOn = seconds != null && playedSeconds.current != null && seconds > playedSeconds.current;
       if (seconds != null) playedSeconds.current = seconds;
       const next = youTubePlayerState(e.data);
       if (next) setState(next);
+      else if (movedOn) setState((was) => (was === "loading" ? "playing" : was));
     };
     window.addEventListener("message", onMessage);
     return () => window.removeEventListener("message", onMessage);
   }, [started]);
+
+  // The player says what it is doing only once it has heard that somebody is listening, and a
+  // message sent before its script is ready is lost (on a phone the Play button then stayed over
+  // a playing video). So it is told again until it has answered.
+  useEffect(() => {
+    if (!started || state !== "loading" || !videoId) return;
+    const again = window.setInterval(() => {
+      frame.current?.contentWindow?.postMessage(JSON.stringify({ event: "listening", id: videoId }), "*");
+    }, LISTEN_AGAIN_MS);
+    return () => window.clearInterval(again);
+  }, [started, state, videoId, full]);
 
   if (!url || !videoId) return null;
 
@@ -167,7 +188,10 @@ export function ExerciseVideoPlayer({
             )}
             <button
               type="button"
-              onClick={() => setFullChosen(!full)}
+              onClick={() => {
+                setFullChosen(!full);
+                setTurnedByButton(!full && !heldSideways);
+              }}
               aria-label={full ? t("Leave full screen") : t("Full screen")}
               className={`absolute flex h-9 w-9 items-center justify-center rounded-full bg-black/70 text-white ${full ? "right-[max(0.5rem,env(safe-area-inset-right))] top-[max(0.5rem,env(safe-area-inset-top))]" : "right-2 top-2"}`}
             >

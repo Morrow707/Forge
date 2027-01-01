@@ -9949,3 +9949,29 @@ knows Smith Machine, Safety Squat Bar, Flywheel, GHD, Stability Ball, Slider, Hu
   message asks: `npm audit` now reports 0 advisories on both trees (neither the braces nor the picomatch advisory is
   listed against the installed versions any more), so both entries were removed and the list is empty. If either
   comes back the audit fails on it by name. A red step 9 whose log reads "allowlist entry ... expired" is this.
+- **2026-12-31, NIGHT: 424 MORE FORGE PROGRAMS (UNPOSTED), AND A DEMO VIDEO FIX.** Scott: "pre mid and post for
+  the other sports ... single days, multi days, chest days, leg days, full body days, accessory days, dumbbell only
+  workouts, barbell only workouts, kb only workouts, beginner intermediate and advanced for all of them ... upper body
+  (20 minutes) upper body 45 minutes, upper body 60 minutes ... I want Olympic lifts in there too." All are files in
+  `server/seed-data/season-programs/`, created once by name on deploy and UNPOSTED until an admin posts each one.
+  (1) **334 general ones, written by `scripts/generate-general-programs.mjs`** (hand-written exercise pools per
+  movement and level; run it again after changing a pool; `the-general-programs-cover-every-level.test.ts` fails when
+  the committed files differ from what it writes): 13 body-area days and 5 one-piece-of-equipment kits (dumbbell,
+  barbell, kettlebell, bodyweight, bands; full, upper, lower) in three levels and three lengths, named like
+  "Upper Body (Beginner, 20 min)" and "Dumbbell Only Full Body (Advanced, 60 min)"; Snatch Day, Clean and Jerk Day,
+  conditioning, speed, jump, circuit and finisher days; and 49 multi-week programs (splits, Build Muscle, Get Stronger,
+  Powerlifting, Olympic Weightlifting, 30-Day Challenge, one per kit, First 8 Weeks, Test Week, Back From Time Off,
+  Deload Week). (2) **90 sport programs for 18 sport families** (group-e to group-j: off-, pre-, in- and post-season
+  and a competition-day warm-up each), covering the signup sports that had none. Each program's audience line names
+  its member sports, which is how a search for "skiing" or "judo" finds it. They have no web page yet
+  (`SEASON_SPORTS_WITHOUT_A_PAGE` in shared/public-sport-defs.ts): a sport page links every drill to an exercise
+  page, and the public exercise pages cover the original library only. The programs may use ExLib exercises (seeded
+  before them). Not built: a level tag on programs (the level is in the name), the level question, the "Start here"
+  row, and the Workout Picker in the app (a prototype is an artifact:
+  https://claude.ai/artifact/5QQoxyQCt9GPcxp6Cko1vK, source in the session scratchpad only). Checked: names against
+  the library, the real seed on a local database (424 created, none skipped), search by member sport. Nobody has
+  trained a session from them. (3) **Demo video:** the Play button stayed over a playing video on the phone because
+  the player was told once that the page was listening, before its script was ready; the player page and the app now
+  tell it again until it answers, and a moving clock counts as playing. The full screen button now turns the screen
+  itself (`useVideoLandscape`), for a phone with its rotation lock on. Server half is live on deploy; the button's
+  turn needs a build. Not run on a phone.

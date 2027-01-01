@@ -31,6 +31,20 @@ describe("a demo video on the phone", () => {
     expect(player).toContain("createPortal(player, document.body)");
   });
 
+  it("turns the screen itself from the full screen button, for a phone with its rotation lock on", () => {
+    const player = code("client/src/components/exercise-video-player.tsx");
+    expect(player).toContain("useVideoLandscape(started && turnedByButton)");
+    expect(player).toContain("setTurnedByButton(!full && !heldSideways)");
+  });
+
+  it("tells the player again that somebody is listening until it answers, on the page and in the frame", () => {
+    const player = code("client/src/components/exercise-video-player.tsx");
+    expect(player).toMatch(/state !== "loading"[\s\S]{0,200}setInterval/);
+    const page = code("server/youtube-embed.ts");
+    expect(page).toContain('"event":"listening"');
+    expect(page).toContain("if (heard || tries > ${LISTEN_TRIES}) return clearInterval(asking);");
+  });
+
   it("is allowed to turn by the iPhone app only while a demo plays, and is put back upright after", () => {
     const plugin = code("ios/App/App/AppIconPlugin.swift");
     expect(plugin).toMatch(/CAPPluginMethod\(name: "setVideoFreeRotate"/);

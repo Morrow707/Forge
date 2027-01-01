@@ -1,0 +1,6903 @@
+{
+ "group": "group-g",
+ "programs": [
+  {
+   "name": "Racquet and Paddle Sports Off-Season",
+   "sport": "Racquet and Paddle Sports",
+   "seasonPhase": "off_season",
+   "purposes": [],
+   "positions": [],
+   "joints": [
+    "shoulder",
+    "elbow",
+    "wrist",
+    "knee",
+    "ankle"
+   ],
+   "weeks": 8,
+   "daysPerWeek": 3,
+   "audience": "For badminton, pickleball, racquetball, squash and table tennis players, singles and doubles. Load a lift once the athlete can hold the weight and do the lift correctly and safely.",
+   "note": "Eight weeks in two 4-week blocks. Block 1 builds muscle and work capacity with moderate loads for 8-12 reps; block 2 builds basic strength with heavier loads for 3-6 reps. Weeks 4 and 8 are lighter: drop one set from every exercise and take a little weight off the bar. Racquet and paddle sports are repeated lunges, side steps and fast swings, so every week trains the lunge and lateral push, trunk rotation and a shoulder-friendly press, and each day ends with care work for the hitting shoulder, the forearm and wrist, the low back or the ankles.",
+   "blocks": [
+    {
+     "name": "Block 1: Muscle and work capacity",
+     "weeks": [
+      1,
+      2,
+      3,
+      4
+     ],
+     "lighterWeek": 4,
+     "days": [
+      {
+       "title": "Day 1: Lower",
+       "focus": "Lunge strength and lateral push",
+       "warmup": [
+        {
+         "exercise": "Jump Rope",
+         "sets": 1,
+         "reps": null,
+         "seconds": 120,
+         "note": "Raise: easy rhythm"
+        },
+        {
+         "exercise": "Lateral Shuffle",
+         "sets": 2,
+         "reps": null,
+         "seconds": 20,
+         "note": "Raise: both directions"
+        },
+        {
+         "exercise": "Carioca",
+         "sets": 2,
+         "reps": null,
+         "seconds": 20,
+         "note": "Raise"
+        },
+        {
+         "exercise": "World's Greatest Stretch",
+         "sets": 1,
+         "reps": "4 each side",
+         "seconds": null,
+         "note": "Mobilize"
+        },
+        {
+         "exercise": "Quadruped Thoracic Rotation",
+         "sets": 1,
+         "reps": "6 each side",
+         "seconds": null,
+         "note": "Mobilize"
+        },
+        {
+         "exercise": "Quadruped Wrist Rocks",
+         "sets": 1,
+         "reps": "8",
+         "seconds": null,
+         "note": "Mobilize the wrists and forearms"
+        },
+        {
+         "exercise": "Band Pull-Apart",
+         "sets": 2,
+         "reps": "12",
+         "seconds": null,
+         "note": "Activate"
+        },
+        {
+         "exercise": "Lateral Hop and Stick",
+         "sets": 2,
+         "reps": "4 each side",
+         "seconds": null,
+         "note": "Landing technique: the recovery step after a wide ball"
+        },
+        {
+         "exercise": "Lunge Deceleration",
+         "sets": 2,
+         "reps": "4 each side",
+         "seconds": null,
+         "note": "Lunge technique: stop under control, knee over the foot"
+        },
+        {
+         "exercise": "Squat Jump to Stick",
+         "sets": 2,
+         "reps": "3",
+         "seconds": null,
+         "note": "Potentiate"
+        }
+       ],
+       "exercises": [
+        {
+         "exercise": "Lateral Bound",
+         "sets": 3,
+         "reps": "5 each side",
+         "load": "Bodyweight",
+         "rest": "2 min",
+         "note": "Stick each landing",
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Countermovement Jump",
+         "sets": 3,
+         "reps": "5",
+         "load": "Bodyweight",
+         "rest": "2 min",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Goblet Squat",
+         "sets": 3,
+         "reps": "10",
+         "load": "RPE 7",
+         "rest": "90 s",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Forward Lunge",
+         "sets": 3,
+         "reps": "8 each side",
+         "load": "RPE 7",
+         "rest": "90 s",
+         "note": "Long step, push back to the start, as on court",
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Lateral Lunge",
+         "sets": 3,
+         "reps": "8 each side",
+         "load": "RPE 7",
+         "rest": "90 s",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Single-Leg Romanian Deadlift",
+         "sets": 3,
+         "reps": "8 each side",
+         "load": "RPE 7",
+         "rest": "90 s",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Single-Leg Calf Raise",
+         "sets": 3,
+         "reps": "12 each side",
+         "load": "Bodyweight",
+         "rest": "60 s",
+         "note": null,
+         "supersetWithNext": false
+        }
+       ],
+       "care": [
+        {
+         "exercise": "Single-Leg Balance on Foam or Wobble Board",
+         "sets": 2,
+         "reps": "30 s each side",
+         "load": "Bodyweight",
+         "rest": "30 s"
+        },
+        {
+         "exercise": "Biering-Sorensen Hold",
+         "sets": 2,
+         "reps": "20-30 s",
+         "load": "Bodyweight",
+         "rest": "45 s"
+        },
+        {
+         "exercise": "Eccentric Wrist Extension",
+         "sets": 2,
+         "reps": "12 each side",
+         "load": "Light dumbbell",
+         "rest": "45 s"
+        }
+       ],
+       "skillNotes": "On court: build weekly playing time back up in small steps over about 4 weeks; avoid sudden jumps in hours or in the number of matches."
+      },
+      {
+       "title": "Day 2: Upper and rotation",
+       "focus": "Rotational power, pull, shoulder-friendly press",
+       "warmup": [
+        {
+         "exercise": "Jump Rope",
+         "sets": 1,
+         "reps": null,
+         "seconds": 120,
+         "note": "Raise: easy rhythm"
+        },
+        {
+         "exercise": "Lateral Shuffle",
+         "sets": 2,
+         "reps": null,
+         "seconds": 20,
+         "note": "Raise: both directions"
+        },
+        {
+         "exercise": "Carioca",
+         "sets": 2,
+         "reps": null,
+         "seconds": 20,
+         "note": "Raise"
+        },
+        {
+         "exercise": "World's Greatest Stretch",
+         "sets": 1,
+         "reps": "4 each side",
+         "seconds": null,
+         "note": "Mobilize"
+        },
+        {
+         "exercise": "Quadruped Thoracic Rotation",
+         "sets": 1,
+         "reps": "6 each side",
+         "seconds": null,
+         "note": "Mobilize"
+        },
+        {
+         "exercise": "Quadruped Wrist Rocks",
+         "sets": 1,
+         "reps": "8",
+         "seconds": null,
+         "note": "Mobilize the wrists and forearms"
+        },
+        {
+         "exercise": "Band Pull-Apart",
+         "sets": 2,
+         "reps": "12",
+         "seconds": null,
+         "note": "Activate"
+        },
+        {
+         "exercise": "Arm Circles and Band Throwing Prep",
+         "sets": 1,
+         "reps": null,
+         "seconds": 60,
+         "note": "Mobilize the hitting shoulder"
+        },
+        {
+         "exercise": "Band External Rotation",
+         "sets": 2,
+         "reps": "10 each side",
+         "seconds": null,
+         "note": "Activate"
+        },
+        {
+         "exercise": "Med Ball Chest Pass",
+         "sets": 2,
+         "reps": "4",
+         "seconds": null,
+         "note": "Potentiate: light ball, fast"
+        }
+       ],
+       "exercises": [
+        {
+         "exercise": "Medicine Ball Rotational Throw",
+         "sets": 3,
+         "reps": "5 each side",
+         "load": "Light ball",
+         "rest": "2 min",
+         "note": "Forehand and backhand sides",
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Single-Arm Landmine Press",
+         "sets": 3,
+         "reps": "10 each side",
+         "load": "RPE 7",
+         "rest": "90 s",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Single-Arm Dumbbell Row",
+         "sets": 3,
+         "reps": "10 each side",
+         "load": "RPE 7",
+         "rest": "90 s",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Push-Up",
+         "sets": 3,
+         "reps": "12",
+         "load": "Bodyweight",
+         "rest": "60 s",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Inverted Row",
+         "sets": 3,
+         "reps": "10",
+         "load": "Bodyweight",
+         "rest": "60 s",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Cable Woodchop",
+         "sets": 3,
+         "reps": "10 each side",
+         "load": "RPE 7",
+         "rest": "60 s",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Face Pull",
+         "sets": 3,
+         "reps": "12",
+         "load": "RPE 7",
+         "rest": "60 s",
+         "note": null,
+         "supersetWithNext": false
+        }
+       ],
+       "care": [
+        {
+         "exercise": "90/90 Band External Rotation",
+         "sets": 2,
+         "reps": "12 each side",
+         "load": "Light band",
+         "rest": "45 s"
+        },
+        {
+         "exercise": "Forearm Pronation and Supination",
+         "sets": 2,
+         "reps": "12 each side",
+         "load": "Light dumbbell or hammer",
+         "rest": "45 s"
+        },
+        {
+         "exercise": "Sleeper Stretch",
+         "sets": 2,
+         "reps": "20 s each side",
+         "load": "Bodyweight",
+         "rest": "30 s"
+        }
+       ],
+       "skillNotes": null
+      },
+      {
+       "title": "Day 3: Full body",
+       "focus": "Hinge, step-up, trunk",
+       "warmup": [
+        {
+         "exercise": "Jump Rope",
+         "sets": 1,
+         "reps": null,
+         "seconds": 120,
+         "note": "Raise: easy rhythm"
+        },
+        {
+         "exercise": "Lateral Shuffle",
+         "sets": 2,
+         "reps": null,
+         "seconds": 20,
+         "note": "Raise: both directions"
+        },
+        {
+         "exercise": "Carioca",
+         "sets": 2,
+         "reps": null,
+         "seconds": 20,
+         "note": "Raise"
+        },
+        {
+         "exercise": "World's Greatest Stretch",
+         "sets": 1,
+         "reps": "4 each side",
+         "seconds": null,
+         "note": "Mobilize"
+        },
+        {
+         "exercise": "Quadruped Thoracic Rotation",
+         "sets": 1,
+         "reps": "6 each side",
+         "seconds": null,
+         "note": "Mobilize"
+        },
+        {
+         "exercise": "Quadruped Wrist Rocks",
+         "sets": 1,
+         "reps": "8",
+         "seconds": null,
+         "note": "Mobilize the wrists and forearms"
+        },
+        {
+         "exercise": "Band Pull-Apart",
+         "sets": 2,
+         "reps": "12",
+         "seconds": null,
+         "note": "Activate"
+        },
+        {
+         "exercise": "Glute Bridge",
+         "sets": 2,
+         "reps": "10",
+         "seconds": null,
+         "note": "Activate"
+        },
+        {
+         "exercise": "Split Step to Lateral Start",
+         "sets": 2,
+         "reps": "3 each side",
+         "seconds": null,
+         "note": "Rehearse the split step and first move"
+        },
+        {
+         "exercise": "Squat Jump to Stick",
+         "sets": 2,
+         "reps": "3",
+         "seconds": null,
+         "note": "Potentiate"
+        }
+       ],
+       "exercises": [
+        {
+         "exercise": "Kettlebell Swing",
+         "sets": 4,
+         "reps": "8",
+         "load": "RPE 7",
+         "rest": "2 min",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Lateral Hurdle Hop",
+         "sets": 3,
+         "reps": "6",
+         "load": "Bodyweight",
+         "rest": "2 min",
+         "note": "Low hurdles, quick and quiet contacts",
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Hex Bar Deadlift",
+         "sets": 3,
+         "reps": "8",
+         "load": "Moderate, 2-3 reps in reserve",
+         "rest": "90 s",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Dumbbell Box Step-Up",
+         "sets": 3,
+         "reps": "8 each side",
+         "load": "RPE 7",
+         "rest": "90 s",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Lat Pulldown",
+         "sets": 3,
+         "reps": "10",
+         "load": "RPE 7",
+         "rest": "90 s",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Pallof Press",
+         "sets": 3,
+         "reps": "10 each side",
+         "load": "RPE 7",
+         "rest": "45 s",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Side Plank",
+         "sets": 3,
+         "reps": "20 s each side",
+         "load": "Bodyweight",
+         "rest": "30 s",
+         "note": null,
+         "supersetWithNext": false
+        }
+       ],
+       "care": [
+        {
+         "exercise": "Single-Leg Calf Raise",
+         "sets": 2,
+         "reps": "12 each side",
+         "load": "Bodyweight",
+         "rest": "45 s"
+        },
+        {
+         "exercise": "Eccentric Wrist Extension",
+         "sets": 2,
+         "reps": "12 each side",
+         "load": "Light dumbbell",
+         "rest": "45 s"
+        },
+        {
+         "exercise": "Side Plank",
+         "sets": 2,
+         "reps": "20 s each side",
+         "load": "Bodyweight",
+         "rest": "30 s"
+        }
+       ],
+       "skillNotes": null
+      }
+     ]
+    },
+    {
+     "name": "Block 2: Basic strength",
+     "weeks": [
+      5,
+      6,
+      7,
+      8
+     ],
+     "lighterWeek": 8,
+     "days": [
+      {
+       "title": "Day 1: Lower",
+       "focus": "Lateral power and heavier squat",
+       "warmup": [
+        {
+         "exercise": "Jump Rope",
+         "sets": 1,
+         "reps": null,
+         "seconds": 120,
+         "note": "Raise: easy rhythm"
+        },
+        {
+         "exercise": "Lateral Shuffle",
+         "sets": 2,
+         "reps": null,
+         "seconds": 20,
+         "note": "Raise: both directions"
+        },
+        {
+         "exercise": "Carioca",
+         "sets": 2,
+         "reps": null,
+         "seconds": 20,
+         "note": "Raise"
+        },
+        {
+         "exercise": "World's Greatest Stretch",
+         "sets": 1,
+         "reps": "4 each side",
+         "seconds": null,
+         "note": "Mobilize"
+        },
+        {
+         "exercise": "Quadruped Thoracic Rotation",
+         "sets": 1,
+         "reps": "6 each side",
+         "seconds": null,
+         "note": "Mobilize"
+        },
+        {
+         "exercise": "Quadruped Wrist Rocks",
+         "sets": 1,
+         "reps": "8",
+         "seconds": null,
+         "note": "Mobilize the wrists and forearms"
+        },
+        {
+         "exercise": "Band Pull-Apart",
+         "sets": 2,
+         "reps": "12",
+         "seconds": null,
+         "note": "Activate"
+        },
+        {
+         "exercise": "Lateral Hop and Stick",
+         "sets": 2,
+         "reps": "4 each side",
+         "seconds": null,
+         "note": "Landing technique: the recovery step after a wide ball"
+        },
+        {
+         "exercise": "Lunge Deceleration",
+         "sets": 2,
+         "reps": "4 each side",
+         "seconds": null,
+         "note": "Lunge technique: stop under control, knee over the foot"
+        },
+        {
+         "exercise": "Squat Jump to Stick",
+         "sets": 2,
+         "reps": "3",
+         "seconds": null,
+         "note": "Potentiate"
+        }
+       ],
+       "exercises": [
+        {
+         "exercise": "Lateral Bound",
+         "sets": 3,
+         "reps": "4 each side",
+         "load": "Bodyweight",
+         "rest": "2 min",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Split Squat Jump",
+         "sets": 3,
+         "reps": "4 each side",
+         "load": "Bodyweight",
+         "rest": "2 min",
+         "note": "Land soft and balanced",
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Front Squat",
+         "sets": 4,
+         "reps": "5",
+         "load": "Heavy, 1-2 reps in reserve",
+         "rest": "3 min",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Bulgarian Split Squat",
+         "sets": 3,
+         "reps": "6 each side",
+         "load": "RPE 8",
+         "rest": "2 min",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Romanian Deadlift",
+         "sets": 3,
+         "reps": "6",
+         "load": "RPE 8",
+         "rest": "2 min",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Single-Leg Calf Raise",
+         "sets": 3,
+         "reps": "10 each side",
+         "load": "RPE 8",
+         "rest": "60 s",
+         "note": null,
+         "supersetWithNext": false
+        }
+       ],
+       "care": [
+        {
+         "exercise": "Single-Leg Balance on Foam or Wobble Board",
+         "sets": 2,
+         "reps": "30 s each side",
+         "load": "Bodyweight",
+         "rest": "30 s"
+        },
+        {
+         "exercise": "Biering-Sorensen Hold",
+         "sets": 2,
+         "reps": "20-30 s",
+         "load": "Bodyweight",
+         "rest": "45 s"
+        },
+        {
+         "exercise": "Eccentric Wrist Extension",
+         "sets": 2,
+         "reps": "12 each side",
+         "load": "Light dumbbell",
+         "rest": "45 s"
+        }
+       ],
+       "skillNotes": "On court: build weekly playing time back up in small steps over about 4 weeks; avoid sudden jumps in hours or in the number of matches."
+      },
+      {
+       "title": "Day 2: Upper and rotation",
+       "focus": "Rotational power and heavier pull",
+       "warmup": [
+        {
+         "exercise": "Jump Rope",
+         "sets": 1,
+         "reps": null,
+         "seconds": 120,
+         "note": "Raise: easy rhythm"
+        },
+        {
+         "exercise": "Lateral Shuffle",
+         "sets": 2,
+         "reps": null,
+         "seconds": 20,
+         "note": "Raise: both directions"
+        },
+        {
+         "exercise": "Carioca",
+         "sets": 2,
+         "reps": null,
+         "seconds": 20,
+         "note": "Raise"
+        },
+        {
+         "exercise": "World's Greatest Stretch",
+         "sets": 1,
+         "reps": "4 each side",
+         "seconds": null,
+         "note": "Mobilize"
+        },
+        {
+         "exercise": "Quadruped Thoracic Rotation",
+         "sets": 1,
+         "reps": "6 each side",
+         "seconds": null,
+         "note": "Mobilize"
+        },
+        {
+         "exercise": "Quadruped Wrist Rocks",
+         "sets": 1,
+         "reps": "8",
+         "seconds": null,
+         "note": "Mobilize the wrists and forearms"
+        },
+        {
+         "exercise": "Band Pull-Apart",
+         "sets": 2,
+         "reps": "12",
+         "seconds": null,
+         "note": "Activate"
+        },
+        {
+         "exercise": "Arm Circles and Band Throwing Prep",
+         "sets": 1,
+         "reps": null,
+         "seconds": 60,
+         "note": "Mobilize the hitting shoulder"
+        },
+        {
+         "exercise": "Band External Rotation",
+         "sets": 2,
+         "reps": "10 each side",
+         "seconds": null,
+         "note": "Activate"
+        },
+        {
+         "exercise": "Med Ball Chest Pass",
+         "sets": 2,
+         "reps": "4",
+         "seconds": null,
+         "note": "Potentiate: light ball, fast"
+        }
+       ],
+       "exercises": [
+        {
+         "exercise": "Medicine Ball Rotational Throw",
+         "sets": 4,
+         "reps": "4 each side",
+         "load": "Light ball",
+         "rest": "2 min",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Single-Arm Landmine Press",
+         "sets": 3,
+         "reps": "6 each side",
+         "load": "RPE 8",
+         "rest": "2 min",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Pull-Up",
+         "sets": 4,
+         "reps": "5",
+         "load": "RPE 8",
+         "rest": "2 min",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Dumbbell Bench Press",
+         "sets": 3,
+         "reps": "6",
+         "load": "RPE 8",
+         "rest": "2 min",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Landmine Rotation",
+         "sets": 3,
+         "reps": "8 each side",
+         "load": "RPE 7",
+         "rest": "60 s",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Face Pull",
+         "sets": 3,
+         "reps": "12",
+         "load": "RPE 7",
+         "rest": "60 s",
+         "note": null,
+         "supersetWithNext": false
+        }
+       ],
+       "care": [
+        {
+         "exercise": "90/90 Band External Rotation",
+         "sets": 2,
+         "reps": "12 each side",
+         "load": "Light band",
+         "rest": "45 s"
+        },
+        {
+         "exercise": "Forearm Pronation and Supination",
+         "sets": 2,
+         "reps": "12 each side",
+         "load": "Light dumbbell or hammer",
+         "rest": "45 s"
+        },
+        {
+         "exercise": "Sleeper Stretch",
+         "sets": 2,
+         "reps": "20 s each side",
+         "load": "Bodyweight",
+         "rest": "30 s"
+        }
+       ],
+       "skillNotes": null
+      },
+      {
+       "title": "Day 3: Full body",
+       "focus": "Heavy pull and single-leg strength",
+       "warmup": [
+        {
+         "exercise": "Jump Rope",
+         "sets": 1,
+         "reps": null,
+         "seconds": 120,
+         "note": "Raise: easy rhythm"
+        },
+        {
+         "exercise": "Lateral Shuffle",
+         "sets": 2,
+         "reps": null,
+         "seconds": 20,
+         "note": "Raise: both directions"
+        },
+        {
+         "exercise": "Carioca",
+         "sets": 2,
+         "reps": null,
+         "seconds": 20,
+         "note": "Raise"
+        },
+        {
+         "exercise": "World's Greatest Stretch",
+         "sets": 1,
+         "reps": "4 each side",
+         "seconds": null,
+         "note": "Mobilize"
+        },
+        {
+         "exercise": "Quadruped Thoracic Rotation",
+         "sets": 1,
+         "reps": "6 each side",
+         "seconds": null,
+         "note": "Mobilize"
+        },
+        {
+         "exercise": "Quadruped Wrist Rocks",
+         "sets": 1,
+         "reps": "8",
+         "seconds": null,
+         "note": "Mobilize the wrists and forearms"
+        },
+        {
+         "exercise": "Band Pull-Apart",
+         "sets": 2,
+         "reps": "12",
+         "seconds": null,
+         "note": "Activate"
+        },
+        {
+         "exercise": "Glute Bridge",
+         "sets": 2,
+         "reps": "10",
+         "seconds": null,
+         "note": "Activate"
+        },
+        {
+         "exercise": "Split Step to Lateral Start",
+         "sets": 2,
+         "reps": "3 each side",
+         "seconds": null,
+         "note": "Rehearse the split step and first move"
+        },
+        {
+         "exercise": "Squat Jump to Stick",
+         "sets": 2,
+         "reps": "3",
+         "seconds": null,
+         "note": "Potentiate"
+        }
+       ],
+       "exercises": [
+        {
+         "exercise": "Kettlebell Swing",
+         "sets": 4,
+         "reps": "6",
+         "load": "RPE 8",
+         "rest": "2 min",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Lateral Hurdle Hop",
+         "sets": 4,
+         "reps": "6",
+         "load": "Bodyweight",
+         "rest": "2 min",
+         "note": "Low hurdles, quick and quiet contacts",
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Hex Bar Deadlift",
+         "sets": 4,
+         "reps": "4",
+         "load": "Heavy, 1-2 reps in reserve",
+         "rest": "3 min",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Lateral Lunge",
+         "sets": 3,
+         "reps": "6 each side",
+         "load": "RPE 8",
+         "rest": "2 min",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Single-Arm Dumbbell Row",
+         "sets": 3,
+         "reps": "6 each side",
+         "load": "RPE 8",
+         "rest": "90 s",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Pallof Press",
+         "sets": 3,
+         "reps": "8 each side",
+         "load": "RPE 7",
+         "rest": "45 s",
+         "note": null,
+         "supersetWithNext": false
+        }
+       ],
+       "care": [
+        {
+         "exercise": "Single-Leg Calf Raise",
+         "sets": 2,
+         "reps": "12 each side",
+         "load": "Bodyweight",
+         "rest": "45 s"
+        },
+        {
+         "exercise": "Eccentric Wrist Extension",
+         "sets": 2,
+         "reps": "12 each side",
+         "load": "Light dumbbell",
+         "rest": "45 s"
+        },
+        {
+         "exercise": "Side Plank",
+         "sets": 2,
+         "reps": "20 s each side",
+         "load": "Bodyweight",
+         "rest": "30 s"
+        }
+       ],
+       "skillNotes": null
+      }
+     ]
+    }
+   ],
+   "positionLayers": {},
+   "girlsTeam": null,
+   "postSeason": null,
+   "evidence": []
+  },
+  {
+   "name": "Racquet and Paddle Sports Pre-Season",
+   "sport": "Racquet and Paddle Sports",
+   "seasonPhase": "pre_season",
+   "purposes": [],
+   "positions": [],
+   "joints": [
+    "shoulder",
+    "elbow",
+    "wrist",
+    "knee",
+    "ankle"
+   ],
+   "weeks": 4,
+   "daysPerWeek": 3,
+   "audience": "For badminton, pickleball, racquetball, squash and table tennis players, singles and doubles. Load a lift once the athlete can hold the weight and do the lift correctly and safely.",
+   "note": "Four weeks of strength and power before the season: jumps, bounds and throws done fast and fresh, then a few heavy sets with full rest. Week 4 is lighter: drop one set from every exercise and take a little weight off the bar. The first step, the lunge and the swing all depend on power, so the fast work comes first in every session. Build court hours up over about four weeks rather than all at once.",
+   "blocks": [
+    {
+     "name": "Pre-season: Strength and power",
+     "weeks": [
+      1,
+      2,
+      3,
+      4
+     ],
+     "lighterWeek": 4,
+     "days": [
+      {
+       "title": "Day 1: Lower power",
+       "focus": "Lateral and vertical power, heavy squat",
+       "warmup": [
+        {
+         "exercise": "Jump Rope",
+         "sets": 1,
+         "reps": null,
+         "seconds": 120,
+         "note": "Raise: easy rhythm"
+        },
+        {
+         "exercise": "Lateral Shuffle",
+         "sets": 2,
+         "reps": null,
+         "seconds": 20,
+         "note": "Raise: both directions"
+        },
+        {
+         "exercise": "Carioca",
+         "sets": 2,
+         "reps": null,
+         "seconds": 20,
+         "note": "Raise"
+        },
+        {
+         "exercise": "World's Greatest Stretch",
+         "sets": 1,
+         "reps": "4 each side",
+         "seconds": null,
+         "note": "Mobilize"
+        },
+        {
+         "exercise": "Quadruped Thoracic Rotation",
+         "sets": 1,
+         "reps": "6 each side",
+         "seconds": null,
+         "note": "Mobilize"
+        },
+        {
+         "exercise": "Quadruped Wrist Rocks",
+         "sets": 1,
+         "reps": "8",
+         "seconds": null,
+         "note": "Mobilize the wrists and forearms"
+        },
+        {
+         "exercise": "Band Pull-Apart",
+         "sets": 2,
+         "reps": "12",
+         "seconds": null,
+         "note": "Activate"
+        },
+        {
+         "exercise": "Lateral Hop and Stick",
+         "sets": 2,
+         "reps": "4 each side",
+         "seconds": null,
+         "note": "Landing technique: the recovery step after a wide ball"
+        },
+        {
+         "exercise": "Lunge Deceleration",
+         "sets": 2,
+         "reps": "4 each side",
+         "seconds": null,
+         "note": "Lunge technique: stop under control, knee over the foot"
+        },
+        {
+         "exercise": "Squat Jump to Stick",
+         "sets": 2,
+         "reps": "3",
+         "seconds": null,
+         "note": "Potentiate"
+        }
+       ],
+       "exercises": [
+        {
+         "exercise": "Lateral Bound",
+         "sets": 3,
+         "reps": "3 each side",
+         "load": "Bodyweight",
+         "rest": "2 min",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Countermovement Jump",
+         "sets": 3,
+         "reps": "4",
+         "load": "Bodyweight",
+         "rest": "2 min",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Split Step to Lateral Start",
+         "sets": 3,
+         "reps": "3 each side",
+         "load": "Bodyweight",
+         "rest": "90 s",
+         "note": "Split step, then two fast steps",
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Front Squat",
+         "sets": 4,
+         "reps": "3",
+         "load": "Heavy, 1-2 reps in reserve",
+         "rest": "3 min",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Lateral Lunge",
+         "sets": 3,
+         "reps": "5 each side",
+         "load": "RPE 8",
+         "rest": "2 min",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Single-Leg Calf Raise",
+         "sets": 2,
+         "reps": "10 each side",
+         "load": "RPE 8",
+         "rest": "60 s",
+         "note": null,
+         "supersetWithNext": false
+        }
+       ],
+       "care": [
+        {
+         "exercise": "Single-Leg Balance on Foam or Wobble Board",
+         "sets": 2,
+         "reps": "30 s each side",
+         "load": "Bodyweight",
+         "rest": "30 s"
+        },
+        {
+         "exercise": "Biering-Sorensen Hold",
+         "sets": 2,
+         "reps": "20-30 s",
+         "load": "Bodyweight",
+         "rest": "45 s"
+        },
+        {
+         "exercise": "Eccentric Wrist Extension",
+         "sets": 2,
+         "reps": "12 each side",
+         "load": "Light dumbbell",
+         "rest": "45 s"
+        }
+       ],
+       "skillNotes": "On court: build weekly playing time back up in small steps over about 4 weeks; avoid sudden jumps in hours or in the number of matches."
+      },
+      {
+       "title": "Day 2: Upper and rotation",
+       "focus": "Fast throws, press, pull",
+       "warmup": [
+        {
+         "exercise": "Jump Rope",
+         "sets": 1,
+         "reps": null,
+         "seconds": 120,
+         "note": "Raise: easy rhythm"
+        },
+        {
+         "exercise": "Lateral Shuffle",
+         "sets": 2,
+         "reps": null,
+         "seconds": 20,
+         "note": "Raise: both directions"
+        },
+        {
+         "exercise": "Carioca",
+         "sets": 2,
+         "reps": null,
+         "seconds": 20,
+         "note": "Raise"
+        },
+        {
+         "exercise": "World's Greatest Stretch",
+         "sets": 1,
+         "reps": "4 each side",
+         "seconds": null,
+         "note": "Mobilize"
+        },
+        {
+         "exercise": "Quadruped Thoracic Rotation",
+         "sets": 1,
+         "reps": "6 each side",
+         "seconds": null,
+         "note": "Mobilize"
+        },
+        {
+         "exercise": "Quadruped Wrist Rocks",
+         "sets": 1,
+         "reps": "8",
+         "seconds": null,
+         "note": "Mobilize the wrists and forearms"
+        },
+        {
+         "exercise": "Band Pull-Apart",
+         "sets": 2,
+         "reps": "12",
+         "seconds": null,
+         "note": "Activate"
+        },
+        {
+         "exercise": "Arm Circles and Band Throwing Prep",
+         "sets": 1,
+         "reps": null,
+         "seconds": 60,
+         "note": "Mobilize the hitting shoulder"
+        },
+        {
+         "exercise": "Band External Rotation",
+         "sets": 2,
+         "reps": "10 each side",
+         "seconds": null,
+         "note": "Activate"
+        },
+        {
+         "exercise": "Med Ball Chest Pass",
+         "sets": 2,
+         "reps": "4",
+         "seconds": null,
+         "note": "Potentiate: light ball, fast"
+        }
+       ],
+       "exercises": [
+        {
+         "exercise": "Medicine Ball Rotational Throw",
+         "sets": 4,
+         "reps": "4 each side",
+         "load": "Light ball",
+         "rest": "2 min",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Med Ball Overhead Throw",
+         "sets": 3,
+         "reps": "4",
+         "load": "Light ball",
+         "rest": "2 min",
+         "note": "Smash and overhead pattern",
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Single-Arm Landmine Press",
+         "sets": 3,
+         "reps": "5 each side",
+         "load": "RPE 8",
+         "rest": "2 min",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Pull-Up",
+         "sets": 3,
+         "reps": "5",
+         "load": "RPE 8",
+         "rest": "2 min",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Single-Arm Dumbbell Row",
+         "sets": 3,
+         "reps": "6 each side",
+         "load": "RPE 8",
+         "rest": "90 s",
+         "note": null,
+         "supersetWithNext": false
+        }
+       ],
+       "care": [
+        {
+         "exercise": "90/90 Band External Rotation",
+         "sets": 2,
+         "reps": "12 each side",
+         "load": "Light band",
+         "rest": "45 s"
+        },
+        {
+         "exercise": "Forearm Pronation and Supination",
+         "sets": 2,
+         "reps": "12 each side",
+         "load": "Light dumbbell or hammer",
+         "rest": "45 s"
+        },
+        {
+         "exercise": "Sleeper Stretch",
+         "sets": 2,
+         "reps": "20 s each side",
+         "load": "Bodyweight",
+         "rest": "30 s"
+        }
+       ],
+       "skillNotes": null
+      },
+      {
+       "title": "Day 3: Speed-strength",
+       "focus": "Fast hinge, heavy pull, court movement",
+       "warmup": [
+        {
+         "exercise": "Jump Rope",
+         "sets": 1,
+         "reps": null,
+         "seconds": 120,
+         "note": "Raise: easy rhythm"
+        },
+        {
+         "exercise": "Lateral Shuffle",
+         "sets": 2,
+         "reps": null,
+         "seconds": 20,
+         "note": "Raise: both directions"
+        },
+        {
+         "exercise": "Carioca",
+         "sets": 2,
+         "reps": null,
+         "seconds": 20,
+         "note": "Raise"
+        },
+        {
+         "exercise": "World's Greatest Stretch",
+         "sets": 1,
+         "reps": "4 each side",
+         "seconds": null,
+         "note": "Mobilize"
+        },
+        {
+         "exercise": "Quadruped Thoracic Rotation",
+         "sets": 1,
+         "reps": "6 each side",
+         "seconds": null,
+         "note": "Mobilize"
+        },
+        {
+         "exercise": "Quadruped Wrist Rocks",
+         "sets": 1,
+         "reps": "8",
+         "seconds": null,
+         "note": "Mobilize the wrists and forearms"
+        },
+        {
+         "exercise": "Band Pull-Apart",
+         "sets": 2,
+         "reps": "12",
+         "seconds": null,
+         "note": "Activate"
+        },
+        {
+         "exercise": "Glute Bridge",
+         "sets": 2,
+         "reps": "10",
+         "seconds": null,
+         "note": "Activate"
+        },
+        {
+         "exercise": "Split Step to Lateral Start",
+         "sets": 2,
+         "reps": "3 each side",
+         "seconds": null,
+         "note": "Rehearse the split step and first move"
+        },
+        {
+         "exercise": "Squat Jump to Stick",
+         "sets": 2,
+         "reps": "3",
+         "seconds": null,
+         "note": "Potentiate"
+        }
+       ],
+       "exercises": [
+        {
+         "exercise": "Kettlebell Swing",
+         "sets": 4,
+         "reps": "5",
+         "load": "RPE 8, fast",
+         "rest": "2 min",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Lateral Hurdle Hop",
+         "sets": 4,
+         "reps": "5",
+         "load": "Bodyweight",
+         "rest": "2 min",
+         "note": "Low hurdles, quick and quiet contacts",
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Hex Bar Deadlift",
+         "sets": 3,
+         "reps": "3",
+         "load": "Heavy, 1-2 reps in reserve",
+         "rest": "3 min",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Forward Lunge",
+         "sets": 3,
+         "reps": "5 each side",
+         "load": "RPE 8",
+         "rest": "2 min",
+         "note": "Long step, push back fast",
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Cone Shuttle Drill",
+         "sets": 4,
+         "reps": "10-15 s",
+         "load": "Fast",
+         "rest": "60 s",
+         "note": "Short court-length efforts with full stops",
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Pallof Press",
+         "sets": 2,
+         "reps": "8 each side",
+         "load": "RPE 7",
+         "rest": "45 s",
+         "note": null,
+         "supersetWithNext": false
+        }
+       ],
+       "care": [
+        {
+         "exercise": "Single-Leg Calf Raise",
+         "sets": 2,
+         "reps": "12 each side",
+         "load": "Bodyweight",
+         "rest": "45 s"
+        },
+        {
+         "exercise": "Eccentric Wrist Extension",
+         "sets": 2,
+         "reps": "12 each side",
+         "load": "Light dumbbell",
+         "rest": "45 s"
+        },
+        {
+         "exercise": "Side Plank",
+         "sets": 2,
+         "reps": "20 s each side",
+         "load": "Bodyweight",
+         "rest": "30 s"
+        }
+       ],
+       "skillNotes": null
+      }
+     ]
+    }
+   ],
+   "positionLayers": {},
+   "girlsTeam": null,
+   "postSeason": null,
+   "evidence": []
+  },
+  {
+   "name": "Racquet and Paddle Sports In-Season",
+   "sport": "Racquet and Paddle Sports",
+   "seasonPhase": "in_season",
+   "purposes": [],
+   "positions": [],
+   "joints": [
+    "shoulder",
+    "elbow",
+    "wrist",
+    "knee",
+    "ankle"
+   ],
+   "weeks": 4,
+   "daysPerWeek": 2,
+   "audience": "For badminton, pickleball, racquetball, squash and table tennis players, singles and doubles. Load a lift once the athlete can hold the weight and do the lift correctly and safely.",
+   "note": "A 4-week maintenance block that repeats all season. Two short sessions a week: one heavy, one light and fast. Put the heavy day 48-72 hours before a match, and keep the second day at least 48 hours from the next match. Week 4 is lighter: drop one set from every exercise and take a little weight off the bar. Then start week 1 again. Tournament weeks: lift heavy early in the week and skip Day 2 if there is play on three or more days.",
+   "blocks": [
+    {
+     "name": "In-season: Maintenance",
+     "weeks": [
+      1,
+      2,
+      3,
+      4
+     ],
+     "lighterWeek": 4,
+     "days": [
+      {
+       "title": "Day 1: Heavy (48-72 h before a match)",
+       "focus": "Keep strength with a few heavy sets",
+       "warmup": [
+        {
+         "exercise": "Jump Rope",
+         "sets": 1,
+         "reps": null,
+         "seconds": 120,
+         "note": "Raise: easy rhythm"
+        },
+        {
+         "exercise": "Lateral Shuffle",
+         "sets": 2,
+         "reps": null,
+         "seconds": 20,
+         "note": "Raise: both directions"
+        },
+        {
+         "exercise": "Carioca",
+         "sets": 2,
+         "reps": null,
+         "seconds": 20,
+         "note": "Raise"
+        },
+        {
+         "exercise": "World's Greatest Stretch",
+         "sets": 1,
+         "reps": "4 each side",
+         "seconds": null,
+         "note": "Mobilize"
+        },
+        {
+         "exercise": "Quadruped Thoracic Rotation",
+         "sets": 1,
+         "reps": "6 each side",
+         "seconds": null,
+         "note": "Mobilize"
+        },
+        {
+         "exercise": "Quadruped Wrist Rocks",
+         "sets": 1,
+         "reps": "8",
+         "seconds": null,
+         "note": "Mobilize the wrists and forearms"
+        },
+        {
+         "exercise": "Band Pull-Apart",
+         "sets": 2,
+         "reps": "12",
+         "seconds": null,
+         "note": "Activate"
+        },
+        {
+         "exercise": "Lateral Hop and Stick",
+         "sets": 2,
+         "reps": "4 each side",
+         "seconds": null,
+         "note": "Landing technique: the recovery step after a wide ball"
+        },
+        {
+         "exercise": "Lunge Deceleration",
+         "sets": 2,
+         "reps": "4 each side",
+         "seconds": null,
+         "note": "Lunge technique: stop under control, knee over the foot"
+        },
+        {
+         "exercise": "Squat Jump to Stick",
+         "sets": 2,
+         "reps": "3",
+         "seconds": null,
+         "note": "Potentiate"
+        }
+       ],
+       "exercises": [
+        {
+         "exercise": "Lateral Bound",
+         "sets": 2,
+         "reps": "3 each side",
+         "load": "Bodyweight",
+         "rest": "2 min",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Front Squat",
+         "sets": 3,
+         "reps": "3",
+         "load": "Heavy, 1-2 reps in reserve",
+         "rest": "3 min",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Hex Bar Deadlift",
+         "sets": 2,
+         "reps": "3",
+         "load": "Heavy, 2 reps in reserve",
+         "rest": "3 min",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Single-Arm Dumbbell Row",
+         "sets": 2,
+         "reps": "6 each side",
+         "load": "RPE 7",
+         "rest": "90 s",
+         "note": null,
+         "supersetWithNext": false
+        }
+       ],
+       "care": [
+        {
+         "exercise": "Single-Leg Balance on Foam or Wobble Board",
+         "sets": 2,
+         "reps": "30 s each side",
+         "load": "Bodyweight",
+         "rest": "30 s"
+        },
+        {
+         "exercise": "Biering-Sorensen Hold",
+         "sets": 2,
+         "reps": "20-30 s",
+         "load": "Bodyweight",
+         "rest": "45 s"
+        },
+        {
+         "exercise": "Eccentric Wrist Extension",
+         "sets": 2,
+         "reps": "12 each side",
+         "load": "Light dumbbell",
+         "rest": "45 s"
+        }
+       ],
+       "skillNotes": null
+      },
+      {
+       "title": "Day 2: Light and fast",
+       "focus": "Short session; leave the gym fresh",
+       "warmup": [
+        {
+         "exercise": "Jump Rope",
+         "sets": 1,
+         "reps": null,
+         "seconds": 120,
+         "note": "Raise: easy rhythm"
+        },
+        {
+         "exercise": "Lateral Shuffle",
+         "sets": 2,
+         "reps": null,
+         "seconds": 20,
+         "note": "Raise: both directions"
+        },
+        {
+         "exercise": "Carioca",
+         "sets": 2,
+         "reps": null,
+         "seconds": 20,
+         "note": "Raise"
+        },
+        {
+         "exercise": "World's Greatest Stretch",
+         "sets": 1,
+         "reps": "4 each side",
+         "seconds": null,
+         "note": "Mobilize"
+        },
+        {
+         "exercise": "Quadruped Thoracic Rotation",
+         "sets": 1,
+         "reps": "6 each side",
+         "seconds": null,
+         "note": "Mobilize"
+        },
+        {
+         "exercise": "Quadruped Wrist Rocks",
+         "sets": 1,
+         "reps": "8",
+         "seconds": null,
+         "note": "Mobilize the wrists and forearms"
+        },
+        {
+         "exercise": "Band Pull-Apart",
+         "sets": 2,
+         "reps": "12",
+         "seconds": null,
+         "note": "Activate"
+        },
+        {
+         "exercise": "Arm Circles and Band Throwing Prep",
+         "sets": 1,
+         "reps": null,
+         "seconds": 60,
+         "note": "Mobilize the hitting shoulder"
+        },
+        {
+         "exercise": "Band External Rotation",
+         "sets": 2,
+         "reps": "10 each side",
+         "seconds": null,
+         "note": "Activate"
+        },
+        {
+         "exercise": "Med Ball Chest Pass",
+         "sets": 2,
+         "reps": "4",
+         "seconds": null,
+         "note": "Potentiate: light ball, fast"
+        }
+       ],
+       "exercises": [
+        {
+         "exercise": "Medicine Ball Rotational Throw",
+         "sets": 3,
+         "reps": "3 each side",
+         "load": "Light ball",
+         "rest": "2 min",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Single-Arm Landmine Press",
+         "sets": 2,
+         "reps": "5 each side",
+         "load": "RPE 7",
+         "rest": "2 min",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Pull-Up",
+         "sets": 2,
+         "reps": "5",
+         "load": "RPE 7",
+         "rest": "2 min",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Pallof Press",
+         "sets": 2,
+         "reps": "8 each side",
+         "load": "RPE 6",
+         "rest": "45 s",
+         "note": null,
+         "supersetWithNext": false
+        }
+       ],
+       "care": [
+        {
+         "exercise": "90/90 Band External Rotation",
+         "sets": 2,
+         "reps": "12 each side",
+         "load": "Light band",
+         "rest": "45 s"
+        },
+        {
+         "exercise": "Forearm Pronation and Supination",
+         "sets": 2,
+         "reps": "12 each side",
+         "load": "Light dumbbell or hammer",
+         "rest": "45 s"
+        },
+        {
+         "exercise": "Sleeper Stretch",
+         "sets": 2,
+         "reps": "20 s each side",
+         "load": "Bodyweight",
+         "rest": "30 s"
+        }
+       ],
+       "skillNotes": null
+      }
+     ]
+    }
+   ],
+   "positionLayers": {},
+   "girlsTeam": null,
+   "postSeason": null,
+   "evidence": []
+  },
+  {
+   "name": "Racquet and Paddle Sports Post-Season",
+   "sport": "Racquet and Paddle Sports",
+   "seasonPhase": "post_season",
+   "purposes": [],
+   "positions": [],
+   "joints": [
+    "shoulder",
+    "elbow",
+    "wrist"
+   ],
+   "weeks": 3,
+   "daysPerWeek": 2,
+   "audience": "For athletes finishing a racquet and paddle sports season. Sports covered: Badminton, Pickleball, Racquetball, Squash, Table Tennis.",
+   "note": "Active rest, not a lifting program. Three weeks to let the body and the schedule recover after the season. Start the Racquet and Paddle Sports Off-Season program after this.",
+   "blocks": [],
+   "positionLayers": {},
+   "girlsTeam": null,
+   "postSeason": {
+    "weeks": 3,
+    "guidance": [
+     "Take 3 weeks off structured racquet and paddle training. Play other sports or games for fun: basketball, soccer, swimming, cycling.",
+     "Move every day in an easy way: walk, bike, swim or play around with friends. Keep it light enough to hold a conversation.",
+     "The two sessions below are optional, 1-2 times a week, at an easy effort (RPE 5). Skip them if you are playing another sport.",
+     "Sleep and eat well; this is when the season's wear settles down.",
+     "If an athlete is coming back from an injury, a clinician decides when to start and when to move on.",
+     "Give the hitting arm a rest: a few weeks with little or no racquet or paddle work lets the shoulder, elbow and wrist settle.",
+     "Start the Racquet and Paddle Sports Off-Season program after this, in the week after week 3."
+    ],
+    "optionalSessions": [
+     {
+      "title": "Session A: Easy full body",
+      "focus": "Light movement to stay active; finish feeling fresher than you started",
+      "warmup": [
+       {
+        "exercise": "Jump Rope",
+        "sets": 1,
+        "reps": null,
+        "seconds": 120,
+        "note": "Raise: easy"
+       },
+       {
+        "exercise": "Inchworm",
+        "sets": 1,
+        "reps": "5",
+        "seconds": null,
+        "note": "Raise and mobilize"
+       },
+       {
+        "exercise": "World's Greatest Stretch",
+        "sets": 1,
+        "reps": "4 each side",
+        "seconds": null,
+        "note": "Mobilize"
+       },
+       {
+        "exercise": "Leg Swings (Front-Back and Side)",
+        "sets": 1,
+        "reps": "10 each side",
+        "seconds": null,
+        "note": "Mobilize"
+       },
+       {
+        "exercise": "Quadruped Wrist Rocks",
+        "sets": 1,
+        "reps": "8",
+        "seconds": null,
+        "note": "Mobilize"
+       },
+       {
+        "exercise": "Glute Bridge",
+        "sets": 2,
+        "reps": "10",
+        "seconds": null,
+        "note": "Activate"
+       },
+       {
+        "exercise": "Band Pull-Apart",
+        "sets": 2,
+        "reps": "12",
+        "seconds": null,
+        "note": "Activate"
+       },
+       {
+        "exercise": "Bird Dog",
+        "sets": 1,
+        "reps": "6 each side",
+        "seconds": null,
+        "note": "Activate"
+       }
+      ],
+      "exercises": [
+       {
+        "exercise": "Goblet Squat",
+        "sets": 2,
+        "reps": "10",
+        "load": "RPE 5",
+        "rest": "60 s",
+        "note": null,
+        "supersetWithNext": false
+       },
+       {
+        "exercise": "Push-Up",
+        "sets": 2,
+        "reps": "10",
+        "load": "Bodyweight",
+        "rest": "60 s",
+        "note": null,
+        "supersetWithNext": false
+       },
+       {
+        "exercise": "Inverted Row",
+        "sets": 2,
+        "reps": "10",
+        "load": "Bodyweight",
+        "rest": "60 s",
+        "note": null,
+        "supersetWithNext": false
+       },
+       {
+        "exercise": "Dumbbell Romanian Deadlift",
+        "sets": 2,
+        "reps": "10",
+        "load": "RPE 5",
+        "rest": "60 s",
+        "note": null,
+        "supersetWithNext": false
+       },
+       {
+        "exercise": "Dead Bug",
+        "sets": 2,
+        "reps": "6 each side",
+        "load": "Bodyweight",
+        "rest": "30 s",
+        "note": null,
+        "supersetWithNext": false
+       }
+      ],
+      "care": [
+       {
+        "exercise": "90/90 Band External Rotation",
+        "sets": 2,
+        "reps": "12 each side",
+        "load": "Light band",
+        "rest": "45 s"
+       },
+       {
+        "exercise": "Wrist Extensor Stretch",
+        "sets": 2,
+        "reps": "20 s each side",
+        "load": "Bodyweight",
+        "rest": "30 s"
+       }
+      ],
+      "skillNotes": null
+     },
+     {
+      "title": "Session B: Easy full body",
+      "focus": "Light movement and mobility, different patterns from Session A",
+      "warmup": [
+       {
+        "exercise": "Jump Rope",
+        "sets": 1,
+        "reps": null,
+        "seconds": 120,
+        "note": "Raise: easy"
+       },
+       {
+        "exercise": "Inchworm",
+        "sets": 1,
+        "reps": "5",
+        "seconds": null,
+        "note": "Raise and mobilize"
+       },
+       {
+        "exercise": "World's Greatest Stretch",
+        "sets": 1,
+        "reps": "4 each side",
+        "seconds": null,
+        "note": "Mobilize"
+       },
+       {
+        "exercise": "Leg Swings (Front-Back and Side)",
+        "sets": 1,
+        "reps": "10 each side",
+        "seconds": null,
+        "note": "Mobilize"
+       },
+       {
+        "exercise": "Quadruped Wrist Rocks",
+        "sets": 1,
+        "reps": "8",
+        "seconds": null,
+        "note": "Mobilize"
+       },
+       {
+        "exercise": "Glute Bridge",
+        "sets": 2,
+        "reps": "10",
+        "seconds": null,
+        "note": "Activate"
+       },
+       {
+        "exercise": "Band Pull-Apart",
+        "sets": 2,
+        "reps": "12",
+        "seconds": null,
+        "note": "Activate"
+       },
+       {
+        "exercise": "Bird Dog",
+        "sets": 1,
+        "reps": "6 each side",
+        "seconds": null,
+        "note": "Activate"
+       }
+      ],
+      "exercises": [
+       {
+        "exercise": "Reverse Lunge",
+        "sets": 2,
+        "reps": "8 each side",
+        "load": "Bodyweight",
+        "rest": "60 s",
+        "note": null,
+        "supersetWithNext": false
+       },
+       {
+        "exercise": "Single-Arm Dumbbell Row",
+        "sets": 2,
+        "reps": "10 each side",
+        "load": "RPE 5",
+        "rest": "60 s",
+        "note": null,
+        "supersetWithNext": false
+       },
+       {
+        "exercise": "Glute Bridge",
+        "sets": 2,
+        "reps": "12",
+        "load": "Bodyweight",
+        "rest": "45 s",
+        "note": null,
+        "supersetWithNext": false
+       },
+       {
+        "exercise": "Side Plank",
+        "sets": 2,
+        "reps": "20 s each side",
+        "load": "Bodyweight",
+        "rest": "30 s",
+        "note": null,
+        "supersetWithNext": false
+       }
+      ],
+      "care": [
+       {
+        "exercise": "Eccentric Wrist Extension",
+        "sets": 2,
+        "reps": "12 each side",
+        "load": "Light dumbbell",
+        "rest": "45 s"
+       },
+       {
+        "exercise": "Single-Leg Balance on Foam or Wobble Board",
+        "sets": 2,
+        "reps": "30 s each side",
+        "load": "Bodyweight",
+        "rest": "30 s"
+       }
+      ],
+      "skillNotes": null
+     }
+    ]
+   },
+   "evidence": []
+  },
+  {
+   "name": "Racquet and Paddle Sports Game-Day Warm-Up",
+   "sport": "Racquet and Paddle Sports",
+   "seasonPhase": null,
+   "purposes": [
+    "warmup"
+   ],
+   "positions": [],
+   "joints": [
+    "shoulder",
+    "wrist",
+    "elbow",
+    "ankle"
+   ],
+   "weeks": 1,
+   "daysPerWeek": null,
+   "audience": "For racquet and paddle sports athletes, on competition day. Sports covered: Badminton, Pickleball, Racquetball, Squash, Table Tennis.",
+   "note": "Competition day. Time the warm-up to finish 10-15 minutes before the first point. The order is raise (easy movement), mobilize and activate (dynamic only, no long static holds), then potentiate (a few fast efforts). Warm-up benefits fade within minutes of sitting still: between matches stay moving and covered, and if the wait runs past 15 minutes repeat about 2 minutes of the last fast items before play.",
+   "blocks": [
+    {
+     "name": "Game day",
+     "weeks": [
+      1
+     ],
+     "lighterWeek": null,
+     "days": [
+      {
+       "title": "Pre-match warm-up",
+       "focus": "About 15 minutes, finishing 10-15 minutes before the first point.",
+       "warmup": [
+        {
+         "exercise": "Jump Rope",
+         "sets": 1,
+         "reps": null,
+         "seconds": 180,
+         "note": "Easy rhythm."
+        },
+        {
+         "exercise": "High Knees",
+         "sets": 2,
+         "reps": null,
+         "seconds": 15,
+         "note": null
+        },
+        {
+         "exercise": "Carioca",
+         "sets": 2,
+         "reps": null,
+         "seconds": 15,
+         "note": null
+        },
+        {
+         "exercise": "Lateral Shuffle",
+         "sets": 2,
+         "reps": null,
+         "seconds": 15,
+         "note": null
+        },
+        {
+         "exercise": "Shoulder CARs",
+         "sets": 1,
+         "reps": "3 each side",
+         "seconds": null,
+         "note": null
+        },
+        {
+         "exercise": "Leg Swings (Front-Back and Side)",
+         "sets": 1,
+         "reps": "8 each way, each leg",
+         "seconds": null,
+         "note": null
+        },
+        {
+         "exercise": "World's Greatest Stretch",
+         "sets": 1,
+         "reps": "3 each side",
+         "seconds": null,
+         "note": null
+        },
+        {
+         "exercise": "Arm Circles and Band Throwing Prep",
+         "sets": 1,
+         "reps": "10 each way",
+         "seconds": null,
+         "note": null
+        },
+        {
+         "exercise": "Band External Rotation",
+         "sets": 1,
+         "reps": "12 each side",
+         "seconds": null,
+         "note": null
+        },
+        {
+         "exercise": "Quadruped Wrist Rocks",
+         "sets": 1,
+         "reps": "8",
+         "seconds": null,
+         "note": null
+        },
+        {
+         "exercise": "Quadruped Thoracic Rotation",
+         "sets": 1,
+         "reps": "5 each side",
+         "seconds": null,
+         "note": null
+        },
+        {
+         "exercise": "Lunge Deceleration",
+         "sets": 1,
+         "reps": "4 each side",
+         "seconds": null,
+         "note": "Reach and recover, as for a wide ball."
+        },
+        {
+         "exercise": "Lateral Hop and Stick",
+         "sets": 1,
+         "reps": "3 each side",
+         "seconds": null,
+         "note": null
+        },
+        {
+         "exercise": "Split Step to Lateral Start",
+         "sets": 2,
+         "reps": "2 each side",
+         "seconds": null,
+         "note": "Fast first two steps."
+        },
+        {
+         "exercise": "Squat Jump",
+         "sets": 1,
+         "reps": "3",
+         "seconds": null,
+         "note": null
+        }
+       ],
+       "exercises": [],
+       "care": [],
+       "skillNotes": "Then shadow swings, short easy rallies, full-pace rallies and a few serves before the first point."
+      }
+     ]
+    }
+   ],
+   "positionLayers": {},
+   "girlsTeam": null,
+   "postSeason": null,
+   "evidence": []
+  },
+  {
+   "name": "Court and Field Team Sports Off-Season",
+   "sport": "Court and Field Team Sports",
+   "seasonPhase": "off_season",
+   "purposes": [],
+   "positions": [],
+   "joints": [
+    "shoulder",
+    "hip",
+    "knee",
+    "ankle"
+   ],
+   "weeks": 8,
+   "daysPerWeek": 3,
+   "audience": "For handball, netball, ultimate frisbee, flag football and beach volleyball players. Load a lift once the athlete can hold the weight and do the lift correctly and safely.",
+   "note": "Eight weeks in two 4-week blocks. Block 1 builds muscle and work capacity with moderate loads for 8-12 reps; block 2 builds basic strength with heavier loads for 3-6 reps. Weeks 4 and 8 are lighter: drop one set from every exercise and take a little weight off the bar. These sports are sprints, hard cuts, jumps with landings and overhead throws or hits, so each week trains leg strength, landing and stopping, the hamstrings and groin, and a strong pull for the shoulder. Every day ends with care work for the hamstrings, ankles, groin or throwing shoulder.",
+   "blocks": [
+    {
+     "name": "Block 1: Muscle and work capacity",
+     "weeks": [
+      1,
+      2,
+      3,
+      4
+     ],
+     "lighterWeek": 4,
+     "days": [
+      {
+       "title": "Day 1: Lower",
+       "focus": "Jump and land, squat, hamstrings",
+       "warmup": [
+        {
+         "exercise": "Warm-Up Jog with Direction Changes",
+         "sets": 1,
+         "reps": null,
+         "seconds": 120,
+         "note": "Raise"
+        },
+        {
+         "exercise": "High Knees",
+         "sets": 2,
+         "reps": null,
+         "seconds": 15,
+         "note": "Raise"
+        },
+        {
+         "exercise": "A-Skip",
+         "sets": 2,
+         "reps": null,
+         "seconds": 15,
+         "note": "Raise"
+        },
+        {
+         "exercise": "Carioca",
+         "sets": 2,
+         "reps": null,
+         "seconds": 20,
+         "note": "Raise"
+        },
+        {
+         "exercise": "Leg Swings (Front-Back and Side)",
+         "sets": 1,
+         "reps": "10 each side",
+         "seconds": null,
+         "note": "Mobilize"
+        },
+        {
+         "exercise": "World's Greatest Stretch",
+         "sets": 1,
+         "reps": "4 each side",
+         "seconds": null,
+         "note": "Mobilize"
+        },
+        {
+         "exercise": "Glute Bridge",
+         "sets": 2,
+         "reps": "10",
+         "seconds": null,
+         "note": "Activate"
+        },
+        {
+         "exercise": "Lateral Band Walk",
+         "sets": 2,
+         "reps": "10 each side",
+         "seconds": null,
+         "note": "Activate"
+        },
+        {
+         "exercise": "Drop Landing and Stick (Two-Foot)",
+         "sets": 2,
+         "reps": "4",
+         "seconds": null,
+         "note": "Landing technique: soft, knees over toes"
+        },
+        {
+         "exercise": "Sprint-to-Stop Deceleration Drill",
+         "sets": 2,
+         "reps": "3",
+         "seconds": null,
+         "note": "Cutting technique"
+        },
+        {
+         "exercise": "Squat Jump to Stick",
+         "sets": 2,
+         "reps": "3",
+         "seconds": null,
+         "note": "Potentiate"
+        }
+       ],
+       "exercises": [
+        {
+         "exercise": "Countermovement Jump",
+         "sets": 3,
+         "reps": "5",
+         "load": "Bodyweight",
+         "rest": "2 min",
+         "note": "Stick each landing",
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Lateral Bound",
+         "sets": 3,
+         "reps": "5 each side",
+         "load": "Bodyweight",
+         "rest": "2 min",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Goblet Squat",
+         "sets": 3,
+         "reps": "10",
+         "load": "RPE 7",
+         "rest": "90 s",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Reverse Lunge",
+         "sets": 3,
+         "reps": "8 each side",
+         "load": "RPE 7",
+         "rest": "90 s",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Dumbbell Romanian Deadlift",
+         "sets": 3,
+         "reps": "10",
+         "load": "RPE 7",
+         "rest": "90 s",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Lateral Lunge",
+         "sets": 3,
+         "reps": "8 each side",
+         "load": "RPE 7",
+         "rest": "90 s",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Standing Calf Raise",
+         "sets": 3,
+         "reps": "12",
+         "load": "RPE 7",
+         "rest": "60 s",
+         "note": null,
+         "supersetWithNext": false
+        }
+       ],
+       "care": [
+        {
+         "exercise": "Nordic Hamstring Curl",
+         "sets": 2,
+         "reps": "5",
+         "load": "Bodyweight",
+         "rest": "60 s"
+        },
+        {
+         "exercise": "Single-Leg Balance on Foam or Wobble Board",
+         "sets": 2,
+         "reps": "30 s each side",
+         "load": "Bodyweight",
+         "rest": "30 s"
+        },
+        {
+         "exercise": "Single-Leg Calf Raise",
+         "sets": 2,
+         "reps": "12 each side",
+         "load": "Bodyweight",
+         "rest": "45 s"
+        }
+       ],
+       "skillNotes": "In practice: build running, jumping and throwing volume back up in small weekly steps over about 4 weeks; avoid sudden jumps in the number of sessions or games."
+      },
+      {
+       "title": "Day 2: Upper and trunk",
+       "focus": "Throwing power, pull, press, trunk",
+       "warmup": [
+        {
+         "exercise": "Warm-Up Jog with Direction Changes",
+         "sets": 1,
+         "reps": null,
+         "seconds": 120,
+         "note": "Raise"
+        },
+        {
+         "exercise": "High Knees",
+         "sets": 2,
+         "reps": null,
+         "seconds": 15,
+         "note": "Raise"
+        },
+        {
+         "exercise": "A-Skip",
+         "sets": 2,
+         "reps": null,
+         "seconds": 15,
+         "note": "Raise"
+        },
+        {
+         "exercise": "Carioca",
+         "sets": 2,
+         "reps": null,
+         "seconds": 20,
+         "note": "Raise"
+        },
+        {
+         "exercise": "Leg Swings (Front-Back and Side)",
+         "sets": 1,
+         "reps": "10 each side",
+         "seconds": null,
+         "note": "Mobilize"
+        },
+        {
+         "exercise": "World's Greatest Stretch",
+         "sets": 1,
+         "reps": "4 each side",
+         "seconds": null,
+         "note": "Mobilize"
+        },
+        {
+         "exercise": "Glute Bridge",
+         "sets": 2,
+         "reps": "10",
+         "seconds": null,
+         "note": "Activate"
+        },
+        {
+         "exercise": "Arm Circles and Band Throwing Prep",
+         "sets": 1,
+         "reps": null,
+         "seconds": 60,
+         "note": "Mobilize the throwing and hitting shoulder"
+        },
+        {
+         "exercise": "Band Pull-Apart",
+         "sets": 2,
+         "reps": "12",
+         "seconds": null,
+         "note": "Activate"
+        },
+        {
+         "exercise": "Band External Rotation",
+         "sets": 2,
+         "reps": "10 each side",
+         "seconds": null,
+         "note": "Activate"
+        },
+        {
+         "exercise": "Med Ball Chest Pass",
+         "sets": 2,
+         "reps": "4",
+         "seconds": null,
+         "note": "Potentiate: light ball, fast"
+        }
+       ],
+       "exercises": [
+        {
+         "exercise": "Med Ball Overhead Throw",
+         "sets": 3,
+         "reps": "5",
+         "load": "Light ball",
+         "rest": "2 min",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Medicine Ball Rotational Throw",
+         "sets": 3,
+         "reps": "5 each side",
+         "load": "Light ball",
+         "rest": "2 min",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Dumbbell Bench Press",
+         "sets": 3,
+         "reps": "10",
+         "load": "RPE 7",
+         "rest": "90 s",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Single-Arm Dumbbell Row",
+         "sets": 3,
+         "reps": "10 each side",
+         "load": "RPE 7",
+         "rest": "90 s",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Single-Arm Landmine Press",
+         "sets": 3,
+         "reps": "10 each side",
+         "load": "RPE 7",
+         "rest": "90 s",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Lat Pulldown",
+         "sets": 3,
+         "reps": "10",
+         "load": "RPE 7",
+         "rest": "90 s",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Pallof Press",
+         "sets": 3,
+         "reps": "10 each side",
+         "load": "RPE 7",
+         "rest": "45 s",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Face Pull",
+         "sets": 3,
+         "reps": "12",
+         "load": "RPE 7",
+         "rest": "60 s",
+         "note": null,
+         "supersetWithNext": false
+        }
+       ],
+       "care": [
+        {
+         "exercise": "90/90 Band External Rotation",
+         "sets": 2,
+         "reps": "12 each side",
+         "load": "Light band",
+         "rest": "45 s"
+        },
+        {
+         "exercise": "Prone Y-Raise",
+         "sets": 2,
+         "reps": "10",
+         "load": "Bodyweight or very light",
+         "rest": "45 s"
+        },
+        {
+         "exercise": "Sleeper Stretch",
+         "sets": 2,
+         "reps": "20 s each side",
+         "load": "Bodyweight",
+         "rest": "30 s"
+        }
+       ],
+       "skillNotes": null
+      },
+      {
+       "title": "Day 3: Full body",
+       "focus": "Hinge, single-leg strength, carries",
+       "warmup": [
+        {
+         "exercise": "Warm-Up Jog with Direction Changes",
+         "sets": 1,
+         "reps": null,
+         "seconds": 120,
+         "note": "Raise"
+        },
+        {
+         "exercise": "High Knees",
+         "sets": 2,
+         "reps": null,
+         "seconds": 15,
+         "note": "Raise"
+        },
+        {
+         "exercise": "A-Skip",
+         "sets": 2,
+         "reps": null,
+         "seconds": 15,
+         "note": "Raise"
+        },
+        {
+         "exercise": "Carioca",
+         "sets": 2,
+         "reps": null,
+         "seconds": 20,
+         "note": "Raise"
+        },
+        {
+         "exercise": "Leg Swings (Front-Back and Side)",
+         "sets": 1,
+         "reps": "10 each side",
+         "seconds": null,
+         "note": "Mobilize"
+        },
+        {
+         "exercise": "World's Greatest Stretch",
+         "sets": 1,
+         "reps": "4 each side",
+         "seconds": null,
+         "note": "Mobilize"
+        },
+        {
+         "exercise": "Glute Bridge",
+         "sets": 2,
+         "reps": "10",
+         "seconds": null,
+         "note": "Activate"
+        },
+        {
+         "exercise": "Lateral Band Walk",
+         "sets": 2,
+         "reps": "10 each side",
+         "seconds": null,
+         "note": "Activate"
+        },
+        {
+         "exercise": "Single-Leg Forward Hop and Stick",
+         "sets": 2,
+         "reps": "3 each side",
+         "seconds": null,
+         "note": "Landing technique on one leg"
+        },
+        {
+         "exercise": "Submaximal Sprint",
+         "sets": 3,
+         "reps": "20 yd",
+         "seconds": null,
+         "note": "Potentiate: build from about 70% to 90% effort"
+        }
+       ],
+       "exercises": [
+        {
+         "exercise": "Broad Jump",
+         "sets": 3,
+         "reps": "4",
+         "load": "Bodyweight",
+         "rest": "2 min",
+         "note": "Stick each landing",
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Kettlebell Swing",
+         "sets": 4,
+         "reps": "8",
+         "load": "RPE 7",
+         "rest": "2 min",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Hex Bar Deadlift",
+         "sets": 3,
+         "reps": "8",
+         "load": "Moderate, 2-3 reps in reserve",
+         "rest": "90 s",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Bulgarian Split Squat",
+         "sets": 3,
+         "reps": "8 each side",
+         "load": "RPE 7",
+         "rest": "90 s",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Inverted Row",
+         "sets": 3,
+         "reps": "10",
+         "load": "Bodyweight",
+         "rest": "60 s",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Farmer's Carry",
+         "sets": 3,
+         "reps": "30 yd",
+         "load": "RPE 7",
+         "rest": "60 s",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Side Plank",
+         "sets": 3,
+         "reps": "20 s each side",
+         "load": "Bodyweight",
+         "rest": "30 s",
+         "note": null,
+         "supersetWithNext": false
+        }
+       ],
+       "care": [
+        {
+         "exercise": "Copenhagen Plank",
+         "sets": 2,
+         "reps": "15-20 s each side",
+         "load": "Bodyweight",
+         "rest": "45 s"
+        },
+        {
+         "exercise": "Single-Leg Landing Hold",
+         "sets": 2,
+         "reps": "4 each side",
+         "load": "Bodyweight",
+         "rest": "30 s"
+        },
+        {
+         "exercise": "Side-Lying Hip Abduction",
+         "sets": 2,
+         "reps": "12 each side",
+         "load": "Bodyweight",
+         "rest": "30 s"
+        }
+       ],
+       "skillNotes": null
+      }
+     ]
+    },
+    {
+     "name": "Block 2: Basic strength",
+     "weeks": [
+      5,
+      6,
+      7,
+      8
+     ],
+     "lighterWeek": 8,
+     "days": [
+      {
+       "title": "Day 1: Lower",
+       "focus": "Jump power and heavier squat",
+       "warmup": [
+        {
+         "exercise": "Warm-Up Jog with Direction Changes",
+         "sets": 1,
+         "reps": null,
+         "seconds": 120,
+         "note": "Raise"
+        },
+        {
+         "exercise": "High Knees",
+         "sets": 2,
+         "reps": null,
+         "seconds": 15,
+         "note": "Raise"
+        },
+        {
+         "exercise": "A-Skip",
+         "sets": 2,
+         "reps": null,
+         "seconds": 15,
+         "note": "Raise"
+        },
+        {
+         "exercise": "Carioca",
+         "sets": 2,
+         "reps": null,
+         "seconds": 20,
+         "note": "Raise"
+        },
+        {
+         "exercise": "Leg Swings (Front-Back and Side)",
+         "sets": 1,
+         "reps": "10 each side",
+         "seconds": null,
+         "note": "Mobilize"
+        },
+        {
+         "exercise": "World's Greatest Stretch",
+         "sets": 1,
+         "reps": "4 each side",
+         "seconds": null,
+         "note": "Mobilize"
+        },
+        {
+         "exercise": "Glute Bridge",
+         "sets": 2,
+         "reps": "10",
+         "seconds": null,
+         "note": "Activate"
+        },
+        {
+         "exercise": "Lateral Band Walk",
+         "sets": 2,
+         "reps": "10 each side",
+         "seconds": null,
+         "note": "Activate"
+        },
+        {
+         "exercise": "Drop Landing and Stick (Two-Foot)",
+         "sets": 2,
+         "reps": "4",
+         "seconds": null,
+         "note": "Landing technique: soft, knees over toes"
+        },
+        {
+         "exercise": "Sprint-to-Stop Deceleration Drill",
+         "sets": 2,
+         "reps": "3",
+         "seconds": null,
+         "note": "Cutting technique"
+        },
+        {
+         "exercise": "Squat Jump to Stick",
+         "sets": 2,
+         "reps": "3",
+         "seconds": null,
+         "note": "Potentiate"
+        }
+       ],
+       "exercises": [
+        {
+         "exercise": "Box Jump",
+         "sets": 3,
+         "reps": "4",
+         "load": "Bodyweight",
+         "rest": "2 min",
+         "note": "Step down, do not jump down",
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Lateral Bound",
+         "sets": 3,
+         "reps": "4 each side",
+         "load": "Bodyweight",
+         "rest": "2 min",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Back Squat",
+         "sets": 4,
+         "reps": "5",
+         "load": "Heavy, 1-2 reps in reserve",
+         "rest": "3 min",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Romanian Deadlift",
+         "sets": 3,
+         "reps": "6",
+         "load": "RPE 8",
+         "rest": "2 min",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Lateral Lunge",
+         "sets": 3,
+         "reps": "6 each side",
+         "load": "RPE 8",
+         "rest": "2 min",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Single-Leg Calf Raise",
+         "sets": 3,
+         "reps": "10 each side",
+         "load": "RPE 8",
+         "rest": "60 s",
+         "note": null,
+         "supersetWithNext": false
+        }
+       ],
+       "care": [
+        {
+         "exercise": "Nordic Hamstring Curl",
+         "sets": 2,
+         "reps": "5",
+         "load": "Bodyweight",
+         "rest": "60 s"
+        },
+        {
+         "exercise": "Single-Leg Balance on Foam or Wobble Board",
+         "sets": 2,
+         "reps": "30 s each side",
+         "load": "Bodyweight",
+         "rest": "30 s"
+        },
+        {
+         "exercise": "Single-Leg Calf Raise",
+         "sets": 2,
+         "reps": "12 each side",
+         "load": "Bodyweight",
+         "rest": "45 s"
+        }
+       ],
+       "skillNotes": "In practice: build running, jumping and throwing volume back up in small weekly steps over about 4 weeks; avoid sudden jumps in the number of sessions or games."
+      },
+      {
+       "title": "Day 2: Upper and trunk",
+       "focus": "Throwing power and heavier pull",
+       "warmup": [
+        {
+         "exercise": "Warm-Up Jog with Direction Changes",
+         "sets": 1,
+         "reps": null,
+         "seconds": 120,
+         "note": "Raise"
+        },
+        {
+         "exercise": "High Knees",
+         "sets": 2,
+         "reps": null,
+         "seconds": 15,
+         "note": "Raise"
+        },
+        {
+         "exercise": "A-Skip",
+         "sets": 2,
+         "reps": null,
+         "seconds": 15,
+         "note": "Raise"
+        },
+        {
+         "exercise": "Carioca",
+         "sets": 2,
+         "reps": null,
+         "seconds": 20,
+         "note": "Raise"
+        },
+        {
+         "exercise": "Leg Swings (Front-Back and Side)",
+         "sets": 1,
+         "reps": "10 each side",
+         "seconds": null,
+         "note": "Mobilize"
+        },
+        {
+         "exercise": "World's Greatest Stretch",
+         "sets": 1,
+         "reps": "4 each side",
+         "seconds": null,
+         "note": "Mobilize"
+        },
+        {
+         "exercise": "Glute Bridge",
+         "sets": 2,
+         "reps": "10",
+         "seconds": null,
+         "note": "Activate"
+        },
+        {
+         "exercise": "Arm Circles and Band Throwing Prep",
+         "sets": 1,
+         "reps": null,
+         "seconds": 60,
+         "note": "Mobilize the throwing and hitting shoulder"
+        },
+        {
+         "exercise": "Band Pull-Apart",
+         "sets": 2,
+         "reps": "12",
+         "seconds": null,
+         "note": "Activate"
+        },
+        {
+         "exercise": "Band External Rotation",
+         "sets": 2,
+         "reps": "10 each side",
+         "seconds": null,
+         "note": "Activate"
+        },
+        {
+         "exercise": "Med Ball Chest Pass",
+         "sets": 2,
+         "reps": "4",
+         "seconds": null,
+         "note": "Potentiate: light ball, fast"
+        }
+       ],
+       "exercises": [
+        {
+         "exercise": "Med Ball Overhead Throw",
+         "sets": 4,
+         "reps": "4",
+         "load": "Light ball",
+         "rest": "2 min",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Medicine Ball Rotational Throw",
+         "sets": 3,
+         "reps": "4 each side",
+         "load": "Light ball",
+         "rest": "2 min",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Pull-Up",
+         "sets": 4,
+         "reps": "5",
+         "load": "RPE 8",
+         "rest": "2 min",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Dumbbell Bench Press",
+         "sets": 4,
+         "reps": "6",
+         "load": "RPE 8",
+         "rest": "2 min",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Single-Arm Landmine Press",
+         "sets": 3,
+         "reps": "6 each side",
+         "load": "RPE 8",
+         "rest": "2 min",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Landmine Rotation",
+         "sets": 3,
+         "reps": "8 each side",
+         "load": "RPE 7",
+         "rest": "60 s",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Face Pull",
+         "sets": 3,
+         "reps": "12",
+         "load": "RPE 7",
+         "rest": "60 s",
+         "note": null,
+         "supersetWithNext": false
+        }
+       ],
+       "care": [
+        {
+         "exercise": "90/90 Band External Rotation",
+         "sets": 2,
+         "reps": "12 each side",
+         "load": "Light band",
+         "rest": "45 s"
+        },
+        {
+         "exercise": "Prone Y-Raise",
+         "sets": 2,
+         "reps": "10",
+         "load": "Bodyweight or very light",
+         "rest": "45 s"
+        },
+        {
+         "exercise": "Sleeper Stretch",
+         "sets": 2,
+         "reps": "20 s each side",
+         "load": "Bodyweight",
+         "rest": "30 s"
+        }
+       ],
+       "skillNotes": null
+      },
+      {
+       "title": "Day 3: Full body",
+       "focus": "Heavy pull, single-leg strength, first steps",
+       "warmup": [
+        {
+         "exercise": "Warm-Up Jog with Direction Changes",
+         "sets": 1,
+         "reps": null,
+         "seconds": 120,
+         "note": "Raise"
+        },
+        {
+         "exercise": "High Knees",
+         "sets": 2,
+         "reps": null,
+         "seconds": 15,
+         "note": "Raise"
+        },
+        {
+         "exercise": "A-Skip",
+         "sets": 2,
+         "reps": null,
+         "seconds": 15,
+         "note": "Raise"
+        },
+        {
+         "exercise": "Carioca",
+         "sets": 2,
+         "reps": null,
+         "seconds": 20,
+         "note": "Raise"
+        },
+        {
+         "exercise": "Leg Swings (Front-Back and Side)",
+         "sets": 1,
+         "reps": "10 each side",
+         "seconds": null,
+         "note": "Mobilize"
+        },
+        {
+         "exercise": "World's Greatest Stretch",
+         "sets": 1,
+         "reps": "4 each side",
+         "seconds": null,
+         "note": "Mobilize"
+        },
+        {
+         "exercise": "Glute Bridge",
+         "sets": 2,
+         "reps": "10",
+         "seconds": null,
+         "note": "Activate"
+        },
+        {
+         "exercise": "Lateral Band Walk",
+         "sets": 2,
+         "reps": "10 each side",
+         "seconds": null,
+         "note": "Activate"
+        },
+        {
+         "exercise": "Single-Leg Forward Hop and Stick",
+         "sets": 2,
+         "reps": "3 each side",
+         "seconds": null,
+         "note": "Landing technique on one leg"
+        },
+        {
+         "exercise": "Submaximal Sprint",
+         "sets": 3,
+         "reps": "20 yd",
+         "seconds": null,
+         "note": "Potentiate: build from about 70% to 90% effort"
+        }
+       ],
+       "exercises": [
+        {
+         "exercise": "Single-Leg Hop",
+         "sets": 3,
+         "reps": "3 each side",
+         "load": "Bodyweight",
+         "rest": "2 min",
+         "note": "Small hops, stick the last one",
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Lateral Shuffle to Sprint",
+         "sets": 4,
+         "reps": "10 yd each side",
+         "load": "Fast",
+         "rest": "90 s",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Hex Bar Deadlift",
+         "sets": 4,
+         "reps": "4",
+         "load": "Heavy, 1-2 reps in reserve",
+         "rest": "3 min",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Bulgarian Split Squat",
+         "sets": 3,
+         "reps": "6 each side",
+         "load": "RPE 8",
+         "rest": "2 min",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Hip Thrust",
+         "sets": 3,
+         "reps": "6",
+         "load": "RPE 8",
+         "rest": "2 min",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Pallof Press",
+         "sets": 3,
+         "reps": "8 each side",
+         "load": "RPE 7",
+         "rest": "45 s",
+         "note": null,
+         "supersetWithNext": false
+        }
+       ],
+       "care": [
+        {
+         "exercise": "Copenhagen Plank",
+         "sets": 2,
+         "reps": "15-20 s each side",
+         "load": "Bodyweight",
+         "rest": "45 s"
+        },
+        {
+         "exercise": "Single-Leg Landing Hold",
+         "sets": 2,
+         "reps": "4 each side",
+         "load": "Bodyweight",
+         "rest": "30 s"
+        },
+        {
+         "exercise": "Side-Lying Hip Abduction",
+         "sets": 2,
+         "reps": "12 each side",
+         "load": "Bodyweight",
+         "rest": "30 s"
+        }
+       ],
+       "skillNotes": null
+      }
+     ]
+    }
+   ],
+   "positionLayers": {},
+   "girlsTeam": null,
+   "postSeason": null,
+   "evidence": []
+  },
+  {
+   "name": "Court and Field Team Sports Pre-Season",
+   "sport": "Court and Field Team Sports",
+   "seasonPhase": "pre_season",
+   "purposes": [],
+   "positions": [],
+   "joints": [
+    "shoulder",
+    "hip",
+    "knee",
+    "ankle"
+   ],
+   "weeks": 4,
+   "daysPerWeek": 3,
+   "audience": "For handball, netball, ultimate frisbee, flag football and beach volleyball players. Load a lift once the athlete can hold the weight and do the lift correctly and safely.",
+   "note": "Four weeks of strength and power before the season: jumps, throws and short sprints done fast and fresh, then a few heavy sets with full rest. Week 4 is lighter: drop one set from every exercise and take a little weight off the bar. Day 3 adds repeated short efforts with changes of direction, because games in these sports are bursts with brief recoveries. Build practice and game volume up over about four weeks rather than all at once.",
+   "blocks": [
+    {
+     "name": "Pre-season: Strength and power",
+     "weeks": [
+      1,
+      2,
+      3,
+      4
+     ],
+     "lighterWeek": 4,
+     "days": [
+      {
+       "title": "Day 1: Lower power",
+       "focus": "Vertical and lateral power, heavy squat",
+       "warmup": [
+        {
+         "exercise": "Warm-Up Jog with Direction Changes",
+         "sets": 1,
+         "reps": null,
+         "seconds": 120,
+         "note": "Raise"
+        },
+        {
+         "exercise": "High Knees",
+         "sets": 2,
+         "reps": null,
+         "seconds": 15,
+         "note": "Raise"
+        },
+        {
+         "exercise": "A-Skip",
+         "sets": 2,
+         "reps": null,
+         "seconds": 15,
+         "note": "Raise"
+        },
+        {
+         "exercise": "Carioca",
+         "sets": 2,
+         "reps": null,
+         "seconds": 20,
+         "note": "Raise"
+        },
+        {
+         "exercise": "Leg Swings (Front-Back and Side)",
+         "sets": 1,
+         "reps": "10 each side",
+         "seconds": null,
+         "note": "Mobilize"
+        },
+        {
+         "exercise": "World's Greatest Stretch",
+         "sets": 1,
+         "reps": "4 each side",
+         "seconds": null,
+         "note": "Mobilize"
+        },
+        {
+         "exercise": "Glute Bridge",
+         "sets": 2,
+         "reps": "10",
+         "seconds": null,
+         "note": "Activate"
+        },
+        {
+         "exercise": "Lateral Band Walk",
+         "sets": 2,
+         "reps": "10 each side",
+         "seconds": null,
+         "note": "Activate"
+        },
+        {
+         "exercise": "Drop Landing and Stick (Two-Foot)",
+         "sets": 2,
+         "reps": "4",
+         "seconds": null,
+         "note": "Landing technique: soft, knees over toes"
+        },
+        {
+         "exercise": "Sprint-to-Stop Deceleration Drill",
+         "sets": 2,
+         "reps": "3",
+         "seconds": null,
+         "note": "Cutting technique"
+        },
+        {
+         "exercise": "Squat Jump to Stick",
+         "sets": 2,
+         "reps": "3",
+         "seconds": null,
+         "note": "Potentiate"
+        }
+       ],
+       "exercises": [
+        {
+         "exercise": "Approach Jump",
+         "sets": 3,
+         "reps": "4",
+         "load": "Bodyweight",
+         "rest": "2 min",
+         "note": "Two or three steps in, land on two feet",
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Lateral Bound",
+         "sets": 3,
+         "reps": "3 each side",
+         "load": "Bodyweight",
+         "rest": "2 min",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Back Squat",
+         "sets": 4,
+         "reps": "3",
+         "load": "Heavy, 1-2 reps in reserve",
+         "rest": "3 min",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Romanian Deadlift",
+         "sets": 3,
+         "reps": "5",
+         "load": "RPE 8",
+         "rest": "2 min",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Single-Leg Calf Raise",
+         "sets": 2,
+         "reps": "10 each side",
+         "load": "RPE 8",
+         "rest": "60 s",
+         "note": null,
+         "supersetWithNext": false
+        }
+       ],
+       "care": [
+        {
+         "exercise": "Nordic Hamstring Curl",
+         "sets": 2,
+         "reps": "5",
+         "load": "Bodyweight",
+         "rest": "60 s"
+        },
+        {
+         "exercise": "Single-Leg Balance on Foam or Wobble Board",
+         "sets": 2,
+         "reps": "30 s each side",
+         "load": "Bodyweight",
+         "rest": "30 s"
+        },
+        {
+         "exercise": "Single-Leg Calf Raise",
+         "sets": 2,
+         "reps": "12 each side",
+         "load": "Bodyweight",
+         "rest": "45 s"
+        }
+       ],
+       "skillNotes": "In practice: build running, jumping and throwing volume back up in small weekly steps over about 4 weeks; avoid sudden jumps in the number of sessions or games."
+      },
+      {
+       "title": "Day 2: Upper power",
+       "focus": "Fast throws, pull, press",
+       "warmup": [
+        {
+         "exercise": "Warm-Up Jog with Direction Changes",
+         "sets": 1,
+         "reps": null,
+         "seconds": 120,
+         "note": "Raise"
+        },
+        {
+         "exercise": "High Knees",
+         "sets": 2,
+         "reps": null,
+         "seconds": 15,
+         "note": "Raise"
+        },
+        {
+         "exercise": "A-Skip",
+         "sets": 2,
+         "reps": null,
+         "seconds": 15,
+         "note": "Raise"
+        },
+        {
+         "exercise": "Carioca",
+         "sets": 2,
+         "reps": null,
+         "seconds": 20,
+         "note": "Raise"
+        },
+        {
+         "exercise": "Leg Swings (Front-Back and Side)",
+         "sets": 1,
+         "reps": "10 each side",
+         "seconds": null,
+         "note": "Mobilize"
+        },
+        {
+         "exercise": "World's Greatest Stretch",
+         "sets": 1,
+         "reps": "4 each side",
+         "seconds": null,
+         "note": "Mobilize"
+        },
+        {
+         "exercise": "Glute Bridge",
+         "sets": 2,
+         "reps": "10",
+         "seconds": null,
+         "note": "Activate"
+        },
+        {
+         "exercise": "Arm Circles and Band Throwing Prep",
+         "sets": 1,
+         "reps": null,
+         "seconds": 60,
+         "note": "Mobilize the throwing and hitting shoulder"
+        },
+        {
+         "exercise": "Band Pull-Apart",
+         "sets": 2,
+         "reps": "12",
+         "seconds": null,
+         "note": "Activate"
+        },
+        {
+         "exercise": "Band External Rotation",
+         "sets": 2,
+         "reps": "10 each side",
+         "seconds": null,
+         "note": "Activate"
+        },
+        {
+         "exercise": "Med Ball Chest Pass",
+         "sets": 2,
+         "reps": "4",
+         "seconds": null,
+         "note": "Potentiate: light ball, fast"
+        }
+       ],
+       "exercises": [
+        {
+         "exercise": "Med Ball Overhead Throw",
+         "sets": 4,
+         "reps": "4",
+         "load": "Light ball",
+         "rest": "2 min",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Medicine Ball Rotational Throw",
+         "sets": 3,
+         "reps": "4 each side",
+         "load": "Light ball",
+         "rest": "2 min",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Pull-Up",
+         "sets": 3,
+         "reps": "5",
+         "load": "RPE 8",
+         "rest": "2 min",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Single-Arm Landmine Press",
+         "sets": 3,
+         "reps": "5 each side",
+         "load": "RPE 8",
+         "rest": "2 min",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Single-Arm Dumbbell Row",
+         "sets": 3,
+         "reps": "6 each side",
+         "load": "RPE 8",
+         "rest": "90 s",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Pallof Press",
+         "sets": 2,
+         "reps": "8 each side",
+         "load": "RPE 7",
+         "rest": "45 s",
+         "note": null,
+         "supersetWithNext": false
+        }
+       ],
+       "care": [
+        {
+         "exercise": "90/90 Band External Rotation",
+         "sets": 2,
+         "reps": "12 each side",
+         "load": "Light band",
+         "rest": "45 s"
+        },
+        {
+         "exercise": "Prone Y-Raise",
+         "sets": 2,
+         "reps": "10",
+         "load": "Bodyweight or very light",
+         "rest": "45 s"
+        },
+        {
+         "exercise": "Sleeper Stretch",
+         "sets": 2,
+         "reps": "20 s each side",
+         "load": "Bodyweight",
+         "rest": "30 s"
+        }
+       ],
+       "skillNotes": null
+      },
+      {
+       "title": "Day 3: Speed-strength and repeat efforts",
+       "focus": "Clean, heavy pull, game-like shuttles",
+       "warmup": [
+        {
+         "exercise": "Warm-Up Jog with Direction Changes",
+         "sets": 1,
+         "reps": null,
+         "seconds": 120,
+         "note": "Raise"
+        },
+        {
+         "exercise": "High Knees",
+         "sets": 2,
+         "reps": null,
+         "seconds": 15,
+         "note": "Raise"
+        },
+        {
+         "exercise": "A-Skip",
+         "sets": 2,
+         "reps": null,
+         "seconds": 15,
+         "note": "Raise"
+        },
+        {
+         "exercise": "Carioca",
+         "sets": 2,
+         "reps": null,
+         "seconds": 20,
+         "note": "Raise"
+        },
+        {
+         "exercise": "Leg Swings (Front-Back and Side)",
+         "sets": 1,
+         "reps": "10 each side",
+         "seconds": null,
+         "note": "Mobilize"
+        },
+        {
+         "exercise": "World's Greatest Stretch",
+         "sets": 1,
+         "reps": "4 each side",
+         "seconds": null,
+         "note": "Mobilize"
+        },
+        {
+         "exercise": "Glute Bridge",
+         "sets": 2,
+         "reps": "10",
+         "seconds": null,
+         "note": "Activate"
+        },
+        {
+         "exercise": "Lateral Band Walk",
+         "sets": 2,
+         "reps": "10 each side",
+         "seconds": null,
+         "note": "Activate"
+        },
+        {
+         "exercise": "Single-Leg Forward Hop and Stick",
+         "sets": 2,
+         "reps": "3 each side",
+         "seconds": null,
+         "note": "Landing technique on one leg"
+        },
+        {
+         "exercise": "Submaximal Sprint",
+         "sets": 3,
+         "reps": "20 yd",
+         "seconds": null,
+         "note": "Potentiate: build from about 70% to 90% effort"
+        }
+       ],
+       "exercises": [
+        {
+         "exercise": "Hang Power Clean",
+         "sets": 4,
+         "reps": "3",
+         "load": "Moderate, crisp and fast",
+         "rest": "3 min",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Broad Jump",
+         "sets": 3,
+         "reps": "3",
+         "load": "Bodyweight",
+         "rest": "2 min",
+         "note": "Stick each landing",
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Hex Bar Deadlift",
+         "sets": 3,
+         "reps": "3",
+         "load": "Heavy, 1-2 reps in reserve",
+         "rest": "3 min",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Dumbbell Box Step-Up",
+         "sets": 3,
+         "reps": "5 each side",
+         "load": "RPE 8",
+         "rest": "2 min",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Pro Agility Shuttle",
+         "sets": 4,
+         "reps": "1",
+         "load": "Fast",
+         "rest": "90 s",
+         "note": "Sink the hips and push out of each turn",
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Shuttle Run",
+         "sets": 6,
+         "reps": "15 s",
+         "load": "Hard",
+         "rest": "45 s",
+         "note": "Repeat efforts with short rests, as in a game",
+         "supersetWithNext": false
+        }
+       ],
+       "care": [
+        {
+         "exercise": "Copenhagen Plank",
+         "sets": 2,
+         "reps": "15-20 s each side",
+         "load": "Bodyweight",
+         "rest": "45 s"
+        },
+        {
+         "exercise": "Single-Leg Landing Hold",
+         "sets": 2,
+         "reps": "4 each side",
+         "load": "Bodyweight",
+         "rest": "30 s"
+        },
+        {
+         "exercise": "Side-Lying Hip Abduction",
+         "sets": 2,
+         "reps": "12 each side",
+         "load": "Bodyweight",
+         "rest": "30 s"
+        }
+       ],
+       "skillNotes": null
+      }
+     ]
+    }
+   ],
+   "positionLayers": {},
+   "girlsTeam": null,
+   "postSeason": null,
+   "evidence": []
+  },
+  {
+   "name": "Court and Field Team Sports In-Season",
+   "sport": "Court and Field Team Sports",
+   "seasonPhase": "in_season",
+   "purposes": [],
+   "positions": [],
+   "joints": [
+    "shoulder",
+    "hip",
+    "knee",
+    "ankle"
+   ],
+   "weeks": 4,
+   "daysPerWeek": 2,
+   "audience": "For handball, netball, ultimate frisbee, flag football and beach volleyball players. Load a lift once the athlete can hold the weight and do the lift correctly and safely.",
+   "note": "A 4-week maintenance block that repeats all season. Two short sessions a week: one heavy, one light and fast. Put the heavy day 48-72 hours before a game, and keep the second day at least 48 hours from the next game. Week 4 is lighter: drop one set from every exercise and take a little weight off the bar. Then start week 1 again. Tournament weekends: lift heavy early in the week and skip Day 2 if there are games on two or more days.",
+   "blocks": [
+    {
+     "name": "In-season: Maintenance",
+     "weeks": [
+      1,
+      2,
+      3,
+      4
+     ],
+     "lighterWeek": 4,
+     "days": [
+      {
+       "title": "Day 1: Heavy (48-72 h before a game)",
+       "focus": "Keep strength with a few heavy sets",
+       "warmup": [
+        {
+         "exercise": "Warm-Up Jog with Direction Changes",
+         "sets": 1,
+         "reps": null,
+         "seconds": 120,
+         "note": "Raise"
+        },
+        {
+         "exercise": "High Knees",
+         "sets": 2,
+         "reps": null,
+         "seconds": 15,
+         "note": "Raise"
+        },
+        {
+         "exercise": "A-Skip",
+         "sets": 2,
+         "reps": null,
+         "seconds": 15,
+         "note": "Raise"
+        },
+        {
+         "exercise": "Carioca",
+         "sets": 2,
+         "reps": null,
+         "seconds": 20,
+         "note": "Raise"
+        },
+        {
+         "exercise": "Leg Swings (Front-Back and Side)",
+         "sets": 1,
+         "reps": "10 each side",
+         "seconds": null,
+         "note": "Mobilize"
+        },
+        {
+         "exercise": "World's Greatest Stretch",
+         "sets": 1,
+         "reps": "4 each side",
+         "seconds": null,
+         "note": "Mobilize"
+        },
+        {
+         "exercise": "Glute Bridge",
+         "sets": 2,
+         "reps": "10",
+         "seconds": null,
+         "note": "Activate"
+        },
+        {
+         "exercise": "Lateral Band Walk",
+         "sets": 2,
+         "reps": "10 each side",
+         "seconds": null,
+         "note": "Activate"
+        },
+        {
+         "exercise": "Drop Landing and Stick (Two-Foot)",
+         "sets": 2,
+         "reps": "4",
+         "seconds": null,
+         "note": "Landing technique: soft, knees over toes"
+        },
+        {
+         "exercise": "Sprint-to-Stop Deceleration Drill",
+         "sets": 2,
+         "reps": "3",
+         "seconds": null,
+         "note": "Cutting technique"
+        },
+        {
+         "exercise": "Squat Jump to Stick",
+         "sets": 2,
+         "reps": "3",
+         "seconds": null,
+         "note": "Potentiate"
+        }
+       ],
+       "exercises": [
+        {
+         "exercise": "Countermovement Jump",
+         "sets": 2,
+         "reps": "4",
+         "load": "Bodyweight",
+         "rest": "2 min",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Back Squat",
+         "sets": 3,
+         "reps": "3",
+         "load": "Heavy, 1-2 reps in reserve",
+         "rest": "3 min",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Romanian Deadlift",
+         "sets": 2,
+         "reps": "5",
+         "load": "RPE 7",
+         "rest": "2 min",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Pull-Up",
+         "sets": 2,
+         "reps": "5",
+         "load": "RPE 7",
+         "rest": "2 min",
+         "note": null,
+         "supersetWithNext": false
+        }
+       ],
+       "care": [
+        {
+         "exercise": "Nordic Hamstring Curl",
+         "sets": 2,
+         "reps": "5",
+         "load": "Bodyweight",
+         "rest": "60 s"
+        },
+        {
+         "exercise": "Single-Leg Balance on Foam or Wobble Board",
+         "sets": 2,
+         "reps": "30 s each side",
+         "load": "Bodyweight",
+         "rest": "30 s"
+        },
+        {
+         "exercise": "Single-Leg Calf Raise",
+         "sets": 2,
+         "reps": "12 each side",
+         "load": "Bodyweight",
+         "rest": "45 s"
+        }
+       ],
+       "skillNotes": null
+      },
+      {
+       "title": "Day 2: Light and fast",
+       "focus": "Short session; leave the gym fresh",
+       "warmup": [
+        {
+         "exercise": "Warm-Up Jog with Direction Changes",
+         "sets": 1,
+         "reps": null,
+         "seconds": 120,
+         "note": "Raise"
+        },
+        {
+         "exercise": "High Knees",
+         "sets": 2,
+         "reps": null,
+         "seconds": 15,
+         "note": "Raise"
+        },
+        {
+         "exercise": "A-Skip",
+         "sets": 2,
+         "reps": null,
+         "seconds": 15,
+         "note": "Raise"
+        },
+        {
+         "exercise": "Carioca",
+         "sets": 2,
+         "reps": null,
+         "seconds": 20,
+         "note": "Raise"
+        },
+        {
+         "exercise": "Leg Swings (Front-Back and Side)",
+         "sets": 1,
+         "reps": "10 each side",
+         "seconds": null,
+         "note": "Mobilize"
+        },
+        {
+         "exercise": "World's Greatest Stretch",
+         "sets": 1,
+         "reps": "4 each side",
+         "seconds": null,
+         "note": "Mobilize"
+        },
+        {
+         "exercise": "Glute Bridge",
+         "sets": 2,
+         "reps": "10",
+         "seconds": null,
+         "note": "Activate"
+        },
+        {
+         "exercise": "Arm Circles and Band Throwing Prep",
+         "sets": 1,
+         "reps": null,
+         "seconds": 60,
+         "note": "Mobilize the throwing and hitting shoulder"
+        },
+        {
+         "exercise": "Band Pull-Apart",
+         "sets": 2,
+         "reps": "12",
+         "seconds": null,
+         "note": "Activate"
+        },
+        {
+         "exercise": "Band External Rotation",
+         "sets": 2,
+         "reps": "10 each side",
+         "seconds": null,
+         "note": "Activate"
+        },
+        {
+         "exercise": "Med Ball Chest Pass",
+         "sets": 2,
+         "reps": "4",
+         "seconds": null,
+         "note": "Potentiate: light ball, fast"
+        }
+       ],
+       "exercises": [
+        {
+         "exercise": "Med Ball Overhead Throw",
+         "sets": 3,
+         "reps": "3",
+         "load": "Light ball",
+         "rest": "2 min",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Hex Bar Deadlift",
+         "sets": 2,
+         "reps": "3",
+         "load": "Moderate, fast off the floor",
+         "rest": "2 min",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Single-Arm Landmine Press",
+         "sets": 2,
+         "reps": "5 each side",
+         "load": "RPE 7",
+         "rest": "2 min",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Single-Arm Dumbbell Row",
+         "sets": 2,
+         "reps": "6 each side",
+         "load": "RPE 7",
+         "rest": "90 s",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Pallof Press",
+         "sets": 2,
+         "reps": "8 each side",
+         "load": "RPE 6",
+         "rest": "45 s",
+         "note": null,
+         "supersetWithNext": false
+        }
+       ],
+       "care": [
+        {
+         "exercise": "Copenhagen Plank",
+         "sets": 2,
+         "reps": "15-20 s each side",
+         "load": "Bodyweight",
+         "rest": "45 s"
+        },
+        {
+         "exercise": "Single-Leg Landing Hold",
+         "sets": 2,
+         "reps": "4 each side",
+         "load": "Bodyweight",
+         "rest": "30 s"
+        },
+        {
+         "exercise": "Side-Lying Hip Abduction",
+         "sets": 2,
+         "reps": "12 each side",
+         "load": "Bodyweight",
+         "rest": "30 s"
+        }
+       ],
+       "skillNotes": null
+      }
+     ]
+    }
+   ],
+   "positionLayers": {},
+   "girlsTeam": null,
+   "postSeason": null,
+   "evidence": []
+  },
+  {
+   "name": "Court and Field Team Sports Post-Season",
+   "sport": "Court and Field Team Sports",
+   "seasonPhase": "post_season",
+   "purposes": [],
+   "positions": [],
+   "joints": [
+    "shoulder",
+    "knee",
+    "ankle"
+   ],
+   "weeks": 3,
+   "daysPerWeek": 2,
+   "audience": "For athletes finishing a court and field team sports season. Sports covered: Handball, Netball, Ultimate Frisbee, Flag Football, Beach Volleyball.",
+   "note": "Active rest, not a lifting program. Three weeks to let the body and the schedule recover after the season. Start the Court and Field Team Sports Off-Season program after this.",
+   "blocks": [],
+   "positionLayers": {},
+   "girlsTeam": null,
+   "postSeason": {
+    "weeks": 3,
+    "guidance": [
+     "Take 3 weeks off structured team training. Play other sports or games for fun: swimming, cycling, hiking, tennis, a different ball game.",
+     "Move every day in an easy way: walk, bike, swim or play around with friends. Keep it light enough to hold a conversation.",
+     "The two sessions below are optional, 1-2 times a week, at an easy effort (RPE 5). Skip them if you are playing another sport.",
+     "Sleep and eat well; this is when the season's wear settles down.",
+     "If an athlete is coming back from an injury, a clinician decides when to start and when to move on.",
+     "Cut jumping, hard cutting and throwing right down for these weeks so the knees, ankles and shoulder get a real break.",
+     "Start the Court and Field Team Sports Off-Season program after this, in the week after week 3."
+    ],
+    "optionalSessions": [
+     {
+      "title": "Session A: Easy full body",
+      "focus": "Light movement to stay active; finish feeling fresher than you started",
+      "warmup": [
+       {
+        "exercise": "Warm-Up Jog with Direction Changes",
+        "sets": 1,
+        "reps": null,
+        "seconds": 120,
+        "note": "Raise"
+       },
+       {
+        "exercise": "Inchworm",
+        "sets": 1,
+        "reps": "5",
+        "seconds": null,
+        "note": "Raise and mobilize"
+       },
+       {
+        "exercise": "World's Greatest Stretch",
+        "sets": 1,
+        "reps": "4 each side",
+        "seconds": null,
+        "note": "Mobilize"
+       },
+       {
+        "exercise": "Leg Swings (Front-Back and Side)",
+        "sets": 1,
+        "reps": "10 each side",
+        "seconds": null,
+        "note": "Mobilize"
+       },
+       {
+        "exercise": "Arm Circles and Band Throwing Prep",
+        "sets": 1,
+        "reps": null,
+        "seconds": 60,
+        "note": "Mobilize"
+       },
+       {
+        "exercise": "Glute Bridge",
+        "sets": 2,
+        "reps": "10",
+        "seconds": null,
+        "note": "Activate"
+       },
+       {
+        "exercise": "Band Pull-Apart",
+        "sets": 2,
+        "reps": "12",
+        "seconds": null,
+        "note": "Activate"
+       },
+       {
+        "exercise": "Drop Landing and Stick (Two-Foot)",
+        "sets": 2,
+        "reps": "4",
+        "seconds": null,
+        "note": "Landing technique"
+       }
+      ],
+      "exercises": [
+       {
+        "exercise": "Goblet Squat",
+        "sets": 2,
+        "reps": "10",
+        "load": "RPE 5",
+        "rest": "60 s",
+        "note": null,
+        "supersetWithNext": false
+       },
+       {
+        "exercise": "Push-Up",
+        "sets": 2,
+        "reps": "10",
+        "load": "Bodyweight",
+        "rest": "60 s",
+        "note": null,
+        "supersetWithNext": false
+       },
+       {
+        "exercise": "Inverted Row",
+        "sets": 2,
+        "reps": "10",
+        "load": "Bodyweight",
+        "rest": "60 s",
+        "note": null,
+        "supersetWithNext": false
+       },
+       {
+        "exercise": "Dumbbell Romanian Deadlift",
+        "sets": 2,
+        "reps": "10",
+        "load": "RPE 5",
+        "rest": "60 s",
+        "note": null,
+        "supersetWithNext": false
+       },
+       {
+        "exercise": "Dead Bug",
+        "sets": 2,
+        "reps": "6 each side",
+        "load": "Bodyweight",
+        "rest": "30 s",
+        "note": null,
+        "supersetWithNext": false
+       }
+      ],
+      "care": [
+       {
+        "exercise": "90/90 Band External Rotation",
+        "sets": 2,
+        "reps": "12 each side",
+        "load": "Light band",
+        "rest": "45 s"
+       },
+       {
+        "exercise": "Single-Leg Balance on Foam or Wobble Board",
+        "sets": 2,
+        "reps": "30 s each side",
+        "load": "Bodyweight",
+        "rest": "30 s"
+       }
+      ],
+      "skillNotes": null
+     },
+     {
+      "title": "Session B: Easy full body",
+      "focus": "Light movement and mobility, different patterns from Session A",
+      "warmup": [
+       {
+        "exercise": "Warm-Up Jog with Direction Changes",
+        "sets": 1,
+        "reps": null,
+        "seconds": 120,
+        "note": "Raise"
+       },
+       {
+        "exercise": "Inchworm",
+        "sets": 1,
+        "reps": "5",
+        "seconds": null,
+        "note": "Raise and mobilize"
+       },
+       {
+        "exercise": "World's Greatest Stretch",
+        "sets": 1,
+        "reps": "4 each side",
+        "seconds": null,
+        "note": "Mobilize"
+       },
+       {
+        "exercise": "Leg Swings (Front-Back and Side)",
+        "sets": 1,
+        "reps": "10 each side",
+        "seconds": null,
+        "note": "Mobilize"
+       },
+       {
+        "exercise": "Arm Circles and Band Throwing Prep",
+        "sets": 1,
+        "reps": null,
+        "seconds": 60,
+        "note": "Mobilize"
+       },
+       {
+        "exercise": "Glute Bridge",
+        "sets": 2,
+        "reps": "10",
+        "seconds": null,
+        "note": "Activate"
+       },
+       {
+        "exercise": "Band Pull-Apart",
+        "sets": 2,
+        "reps": "12",
+        "seconds": null,
+        "note": "Activate"
+       },
+       {
+        "exercise": "Drop Landing and Stick (Two-Foot)",
+        "sets": 2,
+        "reps": "4",
+        "seconds": null,
+        "note": "Landing technique"
+       }
+      ],
+      "exercises": [
+       {
+        "exercise": "Reverse Lunge",
+        "sets": 2,
+        "reps": "8 each side",
+        "load": "Bodyweight",
+        "rest": "60 s",
+        "note": null,
+        "supersetWithNext": false
+       },
+       {
+        "exercise": "Single-Arm Dumbbell Row",
+        "sets": 2,
+        "reps": "10 each side",
+        "load": "RPE 5",
+        "rest": "60 s",
+        "note": null,
+        "supersetWithNext": false
+       },
+       {
+        "exercise": "Single-Leg Glute Bridge",
+        "sets": 2,
+        "reps": "8 each side",
+        "load": "Bodyweight",
+        "rest": "45 s",
+        "note": null,
+        "supersetWithNext": false
+       },
+       {
+        "exercise": "Side Plank",
+        "sets": 2,
+        "reps": "20 s each side",
+        "load": "Bodyweight",
+        "rest": "30 s",
+        "note": null,
+        "supersetWithNext": false
+       }
+      ],
+      "care": [
+       {
+        "exercise": "Single-Leg Calf Raise",
+        "sets": 2,
+        "reps": "12 each side",
+        "load": "Bodyweight",
+        "rest": "45 s"
+       },
+       {
+        "exercise": "Side-Lying Hip Abduction",
+        "sets": 2,
+        "reps": "12 each side",
+        "load": "Bodyweight",
+        "rest": "30 s"
+       }
+      ],
+      "skillNotes": null
+     }
+    ]
+   },
+   "evidence": []
+  },
+  {
+   "name": "Court and Field Team Sports Game-Day Warm-Up",
+   "sport": "Court and Field Team Sports",
+   "seasonPhase": null,
+   "purposes": [
+    "warmup"
+   ],
+   "positions": [],
+   "joints": [
+    "shoulder",
+    "hip",
+    "knee",
+    "ankle"
+   ],
+   "weeks": 1,
+   "daysPerWeek": null,
+   "audience": "For court and field team sports athletes, on competition day. Sports covered: Handball, Netball, Ultimate Frisbee, Flag Football, Beach Volleyball.",
+   "note": "Competition day. Time the warm-up to finish 10-15 minutes before the start. The order is raise (easy running), mobilize and activate (dynamic only, no long static holds), then potentiate (landings, cuts and a few fast sprints). Warm-up benefits fade within minutes of sitting still: stay moving and covered, and at half-time, between games at a tournament or after a long delay, repeat about 2 minutes of the last fast items before play.",
+   "blocks": [
+    {
+     "name": "Game day",
+     "weeks": [
+      1
+     ],
+     "lighterWeek": null,
+     "days": [
+      {
+       "title": "Pre-game warm-up",
+       "focus": "About 15-20 minutes, finishing 10-15 minutes before the start.",
+       "warmup": [
+        {
+         "exercise": "Warm-Up Jog with Direction Changes",
+         "sets": 1,
+         "reps": null,
+         "seconds": 180,
+         "note": "Easy."
+        },
+        {
+         "exercise": "High Knees",
+         "sets": 2,
+         "reps": null,
+         "seconds": 15,
+         "note": null
+        },
+        {
+         "exercise": "Butt Kicks",
+         "sets": 2,
+         "reps": null,
+         "seconds": 15,
+         "note": null
+        },
+        {
+         "exercise": "Carioca",
+         "sets": 2,
+         "reps": null,
+         "seconds": 15,
+         "note": null
+        },
+        {
+         "exercise": "Lateral Shuffle",
+         "sets": 2,
+         "reps": null,
+         "seconds": 15,
+         "note": null
+        },
+        {
+         "exercise": "Backpedal",
+         "sets": 2,
+         "reps": null,
+         "seconds": 15,
+         "note": null
+        },
+        {
+         "exercise": "Leg Swings (Front-Back and Side)",
+         "sets": 1,
+         "reps": "8 each way, each leg",
+         "seconds": null,
+         "note": null
+        },
+        {
+         "exercise": "World's Greatest Stretch",
+         "sets": 1,
+         "reps": "3 each side",
+         "seconds": null,
+         "note": null
+        },
+        {
+         "exercise": "Walking Knee Hug to Lunge",
+         "sets": 1,
+         "reps": "5 each side",
+         "seconds": null,
+         "note": null
+        },
+        {
+         "exercise": "Arm Circles and Band Throwing Prep",
+         "sets": 1,
+         "reps": "10 each way",
+         "seconds": null,
+         "note": null
+        },
+        {
+         "exercise": "Band External Rotation",
+         "sets": 1,
+         "reps": "12 each side",
+         "seconds": null,
+         "note": null
+        },
+        {
+         "exercise": "Drop Landing and Stick (Two-Foot)",
+         "sets": 1,
+         "reps": "4",
+         "seconds": null,
+         "note": "Soft and quiet."
+        },
+        {
+         "exercise": "Lateral Hop and Stick",
+         "sets": 1,
+         "reps": "3 each side",
+         "seconds": null,
+         "note": null
+        },
+        {
+         "exercise": "Sprint-to-Stop Deceleration Drill",
+         "sets": 2,
+         "reps": "2",
+         "seconds": null,
+         "note": null
+        },
+        {
+         "exercise": "Countermovement Jump",
+         "sets": 1,
+         "reps": "3",
+         "seconds": null,
+         "note": null
+        },
+        {
+         "exercise": "Submaximal Sprint",
+         "sets": 3,
+         "reps": "20 yd",
+         "seconds": null,
+         "note": "Build up: about 70%, 80%, 90% effort."
+        }
+       ],
+       "exercises": [],
+       "care": [],
+       "skillNotes": "Then easy passing or throwing at short range, building to full distance and full-speed game patterns before the start."
+      }
+     ]
+    }
+   ],
+   "positionLayers": {},
+   "girlsTeam": null,
+   "postSeason": null,
+   "evidence": []
+  },
+  {
+   "name": "Cricket Off-Season",
+   "sport": "Cricket",
+   "seasonPhase": "off_season",
+   "purposes": [],
+   "positions": [],
+   "joints": [
+    "shoulder",
+    "back",
+    "hip",
+    "knee",
+    "ankle"
+   ],
+   "weeks": 8,
+   "daysPerWeek": 3,
+   "audience": "For cricket players: batters, bowlers (pace and spin), wicketkeepers and fielders. Load a lift once the athlete can hold the weight and do the lift correctly and safely.",
+   "note": "Eight weeks in two 4-week blocks. Block 1 builds muscle and work capacity with moderate loads for 8-12 reps; block 2 builds basic strength with heavier loads for 3-6 reps. Weeks 4 and 8 are lighter: drop one set from every exercise and take a little weight off the bar. Cricket asks for long days on the feet, sprints between the wickets, a rotating trunk for batting and bowling and a hard-working bowling and throwing shoulder, so each week trains leg strength, the hamstrings, trunk rotation and resisting rotation, and pulling strength. Every day ends with care work for the low back and side of the trunk, the hamstrings or the shoulder.",
+   "blocks": [
+    {
+     "name": "Block 1: Muscle and work capacity",
+     "weeks": [
+      1,
+      2,
+      3,
+      4
+     ],
+     "lighterWeek": 4,
+     "days": [
+      {
+       "title": "Day 1: Lower",
+       "focus": "Squat, hinge, single-leg strength",
+       "warmup": [
+        {
+         "exercise": "Warm-Up Jog with Direction Changes",
+         "sets": 1,
+         "reps": null,
+         "seconds": 120,
+         "note": "Raise"
+        },
+        {
+         "exercise": "A-Skip",
+         "sets": 2,
+         "reps": null,
+         "seconds": 15,
+         "note": "Raise"
+        },
+        {
+         "exercise": "Butt Kicks",
+         "sets": 2,
+         "reps": null,
+         "seconds": 15,
+         "note": "Raise"
+        },
+        {
+         "exercise": "Leg Swings (Front-Back and Side)",
+         "sets": 1,
+         "reps": "10 each side",
+         "seconds": null,
+         "note": "Mobilize"
+        },
+        {
+         "exercise": "World's Greatest Stretch",
+         "sets": 1,
+         "reps": "4 each side",
+         "seconds": null,
+         "note": "Mobilize"
+        },
+        {
+         "exercise": "Open Book Stretch",
+         "sets": 1,
+         "reps": "6 each side",
+         "seconds": null,
+         "note": "Mobilize the upper back for bowling, batting and throwing"
+        },
+        {
+         "exercise": "Bird Dog",
+         "sets": 1,
+         "reps": "6 each side",
+         "seconds": null,
+         "note": "Activate the trunk"
+        },
+        {
+         "exercise": "Glute Bridge",
+         "sets": 2,
+         "reps": "10",
+         "seconds": null,
+         "note": "Activate"
+        },
+        {
+         "exercise": "Bowler Squat",
+         "sets": 1,
+         "reps": "6 each side",
+         "seconds": null,
+         "note": "Activate: single-leg balance and reach"
+        },
+        {
+         "exercise": "Drop Landing and Stick (Two-Foot)",
+         "sets": 2,
+         "reps": "4",
+         "seconds": null,
+         "note": "Landing technique"
+        },
+        {
+         "exercise": "Squat Jump to Stick",
+         "sets": 2,
+         "reps": "3",
+         "seconds": null,
+         "note": "Potentiate"
+        }
+       ],
+       "exercises": [
+        {
+         "exercise": "Countermovement Jump",
+         "sets": 3,
+         "reps": "5",
+         "load": "Bodyweight",
+         "rest": "2 min",
+         "note": "Stick each landing",
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Goblet Squat",
+         "sets": 3,
+         "reps": "10",
+         "load": "RPE 7",
+         "rest": "90 s",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Dumbbell Romanian Deadlift",
+         "sets": 3,
+         "reps": "10",
+         "load": "RPE 7",
+         "rest": "90 s",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Reverse Lunge",
+         "sets": 3,
+         "reps": "8 each side",
+         "load": "RPE 7",
+         "rest": "90 s",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Lateral Lunge",
+         "sets": 3,
+         "reps": "8 each side",
+         "load": "RPE 7",
+         "rest": "90 s",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Hip Thrust",
+         "sets": 3,
+         "reps": "10",
+         "load": "RPE 7",
+         "rest": "90 s",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Standing Calf Raise",
+         "sets": 3,
+         "reps": "12",
+         "load": "RPE 7",
+         "rest": "60 s",
+         "note": null,
+         "supersetWithNext": false
+        }
+       ],
+       "care": [
+        {
+         "exercise": "Nordic Hamstring Curl",
+         "sets": 2,
+         "reps": "5",
+         "load": "Bodyweight",
+         "rest": "60 s"
+        },
+        {
+         "exercise": "Biering-Sorensen Hold",
+         "sets": 2,
+         "reps": "20-30 s",
+         "load": "Bodyweight",
+         "rest": "45 s"
+        },
+        {
+         "exercise": "Single-Leg Calf Raise",
+         "sets": 2,
+         "reps": "12 each side",
+         "load": "Bodyweight",
+         "rest": "45 s"
+        }
+       ],
+       "skillNotes": "In the nets: build bowling and throwing volume back up in small weekly steps over about 4 weeks; avoid sudden jumps in the number of balls bowled or thrown."
+      },
+      {
+       "title": "Day 2: Upper and rotation",
+       "focus": "Rotational power, pull, shoulder-friendly press",
+       "warmup": [
+        {
+         "exercise": "Warm-Up Jog with Direction Changes",
+         "sets": 1,
+         "reps": null,
+         "seconds": 120,
+         "note": "Raise"
+        },
+        {
+         "exercise": "A-Skip",
+         "sets": 2,
+         "reps": null,
+         "seconds": 15,
+         "note": "Raise"
+        },
+        {
+         "exercise": "Butt Kicks",
+         "sets": 2,
+         "reps": null,
+         "seconds": 15,
+         "note": "Raise"
+        },
+        {
+         "exercise": "Leg Swings (Front-Back and Side)",
+         "sets": 1,
+         "reps": "10 each side",
+         "seconds": null,
+         "note": "Mobilize"
+        },
+        {
+         "exercise": "World's Greatest Stretch",
+         "sets": 1,
+         "reps": "4 each side",
+         "seconds": null,
+         "note": "Mobilize"
+        },
+        {
+         "exercise": "Open Book Stretch",
+         "sets": 1,
+         "reps": "6 each side",
+         "seconds": null,
+         "note": "Mobilize the upper back for bowling, batting and throwing"
+        },
+        {
+         "exercise": "Bird Dog",
+         "sets": 1,
+         "reps": "6 each side",
+         "seconds": null,
+         "note": "Activate the trunk"
+        },
+        {
+         "exercise": "Arm Circles and Band Throwing Prep",
+         "sets": 1,
+         "reps": null,
+         "seconds": 60,
+         "note": "Mobilize the bowling and throwing shoulder"
+        },
+        {
+         "exercise": "Band Pull-Apart",
+         "sets": 2,
+         "reps": "12",
+         "seconds": null,
+         "note": "Activate"
+        },
+        {
+         "exercise": "Band External Rotation",
+         "sets": 2,
+         "reps": "10 each side",
+         "seconds": null,
+         "note": "Activate"
+        },
+        {
+         "exercise": "Med Ball Chest Pass",
+         "sets": 2,
+         "reps": "4",
+         "seconds": null,
+         "note": "Potentiate: light ball, fast"
+        }
+       ],
+       "exercises": [
+        {
+         "exercise": "Medicine Ball Rotational Throw",
+         "sets": 3,
+         "reps": "5 each side",
+         "load": "Light ball",
+         "rest": "2 min",
+         "note": "Both sides, whichever way you bat or bowl",
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Medicine Ball Slam",
+         "sets": 3,
+         "reps": "6",
+         "load": "Light ball",
+         "rest": "90 s",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Single-Arm Landmine Press",
+         "sets": 3,
+         "reps": "10 each side",
+         "load": "RPE 7",
+         "rest": "90 s",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Single-Arm Dumbbell Row",
+         "sets": 3,
+         "reps": "10 each side",
+         "load": "RPE 7",
+         "rest": "90 s",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Push-Up",
+         "sets": 3,
+         "reps": "12",
+         "load": "Bodyweight",
+         "rest": "60 s",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Lat Pulldown",
+         "sets": 3,
+         "reps": "10",
+         "load": "RPE 7",
+         "rest": "90 s",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Cable Woodchop",
+         "sets": 3,
+         "reps": "10 each side",
+         "load": "RPE 7",
+         "rest": "60 s",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Face Pull",
+         "sets": 3,
+         "reps": "12",
+         "load": "RPE 7",
+         "rest": "60 s",
+         "note": null,
+         "supersetWithNext": false
+        }
+       ],
+       "care": [
+        {
+         "exercise": "90/90 Band External Rotation",
+         "sets": 2,
+         "reps": "12 each side",
+         "load": "Light band",
+         "rest": "45 s"
+        },
+        {
+         "exercise": "Side Plank",
+         "sets": 2,
+         "reps": "20-30 s each side",
+         "load": "Bodyweight",
+         "rest": "30 s"
+        },
+        {
+         "exercise": "Sleeper Stretch",
+         "sets": 2,
+         "reps": "20 s each side",
+         "load": "Bodyweight",
+         "rest": "30 s"
+        }
+       ],
+       "skillNotes": null
+      },
+      {
+       "title": "Day 3: Full body",
+       "focus": "Hinge, step-up, trunk, carries",
+       "warmup": [
+        {
+         "exercise": "Warm-Up Jog with Direction Changes",
+         "sets": 1,
+         "reps": null,
+         "seconds": 120,
+         "note": "Raise"
+        },
+        {
+         "exercise": "A-Skip",
+         "sets": 2,
+         "reps": null,
+         "seconds": 15,
+         "note": "Raise"
+        },
+        {
+         "exercise": "Butt Kicks",
+         "sets": 2,
+         "reps": null,
+         "seconds": 15,
+         "note": "Raise"
+        },
+        {
+         "exercise": "Leg Swings (Front-Back and Side)",
+         "sets": 1,
+         "reps": "10 each side",
+         "seconds": null,
+         "note": "Mobilize"
+        },
+        {
+         "exercise": "World's Greatest Stretch",
+         "sets": 1,
+         "reps": "4 each side",
+         "seconds": null,
+         "note": "Mobilize"
+        },
+        {
+         "exercise": "Open Book Stretch",
+         "sets": 1,
+         "reps": "6 each side",
+         "seconds": null,
+         "note": "Mobilize the upper back for bowling, batting and throwing"
+        },
+        {
+         "exercise": "Bird Dog",
+         "sets": 1,
+         "reps": "6 each side",
+         "seconds": null,
+         "note": "Activate the trunk"
+        },
+        {
+         "exercise": "Glute Bridge",
+         "sets": 2,
+         "reps": "10",
+         "seconds": null,
+         "note": "Activate"
+        },
+        {
+         "exercise": "Sprint-to-Stop Deceleration Drill",
+         "sets": 2,
+         "reps": "3",
+         "seconds": null,
+         "note": "Stopping and turning, as between the wickets"
+        },
+        {
+         "exercise": "Submaximal Sprint",
+         "sets": 3,
+         "reps": "20 yd",
+         "seconds": null,
+         "note": "Potentiate: build from about 70% to 90% effort"
+        }
+       ],
+       "exercises": [
+        {
+         "exercise": "Broad Jump",
+         "sets": 3,
+         "reps": "4",
+         "load": "Bodyweight",
+         "rest": "2 min",
+         "note": "Stick each landing",
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Kettlebell Swing",
+         "sets": 4,
+         "reps": "8",
+         "load": "RPE 7",
+         "rest": "2 min",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Hex Bar Deadlift",
+         "sets": 3,
+         "reps": "8",
+         "load": "Moderate, 2-3 reps in reserve",
+         "rest": "90 s",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Dumbbell Box Step-Up",
+         "sets": 3,
+         "reps": "8 each side",
+         "load": "RPE 7",
+         "rest": "90 s",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Inverted Row",
+         "sets": 3,
+         "reps": "10",
+         "load": "Bodyweight",
+         "rest": "60 s",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Pallof Press",
+         "sets": 3,
+         "reps": "10 each side",
+         "load": "RPE 7",
+         "rest": "45 s",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Suitcase Carry",
+         "sets": 3,
+         "reps": "30 yd each side",
+         "load": "RPE 7",
+         "rest": "60 s",
+         "note": "Stand tall, do not lean",
+         "supersetWithNext": false
+        }
+       ],
+       "care": [
+        {
+         "exercise": "Copenhagen Plank",
+         "sets": 2,
+         "reps": "15-20 s each side",
+         "load": "Bodyweight",
+         "rest": "45 s"
+        },
+        {
+         "exercise": "Dead Bug",
+         "sets": 2,
+         "reps": "6 each side",
+         "load": "Bodyweight",
+         "rest": "30 s"
+        },
+        {
+         "exercise": "Single-Leg Balance on Foam or Wobble Board",
+         "sets": 2,
+         "reps": "30 s each side",
+         "load": "Bodyweight",
+         "rest": "30 s"
+        }
+       ],
+       "skillNotes": null
+      }
+     ]
+    },
+    {
+     "name": "Block 2: Basic strength",
+     "weeks": [
+      5,
+      6,
+      7,
+      8
+     ],
+     "lighterWeek": 8,
+     "days": [
+      {
+       "title": "Day 1: Lower",
+       "focus": "Jump power and heavier squat",
+       "warmup": [
+        {
+         "exercise": "Warm-Up Jog with Direction Changes",
+         "sets": 1,
+         "reps": null,
+         "seconds": 120,
+         "note": "Raise"
+        },
+        {
+         "exercise": "A-Skip",
+         "sets": 2,
+         "reps": null,
+         "seconds": 15,
+         "note": "Raise"
+        },
+        {
+         "exercise": "Butt Kicks",
+         "sets": 2,
+         "reps": null,
+         "seconds": 15,
+         "note": "Raise"
+        },
+        {
+         "exercise": "Leg Swings (Front-Back and Side)",
+         "sets": 1,
+         "reps": "10 each side",
+         "seconds": null,
+         "note": "Mobilize"
+        },
+        {
+         "exercise": "World's Greatest Stretch",
+         "sets": 1,
+         "reps": "4 each side",
+         "seconds": null,
+         "note": "Mobilize"
+        },
+        {
+         "exercise": "Open Book Stretch",
+         "sets": 1,
+         "reps": "6 each side",
+         "seconds": null,
+         "note": "Mobilize the upper back for bowling, batting and throwing"
+        },
+        {
+         "exercise": "Bird Dog",
+         "sets": 1,
+         "reps": "6 each side",
+         "seconds": null,
+         "note": "Activate the trunk"
+        },
+        {
+         "exercise": "Glute Bridge",
+         "sets": 2,
+         "reps": "10",
+         "seconds": null,
+         "note": "Activate"
+        },
+        {
+         "exercise": "Bowler Squat",
+         "sets": 1,
+         "reps": "6 each side",
+         "seconds": null,
+         "note": "Activate: single-leg balance and reach"
+        },
+        {
+         "exercise": "Drop Landing and Stick (Two-Foot)",
+         "sets": 2,
+         "reps": "4",
+         "seconds": null,
+         "note": "Landing technique"
+        },
+        {
+         "exercise": "Squat Jump to Stick",
+         "sets": 2,
+         "reps": "3",
+         "seconds": null,
+         "note": "Potentiate"
+        }
+       ],
+       "exercises": [
+        {
+         "exercise": "Box Jump",
+         "sets": 3,
+         "reps": "4",
+         "load": "Bodyweight",
+         "rest": "2 min",
+         "note": "Step down, do not jump down",
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Lateral Bound",
+         "sets": 3,
+         "reps": "4 each side",
+         "load": "Bodyweight",
+         "rest": "2 min",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Back Squat",
+         "sets": 4,
+         "reps": "5",
+         "load": "Heavy, 1-2 reps in reserve",
+         "rest": "3 min",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Romanian Deadlift",
+         "sets": 3,
+         "reps": "6",
+         "load": "RPE 8",
+         "rest": "2 min",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Bulgarian Split Squat",
+         "sets": 3,
+         "reps": "6 each side",
+         "load": "RPE 8",
+         "rest": "2 min",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Single-Leg Calf Raise",
+         "sets": 3,
+         "reps": "10 each side",
+         "load": "RPE 8",
+         "rest": "60 s",
+         "note": null,
+         "supersetWithNext": false
+        }
+       ],
+       "care": [
+        {
+         "exercise": "Nordic Hamstring Curl",
+         "sets": 2,
+         "reps": "5",
+         "load": "Bodyweight",
+         "rest": "60 s"
+        },
+        {
+         "exercise": "Biering-Sorensen Hold",
+         "sets": 2,
+         "reps": "20-30 s",
+         "load": "Bodyweight",
+         "rest": "45 s"
+        },
+        {
+         "exercise": "Single-Leg Calf Raise",
+         "sets": 2,
+         "reps": "12 each side",
+         "load": "Bodyweight",
+         "rest": "45 s"
+        }
+       ],
+       "skillNotes": "In the nets: build bowling and throwing volume back up in small weekly steps over about 4 weeks; avoid sudden jumps in the number of balls bowled or thrown."
+      },
+      {
+       "title": "Day 2: Upper and rotation",
+       "focus": "Rotational power and heavier pull",
+       "warmup": [
+        {
+         "exercise": "Warm-Up Jog with Direction Changes",
+         "sets": 1,
+         "reps": null,
+         "seconds": 120,
+         "note": "Raise"
+        },
+        {
+         "exercise": "A-Skip",
+         "sets": 2,
+         "reps": null,
+         "seconds": 15,
+         "note": "Raise"
+        },
+        {
+         "exercise": "Butt Kicks",
+         "sets": 2,
+         "reps": null,
+         "seconds": 15,
+         "note": "Raise"
+        },
+        {
+         "exercise": "Leg Swings (Front-Back and Side)",
+         "sets": 1,
+         "reps": "10 each side",
+         "seconds": null,
+         "note": "Mobilize"
+        },
+        {
+         "exercise": "World's Greatest Stretch",
+         "sets": 1,
+         "reps": "4 each side",
+         "seconds": null,
+         "note": "Mobilize"
+        },
+        {
+         "exercise": "Open Book Stretch",
+         "sets": 1,
+         "reps": "6 each side",
+         "seconds": null,
+         "note": "Mobilize the upper back for bowling, batting and throwing"
+        },
+        {
+         "exercise": "Bird Dog",
+         "sets": 1,
+         "reps": "6 each side",
+         "seconds": null,
+         "note": "Activate the trunk"
+        },
+        {
+         "exercise": "Arm Circles and Band Throwing Prep",
+         "sets": 1,
+         "reps": null,
+         "seconds": 60,
+         "note": "Mobilize the bowling and throwing shoulder"
+        },
+        {
+         "exercise": "Band Pull-Apart",
+         "sets": 2,
+         "reps": "12",
+         "seconds": null,
+         "note": "Activate"
+        },
+        {
+         "exercise": "Band External Rotation",
+         "sets": 2,
+         "reps": "10 each side",
+         "seconds": null,
+         "note": "Activate"
+        },
+        {
+         "exercise": "Med Ball Chest Pass",
+         "sets": 2,
+         "reps": "4",
+         "seconds": null,
+         "note": "Potentiate: light ball, fast"
+        }
+       ],
+       "exercises": [
+        {
+         "exercise": "Medicine Ball Rotational Throw",
+         "sets": 4,
+         "reps": "4 each side",
+         "load": "Light ball",
+         "rest": "2 min",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Med Ball Overhead Throw",
+         "sets": 3,
+         "reps": "4",
+         "load": "Light ball",
+         "rest": "2 min",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Pull-Up",
+         "sets": 4,
+         "reps": "5",
+         "load": "RPE 8",
+         "rest": "2 min",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Dumbbell Bench Press",
+         "sets": 3,
+         "reps": "6",
+         "load": "RPE 8",
+         "rest": "2 min",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Single-Arm Landmine Press",
+         "sets": 3,
+         "reps": "6 each side",
+         "load": "RPE 8",
+         "rest": "2 min",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Landmine Rotation",
+         "sets": 3,
+         "reps": "8 each side",
+         "load": "RPE 7",
+         "rest": "60 s",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Face Pull",
+         "sets": 3,
+         "reps": "12",
+         "load": "RPE 7",
+         "rest": "60 s",
+         "note": null,
+         "supersetWithNext": false
+        }
+       ],
+       "care": [
+        {
+         "exercise": "90/90 Band External Rotation",
+         "sets": 2,
+         "reps": "12 each side",
+         "load": "Light band",
+         "rest": "45 s"
+        },
+        {
+         "exercise": "Side Plank",
+         "sets": 2,
+         "reps": "20-30 s each side",
+         "load": "Bodyweight",
+         "rest": "30 s"
+        },
+        {
+         "exercise": "Sleeper Stretch",
+         "sets": 2,
+         "reps": "20 s each side",
+         "load": "Bodyweight",
+         "rest": "30 s"
+        }
+       ],
+       "skillNotes": null
+      },
+      {
+       "title": "Day 3: Full body",
+       "focus": "Heavy pull, single-leg strength, acceleration",
+       "warmup": [
+        {
+         "exercise": "Warm-Up Jog with Direction Changes",
+         "sets": 1,
+         "reps": null,
+         "seconds": 120,
+         "note": "Raise"
+        },
+        {
+         "exercise": "A-Skip",
+         "sets": 2,
+         "reps": null,
+         "seconds": 15,
+         "note": "Raise"
+        },
+        {
+         "exercise": "Butt Kicks",
+         "sets": 2,
+         "reps": null,
+         "seconds": 15,
+         "note": "Raise"
+        },
+        {
+         "exercise": "Leg Swings (Front-Back and Side)",
+         "sets": 1,
+         "reps": "10 each side",
+         "seconds": null,
+         "note": "Mobilize"
+        },
+        {
+         "exercise": "World's Greatest Stretch",
+         "sets": 1,
+         "reps": "4 each side",
+         "seconds": null,
+         "note": "Mobilize"
+        },
+        {
+         "exercise": "Open Book Stretch",
+         "sets": 1,
+         "reps": "6 each side",
+         "seconds": null,
+         "note": "Mobilize the upper back for bowling, batting and throwing"
+        },
+        {
+         "exercise": "Bird Dog",
+         "sets": 1,
+         "reps": "6 each side",
+         "seconds": null,
+         "note": "Activate the trunk"
+        },
+        {
+         "exercise": "Glute Bridge",
+         "sets": 2,
+         "reps": "10",
+         "seconds": null,
+         "note": "Activate"
+        },
+        {
+         "exercise": "Sprint-to-Stop Deceleration Drill",
+         "sets": 2,
+         "reps": "3",
+         "seconds": null,
+         "note": "Stopping and turning, as between the wickets"
+        },
+        {
+         "exercise": "Submaximal Sprint",
+         "sets": 3,
+         "reps": "20 yd",
+         "seconds": null,
+         "note": "Potentiate: build from about 70% to 90% effort"
+        }
+       ],
+       "exercises": [
+        {
+         "exercise": "Submaximal Sprint",
+         "sets": 4,
+         "reps": "20 yd",
+         "load": "About 90% effort",
+         "rest": "90 s",
+         "note": "Walk back between runs",
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Kettlebell Swing",
+         "sets": 4,
+         "reps": "6",
+         "load": "RPE 8",
+         "rest": "2 min",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Hex Bar Deadlift",
+         "sets": 4,
+         "reps": "4",
+         "load": "Heavy, 1-2 reps in reserve",
+         "rest": "3 min",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Dumbbell Box Step-Up",
+         "sets": 3,
+         "reps": "6 each side",
+         "load": "RPE 8",
+         "rest": "2 min",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Single-Arm Dumbbell Row",
+         "sets": 3,
+         "reps": "6 each side",
+         "load": "RPE 8",
+         "rest": "90 s",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Pallof Press",
+         "sets": 3,
+         "reps": "8 each side",
+         "load": "RPE 7",
+         "rest": "45 s",
+         "note": null,
+         "supersetWithNext": false
+        }
+       ],
+       "care": [
+        {
+         "exercise": "Copenhagen Plank",
+         "sets": 2,
+         "reps": "15-20 s each side",
+         "load": "Bodyweight",
+         "rest": "45 s"
+        },
+        {
+         "exercise": "Dead Bug",
+         "sets": 2,
+         "reps": "6 each side",
+         "load": "Bodyweight",
+         "rest": "30 s"
+        },
+        {
+         "exercise": "Single-Leg Balance on Foam or Wobble Board",
+         "sets": 2,
+         "reps": "30 s each side",
+         "load": "Bodyweight",
+         "rest": "30 s"
+        }
+       ],
+       "skillNotes": null
+      }
+     ]
+    }
+   ],
+   "positionLayers": {},
+   "girlsTeam": null,
+   "postSeason": null,
+   "evidence": []
+  },
+  {
+   "name": "Cricket Pre-Season",
+   "sport": "Cricket",
+   "seasonPhase": "pre_season",
+   "purposes": [],
+   "positions": [],
+   "joints": [
+    "shoulder",
+    "back",
+    "hip",
+    "knee",
+    "ankle"
+   ],
+   "weeks": 4,
+   "daysPerWeek": 3,
+   "audience": "For cricket players: batters, bowlers (pace and spin), wicketkeepers and fielders. Load a lift once the athlete can hold the weight and do the lift correctly and safely.",
+   "note": "Four weeks of strength and power before the season: jumps, throws and sprints done fast and fresh, then a few heavy sets with full rest. Week 4 is lighter: drop one set from every exercise and take a little weight off the bar. Day 3 adds short sprints with a stop and turn, the pattern of running between the wickets. Build bowling, throwing and batting volume up over about four weeks rather than all at once.",
+   "blocks": [
+    {
+     "name": "Pre-season: Strength and power",
+     "weeks": [
+      1,
+      2,
+      3,
+      4
+     ],
+     "lighterWeek": 4,
+     "days": [
+      {
+       "title": "Day 1: Lower power",
+       "focus": "Jump power, heavy squat, hamstrings",
+       "warmup": [
+        {
+         "exercise": "Warm-Up Jog with Direction Changes",
+         "sets": 1,
+         "reps": null,
+         "seconds": 120,
+         "note": "Raise"
+        },
+        {
+         "exercise": "A-Skip",
+         "sets": 2,
+         "reps": null,
+         "seconds": 15,
+         "note": "Raise"
+        },
+        {
+         "exercise": "Butt Kicks",
+         "sets": 2,
+         "reps": null,
+         "seconds": 15,
+         "note": "Raise"
+        },
+        {
+         "exercise": "Leg Swings (Front-Back and Side)",
+         "sets": 1,
+         "reps": "10 each side",
+         "seconds": null,
+         "note": "Mobilize"
+        },
+        {
+         "exercise": "World's Greatest Stretch",
+         "sets": 1,
+         "reps": "4 each side",
+         "seconds": null,
+         "note": "Mobilize"
+        },
+        {
+         "exercise": "Open Book Stretch",
+         "sets": 1,
+         "reps": "6 each side",
+         "seconds": null,
+         "note": "Mobilize the upper back for bowling, batting and throwing"
+        },
+        {
+         "exercise": "Bird Dog",
+         "sets": 1,
+         "reps": "6 each side",
+         "seconds": null,
+         "note": "Activate the trunk"
+        },
+        {
+         "exercise": "Glute Bridge",
+         "sets": 2,
+         "reps": "10",
+         "seconds": null,
+         "note": "Activate"
+        },
+        {
+         "exercise": "Bowler Squat",
+         "sets": 1,
+         "reps": "6 each side",
+         "seconds": null,
+         "note": "Activate: single-leg balance and reach"
+        },
+        {
+         "exercise": "Drop Landing and Stick (Two-Foot)",
+         "sets": 2,
+         "reps": "4",
+         "seconds": null,
+         "note": "Landing technique"
+        },
+        {
+         "exercise": "Squat Jump to Stick",
+         "sets": 2,
+         "reps": "3",
+         "seconds": null,
+         "note": "Potentiate"
+        }
+       ],
+       "exercises": [
+        {
+         "exercise": "Countermovement Jump",
+         "sets": 3,
+         "reps": "4",
+         "load": "Bodyweight",
+         "rest": "2 min",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Lateral Bound",
+         "sets": 3,
+         "reps": "3 each side",
+         "load": "Bodyweight",
+         "rest": "2 min",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Back Squat",
+         "sets": 4,
+         "reps": "3",
+         "load": "Heavy, 1-2 reps in reserve",
+         "rest": "3 min",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Romanian Deadlift",
+         "sets": 3,
+         "reps": "5",
+         "load": "RPE 8",
+         "rest": "2 min",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Single-Leg Calf Raise",
+         "sets": 2,
+         "reps": "10 each side",
+         "load": "RPE 8",
+         "rest": "60 s",
+         "note": null,
+         "supersetWithNext": false
+        }
+       ],
+       "care": [
+        {
+         "exercise": "Nordic Hamstring Curl",
+         "sets": 2,
+         "reps": "5",
+         "load": "Bodyweight",
+         "rest": "60 s"
+        },
+        {
+         "exercise": "Biering-Sorensen Hold",
+         "sets": 2,
+         "reps": "20-30 s",
+         "load": "Bodyweight",
+         "rest": "45 s"
+        },
+        {
+         "exercise": "Single-Leg Calf Raise",
+         "sets": 2,
+         "reps": "12 each side",
+         "load": "Bodyweight",
+         "rest": "45 s"
+        }
+       ],
+       "skillNotes": "In the nets: build bowling and throwing volume back up in small weekly steps over about 4 weeks; avoid sudden jumps in the number of balls bowled or thrown."
+      },
+      {
+       "title": "Day 2: Upper and rotation",
+       "focus": "Fast throws, pull, press",
+       "warmup": [
+        {
+         "exercise": "Warm-Up Jog with Direction Changes",
+         "sets": 1,
+         "reps": null,
+         "seconds": 120,
+         "note": "Raise"
+        },
+        {
+         "exercise": "A-Skip",
+         "sets": 2,
+         "reps": null,
+         "seconds": 15,
+         "note": "Raise"
+        },
+        {
+         "exercise": "Butt Kicks",
+         "sets": 2,
+         "reps": null,
+         "seconds": 15,
+         "note": "Raise"
+        },
+        {
+         "exercise": "Leg Swings (Front-Back and Side)",
+         "sets": 1,
+         "reps": "10 each side",
+         "seconds": null,
+         "note": "Mobilize"
+        },
+        {
+         "exercise": "World's Greatest Stretch",
+         "sets": 1,
+         "reps": "4 each side",
+         "seconds": null,
+         "note": "Mobilize"
+        },
+        {
+         "exercise": "Open Book Stretch",
+         "sets": 1,
+         "reps": "6 each side",
+         "seconds": null,
+         "note": "Mobilize the upper back for bowling, batting and throwing"
+        },
+        {
+         "exercise": "Bird Dog",
+         "sets": 1,
+         "reps": "6 each side",
+         "seconds": null,
+         "note": "Activate the trunk"
+        },
+        {
+         "exercise": "Arm Circles and Band Throwing Prep",
+         "sets": 1,
+         "reps": null,
+         "seconds": 60,
+         "note": "Mobilize the bowling and throwing shoulder"
+        },
+        {
+         "exercise": "Band Pull-Apart",
+         "sets": 2,
+         "reps": "12",
+         "seconds": null,
+         "note": "Activate"
+        },
+        {
+         "exercise": "Band External Rotation",
+         "sets": 2,
+         "reps": "10 each side",
+         "seconds": null,
+         "note": "Activate"
+        },
+        {
+         "exercise": "Med Ball Chest Pass",
+         "sets": 2,
+         "reps": "4",
+         "seconds": null,
+         "note": "Potentiate: light ball, fast"
+        }
+       ],
+       "exercises": [
+        {
+         "exercise": "Medicine Ball Rotational Throw",
+         "sets": 4,
+         "reps": "4 each side",
+         "load": "Light ball",
+         "rest": "2 min",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Med Ball Overhead Throw",
+         "sets": 3,
+         "reps": "4",
+         "load": "Light ball",
+         "rest": "2 min",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Pull-Up",
+         "sets": 3,
+         "reps": "5",
+         "load": "RPE 8",
+         "rest": "2 min",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Single-Arm Landmine Press",
+         "sets": 3,
+         "reps": "5 each side",
+         "load": "RPE 8",
+         "rest": "2 min",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Single-Arm Dumbbell Row",
+         "sets": 3,
+         "reps": "6 each side",
+         "load": "RPE 8",
+         "rest": "90 s",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Pallof Press",
+         "sets": 2,
+         "reps": "8 each side",
+         "load": "RPE 7",
+         "rest": "45 s",
+         "note": null,
+         "supersetWithNext": false
+        }
+       ],
+       "care": [
+        {
+         "exercise": "90/90 Band External Rotation",
+         "sets": 2,
+         "reps": "12 each side",
+         "load": "Light band",
+         "rest": "45 s"
+        },
+        {
+         "exercise": "Side Plank",
+         "sets": 2,
+         "reps": "20-30 s each side",
+         "load": "Bodyweight",
+         "rest": "30 s"
+        },
+        {
+         "exercise": "Sleeper Stretch",
+         "sets": 2,
+         "reps": "20 s each side",
+         "load": "Bodyweight",
+         "rest": "30 s"
+        }
+       ],
+       "skillNotes": null
+      },
+      {
+       "title": "Day 3: Speed-strength",
+       "focus": "Fast hinge, heavy pull, running between the wickets",
+       "warmup": [
+        {
+         "exercise": "Warm-Up Jog with Direction Changes",
+         "sets": 1,
+         "reps": null,
+         "seconds": 120,
+         "note": "Raise"
+        },
+        {
+         "exercise": "A-Skip",
+         "sets": 2,
+         "reps": null,
+         "seconds": 15,
+         "note": "Raise"
+        },
+        {
+         "exercise": "Butt Kicks",
+         "sets": 2,
+         "reps": null,
+         "seconds": 15,
+         "note": "Raise"
+        },
+        {
+         "exercise": "Leg Swings (Front-Back and Side)",
+         "sets": 1,
+         "reps": "10 each side",
+         "seconds": null,
+         "note": "Mobilize"
+        },
+        {
+         "exercise": "World's Greatest Stretch",
+         "sets": 1,
+         "reps": "4 each side",
+         "seconds": null,
+         "note": "Mobilize"
+        },
+        {
+         "exercise": "Open Book Stretch",
+         "sets": 1,
+         "reps": "6 each side",
+         "seconds": null,
+         "note": "Mobilize the upper back for bowling, batting and throwing"
+        },
+        {
+         "exercise": "Bird Dog",
+         "sets": 1,
+         "reps": "6 each side",
+         "seconds": null,
+         "note": "Activate the trunk"
+        },
+        {
+         "exercise": "Glute Bridge",
+         "sets": 2,
+         "reps": "10",
+         "seconds": null,
+         "note": "Activate"
+        },
+        {
+         "exercise": "Sprint-to-Stop Deceleration Drill",
+         "sets": 2,
+         "reps": "3",
+         "seconds": null,
+         "note": "Stopping and turning, as between the wickets"
+        },
+        {
+         "exercise": "Submaximal Sprint",
+         "sets": 3,
+         "reps": "20 yd",
+         "seconds": null,
+         "note": "Potentiate: build from about 70% to 90% effort"
+        }
+       ],
+       "exercises": [
+        {
+         "exercise": "Kettlebell Swing",
+         "sets": 4,
+         "reps": "5",
+         "load": "RPE 8, fast",
+         "rest": "2 min",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Broad Jump",
+         "sets": 3,
+         "reps": "3",
+         "load": "Bodyweight",
+         "rest": "2 min",
+         "note": "Stick each landing",
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Hex Bar Deadlift",
+         "sets": 3,
+         "reps": "3",
+         "load": "Heavy, 1-2 reps in reserve",
+         "rest": "3 min",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Dumbbell Box Step-Up",
+         "sets": 3,
+         "reps": "5 each side",
+         "load": "RPE 8",
+         "rest": "2 min",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Shuttle Run",
+         "sets": 6,
+         "reps": "2 lengths of about 20 yd",
+         "load": "Fast",
+         "rest": "60 s",
+         "note": "Sprint, stop low, turn and sprint back",
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Suitcase Carry",
+         "sets": 2,
+         "reps": "30 yd each side",
+         "load": "RPE 7",
+         "rest": "60 s",
+         "note": null,
+         "supersetWithNext": false
+        }
+       ],
+       "care": [
+        {
+         "exercise": "Copenhagen Plank",
+         "sets": 2,
+         "reps": "15-20 s each side",
+         "load": "Bodyweight",
+         "rest": "45 s"
+        },
+        {
+         "exercise": "Dead Bug",
+         "sets": 2,
+         "reps": "6 each side",
+         "load": "Bodyweight",
+         "rest": "30 s"
+        },
+        {
+         "exercise": "Single-Leg Balance on Foam or Wobble Board",
+         "sets": 2,
+         "reps": "30 s each side",
+         "load": "Bodyweight",
+         "rest": "30 s"
+        }
+       ],
+       "skillNotes": null
+      }
+     ]
+    }
+   ],
+   "positionLayers": {},
+   "girlsTeam": null,
+   "postSeason": null,
+   "evidence": []
+  },
+  {
+   "name": "Cricket In-Season",
+   "sport": "Cricket",
+   "seasonPhase": "in_season",
+   "purposes": [],
+   "positions": [],
+   "joints": [
+    "shoulder",
+    "back",
+    "hip",
+    "knee",
+    "ankle"
+   ],
+   "weeks": 4,
+   "daysPerWeek": 2,
+   "audience": "For cricket players: batters, bowlers (pace and spin), wicketkeepers and fielders. Load a lift once the athlete can hold the weight and do the lift correctly and safely.",
+   "note": "A 4-week maintenance block that repeats all season. Two short sessions a week: one heavy, one light and fast. Put the heavy day 48-72 hours before a match, and keep the second day at least 48 hours from the next match. Week 4 is lighter: drop one set from every exercise and take a little weight off the bar. Then start week 1 again. In a week with a multi-day match or heavy bowling, do Day 1 early in the week and skip Day 2.",
+   "blocks": [
+    {
+     "name": "In-season: Maintenance",
+     "weeks": [
+      1,
+      2,
+      3,
+      4
+     ],
+     "lighterWeek": 4,
+     "days": [
+      {
+       "title": "Day 1: Heavy (48-72 h before a match)",
+       "focus": "Keep strength with a few heavy sets",
+       "warmup": [
+        {
+         "exercise": "Warm-Up Jog with Direction Changes",
+         "sets": 1,
+         "reps": null,
+         "seconds": 120,
+         "note": "Raise"
+        },
+        {
+         "exercise": "A-Skip",
+         "sets": 2,
+         "reps": null,
+         "seconds": 15,
+         "note": "Raise"
+        },
+        {
+         "exercise": "Butt Kicks",
+         "sets": 2,
+         "reps": null,
+         "seconds": 15,
+         "note": "Raise"
+        },
+        {
+         "exercise": "Leg Swings (Front-Back and Side)",
+         "sets": 1,
+         "reps": "10 each side",
+         "seconds": null,
+         "note": "Mobilize"
+        },
+        {
+         "exercise": "World's Greatest Stretch",
+         "sets": 1,
+         "reps": "4 each side",
+         "seconds": null,
+         "note": "Mobilize"
+        },
+        {
+         "exercise": "Open Book Stretch",
+         "sets": 1,
+         "reps": "6 each side",
+         "seconds": null,
+         "note": "Mobilize the upper back for bowling, batting and throwing"
+        },
+        {
+         "exercise": "Bird Dog",
+         "sets": 1,
+         "reps": "6 each side",
+         "seconds": null,
+         "note": "Activate the trunk"
+        },
+        {
+         "exercise": "Glute Bridge",
+         "sets": 2,
+         "reps": "10",
+         "seconds": null,
+         "note": "Activate"
+        },
+        {
+         "exercise": "Bowler Squat",
+         "sets": 1,
+         "reps": "6 each side",
+         "seconds": null,
+         "note": "Activate: single-leg balance and reach"
+        },
+        {
+         "exercise": "Drop Landing and Stick (Two-Foot)",
+         "sets": 2,
+         "reps": "4",
+         "seconds": null,
+         "note": "Landing technique"
+        },
+        {
+         "exercise": "Squat Jump to Stick",
+         "sets": 2,
+         "reps": "3",
+         "seconds": null,
+         "note": "Potentiate"
+        }
+       ],
+       "exercises": [
+        {
+         "exercise": "Countermovement Jump",
+         "sets": 2,
+         "reps": "4",
+         "load": "Bodyweight",
+         "rest": "2 min",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Back Squat",
+         "sets": 3,
+         "reps": "3",
+         "load": "Heavy, 1-2 reps in reserve",
+         "rest": "3 min",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Romanian Deadlift",
+         "sets": 2,
+         "reps": "5",
+         "load": "RPE 7",
+         "rest": "2 min",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Pull-Up",
+         "sets": 2,
+         "reps": "5",
+         "load": "RPE 7",
+         "rest": "2 min",
+         "note": null,
+         "supersetWithNext": false
+        }
+       ],
+       "care": [
+        {
+         "exercise": "Nordic Hamstring Curl",
+         "sets": 2,
+         "reps": "5",
+         "load": "Bodyweight",
+         "rest": "60 s"
+        },
+        {
+         "exercise": "Biering-Sorensen Hold",
+         "sets": 2,
+         "reps": "20-30 s",
+         "load": "Bodyweight",
+         "rest": "45 s"
+        },
+        {
+         "exercise": "Single-Leg Calf Raise",
+         "sets": 2,
+         "reps": "12 each side",
+         "load": "Bodyweight",
+         "rest": "45 s"
+        }
+       ],
+       "skillNotes": null
+      },
+      {
+       "title": "Day 2: Light and fast",
+       "focus": "Short session; leave the gym fresh",
+       "warmup": [
+        {
+         "exercise": "Warm-Up Jog with Direction Changes",
+         "sets": 1,
+         "reps": null,
+         "seconds": 120,
+         "note": "Raise"
+        },
+        {
+         "exercise": "A-Skip",
+         "sets": 2,
+         "reps": null,
+         "seconds": 15,
+         "note": "Raise"
+        },
+        {
+         "exercise": "Butt Kicks",
+         "sets": 2,
+         "reps": null,
+         "seconds": 15,
+         "note": "Raise"
+        },
+        {
+         "exercise": "Leg Swings (Front-Back and Side)",
+         "sets": 1,
+         "reps": "10 each side",
+         "seconds": null,
+         "note": "Mobilize"
+        },
+        {
+         "exercise": "World's Greatest Stretch",
+         "sets": 1,
+         "reps": "4 each side",
+         "seconds": null,
+         "note": "Mobilize"
+        },
+        {
+         "exercise": "Open Book Stretch",
+         "sets": 1,
+         "reps": "6 each side",
+         "seconds": null,
+         "note": "Mobilize the upper back for bowling, batting and throwing"
+        },
+        {
+         "exercise": "Bird Dog",
+         "sets": 1,
+         "reps": "6 each side",
+         "seconds": null,
+         "note": "Activate the trunk"
+        },
+        {
+         "exercise": "Arm Circles and Band Throwing Prep",
+         "sets": 1,
+         "reps": null,
+         "seconds": 60,
+         "note": "Mobilize the bowling and throwing shoulder"
+        },
+        {
+         "exercise": "Band Pull-Apart",
+         "sets": 2,
+         "reps": "12",
+         "seconds": null,
+         "note": "Activate"
+        },
+        {
+         "exercise": "Band External Rotation",
+         "sets": 2,
+         "reps": "10 each side",
+         "seconds": null,
+         "note": "Activate"
+        },
+        {
+         "exercise": "Med Ball Chest Pass",
+         "sets": 2,
+         "reps": "4",
+         "seconds": null,
+         "note": "Potentiate: light ball, fast"
+        }
+       ],
+       "exercises": [
+        {
+         "exercise": "Medicine Ball Rotational Throw",
+         "sets": 3,
+         "reps": "3 each side",
+         "load": "Light ball",
+         "rest": "2 min",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Hex Bar Deadlift",
+         "sets": 2,
+         "reps": "3",
+         "load": "Moderate, fast off the floor",
+         "rest": "2 min",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Single-Arm Landmine Press",
+         "sets": 2,
+         "reps": "5 each side",
+         "load": "RPE 7",
+         "rest": "2 min",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Single-Arm Dumbbell Row",
+         "sets": 2,
+         "reps": "6 each side",
+         "load": "RPE 7",
+         "rest": "90 s",
+         "note": null,
+         "supersetWithNext": false
+        },
+        {
+         "exercise": "Pallof Press",
+         "sets": 2,
+         "reps": "8 each side",
+         "load": "RPE 6",
+         "rest": "45 s",
+         "note": null,
+         "supersetWithNext": false
+        }
+       ],
+       "care": [
+        {
+         "exercise": "90/90 Band External Rotation",
+         "sets": 2,
+         "reps": "12 each side",
+         "load": "Light band",
+         "rest": "45 s"
+        },
+        {
+         "exercise": "Side Plank",
+         "sets": 2,
+         "reps": "20-30 s each side",
+         "load": "Bodyweight",
+         "rest": "30 s"
+        },
+        {
+         "exercise": "Sleeper Stretch",
+         "sets": 2,
+         "reps": "20 s each side",
+         "load": "Bodyweight",
+         "rest": "30 s"
+        }
+       ],
+       "skillNotes": null
+      }
+     ]
+    }
+   ],
+   "positionLayers": {},
+   "girlsTeam": null,
+   "postSeason": null,
+   "evidence": []
+  },
+  {
+   "name": "Cricket Post-Season",
+   "sport": "Cricket",
+   "seasonPhase": "post_season",
+   "purposes": [],
+   "positions": [],
+   "joints": [
+    "shoulder",
+    "back"
+   ],
+   "weeks": 3,
+   "daysPerWeek": 2,
+   "audience": "For athletes finishing a cricket season.",
+   "note": "Active rest, not a lifting program. Three weeks to let the body and the schedule recover after the season. Start the Cricket Off-Season program after this.",
+   "blocks": [],
+   "positionLayers": {},
+   "girlsTeam": null,
+   "postSeason": {
+    "weeks": 3,
+    "guidance": [
+     "Take 3 weeks off structured cricket training. Play other sports or games for fun: swimming, cycling, soccer, basketball, hiking.",
+     "Move every day in an easy way: walk, bike, swim or play around with friends. Keep it light enough to hold a conversation.",
+     "The two sessions below are optional, 1-2 times a week, at an easy effort (RPE 5). Skip them if you are playing another sport.",
+     "Sleep and eat well; this is when the season's wear settles down.",
+     "If an athlete is coming back from an injury, a clinician decides when to start and when to move on.",
+     "Give bowling and hard throwing a rest for these weeks so the back and shoulder get a real break.",
+     "Start the Cricket Off-Season program after this, in the week after week 3."
+    ],
+    "optionalSessions": [
+     {
+      "title": "Session A: Easy full body",
+      "focus": "Light movement to stay active; finish feeling fresher than you started",
+      "warmup": [
+       {
+        "exercise": "Warm-Up Jog with Direction Changes",
+        "sets": 1,
+        "reps": null,
+        "seconds": 120,
+        "note": "Raise"
+       },
+       {
+        "exercise": "Inchworm",
+        "sets": 1,
+        "reps": "5",
+        "seconds": null,
+        "note": "Raise and mobilize"
+       },
+       {
+        "exercise": "World's Greatest Stretch",
+        "sets": 1,
+        "reps": "4 each side",
+        "seconds": null,
+        "note": "Mobilize"
+       },
+       {
+        "exercise": "Leg Swings (Front-Back and Side)",
+        "sets": 1,
+        "reps": "10 each side",
+        "seconds": null,
+        "note": "Mobilize"
+       },
+       {
+        "exercise": "Open Book Stretch",
+        "sets": 1,
+        "reps": "6 each side",
+        "seconds": null,
+        "note": "Mobilize"
+       },
+       {
+        "exercise": "Glute Bridge",
+        "sets": 2,
+        "reps": "10",
+        "seconds": null,
+        "note": "Activate"
+       },
+       {
+        "exercise": "Band Pull-Apart",
+        "sets": 2,
+        "reps": "12",
+        "seconds": null,
+        "note": "Activate"
+       },
+       {
+        "exercise": "Bird Dog",
+        "sets": 1,
+        "reps": "6 each side",
+        "seconds": null,
+        "note": "Activate"
+       }
+      ],
+      "exercises": [
+       {
+        "exercise": "Goblet Squat",
+        "sets": 2,
+        "reps": "10",
+        "load": "RPE 5",
+        "rest": "60 s",
+        "note": null,
+        "supersetWithNext": false
+       },
+       {
+        "exercise": "Push-Up",
+        "sets": 2,
+        "reps": "10",
+        "load": "Bodyweight",
+        "rest": "60 s",
+        "note": null,
+        "supersetWithNext": false
+       },
+       {
+        "exercise": "Inverted Row",
+        "sets": 2,
+        "reps": "10",
+        "load": "Bodyweight",
+        "rest": "60 s",
+        "note": null,
+        "supersetWithNext": false
+       },
+       {
+        "exercise": "Dumbbell Romanian Deadlift",
+        "sets": 2,
+        "reps": "10",
+        "load": "RPE 5",
+        "rest": "60 s",
+        "note": null,
+        "supersetWithNext": false
+       },
+       {
+        "exercise": "Dead Bug",
+        "sets": 2,
+        "reps": "6 each side",
+        "load": "Bodyweight",
+        "rest": "30 s",
+        "note": null,
+        "supersetWithNext": false
+       }
+      ],
+      "care": [
+       {
+        "exercise": "90/90 Band External Rotation",
+        "sets": 2,
+        "reps": "12 each side",
+        "load": "Light band",
+        "rest": "45 s"
+       },
+       {
+        "exercise": "Biering-Sorensen Hold",
+        "sets": 2,
+        "reps": "20-30 s",
+        "load": "Bodyweight",
+        "rest": "45 s"
+       }
+      ],
+      "skillNotes": null
+     },
+     {
+      "title": "Session B: Easy full body",
+      "focus": "Light movement and mobility, different patterns from Session A",
+      "warmup": [
+       {
+        "exercise": "Warm-Up Jog with Direction Changes",
+        "sets": 1,
+        "reps": null,
+        "seconds": 120,
+        "note": "Raise"
+       },
+       {
+        "exercise": "Inchworm",
+        "sets": 1,
+        "reps": "5",
+        "seconds": null,
+        "note": "Raise and mobilize"
+       },
+       {
+        "exercise": "World's Greatest Stretch",
+        "sets": 1,
+        "reps": "4 each side",
+        "seconds": null,
+        "note": "Mobilize"
+       },
+       {
+        "exercise": "Leg Swings (Front-Back and Side)",
+        "sets": 1,
+        "reps": "10 each side",
+        "seconds": null,
+        "note": "Mobilize"
+       },
+       {
+        "exercise": "Open Book Stretch",
+        "sets": 1,
+        "reps": "6 each side",
+        "seconds": null,
+        "note": "Mobilize"
+       },
+       {
+        "exercise": "Glute Bridge",
+        "sets": 2,
+        "reps": "10",
+        "seconds": null,
+        "note": "Activate"
+       },
+       {
+        "exercise": "Band Pull-Apart",
+        "sets": 2,
+        "reps": "12",
+        "seconds": null,
+        "note": "Activate"
+       },
+       {
+        "exercise": "Bird Dog",
+        "sets": 1,
+        "reps": "6 each side",
+        "seconds": null,
+        "note": "Activate"
+       }
+      ],
+      "exercises": [
+       {
+        "exercise": "Reverse Lunge",
+        "sets": 2,
+        "reps": "8 each side",
+        "load": "Bodyweight",
+        "rest": "60 s",
+        "note": null,
+        "supersetWithNext": false
+       },
+       {
+        "exercise": "Single-Arm Dumbbell Row",
+        "sets": 2,
+        "reps": "10 each side",
+        "load": "RPE 5",
+        "rest": "60 s",
+        "note": null,
+        "supersetWithNext": false
+       },
+       {
+        "exercise": "Single-Leg Glute Bridge",
+        "sets": 2,
+        "reps": "8 each side",
+        "load": "Bodyweight",
+        "rest": "45 s",
+        "note": null,
+        "supersetWithNext": false
+       },
+       {
+        "exercise": "Side Plank",
+        "sets": 2,
+        "reps": "20 s each side",
+        "load": "Bodyweight",
+        "rest": "30 s",
+        "note": null,
+        "supersetWithNext": false
+       }
+      ],
+      "care": [
+       {
+        "exercise": "Sleeper Stretch",
+        "sets": 2,
+        "reps": "20 s each side",
+        "load": "Bodyweight",
+        "rest": "30 s"
+       },
+       {
+        "exercise": "Single-Leg Calf Raise",
+        "sets": 2,
+        "reps": "12 each side",
+        "load": "Bodyweight",
+        "rest": "45 s"
+       }
+      ],
+      "skillNotes": null
+     }
+    ]
+   },
+   "evidence": []
+  },
+  {
+   "name": "Cricket Game-Day Warm-Up",
+   "sport": "Cricket",
+   "seasonPhase": null,
+   "purposes": [
+    "warmup"
+   ],
+   "positions": [],
+   "joints": [
+    "shoulder",
+    "back",
+    "hip",
+    "ankle"
+   ],
+   "weeks": 1,
+   "daysPerWeek": null,
+   "audience": "For cricket athletes, on competition day.",
+   "note": "Match day. Time the warm-up to finish 10-15 minutes before the start of play. The order is raise (easy running), mobilize and activate (dynamic only, no long static holds), then potentiate (a few fast sprints and throws). Cricket has long waits: before going in to bat, before a bowling spell and after a break in play, repeat about 2 minutes of the last fast items so the first effort is not a cold one.",
+   "blocks": [
+    {
+     "name": "Game day",
+     "weeks": [
+      1
+     ],
+     "lighterWeek": null,
+     "days": [
+      {
+       "title": "Pre-match warm-up",
+       "focus": "About 15-20 minutes, finishing 10-15 minutes before the start of play.",
+       "warmup": [
+        {
+         "exercise": "Warm-Up Jog with Direction Changes",
+         "sets": 1,
+         "reps": null,
+         "seconds": 180,
+         "note": "Easy."
+        },
+        {
+         "exercise": "High Knees",
+         "sets": 2,
+         "reps": null,
+         "seconds": 15,
+         "note": null
+        },
+        {
+         "exercise": "Butt Kicks",
+         "sets": 2,
+         "reps": null,
+         "seconds": 15,
+         "note": null
+        },
+        {
+         "exercise": "Carioca",
+         "sets": 2,
+         "reps": null,
+         "seconds": 15,
+         "note": null
+        },
+        {
+         "exercise": "Lateral Shuffle",
+         "sets": 2,
+         "reps": null,
+         "seconds": 15,
+         "note": null
+        },
+        {
+         "exercise": "Leg Swings (Front-Back and Side)",
+         "sets": 1,
+         "reps": "8 each way, each leg",
+         "seconds": null,
+         "note": null
+        },
+        {
+         "exercise": "World's Greatest Stretch",
+         "sets": 1,
+         "reps": "3 each side",
+         "seconds": null,
+         "note": null
+        },
+        {
+         "exercise": "Open Book Stretch",
+         "sets": 1,
+         "reps": "5 each side",
+         "seconds": null,
+         "note": null
+        },
+        {
+         "exercise": "Shoulder CARs",
+         "sets": 1,
+         "reps": "3 each side",
+         "seconds": null,
+         "note": null
+        },
+        {
+         "exercise": "Arm Circles and Band Throwing Prep",
+         "sets": 1,
+         "reps": "10 each way",
+         "seconds": null,
+         "note": null
+        },
+        {
+         "exercise": "Band External Rotation",
+         "sets": 1,
+         "reps": "12 each side",
+         "seconds": null,
+         "note": null
+        },
+        {
+         "exercise": "Bowler Squat",
+         "sets": 1,
+         "reps": "5 each side",
+         "seconds": null,
+         "note": null
+        },
+        {
+         "exercise": "Sprint-to-Stop Deceleration Drill",
+         "sets": 2,
+         "reps": "2",
+         "seconds": null,
+         "note": "Stop low and turn, as between the wickets."
+        },
+        {
+         "exercise": "Countermovement Jump",
+         "sets": 1,
+         "reps": "3",
+         "seconds": null,
+         "note": null
+        },
+        {
+         "exercise": "Submaximal Sprint",
+         "sets": 3,
+         "reps": "20 yd",
+         "seconds": null,
+         "note": "Build up: about 70%, 80%, 90% effort."
+        }
+       ],
+       "exercises": [],
+       "care": [],
+       "skillNotes": "Then easy throws at short range building to full distance, catching, and for bowlers a gradual build from a short run-up to full pace."
+      }
+     ]
+    }
+   ],
+   "positionLayers": {},
+   "girlsTeam": null,
+   "postSeason": null,
+   "evidence": []
+  }
+ ]
+}

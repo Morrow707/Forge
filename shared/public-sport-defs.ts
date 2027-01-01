@@ -31,3 +31,28 @@ export const PUBLIC_SPORT_DEFS: PublicSportDef[] = [
   { slug: "golf", name: "Golf", seasonProgramSports: ["Golf"], athletes: "golfers", versionsBy: "position", competition: "round" },
   { slug: "cheer-and-dance", name: "Cheer and Dance", seasonProgramSports: ["Cheer and Dance"], athletes: "cheer and dance athletes", versionsBy: "position", competition: "competition" },
 ];
+
+/** SPORT FAMILIES WITH SEASON PROGRAMS IN THE APP AND NO WEB PAGE YET (2026-12-31). Their programs
+ * use exercises from the ExLib sheet, and a sport page links every drill to that drill's own
+ * exercise page; the public exercise pages cover the original library only. A family leaves this
+ * list when it gets a page (which needs the ExLib exercises to have pages first). */
+export const SEASON_SPORTS_WITHOUT_A_PAGE: readonly string[] = [
+  "Skiing and Snowboarding",
+  "Skating",
+  "Board Sports",
+  "Striking Combat Sports",
+  "Grappling",
+  "Fencing",
+  "Racquet and Paddle Sports",
+  "Court and Field Team Sports",
+  "Cricket",
+  "Endurance Sports",
+  "Paddling and Sailing",
+  "Water Polo",
+  "Gymnastics and Acrobatics",
+  "Climbing",
+  "Precision Sports",
+  "Equestrian and Rodeo",
+  "Tactical and Military",
+  "Wheelchair Basketball",
+];

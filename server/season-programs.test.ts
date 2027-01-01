@@ -15,6 +15,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { LIBRARY_REVIEW_EXERCISES } from "./seed-data/library-review-2026-11-22";
 import { HIDDEN_EXERCISE_NAMES } from "@shared/library-review-2026-11-22";
+import { EXLIB_EXERCISES } from "./seed-data/exlib-2026-11-23";
 import { BULLPEN_EXERCISE, CATCHING_GAME_EXERCISE, PITCHING_GAME_EXERCISE } from "@shared/throwing-workload";
 import { readSeasonProgramFile, seasonProgramFiles } from "./season-program-files";
 import { CARE_NOTE, convertSeasonProgram, exerciseNamesIn, parseRestSeconds, type FileProgram } from "./season-program-structure";
@@ -51,6 +52,8 @@ const SEEDED = LIBRARY_ARRAYS.flatMap((n) => Array.from(arrayLiteral(SEED, n).ma
 const VISIBLE = new Set([
   ...SEEDED.filter((n) => !HIDDEN_EXERCISE_NAMES.has(n)),
   ...LIBRARY_REVIEW_EXERCISES.map((e) => e.name),
+  // The ExLib sheet's exercises are created before the season programs are seeded (seed.ts).
+  ...EXLIB_EXERCISES.map((e) => e.name).filter((n) => !HIDDEN_EXERCISE_NAMES.has(n)),
   PITCHING_GAME_EXERCISE,
   BULLPEN_EXERCISE,
   CATCHING_GAME_EXERCISE,

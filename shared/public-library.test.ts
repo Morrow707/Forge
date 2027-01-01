@@ -15,7 +15,7 @@ import { LIBRARY_ROUTES, isLibraryPath } from "./public-library-routes";
 import { exerciseMeta, SHORT_BRAND, SHORT_BRAND_TITLE_MAX, TITLE_PAGE_PART_MAX } from "./public-library-meta";
 import { SITE_PROOF } from "./site-proof";
 import { PUBLIC_SPORTS, SPORT_INDEX_PATH, sportPath, sportPositionPath, type PublicExercise, type PublicExerciseDetail, type PublicSport, type PublicSportSummary } from "./public-library";
-import { PUBLIC_SPORT_DEFS } from "./public-sport-defs";
+import { PUBLIC_SPORT_DEFS, SEASON_SPORTS_WITHOUT_A_PAGE } from "./public-sport-defs";
 import { jsonLdForRoute } from "./structured-data";
 import { MARKETING_IMAGES } from "./marketing-images";
 
@@ -141,7 +141,13 @@ describe("the generated library data", () => {
     // The generator's list is the linked list, sport for sport, in the same order.
     expect(PUBLIC_SPORT_DEFS.map((s) => [s.slug, s.name])).toEqual(PUBLIC_SPORTS.map((s) => [s.slug, s.name]));
     const covered = new Set(PUBLIC_SPORT_DEFS.flatMap((s) => s.seasonProgramSports));
-    SEASON_PROGRAMS.filter((p) => p.sport != null).forEach((p) => expect(covered.has(p.sport as string), p.sport as string).toBe(true));
+    // A sport with season programs has a page, or is named as not having one yet; never both.
+    const noPageYet = new Set(SEASON_SPORTS_WITHOUT_A_PAGE);
+    SEASON_PROGRAMS.filter((p) => p.sport != null).forEach((p) =>
+      expect(covered.has(p.sport as string) !== noPageYet.has(p.sport as string), p.sport as string).toBe(true),
+    );
+    const sportsWithPrograms = new Set(SEASON_PROGRAMS.map((p) => p.sport));
+    SEASON_SPORTS_WITHOUT_A_PAGE.forEach((sport) => expect(sportsWithPrograms.has(sport), sport).toBe(true));
     SPORT_FILES.forEach((s) => {
       expect(s.programs.length, s.name).toBeGreaterThan(0);
       s.programs.forEach((p) => {

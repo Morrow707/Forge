@@ -41,6 +41,9 @@ const ALLOWED_SETTINGS: Readonly<Record<string, RegExp>> = {
   end: SECONDS,
 };
 const NONCE_BYTES = 16;
+/** How often, and how many times, the page tells the player that somebody is listening. */
+const LISTEN_EVERY_MS = 250;
+const LISTEN_TRIES = 240;
 const NOT_FOUND = 404;
 /** Who may put this page in a frame: Forge's own pages, the iPhone app and the Android app. */
 const FRAME_ANCESTORS = "'self' capacitor: capacitor://localhost http://localhost http://localhost:* https://localhost";
@@ -72,8 +75,21 @@ export function youTubeEmbedPage(playerUrl: string, nonce: string): string {
   // The player answers to the page it is told it sits on; the page's own address is read here,
   // in the browser, because behind a proxy the server cannot be sure of it.
   player.src = player.getAttribute("data-player") + "&origin=" + encodeURIComponent(location.origin);
+  // The player reports what it is doing only after it has been told somebody is listening, and
+  // a message sent before its own script is ready is lost. So it is told again until it answers
+  // (a slow phone never heard the one message and the Play button stayed over a playing video).
+  var heard = false;
+  var tries = 0;
+  var asking = setInterval(function () {
+    tries += 1;
+    if (heard || tries > ${LISTEN_TRIES}) return clearInterval(asking);
+    if (player.contentWindow) {
+      player.contentWindow.postMessage('{"event":"listening","id":"forge","channel":"widget"}', "https://www.youtube-nocookie.com");
+    }
+  }, ${LISTEN_EVERY_MS});
   window.addEventListener("message", function (e) {
     if (e.source === player.contentWindow) {
+      heard = true;
       if (window.parent !== window) window.parent.postMessage(e.data, "*");
     } else if (e.source === window.parent && player.contentWindow) {
       player.contentWindow.postMessage(e.data, "https://www.youtube-nocookie.com");
