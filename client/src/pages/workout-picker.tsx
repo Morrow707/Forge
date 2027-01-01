@@ -5,7 +5,7 @@ import { DndContext, KeyboardSensor, PointerSensor, TouchSensor, closestCenter, 
 import { SortableContext, arrayMove, sortableKeyboardCoordinates, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import { format } from "date-fns";
 import { toast } from "sonner";
-import { CalendarPlus, Play, Plus, Save, Shuffle, SlidersHorizontal, Users } from "lucide-react";
+import { CalendarPlus, Play, Plus, Save, Shuffle, Printer, Repeat, SlidersHorizontal, Users } from "lucide-react";
 import { AppShell } from "@/components/app-shell";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -16,6 +16,8 @@ import { useAuth } from "@/hooks/use-auth";
 import { ApiError, apiRequest } from "@/lib/queryClient";
 import { programPageFor, usePickerLibrary } from "@/lib/workout-picker-api";
 import { WorkoutPickerWeek } from "@/components/workout-picker-week";
+import { Capacitor } from "@capacitor/core";
+import { stalestArea } from "@shared/workout-picker-balance";
 import { useT } from "@/i18n";
 import {
   PICKER_AREAS,
@@ -70,6 +72,8 @@ function openingChoices(saved: PickerChoices, lowCheckIn: boolean): PickerChoice
 /** Keeps each section's exercises together after a drag, in the order the person left them. */
 /** Where a coach assigns a program to athletes. */
 const COACH_PROGRAMS = "/coach/programs";
+
+const NO_LIFT_AREAS = new Set<string>(["conditioning", "mobility"]);
 
 const bySection = (items: PickerItem[]): PickerItem[] => SECTION_IDS.flatMap((s) => items.filter((it) => sectionOf(it.role) === s));
 
@@ -145,6 +149,22 @@ export default function WorkoutPickerPage() {
     onError: (err) => toast.error(err instanceof Error && err.message ? err.message : t("Couldn't save that workout, try again")),
   });
 
+  // The last workout saved from here, put on today again and opened.
+  const repeat = useMutation({
+    mutationFn: async (programId: number) => {
+      const res = await apiRequest("POST", `${api}/repeat`, { programId, date: today });
+      return (await res.json()) as { dayPath: string | null };
+    },
+    onSuccess: (again) => {
+      void qc.invalidateQueries();
+      if (again.dayPath) navigate(again.dayPath);
+    },
+    onError: (err) => toast.error(err instanceof Error && err.message ? err.message : t("Couldn't start that workout, try again")),
+  });
+  // The body area trained longest ago, from the person's own log.
+  const stale = useMemo(() => (data && choices && !NO_LIFT_AREAS.has(choices.area) ? stalestArea(lib, data.last, today) : null), [data, choices, lib, today]);
+  const staleLabel = PICKER_AREAS.find((a) => a.id === stale?.area)?.label ?? "";
+
   const sheetOptions: PickOption[] = useMemo(() => {
     if (!sheet || !choices || !workout) return [];
     return sheet.kind === "swap" ? swapOptions(lib, choices, workout, sheet.item) : addOptions(lib, choices, workout, sheet.section);
@@ -183,6 +203,10 @@ export default function WorkoutPickerPage() {
     remove: (key) => setItems(workout.items.filter((it) => it.key !== key)),
     swap: (item) => setSheet({ kind: "swap", item }),
     watch: setWatching,
+    never: (item) => {
+      lockedRef.current = lockedRef.current.filter((it) => it.key !== item.key);
+      change({ never: Array.from(new Set([...(choices.never ?? []), item.e.base])) });
+    },
   };
   const pickOption = (x: PickOption) => {
     if (sheet?.kind === "swap") setItems(workout.items.map((it) => (it.key === sheet.item.key ? swapInto(it, x, choices) : it)));
@@ -226,6 +250,22 @@ export default function WorkoutPickerPage() {
               {t("Lighter today")}
             </label>
           </div>
+          {stale ? (
+            <p className="text-sm text-muted-foreground" data-testid="picker-balance">
+              {stale.days === null
+                ? t("You have not logged {area} lately.", { area: t(staleLabel).toLowerCase() })
+                : t("You last trained {area} {days} days ago.", { area: t(staleLabel).toLowerCase(), days: stale.days })}{" "}
+              <button type="button" className="font-medium text-primary underline" onClick={() => change({ area: stale.area })}>
+                {t("Build that")}
+              </button>
+            </p>
+          ) : null}
+          {data.lastPicked ? (
+            <Button type="button" variant="outline" size="sm" disabled={repeat.isPending} onClick={() => repeat.mutate(data.lastPicked!.id)} data-testid="picker-repeat">
+              <Repeat className="h-4 w-4" />
+              {t("Do {name} again today", { name: data.lastPicked.name })}
+            </Button>
+          ) : null}
           {data.readiness === "red" ? <p className="text-sm text-muted-foreground">{t("Your check-in today was low, so this starts as a lighter session. Untick it to change that.")}</p> : null}
           {choices.level === 1 && data.starter ? (
             <p className="text-sm text-muted-foreground">
@@ -313,6 +353,12 @@ export default function WorkoutPickerPage() {
               {t("Save and assign to athletes")}
             </Button>
           ) : null}
+          {Capacitor.isNativePlatform() ? null : (
+            <Button type="button" variant="ghost" size="sm" className="print:hidden" onClick={() => window.print()} data-testid="picker-print">
+              <Printer className="h-4 w-4" />
+              {t("Print this workout")}
+            </Button>
+          )}
           <p className="text-xs text-muted-foreground">{t("Starting or adding it saves it to your programs, where you can change it later.")}</p>
         </CardContent>
       </Card>

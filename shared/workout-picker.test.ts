@@ -42,15 +42,18 @@ const SHORT_BY = RULES.time.shortBy;
 const OVER_BY = RULES.time.over + 1;
 const EVERY_COMBINATION = PICKER_AREAS.flatMap((a) => PICKER_MINUTES.flatMap((minutes) => PICKER_LEVELS.map((l) => choose({ area: a.id, minutes, level: l.id }))));
 
+const NO_LIFT_AREAS = new Set<string>(["conditioning", "mobility"]);
+
 describe("the workout picker's rules", () => {
   it("builds a session for every body area, length and level in a full gym, near the time chosen", () => {
     const problems = EVERY_COMBINATION.flatMap((c) => {
       const w = buildWorkout(lib, c);
       const about = estimateMinutes(w.items);
       const label = `${c.area} ${c.minutes} L${c.level}`;
-      const hasMain = w.items.some((it) => it.role === "main" || it.role === "oly");
+      // A conditioning or mobility session has no lift by design.
+      const hasMain = NO_LIFT_AREAS.has(c.area) || w.items.some((it) => it.role === "main" || it.role === "oly");
       const inTime = about >= c.minutes - SHORT_BY && about <= c.minutes + OVER_BY;
-      return [hasMain ? "" : `${label}: no main lift`, inTime ? "" : `${label}: about ${about} minutes`].filter((p) => p.length > 0);
+      return [hasMain ? "" : `${label}: no main lift`, inTime ? "" : `${label}: about ${about} minutes`, w.items.length > 0 ? "" : `${label}: empty`].filter((p) => p.length > 0);
     });
     expect(problems).toEqual([]);
   });

@@ -1,5 +1,6 @@
 {
  "minutes": [
+  10,
   20,
   30,
   45,
@@ -14,6 +15,12 @@
   "minutes": 45
  },
  "shape": {
+  "10": {
+   "warm": 2,
+   "main": 1,
+   "acc": 1,
+   "fin": 0
+  },
   "20": {
    "warm": 3,
    "main": 1,
@@ -46,7 +53,7 @@
   "kettlebellCanStandIn": "goblet|farmer|suitcase|carry|romanian|deadlift|lunge|split squat|step-up|row|floor press|shoulder press|overhead press|halo|curl|calf raise|russian twist|windmill|squat|thruster",
   "dumbbellCanStandIn": "deadlift|carry|halo|floor press|pullover",
   "bracketed": "\\s*\\(.*?\\)\\s*",
-  "notAFinisher": "shuttle|\\bcut\\b|agility|sprint|shuffle|drill|jog|skip|\\brun|ladder|cone|throwing|progression|interval",
+  "notAFinisher": "shuttle|\\bcut\\b|agility|sprint|shuffle|drill|jog|skip|\\brun|ladder|cone|throwing|progression|interval|\\bBullpen\\b|\\(Game\\)",
   "skip": {
    "knees": "jump|leg extension|sissy|pistol|step-up|step up|bound|\\bhop|burpee|skater|wall sit",
    "overhead": "overhead|snatch|jerk|handstand|pike push|thruster|push press|wall ball|turkish|windmill|halo|arnold",
@@ -159,7 +166,10 @@
   "accOwnLevel": 1,
   "olyBarbell": 3,
   "sameMoveAgain": 4,
-  "doneLately": 3
+  "doneLately": 3,
+  "favorite": 2.5,
+  "sport": 2.5,
+  "focus": 20
  },
  "rx": {
   "main": {
@@ -475,7 +485,9 @@
    "glutes": "\\bglutes?\\b|\\bbooty\\b",
    "push": "\\bpush\\b(?!-?ups?)",
    "pull": "\\bpull\\b(?![- ]?ups?)",
-   "oly": "\\bolympic\\b|\\bweightlifting\\b|\\bsnatch\\b|\\bclean and jerk\\b"
+   "oly": "\\bolympic\\b|\\bweightlifting\\b|\\bsnatch\\b|\\bclean and jerk\\b",
+   "conditioning": "\\bconditioning\\b|\\bcardio\\b|\\bhiit\\b",
+   "mobility": "\\bmobility\\b|\\bstretch(ing|es)?\\b"
   },
   "level": {
    "1": "\\bbeginner\\b|\\bnew to\\b|\\bnovice\\b|\\bnever lifted\\b|\\bjust starting\\b",
@@ -594,5 +606,54 @@
    ]
   },
   "defaultDays": 3
+ },
+ "session": {
+  "circuitRest": 20,
+  "mostMobility": 20,
+  "mostConditioning": 16,
+  "mostWarmOnly": 6,
+  "mostFinishers": 3,
+  "longestFocus": 30,
+  "mobilityRounds": {
+   "10": 1,
+   "20": 2,
+   "30": 2,
+   "45": 3,
+   "60": 3
+  }
+ },
+ "balance": {
+  "areas": {
+   "legs": [
+    "Quads",
+    "Hamstrings",
+    "Glutes",
+    "Calves",
+    "Adductors"
+   ],
+   "chest": [
+    "Chest"
+   ],
+   "back": [
+    "Back",
+    "Lats",
+    "Traps"
+   ],
+   "shoulders": [
+    "Shoulders"
+   ],
+   "arms": [
+    "Biceps",
+    "Triceps",
+    "Forearms"
+   ],
+   "core": [
+    "Core",
+    "Abs",
+    "Obliques",
+    "Lower Back"
+   ]
+  },
+  "staleDays": 6
  }
 }

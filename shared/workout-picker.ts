@@ -35,6 +35,10 @@ export type PickerExercise = {
   /** Forge's original library, as opposed to the wider sheet added later. */
   core: boolean;
   video: string | null;
+  /** One of the person's own favorites: picked a little more often. */
+  fav?: boolean;
+  /** The sports the library tags the exercise with. */
+  sp?: string[];
 };
 
 export type PickerLevel = 1 | 2 | 3;
@@ -64,10 +68,12 @@ export const PICKER_AREAS = [
   { id: "push", label: "Push" },
   { id: "pull", label: "Pull" },
   { id: "oly", label: "Olympic lifting" },
+  { id: "conditioning", label: "Conditioning" },
+  { id: "mobility", label: "Mobility" },
 ] as const;
 export type PickerAreaId = (typeof PICKER_AREAS)[number]["id"];
 
-export type PickerMinutes = 20 | 30 | 45 | 60;
+export type PickerMinutes = 10 | 20 | 30 | 45 | 60;
 export const PICKER_MINUTES = RULES.minutes as PickerMinutes[];
 
 const LEVEL = RULES.level as { beginner: PickerLevel; intermediate: PickerLevel; advanced: PickerLevel };
@@ -99,7 +105,26 @@ export const PICKER_PRESETS: { id: string; label: string; equip: PickerEquipId[]
   { id: "gym", label: "Full gym", equip: ALL_PICKER_EQUIPMENT },
   { id: "home", label: "Home dumbbells", equip: ["dumbbell", "bodyweight", "bench"] },
   { id: "none", label: "Nothing", equip: ["bodyweight"] },
+  { id: "hotel", label: "Hotel room", equip: ["bodyweight", "bands"] },
+  { id: "outdoors", label: "Outdoors", equip: ["bodyweight", "pullup", "box"] },
+  { id: "busy", label: "Crowded gym (no barbell)", equip: ALL_PICKER_EQUIPMENT.filter((e) => e !== "barbell") },
 ];
+
+/** How the lifts are run: one after another, in pairs, or as a circuit. */
+export const PICKER_STYLES = [
+  { id: "sets", label: "Straight sets" },
+  { id: "supersets", label: "Supersets" },
+  { id: "circuit", label: "Circuit" },
+] as const;
+export type PickerStyleId = (typeof PICKER_STYLES)[number]["id"];
+
+/** The whole session, or only its warm-up, or only finishers. */
+export const PICKER_PARTS = [
+  { id: "all", label: "Whole session" },
+  { id: "warm", label: "Warm-up only" },
+  { id: "fin", label: "Finisher only" },
+] as const;
+export type PickerPartId = (typeof PICKER_PARTS)[number]["id"];
 
 export const PICKER_GOALS = [
   { id: "balanced", label: "Balanced" },
@@ -132,6 +157,14 @@ export type PickerChoices = {
   seed: number;
   /** One set fewer and no finisher: set from a low morning check-in, or by the person. */
   lighter: boolean;
+  /** A lift to build the session around ("squat"): the first main lift whose name has the word. */
+  focus?: string;
+  /** The person's sport: exercises the library tags with it are picked a little more often. */
+  sport?: string;
+  style?: PickerStyleId;
+  part?: PickerPartId;
+  /** Exercises the person never wants picked, by base name. Kept between visits. */
+  never?: string[];
 };
 
 export const DEFAULT_PICKER_CHOICES: PickerChoices = {
@@ -258,6 +291,9 @@ const PLAN: Record<PickerAreaId, { main: Slot[]; acc: Slot[]; warm: string[] }> 
     acc: [slot("Squat", ["Quads"], ["Squat"]), slot("Pull strength", ["Hamstrings", "Back"], ["Hinge", "Pull"]), slot("Overhead", ["Shoulders"], ["Press"]), slot("Core", CORE_MUSCLES, null, HOLD), slot("Upper back", ["Back", "Lats"], ["Pull"])],
     warm: ["Hip Flexors", "Shoulders", "Ankle", "Glutes", "Back"],
   },
+  // No lifts: a conditioning session is finishers in a row and a mobility session is warm-up drills.
+  conditioning: { main: [], acc: [], warm: ["Full Body", "Hip Flexors", "Ankle"] },
+  mobility: { main: [], acc: [], warm: ["Hip Flexors", "Shoulders", "Hamstrings", "Ankle", "Glutes", "Upper Back", "Hips", "Adductors", "Chest", "Calves", "Full Body", "Lats", "Quads", "Lower Back", "Neck", "Wrists"] },
 };
 
 /** How many of each a session of that length starts with, before it is trimmed or grown to time. */
@@ -350,6 +386,7 @@ const SKIP_TESTS: Record<PickerSkipId, (e: PreparedExercise) => boolean> = {
 
 function leftOut(e: PreparedExercise, c: PickerChoices): boolean {
   if (c.skip.some((id) => SKIP_TESTS[id](e))) return true;
+  if (c.never?.includes(e.base)) return true;
   const name = e.name.toLowerCase();
   return c.avoid.some((w) => w.length > 0 && name.includes(w.toLowerCase()));
 }
@@ -437,7 +474,11 @@ function scoreOf(e: PreparedExercise, role: PickerRole, c: PickerChoices, rand: 
     main: (e.cat === "strength" ? WEIGH.mainIsStrength : 0) + (e.uni ? 0 : WEIGH.mainBothSides) + rank * WEIGH.mainEquipment + (ownLevel ? WEIGH.mainOwnLevel : 0),
     acc: (e.cat === "accessory" ? WEIGH.accIsAccessory : 0) + rank * WEIGH.accEquipment + (ownLevel ? WEIGH.accOwnLevel : 0),
   };
-  return rand() * WEIGH.chance + (e.core ? WEIGH.coreLibrary : 0) + (e.name.includes("(") ? 0 : WEIGH.plainName) + byRole[role];
+  const liked = e.fav ? WEIGH.favorite : 0;
+  const forSport = c.sport && e.sp?.includes(c.sport) ? WEIGH.sport : 0;
+  const focus = (c.focus ?? "").trim().toLowerCase();
+  const builtAround = focus.length > 0 && (role === "main" || role === "oly") && e.name.toLowerCase().includes(focus) ? WEIGH.focus : 0;
+  return rand() * WEIGH.chance + (e.core ? WEIGH.coreLibrary : 0) + (e.name.includes("(") ? 0 : WEIGH.plainName) + byRole[role] + liked + forSport + builtAround;
 }
 
 type Candidate = { e: PreparedExercise; fit: string; note: string };
@@ -560,7 +601,7 @@ export function prescriptionFor(e: PreparedExercise, role: PickerRole, c: Picker
 const SECONDS = RULES.seconds;
 
 function secondsFor(it: PickerItem): number {
-  if (it.role === "warm") return SECONDS.warmUp;
+  if (it.role === "warm") return SECONDS.warmUp * Math.max(1, it.sets);
   const oneSet = it.e.mv === "Isometric" && it.role !== "fin" ? SECONDS.hold : SECONDS.work;
   const work = it.e.uni ? oneSet * SECONDS.eachSide : oneSet;
   return Math.round(it.sets * (work + it.rest) - it.rest + SECONDS.setUp);
@@ -588,6 +629,8 @@ export function makePickerItem(x: Candidate, role: PickerRole, slotLabel: string
 }
 
 const TIME = RULES.time;
+const SESSION = RULES.session;
+const PAIR = 2;
 
 /** Builds one session. `keep` are items the person locked: they stay, and the rest is picked around them. */
 export function buildWorkout(lib: readonly PreparedExercise[], c: PickerChoices, ctx: PickerContext = {}, keep: readonly PickerItem[] = []): PickerWorkout {
@@ -620,6 +663,29 @@ export function buildWorkout(lib: readonly PreparedExercise[], c: PickerChoices,
     if (role !== "warm") last = x.e;
     return true;
   };
+
+  // A session with no lifts: warm-up drills only (a mobility session, or "warm-up only"), or
+  // finishers only (a conditioning session, or "finisher only"). Filled until the time is met.
+  const drillsOnly = c.area === "mobility" || c.part === "warm";
+  const finishersOnly = c.area === "conditioning" || c.part === "fin";
+  if (drillsOnly || finishersOnly) {
+    const whole = c.part === undefined || c.part === "all";
+    const mostDrills = whole ? SESSION.mostMobility : SESSION.mostWarmOnly;
+    const mostFinishers = whole ? SESSION.mostConditioning : SESSION.mostFinishers;
+    const most = drillsOnly ? mostDrills : mostFinishers;
+    if (finishersOnly && whole) plan.warm.forEach((m) => take("warm", slot("Warm-up", [m]), "Warm-up"));
+    const muscles = drillsOnly ? [...plan.warm, ...PLAN.full.warm] : [];
+    // A mobility session goes round its drills two or three times, so it needs fewer of them.
+    const rounds = drillsOnly && whole ? ((SESSION.mobilityRounds as Record<string, number>)[String(c.minutes)] ?? 1) : 1;
+    const full = () => (drillsOnly ? items.length * rounds : estimateMinutes(items)) >= c.minutes;
+    Array.from({ length: most }).reduce<boolean>((more, _, at) => {
+      if (!more || (whole && full())) return false;
+      return drillsOnly ? take("warm", slot("Mobility", [muscles[at % muscles.length]]), "Mobility") : take("fin", null, "Conditioning");
+    }, true);
+    if (items.length === 0) notices.push({ text: "Nothing in the library fits this with this equipment. Add equipment, or pick another body area." });
+    if (rounds > 1) notices.push({ text: "Go through the drills {rounds} times.", vars: { rounds } });
+    return { items: items.map((it) => (it.role === "warm" ? { ...it, sets: rounds } : it)), notices };
+  }
 
   // Warm-up: what the person locked, then the plan's muscles in order.
   items.push(...keptIn("warm"));
@@ -686,7 +752,30 @@ export function buildWorkout(lib: readonly PreparedExercise[], c: PickerChoices,
     notices.push({ text: "This equipment has few exercises for this body area, so related work was added to fill the time. It is marked." });
   }
   if (c.lighter) notices.push({ text: "Lighter today: one set fewer on each lift and no finisher." });
-  return { items: fitted, notices };
+  const focus = (c.focus ?? "").trim().toLowerCase();
+  if (focus.length > 0 && !fitted.some((it) => (it.role === "main" || it.role === "oly") && it.e.name.toLowerCase().includes(focus))) {
+    notices.push({ text: "No main lift named \"{focus}\" fits this body area, level and equipment, so the usual lifts were picked.", vars: { focus } });
+  }
+  const styled = inStyle(fitted, c.style);
+  if (c.style === "supersets") notices.push({ text: "Supersets: do the two paired exercises back to back, then rest." });
+  if (c.style === "circuit") notices.push({ text: "Circuit: after the main lift, do one set of each exercise in order, then go round again." });
+  return { items: styled, notices };
+}
+
+const PAIRED = "Superset with the next exercise";
+const CIRCUIT = "Part of the circuit";
+
+/** Supersets pair the accessory lifts two by two (no rest inside a pair); a circuit runs every
+ * accessory and the finisher with a short rest. The main lifts keep their own rest either way. */
+function inStyle(items: PickerItem[], style: PickerStyleId | undefined): PickerItem[] {
+  if (style !== "supersets" && style !== "circuit") return items;
+  const accKeys = items.filter((it) => it.role === "acc").map((it) => it.key);
+  return items.map((it) => {
+    const at = accKeys.indexOf(it.key);
+    if (style === "circuit") return it.role === "acc" || it.role === "fin" ? { ...it, rest: SESSION.circuitRest, notes: [...it.notes, CIRCUIT] } : it;
+    const firstOfPair = at >= 0 && at % PAIR === 0 && at + 1 < accKeys.length;
+    return firstOfPair ? { ...it, rest: 0, notes: [...it.notes, PAIRED] } : it;
+  });
 }
 
 const UPPER_AREAS: PickerAreaId[] = ["upper", "chest", "back", "shoulders", "arms", "push", "pull"];
@@ -882,15 +971,42 @@ export function choicesFrom(raw: Record<string, unknown> | URLSearchParams | nul
     avoid: get("avoid") === null ? base.avoid : listOf(get("avoid")).map((w) => w.slice(0, LONGEST_AVOID_WORD)).slice(0, MOST_AVOID_WORDS),
     seed: Number.isInteger(seed) && seed > 0 ? seed : base.seed,
     lighter: light === null ? base.lighter : light === "1" || light === "true",
+    ...extraChoices(get, base),
   };
 }
 
 /** The choices as an address query, for a link from Hardy or the AI coach. */
+const STYLE_IDS = PICKER_STYLES.map((x) => x.id);
+const PART_IDS = PICKER_PARTS.map((x) => x.id);
+
+/** The optional choices: each is left off when it is not set, so an older address still reads. */
+function extraChoices(get: (k: string) => string | null, base: PickerChoices): Partial<PickerChoices> {
+  const style = get("style");
+  const part = get("part");
+  const focus = get("focus") ?? base.focus;
+  const sport = get("sport") ?? base.sport;
+  const keptStyle = isOneOf(STYLE_IDS, style) ? style : base.style;
+  const keptPart = isOneOf(PART_IDS, part) ? part : base.part;
+  const never = get("never") === null ? base.never : listOf(get("never")).slice(0, MOST_NEVER);
+  return {
+    ...(focus ? { focus: focus.slice(0, SESSION.longestFocus) } : {}),
+    ...(sport ? { sport } : {}),
+    ...(keptStyle ? { style: keptStyle } : {}),
+    ...(keptPart ? { part: keptPart } : {}),
+    ...(never && never.length > 0 ? { never } : {}),
+  };
+}
+const MOST_NEVER = 200;
+
 export function choicesToQuery(c: PickerChoices): string {
   const q = new URLSearchParams({ area: c.area, minutes: String(c.minutes), equip: c.equip.join(","), level: String(c.level), goal: c.goal, seed: String(c.seed) });
   if (c.skip.length > 0) q.set("skip", c.skip.join(","));
   if (c.avoid.length > 0) q.set("avoid", c.avoid.join(","));
   if (c.lighter) q.set("light", "1");
+  if (c.focus) q.set("focus", c.focus);
+  if (c.sport) q.set("sport", c.sport);
+  if (c.style && c.style !== "sets") q.set("style", c.style);
+  if (c.part && c.part !== "all") q.set("part", c.part);
   return q.toString();
 }
 

@@ -18,12 +18,13 @@
  * Nothing here is a camera number.
  */
 import type { Express, Request, Response } from "express";
-import { and, desc, eq, gte } from "drizzle-orm";
+import { and, desc, eq, gte, like, notLike } from "drizzle-orm";
 import { z } from "zod";
 import { formatISO, subDays } from "date-fns";
 import {
   athleteChatMessages,
   exercises,
+  favoriteExercises,
   programs,
   workoutLogEntries,
   workoutLogs,
@@ -58,6 +59,7 @@ const currentUser = (req: Request) => req.user as Actor;
 
 const BAD_REQUEST = 400;
 const FORBIDDEN = 403;
+const NOT_FOUND = 404;
 const CREATED = 201;
 const DAYS_OF_HISTORY = 120;
 const DAYS_THAT_ARE_RECENT = 2;
@@ -89,7 +91,11 @@ export async function mayUsePicker(user: Actor): Promise<boolean> {
 
 /** The person's own visible library, as the picker's rules read it. */
 export async function pickerLibraryFor(userId: number): Promise<PickerExercise[]> {
-  const rows = await storage.getVisibleExercisesForCoach(userId);
+  const [rows, hearts] = await Promise.all([
+    storage.getVisibleExercisesForCoach(userId),
+    db.select({ exerciseId: favoriteExercises.exerciseId }).from(favoriteExercises).where(eq(favoriteExercises.coachId, userId)),
+  ]);
+  const liked = new Set(hearts.map((h) => h.exerciseId));
   return rows.map((e) => ({
     id: e.id,
     name: e.name,
@@ -100,6 +106,8 @@ export async function pickerLibraryFor(userId: number): Promise<PickerExercise[]
     uni: e.laterality === "unilateral",
     core: !WIDER_SHEET.has(e.name),
     video: e.videoUrl ?? null,
+    ...(liked.has(e.id) ? { fav: true } : {}),
+    ...(e.sports && e.sports.length > 0 ? { sp: e.sports } : {}),
   }));
 }
 
@@ -115,7 +123,7 @@ export async function pickerChoicesFor(userId: number): Promise<PickerChoices> {
 /** Keeps what carries over to the next visit: level, equipment, goal and what to leave out. The
  * body area, the time, the shuffle and "lighter today" are about one session and start fresh. */
 export async function savePickerChoices(userId: number, c: PickerChoices): Promise<void> {
-  const kept = { level: c.level, equip: c.equip, goal: c.goal, skip: c.skip, area: c.area, minutes: c.minutes };
+  const kept = { level: c.level, equip: c.equip, goal: c.goal, skip: c.skip, area: c.area, minutes: c.minutes, never: c.never ?? [], sport: c.sport ?? "", style: c.style ?? "sets" };
   await db
     .insert(workoutPickerPreferences)
     .values({ userId, choices: kept })
@@ -156,6 +164,30 @@ async function readinessToday(user: Actor, today: string): Promise<"green" | "ye
   if (user.role !== "athlete") return null;
   const checkin = await storage.getWellnessCheckin(user.id, today);
   return checkin ? computeReadiness(checkin).level : null;
+}
+
+const PICKED_DESCRIPTION = "Built with the Workout Picker:";
+
+/** The last one-day workout the person saved from the picker, to do again. */
+async function lastPickedWorkout(userId: number): Promise<{ id: number; name: string } | null> {
+  const [row] = await db
+    .select({ id: programs.id, name: programs.name })
+    .from(programs)
+    .where(and(eq(programs.coachId, userId), like(programs.description, `${PICKED_DESCRIPTION}%`), notLike(programs.name, "%days a week%")))
+    .orderBy(desc(programs.id))
+    .limit(1);
+  return row ?? null;
+}
+
+/** Puts a workout the person already saved on a date again, and says where it opens. */
+async function repeatPickedWorkout(user: Actor, programId: number, date: string): Promise<{ dayPath: string | null } | null> {
+  const [own] = await db.select({ id: programs.id }).from(programs).where(and(eq(programs.id, programId), eq(programs.coachId, user.id)));
+  if (!own) return null;
+  const [day] = await storage.getProgramSchedule(programId, date);
+  if (!day) return { dayPath: null };
+  const { created } = await storage.createAssignment(user.id, programId, [{ athleteId: user.id, correctivesEnabled: true }], date, { [String(day.programDayId)]: date }, 1);
+  const assignmentId = created[0]?.id;
+  return { dayPath: assignmentId ? ownTrainingDayRoute(user.role, assignmentId, day.programDayId, date) : null };
 }
 
 /** The beginner program to point a first-timer at, when it is posted. */
@@ -340,14 +372,15 @@ export function registerWorkoutPickerRoutes(app: Express): void {
       const user = currentUser(req);
       if (await refused(user, res)) return;
       const asked = typeof req.query.today === "string" && req.query.today.length === ISO_DAY_LENGTH ? req.query.today : isoDay(new Date());
-      const [library, saved, history, readiness, starter] = await Promise.all([
+      const [library, saved, history, readiness, starter, lastPicked] = await Promise.all([
         pickerLibraryFor(user.id),
         savedChoicesFor(user.id),
         pickerHistoryFor(user.id, asked),
         readinessToday(user, asked),
         starterProgram(),
+        lastPickedWorkout(user.id),
       ]);
-      res.json({ exercises: library, choices: saved.choices, firstVisit: saved.firstVisit, recentBases: history.recentBases, last: history.last, readiness, starter });
+      res.json({ exercises: library, choices: saved.choices, firstVisit: saved.firstVisit, recentBases: history.recentBases, last: history.last, readiness, starter, lastPicked });
     });
 
     // The person's saved level, goal and equipment alone, for the Programs page's "Start here"
@@ -366,6 +399,16 @@ export function registerWorkoutPickerRoutes(app: Express): void {
       if (!parsed.success) return res.status(BAD_REQUEST).json({ message: "Those choices could not be read." });
       await savePickerChoices(user.id, choicesFrom(parsed.data.choices, DEFAULT_PICKER_CHOICES));
       res.json({ ok: true });
+    });
+
+    app.post(`${prefix}/repeat`, requireRole(role), async (req, res) => {
+      const user = currentUser(req);
+      if (await refused(user, res)) return;
+      const parsed = z.object({ programId: z.number().int().positive(), date: z.string().length(ISO_DAY_LENGTH) }).safeParse(req.body);
+      if (!parsed.success) return res.status(BAD_REQUEST).json({ message: "That workout could not be read." });
+      const again = await repeatPickedWorkout(user, parsed.data.programId, parsed.data.date);
+      if (!again) return res.status(NOT_FOUND).json({ message: "That workout is not in your programs any more." });
+      res.status(CREATED).json(again);
     });
 
     app.post(`${prefix}/weeks`, requireRole(role), async (req, res) => {

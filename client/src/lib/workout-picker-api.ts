@@ -19,6 +19,8 @@ export type PickerLibraryPayload = {
   last: Record<string, LastLift>;
   readiness: "green" | "yellow" | "red" | null;
   starter: { id: number; name: string } | null;
+  /** The last one-day workout saved from the picker, offered to do again. */
+  lastPicked: { id: number; name: string } | null;
 };
 
 const API_BY_ROLE: Record<string, string> = {

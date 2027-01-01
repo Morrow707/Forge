@@ -14,7 +14,7 @@ const built = (text: string): PickerChoices => {
   if (ask?.kind !== "build") throw new Error(`not read as a workout: ${text}`);
   return ask.choices;
 };
-const [SHORTEST, HALF_HOUR, USUAL] = PICKER_MINUTES;
+const [, SHORTEST, HALF_HOUR, USUAL] = PICKER_MINUTES;
 const SHOWN: PickerChoices = { ...BASE, area: "legs", minutes: USUAL };
 
 describe("a workout asked for in a sentence", () => {

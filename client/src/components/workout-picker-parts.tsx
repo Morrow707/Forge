@@ -2,7 +2,7 @@ import { useMemo, useState, type ReactNode } from "react";
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { format, parseISO } from "date-fns";
-import { ArrowLeftRight, GripVertical, Lock, LockOpen, Minus, PlayCircle, Plus, Trash2 } from "lucide-react";
+import { ArrowLeftRight, Ban, GripVertical, Lock, LockOpen, Minus, PlayCircle, Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
@@ -10,9 +10,12 @@ import { ExerciseVideoPlayer } from "@/components/exercise-video-player";
 import { cn } from "@/lib/utils";
 import { useT } from "@/i18n";
 import type { LastLift } from "@/lib/workout-picker-api";
+import { SPORTS } from "@shared/exercise-taxonomy";
 import {
   ALL_PICKER_EQUIPMENT,
   PICKER_AREAS,
+  PICKER_PARTS,
+  PICKER_STYLES,
   PICKER_EQUIPMENT,
   PICKER_GOALS,
   PICKER_LEVELS,
@@ -72,6 +75,13 @@ export function SessionChoices({ c, onChange }: { c: PickerChoices; onChange: (p
           </Chip>
         ))}
       </ChoiceRow>
+      <ChoiceRow label={t("Build")}>
+        {PICKER_PARTS.map((p) => (
+          <Chip key={p.id} on={(c.part ?? "all") === p.id} onClick={() => onChange({ part: p.id })} testId={`picker-part-${p.id}`}>
+            {t(p.label)}
+          </Chip>
+        ))}
+      </ChoiceRow>
       <ChoiceRow label={t("Time")}>
         {PICKER_MINUTES.map((m) => (
           <Chip key={m} on={c.minutes === m} onClick={() => onChange({ minutes: m })} testId={`picker-minutes-${m}`}>
@@ -117,6 +127,30 @@ export function SetupChoices({ c, onChange }: { c: PickerChoices; onChange: (pat
           </Chip>
         ))}
       </div>
+      <ChoiceRow label={t("Style")}>
+        {PICKER_STYLES.map((st) => (
+          <Chip key={st.id} on={(c.style ?? "sets") === st.id} onClick={() => onChange({ style: st.id })} testId={`picker-style-${st.id}`}>
+            {t(st.label)}
+          </Chip>
+        ))}
+      </ChoiceRow>
+      <div className="flex flex-wrap items-center gap-2">
+        <label className="flex items-center gap-2 text-sm">
+          {t("Sport")}
+          <select className="h-8 rounded-md border border-input bg-background px-2 text-sm" value={c.sport ?? ""} onChange={(ev) => onChange({ sport: ev.target.value })} data-testid="picker-sport">
+            <option value="">{t("Any")}</option>
+            {SPORTS.map((sp) => (
+              <option key={sp} value={sp}>
+                {t(sp)}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="flex items-center gap-2 text-sm">
+          {t("Build around")}
+          <Input className="h-8 w-36" value={c.focus ?? ""} placeholder={t("squat, bench...")} onChange={(ev) => onChange({ focus: ev.target.value })} data-testid="picker-focus" />
+        </label>
+      </div>
       <ChoiceRow label={t("Leave out")}>
         {PICKER_SKIPS.map((s) => (
           <Chip key={s.id} on={c.skip.includes(s.id)} onClick={() => onChange({ skip: toggled(c.skip, s.id) })} testId={`picker-skip-${s.id}`}>
@@ -129,6 +163,15 @@ export function SetupChoices({ c, onChange }: { c: PickerChoices; onChange: (pat
           </Chip>
         ))}
       </ChoiceRow>
+      {(c.never ?? []).length > 0 ? (
+        <ChoiceRow label={t("Never show")}>
+          {(c.never ?? []).map((base) => (
+            <Chip key={base} on onClick={() => onChange({ never: (c.never ?? []).filter((x) => x !== base) })}>
+              {base} ×
+            </Chip>
+          ))}
+        </ChoiceRow>
+      ) : null}
     </div>
   );
 }
@@ -177,6 +220,8 @@ export type ItemActions = {
   remove: (key: number) => void;
   swap: (item: PickerItem) => void;
   watch: (e: PreparedExercise) => void;
+  /** Takes the exercise out now and keeps it from being picked again. */
+  never: (item: PickerItem) => void;
 };
 
 /** One exercise: drag handle, name, what it is for, sets, reps and rest to change, and its buttons. */
@@ -224,6 +269,9 @@ export function ItemRow({ item, last, actions }: { item: PickerItem; last: LastL
           </Button>
           <Button type="button" variant="ghost" size="icon" className="h-8 w-8" onClick={() => actions.remove(item.key)} aria-label={t("Remove {name}", { name: t.exercise(item.e.name) })}>
             <Trash2 className="h-4 w-4" />
+          </Button>
+          <Button type="button" variant="ghost" size="icon" className="h-8 w-8" onClick={() => actions.never(item)} aria-label={t("Never show {name} again", { name: t.exercise(item.e.name) })} data-testid="picker-never">
+            <Ban className="h-4 w-4" />
           </Button>
         </div>
       </div>

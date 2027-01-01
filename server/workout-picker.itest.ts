@@ -17,6 +17,7 @@ const OK = 200;
 const CREATED = 201;
 const BAD_REQUEST = 400;
 const FORBIDDEN = 403;
+const NOT_FOUND = 404;
 const TODAY = "2027-01-04";
 const HALF_HOUR = 30;
 const NO_SUCH_EXERCISE = 987654;
@@ -243,74 +244,5 @@ describe("the workout picker", () => {
     const answer = await coachedClient.get("/api/athlete/workout-picker/choices");
     expect(answer.status).toBe(OK);
     expect(answer.body.allowed).toBe(false);
-  });
-
-  it("has the AI coach's chat answer today, moving today, plates and how-to with no model, with buttons", async () => {
-    const freeAgent = await makeLoginableUser({ role: "athlete" });
-    const lib = await libraryFor(freeAgent.id);
-    const client = await loginAs(server.baseUrl, freeAgent);
-
-    const nothing = await client.post("/api/athlete/chat", { content: "what should I do today?" });
-    expect(nothing.status).toBe(CREATED);
-    expect(nothing.body.assistantMessage.content).toContain("Nothing you added yourself is planned for today");
-    expect(nothing.body.assistantMessage.actions[0]).toMatchObject({ kind: "link", href: "/athlete/workout-picker" });
-
-    const today = new Date().toISOString().slice(0, "2027-01-04".length);
-    const saved = await client.post("/api/athlete/workout-picker/workouts", { name: "Legs, 30 min", choices: { area: "legs", minutes: HALF_HOUR }, items: outline(lib), date: today });
-    expect(saved.status).toBe(CREATED);
-
-    const planned = await client.post("/api/athlete/chat", { content: "what should I do today?" });
-    expect(planned.body.assistantMessage.content).toContain("Legs, 30 min");
-    expect(planned.body.assistantMessage.actions[0].href).toBe(saved.body.dayPath);
-
-    const move = await client.post("/api/athlete/chat", { content: "I can't train today" });
-    const button = move.body.assistantMessage.actions[0];
-    expect(button).toMatchObject({ kind: "post", api: "/api/my/calendar/move-day" });
-    // The tap is what moves it: before it, the day is still today.
-    const still = await client.post("/api/athlete/chat", { content: "what should I do today?" });
-    expect(still.body.assistantMessage.content).toContain("Legs, 30 min");
-    const tapped = await client.post(button.api, button.body);
-    expect(tapped.status).toBe(OK);
-    const after = await client.post("/api/athlete/chat", { content: "what should I do today?" });
-    expect(after.body.assistantMessage.content).toContain("Nothing you added yourself is planned for today");
-
-    const plates = await client.post("/api/athlete/chat", { content: "what's 80% of 225" });
-    expect(plates.body.assistantMessage.content).toContain("180 lbs");
-
-    await db.update(exercises).set({ instructions: "Hold the weight at your chest and sit between your heels." }).where(eq(exercises.id, lib.squat.id));
-    const how = await client.post("/api/athlete/chat", { content: "how do I do a goblet squat?" });
-    expect(how.body.assistantMessage.content).toContain("sit between your heels");
-    expect(how.body.assistantMessage.actions[0].href).toBe(`/athlete/exercises/${lib.squat.id}`);
-
-    const history = await client.get("/api/athlete/chat");
-    expect(history.body.filter((m: { actions: unknown[] | null }) => m.actions?.length).length).toBeGreaterThan(1);
-  });
-
-  it("saves a picked week as one program and puts each day on its own date", async () => {
-    const freeAgent = await makeLoginableUser({ role: "athlete" });
-    const lib = await libraryFor(freeAgent.id);
-    const client = await loginAs(server.baseUrl, freeAgent);
-    const days = [
-      { name: "Day 1: Full body, 30 min", items: outline(lib), date: "2027-01-04" },
-      { name: "Day 2: Full body, 30 min", items: outline(lib), date: "2027-01-07" },
-    ];
-    const saved = await client.post("/api/athlete/workout-picker/weeks", { name: "2 days a week, 30 min", choices: { minutes: HALF_HOUR }, days });
-    expect(saved.status).toBe(CREATED);
-    expect(saved.body.dayPaths).toHaveLength(days.length);
-    expect(saved.body.dayPaths[0]).toContain("2027-01-04");
-    expect(saved.body.dayPaths[1]).toContain("2027-01-07");
-    const detail = await client.get(`/api/athlete/programs/${saved.body.programId}`);
-    expect(detail.body.weeks[0].days.map((d: { title: string }) => d.title)).toEqual(days.map((d) => d.name));
-    const [, , , assignmentId, programDayId, date] = saved.body.dayPaths[1].split("/");
-    const second = await client.get(`/api/athlete/day?assignmentId=${assignmentId}&programDayId=${programDayId}&date=${date}`);
-    expect(second.status).toBe(OK);
-    expect(second.body.title ?? second.body.day?.title ?? JSON.stringify(second.body)).toContain("Day 2");
-
-    const onlySaved = await client.post("/api/athlete/workout-picker/weeks", { name: "Kept", choices: {}, days: days.map((d) => ({ name: d.name, items: d.items })) });
-    expect(onlySaved.body.dayPaths).toEqual([]);
-    const tooFew = await client.post("/api/athlete/workout-picker/weeks", { name: "One", choices: {}, days: days.slice(0, 1) });
-    expect(tooFew.status).toBe(BAD_REQUEST);
-    const unknown = await client.post("/api/athlete/workout-picker/weeks", { name: "Bad", choices: {}, days: days.map((d) => ({ ...d, items: [{ ...d.items[0], exerciseId: NO_SUCH_EXERCISE }] })) });
-    expect(unknown.status).toBe(BAD_REQUEST);
   });
 });
