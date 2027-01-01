@@ -10074,4 +10074,7 @@ knows Smith Machine, Safety Squat Bar, Flywheel, GHD, Stability Ball, Slider, Hu
   trainer kits (the library is thin for a whole program on each), and suggested starting weights in the picker (it
   shows the last weight). Checked in a phone-sized browser on a local server and by the rule and database tests;
   not on an iPhone.
+- **2027-01-01: TESTFLIGHT BUILD 1033** (`51599290`; 1032 was the pre-flight on `6da35216`) carries the Workout
+  Picker and everything in the two 2027-01-01 entries above, plus the demo video full-screen turn. No camera code
+  changed since build 1025. Not run on a phone. Read the run list for anything newer.
 
