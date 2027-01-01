@@ -148,6 +148,7 @@ import {
   redeemCodeRedemptions,
   movementKnowledgeMessages,
   movementProfiles,
+  workoutPickerPreferences,
   researchSubjects,
   researchSubjectSets,
   researchSubjectInjuries,
@@ -385,6 +386,7 @@ const seasonDay = () => new Date().toISOString().slice(0, 10);
 import type { VideoRetentionLimits } from "@shared/video-retention";
 import { lookupBarcode, searchFoodsByName, type FoodCandidate } from "./food-lookup";
 import { TESTING_METRICS, testingMetricLowerIsBetter } from "@shared/testing-metrics";
+import { PICKER_LEVEL_NAME, choicesFrom } from "@shared/workout-picker";
 import { computeReadiness, BODY_PAIN_PARTS, type BodyPainPart } from "@shared/wellness";
 import { isExerciseRiskyForPainParts } from "@shared/injury-matching";
 import {
@@ -12338,6 +12340,13 @@ Hard rules, no exceptions:
     // THE ROOM (2026-11-21): what this athlete's weight room has, so an explanation never leans on
     // a bench they do not have.
     const chatRoomLine = equipmentPromptBlock(await roomForActor(athleteId));
+    // What they told the Workout Picker about themselves (level, goal, equipment), so the chat
+    // does not ask again. Nothing is said when they have never set it.
+    const [pickerRow] = await db.select().from(workoutPickerPreferences).where(eq(workoutPickerPreferences.userId, athleteId));
+    const setup = pickerRow ? choicesFrom(pickerRow.choices as Record<string, unknown>) : null;
+    const trainingSetup = setup
+      ? `\n- What they told the Workout Picker: ${PICKER_LEVEL_NAME[setup.level].toLowerCase()} level, goal ${setup.goal}, equipment ${setup.equip.join(", ")}${setup.sport ? `, sport ${setup.sport}` : ""}`
+      : "";
     const dynamicSystem = `
 
 Athlete's data:
@@ -12345,7 +12354,7 @@ ${athleteContext}
 - Total workouts completed all-time: ${summary.totalWorkoutsCompleted}
 - Current streak: ${streak.currentStreak} days
 - Recent PRs: ${prSummary}
-- Today's wellness check-in: ${wellnessSummary}${forgeAiContext ? `\n\n${forgeAiContext}` : ""}${chatRoomLine ? `\n\n${chatRoomLine} When you explain an exercise or an alternative, keep to what this room has.` : ""}`;
+- Today's wellness check-in: ${wellnessSummary}${trainingSetup}${forgeAiContext ? `\n\n${forgeAiContext}` : ""}${chatRoomLine ? `\n\n${chatRoomLine} When you explain an exercise or an alternative, keep to what this room has.` : ""}`;
 
     // The admin's guidelines and the Coaches Corner principles are the same for every athlete:
     // cached between the rules and this athlete's data (2026-11-17, the cost audit).

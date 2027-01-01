@@ -11,7 +11,7 @@
  */
 import { and, eq } from "drizzle-orm";
 import { addDays, formatISO, parseISO } from "date-fns";
-import { athleteChatMessages, programs, users } from "@shared/schema";
+import { assignments, athleteChatMessages, exercises, programExercises, programs, users } from "@shared/schema";
 import { COACH_CUE_LENGTH, coachAskFrom, percentSentence, platesSentence, programsNamedIn, type ChatAction, type CoachAsk } from "@shared/coach-chat-actions";
 import { searchExercises } from "@shared/exercise-search";
 import { OWN_TRAINING_ROUTES, ownTrainingDayRoute } from "@shared/own-training-routes";
@@ -67,6 +67,46 @@ async function moveAnswer(athleteId: number, today: string): Promise<Answer> {
   return { reply: "Tap to move it. Nothing changes until you do, and the rest of the program stays where it is.", actions };
 }
 
+/** A button for each lift in today's own workout whose name has the word. The swap is the
+ * program's own swap (the route picks a replacement that fits), made when the person taps. */
+async function swapAnswer(athleteId: number, word: string, today: string): Promise<Answer> {
+  const days = (await daysToday(athleteId, today)).filter((d) => !d.logged);
+  const found = await Promise.all(
+    days.map(async (d) => {
+      const [own] = await db
+        .select({ programId: assignments.programId })
+        .from(assignments)
+        .innerJoin(programs, eq(assignments.programId, programs.id))
+        .where(and(eq(assignments.id, d.assignmentId), eq(programs.coachId, athleteId)));
+      if (!own) return [];
+      const lifts = await db
+        .select({ id: programExercises.id, name: exercises.name })
+        .from(programExercises)
+        .innerJoin(exercises, eq(programExercises.exerciseId, exercises.id))
+        .where(eq(programExercises.dayId, d.programDayId));
+      return lifts.filter((l) => l.name.toLowerCase().includes(word)).map((l) => ({ ...l, programId: own.programId }));
+    }),
+  );
+  const lifts = found.flat().slice(0, MOST_DAYS);
+  if (lifts.length === 0) {
+    return { reply: `Nothing named "${word}" is in a workout of your own planned for today. Open the workout and use Swap on the exercise, or build a new one in the Workout Picker.`, actions: [PICKER_BUTTON] };
+  }
+  const actions = lifts.map((l): ChatAction => ({
+    kind: "post",
+    label: `Swap ${l.name}`,
+    api: `/api/athlete/programs/${l.programId}/swap-exercise`,
+    body: { programExerciseId: l.id, reason: "Asked for in the chat", notes: "" },
+    done: "Swapped. Open today's workout to see it.",
+  }));
+  return { reply: "Tap to swap it for another lift that trains the same thing. Nothing changes until you do.", actions };
+}
+
+/** The week in review: the weekly summary the dashboard shows. Null lets the chat answer. */
+async function weekAnswer(athleteId: number): Promise<Answer | null> {
+  const { digest } = await storage.getOrCreateAthleteDigest(athleteId);
+  return digest ? { reply: digest.digest, actions: [{ kind: "link", label: "Open your progress", href: "/athlete/progress" }] } : null;
+}
+
 /** The library's own words for an exercise, and its page. Null when the library has no match. */
 async function howToAnswer(athleteId: number, name: string): Promise<Answer | null> {
   const library = await storage.getVisibleExercisesForCoach(athleteId);
@@ -80,6 +120,8 @@ async function howToAnswer(athleteId: number, name: string): Promise<Answer | nu
 async function answerFor(athleteId: number, ask: CoachAsk, today: string): Promise<Answer | null> {
   if (ask.kind === "today") return todayAnswer(athleteId, today);
   if (ask.kind === "moveToday") return moveAnswer(athleteId, today);
+  if (ask.kind === "swapToday") return swapAnswer(athleteId, ask.word, today);
+  if (ask.kind === "week") return weekAnswer(athleteId);
   if (ask.kind === "percent") return { reply: percentSentence(ask), actions: [] };
   if (ask.kind === "plates") return { reply: platesSentence(ask.weight, ask.unit), actions: [] };
   return howToAnswer(athleteId, ask.name);

@@ -1,9 +1,10 @@
 /**
  * THINGS THE AI COACH ANSWERS OR DOES WITH NO AI (2027-01-01).
  *
- * Scott asked for the chat to act, not only advise. Four kinds of sentence are answered here from
- * Forge's own data, at no cost: what is on the calendar today, moving today's workout, a percent
- * of a weight with the plates to load, and how to do an exercise in the library. The reply can
+ * Scott asked for the chat to act, not only advise. Six kinds of sentence are answered here from
+ * Forge's own data, at no cost: what is on the calendar today, moving today's workout, swapping a lift in
+ * today's workout, the week in review, a percent of a weight with the plates to load, and how to do
+ * an exercise in the library. The reply can
  * carry buttons (ChatAction); a button that changes something is pressed by the person, so the
  * change is theirs.
  *
@@ -22,6 +23,8 @@ const PERCENT = pattern(WORDS.percent);
 const PLATES_FOR = pattern(WORDS.plates);
 const HOW_TO = pattern(WORDS.howTo);
 const KILOS = pattern(WORDS.kilos);
+const SWAP_TODAY = pattern(WORDS.swapToday);
+const WEEK = pattern(WORDS.week);
 const WHOLE = 100;
 
 /** A button under an assistant message. "link" opens a page; "post" makes one change when tapped. */
@@ -32,6 +35,8 @@ export type ChatAction =
 export type CoachAsk =
   | { kind: "today" }
   | { kind: "moveToday" }
+  | { kind: "swapToday"; word: string }
+  | { kind: "week" }
   | { kind: "percent"; percent: number; of: number; unit: StationUnit }
   | { kind: "plates"; weight: number; unit: StationUnit }
   | { kind: "howTo"; name: string };
@@ -41,11 +46,17 @@ const BAR_UNIT: Record<StationUnit, string> = { lbs: "lb", kg: "kg" };
 const unitOf = (text: string): StationUnit => (KILOS.test(text) ? "kg" : "lbs");
 const firstNumber = (found: RegExpExecArray): number => Number(found.slice(1).find((g) => g !== undefined));
 
+/** "lunges" names the lunge: the word without its plural. */
+const singular = (word: string): string => (word.endsWith("s") && !word.endsWith("ss") ? word.slice(0, -1) : word);
+
 /** What a sentence asks for, when it is one of the four kinds answered with no AI; else null. */
 export function coachAskFrom(text: string): CoachAsk | null {
   const said = text.trim();
   if (said.length === 0 || said.length > WORDS.longestAsk || mentionsPainOrInjury(said)) return null;
   if (MOVE_TODAY.test(said)) return { kind: "moveToday" };
+  const swap = SWAP_TODAY.exec(said);
+  if (swap) return { kind: "swapToday", word: singular(String(swap[1]).trim().toLowerCase()) };
+  if (WEEK.test(said)) return { kind: "week" };
   if (workoutAskFrom(said, DEFAULT_PICKER_CHOICES)?.kind === "today") return { kind: "today" };
   const percent = PERCENT.exec(said);
   if (percent && Number(percent[1]) <= WORDS.mostPercent) return { kind: "percent", percent: Number(percent[1]), of: Number(percent[percent.length - 1]), unit: unitOf(said) };

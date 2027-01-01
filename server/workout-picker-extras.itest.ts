@@ -146,4 +146,21 @@ describe("the workout picker, later additions", () => {
     const notTheirs = await otherClient.post("/api/athlete/workout-picker/repeat", { programId: saved.body.programId, date: TODAY });
     expect(notTheirs.status).toBe(NOT_FOUND);
   });
+
+  it("offers a swap for a lift in today's own workout, and says so when there is none", async () => {
+    const freeAgent = await makeLoginableUser({ role: "athlete" });
+    const lib = await libraryFor(freeAgent.id);
+    const client = await loginAs(server.baseUrl, freeAgent);
+    const today = new Date().toISOString().slice(0, "2027-01-04".length);
+    const none = await client.post("/api/athlete/chat", { content: "swap the goblet squat in today's workout", today });
+    expect(none.body.assistantMessage.content).toContain("Nothing named");
+    const saved = await client.post("/api/athlete/workout-picker/workouts", { name: "Legs, 30 min", choices: { area: "legs", minutes: HALF_HOUR }, items: outline(lib), date: today });
+    const offer = await client.post("/api/athlete/chat", { content: "swap the goblet squat in today's workout", today });
+    const button = offer.body.assistantMessage.actions[0];
+    expect(button).toMatchObject({ kind: "post", label: "Swap Goblet Squat", api: `/api/athlete/programs/${saved.body.programId}/swap-exercise` });
+    expect(button.body.programExerciseId).toBeGreaterThan(0);
+    const other = await client.post("/api/athlete/chat", { content: "swap the bench press in today's workout", today });
+    expect(other.body.assistantMessage.content).toContain("Nothing named");
+  });
 });
+

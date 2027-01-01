@@ -548,7 +548,9 @@
   "longestAsk": 160,
   "mostProgramButtons": 3,
   "mostPercent": 150,
-  "cueLength": 420
+  "cueLength": 420,
+  "swapToday": "\\b(?:swap|replace|change|switch)(?: out)? (?:the |my )?(.{3,40}?) (?:in|from|for|on) (?:today|today'?s|my) ?(?:workout|session|lift)?\\b",
+  "week": "\\bhow (?:was|did) my week\\b|\\bweekly (?:review|summary|recap)\\b|\\b(?:review|recap|sum up|summari[sz]e) my week\\b|\\bhow am i doing this week\\b"
  },
  "week": {
   "days": [

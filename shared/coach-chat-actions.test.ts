@@ -17,6 +17,14 @@ describe("what the AI coach's chat answers with no AI", () => {
     expect(coachAskFrom("skip today")).toEqual({ kind: "moveToday" });
   });
 
+  it("reads a swap in today's workout and a request for the week in review", () => {
+    expect(coachAskFrom("swap the lunges in today's workout")).toEqual({ kind: "swapToday", word: "lunge" });
+    expect(coachAskFrom("replace goblet squat for today")).toEqual({ kind: "swapToday", word: "goblet squat" });
+    expect(coachAskFrom("swap the lunges")).toBeNull();
+    expect(coachAskFrom("how was my week?")).toEqual({ kind: "week" });
+    expect(coachAskFrom("give me a weekly review")).toEqual({ kind: "week" });
+  });
+
   it("reads a percent of a weight and the plates for a weight, in pounds or kilos", () => {
     expect(coachAskFrom("what's 80% of 225")).toEqual({ kind: "percent", percent: EIGHTY, of: BENCH, unit: "lbs" });
     expect(coachAskFrom("what is 80 percent of 100 kg")).toMatchObject({ kind: "percent", unit: "kg" });
