@@ -8065,5 +8065,17 @@
   "Some picks are one level above {level} because this equipment has too few exercises at that level. They are marked.": "Algunas opciones están un nivel por encima de {level} porque este equipo tiene muy pocos ejercicios en ese nivel. Están marcadas.",
   "This equipment has few exercises for this body area, so related work was added to fill the time. It is marked.": "Este equipo tiene pocos ejercicios para esta zona, así que se agregó trabajo relacionado para completar el tiempo. Está marcado.",
   "Lighter today: one set fewer on each lift and no finisher.": "Más ligero hoy: una serie menos en cada levantamiento y sin remate.",
-  "The Workout Picker is for training you plan yourself. Your coach sets your training.": "El Selector de entrenamientos es para el entrenamiento que planeas tú. Tu entrenador define tu entrenamiento."
+  "The Workout Picker is for training you plan yourself. Your coach sets your training.": "El Selector de entrenamientos es para el entrenamiento que planeas tú. Tu entrenador define tu entrenamiento.",
+  "Where are you starting?": "¿Desde dónde empiezas?",
+  "Training level": "Nivel de entrenamiento",
+  "New to lifting, or back after a long break": "Nuevo en las pesas, o de vuelta tras un descanso largo",
+  "Lifting steadily for six months or more": "Entrenando con pesas de forma constante desde hace seis meses o más",
+  "Years of steady training": "Años de entrenamiento constante",
+  "Show me where to start": "Muéstrame por dónde empezar",
+  "Start here": "Empieza aquí",
+  "No Forge program for this level is in your list yet. The Workout Picker can build a session for today.": "Todavía no hay un programa de Forge de este nivel en tu lista. El Selector de entrenamientos puede armar una sesión para hoy.",
+  "Or build one workout for today": "O arma un entrenamiento para hoy",
+  "Could not save that. Try again.": "No se pudo guardar. Inténtalo de nuevo.",
+  "Program level": "Nivel del programa",
+  "No programs at this level in your list.": "No hay programas de este nivel en tu lista."
 }

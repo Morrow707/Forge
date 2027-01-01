@@ -223,4 +223,25 @@ describe("the workout picker", () => {
     expect(hurt.body.assistantMessage.pickerQuery).toContain("area=legs");
     expect(hurt.body.assistantMessage.pickerQuery).toContain("skip=knees");
   });
+
+  it("tells the Programs page a person's level and goal, and answers a coached athlete without refusing", async () => {
+    const freeAgent = await makeLoginableUser({ role: "athlete" });
+    const client = await loginAs(server.baseUrl, freeAgent);
+    const before = await client.get("/api/athlete/workout-picker/choices");
+    expect(before.status).toBe(OK);
+    expect(before.body).toMatchObject({ allowed: true, firstVisit: true });
+    const saved = await client.put("/api/athlete/workout-picker/choices", { choices: { ...before.body.choices, level: 2, goal: "muscle" } });
+    expect(saved.status).toBe(OK);
+    const after = await client.get("/api/athlete/workout-picker/choices");
+    expect(after.body).toMatchObject({ allowed: true, firstVisit: false });
+    expect(after.body.choices).toMatchObject({ level: 2, goal: "muscle" });
+
+    const coach = await makeLoginableUser({ role: "coach" });
+    const coached = await makeLoginableUser({ role: "athlete" });
+    await addToRoster(coach.id, coached.id);
+    const coachedClient = await loginAs(server.baseUrl, coached);
+    const answer = await coachedClient.get("/api/athlete/workout-picker/choices");
+    expect(answer.status).toBe(OK);
+    expect(answer.body.allowed).toBe(false);
+  });
 });

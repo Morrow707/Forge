@@ -324,6 +324,15 @@ export function registerWorkoutPickerRoutes(app: Express): void {
       res.json({ exercises: library, choices: saved.choices, firstVisit: saved.firstVisit, recentBases: history.recentBases, last: history.last, readiness, starter });
     });
 
+    // The person's saved level, goal and equipment alone, for the Programs page's "Start here"
+    // card. A coached athlete is answered, not refused: `allowed` false draws no picker there.
+    app.get(`${prefix}/choices`, requireRole(role), async (req, res) => {
+      const user = currentUser(req);
+      if (!(await mayUsePicker(user))) return res.json({ allowed: false, choices: DEFAULT_PICKER_CHOICES, firstVisit: true });
+      const saved = await savedChoicesFor(user.id);
+      res.json({ allowed: true, choices: saved.choices, firstVisit: saved.firstVisit });
+    });
+
     app.put(`${prefix}/choices`, requireRole(role), async (req, res) => {
       const user = currentUser(req);
       if (await refused(user, res)) return;

@@ -38,3 +38,12 @@ export function usePickerLibrary(role: string | undefined, enabled = true) {
   const recent = useMemo(() => new Set(query.data?.recentBases ?? []), [query.data?.recentBases]);
   return { ...query, api, lib, recent };
 }
+
+export type PickerProfile = { allowed: boolean; choices: PickerChoices; firstVisit: boolean };
+
+/** The person's saved level, goal and equipment, without the exercise library: what the Programs
+ * page reads for its "Start here" card and its Workout Picker button. */
+export function usePickerProfile(role: string | undefined) {
+  const api = `${pickerApiFor(role)}/choices`;
+  return useQuery<PickerProfile>({ queryKey: [api], queryFn: () => getJson(api), enabled: role !== undefined && role in API_BY_ROLE });
+}

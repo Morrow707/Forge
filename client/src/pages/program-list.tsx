@@ -49,6 +49,10 @@ import { SelfSeasonAssignDialog } from "@/components/self-season-assign-dialog";
 import { ReadFailed } from "@/components/read-failed";
 import { useT } from "@/i18n";
 import { OWN_TRAINING_ROUTES } from "@shared/own-training-routes";
+import { StartHereCard } from "@/components/start-here-card";
+import { usePickerProfile } from "@/lib/workout-picker-api";
+import { programLevelOf } from "@shared/program-level";
+import { PICKER_LEVELS, type PickerLevel } from "@shared/workout-picker";
 
 type ProgramSummary = {
   id: number;
@@ -120,7 +124,13 @@ export function ProgramListPage({
   const [, navigate] = useLocation();
   // The Workout Picker builds one session for the reader's own training (Free Agent, coach,
   // admin), and this list is where the session it saves ends up.
-  const pickerHref = OWN_TRAINING_ROUTES[apiBase.replace("/api/", "")]?.picker ?? null;
+  // A coached athlete's coach sets their training, so the picker and "Start here" are drawn only
+  // once the server has said this person may use them (never on an unknown answer).
+  const ownRole = apiBase.replace("/api/", "");
+  const { data: pickerProfile } = usePickerProfile(OWN_TRAINING_ROUTES[ownRole]?.picker ? ownRole : undefined);
+  const pickerHref = pickerProfile?.allowed === true ? (OWN_TRAINING_ROUTES[ownRole]?.picker ?? null) : null;
+  // Forge programs say their level in their name; one tap keeps the list to that level.
+  const [levelFilter, setLevelFilter] = useState<PickerLevel | null>(null);
   const { data: programs = [], isLoading, isError, refetch } = useQuery<ProgramSummary[]>({
     queryKey: [`${apiBase}/programs`],
   });
@@ -188,8 +198,10 @@ export function ProgramListPage({
   const shown = useMemo(() => {
     const matched = searchPrograms(programs, search);
     const ordered = orderProgramsForLibrary(matched, favoritesAtOpen ?? favoriteIds, search.trim() !== "");
-    return favoritesOnly ? ordered.filter((p) => favoriteIds.has(p.id)) : ordered;
-  }, [programs, search, favoritesOnly, favoriteIds, favoritesAtOpen]);
+    const hearted = favoritesOnly ? ordered.filter((p) => favoriteIds.has(p.id)) : ordered;
+    return levelFilter === null ? hearted : hearted.filter((p) => programLevelOf(p.name) === levelFilter);
+  }, [programs, search, favoritesOnly, favoriteIds, favoritesAtOpen, levelFilter]);
+  const someProgramHasALevel = useMemo(() => programs.some((p) => programLevelOf(p.name) !== null), [programs]);
   const favoriteCount = useMemo(() => programs.filter((p) => favoriteIds.has(p.id)).length, [programs, favoriteIds]);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [name, setName] = useState("");
@@ -374,6 +386,24 @@ export function ProgramListPage({
       </div>
     ) : null;
 
+  const levelSwitch =
+    !isError && someProgramHasALevel ? (
+      <div className="flex flex-wrap gap-2" role="group" aria-label={t("Program level")}>
+        {PICKER_LEVELS.map((l) => (
+          <Button
+            key={l.id}
+            size="sm"
+            variant={levelFilter === l.id ? "secondary" : "outline"}
+            aria-pressed={levelFilter === l.id}
+            onClick={() => setLevelFilter(levelFilter === l.id ? null : l.id)}
+            data-testid={`button-programs-level-${l.id}`}
+          >
+            {t(l.label)}
+          </Button>
+        ))}
+      </div>
+    ) : null;
+
   return (
     <AppShell
       title={title}
@@ -382,7 +412,10 @@ export function ProgramListPage({
           <div className="space-y-2">
             {libraryTabs}
             {searchBar}
-            {favoritesSwitch}
+            <div className="flex flex-wrap gap-2">
+              {favoritesSwitch}
+              {levelSwitch}
+            </div>
           </div>
         ) : undefined
       }
@@ -441,13 +474,19 @@ export function ProgramListPage({
         </Card>
       )}
 
+      {!isError && pickerHref && search.trim() === "" && !favoritesOnly && (
+        <StartHereCard role={ownRole} programs={programs} onOpen={(id) => navigate(`${routeBase}/${id}`)} onPicker={() => navigate(pickerHref)} />
+      )}
+
       {!isError && programs.length > 0 && shown.length === 0 && (
         <p className="mb-4 text-sm text-muted-foreground" data-testid="text-no-program-match">
           {favoritesOnly && favoriteCount === 0
             ? t("No favorites yet. Tap the heart on a program to keep it here.")
             : favoritesOnly
               ? t("None of your favorites match \"{search}\".", { search })
-              : t("No programs match \"{search}\".", { search })}
+              : search.trim() === ""
+                ? t("No programs at this level in your list.")
+                : t("No programs match \"{search}\".", { search })}
         </p>
       )}
 
