@@ -1,6 +1,62 @@
 {
  "slug": "machine-chest-press",
  "videoId": "eOB1_RI5eLM",
- "uses": [],
+ "uses": [
+  {
+   "sportSlug": "wheelchair-basketball",
+   "program": "Wheelchair Basketball Off-Season",
+   "seasonPhase": "off_season",
+   "part": "main",
+   "sets": 3,
+   "reps": "10",
+   "seconds": null,
+   "load": "RPE 7",
+   "rest": "90 s"
+  },
+  {
+   "sportSlug": "wheelchair-basketball",
+   "program": "Wheelchair Basketball Off-Season",
+   "seasonPhase": "off_season",
+   "part": "main",
+   "sets": 4,
+   "reps": "5",
+   "seconds": null,
+   "load": "Heavy, 1-2 reps in reserve",
+   "rest": "3 min"
+  },
+  {
+   "sportSlug": "wheelchair-basketball",
+   "program": "Wheelchair Basketball Pre-Season",
+   "seasonPhase": "pre_season",
+   "part": "main",
+   "sets": 4,
+   "reps": "4",
+   "seconds": null,
+   "load": "Heavy, 1-2 reps in reserve",
+   "rest": "3 min"
+  },
+  {
+   "sportSlug": "wheelchair-basketball",
+   "program": "Wheelchair Basketball In-Season",
+   "seasonPhase": "in_season",
+   "part": "main",
+   "sets": 3,
+   "reps": "4",
+   "seconds": null,
+   "load": "Heavy, 2 reps in reserve",
+   "rest": "3 min"
+  },
+  {
+   "sportSlug": "wheelchair-basketball",
+   "program": "Wheelchair Basketball Post-Season",
+   "seasonPhase": "post_season",
+   "part": "main",
+   "sets": 2,
+   "reps": "12",
+   "seconds": null,
+   "load": "RPE 5",
+   "rest": "60 s"
+  }
+ ],
  "swaps": []
 }

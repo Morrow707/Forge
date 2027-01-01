@@ -188,6 +188,39 @@
    "seconds": null,
    "load": "Self-resisted, firm",
    "rest": "30 s"
+  },
+  {
+   "sportSlug": "grappling",
+   "program": "Grappling Off-Season",
+   "seasonPhase": "off_season",
+   "part": "care",
+   "sets": 2,
+   "reps": "15 s",
+   "seconds": null,
+   "load": "Bodyweight",
+   "rest": "30 s"
+  },
+  {
+   "sportSlug": "grappling",
+   "program": "Grappling Pre-Season",
+   "seasonPhase": "pre_season",
+   "part": "care",
+   "sets": 2,
+   "reps": "15 s",
+   "seconds": null,
+   "load": "Bodyweight",
+   "rest": "30 s"
+  },
+  {
+   "sportSlug": "grappling",
+   "program": "Grappling In-Season",
+   "seasonPhase": "in_season",
+   "part": "care",
+   "sets": 2,
+   "reps": "15 s",
+   "seconds": null,
+   "load": "Bodyweight",
+   "rest": "30 s"
   }
  ],
  "swaps": []

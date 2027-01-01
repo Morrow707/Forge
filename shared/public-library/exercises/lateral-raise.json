@@ -1,6 +1,40 @@
 {
  "slug": "lateral-raise",
  "videoId": "c20_1VgvQeA",
- "uses": [],
+ "uses": [
+  {
+   "sportSlug": "precision-sports",
+   "program": "Precision Sports Off-Season",
+   "seasonPhase": "off_season",
+   "part": "main",
+   "sets": 2,
+   "reps": "12",
+   "seconds": null,
+   "load": "Light",
+   "rest": "45 s"
+  },
+  {
+   "sportSlug": "wheelchair-basketball",
+   "program": "Wheelchair Basketball Off-Season",
+   "seasonPhase": "off_season",
+   "part": "main",
+   "sets": 2,
+   "reps": "12",
+   "seconds": null,
+   "load": "Light",
+   "rest": "60 s"
+  },
+  {
+   "sportSlug": "wheelchair-basketball",
+   "program": "Wheelchair Basketball Post-Season",
+   "seasonPhase": "post_season",
+   "part": "main",
+   "sets": 2,
+   "reps": "12",
+   "seconds": null,
+   "load": "Light",
+   "rest": "45 s"
+  }
+ ],
  "swaps": []
 }

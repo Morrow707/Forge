@@ -1,6 +1,51 @@
 {
  "slug": "cross-body-shoulder-stretch",
  "videoId": null,
- "uses": [],
+ "uses": [
+  {
+   "sportSlug": "wheelchair-basketball",
+   "program": "Wheelchair Basketball Off-Season",
+   "seasonPhase": "off_season",
+   "part": "care",
+   "sets": 2,
+   "reps": "30 s each side",
+   "seconds": null,
+   "load": "Bodyweight",
+   "rest": "15 s"
+  },
+  {
+   "sportSlug": "wheelchair-basketball",
+   "program": "Wheelchair Basketball Pre-Season",
+   "seasonPhase": "pre_season",
+   "part": "care",
+   "sets": 2,
+   "reps": "30 s each side",
+   "seconds": null,
+   "load": "Bodyweight",
+   "rest": "15 s"
+  },
+  {
+   "sportSlug": "wheelchair-basketball",
+   "program": "Wheelchair Basketball In-Season",
+   "seasonPhase": "in_season",
+   "part": "care",
+   "sets": 2,
+   "reps": "30 s each side",
+   "seconds": null,
+   "load": "Bodyweight",
+   "rest": "15 s"
+  },
+  {
+   "sportSlug": "wheelchair-basketball",
+   "program": "Wheelchair Basketball Post-Season",
+   "seasonPhase": "post_season",
+   "part": "care",
+   "sets": 2,
+   "reps": "30 s each side",
+   "seconds": null,
+   "load": "Bodyweight",
+   "rest": "15 s"
+  }
+ ],
  "swaps": []
 }

@@ -23,6 +23,39 @@
    "seconds": null,
    "load": "Moderate sled",
    "rest": "60 s"
+  },
+  {
+   "sportSlug": "tactical-and-military",
+   "program": "Tactical and Military Off-Season",
+   "seasonPhase": "off_season",
+   "part": "main",
+   "sets": 4,
+   "reps": "20 m",
+   "seconds": null,
+   "load": "Moderate",
+   "rest": "90 s"
+  },
+  {
+   "sportSlug": "tactical-and-military",
+   "program": "Tactical and Military Off-Season",
+   "seasonPhase": "off_season",
+   "part": "main",
+   "sets": 5,
+   "reps": "20 m",
+   "seconds": null,
+   "load": "Heavy",
+   "rest": "2 min"
+  },
+  {
+   "sportSlug": "tactical-and-military",
+   "program": "Tactical and Military Pre-Season",
+   "seasonPhase": "pre_season",
+   "part": "main",
+   "sets": 5,
+   "reps": "20 m",
+   "seconds": null,
+   "load": "Heavy",
+   "rest": "90 s"
   }
  ],
  "swaps": [

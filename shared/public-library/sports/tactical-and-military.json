@@ -1,0 +1,2808 @@
+{
+ "slug": "tactical-and-military",
+ "name": "Tactical and Military",
+ "seasonProgramSports": [
+  "Tactical and Military"
+ ],
+ "athletes": "tactical athletes",
+ "versionsBy": "position",
+ "competition": "test",
+ "programs": [
+  {
+   "name": "Tactical and Military Off-Season",
+   "seasonPhase": "off_season",
+   "weeks": 8,
+   "daysPerWeek": 3,
+   "audience": "For tactical and military athletes: service members, police, firefighters, and candidates preparing for selection or a fitness test. Load a lift once the athlete can hold the weight and do the lift correctly and safely. Sports covered: Tactical / Military.",
+   "note": "Eight weeks in two 4-week blocks for a period with lighter duty or no test on the calendar. Block 1 builds muscle and work capacity with moderate loads for 8-12 reps; block 2 builds basic strength with heavier loads for 4-6 reps. Each week has a lower day, an upper day and a carry and work capacity day, because the job asks for strength, load carriage and the ability to keep working. Weeks 4 and 8 are lighter: drop one set from every exercise and use a lighter load.",
+   "positions": [],
+   "blocks": [
+    {
+     "name": "Block 1: Muscle and work capacity",
+     "weeks": [
+      1,
+      2,
+      3,
+      4
+     ],
+     "lighterWeek": 4,
+     "lighterWeekNote": "Lighter week: drop one set from every exercise and use a lighter load than the week before.",
+     "days": [
+      {
+       "title": "Day 1: Lower and carry",
+       "focus": "Squat, hinge, single-leg strength, loaded carry",
+       "warmup": [
+        {
+         "name": "Jump Rope",
+         "slug": "jump-rope",
+         "sets": 1,
+         "reps": null,
+         "seconds": 120,
+         "load": null,
+         "rest": null,
+         "note": "Raise: easy rhythm"
+        },
+        {
+         "name": "Inchworm",
+         "slug": "inchworm",
+         "sets": 1,
+         "reps": "5",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Raise and mobilize"
+        },
+        {
+         "name": "World's Greatest Stretch",
+         "slug": "worlds-greatest-stretch",
+         "sets": 1,
+         "reps": "4 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize"
+        },
+        {
+         "name": "Leg Swings (Front-Back and Side)",
+         "slug": "leg-swings-front-back-and-side",
+         "sets": 1,
+         "reps": "10 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize"
+        },
+        {
+         "name": "Shoulder CARs",
+         "slug": "shoulder-cars",
+         "sets": 1,
+         "reps": "3 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize"
+        },
+        {
+         "name": "Glute Bridge",
+         "slug": "glute-bridge",
+         "sets": 2,
+         "reps": "10",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Activate"
+        },
+        {
+         "name": "Bird Dog",
+         "slug": "bird-dog",
+         "sets": 1,
+         "reps": "6 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Activate the trunk"
+        },
+        {
+         "name": "Band Pull-Apart",
+         "slug": "band-pull-apart",
+         "sets": 2,
+         "reps": "12",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Activate the upper back"
+        },
+        {
+         "name": "Bodyweight Squat",
+         "slug": null,
+         "sets": 1,
+         "reps": "10",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Rehearse"
+        },
+        {
+         "name": "Pogo Jump (Hands on Hips)",
+         "slug": null,
+         "sets": 2,
+         "reps": "10",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Potentiate: quick, stiff ankles"
+        }
+       ],
+       "exercises": [
+        {
+         "name": "Back Squat",
+         "slug": "back-squat",
+         "sets": 3,
+         "reps": "8",
+         "seconds": null,
+         "load": "RPE 7",
+         "rest": "2 min",
+         "note": null
+        },
+        {
+         "name": "Romanian Deadlift",
+         "slug": "romanian-deadlift",
+         "sets": 3,
+         "reps": "8",
+         "seconds": null,
+         "load": "RPE 7",
+         "rest": "2 min",
+         "note": null
+        },
+        {
+         "name": "Walking Lunge",
+         "slug": "walking-lunge",
+         "sets": 3,
+         "reps": "10 each side",
+         "seconds": null,
+         "load": "RPE 7",
+         "rest": "90 s",
+         "note": null
+        },
+        {
+         "name": "Dumbbell Box Step-Up",
+         "slug": "dumbbell-box-step-up",
+         "sets": 3,
+         "reps": "10 each side",
+         "seconds": null,
+         "load": "RPE 7",
+         "rest": "90 s",
+         "note": "The pattern of climbing under load"
+        },
+        {
+         "name": "Farmer's Carry",
+         "slug": "farmers-carry",
+         "sets": 4,
+         "reps": "40 m",
+         "seconds": null,
+         "load": "Moderate",
+         "rest": "90 s",
+         "note": null
+        },
+        {
+         "name": "Plank",
+         "slug": "plank",
+         "sets": 3,
+         "reps": "40 s",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "45 s",
+         "note": null
+        }
+       ],
+       "care": [
+        {
+         "name": "Single-Leg Calf Raise",
+         "slug": "single-leg-calf-raise",
+         "sets": 2,
+         "reps": "12 each side",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "45 s",
+         "note": null
+        },
+        {
+         "name": "Banded Tibialis Raise",
+         "slug": null,
+         "sets": 2,
+         "reps": "15",
+         "seconds": null,
+         "load": "Light band",
+         "rest": "45 s",
+         "note": null
+        },
+        {
+         "name": "Couch Stretch",
+         "slug": "couch-stretch",
+         "sets": 1,
+         "reps": "45 s each side",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "30 s",
+         "note": null
+        }
+       ],
+       "skillNotes": "Rucking and running are planned outside the gym. Raise loaded march distance or pack weight by small steps from week to week, never both in the same week."
+      },
+      {
+       "title": "Day 2: Upper",
+       "focus": "Push, pull and hang",
+       "warmup": [
+        {
+         "name": "Jump Rope",
+         "slug": "jump-rope",
+         "sets": 1,
+         "reps": null,
+         "seconds": 120,
+         "load": null,
+         "rest": null,
+         "note": "Raise: easy rhythm"
+        },
+        {
+         "name": "Inchworm",
+         "slug": "inchworm",
+         "sets": 1,
+         "reps": "5",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Raise and mobilize"
+        },
+        {
+         "name": "World's Greatest Stretch",
+         "slug": "worlds-greatest-stretch",
+         "sets": 1,
+         "reps": "4 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize"
+        },
+        {
+         "name": "Leg Swings (Front-Back and Side)",
+         "slug": "leg-swings-front-back-and-side",
+         "sets": 1,
+         "reps": "10 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize"
+        },
+        {
+         "name": "Shoulder CARs",
+         "slug": "shoulder-cars",
+         "sets": 1,
+         "reps": "3 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize"
+        },
+        {
+         "name": "Glute Bridge",
+         "slug": "glute-bridge",
+         "sets": 2,
+         "reps": "10",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Activate"
+        },
+        {
+         "name": "Bird Dog",
+         "slug": "bird-dog",
+         "sets": 1,
+         "reps": "6 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Activate the trunk"
+        },
+        {
+         "name": "Band Pull-Apart",
+         "slug": "band-pull-apart",
+         "sets": 2,
+         "reps": "12",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Activate the upper back"
+        },
+        {
+         "name": "Bodyweight Squat",
+         "slug": null,
+         "sets": 1,
+         "reps": "10",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Rehearse"
+        },
+        {
+         "name": "Pogo Jump (Hands on Hips)",
+         "slug": null,
+         "sets": 2,
+         "reps": "10",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Potentiate: quick, stiff ankles"
+        }
+       ],
+       "exercises": [
+        {
+         "name": "Push-Up",
+         "slug": "push-up",
+         "sets": 3,
+         "reps": "12",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "60 s",
+         "note": "Chest to the floor, straight body"
+        },
+        {
+         "name": "Pull-Up",
+         "slug": "pull-up",
+         "sets": 3,
+         "reps": "6",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "2 min",
+         "note": "Use the Assisted Pull-Up if 6 clean reps are not there yet"
+        },
+        {
+         "name": "Dumbbell Shoulder Press",
+         "slug": "dumbbell-shoulder-press",
+         "sets": 3,
+         "reps": "10",
+         "seconds": null,
+         "load": "RPE 7",
+         "rest": "90 s",
+         "note": null
+        },
+        {
+         "name": "Bent-Over Row",
+         "slug": "bent-over-row",
+         "sets": 3,
+         "reps": "10",
+         "seconds": null,
+         "load": "RPE 7",
+         "rest": "90 s",
+         "note": null
+        },
+        {
+         "name": "Inverted Row",
+         "slug": "inverted-row",
+         "sets": 3,
+         "reps": "10",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "60 s",
+         "note": null
+        },
+        {
+         "name": "Hanging Knee Tuck",
+         "slug": null,
+         "sets": 3,
+         "reps": "10",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "60 s",
+         "note": null
+        }
+       ],
+       "care": [
+        {
+         "name": "Band External Rotation",
+         "slug": "band-external-rotation",
+         "sets": 2,
+         "reps": "12 each side",
+         "seconds": null,
+         "load": "Light band",
+         "rest": "45 s",
+         "note": null
+        },
+        {
+         "name": "Dead Hang",
+         "slug": "dead-hang",
+         "sets": 2,
+         "reps": "20-30 s",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "60 s",
+         "note": null
+        },
+        {
+         "name": "Chin Tuck",
+         "slug": "chin-tuck",
+         "sets": 2,
+         "reps": "10",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "30 s",
+         "note": null
+        }
+       ],
+       "skillNotes": null
+      },
+      {
+       "title": "Day 3: Carry and work capacity",
+       "focus": "Lift from the ground, carry, push, then intervals",
+       "warmup": [
+        {
+         "name": "Jump Rope",
+         "slug": "jump-rope",
+         "sets": 1,
+         "reps": null,
+         "seconds": 120,
+         "load": null,
+         "rest": null,
+         "note": "Raise: easy rhythm"
+        },
+        {
+         "name": "Inchworm",
+         "slug": "inchworm",
+         "sets": 1,
+         "reps": "5",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Raise and mobilize"
+        },
+        {
+         "name": "World's Greatest Stretch",
+         "slug": "worlds-greatest-stretch",
+         "sets": 1,
+         "reps": "4 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize"
+        },
+        {
+         "name": "Leg Swings (Front-Back and Side)",
+         "slug": "leg-swings-front-back-and-side",
+         "sets": 1,
+         "reps": "10 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize"
+        },
+        {
+         "name": "Shoulder CARs",
+         "slug": "shoulder-cars",
+         "sets": 1,
+         "reps": "3 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize"
+        },
+        {
+         "name": "Glute Bridge",
+         "slug": "glute-bridge",
+         "sets": 2,
+         "reps": "10",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Activate"
+        },
+        {
+         "name": "Bird Dog",
+         "slug": "bird-dog",
+         "sets": 1,
+         "reps": "6 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Activate the trunk"
+        },
+        {
+         "name": "Band Pull-Apart",
+         "slug": "band-pull-apart",
+         "sets": 2,
+         "reps": "12",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Activate the upper back"
+        },
+        {
+         "name": "Bodyweight Squat",
+         "slug": null,
+         "sets": 1,
+         "reps": "10",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Rehearse"
+        },
+        {
+         "name": "Pogo Jump (Hands on Hips)",
+         "slug": null,
+         "sets": 2,
+         "reps": "10",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Potentiate: quick, stiff ankles"
+        }
+       ],
+       "exercises": [
+        {
+         "name": "Hex Bar Deadlift",
+         "slug": "hex-bar-deadlift",
+         "sets": 3,
+         "reps": "8",
+         "seconds": null,
+         "load": "RPE 7",
+         "rest": "2 min",
+         "note": null
+        },
+        {
+         "name": "Sandbag Clean",
+         "slug": "sandbag-clean",
+         "sets": 3,
+         "reps": "6",
+         "seconds": null,
+         "load": "Moderate bag",
+         "rest": "90 s",
+         "note": "Flat back, stand up fast"
+        },
+        {
+         "name": "Sandbag Carry",
+         "slug": "sandbag-carry",
+         "sets": 4,
+         "reps": "40 m",
+         "seconds": null,
+         "load": "Moderate bag",
+         "rest": "90 s",
+         "note": null
+        },
+        {
+         "name": "Sled Push",
+         "slug": "sled-push",
+         "sets": 4,
+         "reps": "20 m",
+         "seconds": null,
+         "load": "Moderate",
+         "rest": "90 s",
+         "note": null
+        },
+        {
+         "name": "Rowing Machine Intervals",
+         "slug": "rowing-machine-intervals",
+         "sets": 6,
+         "reps": "60 s hard, 60 s easy",
+         "seconds": null,
+         "load": "RPE 7 on the hard minute",
+         "rest": "Built in",
+         "note": null
+        },
+        {
+         "name": "Side Plank",
+         "slug": "side-plank",
+         "sets": 3,
+         "reps": "30 s each side",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "30 s",
+         "note": null
+        }
+       ],
+       "care": [
+        {
+         "name": "Biering-Sorensen Hold",
+         "slug": "biering-sorensen-hold",
+         "sets": 2,
+         "reps": "20-30 s",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "45 s",
+         "note": null
+        },
+        {
+         "name": "Single-Leg Balance on Foam or Wobble Board",
+         "slug": "single-leg-balance-on-foam-or-wobble-board",
+         "sets": 2,
+         "reps": "30 s each side",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "30 s",
+         "note": null
+        },
+        {
+         "name": "Pigeon Stretch",
+         "slug": "pigeon-stretch",
+         "sets": 1,
+         "reps": "45 s each side",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "30 s",
+         "note": null
+        }
+       ],
+       "skillNotes": null
+      }
+     ]
+    },
+    {
+     "name": "Block 2: Basic strength",
+     "weeks": [
+      5,
+      6,
+      7,
+      8
+     ],
+     "lighterWeek": 8,
+     "lighterWeekNote": "Lighter week: drop one set from every exercise and use a lighter load than the week before.",
+     "days": [
+      {
+       "title": "Day 1: Lower and carry",
+       "focus": "Heavy squat and pull, heavy carry",
+       "warmup": [
+        {
+         "name": "Jump Rope",
+         "slug": "jump-rope",
+         "sets": 1,
+         "reps": null,
+         "seconds": 120,
+         "load": null,
+         "rest": null,
+         "note": "Raise: easy rhythm"
+        },
+        {
+         "name": "Inchworm",
+         "slug": "inchworm",
+         "sets": 1,
+         "reps": "5",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Raise and mobilize"
+        },
+        {
+         "name": "World's Greatest Stretch",
+         "slug": "worlds-greatest-stretch",
+         "sets": 1,
+         "reps": "4 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize"
+        },
+        {
+         "name": "Leg Swings (Front-Back and Side)",
+         "slug": "leg-swings-front-back-and-side",
+         "sets": 1,
+         "reps": "10 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize"
+        },
+        {
+         "name": "Shoulder CARs",
+         "slug": "shoulder-cars",
+         "sets": 1,
+         "reps": "3 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize"
+        },
+        {
+         "name": "Glute Bridge",
+         "slug": "glute-bridge",
+         "sets": 2,
+         "reps": "10",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Activate"
+        },
+        {
+         "name": "Bird Dog",
+         "slug": "bird-dog",
+         "sets": 1,
+         "reps": "6 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Activate the trunk"
+        },
+        {
+         "name": "Band Pull-Apart",
+         "slug": "band-pull-apart",
+         "sets": 2,
+         "reps": "12",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Activate the upper back"
+        },
+        {
+         "name": "Bodyweight Squat",
+         "slug": null,
+         "sets": 1,
+         "reps": "10",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Rehearse"
+        },
+        {
+         "name": "Pogo Jump (Hands on Hips)",
+         "slug": null,
+         "sets": 2,
+         "reps": "10",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Potentiate: quick, stiff ankles"
+        }
+       ],
+       "exercises": [
+        {
+         "name": "Back Squat",
+         "slug": "back-squat",
+         "sets": 4,
+         "reps": "5",
+         "seconds": null,
+         "load": "Heavy, 1-2 reps in reserve",
+         "rest": "3 min",
+         "note": null
+        },
+        {
+         "name": "Hex Bar Deadlift",
+         "slug": "hex-bar-deadlift",
+         "sets": 4,
+         "reps": "4",
+         "seconds": null,
+         "load": "Heavy, 1-2 reps in reserve",
+         "rest": "3 min",
+         "note": null
+        },
+        {
+         "name": "Bulgarian Split Squat",
+         "slug": "bulgarian-split-squat",
+         "sets": 3,
+         "reps": "6 each side",
+         "seconds": null,
+         "load": "RPE 8",
+         "rest": "2 min",
+         "note": null
+        },
+        {
+         "name": "Dumbbell Box Step-Up",
+         "slug": "dumbbell-box-step-up",
+         "sets": 3,
+         "reps": "8 each side",
+         "seconds": null,
+         "load": "RPE 8",
+         "rest": "90 s",
+         "note": null
+        },
+        {
+         "name": "Farmer's Carry",
+         "slug": "farmers-carry",
+         "sets": 4,
+         "reps": "40 m",
+         "seconds": null,
+         "load": "Heavy, grip is the limit",
+         "rest": "2 min",
+         "note": null
+        }
+       ],
+       "care": [
+        {
+         "name": "Single-Leg Calf Raise",
+         "slug": "single-leg-calf-raise",
+         "sets": 2,
+         "reps": "12 each side",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "45 s",
+         "note": null
+        },
+        {
+         "name": "Banded Tibialis Raise",
+         "slug": null,
+         "sets": 2,
+         "reps": "15",
+         "seconds": null,
+         "load": "Light band",
+         "rest": "45 s",
+         "note": null
+        },
+        {
+         "name": "Couch Stretch",
+         "slug": "couch-stretch",
+         "sets": 1,
+         "reps": "45 s each side",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "30 s",
+         "note": null
+        }
+       ],
+       "skillNotes": "Rucking and running are planned outside the gym. Raise loaded march distance or pack weight by small steps from week to week, never both in the same week."
+      },
+      {
+       "title": "Day 2: Upper",
+       "focus": "Heavy press and pull, then push-up volume",
+       "warmup": [
+        {
+         "name": "Jump Rope",
+         "slug": "jump-rope",
+         "sets": 1,
+         "reps": null,
+         "seconds": 120,
+         "load": null,
+         "rest": null,
+         "note": "Raise: easy rhythm"
+        },
+        {
+         "name": "Inchworm",
+         "slug": "inchworm",
+         "sets": 1,
+         "reps": "5",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Raise and mobilize"
+        },
+        {
+         "name": "World's Greatest Stretch",
+         "slug": "worlds-greatest-stretch",
+         "sets": 1,
+         "reps": "4 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize"
+        },
+        {
+         "name": "Leg Swings (Front-Back and Side)",
+         "slug": "leg-swings-front-back-and-side",
+         "sets": 1,
+         "reps": "10 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize"
+        },
+        {
+         "name": "Shoulder CARs",
+         "slug": "shoulder-cars",
+         "sets": 1,
+         "reps": "3 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize"
+        },
+        {
+         "name": "Glute Bridge",
+         "slug": "glute-bridge",
+         "sets": 2,
+         "reps": "10",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Activate"
+        },
+        {
+         "name": "Bird Dog",
+         "slug": "bird-dog",
+         "sets": 1,
+         "reps": "6 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Activate the trunk"
+        },
+        {
+         "name": "Band Pull-Apart",
+         "slug": "band-pull-apart",
+         "sets": 2,
+         "reps": "12",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Activate the upper back"
+        },
+        {
+         "name": "Bodyweight Squat",
+         "slug": null,
+         "sets": 1,
+         "reps": "10",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Rehearse"
+        },
+        {
+         "name": "Pogo Jump (Hands on Hips)",
+         "slug": null,
+         "sets": 2,
+         "reps": "10",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Potentiate: quick, stiff ankles"
+        }
+       ],
+       "exercises": [
+        {
+         "name": "Bench Press",
+         "slug": "bench-press",
+         "sets": 4,
+         "reps": "5",
+         "seconds": null,
+         "load": "Heavy, 1-2 reps in reserve",
+         "rest": "3 min",
+         "note": null
+        },
+        {
+         "name": "Pull-Up",
+         "slug": "pull-up",
+         "sets": 4,
+         "reps": "5",
+         "seconds": null,
+         "load": "Bodyweight, add load when 5 is easy",
+         "rest": "2 min",
+         "note": null
+        },
+        {
+         "name": "Push Press",
+         "slug": "push-press",
+         "sets": 3,
+         "reps": "5",
+         "seconds": null,
+         "load": "RPE 8",
+         "rest": "2 min",
+         "note": null
+        },
+        {
+         "name": "Pendlay Row",
+         "slug": "pendlay-row",
+         "sets": 3,
+         "reps": "6",
+         "seconds": null,
+         "load": "RPE 8",
+         "rest": "2 min",
+         "note": null
+        },
+        {
+         "name": "Push-Up",
+         "slug": "push-up",
+         "sets": 2,
+         "reps": "As many clean reps as possible, stop 2 short of failure",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "2 min",
+         "note": null
+        },
+        {
+         "name": "Hanging Leg Raise",
+         "slug": "hanging-leg-raise",
+         "sets": 3,
+         "reps": "8",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "60 s",
+         "note": null
+        }
+       ],
+       "care": [
+        {
+         "name": "Band External Rotation",
+         "slug": "band-external-rotation",
+         "sets": 2,
+         "reps": "12 each side",
+         "seconds": null,
+         "load": "Light band",
+         "rest": "45 s",
+         "note": null
+        },
+        {
+         "name": "Dead Hang",
+         "slug": "dead-hang",
+         "sets": 2,
+         "reps": "20-30 s",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "60 s",
+         "note": null
+        },
+        {
+         "name": "Chin Tuck",
+         "slug": "chin-tuck",
+         "sets": 2,
+         "reps": "10",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "30 s",
+         "note": null
+        }
+       ],
+       "skillNotes": null
+      },
+      {
+       "title": "Day 3: Carry and work capacity",
+       "focus": "Heavier odd objects, shuttles, intervals",
+       "warmup": [
+        {
+         "name": "Jump Rope",
+         "slug": "jump-rope",
+         "sets": 1,
+         "reps": null,
+         "seconds": 120,
+         "load": null,
+         "rest": null,
+         "note": "Raise: easy rhythm"
+        },
+        {
+         "name": "Inchworm",
+         "slug": "inchworm",
+         "sets": 1,
+         "reps": "5",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Raise and mobilize"
+        },
+        {
+         "name": "World's Greatest Stretch",
+         "slug": "worlds-greatest-stretch",
+         "sets": 1,
+         "reps": "4 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize"
+        },
+        {
+         "name": "Leg Swings (Front-Back and Side)",
+         "slug": "leg-swings-front-back-and-side",
+         "sets": 1,
+         "reps": "10 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize"
+        },
+        {
+         "name": "Shoulder CARs",
+         "slug": "shoulder-cars",
+         "sets": 1,
+         "reps": "3 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize"
+        },
+        {
+         "name": "Glute Bridge",
+         "slug": "glute-bridge",
+         "sets": 2,
+         "reps": "10",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Activate"
+        },
+        {
+         "name": "Bird Dog",
+         "slug": "bird-dog",
+         "sets": 1,
+         "reps": "6 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Activate the trunk"
+        },
+        {
+         "name": "Band Pull-Apart",
+         "slug": "band-pull-apart",
+         "sets": 2,
+         "reps": "12",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Activate the upper back"
+        },
+        {
+         "name": "Bodyweight Squat",
+         "slug": null,
+         "sets": 1,
+         "reps": "10",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Rehearse"
+        },
+        {
+         "name": "Pogo Jump (Hands on Hips)",
+         "slug": null,
+         "sets": 2,
+         "reps": "10",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Potentiate: quick, stiff ankles"
+        }
+       ],
+       "exercises": [
+        {
+         "name": "Sandbag Clean",
+         "slug": "sandbag-clean",
+         "sets": 4,
+         "reps": "5",
+         "seconds": null,
+         "load": "Heavy bag",
+         "rest": "2 min",
+         "note": null
+        },
+        {
+         "name": "Sled Push",
+         "slug": "sled-push",
+         "sets": 5,
+         "reps": "20 m",
+         "seconds": null,
+         "load": "Heavy",
+         "rest": "2 min",
+         "note": null
+        },
+        {
+         "name": "Sandbag Carry",
+         "slug": "sandbag-carry",
+         "sets": 4,
+         "reps": "50 m",
+         "seconds": null,
+         "load": "Heavy bag",
+         "rest": "2 min",
+         "note": null
+        },
+        {
+         "name": "Shuttle Run",
+         "slug": "shuttle-run",
+         "sets": 6,
+         "reps": "1",
+         "seconds": null,
+         "load": "Fast, not all out",
+         "rest": "60 s",
+         "note": null
+        },
+        {
+         "name": "Assault Bike Intervals",
+         "slug": "assault-bike-intervals",
+         "sets": 8,
+         "reps": "30 s hard, 60 s easy",
+         "seconds": null,
+         "load": "RPE 8 on the hard part",
+         "rest": "Built in",
+         "note": null
+        },
+        {
+         "name": "Suitcase Carry",
+         "slug": "suitcase-carry",
+         "sets": 3,
+         "reps": "30 m each side",
+         "seconds": null,
+         "load": "Heavy",
+         "rest": "60 s",
+         "note": null
+        }
+       ],
+       "care": [
+        {
+         "name": "Biering-Sorensen Hold",
+         "slug": "biering-sorensen-hold",
+         "sets": 2,
+         "reps": "20-30 s",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "45 s",
+         "note": null
+        },
+        {
+         "name": "Single-Leg Balance on Foam or Wobble Board",
+         "slug": "single-leg-balance-on-foam-or-wobble-board",
+         "sets": 2,
+         "reps": "30 s each side",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "30 s",
+         "note": null
+        },
+        {
+         "name": "Pigeon Stretch",
+         "slug": "pigeon-stretch",
+         "sets": 1,
+         "reps": "45 s each side",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "30 s",
+         "note": null
+        }
+       ],
+       "skillNotes": null
+      }
+     ]
+    }
+   ],
+   "positionLayers": [],
+   "girlsTeam": null,
+   "postSeason": null
+  },
+  {
+   "name": "Tactical and Military Pre-Season",
+   "seasonPhase": "pre_season",
+   "weeks": 4,
+   "daysPerWeek": 3,
+   "audience": "For tactical and military athletes: service members, police, firefighters, and candidates preparing for selection or a fitness test. Load a lift once the athlete can hold the weight and do the lift correctly and safely. Sports covered: Tactical / Military.",
+   "note": "Four weeks of build-up before a fitness test, a selection course or a demanding duty period. Heavy lifts for 3-5 reps keep strength high, the upper day sharpens push-up and pull-up quality, and the third day turns strength into work capacity with carries, sled work and hard intervals. Week 4 is lighter: drop one set and use a lighter load so you arrive fresh.",
+   "positions": [],
+   "blocks": [
+    {
+     "name": "Pre-season: Strength and work capacity",
+     "weeks": [
+      1,
+      2,
+      3,
+      4
+     ],
+     "lighterWeek": 4,
+     "lighterWeekNote": "Lighter week: drop one set from every exercise and use a lighter load than the week before.",
+     "days": [
+      {
+       "title": "Day 1: Lower strength",
+       "focus": "Heavy squat and pull, loaded steps, carry",
+       "warmup": [
+        {
+         "name": "Jump Rope",
+         "slug": "jump-rope",
+         "sets": 1,
+         "reps": null,
+         "seconds": 120,
+         "load": null,
+         "rest": null,
+         "note": "Raise: easy rhythm"
+        },
+        {
+         "name": "Inchworm",
+         "slug": "inchworm",
+         "sets": 1,
+         "reps": "5",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Raise and mobilize"
+        },
+        {
+         "name": "World's Greatest Stretch",
+         "slug": "worlds-greatest-stretch",
+         "sets": 1,
+         "reps": "4 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize"
+        },
+        {
+         "name": "Leg Swings (Front-Back and Side)",
+         "slug": "leg-swings-front-back-and-side",
+         "sets": 1,
+         "reps": "10 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize"
+        },
+        {
+         "name": "Shoulder CARs",
+         "slug": "shoulder-cars",
+         "sets": 1,
+         "reps": "3 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize"
+        },
+        {
+         "name": "Glute Bridge",
+         "slug": "glute-bridge",
+         "sets": 2,
+         "reps": "10",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Activate"
+        },
+        {
+         "name": "Bird Dog",
+         "slug": "bird-dog",
+         "sets": 1,
+         "reps": "6 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Activate the trunk"
+        },
+        {
+         "name": "Band Pull-Apart",
+         "slug": "band-pull-apart",
+         "sets": 2,
+         "reps": "12",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Activate the upper back"
+        },
+        {
+         "name": "Bodyweight Squat",
+         "slug": null,
+         "sets": 1,
+         "reps": "10",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Rehearse"
+        },
+        {
+         "name": "Pogo Jump (Hands on Hips)",
+         "slug": null,
+         "sets": 2,
+         "reps": "10",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Potentiate: quick, stiff ankles"
+        }
+       ],
+       "exercises": [
+        {
+         "name": "Broad Jump",
+         "slug": "broad-jump",
+         "sets": 3,
+         "reps": "3",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "2 min",
+         "note": "Stick the landing"
+        },
+        {
+         "name": "Back Squat",
+         "slug": "back-squat",
+         "sets": 4,
+         "reps": "3",
+         "seconds": null,
+         "load": "Heavy, 1-2 reps in reserve",
+         "rest": "3 min",
+         "note": null
+        },
+        {
+         "name": "Hex Bar Deadlift",
+         "slug": "hex-bar-deadlift",
+         "sets": 3,
+         "reps": "3",
+         "seconds": null,
+         "load": "Heavy, 1-2 reps in reserve",
+         "rest": "3 min",
+         "note": null
+        },
+        {
+         "name": "Dumbbell Box Step-Up",
+         "slug": "dumbbell-box-step-up",
+         "sets": 3,
+         "reps": "8 each side",
+         "seconds": null,
+         "load": "RPE 8",
+         "rest": "90 s",
+         "note": null
+        },
+        {
+         "name": "Farmer's Carry",
+         "slug": "farmers-carry",
+         "sets": 3,
+         "reps": "50 m",
+         "seconds": null,
+         "load": "Heavy",
+         "rest": "2 min",
+         "note": null
+        }
+       ],
+       "care": [
+        {
+         "name": "Single-Leg Calf Raise",
+         "slug": "single-leg-calf-raise",
+         "sets": 2,
+         "reps": "12 each side",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "45 s",
+         "note": null
+        },
+        {
+         "name": "Banded Tibialis Raise",
+         "slug": null,
+         "sets": 2,
+         "reps": "15",
+         "seconds": null,
+         "load": "Light band",
+         "rest": "45 s",
+         "note": null
+        },
+        {
+         "name": "Couch Stretch",
+         "slug": "couch-stretch",
+         "sets": 1,
+         "reps": "45 s each side",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "30 s",
+         "note": null
+        }
+       ],
+       "skillNotes": "Rucking and running are planned outside the gym. Raise loaded march distance or pack weight by small steps from week to week, never both in the same week."
+      },
+      {
+       "title": "Day 2: Upper and trunk",
+       "focus": "Heavy press, pull-up and push-up quality, long plank",
+       "warmup": [
+        {
+         "name": "Jump Rope",
+         "slug": "jump-rope",
+         "sets": 1,
+         "reps": null,
+         "seconds": 120,
+         "load": null,
+         "rest": null,
+         "note": "Raise: easy rhythm"
+        },
+        {
+         "name": "Inchworm",
+         "slug": "inchworm",
+         "sets": 1,
+         "reps": "5",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Raise and mobilize"
+        },
+        {
+         "name": "World's Greatest Stretch",
+         "slug": "worlds-greatest-stretch",
+         "sets": 1,
+         "reps": "4 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize"
+        },
+        {
+         "name": "Leg Swings (Front-Back and Side)",
+         "slug": "leg-swings-front-back-and-side",
+         "sets": 1,
+         "reps": "10 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize"
+        },
+        {
+         "name": "Shoulder CARs",
+         "slug": "shoulder-cars",
+         "sets": 1,
+         "reps": "3 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize"
+        },
+        {
+         "name": "Glute Bridge",
+         "slug": "glute-bridge",
+         "sets": 2,
+         "reps": "10",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Activate"
+        },
+        {
+         "name": "Bird Dog",
+         "slug": "bird-dog",
+         "sets": 1,
+         "reps": "6 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Activate the trunk"
+        },
+        {
+         "name": "Band Pull-Apart",
+         "slug": "band-pull-apart",
+         "sets": 2,
+         "reps": "12",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Activate the upper back"
+        },
+        {
+         "name": "Bodyweight Squat",
+         "slug": null,
+         "sets": 1,
+         "reps": "10",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Rehearse"
+        },
+        {
+         "name": "Pogo Jump (Hands on Hips)",
+         "slug": null,
+         "sets": 2,
+         "reps": "10",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Potentiate: quick, stiff ankles"
+        }
+       ],
+       "exercises": [
+        {
+         "name": "Bench Press",
+         "slug": "bench-press",
+         "sets": 4,
+         "reps": "3",
+         "seconds": null,
+         "load": "Heavy, 1-2 reps in reserve",
+         "rest": "3 min",
+         "note": null
+        },
+        {
+         "name": "Pull-Up",
+         "slug": "pull-up",
+         "sets": 4,
+         "reps": "As many clean reps as possible, stop 1 short of failure",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "2 min",
+         "note": null
+        },
+        {
+         "name": "Push-Up",
+         "slug": "push-up",
+         "sets": 3,
+         "reps": "As many clean reps as possible, stop 2 short of failure",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "2 min",
+         "note": "Use the standard of your test"
+        },
+        {
+         "name": "Single-Arm Dumbbell Row",
+         "slug": "single-arm-dumbbell-row",
+         "sets": 3,
+         "reps": "8 each side",
+         "seconds": null,
+         "load": "RPE 8",
+         "rest": "90 s",
+         "note": null
+        },
+        {
+         "name": "Plank",
+         "slug": "plank",
+         "sets": 3,
+         "reps": "60 s",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "60 s",
+         "note": null
+        }
+       ],
+       "care": [
+        {
+         "name": "Band External Rotation",
+         "slug": "band-external-rotation",
+         "sets": 2,
+         "reps": "12 each side",
+         "seconds": null,
+         "load": "Light band",
+         "rest": "45 s",
+         "note": null
+        },
+        {
+         "name": "Dead Hang",
+         "slug": "dead-hang",
+         "sets": 2,
+         "reps": "20-30 s",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "60 s",
+         "note": null
+        },
+        {
+         "name": "Chin Tuck",
+         "slug": "chin-tuck",
+         "sets": 2,
+         "reps": "10",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "30 s",
+         "note": null
+        }
+       ],
+       "skillNotes": null
+      },
+      {
+       "title": "Day 3: Work capacity",
+       "focus": "Carries, sled and hard intervals",
+       "warmup": [
+        {
+         "name": "Jump Rope",
+         "slug": "jump-rope",
+         "sets": 1,
+         "reps": null,
+         "seconds": 120,
+         "load": null,
+         "rest": null,
+         "note": "Raise: easy rhythm"
+        },
+        {
+         "name": "Inchworm",
+         "slug": "inchworm",
+         "sets": 1,
+         "reps": "5",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Raise and mobilize"
+        },
+        {
+         "name": "World's Greatest Stretch",
+         "slug": "worlds-greatest-stretch",
+         "sets": 1,
+         "reps": "4 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize"
+        },
+        {
+         "name": "Leg Swings (Front-Back and Side)",
+         "slug": "leg-swings-front-back-and-side",
+         "sets": 1,
+         "reps": "10 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize"
+        },
+        {
+         "name": "Shoulder CARs",
+         "slug": "shoulder-cars",
+         "sets": 1,
+         "reps": "3 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize"
+        },
+        {
+         "name": "Glute Bridge",
+         "slug": "glute-bridge",
+         "sets": 2,
+         "reps": "10",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Activate"
+        },
+        {
+         "name": "Bird Dog",
+         "slug": "bird-dog",
+         "sets": 1,
+         "reps": "6 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Activate the trunk"
+        },
+        {
+         "name": "Band Pull-Apart",
+         "slug": "band-pull-apart",
+         "sets": 2,
+         "reps": "12",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Activate the upper back"
+        },
+        {
+         "name": "Bodyweight Squat",
+         "slug": null,
+         "sets": 1,
+         "reps": "10",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Rehearse"
+        },
+        {
+         "name": "Pogo Jump (Hands on Hips)",
+         "slug": null,
+         "sets": 2,
+         "reps": "10",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Potentiate: quick, stiff ankles"
+        }
+       ],
+       "exercises": [
+        {
+         "name": "Sled Push",
+         "slug": "sled-push",
+         "sets": 5,
+         "reps": "20 m",
+         "seconds": null,
+         "load": "Heavy",
+         "rest": "90 s",
+         "note": null
+        },
+        {
+         "name": "Sandbag Carry",
+         "slug": "sandbag-carry",
+         "sets": 4,
+         "reps": "50 m",
+         "seconds": null,
+         "load": "Heavy bag",
+         "rest": "90 s",
+         "note": null
+        },
+        {
+         "name": "Burpee with Broad Jump",
+         "slug": "burpee-with-broad-jump",
+         "sets": 3,
+         "reps": "8",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "90 s",
+         "note": null
+        },
+        {
+         "name": "Shuttle Run",
+         "slug": "shuttle-run",
+         "sets": 6,
+         "reps": "1",
+         "seconds": null,
+         "load": "Hard",
+         "rest": "60 s",
+         "note": null
+        },
+        {
+         "name": "Maximal Aerobic Speed Intervals",
+         "slug": null,
+         "sets": 8,
+         "reps": "30 s on, 30 s easy",
+         "seconds": null,
+         "load": "Hard but repeatable",
+         "rest": "Built in",
+         "note": null
+        },
+        {
+         "name": "Side Plank",
+         "slug": "side-plank",
+         "sets": 2,
+         "reps": "30 s each side",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "30 s",
+         "note": null
+        }
+       ],
+       "care": [
+        {
+         "name": "Biering-Sorensen Hold",
+         "slug": "biering-sorensen-hold",
+         "sets": 2,
+         "reps": "20-30 s",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "45 s",
+         "note": null
+        },
+        {
+         "name": "Single-Leg Balance on Foam or Wobble Board",
+         "slug": "single-leg-balance-on-foam-or-wobble-board",
+         "sets": 2,
+         "reps": "30 s each side",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "30 s",
+         "note": null
+        },
+        {
+         "name": "Pigeon Stretch",
+         "slug": "pigeon-stretch",
+         "sets": 1,
+         "reps": "45 s each side",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "30 s",
+         "note": null
+        }
+       ],
+       "skillNotes": null
+      }
+     ]
+    }
+   ],
+   "positionLayers": [],
+   "girlsTeam": null,
+   "postSeason": null
+  },
+  {
+   "name": "Tactical and Military In-Season",
+   "seasonPhase": "in_season",
+   "weeks": 4,
+   "daysPerWeek": 2,
+   "audience": "For tactical and military athletes: service members, police, firefighters, and candidates preparing for selection or a fitness test. Load a lift once the athlete can hold the weight and do the lift correctly and safely. Sports covered: Tactical / Military.",
+   "note": "In-season here means a busy duty period: field exercises, a course, shift work or a deployment cycle, when the job itself is the hard training. This is a 4-week maintenance block that repeats. Two short sessions a week hold strength without adding fatigue: one heavy day and one light, fast day. Week 4 is lighter: drop one set and use a lighter load, then start week 1 again. After a hard field day or a long ruck, take the light day or rest.",
+   "positions": [],
+   "blocks": [
+    {
+     "name": "In-season: Maintenance",
+     "weeks": [
+      1,
+      2,
+      3,
+      4
+     ],
+     "lighterWeek": 4,
+     "lighterWeekNote": "Lighter week: drop one set from every exercise and use a lighter load than the week before.",
+     "days": [
+      {
+       "title": "Day 1: Heavy",
+       "focus": "Keep strength with a few heavy sets",
+       "warmup": [
+        {
+         "name": "Jump Rope",
+         "slug": "jump-rope",
+         "sets": 1,
+         "reps": null,
+         "seconds": 120,
+         "load": null,
+         "rest": null,
+         "note": "Raise: easy rhythm"
+        },
+        {
+         "name": "Inchworm",
+         "slug": "inchworm",
+         "sets": 1,
+         "reps": "5",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Raise and mobilize"
+        },
+        {
+         "name": "World's Greatest Stretch",
+         "slug": "worlds-greatest-stretch",
+         "sets": 1,
+         "reps": "4 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize"
+        },
+        {
+         "name": "Leg Swings (Front-Back and Side)",
+         "slug": "leg-swings-front-back-and-side",
+         "sets": 1,
+         "reps": "10 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize"
+        },
+        {
+         "name": "Shoulder CARs",
+         "slug": "shoulder-cars",
+         "sets": 1,
+         "reps": "3 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize"
+        },
+        {
+         "name": "Glute Bridge",
+         "slug": "glute-bridge",
+         "sets": 2,
+         "reps": "10",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Activate"
+        },
+        {
+         "name": "Bird Dog",
+         "slug": "bird-dog",
+         "sets": 1,
+         "reps": "6 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Activate the trunk"
+        },
+        {
+         "name": "Band Pull-Apart",
+         "slug": "band-pull-apart",
+         "sets": 2,
+         "reps": "12",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Activate the upper back"
+        },
+        {
+         "name": "Bodyweight Squat",
+         "slug": null,
+         "sets": 1,
+         "reps": "10",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Rehearse"
+        },
+        {
+         "name": "Pogo Jump (Hands on Hips)",
+         "slug": null,
+         "sets": 2,
+         "reps": "10",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Potentiate: quick, stiff ankles"
+        }
+       ],
+       "exercises": [
+        {
+         "name": "Hex Bar Deadlift",
+         "slug": "hex-bar-deadlift",
+         "sets": 3,
+         "reps": "3",
+         "seconds": null,
+         "load": "Heavy, 2 reps in reserve",
+         "rest": "3 min",
+         "note": null
+        },
+        {
+         "name": "Bench Press",
+         "slug": "bench-press",
+         "sets": 3,
+         "reps": "4",
+         "seconds": null,
+         "load": "Heavy, 2 reps in reserve",
+         "rest": "3 min",
+         "note": null
+        },
+        {
+         "name": "Pull-Up",
+         "slug": "pull-up",
+         "sets": 3,
+         "reps": "5",
+         "seconds": null,
+         "load": "Bodyweight or added load",
+         "rest": "2 min",
+         "note": null
+        },
+        {
+         "name": "Farmer's Carry",
+         "slug": "farmers-carry",
+         "sets": 2,
+         "reps": "40 m",
+         "seconds": null,
+         "load": "Heavy",
+         "rest": "90 s",
+         "note": null
+        }
+       ],
+       "care": [
+        {
+         "name": "Biering-Sorensen Hold",
+         "slug": "biering-sorensen-hold",
+         "sets": 2,
+         "reps": "20-30 s",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "45 s",
+         "note": null
+        },
+        {
+         "name": "Band External Rotation",
+         "slug": "band-external-rotation",
+         "sets": 2,
+         "reps": "12 each side",
+         "seconds": null,
+         "load": "Light band",
+         "rest": "45 s",
+         "note": null
+        }
+       ],
+       "skillNotes": null
+      },
+      {
+       "title": "Day 2: Light and fast",
+       "focus": "Short session; leave with energy for duty",
+       "warmup": [
+        {
+         "name": "Jump Rope",
+         "slug": "jump-rope",
+         "sets": 1,
+         "reps": null,
+         "seconds": 120,
+         "load": null,
+         "rest": null,
+         "note": "Raise: easy rhythm"
+        },
+        {
+         "name": "Inchworm",
+         "slug": "inchworm",
+         "sets": 1,
+         "reps": "5",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Raise and mobilize"
+        },
+        {
+         "name": "World's Greatest Stretch",
+         "slug": "worlds-greatest-stretch",
+         "sets": 1,
+         "reps": "4 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize"
+        },
+        {
+         "name": "Leg Swings (Front-Back and Side)",
+         "slug": "leg-swings-front-back-and-side",
+         "sets": 1,
+         "reps": "10 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize"
+        },
+        {
+         "name": "Shoulder CARs",
+         "slug": "shoulder-cars",
+         "sets": 1,
+         "reps": "3 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize"
+        },
+        {
+         "name": "Glute Bridge",
+         "slug": "glute-bridge",
+         "sets": 2,
+         "reps": "10",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Activate"
+        },
+        {
+         "name": "Bird Dog",
+         "slug": "bird-dog",
+         "sets": 1,
+         "reps": "6 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Activate the trunk"
+        },
+        {
+         "name": "Band Pull-Apart",
+         "slug": "band-pull-apart",
+         "sets": 2,
+         "reps": "12",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Activate the upper back"
+        },
+        {
+         "name": "Bodyweight Squat",
+         "slug": null,
+         "sets": 1,
+         "reps": "10",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Rehearse"
+        },
+        {
+         "name": "Pogo Jump (Hands on Hips)",
+         "slug": null,
+         "sets": 2,
+         "reps": "10",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Potentiate: quick, stiff ankles"
+        }
+       ],
+       "exercises": [
+        {
+         "name": "Kettlebell Swing",
+         "slug": "kettlebell-swing",
+         "sets": 3,
+         "reps": "10",
+         "seconds": null,
+         "load": "Moderate, snapped fast",
+         "rest": "90 s",
+         "note": null
+        },
+        {
+         "name": "Goblet Squat",
+         "slug": "goblet-squat",
+         "sets": 2,
+         "reps": "8",
+         "seconds": null,
+         "load": "RPE 6",
+         "rest": "90 s",
+         "note": null
+        },
+        {
+         "name": "Push-Up",
+         "slug": "push-up",
+         "sets": 2,
+         "reps": "12",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "60 s",
+         "note": null
+        },
+        {
+         "name": "Inverted Row",
+         "slug": "inverted-row",
+         "sets": 2,
+         "reps": "10",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "60 s",
+         "note": null
+        },
+        {
+         "name": "Side Plank",
+         "slug": "side-plank",
+         "sets": 2,
+         "reps": "30 s each side",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "30 s",
+         "note": null
+        }
+       ],
+       "care": [
+        {
+         "name": "Single-Leg Calf Raise",
+         "slug": "single-leg-calf-raise",
+         "sets": 2,
+         "reps": "12 each side",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "45 s",
+         "note": null
+        },
+        {
+         "name": "Couch Stretch",
+         "slug": "couch-stretch",
+         "sets": 1,
+         "reps": "45 s each side",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "30 s",
+         "note": null
+        }
+       ],
+       "skillNotes": null
+      }
+     ]
+    }
+   ],
+   "positionLayers": [],
+   "girlsTeam": null,
+   "postSeason": null
+  },
+  {
+   "name": "Tactical and Military Post-Season",
+   "seasonPhase": "post_season",
+   "weeks": 3,
+   "daysPerWeek": 2,
+   "audience": "For athletes finishing a tactical and military season, meaning a busy duty period, a course or a test cycle. Sports covered: Tactical / Military.",
+   "note": "Active rest, not a lifting program. Three weeks to let the body recover after a busy duty period, a course or a test. Start the Tactical and Military Off-Season program after this.",
+   "positions": [],
+   "blocks": [],
+   "positionLayers": [],
+   "girlsTeam": null,
+   "postSeason": {
+    "guidance": [
+     "Take 3 weeks away from hard, structured training. Leave the pack off and skip timed runs.",
+     "Move every day in an easy way: walk, bike, swim or play a sport for fun. Keep it light enough to hold a conversation.",
+     "The two sessions below are optional, 1-2 times a week, at an easy effort (RPE 5). Skip them if duty is still demanding.",
+     "Sleep and eat well; this is when the wear of the last cycle settles down.",
+     "If an athlete is coming back from an injury, a clinician decides when to start and when to move on.",
+     "Start the Tactical and Military Off-Season program after this, in the week after week 3."
+    ],
+    "optionalSessions": [
+     {
+      "title": "Session A: Easy full body",
+      "focus": "Light movement to stay active; finish feeling fresher than you started",
+      "warmup": [
+       {
+        "name": "Jump Rope",
+        "slug": "jump-rope",
+        "sets": 1,
+        "reps": null,
+        "seconds": 90,
+        "load": null,
+        "rest": null,
+        "note": "Raise: easy"
+       },
+       {
+        "name": "Inchworm",
+        "slug": "inchworm",
+        "sets": 1,
+        "reps": "5",
+        "seconds": null,
+        "load": null,
+        "rest": null,
+        "note": "Raise and mobilize"
+       },
+       {
+        "name": "Cat-Cow",
+        "slug": "cat-cow",
+        "sets": 1,
+        "reps": "8",
+        "seconds": null,
+        "load": null,
+        "rest": null,
+        "note": "Mobilize"
+       },
+       {
+        "name": "World's Greatest Stretch",
+        "slug": "worlds-greatest-stretch",
+        "sets": 1,
+        "reps": "4 each side",
+        "seconds": null,
+        "load": null,
+        "rest": null,
+        "note": "Mobilize"
+       },
+       {
+        "name": "Leg Swings (Front-Back and Side)",
+        "slug": "leg-swings-front-back-and-side",
+        "sets": 1,
+        "reps": "10 each side",
+        "seconds": null,
+        "load": null,
+        "rest": null,
+        "note": "Mobilize"
+       },
+       {
+        "name": "Glute Bridge",
+        "slug": "glute-bridge",
+        "sets": 2,
+        "reps": "10",
+        "seconds": null,
+        "load": null,
+        "rest": null,
+        "note": "Activate"
+       },
+       {
+        "name": "Band Pull-Apart",
+        "slug": "band-pull-apart",
+        "sets": 2,
+        "reps": "12",
+        "seconds": null,
+        "load": null,
+        "rest": null,
+        "note": "Activate"
+       },
+       {
+        "name": "Bird Dog",
+        "slug": "bird-dog",
+        "sets": 1,
+        "reps": "6 each side",
+        "seconds": null,
+        "load": null,
+        "rest": null,
+        "note": "Activate"
+       }
+      ],
+      "exercises": [
+       {
+        "name": "Goblet Squat",
+        "slug": "goblet-squat",
+        "sets": 2,
+        "reps": "10",
+        "seconds": null,
+        "load": "RPE 5",
+        "rest": "60 s",
+        "note": null
+       },
+       {
+        "name": "Push-Up",
+        "slug": "push-up",
+        "sets": 2,
+        "reps": "10",
+        "seconds": null,
+        "load": "Bodyweight",
+        "rest": "60 s",
+        "note": null
+       },
+       {
+        "name": "Inverted Row",
+        "slug": "inverted-row",
+        "sets": 2,
+        "reps": "10",
+        "seconds": null,
+        "load": "Bodyweight",
+        "rest": "60 s",
+        "note": null
+       },
+       {
+        "name": "Dumbbell Romanian Deadlift",
+        "slug": "dumbbell-romanian-deadlift",
+        "sets": 2,
+        "reps": "10",
+        "seconds": null,
+        "load": "RPE 5",
+        "rest": "60 s",
+        "note": null
+       },
+       {
+        "name": "Dead Bug",
+        "slug": "dead-bug",
+        "sets": 2,
+        "reps": "6 each side",
+        "seconds": null,
+        "load": "Bodyweight",
+        "rest": "30 s",
+        "note": null
+       }
+      ],
+      "care": [
+       {
+        "name": "Biering-Sorensen Hold",
+        "slug": "biering-sorensen-hold",
+        "sets": 2,
+        "reps": "20-30 s",
+        "seconds": null,
+        "load": "Bodyweight",
+        "rest": "45 s",
+        "note": null
+       },
+       {
+        "name": "Couch Stretch",
+        "slug": "couch-stretch",
+        "sets": 1,
+        "reps": "45 s each side",
+        "seconds": null,
+        "load": "Bodyweight",
+        "rest": "30 s",
+        "note": null
+       }
+      ],
+      "skillNotes": null
+     },
+     {
+      "title": "Session B: Easy full body",
+      "focus": "Light movement and mobility, different patterns from Session A",
+      "warmup": [
+       {
+        "name": "Jump Rope",
+        "slug": "jump-rope",
+        "sets": 1,
+        "reps": null,
+        "seconds": 90,
+        "load": null,
+        "rest": null,
+        "note": "Raise: easy"
+       },
+       {
+        "name": "Inchworm",
+        "slug": "inchworm",
+        "sets": 1,
+        "reps": "5",
+        "seconds": null,
+        "load": null,
+        "rest": null,
+        "note": "Raise and mobilize"
+       },
+       {
+        "name": "Cat-Cow",
+        "slug": "cat-cow",
+        "sets": 1,
+        "reps": "8",
+        "seconds": null,
+        "load": null,
+        "rest": null,
+        "note": "Mobilize"
+       },
+       {
+        "name": "World's Greatest Stretch",
+        "slug": "worlds-greatest-stretch",
+        "sets": 1,
+        "reps": "4 each side",
+        "seconds": null,
+        "load": null,
+        "rest": null,
+        "note": "Mobilize"
+       },
+       {
+        "name": "Leg Swings (Front-Back and Side)",
+        "slug": "leg-swings-front-back-and-side",
+        "sets": 1,
+        "reps": "10 each side",
+        "seconds": null,
+        "load": null,
+        "rest": null,
+        "note": "Mobilize"
+       },
+       {
+        "name": "Glute Bridge",
+        "slug": "glute-bridge",
+        "sets": 2,
+        "reps": "10",
+        "seconds": null,
+        "load": null,
+        "rest": null,
+        "note": "Activate"
+       },
+       {
+        "name": "Band Pull-Apart",
+        "slug": "band-pull-apart",
+        "sets": 2,
+        "reps": "12",
+        "seconds": null,
+        "load": null,
+        "rest": null,
+        "note": "Activate"
+       },
+       {
+        "name": "Bird Dog",
+        "slug": "bird-dog",
+        "sets": 1,
+        "reps": "6 each side",
+        "seconds": null,
+        "load": null,
+        "rest": null,
+        "note": "Activate"
+       }
+      ],
+      "exercises": [
+       {
+        "name": "Reverse Lunge",
+        "slug": "reverse-lunge",
+        "sets": 2,
+        "reps": "8 each side",
+        "seconds": null,
+        "load": "Bodyweight",
+        "rest": "60 s",
+        "note": null
+       },
+       {
+        "name": "Single-Arm Dumbbell Row",
+        "slug": "single-arm-dumbbell-row",
+        "sets": 2,
+        "reps": "10 each side",
+        "seconds": null,
+        "load": "RPE 5",
+        "rest": "60 s",
+        "note": null
+       },
+       {
+        "name": "Glute Bridge",
+        "slug": "glute-bridge",
+        "sets": 2,
+        "reps": "12",
+        "seconds": null,
+        "load": "Bodyweight",
+        "rest": "45 s",
+        "note": null
+       },
+       {
+        "name": "Side Plank",
+        "slug": "side-plank",
+        "sets": 2,
+        "reps": "20 s each side",
+        "seconds": null,
+        "load": "Bodyweight",
+        "rest": "30 s",
+        "note": null
+       }
+      ],
+      "care": [
+       {
+        "name": "Single-Leg Calf Raise",
+        "slug": "single-leg-calf-raise",
+        "sets": 2,
+        "reps": "12 each side",
+        "seconds": null,
+        "load": "Bodyweight",
+        "rest": "45 s",
+        "note": null
+       },
+       {
+        "name": "Band External Rotation",
+        "slug": "band-external-rotation",
+        "sets": 2,
+        "reps": "12 each side",
+        "seconds": null,
+        "load": "Light band",
+        "rest": "45 s",
+        "note": null
+       }
+      ],
+      "skillNotes": null
+     }
+    ]
+   }
+  },
+  {
+   "name": "Tactical and Military Test-Day Warm-Up",
+   "seasonPhase": null,
+   "weeks": 1,
+   "daysPerWeek": null,
+   "audience": "For tactical and military athletes, on test day. Sports covered: Tactical / Military.",
+   "note": "Test day: a fitness test, an assessment or a selection event. Time the warm-up to finish 5-10 minutes before the first event and stay moving and warm until you are called. Order is raise, mobilize and activate (dynamic only, no long static holds), then a few easy rehearsal reps of the test movements without tiring yourself. The re-warm-up is for the wait between events.",
+   "positions": [],
+   "blocks": [
+    {
+     "name": "Test day",
+     "weeks": [
+      1
+     ],
+     "lighterWeek": null,
+     "lighterWeekNote": null,
+     "days": [
+      {
+       "title": "Pre-test warm-up",
+       "focus": "About 10-15 minutes, finishing 5-10 minutes before the first event.",
+       "warmup": [
+        {
+         "name": "Warm-Up Jog with Direction Changes",
+         "slug": "warm-up-jog-with-direction-changes",
+         "sets": 1,
+         "reps": null,
+         "seconds": 180,
+         "load": null,
+         "rest": null,
+         "note": "Easy."
+        },
+        {
+         "name": "High Knees",
+         "slug": "high-knees",
+         "sets": 2,
+         "reps": null,
+         "seconds": 15,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "A-Skip",
+         "slug": "a-skip",
+         "sets": 2,
+         "reps": null,
+         "seconds": 15,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Leg Swings (Front-Back and Side)",
+         "slug": "leg-swings-front-back-and-side",
+         "sets": 1,
+         "reps": "8 each way, each leg",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "World's Greatest Stretch",
+         "slug": "worlds-greatest-stretch",
+         "sets": 1,
+         "reps": "3 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Inchworm",
+         "slug": "inchworm",
+         "sets": 1,
+         "reps": "4",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Shoulder CARs",
+         "slug": "shoulder-cars",
+         "sets": 1,
+         "reps": "3 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Bodyweight Squat",
+         "slug": null,
+         "sets": 1,
+         "reps": "10",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Push-Up",
+         "slug": "push-up",
+         "sets": 1,
+         "reps": "5",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Easy rehearsal reps at the test standard."
+        },
+        {
+         "name": "Plank",
+         "slug": "plank",
+         "sets": 1,
+         "reps": null,
+         "seconds": 20,
+         "load": null,
+         "rest": null,
+         "note": "Brace, then relax."
+        },
+        {
+         "name": "Pogo Jump (Hands on Hips)",
+         "slug": null,
+         "sets": 2,
+         "reps": "10",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Squat Jump",
+         "slug": "squat-jump",
+         "sets": 1,
+         "reps": "3",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        }
+       ],
+       "exercises": [],
+       "care": [],
+       "skillNotes": "Then 2-3 build-up runs of about 60 m, each a little faster, if the test has a run or sprint. Rehearse any carry or drag with one light rep if equipment is available."
+      },
+      {
+       "title": "Re-warm-up (wait between test events)",
+       "focus": "2-3 minutes, in the last part of the wait.",
+       "warmup": [
+        {
+         "name": "Warm-Up Jog with Direction Changes",
+         "slug": "warm-up-jog-with-direction-changes",
+         "sets": 1,
+         "reps": null,
+         "seconds": 60,
+         "load": null,
+         "rest": null,
+         "note": "Easy; or march in place where there is no room."
+        },
+        {
+         "name": "Leg Swings (Front-Back and Side)",
+         "slug": "leg-swings-front-back-and-side",
+         "sets": 1,
+         "reps": "6 each way, each leg",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Shoulder CARs",
+         "slug": "shoulder-cars",
+         "sets": 1,
+         "reps": "2 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Bodyweight Squat",
+         "slug": null,
+         "sets": 1,
+         "reps": "6",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Pogo Jump (Hands on Hips)",
+         "slug": null,
+         "sets": 1,
+         "reps": "10",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        }
+       ],
+       "exercises": [],
+       "care": [],
+       "skillNotes": null
+      }
+     ]
+    }
+   ],
+   "positionLayers": [],
+   "girlsTeam": null,
+   "postSeason": null
+  }
+ ],
+ "faq": [
+  {
+   "question": "How many days a week should tactical athletes lift in the off-season?",
+   "answer": "Forge's Tactical and Military Off-Season program runs 8 weeks at 3 days a week. Eight weeks in two 4-week blocks for a period with lighter duty or no test on the calendar. Block 1 builds muscle and work capacity with moderate loads for 8-12 reps; block 2 builds basic strength with heavier loads for 4-6 reps. Each week has a lower day, an upper day and a carry and work capacity day, because the job asks for strength, load carriage and the ability to keep working. Weeks 4 and 8 are lighter: drop one set from every exercise and use a lighter load."
+  },
+  {
+   "question": "What does tactical and military pre-season strength training look like?",
+   "answer": "Forge's Tactical and Military Pre-Season program runs 4 weeks at 3 days a week. Four weeks of build-up before a fitness test, a selection course or a demanding duty period. Heavy lifts for 3-5 reps keep strength high, the upper day sharpens push-up and pull-up quality, and the third day turns strength into work capacity with carries, sled work and hard intervals. Week 4 is lighter: drop one set and use a lighter load so you arrive fresh."
+  },
+  {
+   "question": "Should tactical athletes lift during the season?",
+   "answer": "Yes. Forge's Tactical and Military In-Season program keeps 2 sessions a week. In-season here means a busy duty period: field exercises, a course, shift work or a deployment cycle, when the job itself is the hard training. This is a 4-week maintenance block that repeats. Two short sessions a week hold strength without adding fatigue: one heavy day and one light, fast day. Week 4 is lighter: drop one set and use a lighter load, then start week 1 again. After a hard field day or a long ruck, take the light day or rest."
+  },
+  {
+   "question": "What should tactical athletes do after the season?",
+   "answer": "Active rest, not a lifting program. Three weeks to let the body recover after a busy duty period, a course or a test. Start the Tactical and Military Off-Season program after this. Take 3 weeks away from hard, structured training. Leave the pack off and skip timed runs."
+  },
+  {
+   "question": "How should tactical athletes warm up before a test?",
+   "answer": "Test day: a fitness test, an assessment or a selection event. Time the warm-up to finish 5-10 minutes before the first event and stay moving and warm until you are called. Order is raise, mobilize and activate (dynamic only, no long static holds), then a few easy rehearsal reps of the test movements without tiring yourself. The re-warm-up is for the wait between events."
+  }
+ ],
+ "research": []
+}

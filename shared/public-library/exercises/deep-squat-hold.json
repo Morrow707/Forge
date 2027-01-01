@@ -1,6 +1,62 @@
 {
  "slug": "deep-squat-hold",
  "videoId": null,
- "uses": [],
+ "uses": [
+  {
+   "sportSlug": "board-sports",
+   "program": "Board Sports Off-Season",
+   "seasonPhase": "off_season",
+   "part": "warmup",
+   "sets": 1,
+   "reps": null,
+   "seconds": 30,
+   "load": null,
+   "rest": null
+  },
+  {
+   "sportSlug": "board-sports",
+   "program": "Board Sports Pre-Season",
+   "seasonPhase": "pre_season",
+   "part": "warmup",
+   "sets": 1,
+   "reps": null,
+   "seconds": 30,
+   "load": null,
+   "rest": null
+  },
+  {
+   "sportSlug": "board-sports",
+   "program": "Board Sports In-Season",
+   "seasonPhase": "in_season",
+   "part": "warmup",
+   "sets": 1,
+   "reps": null,
+   "seconds": 30,
+   "load": null,
+   "rest": null
+  },
+  {
+   "sportSlug": "climbing",
+   "program": "Climbing Off-Season",
+   "seasonPhase": "off_season",
+   "part": "care",
+   "sets": 2,
+   "reps": "30 s",
+   "seconds": null,
+   "load": "Bodyweight",
+   "rest": "15 s"
+  },
+  {
+   "sportSlug": "climbing",
+   "program": "Climbing Pre-Season",
+   "seasonPhase": "pre_season",
+   "part": "care",
+   "sets": 2,
+   "reps": "30 s",
+   "seconds": null,
+   "load": "Bodyweight",
+   "rest": "15 s"
+  }
+ ],
  "swaps": []
 }

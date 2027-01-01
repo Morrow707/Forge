@@ -25,7 +25,17 @@
    "volleyball",
    "track-throws",
    "swimming",
-   "tennis"
+   "tennis",
+   "striking-combat-sports",
+   "racquet-and-paddle-sports",
+   "court-and-field-team-sports",
+   "cricket",
+   "paddling-and-sailing",
+   "water-polo",
+   "gymnastics-and-acrobatics",
+   "climbing",
+   "precision-sports",
+   "wheelchair-basketball"
   ]
  },
  {
@@ -48,7 +58,10 @@
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": [
-   "rowing"
+   "rowing",
+   "grappling",
+   "climbing",
+   "equestrian-and-rodeo"
   ]
  },
  {
@@ -80,7 +93,11 @@
    "football",
    "track-sprints",
    "track-jumps",
-   "cross-country"
+   "cross-country",
+   "court-and-field-team-sports",
+   "cricket",
+   "endurance-sports",
+   "tactical-and-military"
   ]
  },
  {
@@ -104,7 +121,13 @@
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": [
-   "football"
+   "football",
+   "skiing-and-snowboarding",
+   "board-sports",
+   "paddling-and-sailing",
+   "gymnastics-and-acrobatics",
+   "climbing",
+   "equestrian-and-rodeo"
   ]
  },
  {
@@ -125,7 +148,10 @@
   "validatedMovementSlug": null,
   "inSportPrograms": [
    "soccer",
-   "ice-hockey"
+   "ice-hockey",
+   "skating",
+   "water-polo",
+   "equestrian-and-rodeo"
   ]
  },
  {
@@ -148,7 +174,9 @@
   "validatedMovementSlug": null,
   "inSportPrograms": [
    "track-sprints",
-   "swimming"
+   "swimming",
+   "skating",
+   "fencing"
   ]
  },
  {
@@ -168,7 +196,10 @@
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": [
-   "cheer-and-dance"
+   "cheer-and-dance",
+   "skating",
+   "board-sports",
+   "gymnastics-and-acrobatics"
   ]
  },
  {
@@ -193,7 +224,11 @@
   "validatedMovementSlug": null,
   "inSportPrograms": [
    "basketball",
-   "track-jumps"
+   "track-jumps",
+   "skiing-and-snowboarding",
+   "board-sports",
+   "fencing",
+   "climbing"
   ]
  },
  {
@@ -222,7 +257,8 @@
   "validatedMovementSlug": null,
   "inSportPrograms": [
    "volleyball",
-   "track-jumps"
+   "track-jumps",
+   "court-and-field-team-sports"
   ]
  },
  {
@@ -262,7 +298,14 @@
    "swimming",
    "tennis",
    "golf",
-   "cheer-and-dance"
+   "cheer-and-dance",
+   "racquet-and-paddle-sports",
+   "court-and-field-team-sports",
+   "cricket",
+   "endurance-sports",
+   "paddling-and-sailing",
+   "water-polo",
+   "wheelchair-basketball"
   ]
  },
  {
@@ -284,7 +327,9 @@
   "caution": null,
   "camera": "bar",
   "validatedMovementSlug": null,
-  "inSportPrograms": []
+  "inSportPrograms": [
+   "wheelchair-basketball"
+  ]
  },
  {
   "slug": "assault-bike-intervals",
@@ -307,7 +352,10 @@
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": [
-   "ice-hockey"
+   "ice-hockey",
+   "striking-combat-sports",
+   "grappling",
+   "tactical-and-military"
   ]
  },
  {
@@ -381,7 +429,9 @@
   "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
-  "inSportPrograms": []
+  "inSportPrograms": [
+   "paddling-and-sailing"
+  ]
  },
  {
   "slug": "back-squat",
@@ -418,7 +468,14 @@
    "track-sprints",
    "track-throws",
    "cross-country",
-   "rowing"
+   "rowing",
+   "skiing-and-snowboarding",
+   "skating",
+   "grappling",
+   "court-and-field-team-sports",
+   "cricket",
+   "endurance-sports",
+   "tactical-and-military"
   ]
  },
  {
@@ -461,7 +518,22 @@
    "track-throws",
    "swimming",
    "tennis",
-   "cheer-and-dance"
+   "cheer-and-dance",
+   "skiing-and-snowboarding",
+   "skating",
+   "board-sports",
+   "grappling",
+   "fencing",
+   "racquet-and-paddle-sports",
+   "court-and-field-team-sports",
+   "cricket",
+   "paddling-and-sailing",
+   "water-polo",
+   "climbing",
+   "precision-sports",
+   "equestrian-and-rodeo",
+   "tactical-and-military",
+   "wheelchair-basketball"
   ]
  },
  {
@@ -493,7 +565,8 @@
   "inSportPrograms": [
    "baseball",
    "softball",
-   "swimming"
+   "swimming",
+   "water-polo"
   ]
  },
  {
@@ -534,7 +607,25 @@
    "rowing",
    "tennis",
    "golf",
-   "cheer-and-dance"
+   "cheer-and-dance",
+   "skiing-and-snowboarding",
+   "skating",
+   "board-sports",
+   "striking-combat-sports",
+   "grappling",
+   "fencing",
+   "racquet-and-paddle-sports",
+   "court-and-field-team-sports",
+   "cricket",
+   "endurance-sports",
+   "paddling-and-sailing",
+   "water-polo",
+   "gymnastics-and-acrobatics",
+   "climbing",
+   "precision-sports",
+   "equestrian-and-rodeo",
+   "tactical-and-military",
+   "wheelchair-basketball"
   ]
  },
  {
@@ -560,7 +651,9 @@
    "volleyball",
    "soccer",
    "track-jumps",
-   "track-throws"
+   "track-throws",
+   "board-sports",
+   "gymnastics-and-acrobatics"
   ]
  },
  {
@@ -744,7 +837,8 @@
    "track-sprints",
    "track-jumps",
    "track-throws",
-   "cross-country"
+   "cross-country",
+   "endurance-sports"
   ]
  },
  {
@@ -816,7 +910,9 @@
   "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
-  "inSportPrograms": []
+  "inSportPrograms": [
+   "wheelchair-basketball"
+  ]
  },
  {
   "slug": "bear-crawl",
@@ -849,7 +945,8 @@
    "football",
    "wrestling",
    "rugby",
-   "cheer-and-dance"
+   "cheer-and-dance",
+   "grappling"
   ]
  },
  {
@@ -944,7 +1041,10 @@
    "track-sprints",
    "track-jumps",
    "track-throws",
-   "rowing"
+   "rowing",
+   "grappling",
+   "paddling-and-sailing",
+   "tactical-and-military"
   ]
  },
  {
@@ -974,7 +1074,10 @@
    "football",
    "wrestling",
    "ice-hockey",
-   "track-jumps"
+   "track-jumps",
+   "grappling",
+   "paddling-and-sailing",
+   "tactical-and-military"
   ]
  },
  {
@@ -1021,7 +1124,18 @@
    "rowing",
    "tennis",
    "golf",
-   "cheer-and-dance"
+   "cheer-and-dance",
+   "skiing-and-snowboarding",
+   "skating",
+   "board-sports",
+   "grappling",
+   "racquet-and-paddle-sports",
+   "cricket",
+   "paddling-and-sailing",
+   "water-polo",
+   "precision-sports",
+   "equestrian-and-rodeo",
+   "tactical-and-military"
   ]
  },
  {
@@ -1060,7 +1174,22 @@
    "rowing",
    "tennis",
    "golf",
-   "cheer-and-dance"
+   "cheer-and-dance",
+   "skiing-and-snowboarding",
+   "skating",
+   "board-sports",
+   "striking-combat-sports",
+   "grappling",
+   "fencing",
+   "racquet-and-paddle-sports",
+   "cricket",
+   "endurance-sports",
+   "paddling-and-sailing",
+   "gymnastics-and-acrobatics",
+   "climbing",
+   "precision-sports",
+   "equestrian-and-rodeo",
+   "tactical-and-military"
   ]
  },
  {
@@ -1136,7 +1265,8 @@
   "inSportPrograms": [
    "track-sprints",
    "track-jumps",
-   "cross-country"
+   "cross-country",
+   "endurance-sports"
   ]
  },
  {
@@ -1181,7 +1311,18 @@
    "track-jumps",
    "cross-country",
    "swimming",
-   "rowing"
+   "rowing",
+   "skiing-and-snowboarding",
+   "skating",
+   "board-sports",
+   "striking-combat-sports",
+   "grappling",
+   "fencing",
+   "court-and-field-team-sports",
+   "cricket",
+   "endurance-sports",
+   "gymnastics-and-acrobatics",
+   "climbing"
   ]
  },
  {
@@ -1272,7 +1413,15 @@
    "swimming",
    "rowing",
    "tennis",
-   "cheer-and-dance"
+   "cheer-and-dance",
+   "board-sports",
+   "striking-combat-sports",
+   "grappling",
+   "fencing",
+   "court-and-field-team-sports",
+   "cricket",
+   "gymnastics-and-acrobatics",
+   "tactical-and-military"
   ]
  },
  {
@@ -1316,7 +1465,24 @@
    "cross-country",
    "tennis",
    "golf",
-   "cheer-and-dance"
+   "cheer-and-dance",
+   "skiing-and-snowboarding",
+   "skating",
+   "board-sports",
+   "striking-combat-sports",
+   "grappling",
+   "fencing",
+   "racquet-and-paddle-sports",
+   "court-and-field-team-sports",
+   "cricket",
+   "endurance-sports",
+   "paddling-and-sailing",
+   "water-polo",
+   "gymnastics-and-acrobatics",
+   "climbing",
+   "precision-sports",
+   "equestrian-and-rodeo",
+   "tactical-and-military"
   ]
  },
  {
@@ -1342,7 +1508,10 @@
   "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
-  "inSportPrograms": []
+  "inSportPrograms": [
+   "board-sports",
+   "tactical-and-military"
+  ]
  },
  {
   "slug": "butt-kicks",
@@ -1378,7 +1547,10 @@
    "track-sprints",
    "track-jumps",
    "cross-country",
-   "cheer-and-dance"
+   "cheer-and-dance",
+   "court-and-field-team-sports",
+   "cricket",
+   "endurance-sports"
   ]
  },
  {
@@ -1503,7 +1675,13 @@
    "lacrosse",
    "track-throws",
    "tennis",
-   "golf"
+   "golf",
+   "board-sports",
+   "striking-combat-sports",
+   "racquet-and-paddle-sports",
+   "cricket",
+   "paddling-and-sailing",
+   "water-polo"
   ]
  },
  {
@@ -1524,7 +1702,9 @@
   "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
-  "inSportPrograms": []
+  "inSportPrograms": [
+   "gymnastics-and-acrobatics"
+  ]
  },
  {
   "slug": "carioca",
@@ -1561,7 +1741,13 @@
    "rugby",
    "track-throws",
    "cross-country",
-   "tennis"
+   "tennis",
+   "skiing-and-snowboarding",
+   "skating",
+   "board-sports",
+   "racquet-and-paddle-sports",
+   "court-and-field-team-sports",
+   "cricket"
   ]
  },
  {
@@ -1587,7 +1773,14 @@
    "swimming",
    "rowing",
    "golf",
-   "cheer-and-dance"
+   "cheer-and-dance",
+   "skiing-and-snowboarding",
+   "skating",
+   "board-sports",
+   "grappling",
+   "precision-sports",
+   "equestrian-and-rodeo",
+   "tactical-and-military"
   ]
  },
  {
@@ -1621,7 +1814,15 @@
    "track-throws",
    "swimming",
    "rowing",
-   "golf"
+   "golf",
+   "skiing-and-snowboarding",
+   "board-sports",
+   "striking-combat-sports",
+   "grappling",
+   "fencing",
+   "gymnastics-and-acrobatics",
+   "climbing",
+   "precision-sports"
   ]
  },
  {
@@ -1643,7 +1844,11 @@
   "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
-  "inSportPrograms": []
+  "inSportPrograms": [
+   "paddling-and-sailing",
+   "gymnastics-and-acrobatics",
+   "precision-sports"
+  ]
  },
  {
   "slug": "chin-tuck",
@@ -1666,7 +1871,11 @@
    "wrestling",
    "ice-hockey",
    "lacrosse",
-   "rugby"
+   "rugby",
+   "striking-combat-sports",
+   "grappling",
+   "precision-sports",
+   "tactical-and-military"
   ]
  },
  {
@@ -1694,7 +1903,10 @@
    "basketball",
    "ice-hockey",
    "lacrosse",
-   "rugby"
+   "rugby",
+   "skating",
+   "paddling-and-sailing",
+   "water-polo"
   ]
  },
  {
@@ -1716,7 +1928,10 @@
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": [
-   "golf"
+   "golf",
+   "skiing-and-snowboarding",
+   "endurance-sports",
+   "water-polo"
   ]
  },
  {
@@ -1835,7 +2050,9 @@
   "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
-  "inSportPrograms": []
+  "inSportPrograms": [
+   "racquet-and-paddle-sports"
+  ]
  },
  {
   "slug": "copenhagen-adduction-short-lever",
@@ -1870,7 +2087,8 @@
    "track-sprints",
    "track-jumps",
    "cross-country",
-   "rowing"
+   "rowing",
+   "water-polo"
   ]
  },
  {
@@ -1901,7 +2119,20 @@
    "football",
    "wrestling",
    "ice-hockey",
-   "lacrosse"
+   "lacrosse",
+   "skiing-and-snowboarding",
+   "skating",
+   "board-sports",
+   "striking-combat-sports",
+   "grappling",
+   "fencing",
+   "court-and-field-team-sports",
+   "cricket",
+   "endurance-sports",
+   "water-polo",
+   "gymnastics-and-acrobatics",
+   "climbing",
+   "equestrian-and-rodeo"
   ]
  },
  {
@@ -1936,7 +2167,12 @@
   "inSportPrograms": [
    "wrestling",
    "ice-hockey",
-   "golf"
+   "golf",
+   "skating",
+   "board-sports",
+   "grappling",
+   "water-polo",
+   "climbing"
   ]
  },
  {
@@ -1959,7 +2195,13 @@
   "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
-  "inSportPrograms": []
+  "inSportPrograms": [
+   "skiing-and-snowboarding",
+   "skating",
+   "precision-sports",
+   "equestrian-and-rodeo",
+   "tactical-and-military"
+  ]
  },
  {
   "slug": "countermovement-jump",
@@ -1987,7 +2229,20 @@
    "swimming",
    "rowing",
    "tennis",
-   "cheer-and-dance"
+   "cheer-and-dance",
+   "skiing-and-snowboarding",
+   "skating",
+   "board-sports",
+   "striking-combat-sports",
+   "grappling",
+   "fencing",
+   "racquet-and-paddle-sports",
+   "court-and-field-team-sports",
+   "cricket",
+   "endurance-sports",
+   "paddling-and-sailing",
+   "water-polo",
+   "gymnastics-and-acrobatics"
   ]
  },
  {
@@ -2006,7 +2261,9 @@
   "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
-  "inSportPrograms": []
+  "inSportPrograms": [
+   "wheelchair-basketball"
+  ]
  },
  {
   "slug": "cuban-press",
@@ -2084,7 +2341,24 @@
    "rowing",
    "tennis",
    "golf",
-   "cheer-and-dance"
+   "cheer-and-dance",
+   "skiing-and-snowboarding",
+   "skating",
+   "board-sports",
+   "striking-combat-sports",
+   "grappling",
+   "fencing",
+   "racquet-and-paddle-sports",
+   "court-and-field-team-sports",
+   "cricket",
+   "endurance-sports",
+   "paddling-and-sailing",
+   "water-polo",
+   "gymnastics-and-acrobatics",
+   "climbing",
+   "precision-sports",
+   "equestrian-and-rodeo",
+   "tactical-and-military"
   ]
  },
  {
@@ -2106,7 +2380,12 @@
   "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
-  "inSportPrograms": []
+  "inSportPrograms": [
+   "grappling",
+   "endurance-sports",
+   "equestrian-and-rodeo",
+   "tactical-and-military"
+  ]
  },
  {
   "slug": "deadlift",
@@ -2136,7 +2415,8 @@
   "validatedMovementSlug": null,
   "inSportPrograms": [
    "wrestling",
-   "rowing"
+   "rowing",
+   "grappling"
   ]
  },
  {
@@ -2184,7 +2464,10 @@
   "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
-  "inSportPrograms": []
+  "inSportPrograms": [
+   "board-sports",
+   "climbing"
+  ]
  },
  {
   "slug": "deficit-deadlift",
@@ -2241,7 +2524,8 @@
    "basketball",
    "volleyball",
    "track-sprints",
-   "track-jumps"
+   "track-jumps",
+   "skiing-and-snowboarding"
   ]
  },
  {
@@ -2306,7 +2590,10 @@
   "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
-  "inSportPrograms": []
+  "inSportPrograms": [
+   "gymnastics-and-acrobatics",
+   "climbing"
+  ]
  },
  {
   "slug": "doorway-chest-stretch",
@@ -2387,7 +2674,16 @@
    "track-jumps",
    "tennis",
    "golf",
-   "cheer-and-dance"
+   "cheer-and-dance",
+   "skiing-and-snowboarding",
+   "skating",
+   "board-sports",
+   "striking-combat-sports",
+   "fencing",
+   "court-and-field-team-sports",
+   "cricket",
+   "gymnastics-and-acrobatics",
+   "climbing"
   ]
  },
  {
@@ -2421,7 +2717,22 @@
    "track-throws",
    "swimming",
    "tennis",
-   "golf"
+   "golf",
+   "skiing-and-snowboarding",
+   "skating",
+   "board-sports",
+   "striking-combat-sports",
+   "grappling",
+   "fencing",
+   "racquet-and-paddle-sports",
+   "court-and-field-team-sports",
+   "cricket",
+   "endurance-sports",
+   "paddling-and-sailing",
+   "water-polo",
+   "climbing",
+   "precision-sports",
+   "equestrian-and-rodeo"
   ]
  },
  {
@@ -2453,7 +2764,19 @@
    "soccer",
    "swimming",
    "tennis",
-   "cheer-and-dance"
+   "cheer-and-dance",
+   "striking-combat-sports",
+   "grappling",
+   "fencing",
+   "racquet-and-paddle-sports",
+   "court-and-field-team-sports",
+   "cricket",
+   "endurance-sports",
+   "gymnastics-and-acrobatics",
+   "climbing",
+   "precision-sports",
+   "equestrian-and-rodeo",
+   "tactical-and-military"
   ]
  },
  {
@@ -2474,7 +2797,9 @@
   "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
-  "inSportPrograms": []
+  "inSportPrograms": [
+   "wheelchair-basketball"
+  ]
  },
  {
   "slug": "dumbbell-deadlift",
@@ -2534,7 +2859,10 @@
   "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
-  "inSportPrograms": []
+  "inSportPrograms": [
+   "paddling-and-sailing",
+   "water-polo"
+  ]
  },
  {
   "slug": "dumbbell-romanian-deadlift",
@@ -2570,7 +2898,24 @@
    "rugby",
    "tennis",
    "golf",
-   "cheer-and-dance"
+   "cheer-and-dance",
+   "skiing-and-snowboarding",
+   "skating",
+   "board-sports",
+   "striking-combat-sports",
+   "grappling",
+   "fencing",
+   "racquet-and-paddle-sports",
+   "court-and-field-team-sports",
+   "cricket",
+   "endurance-sports",
+   "paddling-and-sailing",
+   "water-polo",
+   "gymnastics-and-acrobatics",
+   "climbing",
+   "precision-sports",
+   "equestrian-and-rodeo",
+   "tactical-and-military"
   ]
  },
  {
@@ -2596,7 +2941,15 @@
    "football",
    "basketball",
    "soccer",
-   "cheer-and-dance"
+   "cheer-and-dance",
+   "skating",
+   "endurance-sports",
+   "gymnastics-and-acrobatics",
+   "climbing",
+   "precision-sports",
+   "equestrian-and-rodeo",
+   "tactical-and-military",
+   "wheelchair-basketball"
   ]
  },
  {
@@ -2665,7 +3018,14 @@
   "inSportPrograms": [
    "tennis",
    "golf",
-   "cheer-and-dance"
+   "cheer-and-dance",
+   "fencing",
+   "racquet-and-paddle-sports",
+   "gymnastics-and-acrobatics",
+   "climbing",
+   "precision-sports",
+   "equestrian-and-rodeo",
+   "wheelchair-basketball"
   ]
  },
  {
@@ -2709,7 +3069,18 @@
    "track-throws",
    "rowing",
    "tennis",
-   "golf"
+   "golf",
+   "board-sports",
+   "racquet-and-paddle-sports",
+   "court-and-field-team-sports",
+   "cricket",
+   "paddling-and-sailing",
+   "water-polo",
+   "gymnastics-and-acrobatics",
+   "climbing",
+   "precision-sports",
+   "equestrian-and-rodeo",
+   "wheelchair-basketball"
   ]
  },
  {
@@ -2745,7 +3116,18 @@
    "football",
    "wrestling",
    "rugby",
-   "track-throws"
+   "track-throws",
+   "skiing-and-snowboarding",
+   "striking-combat-sports",
+   "grappling",
+   "fencing",
+   "court-and-field-team-sports",
+   "endurance-sports",
+   "paddling-and-sailing",
+   "water-polo",
+   "precision-sports",
+   "equestrian-and-rodeo",
+   "tactical-and-military"
   ]
  },
  {
@@ -2827,7 +3209,11 @@
   "validatedMovementSlug": null,
   "inSportPrograms": [
    "golf",
-   "cheer-and-dance"
+   "cheer-and-dance",
+   "grappling",
+   "fencing",
+   "racquet-and-paddle-sports",
+   "wheelchair-basketball"
   ]
  },
  {
@@ -2848,7 +3234,10 @@
   "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
-  "inSportPrograms": []
+  "inSportPrograms": [
+   "skating",
+   "water-polo"
+  ]
  },
  {
   "slug": "front-squat",
@@ -2885,7 +3274,18 @@
    "rowing",
    "tennis",
    "golf",
-   "cheer-and-dance"
+   "cheer-and-dance",
+   "skiing-and-snowboarding",
+   "skating",
+   "board-sports",
+   "striking-combat-sports",
+   "fencing",
+   "racquet-and-paddle-sports",
+   "endurance-sports",
+   "paddling-and-sailing",
+   "water-polo",
+   "gymnastics-and-acrobatics",
+   "equestrian-and-rodeo"
   ]
  },
  {
@@ -2913,7 +3313,9 @@
    "softball",
    "volleyball",
    "lacrosse",
-   "track-throws"
+   "track-throws",
+   "precision-sports",
+   "wheelchair-basketball"
   ]
  },
  {
@@ -2954,7 +3356,24 @@
    "rowing",
    "tennis",
    "golf",
-   "cheer-and-dance"
+   "cheer-and-dance",
+   "skiing-and-snowboarding",
+   "skating",
+   "board-sports",
+   "striking-combat-sports",
+   "grappling",
+   "fencing",
+   "racquet-and-paddle-sports",
+   "court-and-field-team-sports",
+   "cricket",
+   "endurance-sports",
+   "paddling-and-sailing",
+   "water-polo",
+   "gymnastics-and-acrobatics",
+   "climbing",
+   "precision-sports",
+   "equestrian-and-rodeo",
+   "tactical-and-military"
   ]
  },
  {
@@ -3021,7 +3440,24 @@
    "rowing",
    "tennis",
    "golf",
-   "cheer-and-dance"
+   "cheer-and-dance",
+   "skiing-and-snowboarding",
+   "skating",
+   "board-sports",
+   "striking-combat-sports",
+   "grappling",
+   "fencing",
+   "racquet-and-paddle-sports",
+   "court-and-field-team-sports",
+   "cricket",
+   "endurance-sports",
+   "paddling-and-sailing",
+   "water-polo",
+   "gymnastics-and-acrobatics",
+   "climbing",
+   "precision-sports",
+   "equestrian-and-rodeo",
+   "tactical-and-military"
   ]
  },
  {
@@ -3044,7 +3480,8 @@
   "validatedMovementSlug": null,
   "inSportPrograms": [
    "football",
-   "wrestling"
+   "wrestling",
+   "wheelchair-basketball"
   ]
  },
  {
@@ -3114,7 +3551,13 @@
    "track-sprints",
    "swimming",
    "tennis",
-   "golf"
+   "golf",
+   "skiing-and-snowboarding",
+   "skating",
+   "striking-combat-sports",
+   "grappling",
+   "fencing",
+   "court-and-field-team-sports"
   ]
  },
  {
@@ -3196,7 +3639,13 @@
    "wrestling",
    "track-sprints",
    "track-jumps",
-   "track-throws"
+   "track-throws",
+   "endurance-sports",
+   "paddling-and-sailing",
+   "water-polo",
+   "gymnastics-and-acrobatics",
+   "climbing",
+   "tactical-and-military"
   ]
  },
  {
@@ -3252,7 +3701,23 @@
    "cross-country",
    "swimming",
    "tennis",
-   "golf"
+   "golf",
+   "skiing-and-snowboarding",
+   "skating",
+   "board-sports",
+   "striking-combat-sports",
+   "fencing",
+   "racquet-and-paddle-sports",
+   "court-and-field-team-sports",
+   "cricket",
+   "endurance-sports",
+   "paddling-and-sailing",
+   "water-polo",
+   "gymnastics-and-acrobatics",
+   "climbing",
+   "precision-sports",
+   "equestrian-and-rodeo",
+   "tactical-and-military"
   ]
  },
  {
@@ -3322,7 +3787,19 @@
    "cross-country",
    "rowing",
    "tennis",
-   "cheer-and-dance"
+   "cheer-and-dance",
+   "skiing-and-snowboarding",
+   "skating",
+   "board-sports",
+   "striking-combat-sports",
+   "fencing",
+   "racquet-and-paddle-sports",
+   "court-and-field-team-sports",
+   "cricket",
+   "endurance-sports",
+   "gymnastics-and-acrobatics",
+   "equestrian-and-rodeo",
+   "tactical-and-military"
   ]
  },
  {
@@ -3391,7 +3868,13 @@
    "track-throws",
    "cross-country",
    "rowing",
-   "golf"
+   "golf",
+   "skiing-and-snowboarding",
+   "skating",
+   "striking-combat-sports",
+   "fencing",
+   "water-polo",
+   "equestrian-and-rodeo"
   ]
  },
  {
@@ -3419,7 +3902,19 @@
    "track-sprints",
    "track-jumps",
    "rowing",
-   "golf"
+   "golf",
+   "skating",
+   "board-sports",
+   "grappling",
+   "fencing",
+   "court-and-field-team-sports",
+   "cricket",
+   "paddling-and-sailing",
+   "water-polo",
+   "gymnastics-and-acrobatics",
+   "climbing",
+   "precision-sports",
+   "equestrian-and-rodeo"
   ]
  },
  {
@@ -3449,7 +3944,13 @@
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": [
-   "cheer-and-dance"
+   "cheer-and-dance",
+   "skating",
+   "endurance-sports",
+   "paddling-and-sailing",
+   "water-polo",
+   "gymnastics-and-acrobatics",
+   "climbing"
   ]
  },
  {
@@ -3493,7 +3994,24 @@
    "rowing",
    "tennis",
    "golf",
-   "cheer-and-dance"
+   "cheer-and-dance",
+   "skiing-and-snowboarding",
+   "skating",
+   "board-sports",
+   "striking-combat-sports",
+   "grappling",
+   "fencing",
+   "racquet-and-paddle-sports",
+   "court-and-field-team-sports",
+   "cricket",
+   "endurance-sports",
+   "paddling-and-sailing",
+   "water-polo",
+   "gymnastics-and-acrobatics",
+   "climbing",
+   "precision-sports",
+   "equestrian-and-rodeo",
+   "tactical-and-military"
   ]
  },
  {
@@ -3579,7 +4097,8 @@
   "inSportPrograms": [
    "football",
    "rugby",
-   "track-throws"
+   "track-throws",
+   "wheelchair-basketball"
   ]
  },
  {
@@ -3644,7 +4163,23 @@
    "rowing",
    "tennis",
    "golf",
-   "cheer-and-dance"
+   "cheer-and-dance",
+   "skiing-and-snowboarding",
+   "skating",
+   "board-sports",
+   "striking-combat-sports",
+   "grappling",
+   "fencing",
+   "racquet-and-paddle-sports",
+   "court-and-field-team-sports",
+   "cricket",
+   "endurance-sports",
+   "paddling-and-sailing",
+   "water-polo",
+   "gymnastics-and-acrobatics",
+   "climbing",
+   "equestrian-and-rodeo",
+   "tactical-and-military"
   ]
  },
  {
@@ -3716,7 +4251,21 @@
    "track-throws",
    "swimming",
    "tennis",
-   "cheer-and-dance"
+   "cheer-and-dance",
+   "skiing-and-snowboarding",
+   "skating",
+   "board-sports",
+   "striking-combat-sports",
+   "fencing",
+   "racquet-and-paddle-sports",
+   "endurance-sports",
+   "paddling-and-sailing",
+   "water-polo",
+   "gymnastics-and-acrobatics",
+   "climbing",
+   "precision-sports",
+   "equestrian-and-rodeo",
+   "tactical-and-military"
   ]
  },
  {
@@ -3815,7 +4364,16 @@
    "softball",
    "tennis",
    "golf",
-   "cheer-and-dance"
+   "cheer-and-dance",
+   "board-sports",
+   "striking-combat-sports",
+   "grappling",
+   "racquet-and-paddle-sports",
+   "court-and-field-team-sports",
+   "cricket",
+   "water-polo",
+   "equestrian-and-rodeo",
+   "tactical-and-military"
   ]
  },
  {
@@ -3836,7 +4394,12 @@
   "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
-  "inSportPrograms": []
+  "inSportPrograms": [
+   "fencing",
+   "endurance-sports",
+   "paddling-and-sailing",
+   "water-polo"
+  ]
  },
  {
   "slug": "ladder-drill",
@@ -3886,7 +4449,10 @@
    "volleyball",
    "ice-hockey",
    "lacrosse",
-   "rugby"
+   "rugby",
+   "endurance-sports",
+   "paddling-and-sailing",
+   "water-polo"
   ]
  },
  {
@@ -3920,7 +4486,17 @@
    "field-hockey",
    "track-throws",
    "tennis",
-   "golf"
+   "golf",
+   "skiing-and-snowboarding",
+   "skating",
+   "board-sports",
+   "striking-combat-sports",
+   "racquet-and-paddle-sports",
+   "court-and-field-team-sports",
+   "cricket",
+   "paddling-and-sailing",
+   "water-polo",
+   "equestrian-and-rodeo"
   ]
  },
  {
@@ -3987,7 +4563,21 @@
   "validatedMovementSlug": null,
   "inSportPrograms": [
    "volleyball",
-   "golf"
+   "golf",
+   "skiing-and-snowboarding",
+   "skating",
+   "board-sports",
+   "striking-combat-sports",
+   "fencing",
+   "racquet-and-paddle-sports",
+   "court-and-field-team-sports",
+   "cricket",
+   "endurance-sports",
+   "paddling-and-sailing",
+   "water-polo",
+   "precision-sports",
+   "equestrian-and-rodeo",
+   "wheelchair-basketball"
   ]
  },
  {
@@ -4021,7 +4611,16 @@
    "lacrosse",
    "field-hockey",
    "rugby",
-   "cheer-and-dance"
+   "cheer-and-dance",
+   "skiing-and-snowboarding",
+   "skating",
+   "board-sports",
+   "fencing",
+   "court-and-field-team-sports",
+   "endurance-sports",
+   "paddling-and-sailing",
+   "water-polo",
+   "gymnastics-and-acrobatics"
   ]
  },
  {
@@ -4064,7 +4663,15 @@
    "track-sprints",
    "track-jumps",
    "cross-country",
-   "tennis"
+   "tennis",
+   "skiing-and-snowboarding",
+   "skating",
+   "board-sports",
+   "striking-combat-sports",
+   "fencing",
+   "racquet-and-paddle-sports",
+   "court-and-field-team-sports",
+   "cricket"
   ]
  },
  {
@@ -4104,7 +4711,12 @@
    "track-jumps",
    "cross-country",
    "tennis",
-   "cheer-and-dance"
+   "cheer-and-dance",
+   "skiing-and-snowboarding",
+   "skating",
+   "board-sports",
+   "racquet-and-paddle-sports",
+   "court-and-field-team-sports"
   ]
  },
  {
@@ -4140,7 +4752,9 @@
    "field-hockey",
    "rugby",
    "tennis",
-   "cheer-and-dance"
+   "cheer-and-dance",
+   "skiing-and-snowboarding",
+   "racquet-and-paddle-sports"
   ]
  },
  {
@@ -4176,7 +4790,19 @@
    "field-hockey",
    "track-throws",
    "tennis",
-   "golf"
+   "golf",
+   "skiing-and-snowboarding",
+   "skating",
+   "board-sports",
+   "grappling",
+   "fencing",
+   "racquet-and-paddle-sports",
+   "court-and-field-team-sports",
+   "cricket",
+   "water-polo",
+   "climbing",
+   "precision-sports",
+   "equestrian-and-rodeo"
   ]
  },
  {
@@ -4197,7 +4823,10 @@
   "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
-  "inSportPrograms": []
+  "inSportPrograms": [
+   "precision-sports",
+   "wheelchair-basketball"
+  ]
  },
  {
   "slug": "lateral-shuffle",
@@ -4235,7 +4864,16 @@
    "ice-hockey",
    "field-hockey",
    "track-throws",
-   "tennis"
+   "tennis",
+   "skiing-and-snowboarding",
+   "skating",
+   "board-sports",
+   "striking-combat-sports",
+   "grappling",
+   "fencing",
+   "racquet-and-paddle-sports",
+   "court-and-field-team-sports",
+   "cricket"
   ]
  },
  {
@@ -4254,7 +4892,9 @@
   "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
-  "inSportPrograms": []
+  "inSportPrograms": [
+   "paddling-and-sailing"
+  ]
  },
  {
   "slug": "leg-press",
@@ -4320,7 +4960,23 @@
    "rowing",
    "tennis",
    "golf",
-   "cheer-and-dance"
+   "cheer-and-dance",
+   "skiing-and-snowboarding",
+   "skating",
+   "board-sports",
+   "striking-combat-sports",
+   "grappling",
+   "fencing",
+   "racquet-and-paddle-sports",
+   "court-and-field-team-sports",
+   "cricket",
+   "endurance-sports",
+   "paddling-and-sailing",
+   "water-polo",
+   "gymnastics-and-acrobatics",
+   "precision-sports",
+   "equestrian-and-rodeo",
+   "tactical-and-military"
   ]
  },
  {
@@ -4384,7 +5040,9 @@
   "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
-  "inSportPrograms": []
+  "inSportPrograms": [
+   "wheelchair-basketball"
+  ]
  },
  {
   "slug": "machine-hack-squat",
@@ -4424,7 +5082,9 @@
   "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
-  "inSportPrograms": []
+  "inSportPrograms": [
+   "wheelchair-basketball"
+  ]
  },
  {
   "slug": "man-maker",
@@ -4506,7 +5166,16 @@
    "rugby",
    "track-throws",
    "swimming",
-   "golf"
+   "golf",
+   "striking-combat-sports",
+   "grappling",
+   "fencing",
+   "racquet-and-paddle-sports",
+   "court-and-field-team-sports",
+   "cricket",
+   "endurance-sports",
+   "water-polo",
+   "wheelchair-basketball"
   ]
  },
  {
@@ -4536,7 +5205,12 @@
    "track-jumps",
    "track-throws",
    "tennis",
-   "cheer-and-dance"
+   "cheer-and-dance",
+   "racquet-and-paddle-sports",
+   "court-and-field-team-sports",
+   "cricket",
+   "water-polo",
+   "wheelchair-basketball"
   ]
  },
  {
@@ -4576,7 +5250,19 @@
    "field-hockey",
    "track-throws",
    "tennis",
-   "golf"
+   "golf",
+   "skiing-and-snowboarding",
+   "skating",
+   "board-sports",
+   "striking-combat-sports",
+   "grappling",
+   "fencing",
+   "racquet-and-paddle-sports",
+   "court-and-field-team-sports",
+   "cricket",
+   "paddling-and-sailing",
+   "water-polo",
+   "equestrian-and-rodeo"
   ]
  },
  {
@@ -4638,7 +5324,16 @@
   "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
-  "inSportPrograms": []
+  "inSportPrograms": [
+   "board-sports",
+   "striking-combat-sports",
+   "grappling",
+   "cricket",
+   "endurance-sports",
+   "paddling-and-sailing",
+   "gymnastics-and-acrobatics",
+   "climbing"
+  ]
  },
  {
   "slug": "mountain-climber",
@@ -4762,7 +5457,8 @@
    "wrestling",
    "ice-hockey",
    "lacrosse",
-   "rugby"
+   "rugby",
+   "grappling"
   ]
  },
  {
@@ -4791,7 +5487,8 @@
    "football",
    "wrestling",
    "ice-hockey",
-   "rugby"
+   "rugby",
+   "striking-combat-sports"
   ]
  },
  {
@@ -4819,7 +5516,8 @@
   "inSportPrograms": [
    "football",
    "wrestling",
-   "rugby"
+   "rugby",
+   "grappling"
   ]
  },
  {
@@ -4862,7 +5560,14 @@
    "rugby",
    "track-sprints",
    "track-jumps",
-   "cross-country"
+   "cross-country",
+   "skiing-and-snowboarding",
+   "skating",
+   "board-sports",
+   "fencing",
+   "court-and-field-team-sports",
+   "cricket",
+   "endurance-sports"
   ]
  },
  {
@@ -4884,7 +5589,10 @@
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": [
-   "golf"
+   "golf",
+   "cricket",
+   "climbing",
+   "precision-sports"
   ]
  },
  {
@@ -4952,7 +5660,9 @@
   "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
-  "inSportPrograms": []
+  "inSportPrograms": [
+   "wheelchair-basketball"
+  ]
  },
  {
   "slug": "pallof-press",
@@ -4997,7 +5707,24 @@
    "swimming",
    "rowing",
    "tennis",
-   "golf"
+   "golf",
+   "skiing-and-snowboarding",
+   "skating",
+   "board-sports",
+   "striking-combat-sports",
+   "grappling",
+   "fencing",
+   "racquet-and-paddle-sports",
+   "court-and-field-team-sports",
+   "cricket",
+   "endurance-sports",
+   "paddling-and-sailing",
+   "water-polo",
+   "gymnastics-and-acrobatics",
+   "climbing",
+   "precision-sports",
+   "equestrian-and-rodeo",
+   "wheelchair-basketball"
   ]
  },
  {
@@ -5097,7 +5824,9 @@
   "inSportPrograms": [
    "rugby",
    "track-throws",
-   "rowing"
+   "rowing",
+   "grappling",
+   "tactical-and-military"
   ]
  },
  {
@@ -5118,7 +5847,11 @@
   "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
-  "inSportPrograms": []
+  "inSportPrograms": [
+   "striking-combat-sports",
+   "climbing",
+   "tactical-and-military"
+  ]
  },
  {
   "slug": "pike-push-up",
@@ -5139,7 +5872,10 @@
   "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
-  "inSportPrograms": []
+  "inSportPrograms": [
+   "gymnastics-and-acrobatics",
+   "climbing"
+  ]
  },
  {
   "slug": "plank",
@@ -5161,7 +5897,16 @@
   "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
-  "inSportPrograms": []
+  "inSportPrograms": [
+   "board-sports",
+   "grappling",
+   "endurance-sports",
+   "paddling-and-sailing",
+   "water-polo",
+   "precision-sports",
+   "equestrian-and-rodeo",
+   "tactical-and-military"
+  ]
  },
  {
   "slug": "planned-45-degree-cut",
@@ -5213,7 +5958,11 @@
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": [
-   "wrestling"
+   "wrestling",
+   "grappling",
+   "precision-sports",
+   "equestrian-and-rodeo",
+   "wheelchair-basketball"
   ]
  },
  {
@@ -5333,7 +6082,9 @@
   "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
-  "inSportPrograms": []
+  "inSportPrograms": [
+   "court-and-field-team-sports"
+  ]
  },
  {
   "slug": "prone-90-90-ball-drops",
@@ -5403,7 +6154,10 @@
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": [
-   "swimming"
+   "swimming",
+   "gymnastics-and-acrobatics",
+   "climbing",
+   "precision-sports"
   ]
  },
  {
@@ -5435,7 +6189,15 @@
   "validatedMovementSlug": null,
   "inSportPrograms": [
    "track-throws",
-   "swimming"
+   "swimming",
+   "board-sports",
+   "striking-combat-sports",
+   "court-and-field-team-sports",
+   "paddling-and-sailing",
+   "water-polo",
+   "gymnastics-and-acrobatics",
+   "climbing",
+   "precision-sports"
   ]
  },
  {
@@ -5475,7 +6237,22 @@
    "swimming",
    "rowing",
    "tennis",
-   "golf"
+   "golf",
+   "skiing-and-snowboarding",
+   "board-sports",
+   "striking-combat-sports",
+   "grappling",
+   "fencing",
+   "racquet-and-paddle-sports",
+   "court-and-field-team-sports",
+   "cricket",
+   "endurance-sports",
+   "paddling-and-sailing",
+   "water-polo",
+   "gymnastics-and-acrobatics",
+   "climbing",
+   "equestrian-and-rodeo",
+   "tactical-and-military"
   ]
  },
  {
@@ -5531,7 +6308,12 @@
    "ice-hockey",
    "rugby",
    "track-jumps",
-   "track-throws"
+   "track-throws",
+   "skiing-and-snowboarding",
+   "skating",
+   "striking-combat-sports",
+   "grappling",
+   "tactical-and-military"
   ]
  },
  {
@@ -5573,7 +6355,24 @@
    "rowing",
    "tennis",
    "golf",
-   "cheer-and-dance"
+   "cheer-and-dance",
+   "skiing-and-snowboarding",
+   "skating",
+   "board-sports",
+   "striking-combat-sports",
+   "grappling",
+   "fencing",
+   "racquet-and-paddle-sports",
+   "court-and-field-team-sports",
+   "cricket",
+   "endurance-sports",
+   "paddling-and-sailing",
+   "water-polo",
+   "gymnastics-and-acrobatics",
+   "climbing",
+   "precision-sports",
+   "equestrian-and-rodeo",
+   "tactical-and-military"
   ]
  },
  {
@@ -5639,7 +6438,18 @@
    "swimming",
    "tennis",
    "golf",
-   "cheer-and-dance"
+   "cheer-and-dance",
+   "skiing-and-snowboarding",
+   "skating",
+   "board-sports",
+   "striking-combat-sports",
+   "racquet-and-paddle-sports",
+   "endurance-sports",
+   "paddling-and-sailing",
+   "water-polo",
+   "gymnastics-and-acrobatics",
+   "climbing",
+   "precision-sports"
   ]
  },
  {
@@ -5664,7 +6474,17 @@
   "inSportPrograms": [
    "tennis",
    "golf",
-   "cheer-and-dance"
+   "cheer-and-dance",
+   "skiing-and-snowboarding",
+   "board-sports",
+   "striking-combat-sports",
+   "grappling",
+   "fencing",
+   "racquet-and-paddle-sports",
+   "paddling-and-sailing",
+   "gymnastics-and-acrobatics",
+   "climbing",
+   "precision-sports"
   ]
  },
  {
@@ -5713,7 +6533,8 @@
   "validatedMovementSlug": null,
   "inSportPrograms": [
    "football",
-   "track-throws"
+   "track-throws",
+   "wheelchair-basketball"
   ]
  },
  {
@@ -5850,7 +6671,24 @@
    "soccer",
    "swimming",
    "tennis",
-   "golf"
+   "golf",
+   "skiing-and-snowboarding",
+   "skating",
+   "board-sports",
+   "striking-combat-sports",
+   "grappling",
+   "fencing",
+   "racquet-and-paddle-sports",
+   "court-and-field-team-sports",
+   "cricket",
+   "endurance-sports",
+   "paddling-and-sailing",
+   "water-polo",
+   "gymnastics-and-acrobatics",
+   "climbing",
+   "precision-sports",
+   "equestrian-and-rodeo",
+   "tactical-and-military"
   ]
  },
  {
@@ -5939,7 +6777,22 @@
    "track-throws",
    "swimming",
    "tennis",
-   "cheer-and-dance"
+   "cheer-and-dance",
+   "skiing-and-snowboarding",
+   "skating",
+   "board-sports",
+   "striking-combat-sports",
+   "grappling",
+   "fencing",
+   "racquet-and-paddle-sports",
+   "court-and-field-team-sports",
+   "cricket",
+   "endurance-sports",
+   "paddling-and-sailing",
+   "water-polo",
+   "gymnastics-and-acrobatics",
+   "equestrian-and-rodeo",
+   "tactical-and-military"
   ]
  },
  {
@@ -5964,7 +6817,11 @@
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": [
-   "rowing"
+   "rowing",
+   "board-sports",
+   "striking-combat-sports",
+   "grappling",
+   "tactical-and-military"
   ]
  },
  {
@@ -6029,7 +6886,9 @@
   "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
-  "inSportPrograms": []
+  "inSportPrograms": [
+   "tactical-and-military"
+  ]
  },
  {
   "slug": "sandbag-clean",
@@ -6052,7 +6911,8 @@
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": [
-   "wrestling"
+   "wrestling",
+   "tactical-and-military"
   ]
  },
  {
@@ -6098,7 +6958,13 @@
    "track-jumps",
    "track-throws",
    "swimming",
-   "cheer-and-dance"
+   "cheer-and-dance",
+   "skating",
+   "paddling-and-sailing",
+   "water-polo",
+   "gymnastics-and-acrobatics",
+   "climbing",
+   "precision-sports"
   ]
  },
  {
@@ -6123,7 +6989,15 @@
   "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
-  "inSportPrograms": []
+  "inSportPrograms": [
+   "skating",
+   "paddling-and-sailing",
+   "water-polo",
+   "climbing",
+   "precision-sports",
+   "equestrian-and-rodeo",
+   "wheelchair-basketball"
+  ]
  },
  {
   "slug": "seated-calf-raise",
@@ -6143,7 +7017,9 @@
   "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
-  "inSportPrograms": []
+  "inSportPrograms": [
+   "endurance-sports"
+  ]
  },
  {
   "slug": "seated-leg-curl",
@@ -6209,7 +7085,9 @@
    "soccer",
    "ice-hockey",
    "lacrosse",
-   "rugby"
+   "rugby",
+   "striking-combat-sports",
+   "grappling"
   ]
  },
  {
@@ -6264,7 +7142,24 @@
    "swimming",
    "tennis",
    "golf",
-   "cheer-and-dance"
+   "cheer-and-dance",
+   "skiing-and-snowboarding",
+   "skating",
+   "board-sports",
+   "striking-combat-sports",
+   "grappling",
+   "fencing",
+   "racquet-and-paddle-sports",
+   "cricket",
+   "endurance-sports",
+   "paddling-and-sailing",
+   "water-polo",
+   "gymnastics-and-acrobatics",
+   "climbing",
+   "precision-sports",
+   "equestrian-and-rodeo",
+   "tactical-and-military",
+   "wheelchair-basketball"
   ]
  },
  {
@@ -6287,7 +7182,11 @@
   "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
-  "inSportPrograms": []
+  "inSportPrograms": [
+   "court-and-field-team-sports",
+   "cricket",
+   "tactical-and-military"
+  ]
  },
  {
   "slug": "side-plank",
@@ -6328,7 +7227,24 @@
    "rowing",
    "tennis",
    "golf",
-   "cheer-and-dance"
+   "cheer-and-dance",
+   "skiing-and-snowboarding",
+   "skating",
+   "board-sports",
+   "striking-combat-sports",
+   "grappling",
+   "fencing",
+   "racquet-and-paddle-sports",
+   "court-and-field-team-sports",
+   "cricket",
+   "endurance-sports",
+   "paddling-and-sailing",
+   "water-polo",
+   "gymnastics-and-acrobatics",
+   "climbing",
+   "precision-sports",
+   "equestrian-and-rodeo",
+   "tactical-and-military"
   ]
  },
  {
@@ -6355,7 +7271,8 @@
    "baseball",
    "softball",
    "track-throws",
-   "swimming"
+   "swimming",
+   "water-polo"
   ]
  },
  {
@@ -6380,7 +7297,10 @@
    "ice-hockey",
    "cross-country",
    "golf",
-   "cheer-and-dance"
+   "cheer-and-dance",
+   "skating",
+   "fencing",
+   "court-and-field-team-sports"
   ]
  },
  {
@@ -6416,7 +7336,24 @@
    "track-throws",
    "tennis",
    "golf",
-   "cheer-and-dance"
+   "cheer-and-dance",
+   "skiing-and-snowboarding",
+   "skating",
+   "board-sports",
+   "striking-combat-sports",
+   "grappling",
+   "fencing",
+   "racquet-and-paddle-sports",
+   "court-and-field-team-sports",
+   "cricket",
+   "endurance-sports",
+   "paddling-and-sailing",
+   "water-polo",
+   "gymnastics-and-acrobatics",
+   "climbing",
+   "precision-sports",
+   "equestrian-and-rodeo",
+   "tactical-and-military"
   ]
  },
  {
@@ -6446,7 +7383,20 @@
    "track-jumps",
    "swimming",
    "tennis",
-   "golf"
+   "golf",
+   "skiing-and-snowboarding",
+   "striking-combat-sports",
+   "grappling",
+   "fencing",
+   "racquet-and-paddle-sports",
+   "court-and-field-team-sports",
+   "cricket",
+   "paddling-and-sailing",
+   "water-polo",
+   "gymnastics-and-acrobatics",
+   "climbing",
+   "precision-sports",
+   "equestrian-and-rodeo"
   ]
  },
  {
@@ -6468,7 +7418,10 @@
   "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
-  "inSportPrograms": []
+  "inSportPrograms": [
+   "skating",
+   "wheelchair-basketball"
+  ]
  },
  {
   "slug": "single-leg-balance-on-foam-or-wobble-board",
@@ -6508,7 +7461,19 @@
    "track-throws",
    "cross-country",
    "tennis",
-   "cheer-and-dance"
+   "cheer-and-dance",
+   "skiing-and-snowboarding",
+   "skating",
+   "board-sports",
+   "striking-combat-sports",
+   "fencing",
+   "racquet-and-paddle-sports",
+   "court-and-field-team-sports",
+   "cricket",
+   "endurance-sports",
+   "gymnastics-and-acrobatics",
+   "equestrian-and-rodeo",
+   "tactical-and-military"
   ]
  },
  {
@@ -6542,7 +7507,10 @@
   "inSportPrograms": [
    "baseball",
    "softball",
-   "cheer-and-dance"
+   "cheer-and-dance",
+   "skating",
+   "precision-sports",
+   "equestrian-and-rodeo"
   ]
  },
  {
@@ -6574,7 +7542,8 @@
    "field-hockey",
    "track-sprints",
    "track-jumps",
-   "cheer-and-dance"
+   "cheer-and-dance",
+   "equestrian-and-rodeo"
   ]
  },
  {
@@ -6603,7 +7572,19 @@
    "track-jumps",
    "cross-country",
    "tennis",
-   "cheer-and-dance"
+   "cheer-and-dance",
+   "skiing-and-snowboarding",
+   "skating",
+   "board-sports",
+   "striking-combat-sports",
+   "fencing",
+   "racquet-and-paddle-sports",
+   "court-and-field-team-sports",
+   "cricket",
+   "endurance-sports",
+   "gymnastics-and-acrobatics",
+   "climbing",
+   "tactical-and-military"
   ]
  },
  {
@@ -6633,7 +7614,10 @@
    "lacrosse",
    "field-hockey",
    "track-jumps",
-   "cross-country"
+   "cross-country",
+   "skating",
+   "fencing",
+   "court-and-field-team-sports"
   ]
  },
  {
@@ -6654,7 +7638,10 @@
   "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
-  "inSportPrograms": []
+  "inSportPrograms": [
+   "skating",
+   "fencing"
+  ]
  },
  {
   "slug": "single-leg-hop",
@@ -6686,7 +7673,9 @@
    "track-jumps",
    "cross-country",
    "tennis",
-   "cheer-and-dance"
+   "cheer-and-dance",
+   "court-and-field-team-sports",
+   "endurance-sports"
   ]
  },
  {
@@ -6741,7 +7730,9 @@
   "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
-  "inSportPrograms": []
+  "inSportPrograms": [
+   "court-and-field-team-sports"
+  ]
  },
  {
   "slug": "single-leg-leg-extension",
@@ -6845,7 +7836,17 @@
    "rowing",
    "tennis",
    "golf",
-   "cheer-and-dance"
+   "cheer-and-dance",
+   "skiing-and-snowboarding",
+   "skating",
+   "board-sports",
+   "striking-combat-sports",
+   "fencing",
+   "racquet-and-paddle-sports",
+   "endurance-sports",
+   "gymnastics-and-acrobatics",
+   "precision-sports",
+   "equestrian-and-rodeo"
   ]
  },
  {
@@ -6875,7 +7876,9 @@
   "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
-  "inSportPrograms": []
+  "inSportPrograms": [
+   "skating"
+  ]
  },
  {
   "slug": "ski-erg-intervals",
@@ -6897,7 +7900,9 @@
   "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
-  "inSportPrograms": []
+  "inSportPrograms": [
+   "wheelchair-basketball"
+  ]
  },
  {
   "slug": "skull-crusher",
@@ -6974,7 +7979,8 @@
   "validatedMovementSlug": null,
   "inSportPrograms": [
    "football",
-   "ice-hockey"
+   "ice-hockey",
+   "tactical-and-military"
   ]
  },
  {
@@ -7051,7 +8057,11 @@
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": [
-   "tennis"
+   "tennis",
+   "racquet-and-paddle-sports",
+   "court-and-field-team-sports",
+   "cricket",
+   "water-polo"
   ]
  },
  {
@@ -7199,7 +8209,9 @@
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": [
-   "track-jumps"
+   "track-jumps",
+   "skiing-and-snowboarding",
+   "fencing"
   ]
  },
  {
@@ -7255,7 +8267,8 @@
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": [
-   "wrestling"
+   "wrestling",
+   "grappling"
   ]
  },
  {
@@ -7290,7 +8303,9 @@
    "lacrosse",
    "field-hockey",
    "rugby",
-   "tennis"
+   "tennis",
+   "court-and-field-team-sports",
+   "cricket"
   ]
  },
  {
@@ -7327,7 +8342,18 @@
    "swimming",
    "rowing",
    "tennis",
-   "cheer-and-dance"
+   "cheer-and-dance",
+   "skiing-and-snowboarding",
+   "skating",
+   "board-sports",
+   "striking-combat-sports",
+   "grappling",
+   "racquet-and-paddle-sports",
+   "endurance-sports",
+   "paddling-and-sailing",
+   "water-polo",
+   "equestrian-and-rodeo",
+   "tactical-and-military"
   ]
  },
  {
@@ -7357,7 +8383,21 @@
    "volleyball",
    "soccer",
    "tennis",
-   "cheer-and-dance"
+   "cheer-and-dance",
+   "skiing-and-snowboarding",
+   "skating",
+   "board-sports",
+   "striking-combat-sports",
+   "grappling",
+   "fencing",
+   "racquet-and-paddle-sports",
+   "court-and-field-team-sports",
+   "cricket",
+   "endurance-sports",
+   "paddling-and-sailing",
+   "water-polo",
+   "gymnastics-and-acrobatics",
+   "equestrian-and-rodeo"
   ]
  },
  {
@@ -7405,7 +8445,12 @@
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": [
-   "football"
+   "football",
+   "skating",
+   "board-sports",
+   "court-and-field-team-sports",
+   "cricket",
+   "endurance-sports"
   ]
  },
  {
@@ -7446,7 +8491,10 @@
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": [
-   "cheer-and-dance"
+   "cheer-and-dance",
+   "skiing-and-snowboarding",
+   "board-sports",
+   "endurance-sports"
   ]
  },
  {
@@ -7489,7 +8537,9 @@
   "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
-  "inSportPrograms": []
+  "inSportPrograms": [
+   "equestrian-and-rodeo"
+  ]
  },
  {
   "slug": "straight-arm-pulldown",
@@ -7511,7 +8561,10 @@
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": [
-   "swimming"
+   "swimming",
+   "board-sports",
+   "paddling-and-sailing",
+   "wheelchair-basketball"
   ]
  },
  {
@@ -7542,7 +8595,20 @@
    "lacrosse",
    "field-hockey",
    "rowing",
-   "golf"
+   "golf",
+   "skiing-and-snowboarding",
+   "skating",
+   "striking-combat-sports",
+   "grappling",
+   "fencing",
+   "cricket",
+   "endurance-sports",
+   "paddling-and-sailing",
+   "water-polo",
+   "climbing",
+   "precision-sports",
+   "equestrian-and-rodeo",
+   "tactical-and-military"
   ]
  },
  {
@@ -7615,7 +8681,12 @@
   "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
-  "inSportPrograms": []
+  "inSportPrograms": [
+   "skating",
+   "board-sports",
+   "gymnastics-and-acrobatics",
+   "climbing"
+  ]
  },
  {
   "slug": "supine-windshield-wipers",
@@ -7730,7 +8801,10 @@
    "basketball",
    "soccer",
    "track-sprints",
-   "cross-country"
+   "cross-country",
+   "board-sports",
+   "fencing",
+   "endurance-sports"
   ]
  },
  {
@@ -7797,7 +8871,9 @@
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": [
-   "football"
+   "football",
+   "climbing",
+   "wheelchair-basketball"
   ]
  },
  {
@@ -7852,7 +8928,8 @@
   "camera": "none",
   "validatedMovementSlug": null,
   "inSportPrograms": [
-   "rugby"
+   "rugby",
+   "grappling"
   ]
  },
  {
@@ -7930,7 +9007,8 @@
    "track-jumps",
    "track-throws",
    "cross-country",
-   "cheer-and-dance"
+   "cheer-and-dance",
+   "court-and-field-team-sports"
   ]
  },
  {
@@ -7958,7 +9036,8 @@
   "validatedMovementSlug": null,
   "inSportPrograms": [
    "football",
-   "rugby"
+   "rugby",
+   "tactical-and-military"
   ]
  },
  {
@@ -8007,7 +9086,11 @@
   "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
-  "inSportPrograms": []
+  "inSportPrograms": [
+   "skiing-and-snowboarding",
+   "skating",
+   "paddling-and-sailing"
+  ]
  },
  {
   "slug": "wall-sprint-drill",
@@ -8078,7 +9161,18 @@
    "rowing",
    "tennis",
    "golf",
-   "cheer-and-dance"
+   "cheer-and-dance",
+   "skiing-and-snowboarding",
+   "board-sports",
+   "striking-combat-sports",
+   "grappling",
+   "fencing",
+   "court-and-field-team-sports",
+   "cricket",
+   "endurance-sports",
+   "precision-sports",
+   "equestrian-and-rodeo",
+   "tactical-and-military"
   ]
  },
  {
@@ -8143,7 +9237,24 @@
    "rowing",
    "tennis",
    "golf",
-   "cheer-and-dance"
+   "cheer-and-dance",
+   "skiing-and-snowboarding",
+   "skating",
+   "board-sports",
+   "striking-combat-sports",
+   "grappling",
+   "fencing",
+   "racquet-and-paddle-sports",
+   "court-and-field-team-sports",
+   "cricket",
+   "endurance-sports",
+   "paddling-and-sailing",
+   "water-polo",
+   "gymnastics-and-acrobatics",
+   "climbing",
+   "precision-sports",
+   "equestrian-and-rodeo",
+   "tactical-and-military"
   ]
  },
  {
@@ -8162,7 +9273,15 @@
   "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
-  "inSportPrograms": []
+  "inSportPrograms": [
+   "skiing-and-snowboarding",
+   "board-sports",
+   "racquet-and-paddle-sports",
+   "gymnastics-and-acrobatics",
+   "climbing",
+   "precision-sports",
+   "wheelchair-basketball"
+  ]
  },
  {
   "slug": "wrist-flexor-stretch",
@@ -8180,7 +9299,15 @@
   "caution": null,
   "camera": "none",
   "validatedMovementSlug": null,
-  "inSportPrograms": []
+  "inSportPrograms": [
+   "board-sports",
+   "paddling-and-sailing",
+   "gymnastics-and-acrobatics",
+   "climbing",
+   "precision-sports",
+   "equestrian-and-rodeo",
+   "wheelchair-basketball"
+  ]
  },
  {
   "slug": "wrist-roller",
@@ -8201,7 +9328,9 @@
   "inSportPrograms": [
    "baseball",
    "softball",
-   "ice-hockey"
+   "ice-hockey",
+   "paddling-and-sailing",
+   "precision-sports"
   ]
  },
  {

@@ -133,6 +133,116 @@
    "seconds": null,
    "load": "RPE 7",
    "rest": "60 s"
+  },
+  {
+   "sportSlug": "skating",
+   "program": "Skating Off-Season",
+   "seasonPhase": "off_season",
+   "part": "care",
+   "sets": 2,
+   "reps": "12 each side",
+   "seconds": null,
+   "load": "Bodyweight",
+   "rest": "30 s"
+  },
+  {
+   "sportSlug": "skating",
+   "program": "Skating Pre-Season",
+   "seasonPhase": "pre_season",
+   "part": "care",
+   "sets": 2,
+   "reps": "12 each side",
+   "seconds": null,
+   "load": "Bodyweight",
+   "rest": "30 s"
+  },
+  {
+   "sportSlug": "skating",
+   "program": "Skating In-Season",
+   "seasonPhase": "in_season",
+   "part": "care",
+   "sets": 2,
+   "reps": "12 each side",
+   "seconds": null,
+   "load": "Bodyweight",
+   "rest": "30 s"
+  },
+  {
+   "sportSlug": "fencing",
+   "program": "Fencing Off-Season",
+   "seasonPhase": "off_season",
+   "part": "care",
+   "sets": 2,
+   "reps": "12 each side",
+   "seconds": null,
+   "load": "Bodyweight",
+   "rest": "30 s"
+  },
+  {
+   "sportSlug": "fencing",
+   "program": "Fencing Pre-Season",
+   "seasonPhase": "pre_season",
+   "part": "care",
+   "sets": 2,
+   "reps": "12 each side",
+   "seconds": null,
+   "load": "Bodyweight",
+   "rest": "30 s"
+  },
+  {
+   "sportSlug": "fencing",
+   "program": "Fencing In-Season",
+   "seasonPhase": "in_season",
+   "part": "care",
+   "sets": 2,
+   "reps": "12 each side",
+   "seconds": null,
+   "load": "Bodyweight",
+   "rest": "30 s"
+  },
+  {
+   "sportSlug": "court-and-field-team-sports",
+   "program": "Court and Field Team Sports Off-Season",
+   "seasonPhase": "off_season",
+   "part": "care",
+   "sets": 2,
+   "reps": "12 each side",
+   "seconds": null,
+   "load": "Bodyweight",
+   "rest": "30 s"
+  },
+  {
+   "sportSlug": "court-and-field-team-sports",
+   "program": "Court and Field Team Sports Pre-Season",
+   "seasonPhase": "pre_season",
+   "part": "care",
+   "sets": 2,
+   "reps": "12 each side",
+   "seconds": null,
+   "load": "Bodyweight",
+   "rest": "30 s"
+  },
+  {
+   "sportSlug": "court-and-field-team-sports",
+   "program": "Court and Field Team Sports In-Season",
+   "seasonPhase": "in_season",
+   "part": "care",
+   "sets": 2,
+   "reps": "12 each side",
+   "seconds": null,
+   "load": "Bodyweight",
+   "rest": "30 s"
+  },
+  {
+   "sportSlug": "court-and-field-team-sports",
+   "program": "Court and Field Team Sports Post-Season",
+   "seasonPhase": "post_season",
+   "part": "care",
+   "sets": 2,
+   "reps": "12 each side",
+   "seconds": null,
+   "load": "Bodyweight",
+   "rest": "30 s"
   }
  ],
  "swaps": []

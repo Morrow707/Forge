@@ -1041,5 +1041,779 @@
     "name": "dancer"
    }
   ]
+ },
+ {
+  "slug": "skiing-and-snowboarding",
+  "name": "Skiing and Snowboarding",
+  "seasonProgramSports": [
+   "Skiing and Snowboarding"
+  ],
+  "athletes": "skiers and snowboarders",
+  "versionsBy": "position",
+  "competition": "race",
+  "programs": [
+   {
+    "name": "Skiing and Snowboarding Off-Season",
+    "seasonPhase": "off_season",
+    "weeks": 8,
+    "daysPerWeek": 3
+   },
+   {
+    "name": "Skiing and Snowboarding Pre-Season",
+    "seasonPhase": "pre_season",
+    "weeks": 4,
+    "daysPerWeek": 3
+   },
+   {
+    "name": "Skiing and Snowboarding In-Season",
+    "seasonPhase": "in_season",
+    "weeks": 4,
+    "daysPerWeek": 2
+   },
+   {
+    "name": "Skiing and Snowboarding Post-Season",
+    "seasonPhase": "post_season",
+    "weeks": 3,
+    "daysPerWeek": 2
+   },
+   {
+    "name": "Skiing and Snowboarding Game-Day Warm-Up",
+    "seasonPhase": null,
+    "weeks": 1,
+    "daysPerWeek": null
+   }
+  ],
+  "positions": []
+ },
+ {
+  "slug": "skating",
+  "name": "Skating",
+  "seasonProgramSports": [
+   "Skating"
+  ],
+  "athletes": "skaters",
+  "versionsBy": "position",
+  "competition": "competition",
+  "programs": [
+   {
+    "name": "Skating Off-Season",
+    "seasonPhase": "off_season",
+    "weeks": 8,
+    "daysPerWeek": 3
+   },
+   {
+    "name": "Skating Pre-Season",
+    "seasonPhase": "pre_season",
+    "weeks": 4,
+    "daysPerWeek": 3
+   },
+   {
+    "name": "Skating In-Season",
+    "seasonPhase": "in_season",
+    "weeks": 4,
+    "daysPerWeek": 2
+   },
+   {
+    "name": "Skating Post-Season",
+    "seasonPhase": "post_season",
+    "weeks": 3,
+    "daysPerWeek": 2
+   },
+   {
+    "name": "Skating Game-Day Warm-Up",
+    "seasonPhase": null,
+    "weeks": 1,
+    "daysPerWeek": null
+   }
+  ],
+  "positions": []
+ },
+ {
+  "slug": "board-sports",
+  "name": "Board Sports",
+  "seasonProgramSports": [
+   "Board Sports"
+  ],
+  "athletes": "board-sport athletes",
+  "versionsBy": "position",
+  "competition": "competition",
+  "programs": [
+   {
+    "name": "Board Sports Off-Season",
+    "seasonPhase": "off_season",
+    "weeks": 8,
+    "daysPerWeek": 3
+   },
+   {
+    "name": "Board Sports Pre-Season",
+    "seasonPhase": "pre_season",
+    "weeks": 4,
+    "daysPerWeek": 3
+   },
+   {
+    "name": "Board Sports In-Season",
+    "seasonPhase": "in_season",
+    "weeks": 4,
+    "daysPerWeek": 2
+   },
+   {
+    "name": "Board Sports Post-Season",
+    "seasonPhase": "post_season",
+    "weeks": 3,
+    "daysPerWeek": 2
+   },
+   {
+    "name": "Board Sports Game-Day Warm-Up",
+    "seasonPhase": null,
+    "weeks": 1,
+    "daysPerWeek": null
+   }
+  ],
+  "positions": []
+ },
+ {
+  "slug": "striking-combat-sports",
+  "name": "Striking Combat Sports",
+  "seasonProgramSports": [
+   "Striking Combat Sports"
+  ],
+  "athletes": "striking athletes",
+  "versionsBy": "position",
+  "competition": "bout",
+  "programs": [
+   {
+    "name": "Striking Combat Sports Off-Season",
+    "seasonPhase": "off_season",
+    "weeks": 8,
+    "daysPerWeek": 3
+   },
+   {
+    "name": "Striking Combat Sports Pre-Season",
+    "seasonPhase": "pre_season",
+    "weeks": 4,
+    "daysPerWeek": 3
+   },
+   {
+    "name": "Striking Combat Sports In-Season",
+    "seasonPhase": "in_season",
+    "weeks": 4,
+    "daysPerWeek": 2
+   },
+   {
+    "name": "Striking Combat Sports Post-Season",
+    "seasonPhase": "post_season",
+    "weeks": 3,
+    "daysPerWeek": 2
+   },
+   {
+    "name": "Striking Combat Sports Game-Day Warm-Up",
+    "seasonPhase": null,
+    "weeks": 1,
+    "daysPerWeek": null
+   }
+  ],
+  "positions": []
+ },
+ {
+  "slug": "grappling",
+  "name": "Grappling",
+  "seasonProgramSports": [
+   "Grappling"
+  ],
+  "athletes": "grapplers",
+  "versionsBy": "position",
+  "competition": "match",
+  "programs": [
+   {
+    "name": "Grappling Off-Season",
+    "seasonPhase": "off_season",
+    "weeks": 8,
+    "daysPerWeek": 3
+   },
+   {
+    "name": "Grappling Pre-Season",
+    "seasonPhase": "pre_season",
+    "weeks": 4,
+    "daysPerWeek": 3
+   },
+   {
+    "name": "Grappling In-Season",
+    "seasonPhase": "in_season",
+    "weeks": 4,
+    "daysPerWeek": 2
+   },
+   {
+    "name": "Grappling Post-Season",
+    "seasonPhase": "post_season",
+    "weeks": 3,
+    "daysPerWeek": 2
+   },
+   {
+    "name": "Grappling Game-Day Warm-Up",
+    "seasonPhase": null,
+    "weeks": 1,
+    "daysPerWeek": null
+   }
+  ],
+  "positions": []
+ },
+ {
+  "slug": "fencing",
+  "name": "Fencing",
+  "seasonProgramSports": [
+   "Fencing"
+  ],
+  "athletes": "fencers",
+  "versionsBy": "position",
+  "competition": "bout",
+  "programs": [
+   {
+    "name": "Fencing Off-Season",
+    "seasonPhase": "off_season",
+    "weeks": 8,
+    "daysPerWeek": 3
+   },
+   {
+    "name": "Fencing Pre-Season",
+    "seasonPhase": "pre_season",
+    "weeks": 4,
+    "daysPerWeek": 3
+   },
+   {
+    "name": "Fencing In-Season",
+    "seasonPhase": "in_season",
+    "weeks": 4,
+    "daysPerWeek": 2
+   },
+   {
+    "name": "Fencing Post-Season",
+    "seasonPhase": "post_season",
+    "weeks": 3,
+    "daysPerWeek": 2
+   },
+   {
+    "name": "Fencing Game-Day Warm-Up",
+    "seasonPhase": null,
+    "weeks": 1,
+    "daysPerWeek": null
+   }
+  ],
+  "positions": []
+ },
+ {
+  "slug": "racquet-and-paddle-sports",
+  "name": "Racquet and Paddle Sports",
+  "seasonProgramSports": [
+   "Racquet and Paddle Sports"
+  ],
+  "athletes": "racquet and paddle players",
+  "versionsBy": "position",
+  "competition": "match",
+  "programs": [
+   {
+    "name": "Racquet and Paddle Sports Off-Season",
+    "seasonPhase": "off_season",
+    "weeks": 8,
+    "daysPerWeek": 3
+   },
+   {
+    "name": "Racquet and Paddle Sports Pre-Season",
+    "seasonPhase": "pre_season",
+    "weeks": 4,
+    "daysPerWeek": 3
+   },
+   {
+    "name": "Racquet and Paddle Sports In-Season",
+    "seasonPhase": "in_season",
+    "weeks": 4,
+    "daysPerWeek": 2
+   },
+   {
+    "name": "Racquet and Paddle Sports Post-Season",
+    "seasonPhase": "post_season",
+    "weeks": 3,
+    "daysPerWeek": 2
+   },
+   {
+    "name": "Racquet and Paddle Sports Game-Day Warm-Up",
+    "seasonPhase": null,
+    "weeks": 1,
+    "daysPerWeek": null
+   }
+  ],
+  "positions": []
+ },
+ {
+  "slug": "court-and-field-team-sports",
+  "name": "Court and Field Team Sports",
+  "seasonProgramSports": [
+   "Court and Field Team Sports"
+  ],
+  "athletes": "court and field players",
+  "versionsBy": "position",
+  "competition": "game",
+  "programs": [
+   {
+    "name": "Court and Field Team Sports Off-Season",
+    "seasonPhase": "off_season",
+    "weeks": 8,
+    "daysPerWeek": 3
+   },
+   {
+    "name": "Court and Field Team Sports Pre-Season",
+    "seasonPhase": "pre_season",
+    "weeks": 4,
+    "daysPerWeek": 3
+   },
+   {
+    "name": "Court and Field Team Sports In-Season",
+    "seasonPhase": "in_season",
+    "weeks": 4,
+    "daysPerWeek": 2
+   },
+   {
+    "name": "Court and Field Team Sports Post-Season",
+    "seasonPhase": "post_season",
+    "weeks": 3,
+    "daysPerWeek": 2
+   },
+   {
+    "name": "Court and Field Team Sports Game-Day Warm-Up",
+    "seasonPhase": null,
+    "weeks": 1,
+    "daysPerWeek": null
+   }
+  ],
+  "positions": []
+ },
+ {
+  "slug": "cricket",
+  "name": "Cricket",
+  "seasonProgramSports": [
+   "Cricket"
+  ],
+  "athletes": "cricketers",
+  "versionsBy": "position",
+  "competition": "match",
+  "programs": [
+   {
+    "name": "Cricket Off-Season",
+    "seasonPhase": "off_season",
+    "weeks": 8,
+    "daysPerWeek": 3
+   },
+   {
+    "name": "Cricket Pre-Season",
+    "seasonPhase": "pre_season",
+    "weeks": 4,
+    "daysPerWeek": 3
+   },
+   {
+    "name": "Cricket In-Season",
+    "seasonPhase": "in_season",
+    "weeks": 4,
+    "daysPerWeek": 2
+   },
+   {
+    "name": "Cricket Post-Season",
+    "seasonPhase": "post_season",
+    "weeks": 3,
+    "daysPerWeek": 2
+   },
+   {
+    "name": "Cricket Game-Day Warm-Up",
+    "seasonPhase": null,
+    "weeks": 1,
+    "daysPerWeek": null
+   }
+  ],
+  "positions": []
+ },
+ {
+  "slug": "endurance-sports",
+  "name": "Endurance Sports",
+  "seasonProgramSports": [
+   "Endurance Sports"
+  ],
+  "athletes": "endurance athletes",
+  "versionsBy": "position",
+  "competition": "race",
+  "programs": [
+   {
+    "name": "Endurance Sports Off-Season",
+    "seasonPhase": "off_season",
+    "weeks": 8,
+    "daysPerWeek": 3
+   },
+   {
+    "name": "Endurance Sports Pre-Season",
+    "seasonPhase": "pre_season",
+    "weeks": 4,
+    "daysPerWeek": 3
+   },
+   {
+    "name": "Endurance Sports In-Season",
+    "seasonPhase": "in_season",
+    "weeks": 4,
+    "daysPerWeek": 2
+   },
+   {
+    "name": "Endurance Sports Post-Season",
+    "seasonPhase": "post_season",
+    "weeks": 3,
+    "daysPerWeek": 2
+   },
+   {
+    "name": "Endurance Sports Race-Day Warm-Up",
+    "seasonPhase": null,
+    "weeks": 1,
+    "daysPerWeek": null
+   }
+  ],
+  "positions": []
+ },
+ {
+  "slug": "paddling-and-sailing",
+  "name": "Paddling and Sailing",
+  "seasonProgramSports": [
+   "Paddling and Sailing"
+  ],
+  "athletes": "paddlers and sailors",
+  "versionsBy": "position",
+  "competition": "race",
+  "programs": [
+   {
+    "name": "Paddling and Sailing Off-Season",
+    "seasonPhase": "off_season",
+    "weeks": 8,
+    "daysPerWeek": 3
+   },
+   {
+    "name": "Paddling and Sailing Pre-Season",
+    "seasonPhase": "pre_season",
+    "weeks": 4,
+    "daysPerWeek": 3
+   },
+   {
+    "name": "Paddling and Sailing In-Season",
+    "seasonPhase": "in_season",
+    "weeks": 4,
+    "daysPerWeek": 2
+   },
+   {
+    "name": "Paddling and Sailing Post-Season",
+    "seasonPhase": "post_season",
+    "weeks": 3,
+    "daysPerWeek": 2
+   },
+   {
+    "name": "Paddling and Sailing Game-Day Warm-Up",
+    "seasonPhase": null,
+    "weeks": 1,
+    "daysPerWeek": null
+   }
+  ],
+  "positions": []
+ },
+ {
+  "slug": "water-polo",
+  "name": "Water Polo",
+  "seasonProgramSports": [
+   "Water Polo"
+  ],
+  "athletes": "water polo players",
+  "versionsBy": "position",
+  "competition": "game",
+  "programs": [
+   {
+    "name": "Water Polo Off-Season",
+    "seasonPhase": "off_season",
+    "weeks": 8,
+    "daysPerWeek": 3
+   },
+   {
+    "name": "Water Polo Pre-Season",
+    "seasonPhase": "pre_season",
+    "weeks": 4,
+    "daysPerWeek": 3
+   },
+   {
+    "name": "Water Polo In-Season",
+    "seasonPhase": "in_season",
+    "weeks": 4,
+    "daysPerWeek": 2
+   },
+   {
+    "name": "Water Polo Post-Season",
+    "seasonPhase": "post_season",
+    "weeks": 3,
+    "daysPerWeek": 2
+   },
+   {
+    "name": "Water Polo Game-Day Warm-Up",
+    "seasonPhase": null,
+    "weeks": 1,
+    "daysPerWeek": null
+   }
+  ],
+  "positions": []
+ },
+ {
+  "slug": "gymnastics-and-acrobatics",
+  "name": "Gymnastics and Acrobatics",
+  "seasonProgramSports": [
+   "Gymnastics and Acrobatics"
+  ],
+  "athletes": "gymnasts and acrobats",
+  "versionsBy": "position",
+  "competition": "meet",
+  "programs": [
+   {
+    "name": "Gymnastics and Acrobatics Off-Season",
+    "seasonPhase": "off_season",
+    "weeks": 8,
+    "daysPerWeek": 3
+   },
+   {
+    "name": "Gymnastics and Acrobatics Pre-Season",
+    "seasonPhase": "pre_season",
+    "weeks": 4,
+    "daysPerWeek": 3
+   },
+   {
+    "name": "Gymnastics and Acrobatics In-Season",
+    "seasonPhase": "in_season",
+    "weeks": 4,
+    "daysPerWeek": 2
+   },
+   {
+    "name": "Gymnastics and Acrobatics Post-Season",
+    "seasonPhase": "post_season",
+    "weeks": 3,
+    "daysPerWeek": 2
+   },
+   {
+    "name": "Gymnastics and Acrobatics Game-Day Warm-Up",
+    "seasonPhase": null,
+    "weeks": 1,
+    "daysPerWeek": null
+   }
+  ],
+  "positions": []
+ },
+ {
+  "slug": "climbing",
+  "name": "Climbing",
+  "seasonProgramSports": [
+   "Climbing"
+  ],
+  "athletes": "climbers",
+  "versionsBy": "position",
+  "competition": "competition",
+  "programs": [
+   {
+    "name": "Climbing Off-Season",
+    "seasonPhase": "off_season",
+    "weeks": 8,
+    "daysPerWeek": 3
+   },
+   {
+    "name": "Climbing Pre-Season",
+    "seasonPhase": "pre_season",
+    "weeks": 4,
+    "daysPerWeek": 3
+   },
+   {
+    "name": "Climbing In-Season",
+    "seasonPhase": "in_season",
+    "weeks": 4,
+    "daysPerWeek": 2
+   },
+   {
+    "name": "Climbing Post-Season",
+    "seasonPhase": "post_season",
+    "weeks": 3,
+    "daysPerWeek": 2
+   },
+   {
+    "name": "Climbing Competition-Day Warm-Up",
+    "seasonPhase": null,
+    "weeks": 1,
+    "daysPerWeek": null
+   }
+  ],
+  "positions": []
+ },
+ {
+  "slug": "precision-sports",
+  "name": "Precision Sports",
+  "seasonProgramSports": [
+   "Precision Sports"
+  ],
+  "athletes": "precision-sport athletes",
+  "versionsBy": "position",
+  "competition": "competition",
+  "programs": [
+   {
+    "name": "Precision Sports Off-Season",
+    "seasonPhase": "off_season",
+    "weeks": 8,
+    "daysPerWeek": 3
+   },
+   {
+    "name": "Precision Sports Pre-Season",
+    "seasonPhase": "pre_season",
+    "weeks": 4,
+    "daysPerWeek": 3
+   },
+   {
+    "name": "Precision Sports In-Season",
+    "seasonPhase": "in_season",
+    "weeks": 4,
+    "daysPerWeek": 2
+   },
+   {
+    "name": "Precision Sports Post-Season",
+    "seasonPhase": "post_season",
+    "weeks": 2,
+    "daysPerWeek": 2
+   },
+   {
+    "name": "Precision Sports Game-Day Warm-Up",
+    "seasonPhase": null,
+    "weeks": 1,
+    "daysPerWeek": null
+   }
+  ],
+  "positions": []
+ },
+ {
+  "slug": "equestrian-and-rodeo",
+  "name": "Equestrian and Rodeo",
+  "seasonProgramSports": [
+   "Equestrian and Rodeo"
+  ],
+  "athletes": "riders",
+  "versionsBy": "position",
+  "competition": "event",
+  "programs": [
+   {
+    "name": "Equestrian and Rodeo Off-Season",
+    "seasonPhase": "off_season",
+    "weeks": 8,
+    "daysPerWeek": 3
+   },
+   {
+    "name": "Equestrian and Rodeo Pre-Season",
+    "seasonPhase": "pre_season",
+    "weeks": 4,
+    "daysPerWeek": 3
+   },
+   {
+    "name": "Equestrian and Rodeo In-Season",
+    "seasonPhase": "in_season",
+    "weeks": 4,
+    "daysPerWeek": 2
+   },
+   {
+    "name": "Equestrian and Rodeo Post-Season",
+    "seasonPhase": "post_season",
+    "weeks": 3,
+    "daysPerWeek": 2
+   },
+   {
+    "name": "Equestrian and Rodeo Competition-Day Warm-Up",
+    "seasonPhase": null,
+    "weeks": 1,
+    "daysPerWeek": null
+   }
+  ],
+  "positions": []
+ },
+ {
+  "slug": "tactical-and-military",
+  "name": "Tactical and Military",
+  "seasonProgramSports": [
+   "Tactical and Military"
+  ],
+  "athletes": "tactical athletes",
+  "versionsBy": "position",
+  "competition": "test",
+  "programs": [
+   {
+    "name": "Tactical and Military Off-Season",
+    "seasonPhase": "off_season",
+    "weeks": 8,
+    "daysPerWeek": 3
+   },
+   {
+    "name": "Tactical and Military Pre-Season",
+    "seasonPhase": "pre_season",
+    "weeks": 4,
+    "daysPerWeek": 3
+   },
+   {
+    "name": "Tactical and Military In-Season",
+    "seasonPhase": "in_season",
+    "weeks": 4,
+    "daysPerWeek": 2
+   },
+   {
+    "name": "Tactical and Military Post-Season",
+    "seasonPhase": "post_season",
+    "weeks": 3,
+    "daysPerWeek": 2
+   },
+   {
+    "name": "Tactical and Military Test-Day Warm-Up",
+    "seasonPhase": null,
+    "weeks": 1,
+    "daysPerWeek": null
+   }
+  ],
+  "positions": []
+ },
+ {
+  "slug": "wheelchair-basketball",
+  "name": "Wheelchair Basketball",
+  "seasonProgramSports": [
+   "Wheelchair Basketball"
+  ],
+  "athletes": "wheelchair basketball players",
+  "versionsBy": "position",
+  "competition": "game",
+  "programs": [
+   {
+    "name": "Wheelchair Basketball Off-Season",
+    "seasonPhase": "off_season",
+    "weeks": 8,
+    "daysPerWeek": 3
+   },
+   {
+    "name": "Wheelchair Basketball Pre-Season",
+    "seasonPhase": "pre_season",
+    "weeks": 4,
+    "daysPerWeek": 3
+   },
+   {
+    "name": "Wheelchair Basketball In-Season",
+    "seasonPhase": "in_season",
+    "weeks": 4,
+    "daysPerWeek": 2
+   },
+   {
+    "name": "Wheelchair Basketball Post-Season",
+    "seasonPhase": "post_season",
+    "weeks": 3,
+    "daysPerWeek": 2
+   },
+   {
+    "name": "Wheelchair Basketball Game-Day Warm-Up",
+    "seasonPhase": null,
+    "weeks": 1,
+    "daysPerWeek": null
+   }
+  ],
+  "positions": []
  }
 ]

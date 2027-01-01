@@ -1,0 +1,2718 @@
+{
+ "slug": "water-polo",
+ "name": "Water Polo",
+ "seasonProgramSports": [
+  "Water Polo"
+ ],
+ "athletes": "water polo players",
+ "versionsBy": "position",
+ "competition": "game",
+ "programs": [
+  {
+   "name": "Water Polo Off-Season",
+   "seasonPhase": "off_season",
+   "weeks": 8,
+   "daysPerWeek": 3,
+   "audience": "For water polo players (Water Polo), field players and goalkeepers. Load a lift once the athlete can hold the weight and do the lift correctly and safely.",
+   "note": "Eight weeks in two 4-week blocks, all done on land in a weight room. Block 1 builds muscle and work capacity (moderate loads, 8-12 reps); block 2 builds basic strength with heavier sets of 4-6. Leg and hip work supports the eggbeater kick and the drive out of the water, pulling and trunk work supports swimming and wrestling for position, and pressing stays landmine and dumbbell based for the throwing shoulder. Weeks 4 and 8 are lighter: drop one set from every exercise and use a little less load. Every day ends with rotator cuff, groin or back care.",
+   "positions": [],
+   "blocks": [
+    {
+     "name": "Block 1: Muscle and work capacity",
+     "weeks": [
+      1,
+      2,
+      3,
+      4
+     ],
+     "lighterWeek": 4,
+     "lighterWeekNote": null,
+     "days": [
+      {
+       "title": "Day 1: Legs and hips",
+       "focus": "Squat strength and hips that work out to the side",
+       "warmup": [
+        {
+         "name": "Jump Rope",
+         "slug": "jump-rope",
+         "sets": 1,
+         "reps": null,
+         "seconds": 120,
+         "load": null,
+         "rest": null,
+         "note": "Raise: easy rhythm"
+        },
+        {
+         "name": "World's Greatest Stretch",
+         "slug": "worlds-greatest-stretch",
+         "sets": 1,
+         "reps": "4 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize"
+        },
+        {
+         "name": "Hip CARs",
+         "slug": "hip-cars",
+         "sets": 1,
+         "reps": "3 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize the hips for the eggbeater kick"
+        },
+        {
+         "name": "Adductor Rock Back",
+         "slug": "adductor-rock-back",
+         "sets": 1,
+         "reps": "8 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize the groin"
+        },
+        {
+         "name": "Glute Bridge",
+         "slug": "glute-bridge",
+         "sets": 2,
+         "reps": "10",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Activate"
+        },
+        {
+         "name": "Lateral Band Walk",
+         "slug": "lateral-band-walk",
+         "sets": 2,
+         "reps": "10 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Activate the hips"
+        },
+        {
+         "name": "Band Pull-Apart",
+         "slug": "band-pull-apart",
+         "sets": 2,
+         "reps": "12",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Activate"
+        },
+        {
+         "name": "Dead Bug",
+         "slug": "dead-bug",
+         "sets": 1,
+         "reps": "6 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Activate the trunk"
+        },
+        {
+         "name": "Squat Jump to Stick",
+         "slug": "squat-jump-to-stick",
+         "sets": 2,
+         "reps": "3",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Potentiate"
+        }
+       ],
+       "exercises": [
+        {
+         "name": "Goblet Squat",
+         "slug": "goblet-squat",
+         "sets": 3,
+         "reps": "10",
+         "seconds": null,
+         "load": "RPE 7",
+         "rest": "90 s",
+         "note": null
+        },
+        {
+         "name": "Dumbbell Romanian Deadlift",
+         "slug": "dumbbell-romanian-deadlift",
+         "sets": 3,
+         "reps": "10",
+         "seconds": null,
+         "load": "RPE 7",
+         "rest": "90 s",
+         "note": null
+        },
+        {
+         "name": "Lateral Lunge",
+         "slug": "lateral-lunge",
+         "sets": 3,
+         "reps": "8 each side",
+         "seconds": null,
+         "load": "Light dumbbell or bodyweight",
+         "rest": "90 s",
+         "note": "Sit into the hip; keep the other leg long"
+        },
+        {
+         "name": "Hip Thrust",
+         "slug": "hip-thrust",
+         "sets": 3,
+         "reps": "10",
+         "seconds": null,
+         "load": "RPE 7",
+         "rest": "90 s",
+         "note": null
+        },
+        {
+         "name": "Plank",
+         "slug": "plank",
+         "sets": 3,
+         "reps": "30-40 s",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "45 s",
+         "note": null
+        }
+       ],
+       "care": [
+        {
+         "name": "Copenhagen Adduction (Short Lever)",
+         "slug": "copenhagen-adduction-short-lever",
+         "sets": 2,
+         "reps": "8 each side",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "45 s",
+         "note": null
+        },
+        {
+         "name": "Clamshell",
+         "slug": "clamshell",
+         "sets": 2,
+         "reps": "15 each side",
+         "seconds": null,
+         "load": "Light band",
+         "rest": "30 s",
+         "note": null
+        },
+        {
+         "name": "Frog Stretch",
+         "slug": "frog-stretch",
+         "sets": 2,
+         "reps": "30 s",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "15 s",
+         "note": null
+        }
+       ],
+       "skillNotes": null
+      },
+      {
+       "title": "Day 2: Upper body",
+       "focus": "Pulling volume with shoulder-friendly pressing",
+       "warmup": [
+        {
+         "name": "Jump Rope",
+         "slug": "jump-rope",
+         "sets": 1,
+         "reps": null,
+         "seconds": 120,
+         "load": null,
+         "rest": null,
+         "note": "Raise: easy rhythm"
+        },
+        {
+         "name": "Inchworm",
+         "slug": "inchworm",
+         "sets": 1,
+         "reps": "5",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Raise and mobilize"
+        },
+        {
+         "name": "World's Greatest Stretch",
+         "slug": "worlds-greatest-stretch",
+         "sets": 1,
+         "reps": "4 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize"
+        },
+        {
+         "name": "Quadruped Thoracic Rotation",
+         "slug": "quadruped-thoracic-rotation",
+         "sets": 1,
+         "reps": "6 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize"
+        },
+        {
+         "name": "Arm Circles and Band Throwing Prep",
+         "slug": "arm-circles-and-band-throwing-prep",
+         "sets": 1,
+         "reps": null,
+         "seconds": 60,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize the throwing shoulder"
+        },
+        {
+         "name": "Band Pull-Apart",
+         "slug": "band-pull-apart",
+         "sets": 2,
+         "reps": "12",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Activate"
+        },
+        {
+         "name": "Band External Rotation",
+         "slug": "band-external-rotation",
+         "sets": 1,
+         "reps": "12 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Activate the rotator cuff"
+        },
+        {
+         "name": "Scapular Wall Slide",
+         "slug": "scapular-wall-slide",
+         "sets": 1,
+         "reps": "10",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Activate the shoulder blades"
+        },
+        {
+         "name": "Med Ball Chest Pass",
+         "slug": "med-ball-chest-pass",
+         "sets": 2,
+         "reps": "4",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Potentiate: light ball"
+        }
+       ],
+       "exercises": [
+        {
+         "name": "Lat Pulldown",
+         "slug": "lat-pulldown",
+         "sets": 3,
+         "reps": "10",
+         "seconds": null,
+         "load": "RPE 7",
+         "rest": "90 s",
+         "note": null
+        },
+        {
+         "name": "Dumbbell Bench Press",
+         "slug": "dumbbell-bench-press",
+         "sets": 3,
+         "reps": "10",
+         "seconds": null,
+         "load": "RPE 7",
+         "rest": "90 s",
+         "note": null
+        },
+        {
+         "name": "Seated Cable Row",
+         "slug": "seated-cable-row",
+         "sets": 3,
+         "reps": "10",
+         "seconds": null,
+         "load": "RPE 7",
+         "rest": "90 s",
+         "note": null
+        },
+        {
+         "name": "Landmine Press",
+         "slug": "landmine-press",
+         "sets": 3,
+         "reps": "8 each side",
+         "seconds": null,
+         "load": "RPE 7",
+         "rest": "90 s",
+         "note": null
+        },
+        {
+         "name": "Face Pull",
+         "slug": "face-pull",
+         "sets": 3,
+         "reps": "12",
+         "seconds": null,
+         "load": "Light",
+         "rest": "60 s",
+         "note": null
+        },
+        {
+         "name": "Pallof Press",
+         "slug": "pallof-press",
+         "sets": 3,
+         "reps": "8 each side",
+         "seconds": null,
+         "load": "RPE 6",
+         "rest": "45 s",
+         "note": null
+        }
+       ],
+       "care": [
+        {
+         "name": "90/90 Band External Rotation",
+         "slug": "90-90-band-external-rotation",
+         "sets": 2,
+         "reps": "12 each side",
+         "seconds": null,
+         "load": "Light band",
+         "rest": "45 s",
+         "note": null
+        },
+        {
+         "name": "Prone Y-Raise",
+         "slug": "prone-y-raise",
+         "sets": 2,
+         "reps": "10",
+         "seconds": null,
+         "load": "Bodyweight or very light",
+         "rest": "45 s",
+         "note": null
+        },
+        {
+         "name": "Sleeper Stretch",
+         "slug": "sleeper-stretch",
+         "sets": 2,
+         "reps": "30 s each side",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "15 s",
+         "note": null
+        }
+       ],
+       "skillNotes": null
+      },
+      {
+       "title": "Day 3: Full body and trunk",
+       "focus": "Single-leg work, pulling and rotation",
+       "warmup": [
+        {
+         "name": "Jump Rope",
+         "slug": "jump-rope",
+         "sets": 1,
+         "reps": null,
+         "seconds": 120,
+         "load": null,
+         "rest": null,
+         "note": "Raise: easy rhythm"
+        },
+        {
+         "name": "World's Greatest Stretch",
+         "slug": "worlds-greatest-stretch",
+         "sets": 1,
+         "reps": "4 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize"
+        },
+        {
+         "name": "Hip CARs",
+         "slug": "hip-cars",
+         "sets": 1,
+         "reps": "3 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize the hips for the eggbeater kick"
+        },
+        {
+         "name": "Adductor Rock Back",
+         "slug": "adductor-rock-back",
+         "sets": 1,
+         "reps": "8 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize the groin"
+        },
+        {
+         "name": "Glute Bridge",
+         "slug": "glute-bridge",
+         "sets": 2,
+         "reps": "10",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Activate"
+        },
+        {
+         "name": "Lateral Band Walk",
+         "slug": "lateral-band-walk",
+         "sets": 2,
+         "reps": "10 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Activate the hips"
+        },
+        {
+         "name": "Band Pull-Apart",
+         "slug": "band-pull-apart",
+         "sets": 2,
+         "reps": "12",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Activate"
+        },
+        {
+         "name": "Dead Bug",
+         "slug": "dead-bug",
+         "sets": 1,
+         "reps": "6 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Activate the trunk"
+        },
+        {
+         "name": "Squat Jump to Stick",
+         "slug": "squat-jump-to-stick",
+         "sets": 2,
+         "reps": "3",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Potentiate"
+        }
+       ],
+       "exercises": [
+        {
+         "name": "Reverse Lunge",
+         "slug": "reverse-lunge",
+         "sets": 3,
+         "reps": "8 each side",
+         "seconds": null,
+         "load": "Moderate dumbbells, 2-3 reps in reserve",
+         "rest": "90 s",
+         "note": null
+        },
+        {
+         "name": "Inverted Row",
+         "slug": "inverted-row",
+         "sets": 3,
+         "reps": "10",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "60 s",
+         "note": null
+        },
+        {
+         "name": "Cossack Squat",
+         "slug": "cossack-squat",
+         "sets": 3,
+         "reps": "6 each side",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "60 s",
+         "note": null
+        },
+        {
+         "name": "Push-Up",
+         "slug": "push-up",
+         "sets": 3,
+         "reps": "10",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "60 s",
+         "note": null
+        },
+        {
+         "name": "Cable Woodchop",
+         "slug": "cable-woodchop",
+         "sets": 3,
+         "reps": "10 each side",
+         "seconds": null,
+         "load": "RPE 6",
+         "rest": "60 s",
+         "note": null
+        },
+        {
+         "name": "Farmer's Carry",
+         "slug": "farmers-carry",
+         "sets": 3,
+         "reps": "30 m",
+         "seconds": null,
+         "load": "Moderate, tall posture",
+         "rest": "60 s",
+         "note": null
+        }
+       ],
+       "care": [
+        {
+         "name": "Side-Lying Dumbbell External Rotation",
+         "slug": "side-lying-dumbbell-external-rotation",
+         "sets": 2,
+         "reps": "12 each side",
+         "seconds": null,
+         "load": "Light dumbbell",
+         "rest": "45 s",
+         "note": null
+        },
+        {
+         "name": "Biering-Sorensen Hold",
+         "slug": "biering-sorensen-hold",
+         "sets": 2,
+         "reps": "20-30 s",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "45 s",
+         "note": null
+        },
+        {
+         "name": "Kneeling Hip Flexor Stretch",
+         "slug": "kneeling-hip-flexor-stretch",
+         "sets": 2,
+         "reps": "30 s each side",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "15 s",
+         "note": null
+        }
+       ],
+       "skillNotes": null
+      }
+     ]
+    },
+    {
+     "name": "Block 2: Basic strength",
+     "weeks": [
+      5,
+      6,
+      7,
+      8
+     ],
+     "lighterWeek": 8,
+     "lighterWeekNote": null,
+     "days": [
+      {
+       "title": "Day 1: Legs and hips",
+       "focus": "Heavier squat and hinge with a few jumps",
+       "warmup": [
+        {
+         "name": "Jump Rope",
+         "slug": "jump-rope",
+         "sets": 1,
+         "reps": null,
+         "seconds": 120,
+         "load": null,
+         "rest": null,
+         "note": "Raise: easy rhythm"
+        },
+        {
+         "name": "World's Greatest Stretch",
+         "slug": "worlds-greatest-stretch",
+         "sets": 1,
+         "reps": "4 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize"
+        },
+        {
+         "name": "Hip CARs",
+         "slug": "hip-cars",
+         "sets": 1,
+         "reps": "3 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize the hips for the eggbeater kick"
+        },
+        {
+         "name": "Adductor Rock Back",
+         "slug": "adductor-rock-back",
+         "sets": 1,
+         "reps": "8 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize the groin"
+        },
+        {
+         "name": "Glute Bridge",
+         "slug": "glute-bridge",
+         "sets": 2,
+         "reps": "10",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Activate"
+        },
+        {
+         "name": "Lateral Band Walk",
+         "slug": "lateral-band-walk",
+         "sets": 2,
+         "reps": "10 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Activate the hips"
+        },
+        {
+         "name": "Band Pull-Apart",
+         "slug": "band-pull-apart",
+         "sets": 2,
+         "reps": "12",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Activate"
+        },
+        {
+         "name": "Dead Bug",
+         "slug": "dead-bug",
+         "sets": 1,
+         "reps": "6 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Activate the trunk"
+        },
+        {
+         "name": "Squat Jump to Stick",
+         "slug": "squat-jump-to-stick",
+         "sets": 2,
+         "reps": "3",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Potentiate"
+        }
+       ],
+       "exercises": [
+        {
+         "name": "Squat Jump",
+         "slug": "squat-jump",
+         "sets": 3,
+         "reps": "4",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "90 s",
+         "note": "Jump as high as you can; land quietly"
+        },
+        {
+         "name": "Front Squat",
+         "slug": "front-squat",
+         "sets": 4,
+         "reps": "5",
+         "seconds": null,
+         "load": "Heavy, 2 reps in reserve",
+         "rest": "3 min",
+         "note": null
+        },
+        {
+         "name": "Hex Bar Deadlift",
+         "slug": "hex-bar-deadlift",
+         "sets": 4,
+         "reps": "5",
+         "seconds": null,
+         "load": "Heavy, 2 reps in reserve",
+         "rest": "3 min",
+         "note": null
+        },
+        {
+         "name": "Lateral Lunge",
+         "slug": "lateral-lunge",
+         "sets": 3,
+         "reps": "6 each side",
+         "seconds": null,
+         "load": "RPE 7",
+         "rest": "90 s",
+         "note": null
+        },
+        {
+         "name": "Copenhagen Plank",
+         "slug": "copenhagen-plank",
+         "sets": 3,
+         "reps": "15-20 s each side",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "45 s",
+         "note": null
+        }
+       ],
+       "care": [
+        {
+         "name": "Copenhagen Adduction (Short Lever)",
+         "slug": "copenhagen-adduction-short-lever",
+         "sets": 2,
+         "reps": "8 each side",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "45 s",
+         "note": null
+        },
+        {
+         "name": "Clamshell",
+         "slug": "clamshell",
+         "sets": 2,
+         "reps": "15 each side",
+         "seconds": null,
+         "load": "Light band",
+         "rest": "30 s",
+         "note": null
+        },
+        {
+         "name": "Frog Stretch",
+         "slug": "frog-stretch",
+         "sets": 2,
+         "reps": "30 s",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "15 s",
+         "note": null
+        }
+       ],
+       "skillNotes": null
+      },
+      {
+       "title": "Day 2: Upper body",
+       "focus": "Heavy pulling, pressing and rotation",
+       "warmup": [
+        {
+         "name": "Jump Rope",
+         "slug": "jump-rope",
+         "sets": 1,
+         "reps": null,
+         "seconds": 120,
+         "load": null,
+         "rest": null,
+         "note": "Raise: easy rhythm"
+        },
+        {
+         "name": "Inchworm",
+         "slug": "inchworm",
+         "sets": 1,
+         "reps": "5",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Raise and mobilize"
+        },
+        {
+         "name": "World's Greatest Stretch",
+         "slug": "worlds-greatest-stretch",
+         "sets": 1,
+         "reps": "4 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize"
+        },
+        {
+         "name": "Quadruped Thoracic Rotation",
+         "slug": "quadruped-thoracic-rotation",
+         "sets": 1,
+         "reps": "6 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize"
+        },
+        {
+         "name": "Arm Circles and Band Throwing Prep",
+         "slug": "arm-circles-and-band-throwing-prep",
+         "sets": 1,
+         "reps": null,
+         "seconds": 60,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize the throwing shoulder"
+        },
+        {
+         "name": "Band Pull-Apart",
+         "slug": "band-pull-apart",
+         "sets": 2,
+         "reps": "12",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Activate"
+        },
+        {
+         "name": "Band External Rotation",
+         "slug": "band-external-rotation",
+         "sets": 1,
+         "reps": "12 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Activate the rotator cuff"
+        },
+        {
+         "name": "Scapular Wall Slide",
+         "slug": "scapular-wall-slide",
+         "sets": 1,
+         "reps": "10",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Activate the shoulder blades"
+        },
+        {
+         "name": "Med Ball Chest Pass",
+         "slug": "med-ball-chest-pass",
+         "sets": 2,
+         "reps": "4",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Potentiate: light ball"
+        }
+       ],
+       "exercises": [
+        {
+         "name": "Medicine Ball Rotational Throw",
+         "slug": "medicine-ball-rotational-throw",
+         "sets": 3,
+         "reps": "4 each side",
+         "seconds": null,
+         "load": "Moderate ball, fast",
+         "rest": "90 s",
+         "note": null
+        },
+        {
+         "name": "Pull-Up",
+         "slug": "pull-up",
+         "sets": 4,
+         "reps": "5",
+         "seconds": null,
+         "load": "RPE 8",
+         "rest": "2 min",
+         "note": "Add load once 5 clean reps are easy"
+        },
+        {
+         "name": "Dumbbell Bench Press",
+         "slug": "dumbbell-bench-press",
+         "sets": 4,
+         "reps": "6",
+         "seconds": null,
+         "load": "RPE 7-8",
+         "rest": "2 min",
+         "note": null
+        },
+        {
+         "name": "Single-Arm Dumbbell Row",
+         "slug": "single-arm-dumbbell-row",
+         "sets": 3,
+         "reps": "6 each side",
+         "seconds": null,
+         "load": "Heavy, 2 reps in reserve",
+         "rest": "90 s",
+         "note": null
+        },
+        {
+         "name": "Single-Arm Landmine Press",
+         "slug": "single-arm-landmine-press",
+         "sets": 3,
+         "reps": "6 each side",
+         "seconds": null,
+         "load": "RPE 7-8",
+         "rest": "90 s",
+         "note": null
+        },
+        {
+         "name": "Landmine Rotation",
+         "slug": "landmine-rotation",
+         "sets": 3,
+         "reps": "6 each side",
+         "seconds": null,
+         "load": "RPE 7",
+         "rest": "60 s",
+         "note": null
+        }
+       ],
+       "care": [
+        {
+         "name": "90/90 Band External Rotation",
+         "slug": "90-90-band-external-rotation",
+         "sets": 2,
+         "reps": "12 each side",
+         "seconds": null,
+         "load": "Light band",
+         "rest": "45 s",
+         "note": null
+        },
+        {
+         "name": "Prone Y-Raise",
+         "slug": "prone-y-raise",
+         "sets": 2,
+         "reps": "10",
+         "seconds": null,
+         "load": "Bodyweight or very light",
+         "rest": "45 s",
+         "note": null
+        },
+        {
+         "name": "Sleeper Stretch",
+         "slug": "sleeper-stretch",
+         "sets": 2,
+         "reps": "30 s each side",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "15 s",
+         "note": null
+        }
+       ],
+       "skillNotes": null
+      },
+      {
+       "title": "Day 3: Full body and trunk",
+       "focus": "Single-leg strength, pulling and a strong trunk",
+       "warmup": [
+        {
+         "name": "Jump Rope",
+         "slug": "jump-rope",
+         "sets": 1,
+         "reps": null,
+         "seconds": 120,
+         "load": null,
+         "rest": null,
+         "note": "Raise: easy rhythm"
+        },
+        {
+         "name": "World's Greatest Stretch",
+         "slug": "worlds-greatest-stretch",
+         "sets": 1,
+         "reps": "4 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize"
+        },
+        {
+         "name": "Hip CARs",
+         "slug": "hip-cars",
+         "sets": 1,
+         "reps": "3 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize the hips for the eggbeater kick"
+        },
+        {
+         "name": "Adductor Rock Back",
+         "slug": "adductor-rock-back",
+         "sets": 1,
+         "reps": "8 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize the groin"
+        },
+        {
+         "name": "Glute Bridge",
+         "slug": "glute-bridge",
+         "sets": 2,
+         "reps": "10",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Activate"
+        },
+        {
+         "name": "Lateral Band Walk",
+         "slug": "lateral-band-walk",
+         "sets": 2,
+         "reps": "10 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Activate the hips"
+        },
+        {
+         "name": "Band Pull-Apart",
+         "slug": "band-pull-apart",
+         "sets": 2,
+         "reps": "12",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Activate"
+        },
+        {
+         "name": "Dead Bug",
+         "slug": "dead-bug",
+         "sets": 1,
+         "reps": "6 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Activate the trunk"
+        },
+        {
+         "name": "Squat Jump to Stick",
+         "slug": "squat-jump-to-stick",
+         "sets": 2,
+         "reps": "3",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Potentiate"
+        }
+       ],
+       "exercises": [
+        {
+         "name": "Bulgarian Split Squat",
+         "slug": "bulgarian-split-squat",
+         "sets": 3,
+         "reps": "6 each side",
+         "seconds": null,
+         "load": "RPE 7-8",
+         "rest": "2 min",
+         "note": null
+        },
+        {
+         "name": "Chin-Up",
+         "slug": "chin-up",
+         "sets": 3,
+         "reps": "6",
+         "seconds": null,
+         "load": "RPE 7-8",
+         "rest": "2 min",
+         "note": null
+        },
+        {
+         "name": "Romanian Deadlift",
+         "slug": "romanian-deadlift",
+         "sets": 3,
+         "reps": "6",
+         "seconds": null,
+         "load": "RPE 7-8",
+         "rest": "2 min",
+         "note": null
+        },
+        {
+         "name": "Dumbbell Pullover",
+         "slug": "dumbbell-pullover",
+         "sets": 3,
+         "reps": "8",
+         "seconds": null,
+         "load": "Moderate",
+         "rest": "60 s",
+         "note": null
+        },
+        {
+         "name": "Hanging Leg Raise",
+         "slug": "hanging-leg-raise",
+         "sets": 3,
+         "reps": "8",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "60 s",
+         "note": null
+        },
+        {
+         "name": "Suitcase Carry",
+         "slug": "suitcase-carry",
+         "sets": 3,
+         "reps": "25 m each side",
+         "seconds": null,
+         "load": "Heavy, stay level",
+         "rest": "60 s",
+         "note": null
+        }
+       ],
+       "care": [
+        {
+         "name": "Side-Lying Dumbbell External Rotation",
+         "slug": "side-lying-dumbbell-external-rotation",
+         "sets": 2,
+         "reps": "12 each side",
+         "seconds": null,
+         "load": "Light dumbbell",
+         "rest": "45 s",
+         "note": null
+        },
+        {
+         "name": "Biering-Sorensen Hold",
+         "slug": "biering-sorensen-hold",
+         "sets": 2,
+         "reps": "20-30 s",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "45 s",
+         "note": null
+        },
+        {
+         "name": "Kneeling Hip Flexor Stretch",
+         "slug": "kneeling-hip-flexor-stretch",
+         "sets": 2,
+         "reps": "30 s each side",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "15 s",
+         "note": null
+        }
+       ],
+       "skillNotes": null
+      }
+     ]
+    }
+   ],
+   "positionLayers": [],
+   "girlsTeam": null,
+   "postSeason": null
+  },
+  {
+   "name": "Water Polo Pre-Season",
+   "seasonPhase": "pre_season",
+   "weeks": 4,
+   "daysPerWeek": 3,
+   "audience": "For water polo players (Water Polo), field players and goalkeepers. Load a lift once the athlete can hold the weight and do the lift correctly and safely.",
+   "note": "Four weeks of strength and power before the season, done on land: heavy squats and pulls for 3-5 reps with full rest, jumps for the lift out of the water, and fast medicine ball throws for shooting power. Sessions are short because pool volume is climbing. Week 4 is lighter: drop one set and ease the load. Build throwing and shooting volume up step by step over these weeks rather than all at once.",
+   "positions": [],
+   "blocks": [
+    {
+     "name": "Pre-season: Strength and power",
+     "weeks": [
+      1,
+      2,
+      3,
+      4
+     ],
+     "lighterWeek": 4,
+     "lighterWeekNote": null,
+     "days": [
+      {
+       "title": "Day 1: Leg strength and jump",
+       "focus": "Heavy legs and vertical power",
+       "warmup": [
+        {
+         "name": "Jump Rope",
+         "slug": "jump-rope",
+         "sets": 1,
+         "reps": null,
+         "seconds": 120,
+         "load": null,
+         "rest": null,
+         "note": "Raise: easy rhythm"
+        },
+        {
+         "name": "World's Greatest Stretch",
+         "slug": "worlds-greatest-stretch",
+         "sets": 1,
+         "reps": "4 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize"
+        },
+        {
+         "name": "Hip CARs",
+         "slug": "hip-cars",
+         "sets": 1,
+         "reps": "3 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize the hips for the eggbeater kick"
+        },
+        {
+         "name": "Adductor Rock Back",
+         "slug": "adductor-rock-back",
+         "sets": 1,
+         "reps": "8 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize the groin"
+        },
+        {
+         "name": "Glute Bridge",
+         "slug": "glute-bridge",
+         "sets": 2,
+         "reps": "10",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Activate"
+        },
+        {
+         "name": "Lateral Band Walk",
+         "slug": "lateral-band-walk",
+         "sets": 2,
+         "reps": "10 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Activate the hips"
+        },
+        {
+         "name": "Band Pull-Apart",
+         "slug": "band-pull-apart",
+         "sets": 2,
+         "reps": "12",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Activate"
+        },
+        {
+         "name": "Dead Bug",
+         "slug": "dead-bug",
+         "sets": 1,
+         "reps": "6 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Activate the trunk"
+        },
+        {
+         "name": "Squat Jump to Stick",
+         "slug": "squat-jump-to-stick",
+         "sets": 2,
+         "reps": "3",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Potentiate"
+        }
+       ],
+       "exercises": [
+        {
+         "name": "Countermovement Jump",
+         "slug": "countermovement-jump",
+         "sets": 3,
+         "reps": "4",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "90 s",
+         "note": null
+        },
+        {
+         "name": "Front Squat",
+         "slug": "front-squat",
+         "sets": 4,
+         "reps": "3",
+         "seconds": null,
+         "load": "Heavy, 1-2 reps in reserve",
+         "rest": "3 min",
+         "note": null
+        },
+        {
+         "name": "Romanian Deadlift",
+         "slug": "romanian-deadlift",
+         "sets": 3,
+         "reps": "5",
+         "seconds": null,
+         "load": "RPE 8",
+         "rest": "2 min",
+         "note": null
+        },
+        {
+         "name": "Lateral Lunge",
+         "slug": "lateral-lunge",
+         "sets": 2,
+         "reps": "6 each side",
+         "seconds": null,
+         "load": "RPE 7",
+         "rest": "90 s",
+         "note": null
+        },
+        {
+         "name": "Copenhagen Plank",
+         "slug": "copenhagen-plank",
+         "sets": 2,
+         "reps": "20 s each side",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "45 s",
+         "note": null
+        }
+       ],
+       "care": [
+        {
+         "name": "Copenhagen Adduction (Short Lever)",
+         "slug": "copenhagen-adduction-short-lever",
+         "sets": 2,
+         "reps": "8 each side",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "45 s",
+         "note": null
+        },
+        {
+         "name": "Clamshell",
+         "slug": "clamshell",
+         "sets": 2,
+         "reps": "15 each side",
+         "seconds": null,
+         "load": "Light band",
+         "rest": "30 s",
+         "note": null
+        },
+        {
+         "name": "Frog Stretch",
+         "slug": "frog-stretch",
+         "sets": 2,
+         "reps": "30 s",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "15 s",
+         "note": null
+        }
+       ],
+       "skillNotes": null
+      },
+      {
+       "title": "Day 2: Upper strength and throw",
+       "focus": "Throwing power, then heavy pulling",
+       "warmup": [
+        {
+         "name": "Jump Rope",
+         "slug": "jump-rope",
+         "sets": 1,
+         "reps": null,
+         "seconds": 120,
+         "load": null,
+         "rest": null,
+         "note": "Raise: easy rhythm"
+        },
+        {
+         "name": "Inchworm",
+         "slug": "inchworm",
+         "sets": 1,
+         "reps": "5",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Raise and mobilize"
+        },
+        {
+         "name": "World's Greatest Stretch",
+         "slug": "worlds-greatest-stretch",
+         "sets": 1,
+         "reps": "4 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize"
+        },
+        {
+         "name": "Quadruped Thoracic Rotation",
+         "slug": "quadruped-thoracic-rotation",
+         "sets": 1,
+         "reps": "6 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize"
+        },
+        {
+         "name": "Arm Circles and Band Throwing Prep",
+         "slug": "arm-circles-and-band-throwing-prep",
+         "sets": 1,
+         "reps": null,
+         "seconds": 60,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize the throwing shoulder"
+        },
+        {
+         "name": "Band Pull-Apart",
+         "slug": "band-pull-apart",
+         "sets": 2,
+         "reps": "12",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Activate"
+        },
+        {
+         "name": "Band External Rotation",
+         "slug": "band-external-rotation",
+         "sets": 1,
+         "reps": "12 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Activate the rotator cuff"
+        },
+        {
+         "name": "Scapular Wall Slide",
+         "slug": "scapular-wall-slide",
+         "sets": 1,
+         "reps": "10",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Activate the shoulder blades"
+        },
+        {
+         "name": "Med Ball Chest Pass",
+         "slug": "med-ball-chest-pass",
+         "sets": 2,
+         "reps": "4",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Potentiate: light ball"
+        }
+       ],
+       "exercises": [
+        {
+         "name": "Med Ball Overhead Throw",
+         "slug": "med-ball-overhead-throw",
+         "sets": 3,
+         "reps": "4",
+         "seconds": null,
+         "load": "Light to moderate ball, fast",
+         "rest": "90 s",
+         "note": null
+        },
+        {
+         "name": "Pull-Up",
+         "slug": "pull-up",
+         "sets": 4,
+         "reps": "4",
+         "seconds": null,
+         "load": "Heavy, 1-2 reps in reserve",
+         "rest": "3 min",
+         "note": null
+        },
+        {
+         "name": "Dumbbell Bench Press",
+         "slug": "dumbbell-bench-press",
+         "sets": 3,
+         "reps": "5",
+         "seconds": null,
+         "load": "RPE 7-8",
+         "rest": "2 min",
+         "note": null
+        },
+        {
+         "name": "Single-Arm Dumbbell Row",
+         "slug": "single-arm-dumbbell-row",
+         "sets": 3,
+         "reps": "5 each side",
+         "seconds": null,
+         "load": "Heavy, 2 reps in reserve",
+         "rest": "2 min",
+         "note": null
+        },
+        {
+         "name": "Pallof Press",
+         "slug": "pallof-press",
+         "sets": 2,
+         "reps": "8 each side",
+         "seconds": null,
+         "load": "RPE 6",
+         "rest": "45 s",
+         "note": null
+        }
+       ],
+       "care": [
+        {
+         "name": "90/90 Band External Rotation",
+         "slug": "90-90-band-external-rotation",
+         "sets": 2,
+         "reps": "12 each side",
+         "seconds": null,
+         "load": "Light band",
+         "rest": "45 s",
+         "note": null
+        },
+        {
+         "name": "Prone Y-Raise",
+         "slug": "prone-y-raise",
+         "sets": 2,
+         "reps": "10",
+         "seconds": null,
+         "load": "Bodyweight or very light",
+         "rest": "45 s",
+         "note": null
+        },
+        {
+         "name": "Sleeper Stretch",
+         "slug": "sleeper-stretch",
+         "sets": 2,
+         "reps": "30 s each side",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "15 s",
+         "note": null
+        }
+       ],
+       "skillNotes": null
+      },
+      {
+       "title": "Day 3: Power and rotation",
+       "focus": "Fast, low-volume full-body work",
+       "warmup": [
+        {
+         "name": "Jump Rope",
+         "slug": "jump-rope",
+         "sets": 1,
+         "reps": null,
+         "seconds": 120,
+         "load": null,
+         "rest": null,
+         "note": "Raise: easy rhythm"
+        },
+        {
+         "name": "World's Greatest Stretch",
+         "slug": "worlds-greatest-stretch",
+         "sets": 1,
+         "reps": "4 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize"
+        },
+        {
+         "name": "Hip CARs",
+         "slug": "hip-cars",
+         "sets": 1,
+         "reps": "3 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize the hips for the eggbeater kick"
+        },
+        {
+         "name": "Adductor Rock Back",
+         "slug": "adductor-rock-back",
+         "sets": 1,
+         "reps": "8 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize the groin"
+        },
+        {
+         "name": "Glute Bridge",
+         "slug": "glute-bridge",
+         "sets": 2,
+         "reps": "10",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Activate"
+        },
+        {
+         "name": "Lateral Band Walk",
+         "slug": "lateral-band-walk",
+         "sets": 2,
+         "reps": "10 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Activate the hips"
+        },
+        {
+         "name": "Band Pull-Apart",
+         "slug": "band-pull-apart",
+         "sets": 2,
+         "reps": "12",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Activate"
+        },
+        {
+         "name": "Dead Bug",
+         "slug": "dead-bug",
+         "sets": 1,
+         "reps": "6 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Activate the trunk"
+        },
+        {
+         "name": "Squat Jump to Stick",
+         "slug": "squat-jump-to-stick",
+         "sets": 2,
+         "reps": "3",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Potentiate"
+        }
+       ],
+       "exercises": [
+        {
+         "name": "Medicine Ball Rotational Throw",
+         "slug": "medicine-ball-rotational-throw",
+         "sets": 4,
+         "reps": "3 each side",
+         "seconds": null,
+         "load": "Moderate ball, as fast as possible",
+         "rest": "90 s",
+         "note": null
+        },
+        {
+         "name": "Kettlebell Swing",
+         "slug": "kettlebell-swing",
+         "sets": 3,
+         "reps": "8",
+         "seconds": null,
+         "load": "Moderate, snap the hips",
+         "rest": "90 s",
+         "note": null
+        },
+        {
+         "name": "Hex Bar Deadlift",
+         "slug": "hex-bar-deadlift",
+         "sets": 3,
+         "reps": "3",
+         "seconds": null,
+         "load": "Heavy, 2 reps in reserve",
+         "rest": "3 min",
+         "note": null
+        },
+        {
+         "name": "Single-Arm Landmine Press",
+         "slug": "single-arm-landmine-press",
+         "sets": 3,
+         "reps": "5 each side",
+         "seconds": null,
+         "load": "RPE 7-8",
+         "rest": "90 s",
+         "note": null
+        },
+        {
+         "name": "Hollow Body Hold",
+         "slug": "hollow-body-hold",
+         "sets": 3,
+         "reps": "20-30 s",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "45 s",
+         "note": null
+        }
+       ],
+       "care": [
+        {
+         "name": "Side-Lying Dumbbell External Rotation",
+         "slug": "side-lying-dumbbell-external-rotation",
+         "sets": 2,
+         "reps": "12 each side",
+         "seconds": null,
+         "load": "Light dumbbell",
+         "rest": "45 s",
+         "note": null
+        },
+        {
+         "name": "Biering-Sorensen Hold",
+         "slug": "biering-sorensen-hold",
+         "sets": 2,
+         "reps": "20-30 s",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "45 s",
+         "note": null
+        },
+        {
+         "name": "Kneeling Hip Flexor Stretch",
+         "slug": "kneeling-hip-flexor-stretch",
+         "sets": 2,
+         "reps": "30 s each side",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "15 s",
+         "note": null
+        }
+       ],
+       "skillNotes": null
+      }
+     ]
+    }
+   ],
+   "positionLayers": [],
+   "girlsTeam": null,
+   "postSeason": null
+  },
+  {
+   "name": "Water Polo In-Season",
+   "seasonPhase": "in_season",
+   "weeks": 4,
+   "daysPerWeek": 2,
+   "audience": "For water polo players (Water Polo), field players and goalkeepers. Load a lift once the athlete can hold the weight and do the lift correctly and safely.",
+   "note": "A 4-week maintenance block that repeats all season, done on land. Two short sessions a week keep leg, pulling and shoulder strength while the pool takes most of the load. Put the heavy day 48-72 hours before a game, and keep the second day at least 48 hours from the next game. Week 4 is lighter: drop one set and ease the load, then start week 1 again. Tournament weekends: lift heavy early in the week and skip Day 2.",
+   "positions": [],
+   "blocks": [
+    {
+     "name": "In-season: Maintenance",
+     "weeks": [
+      1,
+      2,
+      3,
+      4
+     ],
+     "lighterWeek": 4,
+     "lighterWeekNote": null,
+     "days": [
+      {
+       "title": "Day 1: Heavy (48-72 h before a game)",
+       "focus": "Keep strength with a few heavy sets",
+       "warmup": [
+        {
+         "name": "Jump Rope",
+         "slug": "jump-rope",
+         "sets": 1,
+         "reps": null,
+         "seconds": 120,
+         "load": null,
+         "rest": null,
+         "note": "Raise: easy rhythm"
+        },
+        {
+         "name": "World's Greatest Stretch",
+         "slug": "worlds-greatest-stretch",
+         "sets": 1,
+         "reps": "4 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize"
+        },
+        {
+         "name": "Hip CARs",
+         "slug": "hip-cars",
+         "sets": 1,
+         "reps": "3 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize the hips for the eggbeater kick"
+        },
+        {
+         "name": "Adductor Rock Back",
+         "slug": "adductor-rock-back",
+         "sets": 1,
+         "reps": "8 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize the groin"
+        },
+        {
+         "name": "Glute Bridge",
+         "slug": "glute-bridge",
+         "sets": 2,
+         "reps": "10",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Activate"
+        },
+        {
+         "name": "Lateral Band Walk",
+         "slug": "lateral-band-walk",
+         "sets": 2,
+         "reps": "10 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Activate the hips"
+        },
+        {
+         "name": "Band Pull-Apart",
+         "slug": "band-pull-apart",
+         "sets": 2,
+         "reps": "12",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Activate"
+        },
+        {
+         "name": "Dead Bug",
+         "slug": "dead-bug",
+         "sets": 1,
+         "reps": "6 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Activate the trunk"
+        },
+        {
+         "name": "Squat Jump to Stick",
+         "slug": "squat-jump-to-stick",
+         "sets": 2,
+         "reps": "3",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Potentiate"
+        }
+       ],
+       "exercises": [
+        {
+         "name": "Front Squat",
+         "slug": "front-squat",
+         "sets": 3,
+         "reps": "3",
+         "seconds": null,
+         "load": "Heavy, 2 reps in reserve",
+         "rest": "3 min",
+         "note": null
+        },
+        {
+         "name": "Pull-Up",
+         "slug": "pull-up",
+         "sets": 3,
+         "reps": "4",
+         "seconds": null,
+         "load": "Heavy, 2 reps in reserve",
+         "rest": "3 min",
+         "note": null
+        },
+        {
+         "name": "Dumbbell Bench Press",
+         "slug": "dumbbell-bench-press",
+         "sets": 2,
+         "reps": "5",
+         "seconds": null,
+         "load": "RPE 7",
+         "rest": "2 min",
+         "note": null
+        },
+        {
+         "name": "Copenhagen Plank",
+         "slug": "copenhagen-plank",
+         "sets": 2,
+         "reps": "15-20 s each side",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "45 s",
+         "note": null
+        }
+       ],
+       "care": [
+        {
+         "name": "90/90 Band External Rotation",
+         "slug": "90-90-band-external-rotation",
+         "sets": 2,
+         "reps": "12 each side",
+         "seconds": null,
+         "load": "Light band",
+         "rest": "45 s",
+         "note": null
+        },
+        {
+         "name": "Prone Y-Raise",
+         "slug": "prone-y-raise",
+         "sets": 2,
+         "reps": "10",
+         "seconds": null,
+         "load": "Bodyweight or very light",
+         "rest": "45 s",
+         "note": null
+        },
+        {
+         "name": "Sleeper Stretch",
+         "slug": "sleeper-stretch",
+         "sets": 2,
+         "reps": "30 s each side",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "15 s",
+         "note": null
+        }
+       ],
+       "skillNotes": null
+      },
+      {
+       "title": "Day 2: Light and fast",
+       "focus": "Short session; leave the gym fresh",
+       "warmup": [
+        {
+         "name": "Jump Rope",
+         "slug": "jump-rope",
+         "sets": 1,
+         "reps": null,
+         "seconds": 120,
+         "load": null,
+         "rest": null,
+         "note": "Raise: easy rhythm"
+        },
+        {
+         "name": "Inchworm",
+         "slug": "inchworm",
+         "sets": 1,
+         "reps": "5",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Raise and mobilize"
+        },
+        {
+         "name": "World's Greatest Stretch",
+         "slug": "worlds-greatest-stretch",
+         "sets": 1,
+         "reps": "4 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize"
+        },
+        {
+         "name": "Quadruped Thoracic Rotation",
+         "slug": "quadruped-thoracic-rotation",
+         "sets": 1,
+         "reps": "6 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize"
+        },
+        {
+         "name": "Arm Circles and Band Throwing Prep",
+         "slug": "arm-circles-and-band-throwing-prep",
+         "sets": 1,
+         "reps": null,
+         "seconds": 60,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize the throwing shoulder"
+        },
+        {
+         "name": "Band Pull-Apart",
+         "slug": "band-pull-apart",
+         "sets": 2,
+         "reps": "12",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Activate"
+        },
+        {
+         "name": "Band External Rotation",
+         "slug": "band-external-rotation",
+         "sets": 1,
+         "reps": "12 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Activate the rotator cuff"
+        },
+        {
+         "name": "Scapular Wall Slide",
+         "slug": "scapular-wall-slide",
+         "sets": 1,
+         "reps": "10",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Activate the shoulder blades"
+        },
+        {
+         "name": "Med Ball Chest Pass",
+         "slug": "med-ball-chest-pass",
+         "sets": 2,
+         "reps": "4",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Potentiate: light ball"
+        }
+       ],
+       "exercises": [
+        {
+         "name": "Medicine Ball Rotational Throw",
+         "slug": "medicine-ball-rotational-throw",
+         "sets": 3,
+         "reps": "3 each side",
+         "seconds": null,
+         "load": "Light ball, fast",
+         "rest": "90 s",
+         "note": null
+        },
+        {
+         "name": "Squat Jump",
+         "slug": "squat-jump",
+         "sets": 2,
+         "reps": "3",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "90 s",
+         "note": null
+        },
+        {
+         "name": "Single-Arm Dumbbell Row",
+         "slug": "single-arm-dumbbell-row",
+         "sets": 2,
+         "reps": "6 each side",
+         "seconds": null,
+         "load": "RPE 7",
+         "rest": "90 s",
+         "note": null
+        },
+        {
+         "name": "Single-Arm Landmine Press",
+         "slug": "single-arm-landmine-press",
+         "sets": 2,
+         "reps": "5 each side",
+         "seconds": null,
+         "load": "RPE 7",
+         "rest": "90 s",
+         "note": null
+        },
+        {
+         "name": "Pallof Press",
+         "slug": "pallof-press",
+         "sets": 2,
+         "reps": "8 each side",
+         "seconds": null,
+         "load": "RPE 6",
+         "rest": "45 s",
+         "note": null
+        }
+       ],
+       "care": [
+        {
+         "name": "Copenhagen Adduction (Short Lever)",
+         "slug": "copenhagen-adduction-short-lever",
+         "sets": 2,
+         "reps": "8 each side",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "45 s",
+         "note": null
+        },
+        {
+         "name": "Clamshell",
+         "slug": "clamshell",
+         "sets": 2,
+         "reps": "15 each side",
+         "seconds": null,
+         "load": "Light band",
+         "rest": "30 s",
+         "note": null
+        },
+        {
+         "name": "Frog Stretch",
+         "slug": "frog-stretch",
+         "sets": 2,
+         "reps": "30 s",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "15 s",
+         "note": null
+        }
+       ],
+       "skillNotes": null
+      }
+     ]
+    }
+   ],
+   "positionLayers": [],
+   "girlsTeam": null,
+   "postSeason": null
+  },
+  {
+   "name": "Water Polo Post-Season",
+   "seasonPhase": "post_season",
+   "weeks": 3,
+   "daysPerWeek": 2,
+   "audience": "For athletes finishing a water polo season (Water Polo).",
+   "note": "Active rest, not a lifting program. Three weeks to let the body and the schedule recover. Start the Water Polo Off-Season program after this.",
+   "positions": [],
+   "blocks": [],
+   "positionLayers": [],
+   "girlsTeam": null,
+   "postSeason": {
+    "guidance": [
+     "Take 3 weeks off structured water polo training, and give the throwing shoulder a rest from shooting. Play other sports or games for fun: basketball, soccer, cycling, hiking.",
+     "Move every day in an easy way. If you swim, keep it easy enough to hold a conversation at the wall.",
+     "The two sessions below are optional, 1-2 times a week, at an easy effort (RPE 5). Skip one if you feel tired.",
+     "Sleep and eat well; this is when the season's wear settles down.",
+     "If an athlete is coming back from an injury, a clinician decides when to start and when to move on.",
+     "Start the Water Polo Off-Season program after this, in the week after week 3."
+    ],
+    "optionalSessions": [
+     {
+      "title": "Session A: Easy full body",
+      "focus": "Light movement to stay active; finish feeling fresher than you started",
+      "warmup": [
+       {
+        "name": "Jump Rope",
+        "slug": "jump-rope",
+        "sets": 1,
+        "reps": null,
+        "seconds": 120,
+        "load": null,
+        "rest": null,
+        "note": "Raise: easy rhythm"
+       },
+       {
+        "name": "Inchworm",
+        "slug": "inchworm",
+        "sets": 1,
+        "reps": "5",
+        "seconds": null,
+        "load": null,
+        "rest": null,
+        "note": "Raise and mobilize"
+       },
+       {
+        "name": "World's Greatest Stretch",
+        "slug": "worlds-greatest-stretch",
+        "sets": 1,
+        "reps": "4 each side",
+        "seconds": null,
+        "load": null,
+        "rest": null,
+        "note": "Mobilize"
+       },
+       {
+        "name": "Quadruped Thoracic Rotation",
+        "slug": "quadruped-thoracic-rotation",
+        "sets": 1,
+        "reps": "6 each side",
+        "seconds": null,
+        "load": null,
+        "rest": null,
+        "note": "Mobilize"
+       },
+       {
+        "name": "Arm Circles and Band Throwing Prep",
+        "slug": "arm-circles-and-band-throwing-prep",
+        "sets": 1,
+        "reps": null,
+        "seconds": 60,
+        "load": null,
+        "rest": null,
+        "note": "Mobilize the throwing shoulder"
+       },
+       {
+        "name": "Band Pull-Apart",
+        "slug": "band-pull-apart",
+        "sets": 2,
+        "reps": "12",
+        "seconds": null,
+        "load": null,
+        "rest": null,
+        "note": "Activate"
+       },
+       {
+        "name": "Band External Rotation",
+        "slug": "band-external-rotation",
+        "sets": 1,
+        "reps": "12 each side",
+        "seconds": null,
+        "load": null,
+        "rest": null,
+        "note": "Activate the rotator cuff"
+       },
+       {
+        "name": "Scapular Wall Slide",
+        "slug": "scapular-wall-slide",
+        "sets": 1,
+        "reps": "10",
+        "seconds": null,
+        "load": null,
+        "rest": null,
+        "note": "Activate the shoulder blades"
+       }
+      ],
+      "exercises": [
+       {
+        "name": "Goblet Squat",
+        "slug": "goblet-squat",
+        "sets": 2,
+        "reps": "10",
+        "seconds": null,
+        "load": "RPE 5",
+        "rest": "60 s",
+        "note": null
+       },
+       {
+        "name": "Push-Up",
+        "slug": "push-up",
+        "sets": 2,
+        "reps": "10",
+        "seconds": null,
+        "load": "Bodyweight",
+        "rest": "60 s",
+        "note": null
+       },
+       {
+        "name": "Inverted Row",
+        "slug": "inverted-row",
+        "sets": 2,
+        "reps": "10",
+        "seconds": null,
+        "load": "Bodyweight",
+        "rest": "60 s",
+        "note": null
+       },
+       {
+        "name": "Dumbbell Romanian Deadlift",
+        "slug": "dumbbell-romanian-deadlift",
+        "sets": 2,
+        "reps": "10",
+        "seconds": null,
+        "load": "RPE 5",
+        "rest": "60 s",
+        "note": null
+       },
+       {
+        "name": "Dead Bug",
+        "slug": "dead-bug",
+        "sets": 2,
+        "reps": "6 each side",
+        "seconds": null,
+        "load": "Bodyweight",
+        "rest": "30 s",
+        "note": null
+       }
+      ],
+      "care": [
+       {
+        "name": "90/90 Band External Rotation",
+        "slug": "90-90-band-external-rotation",
+        "sets": 2,
+        "reps": "12 each side",
+        "seconds": null,
+        "load": "Light band",
+        "rest": "45 s",
+        "note": null
+       },
+       {
+        "name": "Frog Stretch",
+        "slug": "frog-stretch",
+        "sets": 2,
+        "reps": "30 s",
+        "seconds": null,
+        "load": "Bodyweight",
+        "rest": "15 s",
+        "note": null
+       }
+      ],
+      "skillNotes": null
+     },
+     {
+      "title": "Session B: Easy full body",
+      "focus": "Light movement and mobility, different patterns from Session A",
+      "warmup": [
+       {
+        "name": "Jump Rope",
+        "slug": "jump-rope",
+        "sets": 1,
+        "reps": null,
+        "seconds": 120,
+        "load": null,
+        "rest": null,
+        "note": "Raise: easy rhythm"
+       },
+       {
+        "name": "Inchworm",
+        "slug": "inchworm",
+        "sets": 1,
+        "reps": "5",
+        "seconds": null,
+        "load": null,
+        "rest": null,
+        "note": "Raise and mobilize"
+       },
+       {
+        "name": "World's Greatest Stretch",
+        "slug": "worlds-greatest-stretch",
+        "sets": 1,
+        "reps": "4 each side",
+        "seconds": null,
+        "load": null,
+        "rest": null,
+        "note": "Mobilize"
+       },
+       {
+        "name": "Quadruped Thoracic Rotation",
+        "slug": "quadruped-thoracic-rotation",
+        "sets": 1,
+        "reps": "6 each side",
+        "seconds": null,
+        "load": null,
+        "rest": null,
+        "note": "Mobilize"
+       },
+       {
+        "name": "Arm Circles and Band Throwing Prep",
+        "slug": "arm-circles-and-band-throwing-prep",
+        "sets": 1,
+        "reps": null,
+        "seconds": 60,
+        "load": null,
+        "rest": null,
+        "note": "Mobilize the throwing shoulder"
+       },
+       {
+        "name": "Band Pull-Apart",
+        "slug": "band-pull-apart",
+        "sets": 2,
+        "reps": "12",
+        "seconds": null,
+        "load": null,
+        "rest": null,
+        "note": "Activate"
+       },
+       {
+        "name": "Band External Rotation",
+        "slug": "band-external-rotation",
+        "sets": 1,
+        "reps": "12 each side",
+        "seconds": null,
+        "load": null,
+        "rest": null,
+        "note": "Activate the rotator cuff"
+       },
+       {
+        "name": "Scapular Wall Slide",
+        "slug": "scapular-wall-slide",
+        "sets": 1,
+        "reps": "10",
+        "seconds": null,
+        "load": null,
+        "rest": null,
+        "note": "Activate the shoulder blades"
+       }
+      ],
+      "exercises": [
+       {
+        "name": "Reverse Lunge",
+        "slug": "reverse-lunge",
+        "sets": 2,
+        "reps": "8 each side",
+        "seconds": null,
+        "load": "Bodyweight",
+        "rest": "60 s",
+        "note": null
+       },
+       {
+        "name": "Single-Arm Dumbbell Row",
+        "slug": "single-arm-dumbbell-row",
+        "sets": 2,
+        "reps": "10 each side",
+        "seconds": null,
+        "load": "RPE 5",
+        "rest": "60 s",
+        "note": null
+       },
+       {
+        "name": "Glute Bridge",
+        "slug": "glute-bridge",
+        "sets": 2,
+        "reps": "12",
+        "seconds": null,
+        "load": "Bodyweight",
+        "rest": "45 s",
+        "note": null
+       },
+       {
+        "name": "Side Plank",
+        "slug": "side-plank",
+        "sets": 2,
+        "reps": "20 s each side",
+        "seconds": null,
+        "load": "Bodyweight",
+        "rest": "30 s",
+        "note": null
+       }
+      ],
+      "care": [
+       {
+        "name": "Prone Y-Raise",
+        "slug": "prone-y-raise",
+        "sets": 2,
+        "reps": "10",
+        "seconds": null,
+        "load": "Bodyweight",
+        "rest": "45 s",
+        "note": null
+       },
+       {
+        "name": "Clamshell",
+        "slug": "clamshell",
+        "sets": 2,
+        "reps": "15 each side",
+        "seconds": null,
+        "load": "Light band",
+        "rest": "30 s",
+        "note": null
+       }
+      ],
+      "skillNotes": null
+     }
+    ]
+   }
+  },
+  {
+   "name": "Water Polo Game-Day Warm-Up",
+   "seasonPhase": null,
+   "weeks": 1,
+   "daysPerWeek": null,
+   "audience": "For Water Polo athletes (Water Polo), on competition day.",
+   "note": "Game day, done on land on the pool deck before getting in. Time the deck warm-up to finish as the team enters the water for its swim and passing warm-up. Warm-up benefits fade within minutes of sitting still: stay moving and covered, and players coming off the bench or waiting through a long break use the re-warm-up. Order is RAMP: raise (easy movement), activate and mobilize (dynamic only; no static hold over 30 seconds), then potentiate (build toward the first sprint and shot).",
+   "positions": [],
+   "blocks": [
+    {
+     "name": "Game day",
+     "weeks": [
+      1
+     ],
+     "lighterWeek": null,
+     "lighterWeekNote": null,
+     "days": [
+      {
+       "title": "Pre-game warm-up",
+       "focus": "About 12-15 minutes on the deck, finishing as the team gets in the water.",
+       "warmup": [
+        {
+         "name": "Jump Rope",
+         "slug": "jump-rope",
+         "sets": 1,
+         "reps": null,
+         "seconds": 180,
+         "load": null,
+         "rest": null,
+         "note": "Easy rhythm; or an easy jog where the deck is dry and clear."
+        },
+        {
+         "name": "Arm Circles and Band Throwing Prep",
+         "slug": "arm-circles-and-band-throwing-prep",
+         "sets": 1,
+         "reps": "10 each way",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Shoulder CARs",
+         "slug": "shoulder-cars",
+         "sets": 1,
+         "reps": "3 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "World's Greatest Stretch",
+         "slug": "worlds-greatest-stretch",
+         "sets": 1,
+         "reps": "3 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Quadruped Thoracic Rotation",
+         "slug": "quadruped-thoracic-rotation",
+         "sets": 1,
+         "reps": "5 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Hip CARs",
+         "slug": "hip-cars",
+         "sets": 1,
+         "reps": "3 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Adductor Rock Back",
+         "slug": "adductor-rock-back",
+         "sets": 1,
+         "reps": "8 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Leg Swings (Front-Back and Side)",
+         "slug": "leg-swings-front-back-and-side",
+         "sets": 1,
+         "reps": "8 each way, each leg",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Band Pull-Apart",
+         "slug": "band-pull-apart",
+         "sets": 2,
+         "reps": "12",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Band External Rotation",
+         "slug": "band-external-rotation",
+         "sets": 1,
+         "reps": "12 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Band Internal Rotation",
+         "slug": "band-internal-rotation",
+         "sets": 1,
+         "reps": "12 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Glute Bridge",
+         "slug": "glute-bridge",
+         "sets": 1,
+         "reps": "10",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Squat Jump",
+         "slug": "squat-jump",
+         "sets": 1,
+         "reps": "3",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Med Ball Chest Pass",
+         "slug": "med-ball-chest-pass",
+         "sets": 1,
+         "reps": "5",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Light ball; or a firm pass with a partner."
+        }
+       ],
+       "exercises": [],
+       "care": [],
+       "skillNotes": "Then get in the water: easy swimming, eggbeater and leg work, passing that builds in distance and speed, and a few shots at game speed."
+      },
+      {
+       "title": "Re-warm-up (off the bench or a long break)",
+       "focus": "3-5 minutes on the deck, in the last part of the break.",
+       "warmup": [
+        {
+         "name": "Jump Rope",
+         "slug": "jump-rope",
+         "sets": 1,
+         "reps": null,
+         "seconds": 60,
+         "load": null,
+         "rest": null,
+         "note": "Easy; or march in place where there is no room."
+        },
+        {
+         "name": "Arm Circles and Band Throwing Prep",
+         "slug": "arm-circles-and-band-throwing-prep",
+         "sets": 1,
+         "reps": "6 each way",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Band External Rotation",
+         "slug": "band-external-rotation",
+         "sets": 1,
+         "reps": "10 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Hip CARs",
+         "slug": "hip-cars",
+         "sets": 1,
+         "reps": "2 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Squat Jump",
+         "slug": "squat-jump",
+         "sets": 1,
+         "reps": "3",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        }
+       ],
+       "exercises": [],
+       "care": [],
+       "skillNotes": null
+      }
+     ]
+    }
+   ],
+   "positionLayers": [],
+   "girlsTeam": null,
+   "postSeason": null
+  }
+ ],
+ "faq": [
+  {
+   "question": "How many days a week should water polo players lift in the off-season?",
+   "answer": "Forge's Water Polo Off-Season program runs 8 weeks at 3 days a week. Eight weeks in two 4-week blocks, all done on land in a weight room. Block 1 builds muscle and work capacity (moderate loads, 8-12 reps); block 2 builds basic strength with heavier sets of 4-6. Leg and hip work supports the eggbeater kick and the drive out of the water, pulling and trunk work supports swimming and wrestling for position, and pressing stays landmine and dumbbell based for the throwing shoulder. Weeks 4 and 8 are lighter: drop one set from every exercise and use a little less load. Every day ends with rotator cuff, groin or back care."
+  },
+  {
+   "question": "What does water polo pre-season strength training look like?",
+   "answer": "Forge's Water Polo Pre-Season program runs 4 weeks at 3 days a week. Four weeks of strength and power before the season, done on land: heavy squats and pulls for 3-5 reps with full rest, jumps for the lift out of the water, and fast medicine ball throws for shooting power. Sessions are short because pool volume is climbing. Week 4 is lighter: drop one set and ease the load. Build throwing and shooting volume up step by step over these weeks rather than all at once."
+  },
+  {
+   "question": "Should water polo players lift during the season?",
+   "answer": "Yes. Forge's Water Polo In-Season program keeps 2 sessions a week. A 4-week maintenance block that repeats all season, done on land. Two short sessions a week keep leg, pulling and shoulder strength while the pool takes most of the load. Put the heavy day 48-72 hours before a game, and keep the second day at least 48 hours from the next game. Week 4 is lighter: drop one set and ease the load, then start week 1 again. Tournament weekends: lift heavy early in the week and skip Day 2."
+  },
+  {
+   "question": "What should water polo players do after the season?",
+   "answer": "Active rest, not a lifting program. Three weeks to let the body and the schedule recover. Start the Water Polo Off-Season program after this. Take 3 weeks off structured water polo training, and give the throwing shoulder a rest from shooting. Play other sports or games for fun: basketball, soccer, cycling, hiking."
+  },
+  {
+   "question": "How should water polo players warm up before a game?",
+   "answer": "Game day, done on land on the pool deck before getting in. Time the deck warm-up to finish as the team enters the water for its swim and passing warm-up. Warm-up benefits fade within minutes of sitting still: stay moving and covered, and players coming off the bench or waiting through a long break use the re-warm-up. Order is RAMP: raise (easy movement), activate and mobilize (dynamic only; no static hold over 30 seconds), then potentiate (build toward the first sprint and shot)."
+  }
+ ],
+ "research": []
+}

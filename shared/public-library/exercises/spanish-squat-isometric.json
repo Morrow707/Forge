@@ -45,6 +45,72 @@
    "seconds": null,
    "load": "Bodyweight",
    "rest": "60 s"
+  },
+  {
+   "sportSlug": "skiing-and-snowboarding",
+   "program": "Skiing and Snowboarding Off-Season",
+   "seasonPhase": "off_season",
+   "part": "care",
+   "sets": 3,
+   "reps": "30 s",
+   "seconds": null,
+   "load": "Bodyweight",
+   "rest": "45 s"
+  },
+  {
+   "sportSlug": "skiing-and-snowboarding",
+   "program": "Skiing and Snowboarding Pre-Season",
+   "seasonPhase": "pre_season",
+   "part": "care",
+   "sets": 3,
+   "reps": "30 s",
+   "seconds": null,
+   "load": "Bodyweight",
+   "rest": "45 s"
+  },
+  {
+   "sportSlug": "skiing-and-snowboarding",
+   "program": "Skiing and Snowboarding In-Season",
+   "seasonPhase": "in_season",
+   "part": "care",
+   "sets": 3,
+   "reps": "30 s",
+   "seconds": null,
+   "load": "Bodyweight",
+   "rest": "45 s"
+  },
+  {
+   "sportSlug": "fencing",
+   "program": "Fencing Off-Season",
+   "seasonPhase": "off_season",
+   "part": "care",
+   "sets": 2,
+   "reps": "30 s",
+   "seconds": null,
+   "load": "Band",
+   "rest": "45 s"
+  },
+  {
+   "sportSlug": "fencing",
+   "program": "Fencing Pre-Season",
+   "seasonPhase": "pre_season",
+   "part": "care",
+   "sets": 2,
+   "reps": "30 s",
+   "seconds": null,
+   "load": "Band",
+   "rest": "45 s"
+  },
+  {
+   "sportSlug": "fencing",
+   "program": "Fencing In-Season",
+   "seasonPhase": "in_season",
+   "part": "care",
+   "sets": 2,
+   "reps": "30 s",
+   "seconds": null,
+   "load": "Band",
+   "rest": "45 s"
   }
  ],
  "swaps": []

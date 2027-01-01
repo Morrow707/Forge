@@ -1,0 +1,2720 @@
+{
+ "slug": "gymnastics-and-acrobatics",
+ "name": "Gymnastics and Acrobatics",
+ "seasonProgramSports": [
+  "Gymnastics and Acrobatics"
+ ],
+ "athletes": "gymnasts and acrobats",
+ "versionsBy": "position",
+ "competition": "meet",
+ "programs": [
+  {
+   "name": "Gymnastics and Acrobatics Off-Season",
+   "seasonPhase": "off_season",
+   "weeks": 8,
+   "daysPerWeek": 3,
+   "audience": "For gymnasts, acrobatics and tumbling athletes, and divers. Load a lift once the athlete can hold the weight and do the lift correctly and safely. Sports covered: Gymnastics, Acrobatics & Tumbling, Diving.",
+   "note": "Eight weeks in two 4-week blocks, three days a week beside skill training. Block 1 builds muscle and work capacity with moderate loads for 8-12 reps; block 2 builds basic strength with heavier loads for 4-6 reps. Weeks 4 and 8 are lighter. The work centers on what tumbling, vaulting and takeoffs ask for: strong legs that can absorb a landing, overhead and support strength for the shoulders, and a trunk that holds its shape. Every day ends with wrist, ankle, shoulder or back care.",
+   "positions": [],
+   "blocks": [
+    {
+     "name": "Block 1: Muscle and work capacity",
+     "weeks": [
+      1,
+      2,
+      3,
+      4
+     ],
+     "lighterWeek": 4,
+     "lighterWeekNote": "Lighter week: drop one set from every exercise and take a little weight off the bar.",
+     "days": [
+      {
+       "title": "Day 1: Lower",
+       "focus": "Leg strength and landing control",
+       "warmup": [
+        {
+         "name": "Jump Rope",
+         "slug": "jump-rope",
+         "sets": 1,
+         "reps": null,
+         "seconds": 120,
+         "load": null,
+         "rest": null,
+         "note": "Raise: easy rhythm"
+        },
+        {
+         "name": "Inchworm",
+         "slug": "inchworm",
+         "sets": 1,
+         "reps": "5",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Raise and mobilize"
+        },
+        {
+         "name": "World's Greatest Stretch",
+         "slug": "worlds-greatest-stretch",
+         "sets": 1,
+         "reps": "4 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize"
+        },
+        {
+         "name": "Ankle CARs",
+         "slug": "ankle-cars",
+         "sets": 1,
+         "reps": "5 each way, each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize"
+        },
+        {
+         "name": "Quadruped Wrist Rocks",
+         "slug": "quadruped-wrist-rocks",
+         "sets": 1,
+         "reps": "8",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize the wrists"
+        },
+        {
+         "name": "Glute Bridge",
+         "slug": "glute-bridge",
+         "sets": 2,
+         "reps": "10",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Activate"
+        },
+        {
+         "name": "Lateral Band Walk",
+         "slug": "lateral-band-walk",
+         "sets": 2,
+         "reps": "10 each way",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Activate"
+        },
+        {
+         "name": "Drop Landing and Stick (Two-Foot)",
+         "slug": "drop-landing-and-stick-two-foot",
+         "sets": 2,
+         "reps": "4",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Landing technique: quiet feet, knees over toes"
+        },
+        {
+         "name": "Squat Jump to Stick",
+         "slug": "squat-jump-to-stick",
+         "sets": 2,
+         "reps": "3",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Potentiate"
+        }
+       ],
+       "exercises": [
+        {
+         "name": "Countermovement Jump",
+         "slug": "countermovement-jump",
+         "sets": 3,
+         "reps": "5",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "2 min",
+         "note": "Stick each landing for a full second"
+        },
+        {
+         "name": "Goblet Squat",
+         "slug": "goblet-squat",
+         "sets": 3,
+         "reps": "10",
+         "seconds": null,
+         "load": "RPE 7",
+         "rest": "90 s",
+         "note": null
+        },
+        {
+         "name": "Dumbbell Romanian Deadlift",
+         "slug": "dumbbell-romanian-deadlift",
+         "sets": 3,
+         "reps": "10",
+         "seconds": null,
+         "load": "RPE 7",
+         "rest": "90 s",
+         "note": null
+        },
+        {
+         "name": "Reverse Lunge",
+         "slug": "reverse-lunge",
+         "sets": 3,
+         "reps": "8 each side",
+         "seconds": null,
+         "load": "RPE 7",
+         "rest": "90 s",
+         "note": null
+        },
+        {
+         "name": "Single-Leg Calf Raise",
+         "slug": "single-leg-calf-raise",
+         "sets": 3,
+         "reps": "12 each side",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "60 s",
+         "note": "Full range, pause at the top"
+        },
+        {
+         "name": "Hollow Body Hold",
+         "slug": "hollow-body-hold",
+         "sets": 3,
+         "reps": "20-30 s",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "45 s",
+         "note": null
+        }
+       ],
+       "care": [
+        {
+         "name": "Single-Leg Balance on Foam or Wobble Board",
+         "slug": "single-leg-balance-on-foam-or-wobble-board",
+         "sets": 2,
+         "reps": "30 s each side",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "30 s",
+         "note": null
+        },
+        {
+         "name": "Banded Ankle Eversion",
+         "slug": "banded-ankle-eversion",
+         "sets": 2,
+         "reps": "12 each side",
+         "seconds": null,
+         "load": "Light band",
+         "rest": "30 s",
+         "note": null
+        },
+        {
+         "name": "Calf Stretch (Wall)",
+         "slug": "calf-stretch-wall",
+         "sets": 2,
+         "reps": "30 s each side",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "15 s",
+         "note": null
+        }
+       ],
+       "skillNotes": "In the gym or at the pool: build weekly landing and takeoff counts by small steps; avoid sudden jumps in hard-landing volume."
+      },
+      {
+       "title": "Day 2: Upper and trunk",
+       "focus": "Pull, press and support strength",
+       "warmup": [
+        {
+         "name": "Jump Rope",
+         "slug": "jump-rope",
+         "sets": 1,
+         "reps": null,
+         "seconds": 120,
+         "load": null,
+         "rest": null,
+         "note": "Raise: easy rhythm"
+        },
+        {
+         "name": "Inchworm",
+         "slug": "inchworm",
+         "sets": 1,
+         "reps": "5",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Raise and mobilize"
+        },
+        {
+         "name": "Quadruped Thoracic Rotation",
+         "slug": "quadruped-thoracic-rotation",
+         "sets": 1,
+         "reps": "6 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize"
+        },
+        {
+         "name": "Shoulder CARs",
+         "slug": "shoulder-cars",
+         "sets": 1,
+         "reps": "3 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize"
+        },
+        {
+         "name": "Quadruped Wrist Rocks",
+         "slug": "quadruped-wrist-rocks",
+         "sets": 1,
+         "reps": "10",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize the wrists"
+        },
+        {
+         "name": "Scapular Wall Slide",
+         "slug": "scapular-wall-slide",
+         "sets": 2,
+         "reps": "8",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Activate"
+        },
+        {
+         "name": "Band Pull-Apart",
+         "slug": "band-pull-apart",
+         "sets": 2,
+         "reps": "12",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Activate"
+        },
+        {
+         "name": "Hollow Body Hold",
+         "slug": "hollow-body-hold",
+         "sets": 2,
+         "reps": null,
+         "seconds": 15,
+         "load": null,
+         "rest": null,
+         "note": "Activate the trunk: ribs down, low back flat"
+        },
+        {
+         "name": "Push-Up",
+         "slug": "push-up",
+         "sets": 1,
+         "reps": "6",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Potentiate: crisp reps"
+        }
+       ],
+       "exercises": [
+        {
+         "name": "Pull-Up",
+         "slug": "pull-up",
+         "sets": 3,
+         "reps": "6-8",
+         "seconds": null,
+         "load": "Bodyweight, 2 reps in reserve",
+         "rest": "2 min",
+         "note": "Use Assisted Pull-Up if fewer than 5 clean reps"
+        },
+        {
+         "name": "Dumbbell Shoulder Press",
+         "slug": "dumbbell-shoulder-press",
+         "sets": 3,
+         "reps": "10",
+         "seconds": null,
+         "load": "RPE 7",
+         "rest": "90 s",
+         "note": null
+        },
+        {
+         "name": "Inverted Row",
+         "slug": "inverted-row",
+         "sets": 3,
+         "reps": "10",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "90 s",
+         "note": null
+        },
+        {
+         "name": "Push-Up",
+         "slug": "push-up",
+         "sets": 3,
+         "reps": "10-12",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "60 s",
+         "note": "Body in one line, hollow shape"
+        },
+        {
+         "name": "Face Pull",
+         "slug": "face-pull",
+         "sets": 3,
+         "reps": "12",
+         "seconds": null,
+         "load": "RPE 7",
+         "rest": "60 s",
+         "note": null
+        },
+        {
+         "name": "Hanging Knee Tuck",
+         "slug": null,
+         "sets": 3,
+         "reps": "10",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "60 s",
+         "note": null
+        },
+        {
+         "name": "Superman Hold",
+         "slug": "superman-hold",
+         "sets": 3,
+         "reps": "20 s",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "45 s",
+         "note": "Long arch shape, squeeze the glutes"
+        }
+       ],
+       "care": [
+        {
+         "name": "Wrist Flexor Stretch",
+         "slug": "wrist-flexor-stretch",
+         "sets": 2,
+         "reps": "30 s each side",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "15 s",
+         "note": null
+        },
+        {
+         "name": "Wrist Extensor Stretch",
+         "slug": "wrist-extensor-stretch",
+         "sets": 2,
+         "reps": "30 s each side",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "15 s",
+         "note": null
+        },
+        {
+         "name": "Eccentric Wrist Extension",
+         "slug": "eccentric-wrist-extension",
+         "sets": 2,
+         "reps": "12 each side",
+         "seconds": null,
+         "load": "Light dumbbell",
+         "rest": "45 s",
+         "note": null
+        }
+       ],
+       "skillNotes": null
+      },
+      {
+       "title": "Day 3: Full body",
+       "focus": "Single-leg strength, hinge and trunk",
+       "warmup": [
+        {
+         "name": "Jump Rope",
+         "slug": "jump-rope",
+         "sets": 1,
+         "reps": null,
+         "seconds": 120,
+         "load": null,
+         "rest": null,
+         "note": "Raise: easy rhythm"
+        },
+        {
+         "name": "Inchworm",
+         "slug": "inchworm",
+         "sets": 1,
+         "reps": "5",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Raise and mobilize"
+        },
+        {
+         "name": "World's Greatest Stretch",
+         "slug": "worlds-greatest-stretch",
+         "sets": 1,
+         "reps": "4 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize"
+        },
+        {
+         "name": "Ankle CARs",
+         "slug": "ankle-cars",
+         "sets": 1,
+         "reps": "5 each way, each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize"
+        },
+        {
+         "name": "Quadruped Wrist Rocks",
+         "slug": "quadruped-wrist-rocks",
+         "sets": 1,
+         "reps": "8",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize the wrists"
+        },
+        {
+         "name": "Glute Bridge",
+         "slug": "glute-bridge",
+         "sets": 2,
+         "reps": "10",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Activate"
+        },
+        {
+         "name": "Lateral Band Walk",
+         "slug": "lateral-band-walk",
+         "sets": 2,
+         "reps": "10 each way",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Activate"
+        },
+        {
+         "name": "Drop Landing and Stick (Two-Foot)",
+         "slug": "drop-landing-and-stick-two-foot",
+         "sets": 2,
+         "reps": "4",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Landing technique: quiet feet, knees over toes"
+        },
+        {
+         "name": "Squat Jump to Stick",
+         "slug": "squat-jump-to-stick",
+         "sets": 2,
+         "reps": "3",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Potentiate"
+        }
+       ],
+       "exercises": [
+        {
+         "name": "Box Jump",
+         "slug": "box-jump",
+         "sets": 3,
+         "reps": "4",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "2 min",
+         "note": "Step down, do not jump down"
+        },
+        {
+         "name": "Bulgarian Split Squat",
+         "slug": "bulgarian-split-squat",
+         "sets": 3,
+         "reps": "8 each side",
+         "seconds": null,
+         "load": "RPE 7",
+         "rest": "90 s",
+         "note": null
+        },
+        {
+         "name": "Hip Thrust",
+         "slug": "hip-thrust",
+         "sets": 3,
+         "reps": "10",
+         "seconds": null,
+         "load": "RPE 7",
+         "rest": "90 s",
+         "note": null
+        },
+        {
+         "name": "Single-Arm Dumbbell Row",
+         "slug": "single-arm-dumbbell-row",
+         "sets": 3,
+         "reps": "10 each side",
+         "seconds": null,
+         "load": "RPE 7",
+         "rest": "60 s",
+         "note": null
+        },
+        {
+         "name": "Pike Push-Up",
+         "slug": "pike-push-up",
+         "sets": 3,
+         "reps": "8",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "60 s",
+         "note": null
+        },
+        {
+         "name": "Pallof Press",
+         "slug": "pallof-press",
+         "sets": 3,
+         "reps": "10 each side",
+         "seconds": null,
+         "load": "RPE 7",
+         "rest": "45 s",
+         "note": null
+        }
+       ],
+       "care": [
+        {
+         "name": "Bird Dog",
+         "slug": "bird-dog",
+         "sets": 2,
+         "reps": "8 each side",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "30 s",
+         "note": null
+        },
+        {
+         "name": "Side Plank",
+         "slug": "side-plank",
+         "sets": 2,
+         "reps": "20 s each side",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "30 s",
+         "note": null
+        },
+        {
+         "name": "Child's Pose",
+         "slug": "childs-pose",
+         "sets": 1,
+         "reps": "60 s",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "15 s",
+         "note": null
+        }
+       ],
+       "skillNotes": null
+      }
+     ]
+    },
+    {
+     "name": "Block 2: Basic strength",
+     "weeks": [
+      5,
+      6,
+      7,
+      8
+     ],
+     "lighterWeek": 8,
+     "lighterWeekNote": "Lighter week: drop one set from every exercise and take a little weight off the bar.",
+     "days": [
+      {
+       "title": "Day 1: Lower",
+       "focus": "Heavy legs and landing strength",
+       "warmup": [
+        {
+         "name": "Jump Rope",
+         "slug": "jump-rope",
+         "sets": 1,
+         "reps": null,
+         "seconds": 120,
+         "load": null,
+         "rest": null,
+         "note": "Raise: easy rhythm"
+        },
+        {
+         "name": "Inchworm",
+         "slug": "inchworm",
+         "sets": 1,
+         "reps": "5",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Raise and mobilize"
+        },
+        {
+         "name": "World's Greatest Stretch",
+         "slug": "worlds-greatest-stretch",
+         "sets": 1,
+         "reps": "4 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize"
+        },
+        {
+         "name": "Ankle CARs",
+         "slug": "ankle-cars",
+         "sets": 1,
+         "reps": "5 each way, each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize"
+        },
+        {
+         "name": "Quadruped Wrist Rocks",
+         "slug": "quadruped-wrist-rocks",
+         "sets": 1,
+         "reps": "8",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize the wrists"
+        },
+        {
+         "name": "Glute Bridge",
+         "slug": "glute-bridge",
+         "sets": 2,
+         "reps": "10",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Activate"
+        },
+        {
+         "name": "Lateral Band Walk",
+         "slug": "lateral-band-walk",
+         "sets": 2,
+         "reps": "10 each way",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Activate"
+        },
+        {
+         "name": "Drop Landing and Stick (Two-Foot)",
+         "slug": "drop-landing-and-stick-two-foot",
+         "sets": 2,
+         "reps": "4",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Landing technique: quiet feet, knees over toes"
+        },
+        {
+         "name": "Squat Jump to Stick",
+         "slug": "squat-jump-to-stick",
+         "sets": 2,
+         "reps": "3",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Potentiate"
+        }
+       ],
+       "exercises": [
+        {
+         "name": "Box Jump",
+         "slug": "box-jump",
+         "sets": 4,
+         "reps": "3",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "2 min",
+         "note": "Step down, do not jump down"
+        },
+        {
+         "name": "Front Squat",
+         "slug": "front-squat",
+         "sets": 4,
+         "reps": "5",
+         "seconds": null,
+         "load": "Heavy, 2 reps in reserve",
+         "rest": "2-3 min",
+         "note": null
+        },
+        {
+         "name": "Romanian Deadlift",
+         "slug": "romanian-deadlift",
+         "sets": 3,
+         "reps": "6",
+         "seconds": null,
+         "load": "Heavy, 2 reps in reserve",
+         "rest": "2 min",
+         "note": null
+        },
+        {
+         "name": "Dumbbell Box Step-Up",
+         "slug": "dumbbell-box-step-up",
+         "sets": 3,
+         "reps": "6 each side",
+         "seconds": null,
+         "load": "RPE 8",
+         "rest": "90 s",
+         "note": "Lower slowly for 3 seconds"
+        },
+        {
+         "name": "Single-Leg Calf Raise",
+         "slug": "single-leg-calf-raise",
+         "sets": 3,
+         "reps": "8 each side",
+         "seconds": null,
+         "load": "Hold a dumbbell, RPE 8",
+         "rest": "60 s",
+         "note": null
+        },
+        {
+         "name": "Hanging Leg Raise",
+         "slug": "hanging-leg-raise",
+         "sets": 3,
+         "reps": "8",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "60 s",
+         "note": null
+        }
+       ],
+       "care": [
+        {
+         "name": "Single-Leg Balance on Foam or Wobble Board",
+         "slug": "single-leg-balance-on-foam-or-wobble-board",
+         "sets": 2,
+         "reps": "30 s each side",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "30 s",
+         "note": null
+        },
+        {
+         "name": "Banded Ankle Eversion",
+         "slug": "banded-ankle-eversion",
+         "sets": 2,
+         "reps": "12 each side",
+         "seconds": null,
+         "load": "Light band",
+         "rest": "30 s",
+         "note": null
+        },
+        {
+         "name": "Calf Stretch (Wall)",
+         "slug": "calf-stretch-wall",
+         "sets": 2,
+         "reps": "30 s each side",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "15 s",
+         "note": null
+        }
+       ],
+       "skillNotes": null
+      },
+      {
+       "title": "Day 2: Upper and trunk",
+       "focus": "Heavy pull and press, support holds",
+       "warmup": [
+        {
+         "name": "Jump Rope",
+         "slug": "jump-rope",
+         "sets": 1,
+         "reps": null,
+         "seconds": 120,
+         "load": null,
+         "rest": null,
+         "note": "Raise: easy rhythm"
+        },
+        {
+         "name": "Inchworm",
+         "slug": "inchworm",
+         "sets": 1,
+         "reps": "5",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Raise and mobilize"
+        },
+        {
+         "name": "Quadruped Thoracic Rotation",
+         "slug": "quadruped-thoracic-rotation",
+         "sets": 1,
+         "reps": "6 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize"
+        },
+        {
+         "name": "Shoulder CARs",
+         "slug": "shoulder-cars",
+         "sets": 1,
+         "reps": "3 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize"
+        },
+        {
+         "name": "Quadruped Wrist Rocks",
+         "slug": "quadruped-wrist-rocks",
+         "sets": 1,
+         "reps": "10",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize the wrists"
+        },
+        {
+         "name": "Scapular Wall Slide",
+         "slug": "scapular-wall-slide",
+         "sets": 2,
+         "reps": "8",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Activate"
+        },
+        {
+         "name": "Band Pull-Apart",
+         "slug": "band-pull-apart",
+         "sets": 2,
+         "reps": "12",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Activate"
+        },
+        {
+         "name": "Hollow Body Hold",
+         "slug": "hollow-body-hold",
+         "sets": 2,
+         "reps": null,
+         "seconds": 15,
+         "load": null,
+         "rest": null,
+         "note": "Activate the trunk: ribs down, low back flat"
+        },
+        {
+         "name": "Push-Up",
+         "slug": "push-up",
+         "sets": 1,
+         "reps": "6",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Potentiate: crisp reps"
+        }
+       ],
+       "exercises": [
+        {
+         "name": "Pull-Up",
+         "slug": "pull-up",
+         "sets": 4,
+         "reps": "4-6",
+         "seconds": null,
+         "load": "Add load only if 8 clean bodyweight reps are easy",
+         "rest": "2-3 min",
+         "note": null
+        },
+        {
+         "name": "Dumbbell Shoulder Press",
+         "slug": "dumbbell-shoulder-press",
+         "sets": 4,
+         "reps": "6",
+         "seconds": null,
+         "load": "Heavy, 2 reps in reserve",
+         "rest": "2 min",
+         "note": null
+        },
+        {
+         "name": "Chest-Supported Row",
+         "slug": "chest-supported-row",
+         "sets": 3,
+         "reps": "8",
+         "seconds": null,
+         "load": "RPE 8",
+         "rest": "90 s",
+         "note": null
+        },
+        {
+         "name": "Dip",
+         "slug": "dip",
+         "sets": 3,
+         "reps": "6-8",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "90 s",
+         "note": "Stop if the front of the shoulder pinches; use Push-Up instead"
+        },
+        {
+         "name": "Wall Handstand Hold",
+         "slug": null,
+         "sets": 3,
+         "reps": "20-30 s",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "60 s",
+         "note": "Chest to wall, tall through the shoulders"
+        },
+        {
+         "name": "Prone T-Raise",
+         "slug": "prone-t-raise",
+         "sets": 3,
+         "reps": "10",
+         "seconds": null,
+         "load": "Very light",
+         "rest": "45 s",
+         "note": null
+        }
+       ],
+       "care": [
+        {
+         "name": "Wrist Flexor Stretch",
+         "slug": "wrist-flexor-stretch",
+         "sets": 2,
+         "reps": "30 s each side",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "15 s",
+         "note": null
+        },
+        {
+         "name": "Wrist Extensor Stretch",
+         "slug": "wrist-extensor-stretch",
+         "sets": 2,
+         "reps": "30 s each side",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "15 s",
+         "note": null
+        },
+        {
+         "name": "Eccentric Wrist Extension",
+         "slug": "eccentric-wrist-extension",
+         "sets": 2,
+         "reps": "12 each side",
+         "seconds": null,
+         "load": "Light dumbbell",
+         "rest": "45 s",
+         "note": null
+        }
+       ],
+       "skillNotes": null
+      },
+      {
+       "title": "Day 3: Full body",
+       "focus": "Power, single-leg strength and trunk",
+       "warmup": [
+        {
+         "name": "Jump Rope",
+         "slug": "jump-rope",
+         "sets": 1,
+         "reps": null,
+         "seconds": 120,
+         "load": null,
+         "rest": null,
+         "note": "Raise: easy rhythm"
+        },
+        {
+         "name": "Inchworm",
+         "slug": "inchworm",
+         "sets": 1,
+         "reps": "5",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Raise and mobilize"
+        },
+        {
+         "name": "World's Greatest Stretch",
+         "slug": "worlds-greatest-stretch",
+         "sets": 1,
+         "reps": "4 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize"
+        },
+        {
+         "name": "Ankle CARs",
+         "slug": "ankle-cars",
+         "sets": 1,
+         "reps": "5 each way, each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize"
+        },
+        {
+         "name": "Quadruped Wrist Rocks",
+         "slug": "quadruped-wrist-rocks",
+         "sets": 1,
+         "reps": "8",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize the wrists"
+        },
+        {
+         "name": "Glute Bridge",
+         "slug": "glute-bridge",
+         "sets": 2,
+         "reps": "10",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Activate"
+        },
+        {
+         "name": "Lateral Band Walk",
+         "slug": "lateral-band-walk",
+         "sets": 2,
+         "reps": "10 each way",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Activate"
+        },
+        {
+         "name": "Drop Landing and Stick (Two-Foot)",
+         "slug": "drop-landing-and-stick-two-foot",
+         "sets": 2,
+         "reps": "4",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Landing technique: quiet feet, knees over toes"
+        },
+        {
+         "name": "Squat Jump to Stick",
+         "slug": "squat-jump-to-stick",
+         "sets": 2,
+         "reps": "3",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Potentiate"
+        }
+       ],
+       "exercises": [
+        {
+         "name": "Broad Jump",
+         "slug": "broad-jump",
+         "sets": 4,
+         "reps": "3",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "2 min",
+         "note": "Stick each landing"
+        },
+        {
+         "name": "Hex Bar Deadlift",
+         "slug": "hex-bar-deadlift",
+         "sets": 4,
+         "reps": "5",
+         "seconds": null,
+         "load": "Heavy, 2 reps in reserve",
+         "rest": "2-3 min",
+         "note": null
+        },
+        {
+         "name": "Bulgarian Split Squat",
+         "slug": "bulgarian-split-squat",
+         "sets": 3,
+         "reps": "6 each side",
+         "seconds": null,
+         "load": "RPE 8",
+         "rest": "90 s",
+         "note": null
+        },
+        {
+         "name": "Single-Arm Landmine Press",
+         "slug": "single-arm-landmine-press",
+         "sets": 3,
+         "reps": "6 each side",
+         "seconds": null,
+         "load": "RPE 8",
+         "rest": "90 s",
+         "note": null
+        },
+        {
+         "name": "Ab Wheel Rollout",
+         "slug": "ab-wheel-rollout",
+         "sets": 3,
+         "reps": "8",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "60 s",
+         "note": "Keep the hollow shape; stop before the low back sags"
+        },
+        {
+         "name": "Copenhagen Plank",
+         "slug": "copenhagen-plank",
+         "sets": 2,
+         "reps": "15 s each side",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "45 s",
+         "note": null
+        }
+       ],
+       "care": [
+        {
+         "name": "Bird Dog",
+         "slug": "bird-dog",
+         "sets": 2,
+         "reps": "8 each side",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "30 s",
+         "note": null
+        },
+        {
+         "name": "Side Plank",
+         "slug": "side-plank",
+         "sets": 2,
+         "reps": "20 s each side",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "30 s",
+         "note": null
+        },
+        {
+         "name": "Child's Pose",
+         "slug": "childs-pose",
+         "sets": 1,
+         "reps": "60 s",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "15 s",
+         "note": null
+        }
+       ],
+       "skillNotes": null
+      }
+     ]
+    }
+   ],
+   "positionLayers": [],
+   "girlsTeam": null,
+   "postSeason": null
+  },
+  {
+   "name": "Gymnastics and Acrobatics Pre-Season",
+   "seasonPhase": "pre_season",
+   "weeks": 4,
+   "daysPerWeek": 3,
+   "audience": "For gymnasts, acrobatics and tumbling athletes, and divers. Load a lift once the athlete can hold the weight and do the lift correctly and safely. Sports covered: Gymnastics, Acrobatics & Tumbling, Diving.",
+   "note": "Four weeks, three days a week, as skill training builds toward the first meet. Lifting volume comes down and speed goes up: low-contact jumps and a few heavy sets keep strength while leaving the legs fresh for routines and dives. Week 4 is lighter. Landing technique and wrist, ankle and shoulder care stay in every session because impact counts are rising in practice.",
+   "positions": [],
+   "blocks": [
+    {
+     "name": "Block 1: Strength to power",
+     "weeks": [
+      1,
+      2,
+      3,
+      4
+     ],
+     "lighterWeek": 4,
+     "lighterWeekNote": "Lighter week: drop one set from every exercise and keep every rep fast and clean before the first competition.",
+     "days": [
+      {
+       "title": "Day 1: Lower power",
+       "focus": "Jump height and stiff, quiet landings",
+       "warmup": [
+        {
+         "name": "Jump Rope",
+         "slug": "jump-rope",
+         "sets": 1,
+         "reps": null,
+         "seconds": 120,
+         "load": null,
+         "rest": null,
+         "note": "Raise: easy rhythm"
+        },
+        {
+         "name": "Inchworm",
+         "slug": "inchworm",
+         "sets": 1,
+         "reps": "5",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Raise and mobilize"
+        },
+        {
+         "name": "World's Greatest Stretch",
+         "slug": "worlds-greatest-stretch",
+         "sets": 1,
+         "reps": "4 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize"
+        },
+        {
+         "name": "Ankle CARs",
+         "slug": "ankle-cars",
+         "sets": 1,
+         "reps": "5 each way, each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize"
+        },
+        {
+         "name": "Quadruped Wrist Rocks",
+         "slug": "quadruped-wrist-rocks",
+         "sets": 1,
+         "reps": "8",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize the wrists"
+        },
+        {
+         "name": "Glute Bridge",
+         "slug": "glute-bridge",
+         "sets": 2,
+         "reps": "10",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Activate"
+        },
+        {
+         "name": "Lateral Band Walk",
+         "slug": "lateral-band-walk",
+         "sets": 2,
+         "reps": "10 each way",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Activate"
+        },
+        {
+         "name": "Drop Landing and Stick (Two-Foot)",
+         "slug": "drop-landing-and-stick-two-foot",
+         "sets": 2,
+         "reps": "4",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Landing technique: quiet feet, knees over toes"
+        },
+        {
+         "name": "Squat Jump to Stick",
+         "slug": "squat-jump-to-stick",
+         "sets": 2,
+         "reps": "3",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Potentiate"
+        }
+       ],
+       "exercises": [
+        {
+         "name": "Pogo Jump",
+         "slug": null,
+         "sets": 3,
+         "reps": "10",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "60 s",
+         "note": "Short, stiff ground contacts"
+        },
+        {
+         "name": "Box Jump",
+         "slug": "box-jump",
+         "sets": 4,
+         "reps": "3",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "2 min",
+         "note": "Step down"
+        },
+        {
+         "name": "Front Squat",
+         "slug": "front-squat",
+         "sets": 3,
+         "reps": "4",
+         "seconds": null,
+         "load": "Heavy, 2 reps in reserve",
+         "rest": "2-3 min",
+         "note": null
+        },
+        {
+         "name": "Single-Leg Romanian Deadlift",
+         "slug": "single-leg-romanian-deadlift",
+         "sets": 3,
+         "reps": "6 each side",
+         "seconds": null,
+         "load": "RPE 7",
+         "rest": "90 s",
+         "note": null
+        },
+        {
+         "name": "Single-Leg Calf Raise",
+         "slug": "single-leg-calf-raise",
+         "sets": 2,
+         "reps": "10 each side",
+         "seconds": null,
+         "load": "RPE 7",
+         "rest": "60 s",
+         "note": null
+        },
+        {
+         "name": "Hollow Body Hold",
+         "slug": "hollow-body-hold",
+         "sets": 3,
+         "reps": "30 s",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "45 s",
+         "note": null
+        }
+       ],
+       "care": [
+        {
+         "name": "Single-Leg Balance on Foam or Wobble Board",
+         "slug": "single-leg-balance-on-foam-or-wobble-board",
+         "sets": 2,
+         "reps": "30 s each side",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "30 s",
+         "note": null
+        },
+        {
+         "name": "Banded Ankle Eversion",
+         "slug": "banded-ankle-eversion",
+         "sets": 2,
+         "reps": "12 each side",
+         "seconds": null,
+         "load": "Light band",
+         "rest": "30 s",
+         "note": null
+        },
+        {
+         "name": "Calf Stretch (Wall)",
+         "slug": "calf-stretch-wall",
+         "sets": 2,
+         "reps": "30 s each side",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "15 s",
+         "note": null
+        }
+       ],
+       "skillNotes": "Count hard landings across practice and this session together. If practice landings were high today, cut the jumps here in half."
+      },
+      {
+       "title": "Day 2: Upper power and trunk",
+       "focus": "Fast pulls, overhead stability, shapes",
+       "warmup": [
+        {
+         "name": "Jump Rope",
+         "slug": "jump-rope",
+         "sets": 1,
+         "reps": null,
+         "seconds": 120,
+         "load": null,
+         "rest": null,
+         "note": "Raise: easy rhythm"
+        },
+        {
+         "name": "Inchworm",
+         "slug": "inchworm",
+         "sets": 1,
+         "reps": "5",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Raise and mobilize"
+        },
+        {
+         "name": "Quadruped Thoracic Rotation",
+         "slug": "quadruped-thoracic-rotation",
+         "sets": 1,
+         "reps": "6 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize"
+        },
+        {
+         "name": "Shoulder CARs",
+         "slug": "shoulder-cars",
+         "sets": 1,
+         "reps": "3 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize"
+        },
+        {
+         "name": "Quadruped Wrist Rocks",
+         "slug": "quadruped-wrist-rocks",
+         "sets": 1,
+         "reps": "10",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize the wrists"
+        },
+        {
+         "name": "Scapular Wall Slide",
+         "slug": "scapular-wall-slide",
+         "sets": 2,
+         "reps": "8",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Activate"
+        },
+        {
+         "name": "Band Pull-Apart",
+         "slug": "band-pull-apart",
+         "sets": 2,
+         "reps": "12",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Activate"
+        },
+        {
+         "name": "Hollow Body Hold",
+         "slug": "hollow-body-hold",
+         "sets": 2,
+         "reps": null,
+         "seconds": 15,
+         "load": null,
+         "rest": null,
+         "note": "Activate the trunk: ribs down, low back flat"
+        },
+        {
+         "name": "Push-Up",
+         "slug": "push-up",
+         "sets": 1,
+         "reps": "6",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Potentiate: crisp reps"
+        }
+       ],
+       "exercises": [
+        {
+         "name": "Medicine Ball Slam",
+         "slug": "medicine-ball-slam",
+         "sets": 3,
+         "reps": "5",
+         "seconds": null,
+         "load": "Light ball",
+         "rest": "90 s",
+         "note": "Fast and tall"
+        },
+        {
+         "name": "Pull-Up",
+         "slug": "pull-up",
+         "sets": 3,
+         "reps": "5",
+         "seconds": null,
+         "load": "Bodyweight, 2 reps in reserve",
+         "rest": "2 min",
+         "note": null
+        },
+        {
+         "name": "Single-Arm Landmine Press",
+         "slug": "single-arm-landmine-press",
+         "sets": 3,
+         "reps": "6 each side",
+         "seconds": null,
+         "load": "RPE 7",
+         "rest": "90 s",
+         "note": null
+        },
+        {
+         "name": "Inverted Row",
+         "slug": "inverted-row",
+         "sets": 3,
+         "reps": "8",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "60 s",
+         "note": null
+        },
+        {
+         "name": "Wall Handstand Hold",
+         "slug": null,
+         "sets": 3,
+         "reps": "30 s",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "60 s",
+         "note": null
+        },
+        {
+         "name": "Hanging Leg Raise",
+         "slug": "hanging-leg-raise",
+         "sets": 3,
+         "reps": "8",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "60 s",
+         "note": null
+        }
+       ],
+       "care": [
+        {
+         "name": "Wrist Flexor Stretch",
+         "slug": "wrist-flexor-stretch",
+         "sets": 2,
+         "reps": "30 s each side",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "15 s",
+         "note": null
+        },
+        {
+         "name": "Wrist Extensor Stretch",
+         "slug": "wrist-extensor-stretch",
+         "sets": 2,
+         "reps": "30 s each side",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "15 s",
+         "note": null
+        },
+        {
+         "name": "Eccentric Wrist Extension",
+         "slug": "eccentric-wrist-extension",
+         "sets": 2,
+         "reps": "12 each side",
+         "seconds": null,
+         "load": "Light dumbbell",
+         "rest": "45 s",
+         "note": null
+        }
+       ],
+       "skillNotes": null
+      },
+      {
+       "title": "Day 3: Full body",
+       "focus": "Sharp and short; leave fresh",
+       "warmup": [
+        {
+         "name": "Jump Rope",
+         "slug": "jump-rope",
+         "sets": 1,
+         "reps": null,
+         "seconds": 120,
+         "load": null,
+         "rest": null,
+         "note": "Raise: easy rhythm"
+        },
+        {
+         "name": "Inchworm",
+         "slug": "inchworm",
+         "sets": 1,
+         "reps": "5",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Raise and mobilize"
+        },
+        {
+         "name": "World's Greatest Stretch",
+         "slug": "worlds-greatest-stretch",
+         "sets": 1,
+         "reps": "4 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize"
+        },
+        {
+         "name": "Ankle CARs",
+         "slug": "ankle-cars",
+         "sets": 1,
+         "reps": "5 each way, each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize"
+        },
+        {
+         "name": "Quadruped Wrist Rocks",
+         "slug": "quadruped-wrist-rocks",
+         "sets": 1,
+         "reps": "8",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize the wrists"
+        },
+        {
+         "name": "Glute Bridge",
+         "slug": "glute-bridge",
+         "sets": 2,
+         "reps": "10",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Activate"
+        },
+        {
+         "name": "Lateral Band Walk",
+         "slug": "lateral-band-walk",
+         "sets": 2,
+         "reps": "10 each way",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Activate"
+        },
+        {
+         "name": "Drop Landing and Stick (Two-Foot)",
+         "slug": "drop-landing-and-stick-two-foot",
+         "sets": 2,
+         "reps": "4",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Landing technique: quiet feet, knees over toes"
+        },
+        {
+         "name": "Squat Jump to Stick",
+         "slug": "squat-jump-to-stick",
+         "sets": 2,
+         "reps": "3",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Potentiate"
+        }
+       ],
+       "exercises": [
+        {
+         "name": "Countermovement Jump",
+         "slug": "countermovement-jump",
+         "sets": 3,
+         "reps": "4",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "2 min",
+         "note": "Stick each landing"
+        },
+        {
+         "name": "Hex Bar Deadlift",
+         "slug": "hex-bar-deadlift",
+         "sets": 3,
+         "reps": "4",
+         "seconds": null,
+         "load": "Heavy, 2 reps in reserve",
+         "rest": "2-3 min",
+         "note": null
+        },
+        {
+         "name": "Reverse Lunge",
+         "slug": "reverse-lunge",
+         "sets": 2,
+         "reps": "6 each side",
+         "seconds": null,
+         "load": "RPE 7",
+         "rest": "90 s",
+         "note": null
+        },
+        {
+         "name": "Push-Up",
+         "slug": "push-up",
+         "sets": 3,
+         "reps": "8",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "60 s",
+         "note": "Fast up, controlled down"
+        },
+        {
+         "name": "Face Pull",
+         "slug": "face-pull",
+         "sets": 2,
+         "reps": "12",
+         "seconds": null,
+         "load": "RPE 6",
+         "rest": "45 s",
+         "note": null
+        },
+        {
+         "name": "Pallof Press",
+         "slug": "pallof-press",
+         "sets": 2,
+         "reps": "10 each side",
+         "seconds": null,
+         "load": "RPE 6",
+         "rest": "45 s",
+         "note": null
+        }
+       ],
+       "care": [
+        {
+         "name": "90/90 Band External Rotation",
+         "slug": "90-90-band-external-rotation",
+         "sets": 2,
+         "reps": "12 each side",
+         "seconds": null,
+         "load": "Light band",
+         "rest": "45 s",
+         "note": null
+        },
+        {
+         "name": "Prone Y-Raise",
+         "slug": "prone-y-raise",
+         "sets": 2,
+         "reps": "10",
+         "seconds": null,
+         "load": "Bodyweight or very light",
+         "rest": "45 s",
+         "note": null
+        },
+        {
+         "name": "Wrist Flexor Stretch",
+         "slug": "wrist-flexor-stretch",
+         "sets": 2,
+         "reps": "30 s each side",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "15 s",
+         "note": null
+        }
+       ],
+       "skillNotes": null
+      }
+     ]
+    }
+   ],
+   "positionLayers": [],
+   "girlsTeam": null,
+   "postSeason": null
+  },
+  {
+   "name": "Gymnastics and Acrobatics In-Season",
+   "seasonPhase": "in_season",
+   "weeks": 4,
+   "daysPerWeek": 2,
+   "audience": "For gymnasts, acrobatics and tumbling athletes, and divers. Load a lift once the athlete can hold the weight and do the lift correctly and safely. Sports covered: Gymnastics, Acrobatics & Tumbling, Diving.",
+   "note": "Two short sessions a week to hold strength through the competition season, repeated for as long as the season runs. Sets are few and heavy enough to matter, with no added jump volume because practice and meets already supply the landings. Keep the second session at least two days before a meet. Week 4 is lighter.",
+   "positions": [],
+   "blocks": [
+    {
+     "name": "Block 1: Keep strength",
+     "weeks": [
+      1,
+      2,
+      3,
+      4
+     ],
+     "lighterWeek": 4,
+     "lighterWeekNote": "Lighter week: drop one set from every exercise. Repeat the block for as long as the season runs.",
+     "days": [
+      {
+       "title": "Day 1: Strength",
+       "focus": "Hold leg and pulling strength",
+       "warmup": [
+        {
+         "name": "Jump Rope",
+         "slug": "jump-rope",
+         "sets": 1,
+         "reps": null,
+         "seconds": 120,
+         "load": null,
+         "rest": null,
+         "note": "Raise: easy rhythm"
+        },
+        {
+         "name": "Inchworm",
+         "slug": "inchworm",
+         "sets": 1,
+         "reps": "5",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Raise and mobilize"
+        },
+        {
+         "name": "World's Greatest Stretch",
+         "slug": "worlds-greatest-stretch",
+         "sets": 1,
+         "reps": "4 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize"
+        },
+        {
+         "name": "Ankle CARs",
+         "slug": "ankle-cars",
+         "sets": 1,
+         "reps": "5 each way, each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize"
+        },
+        {
+         "name": "Quadruped Wrist Rocks",
+         "slug": "quadruped-wrist-rocks",
+         "sets": 1,
+         "reps": "8",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize the wrists"
+        },
+        {
+         "name": "Glute Bridge",
+         "slug": "glute-bridge",
+         "sets": 2,
+         "reps": "10",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Activate"
+        },
+        {
+         "name": "Lateral Band Walk",
+         "slug": "lateral-band-walk",
+         "sets": 2,
+         "reps": "10 each way",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Activate"
+        },
+        {
+         "name": "Drop Landing and Stick (Two-Foot)",
+         "slug": "drop-landing-and-stick-two-foot",
+         "sets": 2,
+         "reps": "4",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Landing technique: quiet feet, knees over toes"
+        }
+       ],
+       "exercises": [
+        {
+         "name": "Goblet Squat",
+         "slug": "goblet-squat",
+         "sets": 3,
+         "reps": "6",
+         "seconds": null,
+         "load": "RPE 7",
+         "rest": "2 min",
+         "note": null
+        },
+        {
+         "name": "Dumbbell Romanian Deadlift",
+         "slug": "dumbbell-romanian-deadlift",
+         "sets": 2,
+         "reps": "8",
+         "seconds": null,
+         "load": "RPE 7",
+         "rest": "90 s",
+         "note": null
+        },
+        {
+         "name": "Pull-Up",
+         "slug": "pull-up",
+         "sets": 3,
+         "reps": "5",
+         "seconds": null,
+         "load": "Bodyweight, 2 reps in reserve",
+         "rest": "2 min",
+         "note": null
+        },
+        {
+         "name": "Single-Arm Landmine Press",
+         "slug": "single-arm-landmine-press",
+         "sets": 2,
+         "reps": "8 each side",
+         "seconds": null,
+         "load": "RPE 7",
+         "rest": "90 s",
+         "note": null
+        },
+        {
+         "name": "Hollow Body Hold",
+         "slug": "hollow-body-hold",
+         "sets": 3,
+         "reps": "30 s",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "45 s",
+         "note": null
+        }
+       ],
+       "care": [
+        {
+         "name": "Single-Leg Balance on Foam or Wobble Board",
+         "slug": "single-leg-balance-on-foam-or-wobble-board",
+         "sets": 2,
+         "reps": "30 s each side",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "30 s",
+         "note": null
+        },
+        {
+         "name": "Banded Ankle Eversion",
+         "slug": "banded-ankle-eversion",
+         "sets": 2,
+         "reps": "12 each side",
+         "seconds": null,
+         "load": "Light band",
+         "rest": "30 s",
+         "note": null
+        },
+        {
+         "name": "Calf Stretch (Wall)",
+         "slug": "calf-stretch-wall",
+         "sets": 2,
+         "reps": "30 s each side",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "15 s",
+         "note": null
+        }
+       ],
+       "skillNotes": "If landings feel heavy or joints are sore from practice, drop a set from the leg work rather than skipping the session."
+      },
+      {
+       "title": "Day 2: Strength and care",
+       "focus": "Single-leg strength, shoulders and trunk",
+       "warmup": [
+        {
+         "name": "Jump Rope",
+         "slug": "jump-rope",
+         "sets": 1,
+         "reps": null,
+         "seconds": 120,
+         "load": null,
+         "rest": null,
+         "note": "Raise: easy rhythm"
+        },
+        {
+         "name": "Inchworm",
+         "slug": "inchworm",
+         "sets": 1,
+         "reps": "5",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Raise and mobilize"
+        },
+        {
+         "name": "Quadruped Thoracic Rotation",
+         "slug": "quadruped-thoracic-rotation",
+         "sets": 1,
+         "reps": "6 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize"
+        },
+        {
+         "name": "Shoulder CARs",
+         "slug": "shoulder-cars",
+         "sets": 1,
+         "reps": "3 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize"
+        },
+        {
+         "name": "Quadruped Wrist Rocks",
+         "slug": "quadruped-wrist-rocks",
+         "sets": 1,
+         "reps": "10",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize the wrists"
+        },
+        {
+         "name": "Scapular Wall Slide",
+         "slug": "scapular-wall-slide",
+         "sets": 2,
+         "reps": "8",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Activate"
+        },
+        {
+         "name": "Band Pull-Apart",
+         "slug": "band-pull-apart",
+         "sets": 2,
+         "reps": "12",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Activate"
+        },
+        {
+         "name": "Hollow Body Hold",
+         "slug": "hollow-body-hold",
+         "sets": 2,
+         "reps": null,
+         "seconds": 15,
+         "load": null,
+         "rest": null,
+         "note": "Activate the trunk: ribs down, low back flat"
+        },
+        {
+         "name": "Push-Up",
+         "slug": "push-up",
+         "sets": 1,
+         "reps": "6",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Potentiate: crisp reps"
+        }
+       ],
+       "exercises": [
+        {
+         "name": "Bulgarian Split Squat",
+         "slug": "bulgarian-split-squat",
+         "sets": 2,
+         "reps": "6 each side",
+         "seconds": null,
+         "load": "RPE 7",
+         "rest": "90 s",
+         "note": null
+        },
+        {
+         "name": "Hip Thrust",
+         "slug": "hip-thrust",
+         "sets": 2,
+         "reps": "8",
+         "seconds": null,
+         "load": "RPE 7",
+         "rest": "90 s",
+         "note": null
+        },
+        {
+         "name": "Inverted Row",
+         "slug": "inverted-row",
+         "sets": 3,
+         "reps": "8",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "60 s",
+         "note": null
+        },
+        {
+         "name": "Push-Up",
+         "slug": "push-up",
+         "sets": 2,
+         "reps": "10",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "60 s",
+         "note": null
+        },
+        {
+         "name": "Side Plank",
+         "slug": "side-plank",
+         "sets": 2,
+         "reps": "25 s each side",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "30 s",
+         "note": null
+        }
+       ],
+       "care": [
+        {
+         "name": "90/90 Band External Rotation",
+         "slug": "90-90-band-external-rotation",
+         "sets": 2,
+         "reps": "12 each side",
+         "seconds": null,
+         "load": "Light band",
+         "rest": "45 s",
+         "note": null
+        },
+        {
+         "name": "Prone Y-Raise",
+         "slug": "prone-y-raise",
+         "sets": 2,
+         "reps": "10",
+         "seconds": null,
+         "load": "Bodyweight or very light",
+         "rest": "45 s",
+         "note": null
+        },
+        {
+         "name": "Wrist Flexor Stretch",
+         "slug": "wrist-flexor-stretch",
+         "sets": 2,
+         "reps": "30 s each side",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "15 s",
+         "note": null
+        },
+        {
+         "name": "Eccentric Wrist Extension",
+         "slug": "eccentric-wrist-extension",
+         "sets": 2,
+         "reps": "12 each side",
+         "seconds": null,
+         "load": "Light dumbbell",
+         "rest": "45 s",
+         "note": null
+        }
+       ],
+       "skillNotes": null
+      }
+     ]
+    }
+   ],
+   "positionLayers": [],
+   "girlsTeam": null,
+   "postSeason": null
+  },
+  {
+   "name": "Gymnastics and Acrobatics Post-Season",
+   "seasonPhase": "post_season",
+   "weeks": 3,
+   "daysPerWeek": 2,
+   "audience": "For athletes finishing a gymnastics and acrobatics season (gymnastics, acrobatics and tumbling, diving). Sports covered: Gymnastics, Acrobatics & Tumbling, Diving.",
+   "note": "Active rest, not a lifting program. Three weeks to let wrists, ankles and the back settle after a season of impacts. Start the Gymnastics and Acrobatics Off-Season program after this.",
+   "positions": [],
+   "blocks": [],
+   "positionLayers": [],
+   "girlsTeam": null,
+   "postSeason": {
+    "guidance": [
+     "Take 3 weeks away from structured gymnastics, tumbling or diving training. Play other sports or games for fun: swimming, cycling, hiking, pick-up games.",
+     "Move every day in an easy way. Keep it light enough to hold a conversation.",
+     "Give the wrists and ankles a real break from hard impacts: no tumbling passes, hard landings or handstand volume in these weeks.",
+     "The two sessions below are optional, 1-2 times a week, at an easy effort (RPE 5). Skip them if you are playing another sport.",
+     "Sleep and eat well; this is when the season's wear settles down.",
+     "If an athlete is coming back from an injury, a clinician decides when to start and when to move on.",
+     "Start the Gymnastics and Acrobatics Off-Season program in the week after week 3."
+    ],
+    "optionalSessions": [
+     {
+      "title": "Session A: Easy full body",
+      "focus": "Light movement to stay active; finish feeling fresher than you started",
+      "warmup": [
+       {
+        "name": "Jump Rope",
+        "slug": "jump-rope",
+        "sets": 1,
+        "reps": null,
+        "seconds": 120,
+        "load": null,
+        "rest": null,
+        "note": "Raise: easy"
+       },
+       {
+        "name": "Inchworm",
+        "slug": "inchworm",
+        "sets": 1,
+        "reps": "5",
+        "seconds": null,
+        "load": null,
+        "rest": null,
+        "note": "Raise and mobilize"
+       },
+       {
+        "name": "World's Greatest Stretch",
+        "slug": "worlds-greatest-stretch",
+        "sets": 1,
+        "reps": "4 each side",
+        "seconds": null,
+        "load": null,
+        "rest": null,
+        "note": "Mobilize"
+       },
+       {
+        "name": "Quadruped Wrist Rocks",
+        "slug": "quadruped-wrist-rocks",
+        "sets": 1,
+        "reps": "8",
+        "seconds": null,
+        "load": null,
+        "rest": null,
+        "note": "Mobilize"
+       },
+       {
+        "name": "Glute Bridge",
+        "slug": "glute-bridge",
+        "sets": 2,
+        "reps": "10",
+        "seconds": null,
+        "load": null,
+        "rest": null,
+        "note": "Activate"
+       },
+       {
+        "name": "Band Pull-Apart",
+        "slug": "band-pull-apart",
+        "sets": 2,
+        "reps": "12",
+        "seconds": null,
+        "load": null,
+        "rest": null,
+        "note": "Activate"
+       },
+       {
+        "name": "Bird Dog",
+        "slug": "bird-dog",
+        "sets": 1,
+        "reps": "6 each side",
+        "seconds": null,
+        "load": null,
+        "rest": null,
+        "note": "Activate"
+       }
+      ],
+      "exercises": [
+       {
+        "name": "Goblet Squat",
+        "slug": "goblet-squat",
+        "sets": 2,
+        "reps": "10",
+        "seconds": null,
+        "load": "RPE 5",
+        "rest": "60 s",
+        "note": null
+       },
+       {
+        "name": "Inverted Row",
+        "slug": "inverted-row",
+        "sets": 2,
+        "reps": "10",
+        "seconds": null,
+        "load": "Bodyweight",
+        "rest": "60 s",
+        "note": null
+       },
+       {
+        "name": "Dumbbell Romanian Deadlift",
+        "slug": "dumbbell-romanian-deadlift",
+        "sets": 2,
+        "reps": "10",
+        "seconds": null,
+        "load": "RPE 5",
+        "rest": "60 s",
+        "note": null
+       },
+       {
+        "name": "Push-Up",
+        "slug": "push-up",
+        "sets": 2,
+        "reps": "8",
+        "seconds": null,
+        "load": "Bodyweight",
+        "rest": "60 s",
+        "note": null
+       },
+       {
+        "name": "Dead Bug",
+        "slug": "dead-bug",
+        "sets": 2,
+        "reps": "6 each side",
+        "seconds": null,
+        "load": "Bodyweight",
+        "rest": "30 s",
+        "note": null
+       }
+      ],
+      "care": [
+       {
+        "name": "Wrist Flexor Stretch",
+        "slug": "wrist-flexor-stretch",
+        "sets": 2,
+        "reps": "30 s each side",
+        "seconds": null,
+        "load": "Bodyweight",
+        "rest": "15 s",
+        "note": null
+       },
+       {
+        "name": "Calf Stretch (Wall)",
+        "slug": "calf-stretch-wall",
+        "sets": 2,
+        "reps": "30 s each side",
+        "seconds": null,
+        "load": "Bodyweight",
+        "rest": "15 s",
+        "note": null
+       }
+      ],
+      "skillNotes": null
+     },
+     {
+      "title": "Session B: Easy full body",
+      "focus": "Light movement and mobility, different patterns from Session A",
+      "warmup": [
+       {
+        "name": "Jump Rope",
+        "slug": "jump-rope",
+        "sets": 1,
+        "reps": null,
+        "seconds": 120,
+        "load": null,
+        "rest": null,
+        "note": "Raise: easy"
+       },
+       {
+        "name": "Inchworm",
+        "slug": "inchworm",
+        "sets": 1,
+        "reps": "5",
+        "seconds": null,
+        "load": null,
+        "rest": null,
+        "note": "Raise and mobilize"
+       },
+       {
+        "name": "World's Greatest Stretch",
+        "slug": "worlds-greatest-stretch",
+        "sets": 1,
+        "reps": "4 each side",
+        "seconds": null,
+        "load": null,
+        "rest": null,
+        "note": "Mobilize"
+       },
+       {
+        "name": "Ankle CARs",
+        "slug": "ankle-cars",
+        "sets": 1,
+        "reps": "5 each way, each side",
+        "seconds": null,
+        "load": null,
+        "rest": null,
+        "note": "Mobilize"
+       },
+       {
+        "name": "Glute Bridge",
+        "slug": "glute-bridge",
+        "sets": 2,
+        "reps": "10",
+        "seconds": null,
+        "load": null,
+        "rest": null,
+        "note": "Activate"
+       },
+       {
+        "name": "Band Pull-Apart",
+        "slug": "band-pull-apart",
+        "sets": 2,
+        "reps": "12",
+        "seconds": null,
+        "load": null,
+        "rest": null,
+        "note": "Activate"
+       },
+       {
+        "name": "Bird Dog",
+        "slug": "bird-dog",
+        "sets": 1,
+        "reps": "6 each side",
+        "seconds": null,
+        "load": null,
+        "rest": null,
+        "note": "Activate"
+       }
+      ],
+      "exercises": [
+       {
+        "name": "Reverse Lunge",
+        "slug": "reverse-lunge",
+        "sets": 2,
+        "reps": "8 each side",
+        "seconds": null,
+        "load": "Bodyweight",
+        "rest": "60 s",
+        "note": null
+       },
+       {
+        "name": "Single-Arm Dumbbell Row",
+        "slug": "single-arm-dumbbell-row",
+        "sets": 2,
+        "reps": "10 each side",
+        "seconds": null,
+        "load": "RPE 5",
+        "rest": "60 s",
+        "note": null
+       },
+       {
+        "name": "Glute Bridge",
+        "slug": "glute-bridge",
+        "sets": 2,
+        "reps": "12",
+        "seconds": null,
+        "load": "Bodyweight",
+        "rest": "45 s",
+        "note": null
+       },
+       {
+        "name": "Side Plank",
+        "slug": "side-plank",
+        "sets": 2,
+        "reps": "20 s each side",
+        "seconds": null,
+        "load": "Bodyweight",
+        "rest": "30 s",
+        "note": null
+       }
+      ],
+      "care": [
+       {
+        "name": "Single-Leg Balance on Foam or Wobble Board",
+        "slug": "single-leg-balance-on-foam-or-wobble-board",
+        "sets": 2,
+        "reps": "30 s each side",
+        "seconds": null,
+        "load": "Bodyweight",
+        "rest": "30 s",
+        "note": null
+       },
+       {
+        "name": "Child's Pose",
+        "slug": "childs-pose",
+        "sets": 1,
+        "reps": "60 s",
+        "seconds": null,
+        "load": "Bodyweight",
+        "rest": "15 s",
+        "note": null
+       }
+      ],
+      "skillNotes": null
+     }
+    ]
+   }
+  },
+  {
+   "name": "Gymnastics and Acrobatics Game-Day Warm-Up",
+   "seasonPhase": null,
+   "weeks": 1,
+   "daysPerWeek": null,
+   "audience": "For gymnastics and acrobatics athletes (gymnastics, acrobatics and tumbling, diving), on competition day. Sports covered: Gymnastics, Acrobatics & Tumbling, Diving.",
+   "note": "Competition day for gymnastics, acrobatics and tumbling, and diving. Do this general warm-up before the event warm-up, and time it so there is little sitting still afterward. If the wait before competing runs long, stay covered and repeat the last two or three items for about 2 minutes. Order: raise with easy movement, mobilize and activate with dynamic drills (no long static holds), then a few sharp jumps and landings.",
+   "positions": [],
+   "blocks": [
+    {
+     "name": "Competition day",
+     "weeks": [
+      1
+     ],
+     "lighterWeek": null,
+     "lighterWeekNote": null,
+     "days": [
+      {
+       "title": "Pre-competition warm-up",
+       "focus": "About 15 minutes, before the timed warm-up on the equipment or boards.",
+       "warmup": [
+        {
+         "name": "Jump Rope",
+         "slug": "jump-rope",
+         "sets": 1,
+         "reps": null,
+         "seconds": 180,
+         "load": null,
+         "rest": null,
+         "note": "Easy rhythm."
+        },
+        {
+         "name": "High Knees",
+         "slug": "high-knees",
+         "sets": 2,
+         "reps": null,
+         "seconds": 15,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Inchworm",
+         "slug": "inchworm",
+         "sets": 1,
+         "reps": "5",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "World's Greatest Stretch",
+         "slug": "worlds-greatest-stretch",
+         "sets": 1,
+         "reps": "3 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Leg Swings (Front-Back and Side)",
+         "slug": "leg-swings-front-back-and-side",
+         "sets": 1,
+         "reps": "8 each way, each leg",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Ankle CARs",
+         "slug": "ankle-cars",
+         "sets": 1,
+         "reps": "5 each way, each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Quadruped Wrist Rocks",
+         "slug": "quadruped-wrist-rocks",
+         "sets": 1,
+         "reps": "10",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Fingers forward, then fingers back."
+        },
+        {
+         "name": "Shoulder CARs",
+         "slug": "shoulder-cars",
+         "sets": 1,
+         "reps": "3 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Scapular Wall Slide",
+         "slug": "scapular-wall-slide",
+         "sets": 1,
+         "reps": "8",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Band Pull-Apart",
+         "slug": "band-pull-apart",
+         "sets": 1,
+         "reps": "12",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Hollow Body Hold",
+         "slug": "hollow-body-hold",
+         "sets": 2,
+         "reps": null,
+         "seconds": 15,
+         "load": null,
+         "rest": null,
+         "note": "Ribs down."
+        },
+        {
+         "name": "Superman Hold",
+         "slug": "superman-hold",
+         "sets": 2,
+         "reps": null,
+         "seconds": 10,
+         "load": null,
+         "rest": null,
+         "note": "Arch shape."
+        },
+        {
+         "name": "Pogo Jump",
+         "slug": null,
+         "sets": 2,
+         "reps": "10",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Short, stiff contacts."
+        },
+        {
+         "name": "Drop Landing and Stick (Two-Foot)",
+         "slug": "drop-landing-and-stick-two-foot",
+         "sets": 1,
+         "reps": "4",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Quiet, balanced landings."
+        },
+        {
+         "name": "Squat Jump to Stick",
+         "slug": "squat-jump-to-stick",
+         "sets": 1,
+         "reps": "3",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        }
+       ],
+       "exercises": [],
+       "care": [],
+       "skillNotes": "Then the event warm-up: basics and shapes first, then skills, building to full routines or dives only as the warm-up period allows."
+      }
+     ]
+    }
+   ],
+   "positionLayers": [],
+   "girlsTeam": null,
+   "postSeason": null
+  }
+ ],
+ "faq": [
+  {
+   "question": "How many days a week should gymnasts and acrobats lift in the off-season?",
+   "answer": "Forge's Gymnastics and Acrobatics Off-Season program runs 8 weeks at 3 days a week. Eight weeks in two 4-week blocks, three days a week beside skill training. Block 1 builds muscle and work capacity with moderate loads for 8-12 reps; block 2 builds basic strength with heavier loads for 4-6 reps. Weeks 4 and 8 are lighter. The work centers on what tumbling, vaulting and takeoffs ask for: strong legs that can absorb a landing, overhead and support strength for the shoulders, and a trunk that holds its shape. Every day ends with wrist, ankle, shoulder or back care."
+  },
+  {
+   "question": "What does gymnastics and acrobatics pre-season strength training look like?",
+   "answer": "Forge's Gymnastics and Acrobatics Pre-Season program runs 4 weeks at 3 days a week. Four weeks, three days a week, as skill training builds toward the first meet. Lifting volume comes down and speed goes up: low-contact jumps and a few heavy sets keep strength while leaving the legs fresh for routines and dives. Week 4 is lighter. Landing technique and wrist, ankle and shoulder care stay in every session because impact counts are rising in practice."
+  },
+  {
+   "question": "Should gymnasts and acrobats lift during the season?",
+   "answer": "Yes. Forge's Gymnastics and Acrobatics In-Season program keeps 2 sessions a week. Two short sessions a week to hold strength through the competition season, repeated for as long as the season runs. Sets are few and heavy enough to matter, with no added jump volume because practice and meets already supply the landings. Keep the second session at least two days before a meet. Week 4 is lighter."
+  },
+  {
+   "question": "What should gymnasts and acrobats do after the season?",
+   "answer": "Active rest, not a lifting program. Three weeks to let wrists, ankles and the back settle after a season of impacts. Start the Gymnastics and Acrobatics Off-Season program after this. Take 3 weeks away from structured gymnastics, tumbling or diving training. Play other sports or games for fun: swimming, cycling, hiking, pick-up games."
+  },
+  {
+   "question": "How should gymnasts and acrobats warm up before a meet?",
+   "answer": "Competition day for gymnastics, acrobatics and tumbling, and diving. Do this general warm-up before the event warm-up, and time it so there is little sitting still afterward. If the wait before competing runs long, stay covered and repeat the last two or three items for about 2 minutes. Order: raise with easy movement, mobilize and activate with dynamic drills (no long static holds), then a few sharp jumps and landings."
+  }
+ ],
+ "research": []
+}

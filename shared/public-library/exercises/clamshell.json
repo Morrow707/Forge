@@ -45,6 +45,127 @@
    "seconds": null,
    "load": "Light band",
    "rest": "30 s"
+  },
+  {
+   "sportSlug": "skiing-and-snowboarding",
+   "program": "Skiing and Snowboarding Off-Season",
+   "seasonPhase": "off_season",
+   "part": "care",
+   "sets": 2,
+   "reps": "15 each side",
+   "seconds": null,
+   "load": "Light band",
+   "rest": "30 s"
+  },
+  {
+   "sportSlug": "skiing-and-snowboarding",
+   "program": "Skiing and Snowboarding Pre-Season",
+   "seasonPhase": "pre_season",
+   "part": "care",
+   "sets": 2,
+   "reps": "15 each side",
+   "seconds": null,
+   "load": "Light band",
+   "rest": "30 s"
+  },
+  {
+   "sportSlug": "skiing-and-snowboarding",
+   "program": "Skiing and Snowboarding In-Season",
+   "seasonPhase": "in_season",
+   "part": "care",
+   "sets": 2,
+   "reps": "15 each side",
+   "seconds": null,
+   "load": "Light band",
+   "rest": "30 s"
+  },
+  {
+   "sportSlug": "endurance-sports",
+   "program": "Endurance Sports Off-Season",
+   "seasonPhase": "off_season",
+   "part": "care",
+   "sets": 2,
+   "reps": "15 each side",
+   "seconds": null,
+   "load": "Light band",
+   "rest": "30 s"
+  },
+  {
+   "sportSlug": "endurance-sports",
+   "program": "Endurance Sports Pre-Season",
+   "seasonPhase": "pre_season",
+   "part": "care",
+   "sets": 2,
+   "reps": "15 each side",
+   "seconds": null,
+   "load": "Light band",
+   "rest": "30 s"
+  },
+  {
+   "sportSlug": "endurance-sports",
+   "program": "Endurance Sports In-Season",
+   "seasonPhase": "in_season",
+   "part": "care",
+   "sets": 2,
+   "reps": "15 each side",
+   "seconds": null,
+   "load": "Light band",
+   "rest": "30 s"
+  },
+  {
+   "sportSlug": "endurance-sports",
+   "program": "Endurance Sports Post-Season",
+   "seasonPhase": "post_season",
+   "part": "care",
+   "sets": 2,
+   "reps": "15 each side",
+   "seconds": null,
+   "load": "Light band",
+   "rest": "30 s"
+  },
+  {
+   "sportSlug": "water-polo",
+   "program": "Water Polo Off-Season",
+   "seasonPhase": "off_season",
+   "part": "care",
+   "sets": 2,
+   "reps": "15 each side",
+   "seconds": null,
+   "load": "Light band",
+   "rest": "30 s"
+  },
+  {
+   "sportSlug": "water-polo",
+   "program": "Water Polo Pre-Season",
+   "seasonPhase": "pre_season",
+   "part": "care",
+   "sets": 2,
+   "reps": "15 each side",
+   "seconds": null,
+   "load": "Light band",
+   "rest": "30 s"
+  },
+  {
+   "sportSlug": "water-polo",
+   "program": "Water Polo In-Season",
+   "seasonPhase": "in_season",
+   "part": "care",
+   "sets": 2,
+   "reps": "15 each side",
+   "seconds": null,
+   "load": "Light band",
+   "rest": "30 s"
+  },
+  {
+   "sportSlug": "water-polo",
+   "program": "Water Polo Post-Season",
+   "seasonPhase": "post_season",
+   "part": "care",
+   "sets": 2,
+   "reps": "15 each side",
+   "seconds": null,
+   "load": "Light band",
+   "rest": "30 s"
   }
  ],
  "swaps": []

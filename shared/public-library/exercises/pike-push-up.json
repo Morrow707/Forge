@@ -1,6 +1,29 @@
 {
  "slug": "pike-push-up",
  "videoId": "Dp3wtQ5Z5tI",
- "uses": [],
+ "uses": [
+  {
+   "sportSlug": "gymnastics-and-acrobatics",
+   "program": "Gymnastics and Acrobatics Off-Season",
+   "seasonPhase": "off_season",
+   "part": "main",
+   "sets": 3,
+   "reps": "8",
+   "seconds": null,
+   "load": "Bodyweight",
+   "rest": "60 s"
+  },
+  {
+   "sportSlug": "climbing",
+   "program": "Climbing Post-Season",
+   "seasonPhase": "post_season",
+   "part": "main",
+   "sets": 2,
+   "reps": "6",
+   "seconds": null,
+   "load": "Bodyweight",
+   "rest": "60 s"
+  }
+ ],
  "swaps": []
 }

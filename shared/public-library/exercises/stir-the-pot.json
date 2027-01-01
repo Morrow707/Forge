@@ -1,6 +1,29 @@
 {
  "slug": "stir-the-pot",
  "videoId": null,
- "uses": [],
+ "uses": [
+  {
+   "sportSlug": "equestrian-and-rodeo",
+   "program": "Equestrian and Rodeo Off-Season",
+   "seasonPhase": "off_season",
+   "part": "main",
+   "sets": 3,
+   "reps": "8 each direction",
+   "seconds": null,
+   "load": "Bodyweight",
+   "rest": "60 s"
+  },
+  {
+   "sportSlug": "equestrian-and-rodeo",
+   "program": "Equestrian and Rodeo Pre-Season",
+   "seasonPhase": "pre_season",
+   "part": "main",
+   "sets": 3,
+   "reps": "8 each direction",
+   "seconds": null,
+   "load": "Bodyweight",
+   "rest": "60 s"
+  }
+ ],
  "swaps": []
 }

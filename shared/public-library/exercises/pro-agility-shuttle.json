@@ -1,6 +1,18 @@
 {
  "slug": "pro-agility-shuttle",
  "videoId": null,
- "uses": [],
+ "uses": [
+  {
+   "sportSlug": "court-and-field-team-sports",
+   "program": "Court and Field Team Sports Pre-Season",
+   "seasonPhase": "pre_season",
+   "part": "main",
+   "sets": 4,
+   "reps": "1",
+   "seconds": null,
+   "load": "Fast",
+   "rest": "90 s"
+  }
+ ],
  "swaps": []
 }

@@ -1,6 +1,29 @@
 {
  "slug": "battle-ropes",
  "videoId": "0HV1Cn5G17w",
- "uses": [],
+ "uses": [
+  {
+   "sportSlug": "wheelchair-basketball",
+   "program": "Wheelchair Basketball Off-Season",
+   "seasonPhase": "off_season",
+   "part": "main",
+   "sets": 6,
+   "reps": "20 s on, 40 s easy",
+   "seconds": null,
+   "load": "Hard but smooth",
+   "rest": "Built in"
+  },
+  {
+   "sportSlug": "wheelchair-basketball",
+   "program": "Wheelchair Basketball Pre-Season",
+   "seasonPhase": "pre_season",
+   "part": "main",
+   "sets": 6,
+   "reps": "15 s on, 45 s easy",
+   "seconds": null,
+   "load": "Hard",
+   "rest": "Built in"
+  }
+ ],
  "swaps": []
 }

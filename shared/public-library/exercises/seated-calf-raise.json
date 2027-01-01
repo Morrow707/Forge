@@ -1,6 +1,62 @@
 {
  "slug": "seated-calf-raise",
  "videoId": "W3oPzCSVzAI",
- "uses": [],
+ "uses": [
+  {
+   "sportSlug": "endurance-sports",
+   "program": "Endurance Sports Off-Season",
+   "seasonPhase": "off_season",
+   "part": "main",
+   "sets": 3,
+   "reps": "8",
+   "seconds": null,
+   "load": "Heavy, slow lowering",
+   "rest": "60 s"
+  },
+  {
+   "sportSlug": "endurance-sports",
+   "program": "Endurance Sports Off-Season",
+   "seasonPhase": "off_season",
+   "part": "care",
+   "sets": 2,
+   "reps": "12",
+   "seconds": null,
+   "load": "Moderate",
+   "rest": "45 s"
+  },
+  {
+   "sportSlug": "endurance-sports",
+   "program": "Endurance Sports Pre-Season",
+   "seasonPhase": "pre_season",
+   "part": "care",
+   "sets": 2,
+   "reps": "12",
+   "seconds": null,
+   "load": "Moderate",
+   "rest": "45 s"
+  },
+  {
+   "sportSlug": "endurance-sports",
+   "program": "Endurance Sports In-Season",
+   "seasonPhase": "in_season",
+   "part": "care",
+   "sets": 2,
+   "reps": "12",
+   "seconds": null,
+   "load": "Moderate",
+   "rest": "45 s"
+  },
+  {
+   "sportSlug": "endurance-sports",
+   "program": "Endurance Sports Post-Season",
+   "seasonPhase": "post_season",
+   "part": "care",
+   "sets": 2,
+   "reps": "12",
+   "seconds": null,
+   "load": "Light",
+   "rest": "45 s"
+  }
+ ],
  "swaps": []
 }

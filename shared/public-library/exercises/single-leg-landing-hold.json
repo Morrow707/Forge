@@ -1,6 +1,40 @@
 {
  "slug": "single-leg-landing-hold",
  "videoId": null,
- "uses": [],
+ "uses": [
+  {
+   "sportSlug": "court-and-field-team-sports",
+   "program": "Court and Field Team Sports Off-Season",
+   "seasonPhase": "off_season",
+   "part": "care",
+   "sets": 2,
+   "reps": "4 each side",
+   "seconds": null,
+   "load": "Bodyweight",
+   "rest": "30 s"
+  },
+  {
+   "sportSlug": "court-and-field-team-sports",
+   "program": "Court and Field Team Sports Pre-Season",
+   "seasonPhase": "pre_season",
+   "part": "care",
+   "sets": 2,
+   "reps": "4 each side",
+   "seconds": null,
+   "load": "Bodyweight",
+   "rest": "30 s"
+  },
+  {
+   "sportSlug": "court-and-field-team-sports",
+   "program": "Court and Field Team Sports In-Season",
+   "seasonPhase": "in_season",
+   "part": "care",
+   "sets": 2,
+   "reps": "4 each side",
+   "seconds": null,
+   "load": "Bodyweight",
+   "rest": "30 s"
+  }
+ ],
  "swaps": []
 }

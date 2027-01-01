@@ -34,6 +34,39 @@
    "seconds": null,
    "load": "Bodyweight",
    "rest": "60 s"
+  },
+  {
+   "sportSlug": "gymnastics-and-acrobatics",
+   "program": "Gymnastics and Acrobatics Off-Season",
+   "seasonPhase": "off_season",
+   "part": "main",
+   "sets": 3,
+   "reps": "10",
+   "seconds": null,
+   "load": "Very light",
+   "rest": "45 s"
+  },
+  {
+   "sportSlug": "climbing",
+   "program": "Climbing Off-Season",
+   "seasonPhase": "off_season",
+   "part": "main",
+   "sets": 3,
+   "reps": "10",
+   "seconds": null,
+   "load": "Very light",
+   "rest": "45 s"
+  },
+  {
+   "sportSlug": "precision-sports",
+   "program": "Precision Sports Off-Season",
+   "seasonPhase": "off_season",
+   "part": "main",
+   "sets": 3,
+   "reps": "10",
+   "seconds": null,
+   "load": "Very light",
+   "rest": "45 s"
   }
  ],
  "swaps": []

@@ -1,0 +1,2659 @@
+{
+ "slug": "climbing",
+ "name": "Climbing",
+ "seasonProgramSports": [
+  "Climbing"
+ ],
+ "athletes": "climbers",
+ "versionsBy": "position",
+ "competition": "competition",
+ "programs": [
+  {
+   "name": "Climbing Off-Season",
+   "seasonPhase": "off_season",
+   "weeks": 8,
+   "daysPerWeek": 3,
+   "audience": "For climbers, bouldering and rope climbing (lead, top rope and speed). Load a lift once the athlete can hold the weight and do the lift correctly and safely.",
+   "note": "Eight weeks in two 4-week blocks, three days a week beside climbing. Block 1 builds muscle and work capacity with moderate loads; block 2 builds basic strength with heavier loads and fewer reps. Weeks 4 and 8 are lighter. Climbing already trains pulling and the fingers hard, so the lifting leans toward what the wall does not give: pressing, the back of the shoulder, legs, hips and trunk. Finger and elbow loading is kept conservative: pulls are on a bar, with no hangboard work, and every day ends with forearm, shoulder or hip care.",
+   "positions": [],
+   "blocks": [
+    {
+     "name": "Block 1: Muscle and work capacity",
+     "weeks": [
+      1,
+      2,
+      3,
+      4
+     ],
+     "lighterWeek": 4,
+     "lighterWeekNote": "Lighter week: drop one set from every exercise and take a little weight off the bar.",
+     "days": [
+      {
+       "title": "Day 1: Push and shoulders",
+       "focus": "Pressing balance for a sport that mostly pulls",
+       "warmup": [
+        {
+         "name": "Jump Rope",
+         "slug": "jump-rope",
+         "sets": 1,
+         "reps": null,
+         "seconds": 120,
+         "load": null,
+         "rest": null,
+         "note": "Raise: easy rhythm"
+        },
+        {
+         "name": "Inchworm",
+         "slug": "inchworm",
+         "sets": 1,
+         "reps": "5",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Raise and mobilize"
+        },
+        {
+         "name": "Quadruped Thoracic Rotation",
+         "slug": "quadruped-thoracic-rotation",
+         "sets": 1,
+         "reps": "6 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize"
+        },
+        {
+         "name": "Shoulder CARs",
+         "slug": "shoulder-cars",
+         "sets": 1,
+         "reps": "3 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize"
+        },
+        {
+         "name": "Quadruped Wrist Rocks",
+         "slug": "quadruped-wrist-rocks",
+         "sets": 1,
+         "reps": "8",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize the wrists and forearms"
+        },
+        {
+         "name": "Scapular Wall Slide",
+         "slug": "scapular-wall-slide",
+         "sets": 2,
+         "reps": "8",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Activate"
+        },
+        {
+         "name": "Band Pull-Apart",
+         "slug": "band-pull-apart",
+         "sets": 2,
+         "reps": "12",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Activate"
+        },
+        {
+         "name": "Band External Rotation",
+         "slug": "band-external-rotation",
+         "sets": 1,
+         "reps": "12 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Activate the back of the shoulder"
+        },
+        {
+         "name": "Active Hang",
+         "slug": null,
+         "sets": 2,
+         "reps": null,
+         "seconds": 10,
+         "load": null,
+         "rest": null,
+         "note": "Potentiate: shoulders set, open hand on a bar, not on small edges"
+        }
+       ],
+       "exercises": [
+        {
+         "name": "Push-Up",
+         "slug": "push-up",
+         "sets": 3,
+         "reps": "10-12",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "60 s",
+         "note": null
+        },
+        {
+         "name": "Dumbbell Shoulder Press",
+         "slug": "dumbbell-shoulder-press",
+         "sets": 3,
+         "reps": "10",
+         "seconds": null,
+         "load": "RPE 7",
+         "rest": "90 s",
+         "note": null
+        },
+        {
+         "name": "Seated Cable Row",
+         "slug": "seated-cable-row",
+         "sets": 3,
+         "reps": "10",
+         "seconds": null,
+         "load": "RPE 6",
+         "rest": "90 s",
+         "note": "Easy pulling only: squeeze the shoulder blades"
+        },
+        {
+         "name": "Dumbbell Bench Press",
+         "slug": "dumbbell-bench-press",
+         "sets": 3,
+         "reps": "10",
+         "seconds": null,
+         "load": "RPE 7",
+         "rest": "90 s",
+         "note": null
+        },
+        {
+         "name": "Face Pull",
+         "slug": "face-pull",
+         "sets": 3,
+         "reps": "12",
+         "seconds": null,
+         "load": "RPE 7",
+         "rest": "60 s",
+         "note": null
+        },
+        {
+         "name": "Tricep Rope Pushdown",
+         "slug": "tricep-rope-pushdown",
+         "sets": 2,
+         "reps": "12",
+         "seconds": null,
+         "load": "RPE 7",
+         "rest": "45 s",
+         "note": null
+        },
+        {
+         "name": "Dead Bug",
+         "slug": "dead-bug",
+         "sets": 3,
+         "reps": "8 each side",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "45 s",
+         "note": null
+        }
+       ],
+       "care": [
+        {
+         "name": "90/90 Band External Rotation",
+         "slug": "90-90-band-external-rotation",
+         "sets": 2,
+         "reps": "12 each side",
+         "seconds": null,
+         "load": "Light band",
+         "rest": "45 s",
+         "note": null
+        },
+        {
+         "name": "Prone Y-Raise",
+         "slug": "prone-y-raise",
+         "sets": 2,
+         "reps": "10",
+         "seconds": null,
+         "load": "Bodyweight or very light",
+         "rest": "45 s",
+         "note": null
+        },
+        {
+         "name": "Open Book Stretch",
+         "slug": "open-book-stretch",
+         "sets": 1,
+         "reps": "8 each side",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "15 s",
+         "note": null
+        }
+       ],
+       "skillNotes": "Fingers and elbows: this program adds no hangboard or small-edge work. Climbing supplies that load; keep hard finger sessions and this session on different days where possible."
+      },
+      {
+       "title": "Day 2: Lower and hips",
+       "focus": "Leg strength for high steps, rock-overs and landings",
+       "warmup": [
+        {
+         "name": "Jump Rope",
+         "slug": "jump-rope",
+         "sets": 1,
+         "reps": null,
+         "seconds": 120,
+         "load": null,
+         "rest": null,
+         "note": "Raise: easy rhythm"
+        },
+        {
+         "name": "World's Greatest Stretch",
+         "slug": "worlds-greatest-stretch",
+         "sets": 1,
+         "reps": "4 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize"
+        },
+        {
+         "name": "90/90 Hip Switch",
+         "slug": "90-90-hip-switch",
+         "sets": 1,
+         "reps": "6 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize the hips for high steps"
+        },
+        {
+         "name": "Cossack Squat",
+         "slug": "cossack-squat",
+         "sets": 1,
+         "reps": "5 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize"
+        },
+        {
+         "name": "Ankle Dorsiflexion Mobilization",
+         "slug": "ankle-dorsiflexion-mobilization",
+         "sets": 1,
+         "reps": "8 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize"
+        },
+        {
+         "name": "Glute Bridge",
+         "slug": "glute-bridge",
+         "sets": 2,
+         "reps": "10",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Activate"
+        },
+        {
+         "name": "Bird Dog",
+         "slug": "bird-dog",
+         "sets": 1,
+         "reps": "6 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Activate"
+        },
+        {
+         "name": "Bodyweight Squat",
+         "slug": null,
+         "sets": 2,
+         "reps": "8",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Potentiate: smooth and deep"
+        }
+       ],
+       "exercises": [
+        {
+         "name": "Goblet Squat",
+         "slug": "goblet-squat",
+         "sets": 3,
+         "reps": "10",
+         "seconds": null,
+         "load": "RPE 7",
+         "rest": "90 s",
+         "note": null
+        },
+        {
+         "name": "Dumbbell Romanian Deadlift",
+         "slug": "dumbbell-romanian-deadlift",
+         "sets": 3,
+         "reps": "10",
+         "seconds": null,
+         "load": "RPE 7",
+         "rest": "90 s",
+         "note": null
+        },
+        {
+         "name": "Dumbbell Box Step-Up",
+         "slug": "dumbbell-box-step-up",
+         "sets": 3,
+         "reps": "8 each side",
+         "seconds": null,
+         "load": "RPE 7",
+         "rest": "90 s",
+         "note": "High box, drive through the whole foot"
+        },
+        {
+         "name": "Cossack Squat",
+         "slug": "cossack-squat",
+         "sets": 3,
+         "reps": "6 each side",
+         "seconds": null,
+         "load": "Bodyweight or light",
+         "rest": "60 s",
+         "note": null
+        },
+        {
+         "name": "Single-Leg Calf Raise",
+         "slug": "single-leg-calf-raise",
+         "sets": 3,
+         "reps": "12 each side",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "60 s",
+         "note": null
+        },
+        {
+         "name": "Side Plank",
+         "slug": "side-plank",
+         "sets": 3,
+         "reps": "25 s each side",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "30 s",
+         "note": null
+        }
+       ],
+       "care": [
+        {
+         "name": "Pigeon Stretch",
+         "slug": "pigeon-stretch",
+         "sets": 2,
+         "reps": "30 s each side",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "15 s",
+         "note": null
+        },
+        {
+         "name": "Deep Squat Hold",
+         "slug": "deep-squat-hold",
+         "sets": 2,
+         "reps": "30 s",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "15 s",
+         "note": null
+        },
+        {
+         "name": "Eccentric Wrist Extension",
+         "slug": "eccentric-wrist-extension",
+         "sets": 2,
+         "reps": "12 each side",
+         "seconds": null,
+         "load": "Light dumbbell",
+         "rest": "45 s",
+         "note": null
+        }
+       ],
+       "skillNotes": "Boulderers: practice stepping down or downclimbing when you can, and land from falls on two feet with bent knees."
+      },
+      {
+       "title": "Day 3: Pull and trunk",
+       "focus": "A small dose of bar pulling, and body tension",
+       "warmup": [
+        {
+         "name": "Jump Rope",
+         "slug": "jump-rope",
+         "sets": 1,
+         "reps": null,
+         "seconds": 120,
+         "load": null,
+         "rest": null,
+         "note": "Raise: easy rhythm"
+        },
+        {
+         "name": "Inchworm",
+         "slug": "inchworm",
+         "sets": 1,
+         "reps": "5",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Raise and mobilize"
+        },
+        {
+         "name": "Quadruped Thoracic Rotation",
+         "slug": "quadruped-thoracic-rotation",
+         "sets": 1,
+         "reps": "6 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize"
+        },
+        {
+         "name": "Shoulder CARs",
+         "slug": "shoulder-cars",
+         "sets": 1,
+         "reps": "3 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize"
+        },
+        {
+         "name": "Quadruped Wrist Rocks",
+         "slug": "quadruped-wrist-rocks",
+         "sets": 1,
+         "reps": "8",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize the wrists and forearms"
+        },
+        {
+         "name": "Scapular Wall Slide",
+         "slug": "scapular-wall-slide",
+         "sets": 2,
+         "reps": "8",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Activate"
+        },
+        {
+         "name": "Band Pull-Apart",
+         "slug": "band-pull-apart",
+         "sets": 2,
+         "reps": "12",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Activate"
+        },
+        {
+         "name": "Band External Rotation",
+         "slug": "band-external-rotation",
+         "sets": 1,
+         "reps": "12 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Activate the back of the shoulder"
+        },
+        {
+         "name": "Active Hang",
+         "slug": null,
+         "sets": 2,
+         "reps": null,
+         "seconds": 10,
+         "load": null,
+         "rest": null,
+         "note": "Potentiate: shoulders set, open hand on a bar, not on small edges"
+        }
+       ],
+       "exercises": [
+        {
+         "name": "Pull-Up",
+         "slug": "pull-up",
+         "sets": 3,
+         "reps": "5-6",
+         "seconds": null,
+         "load": "Bodyweight, 3 reps in reserve",
+         "rest": "2 min",
+         "note": "Full range, shoulders set first; use Assisted Pull-Up as needed"
+        },
+        {
+         "name": "Single-Arm Landmine Press",
+         "slug": "single-arm-landmine-press",
+         "sets": 3,
+         "reps": "10 each side",
+         "seconds": null,
+         "load": "RPE 7",
+         "rest": "90 s",
+         "note": null
+        },
+        {
+         "name": "Inverted Row",
+         "slug": "inverted-row",
+         "sets": 3,
+         "reps": "10",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "60 s",
+         "note": null
+        },
+        {
+         "name": "Hanging Knee Tuck",
+         "slug": null,
+         "sets": 3,
+         "reps": "10",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "60 s",
+         "note": null
+        },
+        {
+         "name": "Pallof Press",
+         "slug": "pallof-press",
+         "sets": 3,
+         "reps": "10 each side",
+         "seconds": null,
+         "load": "RPE 7",
+         "rest": "45 s",
+         "note": null
+        },
+        {
+         "name": "Hollow Body Hold",
+         "slug": "hollow-body-hold",
+         "sets": 3,
+         "reps": "20-30 s",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "45 s",
+         "note": null
+        },
+        {
+         "name": "Superman Hold",
+         "slug": "superman-hold",
+         "sets": 2,
+         "reps": "20 s",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "30 s",
+         "note": null
+        }
+       ],
+       "care": [
+        {
+         "name": "Eccentric Wrist Extension",
+         "slug": "eccentric-wrist-extension",
+         "sets": 2,
+         "reps": "12 each side",
+         "seconds": null,
+         "load": "Light dumbbell",
+         "rest": "45 s",
+         "note": null
+        },
+        {
+         "name": "Wrist Flexor Stretch",
+         "slug": "wrist-flexor-stretch",
+         "sets": 2,
+         "reps": "30 s each side",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "15 s",
+         "note": null
+        },
+        {
+         "name": "Wrist Extensor Stretch",
+         "slug": "wrist-extensor-stretch",
+         "sets": 2,
+         "reps": "30 s each side",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "15 s",
+         "note": null
+        }
+       ],
+       "skillNotes": "If the elbows or fingers are sore from climbing, swap the Pull-Up for Lat Pulldown at an easy load or leave it out today."
+      }
+     ]
+    },
+    {
+     "name": "Block 2: Basic strength",
+     "weeks": [
+      5,
+      6,
+      7,
+      8
+     ],
+     "lighterWeek": 8,
+     "lighterWeekNote": "Lighter week: drop one set from every exercise and take a little weight off the bar.",
+     "days": [
+      {
+       "title": "Day 1: Push and shoulders",
+       "focus": "Heavier pressing, strong shoulder blades",
+       "warmup": [
+        {
+         "name": "Jump Rope",
+         "slug": "jump-rope",
+         "sets": 1,
+         "reps": null,
+         "seconds": 120,
+         "load": null,
+         "rest": null,
+         "note": "Raise: easy rhythm"
+        },
+        {
+         "name": "Inchworm",
+         "slug": "inchworm",
+         "sets": 1,
+         "reps": "5",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Raise and mobilize"
+        },
+        {
+         "name": "Quadruped Thoracic Rotation",
+         "slug": "quadruped-thoracic-rotation",
+         "sets": 1,
+         "reps": "6 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize"
+        },
+        {
+         "name": "Shoulder CARs",
+         "slug": "shoulder-cars",
+         "sets": 1,
+         "reps": "3 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize"
+        },
+        {
+         "name": "Quadruped Wrist Rocks",
+         "slug": "quadruped-wrist-rocks",
+         "sets": 1,
+         "reps": "8",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize the wrists and forearms"
+        },
+        {
+         "name": "Scapular Wall Slide",
+         "slug": "scapular-wall-slide",
+         "sets": 2,
+         "reps": "8",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Activate"
+        },
+        {
+         "name": "Band Pull-Apart",
+         "slug": "band-pull-apart",
+         "sets": 2,
+         "reps": "12",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Activate"
+        },
+        {
+         "name": "Band External Rotation",
+         "slug": "band-external-rotation",
+         "sets": 1,
+         "reps": "12 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Activate the back of the shoulder"
+        },
+        {
+         "name": "Active Hang",
+         "slug": null,
+         "sets": 2,
+         "reps": null,
+         "seconds": 10,
+         "load": null,
+         "rest": null,
+         "note": "Potentiate: shoulders set, open hand on a bar, not on small edges"
+        }
+       ],
+       "exercises": [
+        {
+         "name": "Dumbbell Bench Press",
+         "slug": "dumbbell-bench-press",
+         "sets": 4,
+         "reps": "6",
+         "seconds": null,
+         "load": "Heavy, 2 reps in reserve",
+         "rest": "2 min",
+         "note": null
+        },
+        {
+         "name": "Dumbbell Shoulder Press",
+         "slug": "dumbbell-shoulder-press",
+         "sets": 4,
+         "reps": "6",
+         "seconds": null,
+         "load": "Heavy, 2 reps in reserve",
+         "rest": "2 min",
+         "note": null
+        },
+        {
+         "name": "Chest-Supported Row",
+         "slug": "chest-supported-row",
+         "sets": 3,
+         "reps": "8",
+         "seconds": null,
+         "load": "RPE 7",
+         "rest": "90 s",
+         "note": null
+        },
+        {
+         "name": "Dip",
+         "slug": "dip",
+         "sets": 3,
+         "reps": "6-8",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "90 s",
+         "note": "Use Push-Up instead if the shoulder or elbow complains"
+        },
+        {
+         "name": "Prone T-Raise",
+         "slug": "prone-t-raise",
+         "sets": 3,
+         "reps": "10",
+         "seconds": null,
+         "load": "Very light",
+         "rest": "45 s",
+         "note": null
+        },
+        {
+         "name": "Ab Wheel Rollout",
+         "slug": "ab-wheel-rollout",
+         "sets": 3,
+         "reps": "8",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "60 s",
+         "note": null
+        }
+       ],
+       "care": [
+        {
+         "name": "90/90 Band External Rotation",
+         "slug": "90-90-band-external-rotation",
+         "sets": 2,
+         "reps": "12 each side",
+         "seconds": null,
+         "load": "Light band",
+         "rest": "45 s",
+         "note": null
+        },
+        {
+         "name": "Prone Y-Raise",
+         "slug": "prone-y-raise",
+         "sets": 2,
+         "reps": "10",
+         "seconds": null,
+         "load": "Bodyweight or very light",
+         "rest": "45 s",
+         "note": null
+        },
+        {
+         "name": "Open Book Stretch",
+         "slug": "open-book-stretch",
+         "sets": 1,
+         "reps": "8 each side",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "15 s",
+         "note": null
+        }
+       ],
+       "skillNotes": "Fingers and elbows: this program adds no hangboard or small-edge work. Climbing supplies that load; keep hard finger sessions and this session on different days where possible."
+      },
+      {
+       "title": "Day 2: Lower and hips",
+       "focus": "Heavy legs, single-leg strength",
+       "warmup": [
+        {
+         "name": "Jump Rope",
+         "slug": "jump-rope",
+         "sets": 1,
+         "reps": null,
+         "seconds": 120,
+         "load": null,
+         "rest": null,
+         "note": "Raise: easy rhythm"
+        },
+        {
+         "name": "World's Greatest Stretch",
+         "slug": "worlds-greatest-stretch",
+         "sets": 1,
+         "reps": "4 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize"
+        },
+        {
+         "name": "90/90 Hip Switch",
+         "slug": "90-90-hip-switch",
+         "sets": 1,
+         "reps": "6 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize the hips for high steps"
+        },
+        {
+         "name": "Cossack Squat",
+         "slug": "cossack-squat",
+         "sets": 1,
+         "reps": "5 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize"
+        },
+        {
+         "name": "Ankle Dorsiflexion Mobilization",
+         "slug": "ankle-dorsiflexion-mobilization",
+         "sets": 1,
+         "reps": "8 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize"
+        },
+        {
+         "name": "Glute Bridge",
+         "slug": "glute-bridge",
+         "sets": 2,
+         "reps": "10",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Activate"
+        },
+        {
+         "name": "Bird Dog",
+         "slug": "bird-dog",
+         "sets": 1,
+         "reps": "6 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Activate"
+        },
+        {
+         "name": "Bodyweight Squat",
+         "slug": null,
+         "sets": 2,
+         "reps": "8",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Potentiate: smooth and deep"
+        }
+       ],
+       "exercises": [
+        {
+         "name": "Hex Bar Deadlift",
+         "slug": "hex-bar-deadlift",
+         "sets": 4,
+         "reps": "5",
+         "seconds": null,
+         "load": "Heavy, 2 reps in reserve",
+         "rest": "2-3 min",
+         "note": "Use straps if grip is tired from climbing"
+        },
+        {
+         "name": "Bulgarian Split Squat",
+         "slug": "bulgarian-split-squat",
+         "sets": 3,
+         "reps": "6 each side",
+         "seconds": null,
+         "load": "RPE 8",
+         "rest": "90 s",
+         "note": null
+        },
+        {
+         "name": "Hip Thrust",
+         "slug": "hip-thrust",
+         "sets": 3,
+         "reps": "8",
+         "seconds": null,
+         "load": "RPE 8",
+         "rest": "90 s",
+         "note": null
+        },
+        {
+         "name": "Lateral Lunge",
+         "slug": "lateral-lunge",
+         "sets": 3,
+         "reps": "6 each side",
+         "seconds": null,
+         "load": "RPE 7",
+         "rest": "60 s",
+         "note": null
+        },
+        {
+         "name": "Single-Leg Calf Raise",
+         "slug": "single-leg-calf-raise",
+         "sets": 3,
+         "reps": "8 each side",
+         "seconds": null,
+         "load": "Hold a dumbbell, RPE 8",
+         "rest": "60 s",
+         "note": null
+        },
+        {
+         "name": "Copenhagen Plank",
+         "slug": "copenhagen-plank",
+         "sets": 2,
+         "reps": "15 s each side",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "45 s",
+         "note": null
+        }
+       ],
+       "care": [
+        {
+         "name": "Pigeon Stretch",
+         "slug": "pigeon-stretch",
+         "sets": 2,
+         "reps": "30 s each side",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "15 s",
+         "note": null
+        },
+        {
+         "name": "Deep Squat Hold",
+         "slug": "deep-squat-hold",
+         "sets": 2,
+         "reps": "30 s",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "15 s",
+         "note": null
+        },
+        {
+         "name": "Eccentric Wrist Extension",
+         "slug": "eccentric-wrist-extension",
+         "sets": 2,
+         "reps": "12 each side",
+         "seconds": null,
+         "load": "Light dumbbell",
+         "rest": "45 s",
+         "note": null
+        }
+       ],
+       "skillNotes": null
+      },
+      {
+       "title": "Day 3: Pull and trunk",
+       "focus": "Strong, low-volume bar pulling and body tension",
+       "warmup": [
+        {
+         "name": "Jump Rope",
+         "slug": "jump-rope",
+         "sets": 1,
+         "reps": null,
+         "seconds": 120,
+         "load": null,
+         "rest": null,
+         "note": "Raise: easy rhythm"
+        },
+        {
+         "name": "Inchworm",
+         "slug": "inchworm",
+         "sets": 1,
+         "reps": "5",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Raise and mobilize"
+        },
+        {
+         "name": "Quadruped Thoracic Rotation",
+         "slug": "quadruped-thoracic-rotation",
+         "sets": 1,
+         "reps": "6 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize"
+        },
+        {
+         "name": "Shoulder CARs",
+         "slug": "shoulder-cars",
+         "sets": 1,
+         "reps": "3 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize"
+        },
+        {
+         "name": "Quadruped Wrist Rocks",
+         "slug": "quadruped-wrist-rocks",
+         "sets": 1,
+         "reps": "8",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize the wrists and forearms"
+        },
+        {
+         "name": "Scapular Wall Slide",
+         "slug": "scapular-wall-slide",
+         "sets": 2,
+         "reps": "8",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Activate"
+        },
+        {
+         "name": "Band Pull-Apart",
+         "slug": "band-pull-apart",
+         "sets": 2,
+         "reps": "12",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Activate"
+        },
+        {
+         "name": "Band External Rotation",
+         "slug": "band-external-rotation",
+         "sets": 1,
+         "reps": "12 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Activate the back of the shoulder"
+        },
+        {
+         "name": "Active Hang",
+         "slug": null,
+         "sets": 2,
+         "reps": null,
+         "seconds": 10,
+         "load": null,
+         "rest": null,
+         "note": "Potentiate: shoulders set, open hand on a bar, not on small edges"
+        }
+       ],
+       "exercises": [
+        {
+         "name": "Pull-Up",
+         "slug": "pull-up",
+         "sets": 4,
+         "reps": "3-5",
+         "seconds": null,
+         "load": "Add load only if 8 clean bodyweight reps are easy",
+         "rest": "2-3 min",
+         "note": "Stop each set with 2 reps left; never to failure"
+        },
+        {
+         "name": "Single-Arm Landmine Press",
+         "slug": "single-arm-landmine-press",
+         "sets": 3,
+         "reps": "6 each side",
+         "seconds": null,
+         "load": "RPE 8",
+         "rest": "90 s",
+         "note": null
+        },
+        {
+         "name": "Single-Arm Dumbbell Row",
+         "slug": "single-arm-dumbbell-row",
+         "sets": 3,
+         "reps": "8 each side",
+         "seconds": null,
+         "load": "RPE 7",
+         "rest": "60 s",
+         "note": null
+        },
+        {
+         "name": "Hanging Leg Raise",
+         "slug": "hanging-leg-raise",
+         "sets": 3,
+         "reps": "6-8",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "60 s",
+         "note": null
+        },
+        {
+         "name": "Suitcase Carry",
+         "slug": "suitcase-carry",
+         "sets": 3,
+         "reps": "30 m each side",
+         "seconds": null,
+         "load": "RPE 7",
+         "rest": "60 s",
+         "note": null
+        },
+        {
+         "name": "Hollow Body Hold",
+         "slug": "hollow-body-hold",
+         "sets": 3,
+         "reps": "30 s",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "45 s",
+         "note": null
+        }
+       ],
+       "care": [
+        {
+         "name": "Eccentric Wrist Extension",
+         "slug": "eccentric-wrist-extension",
+         "sets": 2,
+         "reps": "12 each side",
+         "seconds": null,
+         "load": "Light dumbbell",
+         "rest": "45 s",
+         "note": null
+        },
+        {
+         "name": "Wrist Flexor Stretch",
+         "slug": "wrist-flexor-stretch",
+         "sets": 2,
+         "reps": "30 s each side",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "15 s",
+         "note": null
+        },
+        {
+         "name": "Wrist Extensor Stretch",
+         "slug": "wrist-extensor-stretch",
+         "sets": 2,
+         "reps": "30 s each side",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "15 s",
+         "note": null
+        }
+       ],
+       "skillNotes": "If the elbows or fingers are sore from climbing, swap the Pull-Up for Lat Pulldown at an easy load or leave it out today."
+      }
+     ]
+    }
+   ],
+   "positionLayers": [],
+   "girlsTeam": null,
+   "postSeason": null
+  },
+  {
+   "name": "Climbing Pre-Season",
+   "seasonPhase": "pre_season",
+   "weeks": 4,
+   "daysPerWeek": 3,
+   "audience": "For climbers, bouldering and rope climbing (lead, top rope and speed). Load a lift once the athlete can hold the weight and do the lift correctly and safely.",
+   "note": "Four weeks, three days a week, as climbing volume and intensity rise toward competitions or a trip. Lifting gets shorter and sharper so the wall gets the best of the athlete: a few heavy or fast sets for legs, pressing and trunk, and only a small amount of bar pulling. Week 4 is lighter. No hangboard or small-edge loading is added here, and forearm and shoulder care finishes every session.",
+   "positions": [],
+   "blocks": [
+    {
+     "name": "Block 1: Strength to power",
+     "weeks": [
+      1,
+      2,
+      3,
+      4
+     ],
+     "lighterWeek": 4,
+     "lighterWeekNote": "Lighter week: drop one set from every exercise and keep every rep fast and clean before the first competition.",
+     "days": [
+      {
+       "title": "Day 1: Push and power",
+       "focus": "Fast pressing and shoulder control",
+       "warmup": [
+        {
+         "name": "Jump Rope",
+         "slug": "jump-rope",
+         "sets": 1,
+         "reps": null,
+         "seconds": 120,
+         "load": null,
+         "rest": null,
+         "note": "Raise: easy rhythm"
+        },
+        {
+         "name": "Inchworm",
+         "slug": "inchworm",
+         "sets": 1,
+         "reps": "5",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Raise and mobilize"
+        },
+        {
+         "name": "Quadruped Thoracic Rotation",
+         "slug": "quadruped-thoracic-rotation",
+         "sets": 1,
+         "reps": "6 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize"
+        },
+        {
+         "name": "Shoulder CARs",
+         "slug": "shoulder-cars",
+         "sets": 1,
+         "reps": "3 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize"
+        },
+        {
+         "name": "Quadruped Wrist Rocks",
+         "slug": "quadruped-wrist-rocks",
+         "sets": 1,
+         "reps": "8",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize the wrists and forearms"
+        },
+        {
+         "name": "Scapular Wall Slide",
+         "slug": "scapular-wall-slide",
+         "sets": 2,
+         "reps": "8",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Activate"
+        },
+        {
+         "name": "Band Pull-Apart",
+         "slug": "band-pull-apart",
+         "sets": 2,
+         "reps": "12",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Activate"
+        },
+        {
+         "name": "Band External Rotation",
+         "slug": "band-external-rotation",
+         "sets": 1,
+         "reps": "12 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Activate the back of the shoulder"
+        },
+        {
+         "name": "Active Hang",
+         "slug": null,
+         "sets": 2,
+         "reps": null,
+         "seconds": 10,
+         "load": null,
+         "rest": null,
+         "note": "Potentiate: shoulders set, open hand on a bar, not on small edges"
+        }
+       ],
+       "exercises": [
+        {
+         "name": "Medicine Ball Slam",
+         "slug": "medicine-ball-slam",
+         "sets": 3,
+         "reps": "5",
+         "seconds": null,
+         "load": "Light ball",
+         "rest": "90 s",
+         "note": "Fast and tall"
+        },
+        {
+         "name": "Dumbbell Bench Press",
+         "slug": "dumbbell-bench-press",
+         "sets": 3,
+         "reps": "5",
+         "seconds": null,
+         "load": "Heavy, 2 reps in reserve",
+         "rest": "2 min",
+         "note": null
+        },
+        {
+         "name": "Single-Arm Landmine Press",
+         "slug": "single-arm-landmine-press",
+         "sets": 3,
+         "reps": "6 each side",
+         "seconds": null,
+         "load": "RPE 7",
+         "rest": "90 s",
+         "note": null
+        },
+        {
+         "name": "Face Pull",
+         "slug": "face-pull",
+         "sets": 3,
+         "reps": "12",
+         "seconds": null,
+         "load": "RPE 6",
+         "rest": "45 s",
+         "note": null
+        },
+        {
+         "name": "Hollow Body Hold",
+         "slug": "hollow-body-hold",
+         "sets": 3,
+         "reps": "30 s",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "45 s",
+         "note": null
+        }
+       ],
+       "care": [
+        {
+         "name": "90/90 Band External Rotation",
+         "slug": "90-90-band-external-rotation",
+         "sets": 2,
+         "reps": "12 each side",
+         "seconds": null,
+         "load": "Light band",
+         "rest": "45 s",
+         "note": null
+        },
+        {
+         "name": "Prone Y-Raise",
+         "slug": "prone-y-raise",
+         "sets": 2,
+         "reps": "10",
+         "seconds": null,
+         "load": "Bodyweight or very light",
+         "rest": "45 s",
+         "note": null
+        },
+        {
+         "name": "Open Book Stretch",
+         "slug": "open-book-stretch",
+         "sets": 1,
+         "reps": "8 each side",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "15 s",
+         "note": null
+        }
+       ],
+       "skillNotes": "Fingers and elbows: this program adds no hangboard or small-edge work. Climbing supplies that load; keep hard finger sessions and this session on different days where possible."
+      },
+      {
+       "title": "Day 2: Lower power",
+       "focus": "Explosive legs for dynamic moves, safe landings",
+       "warmup": [
+        {
+         "name": "Jump Rope",
+         "slug": "jump-rope",
+         "sets": 1,
+         "reps": null,
+         "seconds": 120,
+         "load": null,
+         "rest": null,
+         "note": "Raise: easy rhythm"
+        },
+        {
+         "name": "World's Greatest Stretch",
+         "slug": "worlds-greatest-stretch",
+         "sets": 1,
+         "reps": "4 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize"
+        },
+        {
+         "name": "90/90 Hip Switch",
+         "slug": "90-90-hip-switch",
+         "sets": 1,
+         "reps": "6 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize the hips for high steps"
+        },
+        {
+         "name": "Cossack Squat",
+         "slug": "cossack-squat",
+         "sets": 1,
+         "reps": "5 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize"
+        },
+        {
+         "name": "Ankle Dorsiflexion Mobilization",
+         "slug": "ankle-dorsiflexion-mobilization",
+         "sets": 1,
+         "reps": "8 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize"
+        },
+        {
+         "name": "Glute Bridge",
+         "slug": "glute-bridge",
+         "sets": 2,
+         "reps": "10",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Activate"
+        },
+        {
+         "name": "Bird Dog",
+         "slug": "bird-dog",
+         "sets": 1,
+         "reps": "6 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Activate"
+        },
+        {
+         "name": "Bodyweight Squat",
+         "slug": null,
+         "sets": 2,
+         "reps": "8",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Potentiate: smooth and deep"
+        },
+        {
+         "name": "Drop Landing and Stick (Two-Foot)",
+         "slug": "drop-landing-and-stick-two-foot",
+         "sets": 2,
+         "reps": "4",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Landing technique"
+        }
+       ],
+       "exercises": [
+        {
+         "name": "Box Jump",
+         "slug": "box-jump",
+         "sets": 3,
+         "reps": "3",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "2 min",
+         "note": "Step down"
+        },
+        {
+         "name": "Hex Bar Deadlift",
+         "slug": "hex-bar-deadlift",
+         "sets": 3,
+         "reps": "4",
+         "seconds": null,
+         "load": "Heavy, 2 reps in reserve",
+         "rest": "2-3 min",
+         "note": "Use straps if grip is tired from climbing"
+        },
+        {
+         "name": "Dumbbell Box Step-Up",
+         "slug": "dumbbell-box-step-up",
+         "sets": 3,
+         "reps": "6 each side",
+         "seconds": null,
+         "load": "RPE 7",
+         "rest": "90 s",
+         "note": null
+        },
+        {
+         "name": "Cossack Squat",
+         "slug": "cossack-squat",
+         "sets": 2,
+         "reps": "6 each side",
+         "seconds": null,
+         "load": "Bodyweight or light",
+         "rest": "60 s",
+         "note": null
+        },
+        {
+         "name": "Side Plank",
+         "slug": "side-plank",
+         "sets": 2,
+         "reps": "25 s each side",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "30 s",
+         "note": null
+        }
+       ],
+       "care": [
+        {
+         "name": "Pigeon Stretch",
+         "slug": "pigeon-stretch",
+         "sets": 2,
+         "reps": "30 s each side",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "15 s",
+         "note": null
+        },
+        {
+         "name": "Deep Squat Hold",
+         "slug": "deep-squat-hold",
+         "sets": 2,
+         "reps": "30 s",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "15 s",
+         "note": null
+        },
+        {
+         "name": "Eccentric Wrist Extension",
+         "slug": "eccentric-wrist-extension",
+         "sets": 2,
+         "reps": "12 each side",
+         "seconds": null,
+         "load": "Light dumbbell",
+         "rest": "45 s",
+         "note": null
+        }
+       ],
+       "skillNotes": null
+      },
+      {
+       "title": "Day 3: Pull and trunk",
+       "focus": "Short and crisp; save the fingers for the wall",
+       "warmup": [
+        {
+         "name": "Jump Rope",
+         "slug": "jump-rope",
+         "sets": 1,
+         "reps": null,
+         "seconds": 120,
+         "load": null,
+         "rest": null,
+         "note": "Raise: easy rhythm"
+        },
+        {
+         "name": "Inchworm",
+         "slug": "inchworm",
+         "sets": 1,
+         "reps": "5",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Raise and mobilize"
+        },
+        {
+         "name": "Quadruped Thoracic Rotation",
+         "slug": "quadruped-thoracic-rotation",
+         "sets": 1,
+         "reps": "6 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize"
+        },
+        {
+         "name": "Shoulder CARs",
+         "slug": "shoulder-cars",
+         "sets": 1,
+         "reps": "3 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize"
+        },
+        {
+         "name": "Quadruped Wrist Rocks",
+         "slug": "quadruped-wrist-rocks",
+         "sets": 1,
+         "reps": "8",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize the wrists and forearms"
+        },
+        {
+         "name": "Scapular Wall Slide",
+         "slug": "scapular-wall-slide",
+         "sets": 2,
+         "reps": "8",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Activate"
+        },
+        {
+         "name": "Band Pull-Apart",
+         "slug": "band-pull-apart",
+         "sets": 2,
+         "reps": "12",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Activate"
+        },
+        {
+         "name": "Band External Rotation",
+         "slug": "band-external-rotation",
+         "sets": 1,
+         "reps": "12 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Activate the back of the shoulder"
+        },
+        {
+         "name": "Active Hang",
+         "slug": null,
+         "sets": 2,
+         "reps": null,
+         "seconds": 10,
+         "load": null,
+         "rest": null,
+         "note": "Potentiate: shoulders set, open hand on a bar, not on small edges"
+        }
+       ],
+       "exercises": [
+        {
+         "name": "Pull-Up",
+         "slug": "pull-up",
+         "sets": 3,
+         "reps": "3",
+         "seconds": null,
+         "load": "Bodyweight, fast up and controlled down",
+         "rest": "2 min",
+         "note": "Stop well short of failure"
+        },
+        {
+         "name": "Push-Up",
+         "slug": "push-up",
+         "sets": 3,
+         "reps": "8",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "60 s",
+         "note": null
+        },
+        {
+         "name": "Inverted Row",
+         "slug": "inverted-row",
+         "sets": 2,
+         "reps": "8",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "60 s",
+         "note": null
+        },
+        {
+         "name": "Hanging Leg Raise",
+         "slug": "hanging-leg-raise",
+         "sets": 3,
+         "reps": "6",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "60 s",
+         "note": null
+        },
+        {
+         "name": "Pallof Press",
+         "slug": "pallof-press",
+         "sets": 2,
+         "reps": "10 each side",
+         "seconds": null,
+         "load": "RPE 6",
+         "rest": "45 s",
+         "note": null
+        }
+       ],
+       "care": [
+        {
+         "name": "Eccentric Wrist Extension",
+         "slug": "eccentric-wrist-extension",
+         "sets": 2,
+         "reps": "12 each side",
+         "seconds": null,
+         "load": "Light dumbbell",
+         "rest": "45 s",
+         "note": null
+        },
+        {
+         "name": "Wrist Flexor Stretch",
+         "slug": "wrist-flexor-stretch",
+         "sets": 2,
+         "reps": "30 s each side",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "15 s",
+         "note": null
+        },
+        {
+         "name": "Wrist Extensor Stretch",
+         "slug": "wrist-extensor-stretch",
+         "sets": 2,
+         "reps": "30 s each side",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "15 s",
+         "note": null
+        }
+       ],
+       "skillNotes": "Do this session on an easy climbing day or a rest day from hard pulling."
+      }
+     ]
+    }
+   ],
+   "positionLayers": [],
+   "girlsTeam": null,
+   "postSeason": null
+  },
+  {
+   "name": "Climbing In-Season",
+   "seasonPhase": "in_season",
+   "weeks": 4,
+   "daysPerWeek": 2,
+   "audience": "For climbers, bouldering and rope climbing (lead, top rope and speed). Load a lift once the athlete can hold the weight and do the lift correctly and safely.",
+   "note": "Two short sessions a week to hold strength through the competition or outdoor season, repeated for as long as it runs. Climbing supplies all the pulling and finger load an athlete needs in season, so these sessions cover pressing, legs, trunk and shoulder care, with no bar pulling and nothing on small edges. Place them after climbing or on a separate day, not before a hard session. Week 4 is lighter.",
+   "positions": [],
+   "blocks": [
+    {
+     "name": "Block 1: Keep strength",
+     "weeks": [
+      1,
+      2,
+      3,
+      4
+     ],
+     "lighterWeek": 4,
+     "lighterWeekNote": "Lighter week: drop one set from every exercise. Repeat the block for as long as the season runs.",
+     "days": [
+      {
+       "title": "Day 1: Push and legs",
+       "focus": "Hold pressing and leg strength",
+       "warmup": [
+        {
+         "name": "Jump Rope",
+         "slug": "jump-rope",
+         "sets": 1,
+         "reps": null,
+         "seconds": 120,
+         "load": null,
+         "rest": null,
+         "note": "Raise: easy rhythm"
+        },
+        {
+         "name": "Inchworm",
+         "slug": "inchworm",
+         "sets": 1,
+         "reps": "5",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Raise and mobilize"
+        },
+        {
+         "name": "Quadruped Thoracic Rotation",
+         "slug": "quadruped-thoracic-rotation",
+         "sets": 1,
+         "reps": "6 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize"
+        },
+        {
+         "name": "Shoulder CARs",
+         "slug": "shoulder-cars",
+         "sets": 1,
+         "reps": "3 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize"
+        },
+        {
+         "name": "Quadruped Wrist Rocks",
+         "slug": "quadruped-wrist-rocks",
+         "sets": 1,
+         "reps": "8",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize the wrists and forearms"
+        },
+        {
+         "name": "Scapular Wall Slide",
+         "slug": "scapular-wall-slide",
+         "sets": 2,
+         "reps": "8",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Activate"
+        },
+        {
+         "name": "Band Pull-Apart",
+         "slug": "band-pull-apart",
+         "sets": 2,
+         "reps": "12",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Activate"
+        },
+        {
+         "name": "Band External Rotation",
+         "slug": "band-external-rotation",
+         "sets": 1,
+         "reps": "12 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Activate the back of the shoulder"
+        }
+       ],
+       "exercises": [
+        {
+         "name": "Goblet Squat",
+         "slug": "goblet-squat",
+         "sets": 3,
+         "reps": "6",
+         "seconds": null,
+         "load": "RPE 7",
+         "rest": "2 min",
+         "note": null
+        },
+        {
+         "name": "Dumbbell Bench Press",
+         "slug": "dumbbell-bench-press",
+         "sets": 3,
+         "reps": "6",
+         "seconds": null,
+         "load": "RPE 7",
+         "rest": "2 min",
+         "note": null
+        },
+        {
+         "name": "Dumbbell Romanian Deadlift",
+         "slug": "dumbbell-romanian-deadlift",
+         "sets": 2,
+         "reps": "8",
+         "seconds": null,
+         "load": "RPE 7",
+         "rest": "90 s",
+         "note": null
+        },
+        {
+         "name": "Face Pull",
+         "slug": "face-pull",
+         "sets": 2,
+         "reps": "12",
+         "seconds": null,
+         "load": "RPE 6",
+         "rest": "45 s",
+         "note": null
+        },
+        {
+         "name": "Dead Bug",
+         "slug": "dead-bug",
+         "sets": 2,
+         "reps": "8 each side",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "30 s",
+         "note": null
+        }
+       ],
+       "care": [
+        {
+         "name": "90/90 Band External Rotation",
+         "slug": "90-90-band-external-rotation",
+         "sets": 2,
+         "reps": "12 each side",
+         "seconds": null,
+         "load": "Light band",
+         "rest": "45 s",
+         "note": null
+        },
+        {
+         "name": "Prone Y-Raise",
+         "slug": "prone-y-raise",
+         "sets": 2,
+         "reps": "10",
+         "seconds": null,
+         "load": "Bodyweight or very light",
+         "rest": "45 s",
+         "note": null
+        },
+        {
+         "name": "Open Book Stretch",
+         "slug": "open-book-stretch",
+         "sets": 1,
+         "reps": "8 each side",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "15 s",
+         "note": null
+        }
+       ],
+       "skillNotes": "Fingers and elbows: this program adds no hangboard or small-edge work. Climbing supplies that load; keep hard finger sessions and this session on different days where possible."
+      },
+      {
+       "title": "Day 2: Shoulders, hips and trunk",
+       "focus": "Shoulder balance, single-leg strength, body tension",
+       "warmup": [
+        {
+         "name": "Jump Rope",
+         "slug": "jump-rope",
+         "sets": 1,
+         "reps": null,
+         "seconds": 120,
+         "load": null,
+         "rest": null,
+         "note": "Raise: easy rhythm"
+        },
+        {
+         "name": "World's Greatest Stretch",
+         "slug": "worlds-greatest-stretch",
+         "sets": 1,
+         "reps": "4 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize"
+        },
+        {
+         "name": "90/90 Hip Switch",
+         "slug": "90-90-hip-switch",
+         "sets": 1,
+         "reps": "6 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize the hips for high steps"
+        },
+        {
+         "name": "Cossack Squat",
+         "slug": "cossack-squat",
+         "sets": 1,
+         "reps": "5 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize"
+        },
+        {
+         "name": "Ankle Dorsiflexion Mobilization",
+         "slug": "ankle-dorsiflexion-mobilization",
+         "sets": 1,
+         "reps": "8 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize"
+        },
+        {
+         "name": "Glute Bridge",
+         "slug": "glute-bridge",
+         "sets": 2,
+         "reps": "10",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Activate"
+        },
+        {
+         "name": "Bird Dog",
+         "slug": "bird-dog",
+         "sets": 1,
+         "reps": "6 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Activate"
+        },
+        {
+         "name": "Bodyweight Squat",
+         "slug": null,
+         "sets": 2,
+         "reps": "8",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Potentiate: smooth and deep"
+        }
+       ],
+       "exercises": [
+        {
+         "name": "Bulgarian Split Squat",
+         "slug": "bulgarian-split-squat",
+         "sets": 2,
+         "reps": "6 each side",
+         "seconds": null,
+         "load": "RPE 7",
+         "rest": "90 s",
+         "note": null
+        },
+        {
+         "name": "Single-Arm Landmine Press",
+         "slug": "single-arm-landmine-press",
+         "sets": 3,
+         "reps": "6 each side",
+         "seconds": null,
+         "load": "RPE 7",
+         "rest": "90 s",
+         "note": null
+        },
+        {
+         "name": "Push-Up",
+         "slug": "push-up",
+         "sets": 2,
+         "reps": "10",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "60 s",
+         "note": null
+        },
+        {
+         "name": "Prone Y-Raise",
+         "slug": "prone-y-raise",
+         "sets": 2,
+         "reps": "10",
+         "seconds": null,
+         "load": "Bodyweight or very light",
+         "rest": "45 s",
+         "note": null
+        },
+        {
+         "name": "Hollow Body Hold",
+         "slug": "hollow-body-hold",
+         "sets": 3,
+         "reps": "30 s",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "45 s",
+         "note": null
+        }
+       ],
+       "care": [
+        {
+         "name": "Eccentric Wrist Extension",
+         "slug": "eccentric-wrist-extension",
+         "sets": 2,
+         "reps": "12 each side",
+         "seconds": null,
+         "load": "Light dumbbell",
+         "rest": "45 s",
+         "note": null
+        },
+        {
+         "name": "Wrist Flexor Stretch",
+         "slug": "wrist-flexor-stretch",
+         "sets": 2,
+         "reps": "30 s each side",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "15 s",
+         "note": null
+        },
+        {
+         "name": "Wrist Extensor Stretch",
+         "slug": "wrist-extensor-stretch",
+         "sets": 2,
+         "reps": "30 s each side",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "15 s",
+         "note": null
+        },
+        {
+         "name": "Pigeon Stretch",
+         "slug": "pigeon-stretch",
+         "sets": 2,
+         "reps": "30 s each side",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "15 s",
+         "note": null
+        }
+       ],
+       "skillNotes": null
+      }
+     ]
+    }
+   ],
+   "positionLayers": [],
+   "girlsTeam": null,
+   "postSeason": null
+  },
+  {
+   "name": "Climbing Post-Season",
+   "seasonPhase": "post_season",
+   "weeks": 3,
+   "daysPerWeek": 2,
+   "audience": "For athletes finishing a climbing season (bouldering and rope climbing).",
+   "note": "Active rest, not a lifting program. Three weeks to let the fingers, elbows and shoulders settle after a season of hard climbing. Start the Climbing Off-Season program after this.",
+   "positions": [],
+   "blocks": [],
+   "positionLayers": [],
+   "girlsTeam": null,
+   "postSeason": {
+    "guidance": [
+     "Take 3 weeks away from hard climbing: no limit bouldering, no projecting, no hangboard. Easy climbing for fun once or twice a week is fine if the fingers and elbows feel good.",
+     "Move every day in an easy way: hike, bike, swim or play another sport. Keep it light enough to hold a conversation.",
+     "The two sessions below are optional, 1-2 times a week, at an easy effort (RPE 5). They have no pulling or gripping work on purpose.",
+     "Sleep and eat well; this is when the season's wear settles down.",
+     "If an athlete is coming back from an injury, a clinician decides when to start and when to move on.",
+     "Start the Climbing Off-Season program in the week after week 3."
+    ],
+    "optionalSessions": [
+     {
+      "title": "Session A: Easy full body",
+      "focus": "Light movement with no gripping; finish feeling fresher than you started",
+      "warmup": [
+       {
+        "name": "Jump Rope",
+        "slug": "jump-rope",
+        "sets": 1,
+        "reps": null,
+        "seconds": 120,
+        "load": null,
+        "rest": null,
+        "note": "Raise: easy"
+       },
+       {
+        "name": "Inchworm",
+        "slug": "inchworm",
+        "sets": 1,
+        "reps": "5",
+        "seconds": null,
+        "load": null,
+        "rest": null,
+        "note": "Raise and mobilize"
+       },
+       {
+        "name": "World's Greatest Stretch",
+        "slug": "worlds-greatest-stretch",
+        "sets": 1,
+        "reps": "4 each side",
+        "seconds": null,
+        "load": null,
+        "rest": null,
+        "note": "Mobilize"
+       },
+       {
+        "name": "Shoulder CARs",
+        "slug": "shoulder-cars",
+        "sets": 1,
+        "reps": "3 each side",
+        "seconds": null,
+        "load": null,
+        "rest": null,
+        "note": "Mobilize"
+       },
+       {
+        "name": "Glute Bridge",
+        "slug": "glute-bridge",
+        "sets": 2,
+        "reps": "10",
+        "seconds": null,
+        "load": null,
+        "rest": null,
+        "note": "Activate"
+       },
+       {
+        "name": "Band Pull-Apart",
+        "slug": "band-pull-apart",
+        "sets": 2,
+        "reps": "12",
+        "seconds": null,
+        "load": null,
+        "rest": null,
+        "note": "Activate"
+       },
+       {
+        "name": "Bird Dog",
+        "slug": "bird-dog",
+        "sets": 1,
+        "reps": "6 each side",
+        "seconds": null,
+        "load": null,
+        "rest": null,
+        "note": "Activate"
+       }
+      ],
+      "exercises": [
+       {
+        "name": "Goblet Squat",
+        "slug": "goblet-squat",
+        "sets": 2,
+        "reps": "10",
+        "seconds": null,
+        "load": "RPE 5",
+        "rest": "60 s",
+        "note": null
+       },
+       {
+        "name": "Push-Up",
+        "slug": "push-up",
+        "sets": 2,
+        "reps": "10",
+        "seconds": null,
+        "load": "Bodyweight",
+        "rest": "60 s",
+        "note": null
+       },
+       {
+        "name": "Glute Bridge",
+        "slug": "glute-bridge",
+        "sets": 2,
+        "reps": "12",
+        "seconds": null,
+        "load": "Bodyweight",
+        "rest": "45 s",
+        "note": null
+       },
+       {
+        "name": "Band Face Pull",
+        "slug": null,
+        "sets": 2,
+        "reps": "12",
+        "seconds": null,
+        "load": "Light band",
+        "rest": "45 s",
+        "note": null
+       },
+       {
+        "name": "Dead Bug",
+        "slug": "dead-bug",
+        "sets": 2,
+        "reps": "6 each side",
+        "seconds": null,
+        "load": "Bodyweight",
+        "rest": "30 s",
+        "note": null
+       }
+      ],
+      "care": [
+       {
+        "name": "Wrist Flexor Stretch",
+        "slug": "wrist-flexor-stretch",
+        "sets": 2,
+        "reps": "30 s each side",
+        "seconds": null,
+        "load": "Bodyweight",
+        "rest": "15 s",
+        "note": null
+       },
+       {
+        "name": "Wrist Extensor Stretch",
+        "slug": "wrist-extensor-stretch",
+        "sets": 2,
+        "reps": "30 s each side",
+        "seconds": null,
+        "load": "Bodyweight",
+        "rest": "15 s",
+        "note": null
+       }
+      ],
+      "skillNotes": null
+     },
+     {
+      "title": "Session B: Easy full body",
+      "focus": "Light movement and mobility, different patterns from Session A",
+      "warmup": [
+       {
+        "name": "Jump Rope",
+        "slug": "jump-rope",
+        "sets": 1,
+        "reps": null,
+        "seconds": 120,
+        "load": null,
+        "rest": null,
+        "note": "Raise: easy"
+       },
+       {
+        "name": "World's Greatest Stretch",
+        "slug": "worlds-greatest-stretch",
+        "sets": 1,
+        "reps": "4 each side",
+        "seconds": null,
+        "load": null,
+        "rest": null,
+        "note": "Mobilize"
+       },
+       {
+        "name": "90/90 Hip Switch",
+        "slug": "90-90-hip-switch",
+        "sets": 1,
+        "reps": "6 each side",
+        "seconds": null,
+        "load": null,
+        "rest": null,
+        "note": "Mobilize"
+       },
+       {
+        "name": "Quadruped Thoracic Rotation",
+        "slug": "quadruped-thoracic-rotation",
+        "sets": 1,
+        "reps": "6 each side",
+        "seconds": null,
+        "load": null,
+        "rest": null,
+        "note": "Mobilize"
+       },
+       {
+        "name": "Glute Bridge",
+        "slug": "glute-bridge",
+        "sets": 2,
+        "reps": "10",
+        "seconds": null,
+        "load": null,
+        "rest": null,
+        "note": "Activate"
+       },
+       {
+        "name": "Scapular Wall Slide",
+        "slug": "scapular-wall-slide",
+        "sets": 2,
+        "reps": "8",
+        "seconds": null,
+        "load": null,
+        "rest": null,
+        "note": "Activate"
+       }
+      ],
+      "exercises": [
+       {
+        "name": "Reverse Lunge",
+        "slug": "reverse-lunge",
+        "sets": 2,
+        "reps": "8 each side",
+        "seconds": null,
+        "load": "Bodyweight",
+        "rest": "60 s",
+        "note": null
+       },
+       {
+        "name": "Pike Push-Up",
+        "slug": "pike-push-up",
+        "sets": 2,
+        "reps": "6",
+        "seconds": null,
+        "load": "Bodyweight",
+        "rest": "60 s",
+        "note": null
+       },
+       {
+        "name": "Cossack Squat",
+        "slug": "cossack-squat",
+        "sets": 2,
+        "reps": "5 each side",
+        "seconds": null,
+        "load": "Bodyweight",
+        "rest": "60 s",
+        "note": null
+       },
+       {
+        "name": "Side Plank",
+        "slug": "side-plank",
+        "sets": 2,
+        "reps": "20 s each side",
+        "seconds": null,
+        "load": "Bodyweight",
+        "rest": "30 s",
+        "note": null
+       }
+      ],
+      "care": [
+       {
+        "name": "90/90 Band External Rotation",
+        "slug": "90-90-band-external-rotation",
+        "sets": 2,
+        "reps": "12 each side",
+        "seconds": null,
+        "load": "Light band",
+        "rest": "45 s",
+        "note": null
+       },
+       {
+        "name": "Pigeon Stretch",
+        "slug": "pigeon-stretch",
+        "sets": 2,
+        "reps": "30 s each side",
+        "seconds": null,
+        "load": "Bodyweight",
+        "rest": "15 s",
+        "note": null
+       }
+      ],
+      "skillNotes": null
+     }
+    ]
+   }
+  },
+  {
+   "name": "Climbing Competition-Day Warm-Up",
+   "seasonPhase": null,
+   "weeks": 1,
+   "daysPerWeek": null,
+   "audience": "For climbing athletes (bouldering and rope climbing), on competition day.",
+   "note": "Competition day for bouldering and rope climbing. Do this off-the-wall warm-up first, then climb easy and build up. Keep moving and stay covered in isolation; if the wait before a climb runs long, repeat the last three items for about 2 minutes. Order: raise with easy movement, mobilize and activate shoulders, wrists and hips with dynamic drills (no long static holds), then wake up the pulling muscles on big holds or a bar before anything small.",
+   "positions": [],
+   "blocks": [
+    {
+     "name": "Competition day",
+     "weeks": [
+      1
+     ],
+     "lighterWeek": null,
+     "lighterWeekNote": null,
+     "days": [
+      {
+       "title": "Pre-competition warm-up",
+       "focus": "About 15 minutes off the wall, before easy climbing in the warm-up area.",
+       "warmup": [
+        {
+         "name": "Jump Rope",
+         "slug": "jump-rope",
+         "sets": 1,
+         "reps": null,
+         "seconds": 180,
+         "load": null,
+         "rest": null,
+         "note": "Easy rhythm; or jog in place where there is no room."
+        },
+        {
+         "name": "Inchworm",
+         "slug": "inchworm",
+         "sets": 1,
+         "reps": "5",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "World's Greatest Stretch",
+         "slug": "worlds-greatest-stretch",
+         "sets": 1,
+         "reps": "3 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "90/90 Hip Switch",
+         "slug": "90-90-hip-switch",
+         "sets": 1,
+         "reps": "6 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Cossack Squat",
+         "slug": "cossack-squat",
+         "sets": 1,
+         "reps": "5 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Shoulder CARs",
+         "slug": "shoulder-cars",
+         "sets": 1,
+         "reps": "3 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Quadruped Thoracic Rotation",
+         "slug": "quadruped-thoracic-rotation",
+         "sets": 1,
+         "reps": "5 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Quadruped Wrist Rocks",
+         "slug": "quadruped-wrist-rocks",
+         "sets": 1,
+         "reps": "10",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Fingers forward, then fingers back."
+        },
+        {
+         "name": "Band Pull-Apart",
+         "slug": "band-pull-apart",
+         "sets": 2,
+         "reps": "12",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Band External Rotation",
+         "slug": "band-external-rotation",
+         "sets": 1,
+         "reps": "12 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Scapular Wall Slide",
+         "slug": "scapular-wall-slide",
+         "sets": 1,
+         "reps": "8",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Push-Up",
+         "slug": "push-up",
+         "sets": 1,
+         "reps": "8",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Band Row",
+         "slug": null,
+         "sets": 2,
+         "reps": "10",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Build the tension set to set."
+        },
+        {
+         "name": "Active Hang",
+         "slug": null,
+         "sets": 2,
+         "reps": null,
+         "seconds": 10,
+         "load": null,
+         "rest": null,
+         "note": "On a bar or the biggest holds, shoulders set."
+        },
+        {
+         "name": "Bodyweight Squat",
+         "slug": null,
+         "sets": 1,
+         "reps": "8",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Deep and smooth."
+        }
+       ],
+       "exercises": [],
+       "care": [],
+       "skillNotes": "Then on the wall: several minutes of easy climbing on big holds, then a few moves of rising difficulty with full rests. Load the fingers gradually, open hand first, and finish the build-up a few minutes before the first attempt."
+      }
+     ]
+    }
+   ],
+   "positionLayers": [],
+   "girlsTeam": null,
+   "postSeason": null
+  }
+ ],
+ "faq": [
+  {
+   "question": "How many days a week should climbers lift in the off-season?",
+   "answer": "Forge's Climbing Off-Season program runs 8 weeks at 3 days a week. Eight weeks in two 4-week blocks, three days a week beside climbing. Block 1 builds muscle and work capacity with moderate loads; block 2 builds basic strength with heavier loads and fewer reps. Weeks 4 and 8 are lighter. Climbing already trains pulling and the fingers hard, so the lifting leans toward what the wall does not give: pressing, the back of the shoulder, legs, hips and trunk. Finger and elbow loading is kept conservative: pulls are on a bar, with no hangboard work, and every day ends with forearm, shoulder or hip care."
+  },
+  {
+   "question": "What does climbing pre-season strength training look like?",
+   "answer": "Forge's Climbing Pre-Season program runs 4 weeks at 3 days a week. Four weeks, three days a week, as climbing volume and intensity rise toward competitions or a trip. Lifting gets shorter and sharper so the wall gets the best of the athlete: a few heavy or fast sets for legs, pressing and trunk, and only a small amount of bar pulling. Week 4 is lighter. No hangboard or small-edge loading is added here, and forearm and shoulder care finishes every session."
+  },
+  {
+   "question": "Should climbers lift during the season?",
+   "answer": "Yes. Forge's Climbing In-Season program keeps 2 sessions a week. Two short sessions a week to hold strength through the competition or outdoor season, repeated for as long as it runs. Climbing supplies all the pulling and finger load an athlete needs in season, so these sessions cover pressing, legs, trunk and shoulder care, with no bar pulling and nothing on small edges. Place them after climbing or on a separate day, not before a hard session. Week 4 is lighter."
+  },
+  {
+   "question": "What should climbers do after the season?",
+   "answer": "Active rest, not a lifting program. Three weeks to let the fingers, elbows and shoulders settle after a season of hard climbing. Start the Climbing Off-Season program after this. Take 3 weeks away from hard climbing: no limit bouldering, no projecting, no hangboard. Easy climbing for fun once or twice a week is fine if the fingers and elbows feel good."
+  },
+  {
+   "question": "How should climbers warm up before a competition?",
+   "answer": "Competition day for bouldering and rope climbing. Do this off-the-wall warm-up first, then climb easy and build up. Keep moving and stay covered in isolation; if the wait before a climb runs long, repeat the last three items for about 2 minutes. Order: raise with easy movement, mobilize and activate shoulders, wrists and hips with dynamic drills (no long static holds), then wake up the pulling muscles on big holds or a bar before anything small."
+  }
+ ],
+ "research": []
+}

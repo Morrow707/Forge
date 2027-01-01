@@ -1,6 +1,150 @@
 {
  "slug": "couch-stretch",
  "videoId": "XUSbk7Jb6VE",
- "uses": [],
+ "uses": [
+  {
+   "sportSlug": "skiing-and-snowboarding",
+   "program": "Skiing and Snowboarding Post-Season",
+   "seasonPhase": "post_season",
+   "part": "care",
+   "sets": 1,
+   "reps": "45 s each side",
+   "seconds": null,
+   "load": "Bodyweight",
+   "rest": "15 s"
+  },
+  {
+   "sportSlug": "skating",
+   "program": "Skating Off-Season",
+   "seasonPhase": "off_season",
+   "part": "care",
+   "sets": 1,
+   "reps": "45 s each side",
+   "seconds": null,
+   "load": "Bodyweight",
+   "rest": "15 s"
+  },
+  {
+   "sportSlug": "skating",
+   "program": "Skating Pre-Season",
+   "seasonPhase": "pre_season",
+   "part": "care",
+   "sets": 1,
+   "reps": "45 s each side",
+   "seconds": null,
+   "load": "Bodyweight",
+   "rest": "15 s"
+  },
+  {
+   "sportSlug": "precision-sports",
+   "program": "Precision Sports Off-Season",
+   "seasonPhase": "off_season",
+   "part": "care",
+   "sets": 2,
+   "reps": "30 s each side",
+   "seconds": null,
+   "load": "Bodyweight",
+   "rest": "15 s"
+  },
+  {
+   "sportSlug": "precision-sports",
+   "program": "Precision Sports Pre-Season",
+   "seasonPhase": "pre_season",
+   "part": "care",
+   "sets": 2,
+   "reps": "30 s each side",
+   "seconds": null,
+   "load": "Bodyweight",
+   "rest": "15 s"
+  },
+  {
+   "sportSlug": "precision-sports",
+   "program": "Precision Sports Post-Season",
+   "seasonPhase": "post_season",
+   "part": "care",
+   "sets": 2,
+   "reps": "30 s each side",
+   "seconds": null,
+   "load": "Bodyweight",
+   "rest": "15 s"
+  },
+  {
+   "sportSlug": "equestrian-and-rodeo",
+   "program": "Equestrian and Rodeo Off-Season",
+   "seasonPhase": "off_season",
+   "part": "care",
+   "sets": 1,
+   "reps": "45 s each side",
+   "seconds": null,
+   "load": "Bodyweight",
+   "rest": "30 s"
+  },
+  {
+   "sportSlug": "equestrian-and-rodeo",
+   "program": "Equestrian and Rodeo Pre-Season",
+   "seasonPhase": "pre_season",
+   "part": "care",
+   "sets": 1,
+   "reps": "45 s each side",
+   "seconds": null,
+   "load": "Bodyweight",
+   "rest": "30 s"
+  },
+  {
+   "sportSlug": "equestrian-and-rodeo",
+   "program": "Equestrian and Rodeo Post-Season",
+   "seasonPhase": "post_season",
+   "part": "care",
+   "sets": 1,
+   "reps": "45 s each side",
+   "seconds": null,
+   "load": "Bodyweight",
+   "rest": "30 s"
+  },
+  {
+   "sportSlug": "tactical-and-military",
+   "program": "Tactical and Military Off-Season",
+   "seasonPhase": "off_season",
+   "part": "care",
+   "sets": 1,
+   "reps": "45 s each side",
+   "seconds": null,
+   "load": "Bodyweight",
+   "rest": "30 s"
+  },
+  {
+   "sportSlug": "tactical-and-military",
+   "program": "Tactical and Military Pre-Season",
+   "seasonPhase": "pre_season",
+   "part": "care",
+   "sets": 1,
+   "reps": "45 s each side",
+   "seconds": null,
+   "load": "Bodyweight",
+   "rest": "30 s"
+  },
+  {
+   "sportSlug": "tactical-and-military",
+   "program": "Tactical and Military In-Season",
+   "seasonPhase": "in_season",
+   "part": "care",
+   "sets": 1,
+   "reps": "45 s each side",
+   "seconds": null,
+   "load": "Bodyweight",
+   "rest": "30 s"
+  },
+  {
+   "sportSlug": "tactical-and-military",
+   "program": "Tactical and Military Post-Season",
+   "seasonPhase": "post_season",
+   "part": "care",
+   "sets": 1,
+   "reps": "45 s each side",
+   "seconds": null,
+   "load": "Bodyweight",
+   "rest": "30 s"
+  }
+ ],
  "swaps": []
 }

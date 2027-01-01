@@ -56,6 +56,116 @@
    "seconds": null,
    "load": "RPE 7",
    "rest": "60 s"
+  },
+  {
+   "sportSlug": "skiing-and-snowboarding",
+   "program": "Skiing and Snowboarding Off-Season",
+   "seasonPhase": "off_season",
+   "part": "main",
+   "sets": 3,
+   "reps": "6 each side",
+   "seconds": null,
+   "load": "Moderate",
+   "rest": "60 s"
+  },
+  {
+   "sportSlug": "skating",
+   "program": "Skating Off-Season",
+   "seasonPhase": "off_season",
+   "part": "main",
+   "sets": 3,
+   "reps": "6 each side",
+   "seconds": null,
+   "load": "Moderate",
+   "rest": "60 s"
+  },
+  {
+   "sportSlug": "board-sports",
+   "program": "Board Sports Off-Season",
+   "seasonPhase": "off_season",
+   "part": "main",
+   "sets": 3,
+   "reps": "6 each side",
+   "seconds": null,
+   "load": "Moderate",
+   "rest": "60 s"
+  },
+  {
+   "sportSlug": "striking-combat-sports",
+   "program": "Striking Combat Sports Off-Season",
+   "seasonPhase": "off_season",
+   "part": "main",
+   "sets": 3,
+   "reps": "6 each side",
+   "seconds": null,
+   "load": "RPE 7",
+   "rest": "60 s"
+  },
+  {
+   "sportSlug": "racquet-and-paddle-sports",
+   "program": "Racquet and Paddle Sports Off-Season",
+   "seasonPhase": "off_season",
+   "part": "main",
+   "sets": 3,
+   "reps": "8 each side",
+   "seconds": null,
+   "load": "RPE 7",
+   "rest": "60 s"
+  },
+  {
+   "sportSlug": "court-and-field-team-sports",
+   "program": "Court and Field Team Sports Off-Season",
+   "seasonPhase": "off_season",
+   "part": "main",
+   "sets": 3,
+   "reps": "8 each side",
+   "seconds": null,
+   "load": "RPE 7",
+   "rest": "60 s"
+  },
+  {
+   "sportSlug": "cricket",
+   "program": "Cricket Off-Season",
+   "seasonPhase": "off_season",
+   "part": "main",
+   "sets": 3,
+   "reps": "8 each side",
+   "seconds": null,
+   "load": "RPE 7",
+   "rest": "60 s"
+  },
+  {
+   "sportSlug": "paddling-and-sailing",
+   "program": "Paddling and Sailing Off-Season",
+   "seasonPhase": "off_season",
+   "part": "main",
+   "sets": 3,
+   "reps": "6 each side",
+   "seconds": null,
+   "load": "RPE 7",
+   "rest": "60 s"
+  },
+  {
+   "sportSlug": "water-polo",
+   "program": "Water Polo Off-Season",
+   "seasonPhase": "off_season",
+   "part": "main",
+   "sets": 3,
+   "reps": "6 each side",
+   "seconds": null,
+   "load": "RPE 7",
+   "rest": "60 s"
+  },
+  {
+   "sportSlug": "equestrian-and-rodeo",
+   "program": "Equestrian and Rodeo Off-Season",
+   "seasonPhase": "off_season",
+   "part": "main",
+   "sets": 3,
+   "reps": "6 each side",
+   "seconds": null,
+   "load": "Moderate",
+   "rest": "60 s"
   }
  ],
  "swaps": []

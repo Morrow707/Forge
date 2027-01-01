@@ -100,6 +100,94 @@
    "seconds": null,
    "load": "Bodyweight",
    "rest": "60 s"
+  },
+  {
+   "sportSlug": "board-sports",
+   "program": "Board Sports Off-Season",
+   "seasonPhase": "off_season",
+   "part": "care",
+   "sets": 2,
+   "reps": "15",
+   "seconds": null,
+   "load": "Bodyweight",
+   "rest": "45 s"
+  },
+  {
+   "sportSlug": "board-sports",
+   "program": "Board Sports Pre-Season",
+   "seasonPhase": "pre_season",
+   "part": "care",
+   "sets": 2,
+   "reps": "15",
+   "seconds": null,
+   "load": "Bodyweight",
+   "rest": "45 s"
+  },
+  {
+   "sportSlug": "board-sports",
+   "program": "Board Sports In-Season",
+   "seasonPhase": "in_season",
+   "part": "care",
+   "sets": 2,
+   "reps": "15",
+   "seconds": null,
+   "load": "Bodyweight",
+   "rest": "45 s"
+  },
+  {
+   "sportSlug": "fencing",
+   "program": "Fencing Off-Season",
+   "seasonPhase": "off_season",
+   "part": "care",
+   "sets": 2,
+   "reps": "15",
+   "seconds": null,
+   "load": "Bodyweight",
+   "rest": "30 s"
+  },
+  {
+   "sportSlug": "fencing",
+   "program": "Fencing Pre-Season",
+   "seasonPhase": "pre_season",
+   "part": "care",
+   "sets": 2,
+   "reps": "15",
+   "seconds": null,
+   "load": "Bodyweight",
+   "rest": "30 s"
+  },
+  {
+   "sportSlug": "endurance-sports",
+   "program": "Endurance Sports Off-Season",
+   "seasonPhase": "off_season",
+   "part": "care",
+   "sets": 2,
+   "reps": "15",
+   "seconds": null,
+   "load": "Bodyweight",
+   "rest": "45 s"
+  },
+  {
+   "sportSlug": "endurance-sports",
+   "program": "Endurance Sports Pre-Season",
+   "seasonPhase": "pre_season",
+   "part": "care",
+   "sets": 2,
+   "reps": "15",
+   "seconds": null,
+   "load": "Bodyweight",
+   "rest": "45 s"
+  },
+  {
+   "sportSlug": "endurance-sports",
+   "program": "Endurance Sports In-Season",
+   "seasonPhase": "in_season",
+   "part": "care",
+   "sets": 2,
+   "reps": "15",
+   "seconds": null,
+   "load": "Bodyweight",
+   "rest": "45 s"
   }
  ],
  "swaps": []

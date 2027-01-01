@@ -1,6 +1,18 @@
 {
  "slug": "arnold-press",
  "videoId": "oVqJSA0aj74",
- "uses": [],
+ "uses": [
+  {
+   "sportSlug": "wheelchair-basketball",
+   "program": "Wheelchair Basketball Off-Season",
+   "seasonPhase": "off_season",
+   "part": "main",
+   "sets": 3,
+   "reps": "10",
+   "seconds": null,
+   "load": "RPE 7",
+   "rest": "90 s"
+  }
+ ],
  "swaps": []
 }

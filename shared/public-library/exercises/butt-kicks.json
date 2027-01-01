@@ -320,6 +320,72 @@
    "seconds": 15,
    "load": null,
    "rest": null
+  },
+  {
+   "sportSlug": "court-and-field-team-sports",
+   "program": "Court and Field Team Sports Game-Day Warm-Up",
+   "seasonPhase": null,
+   "part": "warmup",
+   "sets": 2,
+   "reps": null,
+   "seconds": 15,
+   "load": null,
+   "rest": null
+  },
+  {
+   "sportSlug": "cricket",
+   "program": "Cricket Off-Season",
+   "seasonPhase": "off_season",
+   "part": "warmup",
+   "sets": 2,
+   "reps": null,
+   "seconds": 15,
+   "load": null,
+   "rest": null
+  },
+  {
+   "sportSlug": "cricket",
+   "program": "Cricket Pre-Season",
+   "seasonPhase": "pre_season",
+   "part": "warmup",
+   "sets": 2,
+   "reps": null,
+   "seconds": 15,
+   "load": null,
+   "rest": null
+  },
+  {
+   "sportSlug": "cricket",
+   "program": "Cricket In-Season",
+   "seasonPhase": "in_season",
+   "part": "warmup",
+   "sets": 2,
+   "reps": null,
+   "seconds": 15,
+   "load": null,
+   "rest": null
+  },
+  {
+   "sportSlug": "cricket",
+   "program": "Cricket Game-Day Warm-Up",
+   "seasonPhase": null,
+   "part": "warmup",
+   "sets": 2,
+   "reps": null,
+   "seconds": 15,
+   "load": null,
+   "rest": null
+  },
+  {
+   "sportSlug": "endurance-sports",
+   "program": "Endurance Sports Race-Day Warm-Up",
+   "seasonPhase": null,
+   "part": "warmup",
+   "sets": 2,
+   "reps": null,
+   "seconds": 15,
+   "load": null,
+   "rest": null
   }
  ],
  "swaps": []

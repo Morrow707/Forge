@@ -34,6 +34,28 @@
    "seconds": null,
    "load": "RPE 7-8",
    "rest": "90 s"
+  },
+  {
+   "sportSlug": "tactical-and-military",
+   "program": "Tactical and Military Off-Season",
+   "seasonPhase": "off_season",
+   "part": "main",
+   "sets": 3,
+   "reps": "6",
+   "seconds": null,
+   "load": "Moderate bag",
+   "rest": "90 s"
+  },
+  {
+   "sportSlug": "tactical-and-military",
+   "program": "Tactical and Military Off-Season",
+   "seasonPhase": "off_season",
+   "part": "main",
+   "sets": 4,
+   "reps": "5",
+   "seconds": null,
+   "load": "Heavy bag",
+   "rest": "2 min"
   }
  ],
  "swaps": []

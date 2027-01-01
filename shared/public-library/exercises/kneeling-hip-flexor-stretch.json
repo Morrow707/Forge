@@ -1,6 +1,106 @@
 {
  "slug": "kneeling-hip-flexor-stretch",
  "videoId": "qikH3cd9KjI",
- "uses": [],
+ "uses": [
+  {
+   "sportSlug": "fencing",
+   "program": "Fencing Post-Season",
+   "seasonPhase": "post_season",
+   "part": "care",
+   "sets": 2,
+   "reps": "30 s each side",
+   "seconds": null,
+   "load": "Bodyweight",
+   "rest": "30 s"
+  },
+  {
+   "sportSlug": "endurance-sports",
+   "program": "Endurance Sports Off-Season",
+   "seasonPhase": "off_season",
+   "part": "care",
+   "sets": 2,
+   "reps": "30 s each side",
+   "seconds": null,
+   "load": "Bodyweight",
+   "rest": "15 s"
+  },
+  {
+   "sportSlug": "endurance-sports",
+   "program": "Endurance Sports Pre-Season",
+   "seasonPhase": "pre_season",
+   "part": "care",
+   "sets": 2,
+   "reps": "30 s each side",
+   "seconds": null,
+   "load": "Bodyweight",
+   "rest": "15 s"
+  },
+  {
+   "sportSlug": "endurance-sports",
+   "program": "Endurance Sports Post-Season",
+   "seasonPhase": "post_season",
+   "part": "care",
+   "sets": 2,
+   "reps": "30 s each side",
+   "seconds": null,
+   "load": "Bodyweight",
+   "rest": "15 s"
+  },
+  {
+   "sportSlug": "paddling-and-sailing",
+   "program": "Paddling and Sailing Off-Season",
+   "seasonPhase": "off_season",
+   "part": "care",
+   "sets": 2,
+   "reps": "30 s each side",
+   "seconds": null,
+   "load": "Bodyweight",
+   "rest": "15 s"
+  },
+  {
+   "sportSlug": "paddling-and-sailing",
+   "program": "Paddling and Sailing Pre-Season",
+   "seasonPhase": "pre_season",
+   "part": "care",
+   "sets": 2,
+   "reps": "30 s each side",
+   "seconds": null,
+   "load": "Bodyweight",
+   "rest": "15 s"
+  },
+  {
+   "sportSlug": "paddling-and-sailing",
+   "program": "Paddling and Sailing In-Season",
+   "seasonPhase": "in_season",
+   "part": "care",
+   "sets": 2,
+   "reps": "30 s each side",
+   "seconds": null,
+   "load": "Bodyweight",
+   "rest": "15 s"
+  },
+  {
+   "sportSlug": "water-polo",
+   "program": "Water Polo Off-Season",
+   "seasonPhase": "off_season",
+   "part": "care",
+   "sets": 2,
+   "reps": "30 s each side",
+   "seconds": null,
+   "load": "Bodyweight",
+   "rest": "15 s"
+  },
+  {
+   "sportSlug": "water-polo",
+   "program": "Water Polo Pre-Season",
+   "seasonPhase": "pre_season",
+   "part": "care",
+   "sets": 2,
+   "reps": "30 s each side",
+   "seconds": null,
+   "load": "Bodyweight",
+   "rest": "15 s"
+  }
+ ],
  "swaps": []
 }

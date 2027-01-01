@@ -45,6 +45,138 @@
    "seconds": null,
    "load": null,
    "rest": null
+  },
+  {
+   "sportSlug": "cricket",
+   "program": "Cricket Off-Season",
+   "seasonPhase": "off_season",
+   "part": "warmup",
+   "sets": 1,
+   "reps": "6 each side",
+   "seconds": null,
+   "load": null,
+   "rest": null
+  },
+  {
+   "sportSlug": "cricket",
+   "program": "Cricket Pre-Season",
+   "seasonPhase": "pre_season",
+   "part": "warmup",
+   "sets": 1,
+   "reps": "6 each side",
+   "seconds": null,
+   "load": null,
+   "rest": null
+  },
+  {
+   "sportSlug": "cricket",
+   "program": "Cricket In-Season",
+   "seasonPhase": "in_season",
+   "part": "warmup",
+   "sets": 1,
+   "reps": "6 each side",
+   "seconds": null,
+   "load": null,
+   "rest": null
+  },
+  {
+   "sportSlug": "cricket",
+   "program": "Cricket Post-Season",
+   "seasonPhase": "post_season",
+   "part": "warmup",
+   "sets": 1,
+   "reps": "6 each side",
+   "seconds": null,
+   "load": null,
+   "rest": null
+  },
+  {
+   "sportSlug": "cricket",
+   "program": "Cricket Game-Day Warm-Up",
+   "seasonPhase": null,
+   "part": "warmup",
+   "sets": 1,
+   "reps": "5 each side",
+   "seconds": null,
+   "load": null,
+   "rest": null
+  },
+  {
+   "sportSlug": "climbing",
+   "program": "Climbing Off-Season",
+   "seasonPhase": "off_season",
+   "part": "care",
+   "sets": 1,
+   "reps": "8 each side",
+   "seconds": null,
+   "load": "Bodyweight",
+   "rest": "15 s"
+  },
+  {
+   "sportSlug": "climbing",
+   "program": "Climbing Pre-Season",
+   "seasonPhase": "pre_season",
+   "part": "care",
+   "sets": 1,
+   "reps": "8 each side",
+   "seconds": null,
+   "load": "Bodyweight",
+   "rest": "15 s"
+  },
+  {
+   "sportSlug": "climbing",
+   "program": "Climbing In-Season",
+   "seasonPhase": "in_season",
+   "part": "care",
+   "sets": 1,
+   "reps": "8 each side",
+   "seconds": null,
+   "load": "Bodyweight",
+   "rest": "15 s"
+  },
+  {
+   "sportSlug": "precision-sports",
+   "program": "Precision Sports Off-Season",
+   "seasonPhase": "off_season",
+   "part": "care",
+   "sets": 1,
+   "reps": "8 each side",
+   "seconds": null,
+   "load": "Bodyweight",
+   "rest": "15 s"
+  },
+  {
+   "sportSlug": "precision-sports",
+   "program": "Precision Sports Pre-Season",
+   "seasonPhase": "pre_season",
+   "part": "care",
+   "sets": 1,
+   "reps": "8 each side",
+   "seconds": null,
+   "load": "Bodyweight",
+   "rest": "15 s"
+  },
+  {
+   "sportSlug": "precision-sports",
+   "program": "Precision Sports In-Season",
+   "seasonPhase": "in_season",
+   "part": "care",
+   "sets": 1,
+   "reps": "8 each side",
+   "seconds": null,
+   "load": "Bodyweight",
+   "rest": "15 s"
+  },
+  {
+   "sportSlug": "precision-sports",
+   "program": "Precision Sports Post-Season",
+   "seasonPhase": "post_season",
+   "part": "care",
+   "sets": 1,
+   "reps": "8 each side",
+   "seconds": null,
+   "load": "Bodyweight",
+   "rest": "15 s"
   }
  ],
  "swaps": []

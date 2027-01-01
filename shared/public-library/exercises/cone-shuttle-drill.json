@@ -1,6 +1,18 @@
 {
  "slug": "cone-shuttle-drill",
  "videoId": null,
- "uses": [],
+ "uses": [
+  {
+   "sportSlug": "racquet-and-paddle-sports",
+   "program": "Racquet and Paddle Sports Pre-Season",
+   "seasonPhase": "pre_season",
+   "part": "main",
+   "sets": 4,
+   "reps": "10-15 s",
+   "seconds": null,
+   "load": "Fast",
+   "rest": "60 s"
+  }
+ ],
  "swaps": []
 }

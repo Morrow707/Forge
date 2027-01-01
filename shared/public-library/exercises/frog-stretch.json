@@ -1,6 +1,62 @@
 {
  "slug": "frog-stretch",
  "videoId": null,
- "uses": [],
+ "uses": [
+  {
+   "sportSlug": "skating",
+   "program": "Skating Post-Season",
+   "seasonPhase": "post_season",
+   "part": "care",
+   "sets": 1,
+   "reps": "45 s",
+   "seconds": null,
+   "load": "Bodyweight",
+   "rest": "15 s"
+  },
+  {
+   "sportSlug": "water-polo",
+   "program": "Water Polo Off-Season",
+   "seasonPhase": "off_season",
+   "part": "care",
+   "sets": 2,
+   "reps": "30 s",
+   "seconds": null,
+   "load": "Bodyweight",
+   "rest": "15 s"
+  },
+  {
+   "sportSlug": "water-polo",
+   "program": "Water Polo Pre-Season",
+   "seasonPhase": "pre_season",
+   "part": "care",
+   "sets": 2,
+   "reps": "30 s",
+   "seconds": null,
+   "load": "Bodyweight",
+   "rest": "15 s"
+  },
+  {
+   "sportSlug": "water-polo",
+   "program": "Water Polo In-Season",
+   "seasonPhase": "in_season",
+   "part": "care",
+   "sets": 2,
+   "reps": "30 s",
+   "seconds": null,
+   "load": "Bodyweight",
+   "rest": "15 s"
+  },
+  {
+   "sportSlug": "water-polo",
+   "program": "Water Polo Post-Season",
+   "seasonPhase": "post_season",
+   "part": "care",
+   "sets": 2,
+   "reps": "30 s",
+   "seconds": null,
+   "load": "Bodyweight",
+   "rest": "15 s"
+  }
+ ],
  "swaps": []
 }

@@ -1,6 +1,84 @@
 {
  "slug": "pigeon-stretch",
  "videoId": null,
- "uses": [],
+ "uses": [
+  {
+   "sportSlug": "striking-combat-sports",
+   "program": "Striking Combat Sports Post-Season",
+   "seasonPhase": "post_season",
+   "part": "care",
+   "sets": 2,
+   "reps": "30 s each side",
+   "seconds": null,
+   "load": "Bodyweight",
+   "rest": "30 s"
+  },
+  {
+   "sportSlug": "climbing",
+   "program": "Climbing Off-Season",
+   "seasonPhase": "off_season",
+   "part": "care",
+   "sets": 2,
+   "reps": "30 s each side",
+   "seconds": null,
+   "load": "Bodyweight",
+   "rest": "15 s"
+  },
+  {
+   "sportSlug": "climbing",
+   "program": "Climbing Pre-Season",
+   "seasonPhase": "pre_season",
+   "part": "care",
+   "sets": 2,
+   "reps": "30 s each side",
+   "seconds": null,
+   "load": "Bodyweight",
+   "rest": "15 s"
+  },
+  {
+   "sportSlug": "climbing",
+   "program": "Climbing In-Season",
+   "seasonPhase": "in_season",
+   "part": "care",
+   "sets": 2,
+   "reps": "30 s each side",
+   "seconds": null,
+   "load": "Bodyweight",
+   "rest": "15 s"
+  },
+  {
+   "sportSlug": "climbing",
+   "program": "Climbing Post-Season",
+   "seasonPhase": "post_season",
+   "part": "care",
+   "sets": 2,
+   "reps": "30 s each side",
+   "seconds": null,
+   "load": "Bodyweight",
+   "rest": "15 s"
+  },
+  {
+   "sportSlug": "tactical-and-military",
+   "program": "Tactical and Military Off-Season",
+   "seasonPhase": "off_season",
+   "part": "care",
+   "sets": 1,
+   "reps": "45 s each side",
+   "seconds": null,
+   "load": "Bodyweight",
+   "rest": "30 s"
+  },
+  {
+   "sportSlug": "tactical-and-military",
+   "program": "Tactical and Military Pre-Season",
+   "seasonPhase": "pre_season",
+   "part": "care",
+   "sets": 1,
+   "reps": "45 s each side",
+   "seconds": null,
+   "load": "Bodyweight",
+   "rest": "30 s"
+  }
+ ],
  "swaps": []
 }

@@ -265,6 +265,28 @@
    "seconds": null,
    "load": "Bodyweight",
    "rest": "30 s"
+  },
+  {
+   "sportSlug": "equestrian-and-rodeo",
+   "program": "Equestrian and Rodeo Off-Season",
+   "seasonPhase": "off_season",
+   "part": "care",
+   "sets": 2,
+   "reps": "30 s each side",
+   "seconds": null,
+   "load": "Light ball",
+   "rest": "30 s"
+  },
+  {
+   "sportSlug": "equestrian-and-rodeo",
+   "program": "Equestrian and Rodeo Pre-Season",
+   "seasonPhase": "pre_season",
+   "part": "care",
+   "sets": 2,
+   "reps": "30 s each side",
+   "seconds": null,
+   "load": "Light ball",
+   "rest": "30 s"
   }
  ],
  "swaps": []

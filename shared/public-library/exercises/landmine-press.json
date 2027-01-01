@@ -177,6 +177,39 @@
    "seconds": null,
    "load": "RPE 7",
    "rest": "90 s"
+  },
+  {
+   "sportSlug": "endurance-sports",
+   "program": "Endurance Sports Off-Season",
+   "seasonPhase": "off_season",
+   "part": "main",
+   "sets": 3,
+   "reps": "6 each side",
+   "seconds": null,
+   "load": "RPE 7",
+   "rest": "90 s"
+  },
+  {
+   "sportSlug": "paddling-and-sailing",
+   "program": "Paddling and Sailing Off-Season",
+   "seasonPhase": "off_season",
+   "part": "main",
+   "sets": 3,
+   "reps": "8 each side",
+   "seconds": null,
+   "load": "RPE 7",
+   "rest": "90 s"
+  },
+  {
+   "sportSlug": "water-polo",
+   "program": "Water Polo Off-Season",
+   "seasonPhase": "off_season",
+   "part": "main",
+   "sets": 3,
+   "reps": "8 each side",
+   "seconds": null,
+   "load": "RPE 7",
+   "rest": "90 s"
   }
  ],
  "swaps": [

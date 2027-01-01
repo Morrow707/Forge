@@ -45,6 +45,61 @@
    "seconds": null,
    "load": "Bodyweight",
    "rest": "60 s"
+  },
+  {
+   "sportSlug": "skating",
+   "program": "Skating Off-Season",
+   "seasonPhase": "off_season",
+   "part": "care",
+   "sets": 3,
+   "reps": "10 s",
+   "seconds": null,
+   "load": "Firm squeeze",
+   "rest": "30 s"
+  },
+  {
+   "sportSlug": "skating",
+   "program": "Skating Pre-Season",
+   "seasonPhase": "pre_season",
+   "part": "care",
+   "sets": 3,
+   "reps": "10 s",
+   "seconds": null,
+   "load": "Firm squeeze",
+   "rest": "30 s"
+  },
+  {
+   "sportSlug": "skating",
+   "program": "Skating In-Season",
+   "seasonPhase": "in_season",
+   "part": "care",
+   "sets": 3,
+   "reps": "10 s",
+   "seconds": null,
+   "load": "Firm squeeze",
+   "rest": "30 s"
+  },
+  {
+   "sportSlug": "fencing",
+   "program": "Fencing Off-Season",
+   "seasonPhase": "off_season",
+   "part": "care",
+   "sets": 2,
+   "reps": "5 x 10 s",
+   "seconds": null,
+   "load": "Ball between the knees",
+   "rest": "45 s"
+  },
+  {
+   "sportSlug": "fencing",
+   "program": "Fencing Pre-Season",
+   "seasonPhase": "pre_season",
+   "part": "care",
+   "sets": 2,
+   "reps": "5 x 10 s",
+   "seconds": null,
+   "load": "Ball between the knees",
+   "rest": "45 s"
   }
  ],
  "swaps": []

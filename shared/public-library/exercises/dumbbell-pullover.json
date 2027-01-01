@@ -1,6 +1,29 @@
 {
  "slug": "dumbbell-pullover",
  "videoId": "YNaFDhCgavQ",
- "uses": [],
+ "uses": [
+  {
+   "sportSlug": "paddling-and-sailing",
+   "program": "Paddling and Sailing Off-Season",
+   "seasonPhase": "off_season",
+   "part": "main",
+   "sets": 3,
+   "reps": "8",
+   "seconds": null,
+   "load": "Moderate",
+   "rest": "60 s"
+  },
+  {
+   "sportSlug": "water-polo",
+   "program": "Water Polo Off-Season",
+   "seasonPhase": "off_season",
+   "part": "main",
+   "sets": 3,
+   "reps": "8",
+   "seconds": null,
+   "load": "Moderate",
+   "rest": "60 s"
+  }
+ ],
  "swaps": []
 }

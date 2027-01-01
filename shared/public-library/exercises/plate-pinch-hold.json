@@ -23,6 +23,72 @@
    "seconds": null,
    "load": "RPE 7",
    "rest": "45 s"
+  },
+  {
+   "sportSlug": "grappling",
+   "program": "Grappling Off-Season",
+   "seasonPhase": "off_season",
+   "part": "care",
+   "sets": 2,
+   "reps": "20-30 s",
+   "seconds": null,
+   "load": "Light plates",
+   "rest": "45 s"
+  },
+  {
+   "sportSlug": "grappling",
+   "program": "Grappling Pre-Season",
+   "seasonPhase": "pre_season",
+   "part": "care",
+   "sets": 2,
+   "reps": "20-30 s",
+   "seconds": null,
+   "load": "Light plates",
+   "rest": "45 s"
+  },
+  {
+   "sportSlug": "grappling",
+   "program": "Grappling In-Season",
+   "seasonPhase": "in_season",
+   "part": "care",
+   "sets": 2,
+   "reps": "20-30 s",
+   "seconds": null,
+   "load": "Light plates",
+   "rest": "45 s"
+  },
+  {
+   "sportSlug": "precision-sports",
+   "program": "Precision Sports Off-Season",
+   "seasonPhase": "off_season",
+   "part": "main",
+   "sets": 3,
+   "reps": "20 s each side",
+   "seconds": null,
+   "load": "Light plate",
+   "rest": "45 s"
+  },
+  {
+   "sportSlug": "equestrian-and-rodeo",
+   "program": "Equestrian and Rodeo Off-Season",
+   "seasonPhase": "off_season",
+   "part": "main",
+   "sets": 3,
+   "reps": "20 s each side",
+   "seconds": null,
+   "load": "Moderate plate",
+   "rest": "60 s"
+  },
+  {
+   "sportSlug": "wheelchair-basketball",
+   "program": "Wheelchair Basketball Off-Season",
+   "seasonPhase": "off_season",
+   "part": "main",
+   "sets": 3,
+   "reps": "20 s each side",
+   "seconds": null,
+   "load": "Moderate plate",
+   "rest": "60 s"
   }
  ],
  "swaps": []

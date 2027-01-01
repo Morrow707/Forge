@@ -1,0 +1,2708 @@
+{
+ "slug": "wheelchair-basketball",
+ "name": "Wheelchair Basketball",
+ "seasonProgramSports": [
+  "Wheelchair Basketball"
+ ],
+ "athletes": "wheelchair basketball players",
+ "versionsBy": "position",
+ "competition": "game",
+ "programs": [
+  {
+   "name": "Wheelchair Basketball Off-Season",
+   "seasonPhase": "off_season",
+   "weeks": 8,
+   "daysPerWeek": 3,
+   "audience": "For wheelchair basketball players. Load a lift once the athlete can hold the weight and do the lift correctly and safely.",
+   "note": "Eight weeks in two 4-week blocks. Block 1 builds muscle and work capacity with moderate loads for 10-12 reps; block 2 builds basic strength with heavier loads for 5-8 reps. Pushing a chair is all pressing, so each week has more pulling than pushing to keep the shoulders balanced, and every day ends with rotator cuff and wrist care. Every exercise is done seated, in the chair or on a bench or machine seat, and none of it needs the legs. Strap in or lock the brakes where it helps, and adapt the trunk work to what the athlete can do, using a backrest or a strap for support. Weeks 4 and 8 are lighter: drop one set from every exercise and use a lighter load.",
+   "positions": [],
+   "blocks": [
+    {
+     "name": "Block 1: Muscle and work capacity",
+     "weeks": [
+      1,
+      2,
+      3,
+      4
+     ],
+     "lighterWeek": 4,
+     "lighterWeekNote": "Lighter week: drop one set from every exercise and use a lighter load than the week before.",
+     "days": [
+      {
+       "title": "Day 1: Push",
+       "focus": "Chest, shoulders, triceps, trunk as able",
+       "warmup": [
+        {
+         "name": "Arm Circles and Band Throwing Prep",
+         "slug": "arm-circles-and-band-throwing-prep",
+         "sets": 1,
+         "reps": null,
+         "seconds": 90,
+         "load": null,
+         "rest": null,
+         "note": "Raise: steady, growing range"
+        },
+        {
+         "name": "Band Row",
+         "slug": null,
+         "sets": 2,
+         "reps": "15",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Raise: light band, brisk"
+        },
+        {
+         "name": "Shoulder CARs",
+         "slug": "shoulder-cars",
+         "sets": 1,
+         "reps": "3 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize"
+        },
+        {
+         "name": "Kettlebell Halo",
+         "slug": null,
+         "sets": 1,
+         "reps": "6 each way",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize: light bell"
+        },
+        {
+         "name": "Wrist Flexor Stretch",
+         "slug": "wrist-flexor-stretch",
+         "sets": 1,
+         "reps": "15 s each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize: short hold"
+        },
+        {
+         "name": "Wrist Extensor Stretch",
+         "slug": "wrist-extensor-stretch",
+         "sets": 1,
+         "reps": "15 s each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize: short hold"
+        },
+        {
+         "name": "Band Pull-Apart",
+         "slug": "band-pull-apart",
+         "sets": 2,
+         "reps": "12",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Activate the upper back"
+        },
+        {
+         "name": "Band External Rotation",
+         "slug": "band-external-rotation",
+         "sets": 1,
+         "reps": "12 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Activate the cuff"
+        },
+        {
+         "name": "Band Chest Press",
+         "slug": null,
+         "sets": 1,
+         "reps": "10",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Rehearse: light band, fast"
+        }
+       ],
+       "exercises": [
+        {
+         "name": "Machine Chest Press",
+         "slug": "machine-chest-press",
+         "sets": 3,
+         "reps": "10",
+         "seconds": null,
+         "load": "RPE 7",
+         "rest": "90 s",
+         "note": null
+        },
+        {
+         "name": "Dumbbell Shoulder Press",
+         "slug": "dumbbell-shoulder-press",
+         "sets": 3,
+         "reps": "10",
+         "seconds": null,
+         "load": "RPE 7",
+         "rest": "90 s",
+         "note": "Back supported"
+        },
+        {
+         "name": "Incline Dumbbell Press",
+         "slug": "incline-dumbbell-press",
+         "sets": 3,
+         "reps": "10",
+         "seconds": null,
+         "load": "RPE 7",
+         "rest": "90 s",
+         "note": null
+        },
+        {
+         "name": "Lateral Raise",
+         "slug": "lateral-raise",
+         "sets": 2,
+         "reps": "12",
+         "seconds": null,
+         "load": "Light",
+         "rest": "60 s",
+         "note": null
+        },
+        {
+         "name": "Tricep Rope Pushdown",
+         "slug": "tricep-rope-pushdown",
+         "sets": 3,
+         "reps": "12",
+         "seconds": null,
+         "load": "RPE 7",
+         "rest": "60 s",
+         "note": "Chair side-on or facing the stack"
+        },
+        {
+         "name": "Pallof Press",
+         "slug": "pallof-press",
+         "sets": 3,
+         "reps": "10 each side",
+         "seconds": null,
+         "load": "Light to moderate band",
+         "rest": "45 s",
+         "note": "Trunk as able: sit tall and resist the turn"
+        }
+       ],
+       "care": [
+        {
+         "name": "Band External Rotation",
+         "slug": "band-external-rotation",
+         "sets": 2,
+         "reps": "15 each side",
+         "seconds": null,
+         "load": "Light band",
+         "rest": "45 s",
+         "note": null
+        },
+        {
+         "name": "Band Face Pull",
+         "slug": null,
+         "sets": 2,
+         "reps": "15",
+         "seconds": null,
+         "load": "Light band",
+         "rest": "45 s",
+         "note": null
+        },
+        {
+         "name": "Wrist Extensor Stretch",
+         "slug": "wrist-extensor-stretch",
+         "sets": 2,
+         "reps": "30 s each side",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "15 s",
+         "note": null
+        }
+       ],
+       "skillNotes": "Seated for every exercise. Adapt the trunk work to what you can do: use the backrest, a strap, or a lighter load. On court, build pushing volume up by small steps from week to week."
+      },
+      {
+       "title": "Day 2: Pull",
+       "focus": "Upper back, lats, rear shoulder, arms",
+       "warmup": [
+        {
+         "name": "Arm Circles and Band Throwing Prep",
+         "slug": "arm-circles-and-band-throwing-prep",
+         "sets": 1,
+         "reps": null,
+         "seconds": 90,
+         "load": null,
+         "rest": null,
+         "note": "Raise: steady, growing range"
+        },
+        {
+         "name": "Band Row",
+         "slug": null,
+         "sets": 2,
+         "reps": "15",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Raise: light band, brisk"
+        },
+        {
+         "name": "Shoulder CARs",
+         "slug": "shoulder-cars",
+         "sets": 1,
+         "reps": "3 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize"
+        },
+        {
+         "name": "Kettlebell Halo",
+         "slug": null,
+         "sets": 1,
+         "reps": "6 each way",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize: light bell"
+        },
+        {
+         "name": "Wrist Flexor Stretch",
+         "slug": "wrist-flexor-stretch",
+         "sets": 1,
+         "reps": "15 s each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize: short hold"
+        },
+        {
+         "name": "Wrist Extensor Stretch",
+         "slug": "wrist-extensor-stretch",
+         "sets": 1,
+         "reps": "15 s each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize: short hold"
+        },
+        {
+         "name": "Band Pull-Apart",
+         "slug": "band-pull-apart",
+         "sets": 2,
+         "reps": "12",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Activate the upper back"
+        },
+        {
+         "name": "Band External Rotation",
+         "slug": "band-external-rotation",
+         "sets": 1,
+         "reps": "12 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Activate the cuff"
+        },
+        {
+         "name": "Band Chest Press",
+         "slug": null,
+         "sets": 1,
+         "reps": "10",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Rehearse: light band, fast"
+        }
+       ],
+       "exercises": [
+        {
+         "name": "Lat Pulldown",
+         "slug": "lat-pulldown",
+         "sets": 3,
+         "reps": "10",
+         "seconds": null,
+         "load": "RPE 7",
+         "rest": "90 s",
+         "note": null
+        },
+        {
+         "name": "Seated Cable Row",
+         "slug": "seated-cable-row",
+         "sets": 3,
+         "reps": "10",
+         "seconds": null,
+         "load": "RPE 7",
+         "rest": "90 s",
+         "note": null
+        },
+        {
+         "name": "Face Pull",
+         "slug": "face-pull",
+         "sets": 3,
+         "reps": "12",
+         "seconds": null,
+         "load": "Light to moderate",
+         "rest": "60 s",
+         "note": null
+        },
+        {
+         "name": "Rear Delt Fly",
+         "slug": "rear-delt-fly",
+         "sets": 3,
+         "reps": "12",
+         "seconds": null,
+         "load": "Light",
+         "rest": "60 s",
+         "note": "Chest resting on the thighs or an incline bench"
+        },
+        {
+         "name": "Hammer Curl",
+         "slug": "hammer-curl",
+         "sets": 3,
+         "reps": "10",
+         "seconds": null,
+         "load": "RPE 7",
+         "rest": "60 s",
+         "note": null
+        },
+        {
+         "name": "Cable Rotation",
+         "slug": null,
+         "sets": 2,
+         "reps": "10 each side",
+         "seconds": null,
+         "load": "Light",
+         "rest": "45 s",
+         "note": "Trunk as able"
+        }
+       ],
+       "care": [
+        {
+         "name": "90/90 Band External Rotation",
+         "slug": "90-90-band-external-rotation",
+         "sets": 2,
+         "reps": "12 each side",
+         "seconds": null,
+         "load": "Light band",
+         "rest": "45 s",
+         "note": null
+        },
+        {
+         "name": "Eccentric Wrist Extension",
+         "slug": "eccentric-wrist-extension",
+         "sets": 2,
+         "reps": "12 each side",
+         "seconds": null,
+         "load": "Light dumbbell",
+         "rest": "45 s",
+         "note": null
+        },
+        {
+         "name": "Cross-Body Shoulder Stretch",
+         "slug": "cross-body-shoulder-stretch",
+         "sets": 2,
+         "reps": "30 s each side",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "15 s",
+         "note": null
+        }
+       ],
+       "skillNotes": null
+      },
+      {
+       "title": "Day 3: Pull, press and work capacity",
+       "focus": "Throws, single-arm pulling, arm conditioning",
+       "warmup": [
+        {
+         "name": "Arm Circles and Band Throwing Prep",
+         "slug": "arm-circles-and-band-throwing-prep",
+         "sets": 1,
+         "reps": null,
+         "seconds": 90,
+         "load": null,
+         "rest": null,
+         "note": "Raise: steady, growing range"
+        },
+        {
+         "name": "Band Row",
+         "slug": null,
+         "sets": 2,
+         "reps": "15",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Raise: light band, brisk"
+        },
+        {
+         "name": "Shoulder CARs",
+         "slug": "shoulder-cars",
+         "sets": 1,
+         "reps": "3 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize"
+        },
+        {
+         "name": "Kettlebell Halo",
+         "slug": null,
+         "sets": 1,
+         "reps": "6 each way",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize: light bell"
+        },
+        {
+         "name": "Wrist Flexor Stretch",
+         "slug": "wrist-flexor-stretch",
+         "sets": 1,
+         "reps": "15 s each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize: short hold"
+        },
+        {
+         "name": "Wrist Extensor Stretch",
+         "slug": "wrist-extensor-stretch",
+         "sets": 1,
+         "reps": "15 s each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize: short hold"
+        },
+        {
+         "name": "Band Pull-Apart",
+         "slug": "band-pull-apart",
+         "sets": 2,
+         "reps": "12",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Activate the upper back"
+        },
+        {
+         "name": "Band External Rotation",
+         "slug": "band-external-rotation",
+         "sets": 1,
+         "reps": "12 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Activate the cuff"
+        },
+        {
+         "name": "Band Chest Press",
+         "slug": null,
+         "sets": 1,
+         "reps": "10",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Rehearse: light band, fast"
+        },
+        {
+         "name": "Med Ball Chest Pass",
+         "slug": "med-ball-chest-pass",
+         "sets": 2,
+         "reps": "5",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Potentiate: light ball"
+        }
+       ],
+       "exercises": [
+        {
+         "name": "Med Ball Chest Pass",
+         "slug": "med-ball-chest-pass",
+         "sets": 3,
+         "reps": "6",
+         "seconds": null,
+         "load": "Light ball, thrown hard",
+         "rest": "90 s",
+         "note": "To a wall or a partner"
+        },
+        {
+         "name": "Seated Cable Row (One Arm)",
+         "slug": null,
+         "sets": 3,
+         "reps": "10 each side",
+         "seconds": null,
+         "load": "RPE 7",
+         "rest": "60 s",
+         "note": null
+        },
+        {
+         "name": "Arnold Press",
+         "slug": "arnold-press",
+         "sets": 3,
+         "reps": "10",
+         "seconds": null,
+         "load": "RPE 7",
+         "rest": "90 s",
+         "note": null
+        },
+        {
+         "name": "Straight-Arm Pulldown",
+         "slug": "straight-arm-pulldown",
+         "sets": 3,
+         "reps": "12",
+         "seconds": null,
+         "load": "Light to moderate",
+         "rest": "60 s",
+         "note": null
+        },
+        {
+         "name": "Overhead Tricep Extension",
+         "slug": "overhead-tricep-extension",
+         "sets": 3,
+         "reps": "10",
+         "seconds": null,
+         "load": "RPE 7",
+         "rest": "60 s",
+         "note": null
+        },
+        {
+         "name": "Battle Ropes",
+         "slug": "battle-ropes",
+         "sets": 6,
+         "reps": "20 s on, 40 s easy",
+         "seconds": null,
+         "load": "Hard but smooth",
+         "rest": "Built in",
+         "note": null
+        },
+        {
+         "name": "Medicine Ball Seated Pass",
+         "slug": null,
+         "sets": 3,
+         "reps": "8 each side",
+         "seconds": null,
+         "load": "Light ball",
+         "rest": "60 s",
+         "note": "Trunk as able"
+        }
+       ],
+       "care": [
+        {
+         "name": "Full Can Scaption Raise",
+         "slug": "full-can-scaption-raise",
+         "sets": 2,
+         "reps": "12",
+         "seconds": null,
+         "load": "Very light dumbbells",
+         "rest": "45 s",
+         "note": null
+        },
+        {
+         "name": "Forearm Pronation and Supination",
+         "slug": "forearm-pronation-and-supination",
+         "sets": 2,
+         "reps": "12 each side",
+         "seconds": null,
+         "load": "Light dumbbell",
+         "rest": "45 s",
+         "note": null
+        },
+        {
+         "name": "Wrist Flexor Stretch",
+         "slug": "wrist-flexor-stretch",
+         "sets": 2,
+         "reps": "30 s each side",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "15 s",
+         "note": null
+        }
+       ],
+       "skillNotes": null
+      }
+     ]
+    },
+    {
+     "name": "Block 2: Basic strength",
+     "weeks": [
+      5,
+      6,
+      7,
+      8
+     ],
+     "lighterWeek": 8,
+     "lighterWeekNote": "Lighter week: drop one set from every exercise and use a lighter load than the week before.",
+     "days": [
+      {
+       "title": "Day 1: Push",
+       "focus": "Heavy pressing",
+       "warmup": [
+        {
+         "name": "Arm Circles and Band Throwing Prep",
+         "slug": "arm-circles-and-band-throwing-prep",
+         "sets": 1,
+         "reps": null,
+         "seconds": 90,
+         "load": null,
+         "rest": null,
+         "note": "Raise: steady, growing range"
+        },
+        {
+         "name": "Band Row",
+         "slug": null,
+         "sets": 2,
+         "reps": "15",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Raise: light band, brisk"
+        },
+        {
+         "name": "Shoulder CARs",
+         "slug": "shoulder-cars",
+         "sets": 1,
+         "reps": "3 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize"
+        },
+        {
+         "name": "Kettlebell Halo",
+         "slug": null,
+         "sets": 1,
+         "reps": "6 each way",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize: light bell"
+        },
+        {
+         "name": "Wrist Flexor Stretch",
+         "slug": "wrist-flexor-stretch",
+         "sets": 1,
+         "reps": "15 s each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize: short hold"
+        },
+        {
+         "name": "Wrist Extensor Stretch",
+         "slug": "wrist-extensor-stretch",
+         "sets": 1,
+         "reps": "15 s each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize: short hold"
+        },
+        {
+         "name": "Band Pull-Apart",
+         "slug": "band-pull-apart",
+         "sets": 2,
+         "reps": "12",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Activate the upper back"
+        },
+        {
+         "name": "Band External Rotation",
+         "slug": "band-external-rotation",
+         "sets": 1,
+         "reps": "12 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Activate the cuff"
+        },
+        {
+         "name": "Band Chest Press",
+         "slug": null,
+         "sets": 1,
+         "reps": "10",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Rehearse: light band, fast"
+        }
+       ],
+       "exercises": [
+        {
+         "name": "Machine Chest Press",
+         "slug": "machine-chest-press",
+         "sets": 4,
+         "reps": "5",
+         "seconds": null,
+         "load": "Heavy, 1-2 reps in reserve",
+         "rest": "3 min",
+         "note": null
+        },
+        {
+         "name": "Machine Shoulder Press",
+         "slug": "machine-shoulder-press",
+         "sets": 4,
+         "reps": "6",
+         "seconds": null,
+         "load": "Heavy, 2 reps in reserve",
+         "rest": "2 min",
+         "note": null
+        },
+        {
+         "name": "Single-Arm Incline Dumbbell Press",
+         "slug": null,
+         "sets": 3,
+         "reps": "6 each side",
+         "seconds": null,
+         "load": "RPE 8",
+         "rest": "90 s",
+         "note": null
+        },
+        {
+         "name": "Overhead Tricep Extension",
+         "slug": "overhead-tricep-extension",
+         "sets": 3,
+         "reps": "8",
+         "seconds": null,
+         "load": "RPE 8",
+         "rest": "60 s",
+         "note": null
+        },
+        {
+         "name": "Cable Pallof Press",
+         "slug": null,
+         "sets": 3,
+         "reps": "8 each side",
+         "seconds": null,
+         "load": "Moderate",
+         "rest": "45 s",
+         "note": "Trunk as able"
+        }
+       ],
+       "care": [
+        {
+         "name": "Band External Rotation",
+         "slug": "band-external-rotation",
+         "sets": 2,
+         "reps": "15 each side",
+         "seconds": null,
+         "load": "Light band",
+         "rest": "45 s",
+         "note": null
+        },
+        {
+         "name": "Band Face Pull",
+         "slug": null,
+         "sets": 2,
+         "reps": "15",
+         "seconds": null,
+         "load": "Light band",
+         "rest": "45 s",
+         "note": null
+        },
+        {
+         "name": "Wrist Extensor Stretch",
+         "slug": "wrist-extensor-stretch",
+         "sets": 2,
+         "reps": "30 s each side",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "15 s",
+         "note": null
+        }
+       ],
+       "skillNotes": "Seated for every exercise. Adapt the trunk work to what you can do: use the backrest, a strap, or a lighter load. On court, build pushing volume up by small steps from week to week."
+      },
+      {
+       "title": "Day 2: Pull",
+       "focus": "Heavy pulling",
+       "warmup": [
+        {
+         "name": "Arm Circles and Band Throwing Prep",
+         "slug": "arm-circles-and-band-throwing-prep",
+         "sets": 1,
+         "reps": null,
+         "seconds": 90,
+         "load": null,
+         "rest": null,
+         "note": "Raise: steady, growing range"
+        },
+        {
+         "name": "Band Row",
+         "slug": null,
+         "sets": 2,
+         "reps": "15",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Raise: light band, brisk"
+        },
+        {
+         "name": "Shoulder CARs",
+         "slug": "shoulder-cars",
+         "sets": 1,
+         "reps": "3 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize"
+        },
+        {
+         "name": "Kettlebell Halo",
+         "slug": null,
+         "sets": 1,
+         "reps": "6 each way",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize: light bell"
+        },
+        {
+         "name": "Wrist Flexor Stretch",
+         "slug": "wrist-flexor-stretch",
+         "sets": 1,
+         "reps": "15 s each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize: short hold"
+        },
+        {
+         "name": "Wrist Extensor Stretch",
+         "slug": "wrist-extensor-stretch",
+         "sets": 1,
+         "reps": "15 s each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize: short hold"
+        },
+        {
+         "name": "Band Pull-Apart",
+         "slug": "band-pull-apart",
+         "sets": 2,
+         "reps": "12",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Activate the upper back"
+        },
+        {
+         "name": "Band External Rotation",
+         "slug": "band-external-rotation",
+         "sets": 1,
+         "reps": "12 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Activate the cuff"
+        },
+        {
+         "name": "Band Chest Press",
+         "slug": null,
+         "sets": 1,
+         "reps": "10",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Rehearse: light band, fast"
+        }
+       ],
+       "exercises": [
+        {
+         "name": "Lat Pulldown",
+         "slug": "lat-pulldown",
+         "sets": 4,
+         "reps": "5",
+         "seconds": null,
+         "load": "Heavy, 1-2 reps in reserve",
+         "rest": "3 min",
+         "note": null
+        },
+        {
+         "name": "Seated Cable Row",
+         "slug": "seated-cable-row",
+         "sets": 4,
+         "reps": "6",
+         "seconds": null,
+         "load": "Heavy, 2 reps in reserve",
+         "rest": "2 min",
+         "note": null
+        },
+        {
+         "name": "Cable Single-Arm Row",
+         "slug": null,
+         "sets": 3,
+         "reps": "8 each side",
+         "seconds": null,
+         "load": "RPE 8",
+         "rest": "90 s",
+         "note": null
+        },
+        {
+         "name": "Face Pull",
+         "slug": "face-pull",
+         "sets": 3,
+         "reps": "12",
+         "seconds": null,
+         "load": "Moderate",
+         "rest": "60 s",
+         "note": null
+        },
+        {
+         "name": "Dumbbell Curl",
+         "slug": "dumbbell-curl",
+         "sets": 3,
+         "reps": "8",
+         "seconds": null,
+         "load": "RPE 8",
+         "rest": "60 s",
+         "note": null
+        },
+        {
+         "name": "Cable Rotation",
+         "slug": null,
+         "sets": 3,
+         "reps": "8 each side",
+         "seconds": null,
+         "load": "Moderate",
+         "rest": "45 s",
+         "note": "Trunk as able"
+        }
+       ],
+       "care": [
+        {
+         "name": "90/90 Band External Rotation",
+         "slug": "90-90-band-external-rotation",
+         "sets": 2,
+         "reps": "12 each side",
+         "seconds": null,
+         "load": "Light band",
+         "rest": "45 s",
+         "note": null
+        },
+        {
+         "name": "Eccentric Wrist Extension",
+         "slug": "eccentric-wrist-extension",
+         "sets": 2,
+         "reps": "12 each side",
+         "seconds": null,
+         "load": "Light dumbbell",
+         "rest": "45 s",
+         "note": null
+        },
+        {
+         "name": "Cross-Body Shoulder Stretch",
+         "slug": "cross-body-shoulder-stretch",
+         "sets": 2,
+         "reps": "30 s each side",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "15 s",
+         "note": null
+        }
+       ],
+       "skillNotes": null
+      },
+      {
+       "title": "Day 3: Power and pull",
+       "focus": "Fast throws, then strength and a short push of conditioning",
+       "warmup": [
+        {
+         "name": "Arm Circles and Band Throwing Prep",
+         "slug": "arm-circles-and-band-throwing-prep",
+         "sets": 1,
+         "reps": null,
+         "seconds": 90,
+         "load": null,
+         "rest": null,
+         "note": "Raise: steady, growing range"
+        },
+        {
+         "name": "Band Row",
+         "slug": null,
+         "sets": 2,
+         "reps": "15",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Raise: light band, brisk"
+        },
+        {
+         "name": "Shoulder CARs",
+         "slug": "shoulder-cars",
+         "sets": 1,
+         "reps": "3 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize"
+        },
+        {
+         "name": "Kettlebell Halo",
+         "slug": null,
+         "sets": 1,
+         "reps": "6 each way",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize: light bell"
+        },
+        {
+         "name": "Wrist Flexor Stretch",
+         "slug": "wrist-flexor-stretch",
+         "sets": 1,
+         "reps": "15 s each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize: short hold"
+        },
+        {
+         "name": "Wrist Extensor Stretch",
+         "slug": "wrist-extensor-stretch",
+         "sets": 1,
+         "reps": "15 s each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize: short hold"
+        },
+        {
+         "name": "Band Pull-Apart",
+         "slug": "band-pull-apart",
+         "sets": 2,
+         "reps": "12",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Activate the upper back"
+        },
+        {
+         "name": "Band External Rotation",
+         "slug": "band-external-rotation",
+         "sets": 1,
+         "reps": "12 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Activate the cuff"
+        },
+        {
+         "name": "Band Chest Press",
+         "slug": null,
+         "sets": 1,
+         "reps": "10",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Rehearse: light band, fast"
+        },
+        {
+         "name": "Med Ball Chest Pass",
+         "slug": "med-ball-chest-pass",
+         "sets": 2,
+         "reps": "5",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Potentiate: light ball"
+        }
+       ],
+       "exercises": [
+        {
+         "name": "Med Ball Chest Pass",
+         "slug": "med-ball-chest-pass",
+         "sets": 4,
+         "reps": "5",
+         "seconds": null,
+         "load": "Light ball, thrown hard",
+         "rest": "2 min",
+         "note": null
+        },
+        {
+         "name": "Med Ball Overhead Throw",
+         "slug": "med-ball-overhead-throw",
+         "sets": 3,
+         "reps": "5",
+         "seconds": null,
+         "load": "Light ball",
+         "rest": "2 min",
+         "note": "Seated, to a wall or a partner"
+        },
+        {
+         "name": "Dumbbell Shoulder Press",
+         "slug": "dumbbell-shoulder-press",
+         "sets": 3,
+         "reps": "6",
+         "seconds": null,
+         "load": "RPE 8",
+         "rest": "2 min",
+         "note": null
+        },
+        {
+         "name": "Seated Cable Row (One Arm)",
+         "slug": null,
+         "sets": 3,
+         "reps": "6 each side",
+         "seconds": null,
+         "load": "RPE 8",
+         "rest": "90 s",
+         "note": null
+        },
+        {
+         "name": "Ski Erg Intervals",
+         "slug": "ski-erg-intervals",
+         "sets": 6,
+         "reps": "30 s hard, 60 s easy",
+         "seconds": null,
+         "load": "RPE 8 on the hard part",
+         "rest": "Built in",
+         "note": "Seated at the erg"
+        },
+        {
+         "name": "Plate Pinch Hold",
+         "slug": "plate-pinch-hold",
+         "sets": 3,
+         "reps": "20 s each side",
+         "seconds": null,
+         "load": "Moderate plate",
+         "rest": "60 s",
+         "note": null
+        }
+       ],
+       "care": [
+        {
+         "name": "Full Can Scaption Raise",
+         "slug": "full-can-scaption-raise",
+         "sets": 2,
+         "reps": "12",
+         "seconds": null,
+         "load": "Very light dumbbells",
+         "rest": "45 s",
+         "note": null
+        },
+        {
+         "name": "Forearm Pronation and Supination",
+         "slug": "forearm-pronation-and-supination",
+         "sets": 2,
+         "reps": "12 each side",
+         "seconds": null,
+         "load": "Light dumbbell",
+         "rest": "45 s",
+         "note": null
+        },
+        {
+         "name": "Wrist Flexor Stretch",
+         "slug": "wrist-flexor-stretch",
+         "sets": 2,
+         "reps": "30 s each side",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "15 s",
+         "note": null
+        }
+       ],
+       "skillNotes": null
+      }
+     ]
+    }
+   ],
+   "positionLayers": [],
+   "girlsTeam": null,
+   "postSeason": null
+  },
+  {
+   "name": "Wheelchair Basketball Pre-Season",
+   "seasonPhase": "pre_season",
+   "weeks": 4,
+   "daysPerWeek": 3,
+   "audience": "For wheelchair basketball players. Load a lift once the athlete can hold the weight and do the lift correctly and safely.",
+   "note": "Four weeks of strength and power before the season. Fast medicine ball throws come first, then heavy pressing and pulling for 4-6 reps with full rest, and one day of short, hard arm intervals that match the stop-and-sprint pushing of a game. Pulling still outweighs pushing. Every exercise is done seated, in the chair or on a bench or machine seat, and none of it needs the legs. Strap in or lock the brakes where it helps, and adapt the trunk work to what the athlete can do, using a backrest or a strap for support. Week 4 is lighter: drop one set and use a lighter load.",
+   "positions": [],
+   "blocks": [
+    {
+     "name": "Pre-season: Strength and power",
+     "weeks": [
+      1,
+      2,
+      3,
+      4
+     ],
+     "lighterWeek": 4,
+     "lighterWeekNote": "Lighter week: drop one set from every exercise and use a lighter load than the week before.",
+     "days": [
+      {
+       "title": "Day 1: Heavy push and pull",
+       "focus": "Fast pass, heavy press, heavy pull",
+       "warmup": [
+        {
+         "name": "Arm Circles and Band Throwing Prep",
+         "slug": "arm-circles-and-band-throwing-prep",
+         "sets": 1,
+         "reps": null,
+         "seconds": 90,
+         "load": null,
+         "rest": null,
+         "note": "Raise: steady, growing range"
+        },
+        {
+         "name": "Band Row",
+         "slug": null,
+         "sets": 2,
+         "reps": "15",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Raise: light band, brisk"
+        },
+        {
+         "name": "Shoulder CARs",
+         "slug": "shoulder-cars",
+         "sets": 1,
+         "reps": "3 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize"
+        },
+        {
+         "name": "Kettlebell Halo",
+         "slug": null,
+         "sets": 1,
+         "reps": "6 each way",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize: light bell"
+        },
+        {
+         "name": "Wrist Flexor Stretch",
+         "slug": "wrist-flexor-stretch",
+         "sets": 1,
+         "reps": "15 s each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize: short hold"
+        },
+        {
+         "name": "Wrist Extensor Stretch",
+         "slug": "wrist-extensor-stretch",
+         "sets": 1,
+         "reps": "15 s each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize: short hold"
+        },
+        {
+         "name": "Band Pull-Apart",
+         "slug": "band-pull-apart",
+         "sets": 2,
+         "reps": "12",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Activate the upper back"
+        },
+        {
+         "name": "Band External Rotation",
+         "slug": "band-external-rotation",
+         "sets": 1,
+         "reps": "12 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Activate the cuff"
+        },
+        {
+         "name": "Band Chest Press",
+         "slug": null,
+         "sets": 1,
+         "reps": "10",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Rehearse: light band, fast"
+        },
+        {
+         "name": "Med Ball Chest Pass",
+         "slug": "med-ball-chest-pass",
+         "sets": 2,
+         "reps": "5",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Potentiate: light ball"
+        }
+       ],
+       "exercises": [
+        {
+         "name": "Med Ball Chest Pass",
+         "slug": "med-ball-chest-pass",
+         "sets": 4,
+         "reps": "4",
+         "seconds": null,
+         "load": "Light ball, thrown hard",
+         "rest": "2 min",
+         "note": null
+        },
+        {
+         "name": "Machine Chest Press",
+         "slug": "machine-chest-press",
+         "sets": 4,
+         "reps": "4",
+         "seconds": null,
+         "load": "Heavy, 1-2 reps in reserve",
+         "rest": "3 min",
+         "note": null
+        },
+        {
+         "name": "Lat Pulldown",
+         "slug": "lat-pulldown",
+         "sets": 4,
+         "reps": "5",
+         "seconds": null,
+         "load": "Heavy, 1-2 reps in reserve",
+         "rest": "3 min",
+         "note": null
+        },
+        {
+         "name": "Single-Arm Overhead Press",
+         "slug": "single-arm-overhead-press",
+         "sets": 3,
+         "reps": "5 each side",
+         "seconds": null,
+         "load": "RPE 8",
+         "rest": "2 min",
+         "note": null
+        },
+        {
+         "name": "Seated Cable Row",
+         "slug": "seated-cable-row",
+         "sets": 3,
+         "reps": "6",
+         "seconds": null,
+         "load": "RPE 8",
+         "rest": "2 min",
+         "note": null
+        },
+        {
+         "name": "Cable Pallof Press",
+         "slug": null,
+         "sets": 2,
+         "reps": "8 each side",
+         "seconds": null,
+         "load": "Moderate",
+         "rest": "45 s",
+         "note": "Trunk as able"
+        }
+       ],
+       "care": [
+        {
+         "name": "Band External Rotation",
+         "slug": "band-external-rotation",
+         "sets": 2,
+         "reps": "15 each side",
+         "seconds": null,
+         "load": "Light band",
+         "rest": "45 s",
+         "note": null
+        },
+        {
+         "name": "Band Face Pull",
+         "slug": null,
+         "sets": 2,
+         "reps": "15",
+         "seconds": null,
+         "load": "Light band",
+         "rest": "45 s",
+         "note": null
+        },
+        {
+         "name": "Wrist Extensor Stretch",
+         "slug": "wrist-extensor-stretch",
+         "sets": 2,
+         "reps": "30 s each side",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "15 s",
+         "note": null
+        }
+       ],
+       "skillNotes": "Seated for every exercise. Adapt the trunk work to what you can do: use the backrest, a strap, or a lighter load. On court, build pushing volume up by small steps from week to week."
+      },
+      {
+       "title": "Day 2: Repeat sprint conditioning",
+       "focus": "Short, hard arm intervals, then upper back",
+       "warmup": [
+        {
+         "name": "Arm Circles and Band Throwing Prep",
+         "slug": "arm-circles-and-band-throwing-prep",
+         "sets": 1,
+         "reps": null,
+         "seconds": 90,
+         "load": null,
+         "rest": null,
+         "note": "Raise: steady, growing range"
+        },
+        {
+         "name": "Band Row",
+         "slug": null,
+         "sets": 2,
+         "reps": "15",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Raise: light band, brisk"
+        },
+        {
+         "name": "Shoulder CARs",
+         "slug": "shoulder-cars",
+         "sets": 1,
+         "reps": "3 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize"
+        },
+        {
+         "name": "Kettlebell Halo",
+         "slug": null,
+         "sets": 1,
+         "reps": "6 each way",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize: light bell"
+        },
+        {
+         "name": "Wrist Flexor Stretch",
+         "slug": "wrist-flexor-stretch",
+         "sets": 1,
+         "reps": "15 s each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize: short hold"
+        },
+        {
+         "name": "Wrist Extensor Stretch",
+         "slug": "wrist-extensor-stretch",
+         "sets": 1,
+         "reps": "15 s each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize: short hold"
+        },
+        {
+         "name": "Band Pull-Apart",
+         "slug": "band-pull-apart",
+         "sets": 2,
+         "reps": "12",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Activate the upper back"
+        },
+        {
+         "name": "Band External Rotation",
+         "slug": "band-external-rotation",
+         "sets": 1,
+         "reps": "12 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Activate the cuff"
+        },
+        {
+         "name": "Band Chest Press",
+         "slug": null,
+         "sets": 1,
+         "reps": "10",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Rehearse: light band, fast"
+        }
+       ],
+       "exercises": [
+        {
+         "name": "Ski Erg Intervals",
+         "slug": "ski-erg-intervals",
+         "sets": 8,
+         "reps": "20 s hard, 40 s easy",
+         "seconds": null,
+         "load": "Near all out on the hard part",
+         "rest": "Built in",
+         "note": "Seated at the erg"
+        },
+        {
+         "name": "Battle Ropes",
+         "slug": "battle-ropes",
+         "sets": 6,
+         "reps": "15 s on, 45 s easy",
+         "seconds": null,
+         "load": "Hard",
+         "rest": "Built in",
+         "note": null
+        },
+        {
+         "name": "Band Row",
+         "slug": null,
+         "sets": 3,
+         "reps": "15",
+         "seconds": null,
+         "load": "Moderate band, fast pull and slow return",
+         "rest": "60 s",
+         "note": null
+        },
+        {
+         "name": "Face Pull",
+         "slug": "face-pull",
+         "sets": 3,
+         "reps": "12",
+         "seconds": null,
+         "load": "Moderate",
+         "rest": "60 s",
+         "note": null
+        },
+        {
+         "name": "Tricep Rope Pushdown",
+         "slug": "tricep-rope-pushdown",
+         "sets": 2,
+         "reps": "12",
+         "seconds": null,
+         "load": "RPE 7",
+         "rest": "60 s",
+         "note": null
+        },
+        {
+         "name": "Medicine Ball Seated Pass",
+         "slug": null,
+         "sets": 3,
+         "reps": "6 each side",
+         "seconds": null,
+         "load": "Light ball, thrown hard",
+         "rest": "60 s",
+         "note": "Trunk as able"
+        }
+       ],
+       "care": [
+        {
+         "name": "90/90 Band External Rotation",
+         "slug": "90-90-band-external-rotation",
+         "sets": 2,
+         "reps": "12 each side",
+         "seconds": null,
+         "load": "Light band",
+         "rest": "45 s",
+         "note": null
+        },
+        {
+         "name": "Eccentric Wrist Extension",
+         "slug": "eccentric-wrist-extension",
+         "sets": 2,
+         "reps": "12 each side",
+         "seconds": null,
+         "load": "Light dumbbell",
+         "rest": "45 s",
+         "note": null
+        },
+        {
+         "name": "Cross-Body Shoulder Stretch",
+         "slug": "cross-body-shoulder-stretch",
+         "sets": 2,
+         "reps": "30 s each side",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "15 s",
+         "note": null
+        }
+       ],
+       "skillNotes": null
+      },
+      {
+       "title": "Day 3: Power and pull",
+       "focus": "Overhead throw, press, single-arm pull",
+       "warmup": [
+        {
+         "name": "Arm Circles and Band Throwing Prep",
+         "slug": "arm-circles-and-band-throwing-prep",
+         "sets": 1,
+         "reps": null,
+         "seconds": 90,
+         "load": null,
+         "rest": null,
+         "note": "Raise: steady, growing range"
+        },
+        {
+         "name": "Band Row",
+         "slug": null,
+         "sets": 2,
+         "reps": "15",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Raise: light band, brisk"
+        },
+        {
+         "name": "Shoulder CARs",
+         "slug": "shoulder-cars",
+         "sets": 1,
+         "reps": "3 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize"
+        },
+        {
+         "name": "Kettlebell Halo",
+         "slug": null,
+         "sets": 1,
+         "reps": "6 each way",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize: light bell"
+        },
+        {
+         "name": "Wrist Flexor Stretch",
+         "slug": "wrist-flexor-stretch",
+         "sets": 1,
+         "reps": "15 s each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize: short hold"
+        },
+        {
+         "name": "Wrist Extensor Stretch",
+         "slug": "wrist-extensor-stretch",
+         "sets": 1,
+         "reps": "15 s each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize: short hold"
+        },
+        {
+         "name": "Band Pull-Apart",
+         "slug": "band-pull-apart",
+         "sets": 2,
+         "reps": "12",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Activate the upper back"
+        },
+        {
+         "name": "Band External Rotation",
+         "slug": "band-external-rotation",
+         "sets": 1,
+         "reps": "12 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Activate the cuff"
+        },
+        {
+         "name": "Band Chest Press",
+         "slug": null,
+         "sets": 1,
+         "reps": "10",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Rehearse: light band, fast"
+        },
+        {
+         "name": "Med Ball Chest Pass",
+         "slug": "med-ball-chest-pass",
+         "sets": 2,
+         "reps": "5",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Potentiate: light ball"
+        }
+       ],
+       "exercises": [
+        {
+         "name": "Med Ball Overhead Throw",
+         "slug": "med-ball-overhead-throw",
+         "sets": 4,
+         "reps": "4",
+         "seconds": null,
+         "load": "Light ball",
+         "rest": "2 min",
+         "note": "Seated"
+        },
+        {
+         "name": "Incline Dumbbell Press",
+         "slug": "incline-dumbbell-press",
+         "sets": 3,
+         "reps": "5",
+         "seconds": null,
+         "load": "Heavy, 2 reps in reserve",
+         "rest": "2 min",
+         "note": null
+        },
+        {
+         "name": "Cable Single-Arm Row",
+         "slug": null,
+         "sets": 3,
+         "reps": "6 each side",
+         "seconds": null,
+         "load": "RPE 8",
+         "rest": "90 s",
+         "note": null
+        },
+        {
+         "name": "Rear Delt Fly",
+         "slug": "rear-delt-fly",
+         "sets": 3,
+         "reps": "12",
+         "seconds": null,
+         "load": "Light",
+         "rest": "60 s",
+         "note": null
+        },
+        {
+         "name": "Hammer Curl",
+         "slug": "hammer-curl",
+         "sets": 2,
+         "reps": "10",
+         "seconds": null,
+         "load": "RPE 7",
+         "rest": "60 s",
+         "note": null
+        },
+        {
+         "name": "Cable Rotation",
+         "slug": null,
+         "sets": 2,
+         "reps": "8 each side",
+         "seconds": null,
+         "load": "Moderate",
+         "rest": "45 s",
+         "note": "Trunk as able"
+        }
+       ],
+       "care": [
+        {
+         "name": "Full Can Scaption Raise",
+         "slug": "full-can-scaption-raise",
+         "sets": 2,
+         "reps": "12",
+         "seconds": null,
+         "load": "Very light dumbbells",
+         "rest": "45 s",
+         "note": null
+        },
+        {
+         "name": "Forearm Pronation and Supination",
+         "slug": "forearm-pronation-and-supination",
+         "sets": 2,
+         "reps": "12 each side",
+         "seconds": null,
+         "load": "Light dumbbell",
+         "rest": "45 s",
+         "note": null
+        },
+        {
+         "name": "Wrist Flexor Stretch",
+         "slug": "wrist-flexor-stretch",
+         "sets": 2,
+         "reps": "30 s each side",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "15 s",
+         "note": null
+        }
+       ],
+       "skillNotes": null
+      }
+     ]
+    }
+   ],
+   "positionLayers": [],
+   "girlsTeam": null,
+   "postSeason": null
+  },
+  {
+   "name": "Wheelchair Basketball In-Season",
+   "seasonPhase": "in_season",
+   "weeks": 4,
+   "daysPerWeek": 2,
+   "audience": "For wheelchair basketball players. Load a lift once the athlete can hold the weight and do the lift correctly and safely.",
+   "note": "A 4-week maintenance block that repeats all season. Two short sessions a week: a heavy day at least two days before a game and a light, fast day that leaves the shoulders fresh. Games and practice supply plenty of pushing, so the lifting leans toward pulling and shoulder care. Every exercise is done seated, in the chair or on a bench or machine seat, and none of it needs the legs. Strap in or lock the brakes where it helps, and adapt the trunk work to what the athlete can do, using a backrest or a strap for support. Week 4 is lighter: drop one set and use a lighter load, then start week 1 again. On a tournament week, do Day 1 early and skip Day 2.",
+   "positions": [],
+   "blocks": [
+    {
+     "name": "In-season: Maintenance",
+     "weeks": [
+      1,
+      2,
+      3,
+      4
+     ],
+     "lighterWeek": 4,
+     "lighterWeekNote": "Lighter week: drop one set from every exercise and use a lighter load than the week before.",
+     "days": [
+      {
+       "title": "Day 1: Heavy (at least two days before a game)",
+       "focus": "Keep strength with a few heavy sets",
+       "warmup": [
+        {
+         "name": "Arm Circles and Band Throwing Prep",
+         "slug": "arm-circles-and-band-throwing-prep",
+         "sets": 1,
+         "reps": null,
+         "seconds": 90,
+         "load": null,
+         "rest": null,
+         "note": "Raise: steady, growing range"
+        },
+        {
+         "name": "Band Row",
+         "slug": null,
+         "sets": 2,
+         "reps": "15",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Raise: light band, brisk"
+        },
+        {
+         "name": "Shoulder CARs",
+         "slug": "shoulder-cars",
+         "sets": 1,
+         "reps": "3 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize"
+        },
+        {
+         "name": "Kettlebell Halo",
+         "slug": null,
+         "sets": 1,
+         "reps": "6 each way",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize: light bell"
+        },
+        {
+         "name": "Wrist Flexor Stretch",
+         "slug": "wrist-flexor-stretch",
+         "sets": 1,
+         "reps": "15 s each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize: short hold"
+        },
+        {
+         "name": "Wrist Extensor Stretch",
+         "slug": "wrist-extensor-stretch",
+         "sets": 1,
+         "reps": "15 s each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize: short hold"
+        },
+        {
+         "name": "Band Pull-Apart",
+         "slug": "band-pull-apart",
+         "sets": 2,
+         "reps": "12",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Activate the upper back"
+        },
+        {
+         "name": "Band External Rotation",
+         "slug": "band-external-rotation",
+         "sets": 1,
+         "reps": "12 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Activate the cuff"
+        },
+        {
+         "name": "Band Chest Press",
+         "slug": null,
+         "sets": 1,
+         "reps": "10",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Rehearse: light band, fast"
+        }
+       ],
+       "exercises": [
+        {
+         "name": "Machine Chest Press",
+         "slug": "machine-chest-press",
+         "sets": 3,
+         "reps": "4",
+         "seconds": null,
+         "load": "Heavy, 2 reps in reserve",
+         "rest": "3 min",
+         "note": null
+        },
+        {
+         "name": "Lat Pulldown",
+         "slug": "lat-pulldown",
+         "sets": 3,
+         "reps": "5",
+         "seconds": null,
+         "load": "Heavy, 2 reps in reserve",
+         "rest": "3 min",
+         "note": null
+        },
+        {
+         "name": "Seated Cable Row",
+         "slug": "seated-cable-row",
+         "sets": 2,
+         "reps": "6",
+         "seconds": null,
+         "load": "RPE 7",
+         "rest": "2 min",
+         "note": null
+        },
+        {
+         "name": "Face Pull",
+         "slug": "face-pull",
+         "sets": 2,
+         "reps": "12",
+         "seconds": null,
+         "load": "Moderate",
+         "rest": "60 s",
+         "note": null
+        }
+       ],
+       "care": [
+        {
+         "name": "Band External Rotation",
+         "slug": "band-external-rotation",
+         "sets": 2,
+         "reps": "15 each side",
+         "seconds": null,
+         "load": "Light band",
+         "rest": "45 s",
+         "note": null
+        },
+        {
+         "name": "Eccentric Wrist Extension",
+         "slug": "eccentric-wrist-extension",
+         "sets": 2,
+         "reps": "12 each side",
+         "seconds": null,
+         "load": "Light dumbbell",
+         "rest": "45 s",
+         "note": null
+        }
+       ],
+       "skillNotes": "Seated for every exercise. Adapt the trunk work to what you can do: use the backrest, a strap, or a lighter load. On court, build pushing volume up by small steps from week to week."
+      },
+      {
+       "title": "Day 2: Light and fast",
+       "focus": "Short session; leave the gym fresh",
+       "warmup": [
+        {
+         "name": "Arm Circles and Band Throwing Prep",
+         "slug": "arm-circles-and-band-throwing-prep",
+         "sets": 1,
+         "reps": null,
+         "seconds": 90,
+         "load": null,
+         "rest": null,
+         "note": "Raise: steady, growing range"
+        },
+        {
+         "name": "Band Row",
+         "slug": null,
+         "sets": 2,
+         "reps": "15",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Raise: light band, brisk"
+        },
+        {
+         "name": "Shoulder CARs",
+         "slug": "shoulder-cars",
+         "sets": 1,
+         "reps": "3 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize"
+        },
+        {
+         "name": "Kettlebell Halo",
+         "slug": null,
+         "sets": 1,
+         "reps": "6 each way",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize: light bell"
+        },
+        {
+         "name": "Wrist Flexor Stretch",
+         "slug": "wrist-flexor-stretch",
+         "sets": 1,
+         "reps": "15 s each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize: short hold"
+        },
+        {
+         "name": "Wrist Extensor Stretch",
+         "slug": "wrist-extensor-stretch",
+         "sets": 1,
+         "reps": "15 s each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Mobilize: short hold"
+        },
+        {
+         "name": "Band Pull-Apart",
+         "slug": "band-pull-apart",
+         "sets": 2,
+         "reps": "12",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Activate the upper back"
+        },
+        {
+         "name": "Band External Rotation",
+         "slug": "band-external-rotation",
+         "sets": 1,
+         "reps": "12 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Activate the cuff"
+        },
+        {
+         "name": "Band Chest Press",
+         "slug": null,
+         "sets": 1,
+         "reps": "10",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Rehearse: light band, fast"
+        }
+       ],
+       "exercises": [
+        {
+         "name": "Med Ball Chest Pass",
+         "slug": "med-ball-chest-pass",
+         "sets": 3,
+         "reps": "4",
+         "seconds": null,
+         "load": "Light ball, thrown hard",
+         "rest": "90 s",
+         "note": null
+        },
+        {
+         "name": "Dumbbell Shoulder Press",
+         "slug": "dumbbell-shoulder-press",
+         "sets": 2,
+         "reps": "6",
+         "seconds": null,
+         "load": "RPE 7",
+         "rest": "2 min",
+         "note": null
+        },
+        {
+         "name": "Seated Cable Row (One Arm)",
+         "slug": null,
+         "sets": 2,
+         "reps": "8 each side",
+         "seconds": null,
+         "load": "RPE 7",
+         "rest": "90 s",
+         "note": null
+        },
+        {
+         "name": "Rear Delt Fly",
+         "slug": "rear-delt-fly",
+         "sets": 2,
+         "reps": "12",
+         "seconds": null,
+         "load": "Light",
+         "rest": "60 s",
+         "note": null
+        },
+        {
+         "name": "Pallof Press",
+         "slug": "pallof-press",
+         "sets": 2,
+         "reps": "8 each side",
+         "seconds": null,
+         "load": "Light to moderate band",
+         "rest": "45 s",
+         "note": "Trunk as able"
+        }
+       ],
+       "care": [
+        {
+         "name": "90/90 Band External Rotation",
+         "slug": "90-90-band-external-rotation",
+         "sets": 2,
+         "reps": "12 each side",
+         "seconds": null,
+         "load": "Light band",
+         "rest": "45 s",
+         "note": null
+        },
+        {
+         "name": "Cross-Body Shoulder Stretch",
+         "slug": "cross-body-shoulder-stretch",
+         "sets": 2,
+         "reps": "30 s each side",
+         "seconds": null,
+         "load": "Bodyweight",
+         "rest": "15 s",
+         "note": null
+        }
+       ],
+       "skillNotes": null
+      }
+     ]
+    }
+   ],
+   "positionLayers": [],
+   "girlsTeam": null,
+   "postSeason": null
+  },
+  {
+   "name": "Wheelchair Basketball Post-Season",
+   "seasonPhase": "post_season",
+   "weeks": 3,
+   "daysPerWeek": 2,
+   "audience": "For athletes finishing a wheelchair basketball season.",
+   "note": "Active rest, not a lifting program. Three weeks to let the shoulders, wrists and the schedule recover. Every exercise in the optional sessions is done seated, and an athlete adapts the trunk work to what they can do. Start the Wheelchair Basketball Off-Season program after this.",
+   "positions": [],
+   "blocks": [],
+   "positionLayers": [],
+   "girlsTeam": null,
+   "postSeason": {
+    "guidance": [
+     "Take 3 weeks off structured basketball training. Stay active in other ways for fun: swimming, handcycling, or other chair sports played easy.",
+     "Move every day in an easy way. Keep it light enough to hold a conversation, and give the shoulders a break from hard pushing.",
+     "The two sessions below are optional, 1-2 times a week, at an easy effort (RPE 5). Every exercise is done seated. Skip them if you are playing another sport.",
+     "Sleep and eat well; this is when the season's wear settles down.",
+     "If an athlete is coming back from an injury, a clinician decides when to start and when to move on.",
+     "Start the Wheelchair Basketball Off-Season program after this, in the week after week 3."
+    ],
+    "optionalSessions": [
+     {
+      "title": "Session A: Easy pull and press",
+      "focus": "Light movement to stay active; finish feeling fresher than you started",
+      "warmup": [
+       {
+        "name": "Arm Circles and Band Throwing Prep",
+        "slug": "arm-circles-and-band-throwing-prep",
+        "sets": 1,
+        "reps": null,
+        "seconds": 90,
+        "load": null,
+        "rest": null,
+        "note": "Raise"
+       },
+       {
+        "name": "Shoulder CARs",
+        "slug": "shoulder-cars",
+        "sets": 1,
+        "reps": "3 each side",
+        "seconds": null,
+        "load": null,
+        "rest": null,
+        "note": "Mobilize"
+       },
+       {
+        "name": "Wrist Flexor Stretch",
+        "slug": "wrist-flexor-stretch",
+        "sets": 1,
+        "reps": "15 s each side",
+        "seconds": null,
+        "load": null,
+        "rest": null,
+        "note": "Mobilize"
+       },
+       {
+        "name": "Wrist Extensor Stretch",
+        "slug": "wrist-extensor-stretch",
+        "sets": 1,
+        "reps": "15 s each side",
+        "seconds": null,
+        "load": null,
+        "rest": null,
+        "note": "Mobilize"
+       },
+       {
+        "name": "Band Pull-Apart",
+        "slug": "band-pull-apart",
+        "sets": 2,
+        "reps": "12",
+        "seconds": null,
+        "load": null,
+        "rest": null,
+        "note": "Activate"
+       },
+       {
+        "name": "Band External Rotation",
+        "slug": "band-external-rotation",
+        "sets": 1,
+        "reps": "12 each side",
+        "seconds": null,
+        "load": null,
+        "rest": null,
+        "note": "Activate"
+       }
+      ],
+      "exercises": [
+       {
+        "name": "Lat Pulldown",
+        "slug": "lat-pulldown",
+        "sets": 2,
+        "reps": "12",
+        "seconds": null,
+        "load": "RPE 5",
+        "rest": "60 s",
+        "note": null
+       },
+       {
+        "name": "Machine Chest Press",
+        "slug": "machine-chest-press",
+        "sets": 2,
+        "reps": "12",
+        "seconds": null,
+        "load": "RPE 5",
+        "rest": "60 s",
+        "note": null
+       },
+       {
+        "name": "Seated Cable Row",
+        "slug": "seated-cable-row",
+        "sets": 2,
+        "reps": "12",
+        "seconds": null,
+        "load": "RPE 5",
+        "rest": "60 s",
+        "note": null
+       },
+       {
+        "name": "Lateral Raise",
+        "slug": "lateral-raise",
+        "sets": 2,
+        "reps": "12",
+        "seconds": null,
+        "load": "Light",
+        "rest": "45 s",
+        "note": null
+       },
+       {
+        "name": "Pallof Press",
+        "slug": "pallof-press",
+        "sets": 2,
+        "reps": "8 each side",
+        "seconds": null,
+        "load": "Light band",
+        "rest": "30 s",
+        "note": "Trunk as able"
+       }
+      ],
+      "care": [
+       {
+        "name": "Band External Rotation",
+        "slug": "band-external-rotation",
+        "sets": 2,
+        "reps": "15 each side",
+        "seconds": null,
+        "load": "Light band",
+        "rest": "45 s",
+        "note": null
+       },
+       {
+        "name": "Wrist Extensor Stretch",
+        "slug": "wrist-extensor-stretch",
+        "sets": 2,
+        "reps": "30 s each side",
+        "seconds": null,
+        "load": "Bodyweight",
+        "rest": "15 s",
+        "note": null
+       }
+      ],
+      "skillNotes": null
+     },
+     {
+      "title": "Session B: Easy bands and arms",
+      "focus": "Light movement, different patterns from Session A",
+      "warmup": [
+       {
+        "name": "Arm Circles and Band Throwing Prep",
+        "slug": "arm-circles-and-band-throwing-prep",
+        "sets": 1,
+        "reps": null,
+        "seconds": 90,
+        "load": null,
+        "rest": null,
+        "note": "Raise"
+       },
+       {
+        "name": "Shoulder CARs",
+        "slug": "shoulder-cars",
+        "sets": 1,
+        "reps": "3 each side",
+        "seconds": null,
+        "load": null,
+        "rest": null,
+        "note": "Mobilize"
+       },
+       {
+        "name": "Wrist Flexor Stretch",
+        "slug": "wrist-flexor-stretch",
+        "sets": 1,
+        "reps": "15 s each side",
+        "seconds": null,
+        "load": null,
+        "rest": null,
+        "note": "Mobilize"
+       },
+       {
+        "name": "Wrist Extensor Stretch",
+        "slug": "wrist-extensor-stretch",
+        "sets": 1,
+        "reps": "15 s each side",
+        "seconds": null,
+        "load": null,
+        "rest": null,
+        "note": "Mobilize"
+       },
+       {
+        "name": "Band Pull-Apart",
+        "slug": "band-pull-apart",
+        "sets": 2,
+        "reps": "12",
+        "seconds": null,
+        "load": null,
+        "rest": null,
+        "note": "Activate"
+       },
+       {
+        "name": "Band External Rotation",
+        "slug": "band-external-rotation",
+        "sets": 1,
+        "reps": "12 each side",
+        "seconds": null,
+        "load": null,
+        "rest": null,
+        "note": "Activate"
+       }
+      ],
+      "exercises": [
+       {
+        "name": "Band Row",
+        "slug": null,
+        "sets": 2,
+        "reps": "15",
+        "seconds": null,
+        "load": "Light band",
+        "rest": "45 s",
+        "note": null
+       },
+       {
+        "name": "Band Chest Press",
+        "slug": null,
+        "sets": 2,
+        "reps": "12",
+        "seconds": null,
+        "load": "Light band",
+        "rest": "45 s",
+        "note": null
+       },
+       {
+        "name": "Band Pulldown",
+        "slug": null,
+        "sets": 2,
+        "reps": "12",
+        "seconds": null,
+        "load": "Light band",
+        "rest": "45 s",
+        "note": null
+       },
+       {
+        "name": "Hammer Curl",
+        "slug": "hammer-curl",
+        "sets": 2,
+        "reps": "12",
+        "seconds": null,
+        "load": "Light",
+        "rest": "45 s",
+        "note": null
+       },
+       {
+        "name": "Band Tricep Extension",
+        "slug": null,
+        "sets": 2,
+        "reps": "12",
+        "seconds": null,
+        "load": "Light band",
+        "rest": "45 s",
+        "note": null
+       }
+      ],
+      "care": [
+       {
+        "name": "Band Face Pull",
+        "slug": null,
+        "sets": 2,
+        "reps": "15",
+        "seconds": null,
+        "load": "Light band",
+        "rest": "45 s",
+        "note": null
+       },
+       {
+        "name": "Cross-Body Shoulder Stretch",
+        "slug": "cross-body-shoulder-stretch",
+        "sets": 2,
+        "reps": "30 s each side",
+        "seconds": null,
+        "load": "Bodyweight",
+        "rest": "15 s",
+        "note": null
+       }
+      ],
+      "skillNotes": null
+     }
+    ]
+   }
+  },
+  {
+   "name": "Wheelchair Basketball Game-Day Warm-Up",
+   "seasonPhase": null,
+   "weeks": 1,
+   "daysPerWeek": null,
+   "audience": "For wheelchair basketball athletes, on competition day.",
+   "note": "Game day. Every exercise is done seated in the game chair with a light band, and an athlete adapts any trunk movement to what they can do. Time the warm-up to finish 10-15 minutes before tip-off and keep the arms moving until then. Order is raise (easy movement), mobilize and activate (dynamic only, no long static holds), then a few fast efforts. The re-warm-up is for half-time or after a long spell on the bench.",
+   "positions": [],
+   "blocks": [
+    {
+     "name": "Game day",
+     "weeks": [
+      1
+     ],
+     "lighterWeek": null,
+     "lighterWeekNote": null,
+     "days": [
+      {
+       "title": "Pre-game warm-up",
+       "focus": "About 8-10 minutes off court, before the pushing and ball warm-up.",
+       "warmup": [
+        {
+         "name": "Arm Circles and Band Throwing Prep",
+         "slug": "arm-circles-and-band-throwing-prep",
+         "sets": 1,
+         "reps": null,
+         "seconds": 90,
+         "load": null,
+         "rest": null,
+         "note": "Growing range."
+        },
+        {
+         "name": "Band Row",
+         "slug": null,
+         "sets": 2,
+         "reps": "15",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Light band, brisk."
+        },
+        {
+         "name": "Shoulder CARs",
+         "slug": "shoulder-cars",
+         "sets": 1,
+         "reps": "3 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Wrist Flexor Stretch",
+         "slug": "wrist-flexor-stretch",
+         "sets": 1,
+         "reps": "15 s each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Short hold only."
+        },
+        {
+         "name": "Wrist Extensor Stretch",
+         "slug": "wrist-extensor-stretch",
+         "sets": 1,
+         "reps": "15 s each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Short hold only."
+        },
+        {
+         "name": "Band Pull-Apart",
+         "slug": "band-pull-apart",
+         "sets": 2,
+         "reps": "12",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Band External Rotation",
+         "slug": "band-external-rotation",
+         "sets": 1,
+         "reps": "12 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Band Overhead Pull-Apart",
+         "slug": null,
+         "sets": 1,
+         "reps": "8",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Band Chest Press",
+         "slug": null,
+         "sets": 2,
+         "reps": "8",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Fast out, controlled back."
+        },
+        {
+         "name": "Med Ball Chest Pass",
+         "slug": "med-ball-chest-pass",
+         "sets": 1,
+         "reps": "5",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Light ball or a basketball, thrown hard."
+        }
+       ],
+       "exercises": [],
+       "care": [],
+       "skillNotes": "Then on court: easy pushing laps, build-up sprints with stops and turns, passing, and shooting from close range out."
+      },
+      {
+       "title": "Re-warm-up (half-time or a long spell on the bench)",
+       "focus": "2-3 minutes, in the last part of the break.",
+       "warmup": [
+        {
+         "name": "Arm Circles and Band Throwing Prep",
+         "slug": "arm-circles-and-band-throwing-prep",
+         "sets": 1,
+         "reps": null,
+         "seconds": 45,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Band Pull-Apart",
+         "slug": "band-pull-apart",
+         "sets": 1,
+         "reps": "10",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        },
+        {
+         "name": "Band Chest Press",
+         "slug": null,
+         "sets": 1,
+         "reps": "8",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": "Fast."
+        },
+        {
+         "name": "Shoulder CARs",
+         "slug": "shoulder-cars",
+         "sets": 1,
+         "reps": "2 each side",
+         "seconds": null,
+         "load": null,
+         "rest": null,
+         "note": null
+        }
+       ],
+       "exercises": [],
+       "care": [],
+       "skillNotes": "Then two or three short, fast pushes if there is room."
+      }
+     ]
+    }
+   ],
+   "positionLayers": [],
+   "girlsTeam": null,
+   "postSeason": null
+  }
+ ],
+ "faq": [
+  {
+   "question": "How many days a week should wheelchair basketball players lift in the off-season?",
+   "answer": "Forge's Wheelchair Basketball Off-Season program runs 8 weeks at 3 days a week. Eight weeks in two 4-week blocks. Block 1 builds muscle and work capacity with moderate loads for 10-12 reps; block 2 builds basic strength with heavier loads for 5-8 reps. Pushing a chair is all pressing, so each week has more pulling than pushing to keep the shoulders balanced, and every day ends with rotator cuff and wrist care. Every exercise is done seated, in the chair or on a bench or machine seat, and none of it needs the legs. Strap in or lock the brakes where it helps, and adapt the trunk work to what the athlete can do, using a backrest or a strap for support. Weeks 4 and 8 are lighter: drop one set from every exercise and use a lighter load."
+  },
+  {
+   "question": "What does wheelchair basketball pre-season strength training look like?",
+   "answer": "Forge's Wheelchair Basketball Pre-Season program runs 4 weeks at 3 days a week. Four weeks of strength and power before the season. Fast medicine ball throws come first, then heavy pressing and pulling for 4-6 reps with full rest, and one day of short, hard arm intervals that match the stop-and-sprint pushing of a game. Pulling still outweighs pushing. Every exercise is done seated, in the chair or on a bench or machine seat, and none of it needs the legs. Strap in or lock the brakes where it helps, and adapt the trunk work to what the athlete can do, using a backrest or a strap for support. Week 4 is lighter: drop one set and use a lighter load."
+  },
+  {
+   "question": "Should wheelchair basketball players lift during the season?",
+   "answer": "Yes. Forge's Wheelchair Basketball In-Season program keeps 2 sessions a week. A 4-week maintenance block that repeats all season. Two short sessions a week: a heavy day at least two days before a game and a light, fast day that leaves the shoulders fresh. Games and practice supply plenty of pushing, so the lifting leans toward pulling and shoulder care. Every exercise is done seated, in the chair or on a bench or machine seat, and none of it needs the legs. Strap in or lock the brakes where it helps, and adapt the trunk work to what the athlete can do, using a backrest or a strap for support. Week 4 is lighter: drop one set and use a lighter load, then start week 1 again. On a tournament week, do Day 1 early and skip Day 2."
+  },
+  {
+   "question": "What should wheelchair basketball players do after the season?",
+   "answer": "Active rest, not a lifting program. Three weeks to let the shoulders, wrists and the schedule recover. Every exercise in the optional sessions is done seated, and an athlete adapts the trunk work to what they can do. Start the Wheelchair Basketball Off-Season program after this. Take 3 weeks off structured basketball training. Stay active in other ways for fun: swimming, handcycling, or other chair sports played easy."
+  },
+  {
+   "question": "How should wheelchair basketball players warm up before a game?",
+   "answer": "Every exercise is done seated in the game chair with a light band, and an athlete adapts any trunk movement to what they can do. Time the warm-up to finish 10-15 minutes before tip-off and keep the arms moving until then. Order is raise (easy movement), mobilize and activate (dynamic only, no long static holds), then a few fast efforts. The re-warm-up is for half-time or after a long spell on the bench."
+  }
+ ],
+ "research": []
+}

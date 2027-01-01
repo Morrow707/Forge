@@ -1,6 +1,73 @@
 {
  "slug": "superman-hold",
  "videoId": null,
- "uses": [],
+ "uses": [
+  {
+   "sportSlug": "skating",
+   "program": "Skating Off-Season",
+   "seasonPhase": "off_season",
+   "part": "care",
+   "sets": 2,
+   "reps": "20 s",
+   "seconds": null,
+   "load": "Bodyweight",
+   "rest": "30 s"
+  },
+  {
+   "sportSlug": "skating",
+   "program": "Skating Pre-Season",
+   "seasonPhase": "pre_season",
+   "part": "care",
+   "sets": 2,
+   "reps": "20 s",
+   "seconds": null,
+   "load": "Bodyweight",
+   "rest": "30 s"
+  },
+  {
+   "sportSlug": "board-sports",
+   "program": "Board Sports Off-Season",
+   "seasonPhase": "off_season",
+   "part": "main",
+   "sets": 3,
+   "reps": "20 s",
+   "seconds": null,
+   "load": "Bodyweight",
+   "rest": "45 s"
+  },
+  {
+   "sportSlug": "gymnastics-and-acrobatics",
+   "program": "Gymnastics and Acrobatics Off-Season",
+   "seasonPhase": "off_season",
+   "part": "main",
+   "sets": 3,
+   "reps": "20 s",
+   "seconds": null,
+   "load": "Bodyweight",
+   "rest": "45 s"
+  },
+  {
+   "sportSlug": "gymnastics-and-acrobatics",
+   "program": "Gymnastics and Acrobatics Game-Day Warm-Up",
+   "seasonPhase": null,
+   "part": "warmup",
+   "sets": 2,
+   "reps": null,
+   "seconds": 10,
+   "load": null,
+   "rest": null
+  },
+  {
+   "sportSlug": "climbing",
+   "program": "Climbing Off-Season",
+   "seasonPhase": "off_season",
+   "part": "main",
+   "sets": 2,
+   "reps": "20 s",
+   "seconds": null,
+   "load": "Bodyweight",
+   "rest": "30 s"
+  }
+ ],
  "swaps": []
 }

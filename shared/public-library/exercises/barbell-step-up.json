@@ -122,6 +122,17 @@
    "seconds": null,
    "load": "RPE 8",
    "rest": "2 min"
+  },
+  {
+   "sportSlug": "endurance-sports",
+   "program": "Endurance Sports Off-Season",
+   "seasonPhase": "off_season",
+   "part": "main",
+   "sets": 3,
+   "reps": "5 each side",
+   "seconds": null,
+   "load": "RPE 7-8",
+   "rest": "2 min"
   }
  ],
  "swaps": []

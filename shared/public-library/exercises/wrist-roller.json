@@ -45,6 +45,39 @@
    "seconds": null,
    "load": "RPE 7",
    "rest": "60 s"
+  },
+  {
+   "sportSlug": "paddling-and-sailing",
+   "program": "Paddling and Sailing Off-Season",
+   "seasonPhase": "off_season",
+   "part": "care",
+   "sets": 2,
+   "reps": "2 trips up and down",
+   "seconds": null,
+   "load": "Light",
+   "rest": "60 s"
+  },
+  {
+   "sportSlug": "paddling-and-sailing",
+   "program": "Paddling and Sailing Pre-Season",
+   "seasonPhase": "pre_season",
+   "part": "care",
+   "sets": 2,
+   "reps": "2 trips up and down",
+   "seconds": null,
+   "load": "Light",
+   "rest": "60 s"
+  },
+  {
+   "sportSlug": "precision-sports",
+   "program": "Precision Sports Off-Season",
+   "seasonPhase": "off_season",
+   "part": "main",
+   "sets": 2,
+   "reps": "1 up and down",
+   "seconds": null,
+   "load": "Light",
+   "rest": "60 s"
   }
  ],
  "swaps": []

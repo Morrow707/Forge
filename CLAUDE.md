@@ -10045,4 +10045,33 @@ knows Smith Machine, Safety Squat Bar, Flywheel, GHD, Stability Ball, Slider, Hu
   week balance from the log, starting weights, favorites, never-show list, repeat last, templates, print), the
   other programs (life situation, more sport, equipment, recovery), next-step-after-a-program, workout of the day,
   and the web pages for the 18 new sport families.
+- **2027-01-01, EVENING: THE REST OF THE "BUILD ALL OF IT" LIST.** Scott: "Keep building in order ... when done
+  with all upload to Apple." (1) **Workout Picker** (`shared/workout-picker.ts`, numbers in
+  `workout-picker-rules.json`): two new body areas with no lifts, Conditioning (finishers in a row) and Mobility
+  (warm-up drills, gone round two or three times); a 10-minute length; "Whole session / Warm-up only / Finisher
+  only" (`part`); Straight sets / Supersets / Circuit (`style`: supersets pair the accessory lifts with no rest
+  inside a pair, a circuit shortens the rest; both are notes and rest, not a superset group on the saved program);
+  "Build around" a lift by word (`focus`; says so when none fits); Sport (exercises the library tags with it are
+  picked more often); the person's own favorites are picked more often (`fav` from `favorite_exercises`); a
+  never-show list kept per person (`never`, the Ban button on a row, removable chips in setup); place presets (Hotel
+  room, Outdoors, Crowded gym); "Do <last workout> again today" (`POST {picker}/repeat`); a one-line hint for the
+  body area trained longest ago from the person's own log (`shared/workout-picker-balance.ts`); Print on the web.
+  The new choices are OPTIONAL fields on `PickerChoices`, so an older saved row or address still reads. "Bullpen"
+  and "(Game)" entries are never a finisher. (2) **AI coach chat, no AI**: "swap the lunges in today's workout"
+  gives a button that posts the program's own swap for a lift in a workout of the person's OWN planned today; "how
+  was my week" answers with the weekly summary; the prompt now carries the level, goal and equipment the person set.
+  (3) **46 more programs, unposted**: a Machines and Cables Only kit (27 days and 3 programs), Travel Program,
+  In-Season Maintenance 2 Days a Week, General Athlete Off-Season, Run and Lift (three levels each), Daily Mobility
+  10 Minutes, Desk Worker Reset, Combine Prep (Intermediate), Fitness Test Prep (Beginner). (4) **Start here**:
+  "<program> has N workouts left. Next:" names the same program one level up (or full-body work after First 8
+  Weeks; `nextProgramAfter`), and a **Workout of the day** button (`workoutOfTheDay`: the person's own setup, the
+  body area from a seven-day rotation, the picks from the date). (5) **The 18 sport families have web pages**
+  (38 sport pages): their programs use the wider exercise sheet, whose exercises have no written instructions and
+  so no page, so those drills are named without a link (`public-library.test.ts` holds that rule;
+  `SEASON_SPORTS_WITHOUT_A_PAGE` is empty). NOT built, with the reason: pregnancy and return-after-birth programs
+  (want the attorney and a clinician first), programs named for an age group (age is not a weight-room rule here),
+  position versions for the 18 new families, sandbag / single kettlebell / single dumbbell / trap bar / suspension
+  trainer kits (the library is thin for a whole program on each), and suggested starting weights in the picker (it
+  shows the last weight). Checked in a phone-sized browser on a local server and by the rule and database tests;
+  not on an iPhone.
 

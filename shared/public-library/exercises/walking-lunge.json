@@ -23,6 +23,17 @@
    "seconds": null,
    "load": "RPE 7-8",
    "rest": "90 s"
+  },
+  {
+   "sportSlug": "tactical-and-military",
+   "program": "Tactical and Military Off-Season",
+   "seasonPhase": "off_season",
+   "part": "main",
+   "sets": 3,
+   "reps": "10 each side",
+   "seconds": null,
+   "load": "RPE 7",
+   "rest": "90 s"
   }
  ],
  "swaps": []

@@ -122,6 +122,28 @@
    "seconds": null,
    "load": "RPE 7",
    "rest": "2 min"
+  },
+  {
+   "sportSlug": "grappling",
+   "program": "Grappling Off-Season",
+   "seasonPhase": "off_season",
+   "part": "main",
+   "sets": 4,
+   "reps": "6",
+   "seconds": null,
+   "load": "RPE 8",
+   "rest": "2 min"
+  },
+  {
+   "sportSlug": "tactical-and-military",
+   "program": "Tactical and Military Off-Season",
+   "seasonPhase": "off_season",
+   "part": "main",
+   "sets": 3,
+   "reps": "6",
+   "seconds": null,
+   "load": "RPE 8",
+   "rest": "2 min"
   }
  ],
  "swaps": []

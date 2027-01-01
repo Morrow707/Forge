@@ -199,6 +199,50 @@
    "seconds": null,
    "load": "RPE 6",
    "rest": "60 s"
+  },
+  {
+   "sportSlug": "precision-sports",
+   "program": "Precision Sports Off-Season",
+   "seasonPhase": "off_season",
+   "part": "main",
+   "sets": 3,
+   "reps": "10",
+   "seconds": null,
+   "load": "Light",
+   "rest": "45 s"
+  },
+  {
+   "sportSlug": "precision-sports",
+   "program": "Precision Sports Pre-Season",
+   "seasonPhase": "pre_season",
+   "part": "main",
+   "sets": 2,
+   "reps": "10",
+   "seconds": null,
+   "load": "Light",
+   "rest": "45 s"
+  },
+  {
+   "sportSlug": "wheelchair-basketball",
+   "program": "Wheelchair Basketball Off-Season",
+   "seasonPhase": "off_season",
+   "part": "care",
+   "sets": 2,
+   "reps": "12",
+   "seconds": null,
+   "load": "Very light dumbbells",
+   "rest": "45 s"
+  },
+  {
+   "sportSlug": "wheelchair-basketball",
+   "program": "Wheelchair Basketball Pre-Season",
+   "seasonPhase": "pre_season",
+   "part": "care",
+   "sets": 2,
+   "reps": "12",
+   "seconds": null,
+   "load": "Very light dumbbells",
+   "rest": "45 s"
   }
  ],
  "swaps": []

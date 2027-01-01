@@ -1,7 +1,30 @@
 {
  "slug": "dip",
  "videoId": "-hzIadBRnqQ",
- "uses": [],
+ "uses": [
+  {
+   "sportSlug": "gymnastics-and-acrobatics",
+   "program": "Gymnastics and Acrobatics Off-Season",
+   "seasonPhase": "off_season",
+   "part": "main",
+   "sets": 3,
+   "reps": "6-8",
+   "seconds": null,
+   "load": "Bodyweight",
+   "rest": "90 s"
+  },
+  {
+   "sportSlug": "climbing",
+   "program": "Climbing Off-Season",
+   "seasonPhase": "off_season",
+   "part": "main",
+   "sets": 3,
+   "reps": "6-8",
+   "seconds": null,
+   "load": "Bodyweight",
+   "rest": "90 s"
+  }
+ ],
  "swaps": [
   {
    "sportSlug": "wrestling",

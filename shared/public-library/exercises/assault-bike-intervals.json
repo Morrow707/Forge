@@ -12,6 +12,50 @@
    "seconds": 300,
    "load": null,
    "rest": null
+  },
+  {
+   "sportSlug": "striking-combat-sports",
+   "program": "Striking Combat Sports Off-Season",
+   "seasonPhase": "off_season",
+   "part": "main",
+   "sets": 6,
+   "reps": "20 s hard, 40 s easy",
+   "seconds": null,
+   "load": "Hard but repeatable",
+   "rest": "Built in"
+  },
+  {
+   "sportSlug": "striking-combat-sports",
+   "program": "Striking Combat Sports Pre-Season",
+   "seasonPhase": "pre_season",
+   "part": "main",
+   "sets": 4,
+   "reps": "2-3 min at round pace, 1 min easy",
+   "seconds": null,
+   "load": "Round pace",
+   "rest": "Built in"
+  },
+  {
+   "sportSlug": "grappling",
+   "program": "Grappling Off-Season",
+   "seasonPhase": "off_season",
+   "part": "main",
+   "sets": 6,
+   "reps": "30 s hard, 60 s easy",
+   "seconds": null,
+   "load": "Hard but repeatable",
+   "rest": "Built in"
+  },
+  {
+   "sportSlug": "tactical-and-military",
+   "program": "Tactical and Military Off-Season",
+   "seasonPhase": "off_season",
+   "part": "main",
+   "sets": 8,
+   "reps": "30 s hard, 60 s easy",
+   "seconds": null,
+   "load": "RPE 8 on the hard part",
+   "rest": "Built in"
   }
  ],
  "swaps": []

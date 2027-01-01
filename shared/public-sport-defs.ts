@@ -30,29 +30,30 @@ export const PUBLIC_SPORT_DEFS: PublicSportDef[] = [
   { slug: "tennis", name: "Tennis", seasonProgramSports: ["Tennis"], athletes: "tennis players", versionsBy: "position", competition: "match" },
   { slug: "golf", name: "Golf", seasonProgramSports: ["Golf"], athletes: "golfers", versionsBy: "position", competition: "round" },
   { slug: "cheer-and-dance", name: "Cheer and Dance", seasonProgramSports: ["Cheer and Dance"], athletes: "cheer and dance athletes", versionsBy: "position", competition: "competition" },
+  // The 18 sport families added 2026-12-31. Their programs use the wider exercise sheet, whose
+  // exercises have no page of their own, so those drills are named on the page without a link.
+  { slug: "skiing-and-snowboarding", name: "Skiing and Snowboarding", seasonProgramSports: ["Skiing and Snowboarding"], athletes: "skiers and snowboarders", versionsBy: "position", competition: "race" },
+  { slug: "skating", name: "Skating", seasonProgramSports: ["Skating"], athletes: "skaters", versionsBy: "position", competition: "competition" },
+  { slug: "board-sports", name: "Board Sports", seasonProgramSports: ["Board Sports"], athletes: "board-sport athletes", versionsBy: "position", competition: "competition" },
+  { slug: "striking-combat-sports", name: "Striking Combat Sports", seasonProgramSports: ["Striking Combat Sports"], athletes: "striking athletes", versionsBy: "position", competition: "bout" },
+  { slug: "grappling", name: "Grappling", seasonProgramSports: ["Grappling"], athletes: "grapplers", versionsBy: "position", competition: "match" },
+  { slug: "fencing", name: "Fencing", seasonProgramSports: ["Fencing"], athletes: "fencers", versionsBy: "position", competition: "bout" },
+  { slug: "racquet-and-paddle-sports", name: "Racquet and Paddle Sports", seasonProgramSports: ["Racquet and Paddle Sports"], athletes: "racquet and paddle players", versionsBy: "position", competition: "match" },
+  { slug: "court-and-field-team-sports", name: "Court and Field Team Sports", seasonProgramSports: ["Court and Field Team Sports"], athletes: "court and field players", versionsBy: "position", competition: "game" },
+  { slug: "cricket", name: "Cricket", seasonProgramSports: ["Cricket"], athletes: "cricketers", versionsBy: "position", competition: "match" },
+  { slug: "endurance-sports", name: "Endurance Sports", seasonProgramSports: ["Endurance Sports"], athletes: "endurance athletes", versionsBy: "position", competition: "race" },
+  { slug: "paddling-and-sailing", name: "Paddling and Sailing", seasonProgramSports: ["Paddling and Sailing"], athletes: "paddlers and sailors", versionsBy: "position", competition: "race" },
+  { slug: "water-polo", name: "Water Polo", seasonProgramSports: ["Water Polo"], athletes: "water polo players", versionsBy: "position", competition: "game" },
+  { slug: "gymnastics-and-acrobatics", name: "Gymnastics and Acrobatics", seasonProgramSports: ["Gymnastics and Acrobatics"], athletes: "gymnasts and acrobats", versionsBy: "position", competition: "meet" },
+  { slug: "climbing", name: "Climbing", seasonProgramSports: ["Climbing"], athletes: "climbers", versionsBy: "position", competition: "competition" },
+  { slug: "precision-sports", name: "Precision Sports", seasonProgramSports: ["Precision Sports"], athletes: "precision-sport athletes", versionsBy: "position", competition: "competition" },
+  { slug: "equestrian-and-rodeo", name: "Equestrian and Rodeo", seasonProgramSports: ["Equestrian and Rodeo"], athletes: "riders", versionsBy: "position", competition: "event" },
+  { slug: "tactical-and-military", name: "Tactical and Military", seasonProgramSports: ["Tactical and Military"], athletes: "tactical athletes", versionsBy: "position", competition: "test" },
+  { slug: "wheelchair-basketball", name: "Wheelchair Basketball", seasonProgramSports: ["Wheelchair Basketball"], athletes: "wheelchair basketball players", versionsBy: "position", competition: "game" },
 ];
 
 /** SPORT FAMILIES WITH SEASON PROGRAMS IN THE APP AND NO WEB PAGE YET (2026-12-31). Their programs
  * use exercises from the ExLib sheet, and a sport page links every drill to that drill's own
  * exercise page; the public exercise pages cover the original library only. A family leaves this
  * list when it gets a page (which needs the ExLib exercises to have pages first). */
-export const SEASON_SPORTS_WITHOUT_A_PAGE: readonly string[] = [
-  "Skiing and Snowboarding",
-  "Skating",
-  "Board Sports",
-  "Striking Combat Sports",
-  "Grappling",
-  "Fencing",
-  "Racquet and Paddle Sports",
-  "Court and Field Team Sports",
-  "Cricket",
-  "Endurance Sports",
-  "Paddling and Sailing",
-  "Water Polo",
-  "Gymnastics and Acrobatics",
-  "Climbing",
-  "Precision Sports",
-  "Equestrian and Rodeo",
-  "Tactical and Military",
-  "Wheelchair Basketball",
-];
+export const SEASON_SPORTS_WITHOUT_A_PAGE: readonly string[] = [];

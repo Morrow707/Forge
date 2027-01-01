@@ -1,6 +1,51 @@
 {
  "slug": "shuttle-run",
  "videoId": null,
- "uses": [],
+ "uses": [
+  {
+   "sportSlug": "court-and-field-team-sports",
+   "program": "Court and Field Team Sports Pre-Season",
+   "seasonPhase": "pre_season",
+   "part": "main",
+   "sets": 6,
+   "reps": "15 s",
+   "seconds": null,
+   "load": "Hard",
+   "rest": "45 s"
+  },
+  {
+   "sportSlug": "cricket",
+   "program": "Cricket Pre-Season",
+   "seasonPhase": "pre_season",
+   "part": "main",
+   "sets": 6,
+   "reps": "2 lengths of about 20 yd",
+   "seconds": null,
+   "load": "Fast",
+   "rest": "60 s"
+  },
+  {
+   "sportSlug": "tactical-and-military",
+   "program": "Tactical and Military Off-Season",
+   "seasonPhase": "off_season",
+   "part": "main",
+   "sets": 6,
+   "reps": "1",
+   "seconds": null,
+   "load": "Fast, not all out",
+   "rest": "60 s"
+  },
+  {
+   "sportSlug": "tactical-and-military",
+   "program": "Tactical and Military Pre-Season",
+   "seasonPhase": "pre_season",
+   "part": "main",
+   "sets": 6,
+   "reps": "1",
+   "seconds": null,
+   "load": "Hard",
+   "rest": "60 s"
+  }
+ ],
  "swaps": []
 }

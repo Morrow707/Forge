@@ -6,7 +6,7 @@ import exercisesData from "./public-library/exercises.json";
 import sportsJson from "./public-library/sports.json";
 import sportFaqsJson from "./public-library/sport-faqs.json";
 import { LIBRARY_REVIEW_EXERCISES, RETURN_TO_TRAINING_CAUTION } from "../server/seed-data/library-review-2026-11-22";
-import { EXLIB_VIDEOS_FOR_EXISTING } from "../server/seed-data/exlib-2026-11-23";
+import { EXLIB_EXERCISES, EXLIB_VIDEOS_FOR_EXISTING } from "../server/seed-data/exlib-2026-11-23";
 import { HIDDEN_EXERCISE_NAMES } from "./library-review-2026-11-22";
 import { HOME_FAQ, homeFaqJsonLd } from "./home-faq";
 import { ORG_PER_ATHLETE_CENTS, formatCents } from "./billing-tiers";
@@ -56,6 +56,8 @@ const SEASON_PROGRAMS: { name: string; sport: string | null; blocks: { days: unk
 )
   .filter((f) => f.endsWith(".json"))
   .flatMap((f) => JSON.parse(readFileSync(join(ROOT, "server", "seed-data", "season-programs", f), "utf8")).programs);
+
+const WIDER_SHEET = new Set(EXLIB_EXERCISES.map((e) => e.name));
 
 describe("the generated library data", () => {
   it("is exactly what a fresh build of the library and the season programs produces", () => {
@@ -114,13 +116,15 @@ describe("the generated library data", () => {
     });
   });
 
-  it("gives every drill a sport page names its own exercise page, with the app's caution where it has one", () => {
+  it("links every drill a sport page names to its own exercise page where it has one, with the app's caution where it has one", () => {
     const slugs = new Set(exercisesJson.map((e) => e.slug));
     SPORT_FILES.forEach((f) => {
       const items = f.programs.flatMap((p) => [...p.blocks.flatMap((b) => b.days), ...(p.postSeason?.optionalSessions ?? [])])
         .flatMap((d) => [...d.warmup, ...d.exercises, ...d.care]);
-      items.forEach((x) => expect(x.slug, `${f.slug}: ${x.name}`).not.toBeNull());
-      items.forEach((x) => expect(slugs.has(x.slug ?? ""), `${f.slug}: ${x.name}`).toBe(true));
+      // A drill links to its own exercise page, or it is from the wider exercise sheet (2026-11-23),
+      // whose exercises have no written instructions and so no page: those are named without a link.
+      items.forEach((x) => expect(x.slug !== null || WIDER_SHEET.has(x.name), `${f.slug}: ${x.name}`).toBe(true));
+      items.filter((x) => x.slug !== null).forEach((x) => expect(slugs.has(x.slug ?? ""), `${f.slug}: ${x.name}`).toBe(true));
     });
     // Every return-to-training addition carries the clinician sentence on its page.
     const caution = new Map(exercisesJson.map((e) => [e.name, e.caution]));

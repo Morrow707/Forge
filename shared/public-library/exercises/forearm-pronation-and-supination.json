@@ -67,6 +67,127 @@
    "seconds": null,
    "load": "Light dumbbell (RPE 5)",
    "rest": "45 s"
+  },
+  {
+   "sportSlug": "grappling",
+   "program": "Grappling Off-Season",
+   "seasonPhase": "off_season",
+   "part": "care",
+   "sets": 2,
+   "reps": "12 each side",
+   "seconds": null,
+   "load": "Light dumbbell",
+   "rest": "45 s"
+  },
+  {
+   "sportSlug": "grappling",
+   "program": "Grappling Pre-Season",
+   "seasonPhase": "pre_season",
+   "part": "care",
+   "sets": 2,
+   "reps": "12 each side",
+   "seconds": null,
+   "load": "Light dumbbell",
+   "rest": "45 s"
+  },
+  {
+   "sportSlug": "grappling",
+   "program": "Grappling In-Season",
+   "seasonPhase": "in_season",
+   "part": "care",
+   "sets": 2,
+   "reps": "12 each side",
+   "seconds": null,
+   "load": "Light dumbbell",
+   "rest": "45 s"
+  },
+  {
+   "sportSlug": "grappling",
+   "program": "Grappling Post-Season",
+   "seasonPhase": "post_season",
+   "part": "care",
+   "sets": 2,
+   "reps": "12 each side",
+   "seconds": null,
+   "load": "Light dumbbell",
+   "rest": "45 s"
+  },
+  {
+   "sportSlug": "fencing",
+   "program": "Fencing Off-Season",
+   "seasonPhase": "off_season",
+   "part": "care",
+   "sets": 2,
+   "reps": "12 each side",
+   "seconds": null,
+   "load": "Light dumbbell",
+   "rest": "45 s"
+  },
+  {
+   "sportSlug": "fencing",
+   "program": "Fencing Pre-Season",
+   "seasonPhase": "pre_season",
+   "part": "care",
+   "sets": 2,
+   "reps": "12 each side",
+   "seconds": null,
+   "load": "Light dumbbell",
+   "rest": "45 s"
+  },
+  {
+   "sportSlug": "racquet-and-paddle-sports",
+   "program": "Racquet and Paddle Sports Off-Season",
+   "seasonPhase": "off_season",
+   "part": "care",
+   "sets": 2,
+   "reps": "12 each side",
+   "seconds": null,
+   "load": "Light dumbbell or hammer",
+   "rest": "45 s"
+  },
+  {
+   "sportSlug": "racquet-and-paddle-sports",
+   "program": "Racquet and Paddle Sports Pre-Season",
+   "seasonPhase": "pre_season",
+   "part": "care",
+   "sets": 2,
+   "reps": "12 each side",
+   "seconds": null,
+   "load": "Light dumbbell or hammer",
+   "rest": "45 s"
+  },
+  {
+   "sportSlug": "racquet-and-paddle-sports",
+   "program": "Racquet and Paddle Sports In-Season",
+   "seasonPhase": "in_season",
+   "part": "care",
+   "sets": 2,
+   "reps": "12 each side",
+   "seconds": null,
+   "load": "Light dumbbell or hammer",
+   "rest": "45 s"
+  },
+  {
+   "sportSlug": "wheelchair-basketball",
+   "program": "Wheelchair Basketball Off-Season",
+   "seasonPhase": "off_season",
+   "part": "care",
+   "sets": 2,
+   "reps": "12 each side",
+   "seconds": null,
+   "load": "Light dumbbell",
+   "rest": "45 s"
+  },
+  {
+   "sportSlug": "wheelchair-basketball",
+   "program": "Wheelchair Basketball Pre-Season",
+   "seasonPhase": "pre_season",
+   "part": "care",
+   "sets": 2,
+   "reps": "12 each side",
+   "seconds": null,
+   "load": "Light dumbbell",
+   "rest": "45 s"
   }
  ],
  "swaps": []

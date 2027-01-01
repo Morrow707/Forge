@@ -298,6 +298,72 @@
    "seconds": null,
    "load": null,
    "rest": null
+  },
+  {
+   "sportSlug": "striking-combat-sports",
+   "program": "Striking Combat Sports Off-Season",
+   "seasonPhase": "off_season",
+   "part": "care",
+   "sets": 2,
+   "reps": "10 s each way",
+   "seconds": null,
+   "load": "Own hand",
+   "rest": "45 s"
+  },
+  {
+   "sportSlug": "striking-combat-sports",
+   "program": "Striking Combat Sports Pre-Season",
+   "seasonPhase": "pre_season",
+   "part": "care",
+   "sets": 2,
+   "reps": "10 s each way",
+   "seconds": null,
+   "load": "Own hand",
+   "rest": "45 s"
+  },
+  {
+   "sportSlug": "striking-combat-sports",
+   "program": "Striking Combat Sports In-Season",
+   "seasonPhase": "in_season",
+   "part": "care",
+   "sets": 2,
+   "reps": "10 s each way",
+   "seconds": null,
+   "load": "Own hand",
+   "rest": "45 s"
+  },
+  {
+   "sportSlug": "grappling",
+   "program": "Grappling Off-Season",
+   "seasonPhase": "off_season",
+   "part": "care",
+   "sets": 2,
+   "reps": "10 s each way",
+   "seconds": null,
+   "load": "Own hand",
+   "rest": "45 s"
+  },
+  {
+   "sportSlug": "grappling",
+   "program": "Grappling Pre-Season",
+   "seasonPhase": "pre_season",
+   "part": "care",
+   "sets": 2,
+   "reps": "10 s each way",
+   "seconds": null,
+   "load": "Own hand",
+   "rest": "45 s"
+  },
+  {
+   "sportSlug": "grappling",
+   "program": "Grappling In-Season",
+   "seasonPhase": "in_season",
+   "part": "care",
+   "sets": 2,
+   "reps": "10 s each way",
+   "seconds": null,
+   "load": "Own hand",
+   "rest": "45 s"
   }
  ],
  "swaps": []

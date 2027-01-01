@@ -441,6 +441,39 @@
    "seconds": null,
    "load": "Bodyweight",
    "rest": "60 s"
+  },
+  {
+   "sportSlug": "water-polo",
+   "program": "Water Polo Off-Season",
+   "seasonPhase": "off_season",
+   "part": "care",
+   "sets": 2,
+   "reps": "8 each side",
+   "seconds": null,
+   "load": "Bodyweight",
+   "rest": "45 s"
+  },
+  {
+   "sportSlug": "water-polo",
+   "program": "Water Polo Pre-Season",
+   "seasonPhase": "pre_season",
+   "part": "care",
+   "sets": 2,
+   "reps": "8 each side",
+   "seconds": null,
+   "load": "Bodyweight",
+   "rest": "45 s"
+  },
+  {
+   "sportSlug": "water-polo",
+   "program": "Water Polo In-Season",
+   "seasonPhase": "in_season",
+   "part": "care",
+   "sets": 2,
+   "reps": "8 each side",
+   "seconds": null,
+   "load": "Bodyweight",
+   "rest": "45 s"
   }
  ],
  "swaps": []

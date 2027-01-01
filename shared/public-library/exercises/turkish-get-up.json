@@ -12,6 +12,17 @@
    "seconds": null,
    "load": "RPE 6",
    "rest": "60 s"
+  },
+  {
+   "sportSlug": "grappling",
+   "program": "Grappling Off-Season",
+   "seasonPhase": "off_season",
+   "part": "main",
+   "sets": 3,
+   "reps": "2 each side",
+   "seconds": null,
+   "load": "Light",
+   "rest": "90 s"
   }
  ],
  "swaps": []

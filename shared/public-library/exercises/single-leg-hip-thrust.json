@@ -1,7 +1,30 @@
 {
  "slug": "single-leg-hip-thrust",
  "videoId": "BIuWZ_uJS6g",
- "uses": [],
+ "uses": [
+  {
+   "sportSlug": "skating",
+   "program": "Skating Off-Season",
+   "seasonPhase": "off_season",
+   "part": "main",
+   "sets": 3,
+   "reps": "8 each side",
+   "seconds": null,
+   "load": "Bodyweight or light load",
+   "rest": "90 s"
+  },
+  {
+   "sportSlug": "fencing",
+   "program": "Fencing Off-Season",
+   "seasonPhase": "off_season",
+   "part": "main",
+   "sets": 3,
+   "reps": "8 each side",
+   "seconds": null,
+   "load": "Bodyweight",
+   "rest": "90 s"
+  }
+ ],
  "swaps": [
   {
    "sportSlug": "cheer-and-dance",

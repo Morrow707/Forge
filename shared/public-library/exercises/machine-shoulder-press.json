@@ -1,6 +1,18 @@
 {
  "slug": "machine-shoulder-press",
  "videoId": "w3f_0MiibuE",
- "uses": [],
+ "uses": [
+  {
+   "sportSlug": "wheelchair-basketball",
+   "program": "Wheelchair Basketball Off-Season",
+   "seasonPhase": "off_season",
+   "part": "main",
+   "sets": 4,
+   "reps": "6",
+   "seconds": null,
+   "load": "Heavy, 2 reps in reserve",
+   "rest": "2 min"
+  }
+ ],
  "swaps": []
 }

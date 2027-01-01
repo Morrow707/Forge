@@ -144,6 +144,28 @@
    "seconds": 10,
    "load": null,
    "rest": null
+  },
+  {
+   "sportSlug": "grappling",
+   "program": "Grappling Off-Season",
+   "seasonPhase": "off_season",
+   "part": "care",
+   "sets": 2,
+   "reps": "15 s each side",
+   "seconds": null,
+   "load": "Bodyweight",
+   "rest": "30 s"
+  },
+  {
+   "sportSlug": "grappling",
+   "program": "Grappling Pre-Season",
+   "seasonPhase": "pre_season",
+   "part": "care",
+   "sets": 2,
+   "reps": "15 s each side",
+   "seconds": null,
+   "load": "Bodyweight",
+   "rest": "30 s"
   }
  ],
  "swaps": []

@@ -34,6 +34,17 @@
    "seconds": null,
    "load": null,
    "rest": null
+  },
+  {
+   "sportSlug": "water-polo",
+   "program": "Water Polo Game-Day Warm-Up",
+   "seasonPhase": null,
+   "part": "warmup",
+   "sets": 1,
+   "reps": "12 each side",
+   "seconds": null,
+   "load": null,
+   "rest": null
   }
  ],
  "swaps": []
