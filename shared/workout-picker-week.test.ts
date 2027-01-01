@@ -4,7 +4,7 @@
 import { describe, expect, it } from "vitest";
 import FIXTURE from "./workout-picker-library.fixture.json";
 import { DEFAULT_PICKER_CHOICES as BASE, PICKER_CATEGORIES, prepareLibrary, type PickerExercise } from "./workout-picker";
-import { PICKER_WEEK_DAYS, buildWeek, weekDates, weekPlan } from "./workout-picker-week";
+import { PICKER_WEEK_DAYS, buildWeek, weekDates, weekPlan, workoutOfTheDay } from "./workout-picker-week";
 
 const ROWS = FIXTURE as unknown as [string, number, string, string, string | null, number, number][];
 const LIB = prepareLibrary(ROWS.map(([name, cat, m, eq, mv, uni, core], at): PickerExercise => ({ id: at + 1, name, cat: PICKER_CATEGORIES[cat], m, eq, mv, uni: uni === 1, core: core === 1, video: null })));
@@ -47,4 +47,14 @@ describe("the workout picker builds a whole week", () => {
     expect(names(after[0])).toBe(names(before[0]));
     expect(names(after[1])).not.toBe(names(before[1]));
   });
+
+  it("gives the same workout of the day all day and another body area tomorrow", () => {
+    const today = workoutOfTheDay(BASE, "2027-01-04");
+    expect(workoutOfTheDay(BASE, "2027-01-04")).toEqual(today);
+    const tomorrow = workoutOfTheDay(BASE, "2027-01-05");
+    expect(tomorrow.seed).toBe(today.seed + 1);
+    expect(tomorrow.area).not.toBe(today.area);
+    expect(buildWeek(LIB, today, FOUR).length).toBe(FOUR);
+  });
 });
+

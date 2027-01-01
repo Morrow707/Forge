@@ -1,14 +1,17 @@
 import { useState } from "react";
-import { useQueryClient } from "@tanstack/react-query";
-import { Compass, Shuffle } from "lucide-react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { Compass, Shuffle, Sun } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { apiRequest } from "@/lib/queryClient";
 import { pickerApiFor, usePickerProfile } from "@/lib/workout-picker-api";
 import { useT } from "@/i18n";
-import { startHerePrograms } from "@shared/program-level";
-import { PICKER_GOALS, PICKER_LEVELS, PICKER_LEVEL_NAME, type PickerGoalId, type PickerLevel } from "@shared/workout-picker";
+import { nextProgramAfter, startHerePrograms } from "@shared/program-level";
+import { workoutOfTheDay } from "@shared/workout-picker-week";
+import { todayIso } from "@/lib/local-date";
+import { getJson } from "@/lib/queryClient";
+import { PICKER_GOALS, PICKER_LEVELS, PICKER_LEVEL_NAME, choicesToQuery, type PickerGoalId, type PickerLevel } from "@shared/workout-picker";
 
 /**
  * "START HERE" ON THE PROGRAMS PAGE (2027-01-01). Scott: "if someone's a beginner how do they know
@@ -20,9 +23,12 @@ import { PICKER_GOALS, PICKER_LEVELS, PICKER_LEVEL_NAME, type PickerGoalId, type
 /** What each level means in a sentence, in the order of PICKER_LEVELS. */
 const LEVEL_MEANS = ["New to lifting, or back after a long break", "Lifting steadily for six months or more", "Years of steady training"];
 
+/** A program with this many workouts left, or fewer, is nearly done. */
+const NEARLY_DONE = 3;
+type CalendarProgram = { kind: string; programName: string; upcoming: { isRestDay: boolean; logged: boolean }[] };
 type Listed = { id: number; name: string; isForgeOfficial?: boolean };
 
-export function StartHereCard({ role, programs, onOpen, onPicker }: { role: string; programs: Listed[]; onOpen: (programId: number) => void; onPicker: (() => void) | null }) {
+export function StartHereCard({ role, programs, onOpen, onPicker }: { role: string; programs: Listed[]; onOpen: (programId: number) => void; onPicker: ((query?: string) => void) | null }) {
   const t = useT();
   const qc = useQueryClient();
   const { data: profile } = usePickerProfile(role);
@@ -30,6 +36,11 @@ export function StartHereCard({ role, programs, onOpen, onPicker }: { role: stri
   const [level, setLevel] = useState<PickerLevel | null>(null);
   const [goal, setGoal] = useState<PickerGoalId | null>(null);
   const [saving, setSaving] = useState(false);
+  const today = todayIso();
+  // The person's own calendar, to notice a program that is nearly finished. A failed read only
+  // means no "what's next" line.
+  const calendarUrl = `/api/my/calendar/programs?today=${today}`;
+  const { data: onCalendar } = useQuery<CalendarProgram[]>({ queryKey: [calendarUrl], queryFn: () => getJson(calendarUrl) });
 
   if (!profile?.allowed) return null;
   const api = pickerApiFor(role);
@@ -87,6 +98,11 @@ export function StartHereCard({ role, programs, onOpen, onPicker }: { role: stri
   }
 
   const picks = startHerePrograms(programs, profile.choices);
+  const workoutsLeft = (p: CalendarProgram) => p.upcoming.filter((d) => !d.isRestDay && !d.logged).length;
+  // The first nearly finished program that has something to follow it (a one-day picked workout
+  // is always "nearly finished" and leads nowhere).
+  const ending = (onCalendar ?? []).find((p) => p.kind === "exercise" && workoutsLeft(p) <= NEARLY_DONE && nextProgramAfter(p.programName, programs) !== null);
+  const next = ending ? nextProgramAfter(ending.programName, programs) : null;
   return (
     <Card className="mb-4" data-testid="start-here-card">
       <CardContent className="space-y-3 p-4">
@@ -104,6 +120,14 @@ export function StartHereCard({ role, programs, onOpen, onPicker }: { role: stri
             {t("Change")}
           </Button>
         </div>
+        {ending && next ? (
+          <div className="rounded-md border border-border bg-surface p-3" data-testid="start-here-next">
+            <p className="text-sm">{t.plural(workoutsLeft(ending), "{name} has {count} workout left. Next:", "{name} has {count} workouts left. Next:", { name: ending.programName })}</p>
+            <Button type="button" variant="outline" className="mt-2 h-auto w-full justify-start whitespace-normal py-2 text-left" onClick={() => onOpen(next.id)}>
+              {next.name}
+            </Button>
+          </div>
+        ) : null}
         {picks.length > 0 ? (
           <div className="space-y-2">
             {picks.map((p) => (
@@ -118,10 +142,16 @@ export function StartHereCard({ role, programs, onOpen, onPicker }: { role: stri
           </p>
         )}
         {onPicker ? (
-          <Button type="button" size="sm" variant="secondary" className="w-full" onClick={onPicker} data-testid="start-here-picker">
-            <Shuffle className="h-3.5 w-3.5" />
-            {t("Or build one workout for today")}
-          </Button>
+          <div className="flex flex-wrap gap-2">
+            <Button type="button" size="sm" variant="secondary" className="flex-1" onClick={() => onPicker(choicesToQuery(workoutOfTheDay(profile.choices, today)))} data-testid="start-here-wod">
+              <Sun className="h-3.5 w-3.5" />
+              {t("Workout of the day")}
+            </Button>
+            <Button type="button" size="sm" variant="outline" className="flex-1" onClick={() => onPicker()} data-testid="start-here-picker">
+              <Shuffle className="h-3.5 w-3.5" />
+              {t("Build my own")}
+            </Button>
+          </div>
         ) : null}
       </CardContent>
     </Card>

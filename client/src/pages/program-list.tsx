@@ -484,7 +484,7 @@ export function ProgramListPage({
       )}
 
       {!isError && pickerHref && search.trim() === "" && !favoritesOnly && (
-        <StartHereCard role={ownRole} programs={programs} onOpen={(id) => navigate(`${routeBase}/${id}`)} onPicker={() => navigate(pickerHref)} />
+        <StartHereCard role={ownRole} programs={programs} onOpen={(id) => navigate(`${routeBase}/${id}`)} onPicker={(query) => navigate(query ? `${pickerHref}?${query}` : pickerHref)} />
       )}
 
       {!isError && programs.length > 0 && shown.length === 0 && (

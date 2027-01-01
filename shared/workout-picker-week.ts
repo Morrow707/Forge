@@ -47,3 +47,12 @@ export function buildWeek(lib: readonly PreparedExercise[], choices: PickerChoic
 
 /** The week's name when it is saved: "3 days a week, 45 min". */
 export const weekName = (choices: PickerChoices, days: number): string => `${days} days a week, ${choices.minutes} min`;
+
+/** The workout of the day: the person's own level, goal and equipment, with the body area taken
+ * from the day's place in a seven-day rotation and the picks from the date, so it is the same
+ * all day and different tomorrow. */
+export function workoutOfTheDay(choices: PickerChoices, date: string): PickerChoices {
+  const day = Math.floor(Date.parse(`${date}T00:00:00Z`) / MS_PER_DAY);
+  const rotation = WEEK.rotation.filter((a): a is PickerAreaId => AREA_IDS.has(a));
+  return { ...choices, area: rotation[day % rotation.length] ?? choices.area, seed: day, lighter: false, part: "all", focus: "" };
+}

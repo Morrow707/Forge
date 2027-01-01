@@ -607,7 +607,16 @@
     5
    ]
   },
-  "defaultDays": 3
+  "defaultDays": 3,
+  "rotation": [
+   "full",
+   "upper",
+   "lower",
+   "full",
+   "push",
+   "pull",
+   "legs"
+  ]
  },
  "session": {
   "circuitRest": 20,

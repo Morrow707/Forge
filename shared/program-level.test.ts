@@ -6,7 +6,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { DEFAULT_PICKER_CHOICES as BASE, PICKER_LEVELS } from "./workout-picker";
-import { FIRST_PROGRAM, programLevelOf, startHerePrograms } from "./program-level";
+import { FIRST_PROGRAM, nextProgramAfter, programLevelOf, startHerePrograms } from "./program-level";
 
 const DIR = join(__dirname, "..", "server", "seed-data", "season-programs");
 const NAMES: string[] = readdirSync(DIR)
@@ -53,4 +53,14 @@ describe("a program's level and where a person starts", () => {
     expect(startHerePrograms([], BASE)).toEqual([]);
     expect(startHerePrograms([{ id: 1, name: FIRST_PROGRAM, isForgeOfficial: false }], { ...BASE, level: BEGINNER })).toEqual([]);
   });
+
+  it("names what to follow a program with: the next level, or full-body work after the first program", () => {
+    expect(nextProgramAfter(FIRST_PROGRAM, LISTED)?.name).toBe("Full Body, 3 Days a Week (Beginner)");
+    expect(nextProgramAfter("Build Muscle (Beginner)", LISTED)?.name).toBe("Build Muscle (Intermediate)");
+    expect(nextProgramAfter("Build Muscle (Advanced)", LISTED)?.name).toBe("Get Stronger (Advanced)");
+    expect(nextProgramAfter("Get Stronger (Advanced)", LISTED)?.name).toBe("Build Muscle (Advanced)");
+    expect(nextProgramAfter("Soccer Off-Season", LISTED)).toBeNull();
+    expect(nextProgramAfter("Build Muscle (Beginner)", [])).toBeNull();
+  });
 });
+

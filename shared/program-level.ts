@@ -55,3 +55,22 @@ export function startHerePrograms<P extends Listed>(programs: P[], choices: Pick
   const found = Array.from(new Set(wanted)).map((name) => byName.get(name)).filter((p): p is P => p !== undefined);
   return found.slice(0, MOST_SHOWN);
 }
+
+const AFTER_THE_TOP = ["Get Stronger", "Build Muscle"];
+
+/** What to follow a finished program with: the first program leads to full-body training, a
+ * program with a level leads to the same program one level up, and the top level leads to a
+ * different program at that level. Null when the list holds none of those. */
+export function nextProgramAfter<P extends Listed>(name: string, programs: P[]): P | null {
+  const byName = new Map(programs.filter((p) => p.isForgeOfficial !== false).map((p) => [p.name, p]));
+  const level = programLevelOf(name);
+  if (name === FIRST_PROGRAM) return byName.get(`Full Body, 3 Days a Week (${PICKER_LEVEL_NAME[FIRST_LEVEL]})`) ?? null;
+  if (level === null) return null;
+  const label = `(${PICKER_LEVEL_NAME[level]}`;
+  const base = name.slice(0, name.indexOf(label)).trim();
+  const rest = name.slice(name.indexOf(label) + label.length);
+  const up = PICKER_LEVELS[PICKER_LEVELS.findIndex((l) => l.id === level) + 1];
+  if (up) return byName.get(`${base} (${up.label}${rest}`) ?? null;
+  const other = AFTER_THE_TOP.find((b) => b !== base);
+  return (other && byName.get(`${other} (${PICKER_LEVEL_NAME[level]})`)) || null;
+}

@@ -8118,5 +8118,9 @@
   "Go through the drills {rounds} times.": "Haz los ejercicios {rounds} veces.",
   "Nothing in the library fits this with this equipment. Add equipment, or pick another body area.": "Nada en la biblioteca encaja con este equipo. Agrega equipo o elige otra zona del cuerpo.",
   "No main lift named \"{focus}\" fits this body area, level and equipment, so the usual lifts were picked.": "Ningún levantamiento principal llamado \"{focus}\" encaja con esta zona, nivel y equipo, así que se eligieron los habituales.",
-  "Swapped. Open today's workout to see it.": "Cambiado. Abre el entrenamiento de hoy para verlo."
+  "Swapped. Open today's workout to see it.": "Cambiado. Abre el entrenamiento de hoy para verlo.",
+  "Workout of the day": "Entrenamiento del día",
+  "Build my own": "Armar el mío",
+  "{name} has {count} workout left. Next:": "A {name} le queda {count} entrenamiento. Siguiente:",
+  "{name} has {count} workouts left. Next:": "A {name} le quedan {count} entrenamientos. Siguiente:"
 }
