@@ -158,7 +158,7 @@ const readable = (text: string) => text.trim().length > 0 && text.length <= WORD
 
 /** The warning given with a workout when the request mentions pain or an injury. It never blocks. */
 export const INJURY_NOTICE =
-  "You mentioned pain or an injury. Get it checked by a doctor, physical therapist or athletic trainer. Forge's workouts are general training, not treatment for an injury, and training on one is your own choice and at your own risk.";
+  "You mentioned pain or an injury. Get it checked by a doctor, physical therapist or athletic trainer. Forge's workouts are general training, not treatment for an injury, and training on it is your own choice and at your own risk. Stop any movement that hurts.";
 
 /** True when a sentence mentions pain or an injury, so the answer carries INJURY_NOTICE. */
 export const mentionsPainOrInjury = (text: string): boolean => PAIN_OR_INJURY.test(text);
