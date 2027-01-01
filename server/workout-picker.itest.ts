@@ -179,9 +179,13 @@ describe("the workout picker", () => {
 
     const refused = await coachedClient.post("/api/hardy/ask", { question: "I have 20 minutes and dumbbells" });
     expect(JSON.stringify(refused.body)).not.toContain("workout-picker?");
-    // Pain is never turned into a workout here.
+    // Pain is a warning on the answer, never a refusal: the workout is still built.
     const pain = await freeClient.post("/api/hardy/ask", { question: "my knee hurts, build me a leg workout" });
-    expect(JSON.stringify(pain.body)).not.toContain("workout-picker?");
+    expect(pain.body.pages[0].path).toContain("area=legs");
+    expect(pain.body.answer).toContain("Get it checked");
+    expect(pain.body.answer).toContain("at your own risk");
+    const plain = await freeClient.post("/api/hardy/ask", { question: "build me a leg workout" });
+    expect(plain.body.answer).not.toContain("Get it checked");
   });
 
   it("has the AI coach answer a workout request with the picker, and change it on a follow-up, with no model", async () => {
@@ -199,11 +203,24 @@ describe("the workout picker", () => {
     expect(second.body.assistantMessage.pickerQuery).toContain("avoid=lunge");
     expect(second.body.assistantMessage.pickerQuery).toContain("area=legs");
 
+    expect(first.body.assistantMessage.content).not.toContain("Get it checked");
+
     const rows = await db.select().from(athleteChatMessages).where(eq(athleteChatMessages.athleteId, freeAgent.id));
     expect(rows.filter((r) => r.role === "athlete")).toHaveLength(2);
     expect(rows.filter((r) => r.pickerQuery !== null)).toHaveLength(2);
     // The transcript the athlete reads back carries the choices, so the chat can draw the workout.
     const history = await client.get("/api/athlete/chat");
     expect(history.body.filter((m: { pickerQuery: string | null }) => m.pickerQuery).length).toBe(2);
+  });
+
+  it("warns and still builds the workout when the AI coach is asked for one with pain in the sentence", async () => {
+    const freeAgent = await makeLoginableUser({ role: "athlete" });
+    const client = await loginAs(server.baseUrl, freeAgent);
+    const hurt = await client.post("/api/athlete/chat", { content: "my knee hurts, build me a leg workout" });
+    expect(hurt.status).toBe(CREATED);
+    expect(hurt.body.assistantMessage.content).toContain("Get it checked");
+    expect(hurt.body.assistantMessage.content).toContain("at your own risk");
+    expect(hurt.body.assistantMessage.pickerQuery).toContain("area=legs");
+    expect(hurt.body.assistantMessage.pickerQuery).toContain("skip=knees");
   });
 });

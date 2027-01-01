@@ -433,7 +433,7 @@
   "asksForAWorkout": "\\b(build|make|give|create|generate|plan|pick|need|want|write|design|suggest|get)\\b.{0,40}\\b(workout|session|routine|lift|training)\\b|\\b(quick|short|fast) (workout|session|lift)\\b|\\bi('ve| have)( only| just)?( got)? (about )?(\\d+|an hour|half an hour) ?(min|minute|minutes)?\\b|\\b\\d+[- ]?(min|minute)s?\\b.{0,30}\\b(workout|session)\\b|\\b(workout|session)\\b.{0,30}\\b\\d+[- ]?(min|minute)s?\\b|\\bworkout picker\\b|\\b(leg|arm|chest|back|shoulder|core|ab|glute|push|pull|upper body|lower body|full body) (day|workout|session)\\b",
   "asksWhatToday": "\\bwhat (should|do|can) i (do|train|lift)( today| now| tonight)?\\b|\\bwhat('s| is) (my|today's|todays) (workout|session|lift)\\b|\\bwhat to (do|train) today\\b",
   "isAProgram": "\\bprogram\\b|\\bweeks?\\b|\\bmonths?\\b|\\bsplit\\b|\\bevery (day|week)\\b|\\bper week\\b|\\ba week\\b",
-  "painOrInjury": "\\bpain|\\bhurt|\\binjur|\\bsurgery|\\bdoctor|\\brehab|\\btear\\b|\\btorn\\b|\\bsprain|\\bstrain(ed)?\\b|\\bswollen|\\bsore\\b|\\bache|\\bconcuss",
+  "painOrInjury": "\\bpain|\\bhurt|\\binjur|\\bsurgery|\\bdoctor|\\brehab|\\btear\\b|\\btorn\\b|\\bsprain|\\bstrain(ed)?\\b|\\bswollen|\\bache|\\bconcuss",
   "minutes": "(\\d{1,3})\\s*[- ]?(?:min|mins|minute|minutes)\\b",
   "hour": "\\b(an|one|1|a full) hour\\b",
   "halfHour": "\\bhalf an hour\\b|\\bhalf hour\\b",

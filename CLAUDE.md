@@ -10002,3 +10002,16 @@ knows Smith Machine, Safety Squat Bar, Flywheel, GHD, Stability Ball, Slider, Hu
   coach, admin and coached athlete on a local server. Not run on an iPhone; the AI coach's two new prompt
   rules have not run against the real model (no key here). Not built: the level question after signup, the
   "Start here" row, a level tag on programs. Client and server: `verify_build`.
+- **2027-01-01: PAIN IS A WARNING FROM THE AI COACH AND THE PICKER, NEVER A REFUSAL.** Scott: "hey you should get
+  that checked out but, here's some workouts and we don't take fault if you hurt yourself worse ... they don't have to
+  click yes just have the ai give them a warning" and "they are just gonna exercise anyways, but they will use
+  something else to get it". (1) The AI coach's rule 1 (`sendAthleteChatMessage`, storage.ts): on pain, an injury or
+  feeling unwell it opens with a warning (get it checked; Forge's training is not treatment; their own choice and
+  risk), then helps. It still never diagnoses or calls a movement safe; chest pain, fainting, a head injury, numbness
+  or trouble breathing get "stop and get medical help" and no training. (2) The chat is Free Agents only, so rules 2,
+  3, 6 and 7 no longer say "your coach"; rule 3 never promises privacy (a coach joined later can read the transcript).
+  (3) A workout sentence with pain words is read by the picker like any other; Hardy's answer and the AI coach's card
+  message start with `INJURY_NOTICE` (shared/workout-picker-request.ts). "My knee hurts" still leaves knee-loaded
+  movements out. "Sore" is off the pain list. Hardy's own AI rule 7 (see a doctor, no other advice) is unchanged.
+  Counsel question 31 (minors; the Assumption of Risk). Not run against the real AI (no key here). Server only.
+

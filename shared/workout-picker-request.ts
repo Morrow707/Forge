@@ -6,9 +6,13 @@
  * Picker's own choices with no AI, so Hardy and the AI coach hand the person the same session the
  * picker page would build, and it costs nothing to answer.
  *
- * What it does not read, on purpose: a sentence that mentions pain or an injury (that goes to the
- * assistant's own rules, which send it to a coach or a doctor), and a request for a program of
- * several weeks (the picker builds one session). Both return null.
+ * A sentence that mentions pain or an injury is read like any other (Scott, 2027-01-01: warn, do
+ * not block). The caller adds INJURY_NOTICE to its answer when mentionsPainOrInjury says so. Plain
+ * soreness is not on the list. A body part named in the sentence ("my knee hurts") still leaves
+ * that kind of movement out, as "nothing on my knees" does.
+ *
+ * What it does not read, on purpose: a request for a program of several weeks (the picker builds
+ * one session). That returns null.
  *
  * The word patterns are data, in workout-picker-rules.json under "request".
  */
@@ -143,7 +147,14 @@ function read(text: string, base: PickerChoices): Reading {
   return { choices, changed };
 }
 
-const readable = (text: string) => text.trim().length > 0 && text.length <= WORDS.longestQuestion && !PAIN_OR_INJURY.test(text);
+const readable = (text: string) => text.trim().length > 0 && text.length <= WORDS.longestQuestion;
+
+/** The warning given with a workout when the request mentions pain or an injury. It never blocks. */
+export const INJURY_NOTICE =
+  "You mentioned pain or an injury. Get it checked by a doctor, physical therapist or athletic trainer. Forge's workouts are general training, not treatment for an injury, and training on one is your own choice and at your own risk.";
+
+/** True when a sentence mentions pain or an injury, so the answer carries INJURY_NOTICE. */
+export const mentionsPainOrInjury = (text: string): boolean => PAIN_OR_INJURY.test(text);
 
 export type WorkoutAsk = { kind: "build"; choices: PickerChoices } | { kind: "today" };
 

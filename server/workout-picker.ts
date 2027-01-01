@@ -46,7 +46,7 @@ import {
   type PickerChoices,
   type PickerExercise,
 } from "@shared/workout-picker";
-import { workoutAskFrom, workoutFollowUpFrom } from "@shared/workout-picker-request";
+import { INJURY_NOTICE, mentionsPainOrInjury, workoutAskFrom, workoutFollowUpFrom } from "@shared/workout-picker-request";
 import { db } from "./db";
 import { requireRole } from "./auth";
 import { storage } from "./storage";
@@ -262,7 +262,10 @@ export async function pickerAnswerFor(user: Actor, text: string): Promise<Picker
   const choices = workoutAskFrom(text, await pickerChoicesFor(user.id));
   if (!choices || choices.kind !== "build") return null;
   const c = choices.choices;
-  return { answer: `Here's the Workout Picker set to ${choicesInWords(c)}. Change anything there, then start it or save it.`, page: { path: `${path}?${choicesToQuery(c)}`, title: PICKER_TITLE, what: PICKER_WHAT }, choices: c };
+  // Pain or an injury in the sentence is a warning on the answer, never a refusal.
+  const hurt = mentionsPainOrInjury(text);
+  const answer = `${hurt ? `${INJURY_NOTICE} ` : ""}Here's the Workout Picker set to ${choicesInWords(c)}. Change anything there, then start it or save it.`;
+  return { answer, page: { path: `${path}?${choicesToQuery(c)}`, title: PICKER_TITLE, what: hurt ? INJURY_NOTICE : PICKER_WHAT }, choices: c };
 }
 
 /** The AI coach's chat: a sentence that asks for one workout, or changes the one just shown, is
@@ -284,7 +287,8 @@ export async function pickerChatReply(athleteId: number, content: string, today:
   if (!c) return null;
   const opening = changed ? "Changed it" : "I set up a workout in the Workout Picker";
   const lighter = low ? " Your check-in today was low, so it is one set lighter with no finisher." : "";
-  const reply = `${opening}: ${choicesInWords(c)}.${lighter} Open it to swap anything, then start it or add it to your calendar.`;
+  const notice = mentionsPainOrInjury(content) ? `${INJURY_NOTICE} ` : "";
+  const reply = `${notice}${opening}: ${choicesInWords(c)}.${lighter} Open it to swap anything, then start it or add it to your calendar.`;
   const [userMessage] = await db.insert(athleteChatMessages).values({ athleteId, role: "athlete", content }).returning();
   const [assistantMessage] = await db.insert(athleteChatMessages).values({ athleteId, role: "assistant", content: reply, pickerQuery: choicesToQuery(c) }).returning();
   return { userMessage, assistantMessage };

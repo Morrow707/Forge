@@ -1,13 +1,13 @@
 /**
  * A WORKOUT ASKED FOR IN A SENTENCE (2026-12-31): what Hardy and the AI coach read, with no AI.
  *
- * The two refusals matter most: a sentence that mentions pain or an injury is never turned into a
- * workout here (the assistant's own rules answer it), and a request for weeks of training is not
- * a single session.
+ * A sentence that mentions pain or an injury still builds the workout (Scott, 2027-01-01: warn, do
+ * not block), and mentionsPainOrInjury is what puts the warning on the answer. A request for weeks
+ * of training is not a single session.
  */
 import { describe, expect, it } from "vitest";
 import { DEFAULT_PICKER_CHOICES as BASE, PICKER_MINUTES, type PickerChoices } from "./workout-picker";
-import { workoutAskFrom, workoutFollowUpFrom } from "./workout-picker-request";
+import { INJURY_NOTICE, mentionsPainOrInjury, workoutAskFrom, workoutFollowUpFrom } from "./workout-picker-request";
 
 const built = (text: string): PickerChoices => {
   const ask = workoutAskFrom(text, BASE);
@@ -35,9 +35,20 @@ describe("a workout asked for in a sentence", () => {
     expect(built("back workout, nothing on my knees").area).toBe("back");
   });
 
-  it("does not build a workout from a sentence about pain, a program of weeks, or anything else", () => {
-    expect(workoutAskFrom("my knee hurts, give me a leg workout", BASE)).toBeNull();
-    expect(workoutAskFrom("build me a workout, I had shoulder surgery", BASE)).toBeNull();
+  it("builds the workout when the sentence mentions pain or an injury, and says so for the warning", () => {
+    const knee = "my knee hurts, give me a leg workout";
+    expect(mentionsPainOrInjury(knee)).toBe(true);
+    expect(built(knee).area).toBe("legs");
+    expect(built(knee).skip).toEqual(["knees"]);
+    expect(workoutAskFrom("build me a workout, I had shoulder surgery", BASE)?.kind).toBe("build");
+    expect(mentionsPainOrInjury("build me a workout, I had shoulder surgery")).toBe(true);
+    expect(mentionsPainOrInjury("I'm sore, give me a light leg day")).toBe(false);
+    expect(mentionsPainOrInjury("give me a 20 minute leg workout")).toBe(false);
+    expect(INJURY_NOTICE).toMatch(/checked/);
+    expect(INJURY_NOTICE).toMatch(/own risk/);
+  });
+
+  it("does not build a workout from a program of weeks, or anything else", () => {
     expect(workoutAskFrom("make me a 12 week program", BASE)).toBeNull();
     expect(workoutAskFrom("how much protein should I eat", BASE)).toBeNull();
     expect(workoutAskFrom("take me to nutrition", BASE)).toBeNull();
@@ -57,8 +68,9 @@ describe("a workout asked for in a sentence", () => {
     expect(workoutFollowUpFrom("can I do it at home with just dumbbells and a bench?", SHOWN)?.equip).toEqual(["dumbbell", "bench", "bodyweight"]);
   });
 
-  it("leaves thanks, and a follow-up that mentions pain, to the assistant", () => {
+  it("leaves thanks to the assistant, and still changes the workout when the follow-up mentions pain", () => {
     expect(workoutFollowUpFrom("thanks!", SHOWN)).toBeNull();
-    expect(workoutFollowUpFrom("my back hurts can you change it", SHOWN)).toBeNull();
+    expect(workoutFollowUpFrom("my back hurts, no deadlifts", SHOWN)).not.toBeNull();
+    expect(mentionsPainOrInjury("my back hurts, no deadlifts")).toBe(true);
   });
 });

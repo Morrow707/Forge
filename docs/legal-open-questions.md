@@ -661,6 +661,23 @@ what would be translated? Forge keeps no copy of a translation beyond the server
 
 ---
 
+## 31. The AI coach and the Workout Picker give a workout to someone who mentions pain, with a warning
+
+Scott's decision, 2027-01-01: a Free Agent who mentions pain or an injury is warned and still
+helped ("they are just gonna exercise anyways, but they will use something else to get it").
+Before this the AI coach told them to stop and gave nothing. The warning is spoken, not a tick
+box: get it checked by a doctor, physical therapist or athletic trainer; Forge's workouts are
+general training, not treatment for an injury; training on one is the person's own choice and at
+their own risk. The assistant still never diagnoses, never says a movement is safe, and sends
+chest pain, fainting, a head injury, numbness or trouble breathing to medical help with no
+training. Free Agents can be 13 to 17 (with a guardian linked).
+
+Questions: (a) does the Assumption of Risk already cover training after this warning, or should
+the warning point at it; (b) is a spoken warning enough for a minor Free Agent, or should a
+minor keep the older "stop and see someone" answer; (c) should the AI Terms of Use say this.
+The text is `INJURY_NOTICE` in `shared/workout-picker-request.ts` and rule 1 of the chat prompt
+in `server/storage.ts` (`sendAthleteChatMessage`).
+
 ## FORGE'S WORKING POSITION ON 15 TO 24, 2026-11-06 -- NOT COUNSEL'S ANSWER
 
 **An answer to all ten came back the same day through Rocket Lawyer, and WHICH ROCKET LAWYER
