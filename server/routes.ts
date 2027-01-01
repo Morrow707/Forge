@@ -49,6 +49,7 @@ import { registerOwnCalendarRoutes } from "./own-calendar";
 import { registerVideoHomeRoutes } from "./video-home";
 import { registerProgramFavoriteRoutes } from "./program-favorites";
 import { pickerChatReply, registerWorkoutPickerRoutes } from "./workout-picker";
+import { coachActionReply, withProgramButtons } from "./coach-chat-actions";
 import { registerForgeReferenceLibraryRoutes } from "./forge-reference-library";
 import { refusedReturnToTrainingWithoutSetup, registerSeasonSetupRoutes } from "./season-setup";
 import { mountAthleticTrainerGate } from "./athletic-trainer-gate";
@@ -13956,11 +13957,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // "Build me a 30 minute leg workout", or "make it shorter" after one was shown, is answered
       // with the Workout Picker's own rules and no model (server/workout-picker.ts). Everything
       // else is the chat as it always was.
-      const today = formatISO(new Date(), { representation: "date" });
+      const today = parsed.data.today ?? formatISO(new Date(), { representation: "date" });
+      // What is on today, moving today's workout, a percent or the plates for a weight, and how
+      // to do a library exercise are answered from Forge's own data (server/coach-chat-actions.ts).
+      const acted = await coachActionReply(user.id, parsed.data.content, today);
+      if (acted) return res.status(201).json(acted);
       const picked = await pickerChatReply(user.id, parsed.data.content, today);
       if (picked) return res.status(201).json(picked);
       const result = await storage.sendAthleteChatMessage(user.id, parsed.data.content);
-      res.status(201).json(result);
+      // A posted Forge program the reply names gets a button that opens it.
+      res.status(201).json({ ...result, assistantMessage: await withProgramButtons(result.assistantMessage) });
     },
   );
 

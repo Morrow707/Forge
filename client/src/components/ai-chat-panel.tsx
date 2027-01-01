@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { apiRequest, getJson, ApiError } from "@/lib/queryClient";
 import { parseISO } from "date-fns";
+import { todayIso } from "@/lib/local-date";
 import { toast } from "sonner";
 import { Send, Sparkles, Eye, Lock, Loader2, Copy, Check } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -12,6 +13,8 @@ import { copyToClipboard } from "@/lib/clipboard";
 import { useSwipeToDismissKeyboard } from "@/hooks/use-swipe-to-dismiss-keyboard";
 import { msg, useT } from "@/i18n";
 import { WorkoutPickerCard } from "@/components/workout-picker-card";
+import { ChatActionButtons } from "@/components/chat-action-buttons";
+import type { ChatAction } from "@shared/coach-chat-actions";
 
 type ChatMessage = {
   id: number;
@@ -19,6 +22,8 @@ type ChatMessage = {
   content: string;
   /** Set when the reply was a workout from the Workout Picker: its choices, as an address query. */
   pickerQuery?: string | null;
+  /** Buttons under the reply: a page to open, or one change made by tapping it. */
+  actions?: ChatAction[] | null;
   createdAt: string;
 };
 
@@ -85,7 +90,7 @@ export function AiChatPanel({
 
   const send = useMutation({
     mutationFn: async () => {
-      const res = await apiRequest("POST", postUrl!, { content });
+      const res = await apiRequest("POST", postUrl!, { content, today: todayIso() });
       return res.json();
     },
     onSuccess: () => {
@@ -179,6 +184,7 @@ export function AiChatPanel({
                 {/* The athlete's own view draws the workout and opens the picker on it. A coach
                     reading the transcript sees the sentence, which says what was set up. */}
                 {postUrl && m.role === "assistant" && m.pickerQuery ? <WorkoutPickerCard query={m.pickerQuery} /> : null}
+                {postUrl && m.role === "assistant" && m.actions?.length ? <ChatActionButtons actions={m.actions} /> : null}
                 <p
                   className={cn(
                     "mt-1 text-[10px]",

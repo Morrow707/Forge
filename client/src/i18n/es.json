@@ -8077,5 +8077,7 @@
   "Or build one workout for today": "O arma un entrenamiento para hoy",
   "Could not save that. Try again.": "No se pudo guardar. Inténtalo de nuevo.",
   "Program level": "Nivel del programa",
-  "No programs at this level in your list.": "No hay programas de este nivel en tu lista."
+  "No programs at this level in your list.": "No hay programas de este nivel en tu lista.",
+  "Could not do that. Try again.": "No se pudo hacer. Inténtalo de nuevo.",
+  "Moved to tomorrow.": "Movido a mañana."
 }

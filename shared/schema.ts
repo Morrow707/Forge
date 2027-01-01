@@ -5110,6 +5110,9 @@ export const athleteChatMessages = pgTable(
     // (2026-12-31): the picker's choices as an address query, so the chat can draw the session
     // and open the picker on it. Null on every other message.
     pickerQuery: text("picker_query"),
+    // Buttons under an assistant message (2027-01-01): a page to open, or one change the person
+    // makes by tapping it. The shape is ChatAction in shared/coach-chat-actions.ts. Null when none.
+    actions: json("actions"),
     createdAt: timestamp("created_at").notNull().defaultNow(),
   },
   (table) => ({
@@ -5155,6 +5158,8 @@ export type SportCoachMessage = typeof sportCoachMessages.$inferSelect;
 
 export const sendChatMessageSchema = z.object({
   content: z.string().trim().min(1).max(2000),
+  // The sender's own calendar date, so "today" in the chat is their day and not the server's.
+  today: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
 });
 
 export type SendChatMessageInput = z.infer<typeof sendChatMessageSchema>;

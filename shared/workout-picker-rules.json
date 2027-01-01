@@ -526,5 +526,16 @@
   ],
   "shortestAvoidWord": 4,
   "longestFollowUp": 120
+ },
+ "coach": {
+  "moveToday": "\\b(move|push|shift|reschedule|bump)\\b.{0,30}\\b(today|today'?s|workout|session)\\b.{0,30}\\b(tomorrow|later|another day)\\b|\\b(can'?t|cannot|won'?t be able to) (train|work ?out|lift|make it)( in)? today\\b|\\bskip today\\b|\\bno time (to train |to lift )?today\\b",
+  "percent": "(\\d{1,3}(?:\\.\\d)?)\\s*(?:%|percent)\\s*of\\s*(\\d{2,4}(?:\\.\\d)?)",
+  "plates": "\\b(?:what|which) plates?\\b.{0,30}?(\\d{2,4}(?:\\.\\d)?)|\\bhow (?:do i|to) load\\b.{0,20}?(\\d{2,4}(?:\\.\\d)?)|\\bplates? for (\\d{2,4}(?:\\.\\d)?)",
+  "howTo": "\\bhow (?:do (?:i|you)|to) (?:do|perform) (?:an? |the )?(.{3,60}?)\\??$|\\bshow me (?:how to do )?(?:an? |the )?(.{3,60}?)\\??$",
+  "kilos": "\\bkg\\b|\\bkilos?\\b",
+  "longestAsk": 160,
+  "mostProgramButtons": 3,
+  "mostPercent": 150,
+  "cueLength": 420
  }
 }

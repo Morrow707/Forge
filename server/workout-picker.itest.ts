@@ -8,7 +8,7 @@
  */
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { eq } from "drizzle-orm";
-import { assignments, athleteChatMessages, programs, workoutPickerPreferences } from "@shared/schema";
+import { assignments, athleteChatMessages, exercises, programs, workoutPickerPreferences } from "@shared/schema";
 import { db, makeExercise, resetDatabase } from "./test-support/fixtures";
 import { addToRoster, loginAs, makeLoginableUser, startTestServer, type TestServer } from "./test-support/http-app";
 import { storage } from "./storage";
@@ -243,5 +243,46 @@ describe("the workout picker", () => {
     const answer = await coachedClient.get("/api/athlete/workout-picker/choices");
     expect(answer.status).toBe(OK);
     expect(answer.body.allowed).toBe(false);
+  });
+
+  it("has the AI coach's chat answer today, moving today, plates and how-to with no model, with buttons", async () => {
+    const freeAgent = await makeLoginableUser({ role: "athlete" });
+    const lib = await libraryFor(freeAgent.id);
+    const client = await loginAs(server.baseUrl, freeAgent);
+
+    const nothing = await client.post("/api/athlete/chat", { content: "what should I do today?" });
+    expect(nothing.status).toBe(CREATED);
+    expect(nothing.body.assistantMessage.content).toContain("Nothing you added yourself is planned for today");
+    expect(nothing.body.assistantMessage.actions[0]).toMatchObject({ kind: "link", href: "/athlete/workout-picker" });
+
+    const today = new Date().toISOString().slice(0, "2027-01-04".length);
+    const saved = await client.post("/api/athlete/workout-picker/workouts", { name: "Legs, 30 min", choices: { area: "legs", minutes: HALF_HOUR }, items: outline(lib), date: today });
+    expect(saved.status).toBe(CREATED);
+
+    const planned = await client.post("/api/athlete/chat", { content: "what should I do today?" });
+    expect(planned.body.assistantMessage.content).toContain("Legs, 30 min");
+    expect(planned.body.assistantMessage.actions[0].href).toBe(saved.body.dayPath);
+
+    const move = await client.post("/api/athlete/chat", { content: "I can't train today" });
+    const button = move.body.assistantMessage.actions[0];
+    expect(button).toMatchObject({ kind: "post", api: "/api/my/calendar/move-day" });
+    // The tap is what moves it: before it, the day is still today.
+    const still = await client.post("/api/athlete/chat", { content: "what should I do today?" });
+    expect(still.body.assistantMessage.content).toContain("Legs, 30 min");
+    const tapped = await client.post(button.api, button.body);
+    expect(tapped.status).toBe(OK);
+    const after = await client.post("/api/athlete/chat", { content: "what should I do today?" });
+    expect(after.body.assistantMessage.content).toContain("Nothing you added yourself is planned for today");
+
+    const plates = await client.post("/api/athlete/chat", { content: "what's 80% of 225" });
+    expect(plates.body.assistantMessage.content).toContain("180 lbs");
+
+    await db.update(exercises).set({ instructions: "Hold the weight at your chest and sit between your heels." }).where(eq(exercises.id, lib.squat.id));
+    const how = await client.post("/api/athlete/chat", { content: "how do I do a goblet squat?" });
+    expect(how.body.assistantMessage.content).toContain("sit between your heels");
+    expect(how.body.assistantMessage.actions[0].href).toBe(`/athlete/exercises/${lib.squat.id}`);
+
+    const history = await client.get("/api/athlete/chat");
+    expect(history.body.filter((m: { actions: unknown[] | null }) => m.actions?.length).length).toBeGreaterThan(1);
   });
 });

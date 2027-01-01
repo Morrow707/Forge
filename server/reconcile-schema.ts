@@ -4230,6 +4230,7 @@ CREATE TABLE IF NOT EXISTS "workout_picker_preferences" (
 );
 -- The picker's choices on an AI coach message that answered with a workout (2026-12-31).
 ALTER TABLE "athlete_chat_messages" ADD COLUMN IF NOT EXISTS "picker_query" text;
+ALTER TABLE "athlete_chat_messages" ADD COLUMN IF NOT EXISTS "actions" json;
 
 -- The same shortlist for skill programs (2026-12-28).
 CREATE TABLE IF NOT EXISTS "skill_program_favorites" (

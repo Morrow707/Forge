@@ -1,0 +1,115 @@
+/**
+ * THE AI COACH'S CHAT ANSWERS FOUR THINGS WITH NO AI, AND ITS REPLIES CARRY BUTTONS (2027-01-01).
+ *
+ * The rules and the sentences are shared/coach-chat-actions.ts. This file reads the person's own
+ * calendar and exercise library for them, saves the two chat messages, and puts an "Open" button
+ * under an AI reply for each posted Forge program the reply names.
+ *
+ * The chat is open to Free Agents only (the route), so every address here is an athlete's.
+ * Nothing here changes the calendar: a "Move to tomorrow" button is a request the person's own
+ * tap sends to the calendar's own route, which applies its own rules (a logged day never moves).
+ */
+import { and, eq } from "drizzle-orm";
+import { addDays, formatISO, parseISO } from "date-fns";
+import { athleteChatMessages, programs, users } from "@shared/schema";
+import { COACH_CUE_LENGTH, coachAskFrom, percentSentence, platesSentence, programsNamedIn, type ChatAction, type CoachAsk } from "@shared/coach-chat-actions";
+import { searchExercises } from "@shared/exercise-search";
+import { OWN_TRAINING_ROUTES, ownTrainingDayRoute } from "@shared/own-training-routes";
+import { db } from "./db";
+import { listOwnCalendarPrograms, ownScope } from "./own-calendar";
+import { storage } from "./storage";
+
+const ROLE = "athlete";
+const MOVE_API = "/api/my/calendar/move-day";
+const MOST_DAYS = 3;
+const PICKER_BUTTON: ChatAction = { kind: "link", label: "Open the Workout Picker", href: OWN_TRAINING_ROUTES.athlete.picker };
+
+type Answer = { reply: string; actions: ChatAction[] };
+type TodayDay = { assignmentId: number; programName: string; programDayId: number; calendarWeekNumber: number; title: string; logged: boolean };
+
+/** The strength days the person's calendar shows today, in the calendar's own order. */
+async function daysToday(athleteId: number, today: string): Promise<TodayDay[]> {
+  const onCalendar = await listOwnCalendarPrograms(ownScope(athleteId), today);
+  return onCalendar
+    .filter((p) => p.kind === "exercise")
+    .flatMap((p) =>
+      p.upcoming
+        .filter((d) => d.date === today && !d.isRestDay && d.hiddenBy === null)
+        .map((d) => ({ assignmentId: p.assignmentId, programName: p.programName, programDayId: d.programDayId, calendarWeekNumber: d.calendarWeekNumber, title: d.title, logged: d.logged })),
+    )
+    .slice(0, MOST_DAYS);
+}
+
+async function todayAnswer(athleteId: number, today: string): Promise<Answer> {
+  const days = await daysToday(athleteId, today);
+  if (days.length === 0) {
+    return { reply: "Nothing you added yourself is planned for today. The Workout Picker can build a session from the time and equipment you have.", actions: [PICKER_BUTTON] };
+  }
+  // A one-day program's day has the program's own name: say it once.
+  const named = days.map((d) => (d.title === d.programName ? d.title : `${d.title} (${d.programName})`)).join("; ");
+  const actions = days.map((d): ChatAction => ({ kind: "link", label: `Open ${d.title}`, href: ownTrainingDayRoute(ROLE, d.assignmentId, d.programDayId, today) }));
+  return { reply: `Today: ${named}.`, actions };
+}
+
+async function moveAnswer(athleteId: number, today: string): Promise<Answer> {
+  const movable = (await daysToday(athleteId, today)).filter((d) => !d.logged);
+  if (movable.length === 0) {
+    return { reply: "Nothing unlogged that you added yourself is planned for today, so there is nothing to move.", actions: [] };
+  }
+  const tomorrow = formatISO(addDays(parseISO(today), 1), { representation: "date" });
+  const actions = movable.map((d): ChatAction => ({
+    kind: "post",
+    label: `Move ${d.title} to tomorrow`,
+    api: MOVE_API,
+    body: { kind: "exercise", assignmentId: d.assignmentId, programDayId: d.programDayId, calendarWeekNumber: d.calendarWeekNumber, toDate: tomorrow },
+    done: "Moved to tomorrow.",
+  }));
+  return { reply: "Tap to move it. Nothing changes until you do, and the rest of the program stays where it is.", actions };
+}
+
+/** The library's own words for an exercise, and its page. Null when the library has no match. */
+async function howToAnswer(athleteId: number, name: string): Promise<Answer | null> {
+  const library = await storage.getVisibleExercisesForCoach(athleteId);
+  const [found] = searchExercises(library, name);
+  if (!found || !found.instructions) return null;
+  const cue = found.instructions.length > COACH_CUE_LENGTH ? `${found.instructions.slice(0, COACH_CUE_LENGTH).trimEnd()}...` : found.instructions;
+  const page = `/athlete/exercises/${found.id}`;
+  return { reply: `${found.name}: ${cue}`, actions: [{ kind: "link", label: found.videoUrl ? "Open it and watch the demo" : "Open the exercise", href: page }] };
+}
+
+async function answerFor(athleteId: number, ask: CoachAsk, today: string): Promise<Answer | null> {
+  if (ask.kind === "today") return todayAnswer(athleteId, today);
+  if (ask.kind === "moveToday") return moveAnswer(athleteId, today);
+  if (ask.kind === "percent") return { reply: percentSentence(ask), actions: [] };
+  if (ask.kind === "plates") return { reply: platesSentence(ask.weight, ask.unit), actions: [] };
+  return howToAnswer(athleteId, ask.name);
+}
+
+/** Answers one of the four kinds of sentence with no AI and saves both messages; null lets the
+ * chat answer as it always has. */
+export async function coachActionReply(athleteId: number, content: string, today: string) {
+  const ask = coachAskFrom(content);
+  const answer = ask ? await answerFor(athleteId, ask, today) : null;
+  if (!answer) return null;
+  const [userMessage] = await db.insert(athleteChatMessages).values({ athleteId, role: "athlete", content }).returning();
+  const [assistantMessage] = await db
+    .insert(athleteChatMessages)
+    .values({ athleteId, role: "assistant", content: answer.reply, actions: answer.actions.length > 0 ? answer.actions : null })
+    .returning();
+  return { userMessage, assistantMessage };
+}
+
+/** Puts an "Open" button under an AI reply for each posted Forge program the reply names, and
+ * returns the message as saved. A reply that names none is returned unchanged. */
+export async function withProgramButtons<M extends { id: number; content: string }>(message: M): Promise<M & { actions?: unknown }> {
+  const posted = await db
+    .select({ id: programs.id, name: programs.name })
+    .from(programs)
+    .innerJoin(users, eq(programs.coachId, users.id))
+    .where(and(eq(programs.isPublished, true), eq(users.role, "admin")));
+  const named = programsNamedIn(message.content, posted);
+  if (named.length === 0) return message;
+  const actions: ChatAction[] = named.map((p) => ({ kind: "link", label: `Open ${p.name}`, href: `/athlete/programs/${p.id}` }));
+  await db.update(athleteChatMessages).set({ actions }).where(eq(athleteChatMessages.id, message.id));
+  return { ...message, actions };
+}
