@@ -13,6 +13,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { WholeTeamButtons } from "@/components/whole-team-buttons";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
   Select,
@@ -103,6 +104,8 @@ export function AssignProgramDialog({
     // are read fresh at that moment.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
+
+  const rosterIds = useMemo(() => roster.map((r) => r.id), [roster]);
 
   const { data: schedule = [], isError: scheduleFailed, refetch: refetchSchedule } = useQuery<
     ScheduleDay[]
@@ -312,6 +315,8 @@ export function AssignProgramDialog({
               </RepeatSchedulePicker>
             )}
             </>)}
+
+            <WholeTeamButtons open={open} rosterIds={rosterIds} ticked={assignAthletes} onChange={setAssignAthletes} />
 
             <div className="space-y-1.5">
               <div className="flex items-center justify-between">

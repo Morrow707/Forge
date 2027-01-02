@@ -4228,6 +4228,12 @@ CREATE TABLE IF NOT EXISTS "workout_picker_preferences" (
   "choices" json NOT NULL,
   "updated_at" timestamp NOT NULL DEFAULT now()
 );
+-- How many workouts a week a person means to do (2027-01-01). See server/weekly-goal.ts.
+CREATE TABLE IF NOT EXISTS "weekly_goals" (
+  "user_id" integer PRIMARY KEY REFERENCES "users"("id") ON DELETE CASCADE,
+  "workouts_per_week" integer NOT NULL,
+  "updated_at" timestamp NOT NULL DEFAULT now()
+);
 -- The picker's choices on an AI coach message that answered with a workout (2026-12-31).
 ALTER TABLE "athlete_chat_messages" ADD COLUMN IF NOT EXISTS "picker_query" text;
 ALTER TABLE "athlete_chat_messages" ADD COLUMN IF NOT EXISTS "actions" json;

@@ -50,6 +50,7 @@ import { ReadFailed } from "@/components/read-failed";
 import { useT } from "@/i18n";
 import { OWN_TRAINING_ROUTES } from "@shared/own-training-routes";
 import { StartHereCard } from "@/components/start-here-card";
+import { FinishedProgramCard } from "@/components/finished-program-card";
 import { usePickerProfile } from "@/lib/workout-picker-api";
 import { programLevelOf } from "@shared/program-level";
 import { PICKER_LEVELS, type PickerLevel } from "@shared/workout-picker";
@@ -481,6 +482,10 @@ export function ProgramListPage({
             </Button>
           </CardContent>
         </Card>
+      )}
+
+      {!isError && OWN_TRAINING_ROUTES[ownRole] && search.trim() === "" && !favoritesOnly && (
+        <FinishedProgramCard programs={programs} onOpen={(id) => navigate(`${routeBase}/${id}`)} />
       )}
 
       {!isError && pickerHref && search.trim() === "" && !favoritesOnly && (

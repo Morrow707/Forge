@@ -34,6 +34,7 @@ import {
   receiveFiles,
   saveImportedHistory,
   saveSchema,
+  staffHistoryUploads,
   today,
   toLibrary,
   type Upload,
@@ -377,6 +378,37 @@ export function registerCoachHistoryImportRoutes(app: Express, gates: CoachHisto
     }
     const files = (req.files as Express.Multer.File[] | undefined) ?? [];
     res.json(await keepHistoryImportFiles(importId, user.id, files));
+  });
+
+  // EVERY UPLOAD THIS STAFF BROUGHT IN, ON ONE PAGE (2027-01-01). Only athletes on the coach's own
+  // roster (a narrowed assistant sees their teams' athletes only), each named, with the kept sheets.
+  app.get("/api/coach/history-import/uploads", requireRole("coach"), async (req, res) => {
+    const user = req.user as { id: number };
+    // A parked athlete's history is still the program's to read, so the held seats are listed too.
+    const roster = await storage.getRosterForCoachIncludingHeld(user.id);
+    const names = new Map(roster.map((a) => [a.id, a.name]));
+    const uploads = await staffHistoryUploads(await storage.getEffectiveCoachIds(user.id), [...names.keys()]);
+    const sheets = await keptSheetsFor(uploads.map((u) => u.importId));
+    res.json(
+      uploads.map((u) => ({
+        ...u,
+        athletes: u.athletes.map((a) => ({ ...a, name: names.get(a.athleteId) ?? "" })).sort((a, b) => a.name.localeCompare(b.name)),
+        sheets: sheets.get(u.importId) ?? [],
+      })),
+    );
+  });
+
+  // Takes a whole upload back off every athlete of the coach's roster it is on.
+  app.delete("/api/coach/history-import/uploads/:importId", requireRole("coach"), async (req, res) => {
+    const user = req.user as { id: number };
+    const importId = String(req.params.importId);
+    const roster = await storage.getRosterForCoachIncludingHeld(user.id);
+    const coachIds = await storage.getEffectiveCoachIds(user.id);
+    const [upload] = (await staffHistoryUploads(coachIds, roster.map((a) => a.id))).filter((u) => u.importId === importId);
+    if (!upload) return res.status(HTTP.notFound).json({ message: "That upload isn't one of yours." });
+    const results = await Promise.all(upload.athletes.map((a) => deleteImport(a.athleteId, importId, { kind: "staff", coachIds })));
+    await purgeHistoryImportFilesWithNoRows().catch((err) => console.error("history-import sheet cleanup failed:", err));
+    res.json({ removed: results.reduce((total, r) => total + r.removed, 0) });
   });
 
   app.get("/api/coach/roster/:athleteId/imported-history", requireRole("coach"), async (req, res) => {

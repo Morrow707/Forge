@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   Dialog,
@@ -10,6 +10,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { WholeTeamButtons } from "@/components/whole-team-buttons";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
   Select,
@@ -65,6 +66,9 @@ export function AssignSkillProgramDialog({
       setDurationWeeks(1);
     }
   }, [open, programId]);
+
+  const rosterIds = useMemo(() => roster.map((r) => r.id), [roster]);
+  const tickedAthletes = useMemo(() => new Map([...assignAthleteIds].map((id) => [id, true] as const)), [assignAthleteIds]);
 
   const assignMutation = useMutation({
     mutationFn: async () => {
@@ -154,6 +158,12 @@ export function AssignSkillProgramDialog({
               onChange={(v) => setDurationWeeks(Number(v) || 1)}
             />
           </div>
+          <WholeTeamButtons
+            open={open}
+            rosterIds={rosterIds}
+            ticked={tickedAthletes}
+            onChange={(next) => setAssignAthleteIds(new Set(next.keys()))}
+          />
           <div className="space-y-1.5">
             <Label>{t("Athletes")}</Label>
             <div className="max-h-48 space-y-1 overflow-y-auto rounded-md border border-border p-2">

@@ -550,6 +550,7 @@
   "mostPercent": 150,
   "cueLength": 420,
   "swapToday": "\\b(?:swap|replace|change|switch)(?: out)? (?:the |my )?(.{3,40}?) (?:in|from|for|on) (?:today|today'?s|my) ?(?:workout|session|lift)?\\b",
+  "missedWeek": "\\b(?:i |i'?ve |we )?(?:missed|skipped|lost|took off)\\b.{0,25}\\b(?:a|the|last|this|past|whole|entire) week\\b|\\b(?:a|one) week behind\\b|\\b(?:push|move|shift|slide)\\b.{0,30}\\b(?:back|forward|out)\\b.{0,8}\\ba week\\b|\\bdid(?:n'?t| not) train (?:at all )?(?:last|this) week\\b",
   "week": "\\bhow (?:was|did) my week\\b|\\bweekly (?:review|summary|recap)\\b|\\b(?:review|recap|sum up|summari[sz]e) my week\\b|\\bhow am i doing this week\\b"
  },
  "week": {

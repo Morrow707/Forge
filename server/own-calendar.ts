@@ -31,6 +31,7 @@ import { assignmentWeekOccurrences, occurrenceOverrideKey, reconcileOverlappingA
 import {
   CAMERA_DERIVED_SET_COLUMNS,
   assignments,
+  exercises,
   skillAssignments,
   skillDayLogs,
   skillSessionLogs,
@@ -40,6 +41,7 @@ import {
   workoutSetEntries,
 } from "@shared/schema";
 import { ROLES_THAT_FILM_THEIR_OWN_TRAINING } from "@shared/roles-that-film-their-own-training";
+import { FEWEST_WORKOUTS_TO_SUM_UP, SUMMARY_SHOWN_FOR_DAYS, summarizeProgram } from "@shared/program-summary";
 import {
   SKIPPED_OCCURRENCE,
   ScheduleError,
@@ -445,6 +447,62 @@ export async function layOutAssignmentOnWeekdays(
   return { programName: a.programName, placed: layout.placed, lastDate: layout.lastDate };
 }
 
+/** The reader's own programs with days not yet logged between `from` and the day before `today`:
+ * what "I missed a week" is about. A program whose every day in that stretch is logged is left out. */
+export async function missedOwnCalendarDays(
+  scope: CalendarScope,
+  from: string,
+  today: string,
+): Promise<{ kind: OwnCalendarKind; assignmentId: number; programName: string; missed: number }[]> {
+  const loaded = await loadOwn(scope);
+  return loaded
+    .filter((a) => !a.ended)
+    .map((a) => ({
+      kind: a.kind,
+      assignmentId: a.id,
+      programName: a.programName,
+      missed: a.occurrences.filter((o) => !o.logged && !o.isRestDay && o.date >= from && o.date < today).length,
+    }))
+    .filter((p) => p.missed > 0);
+}
+
+/** The reader's own strength programs that are finished: four or more workouts planned, at least
+ * one logged, none left from today on, and the last one no more than two weeks back. Each comes
+ * with what the person did (shared/program-summary.ts), from the weights and reps they typed. */
+export async function finishedOwnPrograms(scope: CalendarScope, today: string) {
+  const shownFrom = addDaysIso(today, -SUMMARY_SHOWN_FOR_DAYS);
+  const finished = (await loadOwnExercise(scope))
+    .filter((a) => !a.ended)
+    .map((a) => {
+      const workouts = a.occurrences.filter((o) => !o.isRestDay);
+      const lastDate = workouts.reduce((last, o) => (o.date > last ? o.date : last), "");
+      return {
+        assignmentId: a.id,
+        programId: a.programId,
+        programName: a.programName,
+        lastDate,
+        planned: workouts.length,
+        logged: workouts.filter((o) => o.logged).length,
+        left: workouts.filter((o) => !o.logged && o.date >= today).length,
+      };
+    })
+    .filter((p) => p.planned >= FEWEST_WORKOUTS_TO_SUM_UP && p.logged > 0 && p.left === 0 && p.lastDate >= shownFrom)
+    .sort((a, b) => b.lastDate.localeCompare(a.lastDate));
+  return Promise.all(
+    finished.map(async (p) => {
+      const typed = await db
+        .select({ exerciseName: exercises.name, date: workoutLogs.date, weight: workoutSetEntries.weight, reps: workoutSetEntries.reps, unit: workoutSetEntries.weightUnit })
+        .from(workoutSetEntries)
+        .innerJoin(workoutLogEntries, eq(workoutSetEntries.logEntryId, workoutLogEntries.id))
+        .innerJoin(workoutLogs, eq(workoutLogEntries.workoutLogId, workoutLogs.id))
+        .innerJoin(exercises, eq(workoutLogEntries.exerciseId, exercises.id))
+        .where(eq(workoutLogs.assignmentId, p.assignmentId));
+      const sets = typed.map((s) => ({ exerciseName: s.exerciseName, date: s.date, weight: Number(s.weight), reps: Number(s.reps), unit: s.unit ?? "lbs" }));
+      return { assignmentId: p.assignmentId, programId: p.programId, programName: p.programName, lastDate: p.lastDate, ...summarizeProgram(p.planned, p.logged, sets) };
+    }),
+  );
+}
+
 /** Every day of the program not yet logged, from `weekStart` on, moves a week later. The days
  * after it move with it, so the program ends a week later. */
 export async function skipOwnCalendarWeek(
@@ -674,6 +732,12 @@ export function registerOwnCalendarRoutes(app: Express): void {
   app.get("/api/my/calendar/programs", requireAuth, trains, async (req, res) => {
     const today = isoSchema.safeParse(req.query.today);
     res.json(await listOwnCalendarPrograms(ownScope(reader(req).id), today.success ? today.data : utcToday()));
+  });
+
+  // What the person did in a program of their own that is finished (shared/program-summary.ts).
+  app.get("/api/my/calendar/finished-programs", requireAuth, trains, async (req, res) => {
+    const today = isoSchema.safeParse(req.query.today);
+    res.json(await finishedOwnPrograms(ownScope(reader(req).id), today.success ? today.data : utcToday()));
   });
 
   app.post("/api/my/calendar/move-day", requireAuth, trains, async (req, res) => {

@@ -16,11 +16,13 @@ import { COACH_CUE_LENGTH, coachAskFrom, percentSentence, platesSentence, progra
 import { searchExercises } from "@shared/exercise-search";
 import { OWN_TRAINING_ROUTES, ownTrainingDayRoute } from "@shared/own-training-routes";
 import { db } from "./db";
-import { listOwnCalendarPrograms, ownScope } from "./own-calendar";
+import { listOwnCalendarPrograms, missedOwnCalendarDays, ownScope } from "./own-calendar";
 import { storage } from "./storage";
 
 const ROLE = "athlete";
 const MOVE_API = "/api/my/calendar/move-day";
+const SKIP_WEEK_API = "/api/my/calendar/skip-week";
+const DAYS_IN_A_WEEK = 7;
 const MOST_DAYS = 3;
 const PICKER_BUTTON: ChatAction = { kind: "link", label: "Open the Workout Picker", href: OWN_TRAINING_ROUTES.athlete.picker };
 
@@ -65,6 +67,29 @@ async function moveAnswer(athleteId: number, today: string): Promise<Answer> {
     done: "Moved to tomorrow.",
   }));
   return { reply: "Tap to move it. Nothing changes until you do, and the rest of the program stays where it is.", actions };
+}
+
+/** "I missed a week": a button per program of the person's own that has workouts not logged in the
+ * last seven days. The tap sends the calendar's own skip-a-week request from seven days ago, so
+ * those workouts and every one after them move a week later; a logged workout stays on its day. */
+async function missedWeekAnswer(athleteId: number, today: string): Promise<Answer> {
+  const weekAgo = formatISO(addDays(parseISO(today), -DAYS_IN_A_WEEK), { representation: "date" });
+  const missed = (await missedOwnCalendarDays(ownScope(athleteId), weekAgo, today)).slice(0, MOST_DAYS);
+  if (missed.length === 0) {
+    return { reply: "No workout of a program you added yourself went unlogged in the last 7 days, so there is nothing to move.", actions: [] };
+  }
+  const actions = missed.map((p): ChatAction => ({
+    kind: "post",
+    label: `Move ${p.programName} a week later`,
+    api: SKIP_WEEK_API,
+    body: { kind: p.kind, assignmentId: p.assignmentId, weekStart: weekAgo },
+    done: "Moved a week later.",
+  }));
+  const counted = missed.map((p) => `${p.missed} in ${p.programName}`).join(", ");
+  return {
+    reply: `Workouts not logged in the last 7 days: ${counted}. Tap to move them, and every workout after them, a week later. Workouts you logged stay on the day you did them. Nothing changes until you tap.`,
+    actions,
+  };
 }
 
 /** A button for each lift in today's own workout whose name has the word. The swap is the
@@ -120,6 +145,7 @@ async function howToAnswer(athleteId: number, name: string): Promise<Answer | nu
 async function answerFor(athleteId: number, ask: CoachAsk, today: string): Promise<Answer | null> {
   if (ask.kind === "today") return todayAnswer(athleteId, today);
   if (ask.kind === "moveToday") return moveAnswer(athleteId, today);
+  if (ask.kind === "missedWeek") return missedWeekAnswer(athleteId, today);
   if (ask.kind === "swapToday") return swapAnswer(athleteId, ask.word, today);
   if (ask.kind === "week") return weekAnswer(athleteId);
   if (ask.kind === "percent") return { reply: percentSentence(ask), actions: [] };

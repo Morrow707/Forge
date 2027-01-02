@@ -1591,6 +1591,13 @@ export default function CoachRoster() {
               </button>
               );
             })}
+            <Link
+              href="/coach/history-uploads"
+              className="block pt-1 text-sm font-semibold text-primary hover:underline"
+              data-testid="link-history-uploads"
+            >
+              {t("See every history upload")}
+            </Link>
           </div>
         </DialogContent>
       </Dialog>

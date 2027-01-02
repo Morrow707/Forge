@@ -567,6 +567,60 @@ export async function importWasBroughtInBy(importId: string, userIds: readonly n
   return !!row;
 }
 
+/** EVERY UPLOAD A COACH'S STAFF BROUGHT IN, ONE LINE EACH (2027-01-01), for the coach's page of
+ *  history uploads: when, from what, for which athletes and how many sets each, and the dates the
+ *  workouts span. Only rows this staff uploaded, and only athletes in the list given (the coach's
+ *  own roster, team narrowing applied by the caller). Newest upload first. */
+export type StaffHistoryUpload = {
+  importId: string;
+  addedOn: string;
+  sourceApp: string;
+  sourceKind: string;
+  programNames: string[];
+  firstDate: string;
+  lastDate: string;
+  sets: number;
+  athletes: { athleteId: number; sets: number }[];
+};
+
+const MOST_PROGRAM_NAMES = 3;
+
+export async function staffHistoryUploads(coachIds: readonly number[], athleteIds: readonly number[]): Promise<StaffHistoryUpload[]> {
+  if (coachIds.length === 0 || athleteIds.length === 0) return [];
+  const rows = await db
+    .select({
+      importId: importedLiftRecords.importId,
+      athleteId: importedLiftRecords.athleteId,
+      sourceApp: importedLiftRecords.sourceApp,
+      sourceKind: importedLiftRecords.sourceKind,
+      programName: importedLiftRecords.programName,
+      date: importedLiftRecords.date,
+      sets: importedLiftRecords.sets,
+      createdAt: importedLiftRecords.createdAt,
+    })
+    .from(importedLiftRecords)
+    .where(and(inArray(importedLiftRecords.importedByUserId, [...coachIds]), inArray(importedLiftRecords.athleteId, [...athleteIds])));
+  const byUpload = rows.reduce((m, r) => m.set(r.importId, [...(m.get(r.importId) ?? []), r]), new Map<string, typeof rows>());
+  return [...byUpload.entries()]
+    .map(([importId, mine]): StaffHistoryUpload => {
+      const first = mine[0]!;
+      const dates = mine.map((r) => r.date).sort();
+      const perAthlete = mine.reduce((m, r) => m.set(r.athleteId, (m.get(r.athleteId) ?? 0) + r.sets), new Map<number, number>());
+      return {
+        importId,
+        addedOn: mine.reduce((earliest, r) => (r.createdAt < earliest ? r.createdAt : earliest), first.createdAt).toISOString(),
+        sourceApp: first.sourceApp,
+        sourceKind: first.sourceKind,
+        programNames: [...new Set(mine.map((r) => r.programName).filter((n): n is string => !!n))].slice(0, MOST_PROGRAM_NAMES),
+        firstDate: dates[0]!,
+        lastDate: dates[dates.length - 1]!,
+        sets: mine.reduce((total, r) => total + r.sets, 0),
+        athletes: [...perAthlete.entries()].map(([athleteId, sets]) => ({ athleteId, sets })),
+      };
+    })
+    .sort((a, b) => b.addedOn.localeCompare(a.addedOn));
+}
+
 /** Who is taking an import back out: the athlete (their own uploads only) or a coach's staff
  *  (what that staff uploaded only). Neither removes what the other brought in. */
 export type ImportRemover = { kind: "athlete" } | { kind: "staff"; coachIds: number[] };

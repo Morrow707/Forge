@@ -29,6 +29,7 @@ import { VideoReviewList } from "@/components/video-review-list";
 import { AskCoachForReview } from "@/components/ask-coach-for-review";
 import { StrengthProfileCard } from "@/components/strength-profile-card";
 import { OwnWeighInCard } from "@/components/own-weigh-in-card";
+import { WeeklyGoalCard } from "@/components/weekly-goal-card";
 import { VideoWorkbenchCard } from "@/components/video-workbench";
 import { ReadFailed } from "@/components/read-failed";
 import { WeaknessReportPanel } from "@/components/weakness-report-panel";
@@ -517,6 +518,7 @@ export default function AthleteProgress() {
             </Card>
           )}
 
+          <WeeklyGoalCard />
           {/* The one weigh-in card every role that trains uses (own-weigh-in-card.tsx). */}
           <OwnWeighInCard showHeight />
 

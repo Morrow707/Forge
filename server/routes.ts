@@ -46,6 +46,7 @@ import { registerVelocityZoneRoutes } from "./velocity-zones";
 import { forgeEventsForFeed, registerCalendarEventRoutes } from "./calendar-events";
 import { registerAttendanceRoutes } from "./attendance";
 import { registerOwnCalendarRoutes } from "./own-calendar";
+import { registerWeeklyGoalRoutes } from "./weekly-goal";
 import { registerVideoHomeRoutes } from "./video-home";
 import { registerProgramFavoriteRoutes } from "./program-favorites";
 import { pickerChatReply, registerWorkoutPickerRoutes } from "./workout-picker";
@@ -1981,6 +1982,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   registerWorkoutPickerRoutes(app);
   registerAttendanceRoutes(app);
   registerOwnCalendarRoutes(app);
+  registerWeeklyGoalRoutes(app);
   // The Video home: clips that hang off no set, and "send to athlete" (server/video-home.ts).
   registerVideoHomeRoutes(app, {
     cameraAllowed: async (user) => (await cameraAccessFor(user)).allowed,

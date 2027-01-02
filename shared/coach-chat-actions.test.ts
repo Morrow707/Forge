@@ -17,6 +17,17 @@ describe("what the AI coach's chat answers with no AI", () => {
     expect(coachAskFrom("skip today")).toEqual({ kind: "moveToday" });
   });
 
+  it("reads a missed week, and not a missed day or a question about the week", () => {
+    expect(coachAskFrom("I missed a week")).toEqual({ kind: "missedWeek" });
+    expect(coachAskFrom("I'm a week behind")).toEqual({ kind: "missedWeek" });
+    expect(coachAskFrom("push my program back a week")).toEqual({ kind: "missedWeek" });
+    expect(coachAskFrom("I didn't train last week")).toEqual({ kind: "missedWeek" });
+    expect(coachAskFrom("how was my week?")).toEqual({ kind: "week" });
+    expect(coachAskFrom("I missed my workout today")).not.toEqual({ kind: "missedWeek" });
+    // A missed week with an injury in it goes to the assistant's own rules.
+    expect(coachAskFrom("I missed a week because I hurt my back")).toBeNull();
+  });
+
   it("reads a swap in today's workout and a request for the week in review", () => {
     expect(coachAskFrom("swap the lunges in today's workout")).toEqual({ kind: "swapToday", word: "lunge" });
     expect(coachAskFrom("replace goblet squat for today")).toEqual({ kind: "swapToday", word: "goblet squat" });

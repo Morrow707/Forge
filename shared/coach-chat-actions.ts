@@ -1,9 +1,9 @@
 /**
  * THINGS THE AI COACH ANSWERS OR DOES WITH NO AI (2027-01-01).
  *
- * Scott asked for the chat to act, not only advise. Six kinds of sentence are answered here from
- * Forge's own data, at no cost: what is on the calendar today, moving today's workout, swapping a lift in
- * today's workout, the week in review, a percent of a weight with the plates to load, and how to do
+ * Scott asked for the chat to act, not only advise. Seven kinds of sentence are answered here from
+ * Forge's own data, at no cost: what is on the calendar today, moving today's workout, a missed week
+ * (every workout not yet logged moves a week later), swapping a lift in today's workout, the week in review, a percent of a weight with the plates to load, and how to do
  * an exercise in the library. The reply can
  * carry buttons (ChatAction); a button that changes something is pressed by the person, so the
  * change is theirs.
@@ -25,6 +25,7 @@ const HOW_TO = pattern(WORDS.howTo);
 const KILOS = pattern(WORDS.kilos);
 const SWAP_TODAY = pattern(WORDS.swapToday);
 const WEEK = pattern(WORDS.week);
+const MISSED_WEEK = pattern(WORDS.missedWeek);
 const WHOLE = 100;
 
 /** A button under an assistant message. "link" opens a page; "post" makes one change when tapped. */
@@ -37,6 +38,7 @@ export type CoachAsk =
   | { kind: "moveToday" }
   | { kind: "swapToday"; word: string }
   | { kind: "week" }
+  | { kind: "missedWeek" }
   | { kind: "percent"; percent: number; of: number; unit: StationUnit }
   | { kind: "plates"; weight: number; unit: StationUnit }
   | { kind: "howTo"; name: string };
@@ -53,6 +55,7 @@ const singular = (word: string): string => (word.endsWith("s") && !word.endsWith
 export function coachAskFrom(text: string): CoachAsk | null {
   const said = text.trim();
   if (said.length === 0 || said.length > WORDS.longestAsk || mentionsPainOrInjury(said)) return null;
+  if (MISSED_WEEK.test(said)) return { kind: "missedWeek" };
   if (MOVE_TODAY.test(said)) return { kind: "moveToday" };
   const swap = SWAP_TODAY.exec(said);
   if (swap) return { kind: "swapToday", word: singular(String(swap[1]).trim().toLowerCase()) };

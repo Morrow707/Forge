@@ -2,6 +2,7 @@ import { Link } from "wouter";
 import { AppShell } from "@/components/app-shell";
 import { Button } from "@/components/ui/button";
 import { OwnWeighInCard } from "@/components/own-weigh-in-card";
+import { WeeklyGoalCard } from "@/components/weekly-goal-card";
 import { useAuth } from "@/hooks/use-auth";
 import { ownTrainingCalendarRoute } from "@shared/own-training-routes";
 import { CalendarDays } from "lucide-react";
@@ -30,6 +31,7 @@ export default function MyProgress() {
       }
     >
       <OwnWeightRequired />
+      <WeeklyGoalCard />
       <OwnWeighInCard showHeight={false} />
     </AppShell>
   );

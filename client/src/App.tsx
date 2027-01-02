@@ -183,6 +183,7 @@ const AdminCoachExercises = lazy(withLoadTimeout(() => import("@/pages/admin/coa
 const AdminRemovalRequests = lazy(withLoadTimeout(() => import("@/pages/admin/removal-requests")));
 const AdminWaivers = lazy(withLoadTimeout(() => import("@/pages/admin/waivers")));
 const CoachAthleteDocuments = lazy(withLoadTimeout(() => import("@/pages/coach/athlete-documents")));
+const CoachHistoryUploads = lazy(withLoadTimeout(() => import("@/pages/coach/history-uploads")));
 // One page for every role -- the upload mechanics are shared and the checklist is not.
 // See shared/required-documents.ts.
 const DocumentsPage = lazy(withLoadTimeout(() => import("@/pages/documents")));
@@ -889,6 +890,10 @@ function Router() {
         {/* The coach's view of everyone ELSE's documents. /documents above is their own. */}
         <Route path="/coach/athlete-documents">
           <ProtectedRoute role="coach" component={CoachAthleteDocuments} />
+        </Route>
+        {/* Every upload of old lifting history the staff brought in. */}
+        <Route path="/coach/history-uploads">
+          <ProtectedRoute role="coach" component={CoachHistoryUploads} />
         </Route>
         <Route path="/admin/email-list">
           <ProtectedRoute role="admin" component={AdminEmailList} />

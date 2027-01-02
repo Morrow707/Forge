@@ -1864,6 +1864,17 @@ export const workoutPickerPreferences = pgTable("workout_picker_preferences", {
   updatedAt: timestamp("updated_at").notNull().defaultNow(),
 });
 
+// THE WEEKLY GOAL (2027-01-01): how many workouts a week a person means to do. Its own table: the
+// users table is at its column limit. The week's progress is worked out on read from the workouts
+// logged (shared/weekly-goal.ts), so nothing derived is stored.
+export const weeklyGoals = pgTable("weekly_goals", {
+  userId: integer("user_id")
+    .primaryKey()
+    .references(() => users.id, { onDelete: "cascade" }),
+  workoutsPerWeek: integer("workouts_per_week").notNull(),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+});
+
 export const favoriteExercises = pgTable(
   "favorite_exercises",
   {
