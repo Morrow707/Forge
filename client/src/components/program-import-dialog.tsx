@@ -200,7 +200,7 @@ export function ProgramImportDialog({
     const files = Array.from(list ?? []);
     if (files.length === 0) return;
     if (files.length > MAX_FILES) {
-      setError({ message: t("That is more than {count} files. Import them in smaller groups.", { count: MAX_FILES }), paywall: false });
+      setError({ message: t("You chose {chosen} files. The most at one time is {count}. Choose {count} or fewer, then import the rest after.", { chosen: files.length, count: MAX_FILES }), paywall: false });
       return;
     }
     readMutation.mutate(files);
@@ -256,6 +256,9 @@ export function ProgramImportDialog({
               ? t("Upload Excel files, CSVs, PDFs or photos of your programs, several at once if you like. Forge drafts each one here for you to check, and saves a program only when you press Save.")
               : t("Upload an Excel file, a CSV, a PDF or a photo of the program (a whiteboard or a printed sheet). Forge drafts it here for you to check. Nothing is saved until you press Save Program.")}
           </DialogDescription>
+          <p className="text-sm font-medium text-foreground" data-testid="text-import-file-limit">
+            {t("You can choose up to {count} files at a time, 15 MB each.", { count: MAX_FILES })}
+          </p>
         </DialogHeader>
 
         {!draft && (

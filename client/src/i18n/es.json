@@ -8160,7 +8160,6 @@
   "Weeks run Monday to Sunday": "Las semanas van de lunes a domingo",
   "Remove goal": "Quitar la meta",
   "Save this program": "Guardar este programa",
-  "That is more than {count} files. Import them in smaller groups.": "Son más de {count} archivos. Impórtalos en grupos más pequeños.",
   "{count} program saved from your files.": "{count} programa guardado de tus archivos.",
   "{count} programs saved from your files.": "{count} programas guardados de tus archivos.",
   "Upload Excel files, CSVs, PDFs or photos of your programs, several at once if you like. Forge drafts each one here for you to check, and saves a program only when you press Save.": "Sube archivos de Excel, CSV, PDF o fotos de tus programas, varios a la vez si quieres. Forge prepara cada uno aquí para que lo revises, y solo guarda un programa cuando pulsas Guardar.",
@@ -8177,5 +8176,7 @@
   "Choose other files": "Elegir otros archivos",
   "Skip this one": "Omitir este",
   "Import Files": "Importar archivos",
-  "workout on {date}": "entrenamiento del {date}"
+  "workout on {date}": "entrenamiento del {date}",
+  "You can choose up to {count} files at a time, 15 MB each.": "Puedes elegir hasta {count} archivos a la vez, de 15 MB cada uno.",
+  "You chose {chosen} files. The most at one time is {count}. Choose {count} or fewer, then import the rest after.": "Elegiste {chosen} archivos. El máximo a la vez es {count}. Elige {count} o menos y luego importa el resto."
 }
