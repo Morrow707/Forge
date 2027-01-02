@@ -10145,3 +10145,7 @@ knows Smith Machine, Safety Squat Bar, Flywheel, GHD, Stability Ball, Slider, Hu
   390px and 1280px with a stand-in reader; the real AI has not read several files (no key here), and none of it
   has run on a phone. NOT built: the lock-screen rest timer (needs a widget extension with its own App ID and
   signing profile, which only Scott's Apple account can make).
+- **2027-01-02: TESTFLIGHT BUILD 1035** (`927a3c61`, a single beta run on the Intel Mac pool) carries round
+  forty-seven's finish (the bench's live-plate fallback, the press and row steps), the five 2027-01-02 features and
+  the multi-file program import, plus the 2027-01-01 evening work that 1034 only pre-flighted. **THE BUILD TO FILM
+  ON IS 1035.** Not run on a phone. Read the run list for anything newer.
