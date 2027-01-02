@@ -10157,3 +10157,7 @@ knows Smith Machine, Safety Squat Bar, Flywheel, GHD, Stability Ball, Slider, Hu
   scan found 5 to 8% floor and a lens height of 0.5 to 0.8m on a tripod at about 1.5m. The cause of the wrong tilt is not known; the
   phone code now records the level reading in full (`recording.cameraTiltDetail`, with the raw accelerometer's tilt). No camera number
   moved. Two NO FIX lines on the board. Test `lidar-level-check.test.ts`. Phone half: `verify_build`, then the next beta.
+- **2027-01-02: THE BUILD TO FILM ON IS 1037** (`89cfa12d`, a single beta run on the Intel Mac pool; it compiled the
+  new phone code for `recording.cameraTiltDetail`). It carries the level check and everything in 1035 and 1036. Not
+  run on a phone. On the first take read `calibration.lidarFloor.levelCheck` and `recording.cameraTiltDetail`. Read
+  the run list for anything newer.
