@@ -14,6 +14,7 @@
  * LiDAR on the phone gives a null estimate and a record that says why, and the take reads from
  * the other rulers as it did before (Rule #1).
  */
+import { lidarLevelCheck } from "./lidar-level-check";
 import { FIRST_SCAN_OF_THIS_CAMERA, floorScanAgainstPreviousTake } from "./lidar-take-to-take";
 import { applyLearnedLidar, lidarLensOf, lidarReadAtOf } from "@shared/lidar-learning";
 import { fovDegFromActiveFormat } from "./body-3d-ruler";
@@ -90,7 +91,7 @@ export function lidarFloorWitness(input: {
     handsMeasuredAt: reading?.handsMeasuredAt ?? null,
     measuredAt: reading?.measuredAt ?? null,
     anchoredOn: reading?.anchoredOn ?? null,
-    ...sceneRecord(ruler, input.recording?.lidarFloor ?? null),
+    ...sceneRecord(ruler, input.recording?.lidarFloor ?? null, input.recording),
     ...lensRecord(reading),
     uncertaintyFraction: reading ? round3(reading.uncertaintyFraction) : null,
     learnedVersion: learned?.learnedVersion ?? null,
@@ -126,9 +127,12 @@ export function sceneRecord(ruler: {
     feetSpot: { floorDepthM: number; ankleDepthM: number; cellsUsed: number; framesUsed: number } | null;
     sceneGrid: SceneGrid | null;
   } | null;
-}, firstScan?: { cameraHeightM: number } | null) {
+}, firstScan?: { cameraHeightM: number } | null, tilt?: { cameraPitchDeg?: number | null; cameraRollDeg?: number | null } | null) {
   const again = ruler.recheck;
   return {
+    // LiDAR's OWN FLOOR AGAINST THE PHONE'S LEVEL READING (lidar-level-check.ts, 2027-01-02).
+    // Recorded on every take that has a depth picture; it moves no number.
+    levelCheck: lidarLevelCheck({ scene: ruler.sceneGrid, cameraPitchDeg: tilt?.cameraPitchDeg, cameraRollDeg: tilt?.cameraRollDeg }),
     // THIS TAKE'S OWN SCAN BESIDE THE TAKE BEFORE IT (lidar-take-to-take.ts). Every set opens its
     // own camera and scans the floor afresh, so this is the comparison the second look was for.
     previousTake: firstScan ? floorScanAgainstPreviousTake(firstScan.cameraHeightM) : null,

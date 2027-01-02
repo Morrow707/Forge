@@ -200,6 +200,11 @@ export type AvAnalysisResult = {
   cameraPitchDeg?: number;
   cameraRollDeg?: number;
   cameraTiltSamples?: number;
+  /** THE LEVEL READING IN FULL (2027-01-02). The middle gravity vector, the tilt's range across the
+   *  take, the first sample's tilt, and the same tilt from the raw accelerometer, which owes
+   *  nothing to the gyroscope. Recorded only: on 2026-12-28 and 12-29 the tilt read 28 to 30
+   *  degrees away from LiDAR's own floor and the export could not say why. */
+  cameraTiltDetail?: Record<string, number>;
   lidarFloor?: { cameraHeightM: number; floorShare: number; spreadM: number; frames: number };
   lidarFloorUnavailableBecause?: string;
   lidarScene?: AvLidarScene;
@@ -413,6 +418,11 @@ interface AvBodyTrackingPlugin {
     cameraPitchDeg?: number;
     cameraRollDeg?: number;
     cameraTiltSamples?: number;
+  /** THE LEVEL READING IN FULL (2027-01-02). The middle gravity vector, the tilt's range across the
+   *  take, the first sample's tilt, and the same tilt from the raw accelerometer, which owes
+   *  nothing to the gyroscope. Recorded only: on 2026-12-28 and 12-29 the tilt read 28 to 30
+   *  degrees away from LiDAR's own floor and the export could not say why. */
+  cameraTiltDetail?: Record<string, number>;
     lidarFloor?: { cameraHeightM: number; floorShare: number; spreadM: number; frames: number };
     lidarFloorUnavailableBecause?: string;
     lidarScene?: AvLidarScene;
@@ -603,6 +613,11 @@ export type AvCameraTilt = {
   cameraPitchDeg?: number;
   cameraRollDeg?: number;
   cameraTiltSamples?: number;
+  /** THE LEVEL READING IN FULL (2027-01-02). The middle gravity vector, the tilt's range across the
+   *  take, the first sample's tilt, and the same tilt from the raw accelerometer, which owes
+   *  nothing to the gyroscope. Recorded only: on 2026-12-28 and 12-29 the tilt read 28 to 30
+   *  degrees away from LiDAR's own floor and the export could not say why. */
+  cameraTiltDetail?: Record<string, number>;
   /** The LiDAR floor reading taken before this take, or why there was none. */
   lidarFloor?: { cameraHeightM: number; floorShare: number; spreadM: number; frames: number };
   lidarFloorUnavailableBecause?: string;
@@ -657,7 +672,7 @@ export type AvMultiCamReport = {
 
 export async function stopAvRecordingToPath(): Promise<{ path: string; uploadPath?: string; tilt: AvCameraTilt }> {
   const { path, uploadPath, ...tilt } = await AvBodyTracking.stopRecording();
-  const { cameraPitchDeg, cameraRollDeg, cameraTiltSamples, lidarFloor, lidarFloorUnavailableBecause, lidarScene, multiCam, lidarFloorScanCounts } = tilt;
+  const { cameraPitchDeg, cameraRollDeg, cameraTiltSamples, cameraTiltDetail, lidarFloor, lidarFloorUnavailableBecause, lidarScene, multiCam, lidarFloorScanCounts } = tilt;
   const { lidarRecheck, lidarRecheckUnavailableBecause, lidarRecheckScene } = tilt;
   const depthThroughTake = summarizeDepthTrack(tilt.depthTrack) ?? undefined;
   return {
@@ -674,6 +689,7 @@ export async function stopAvRecordingToPath(): Promise<{ path: string; uploadPat
       lidarRecheckUnavailableBecause,
       lidarRecheckScene,
       multiCam,
+      ...(cameraTiltDetail ? { cameraTiltDetail } : {}),
       ...(lidarFloorScanCounts ? { lidarFloorScanCounts } : {}),
       ...(depthThroughTake ? { depthThroughTake } : {}),
     },

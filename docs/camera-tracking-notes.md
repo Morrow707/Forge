@@ -14,7 +14,37 @@ check that withholds a number the pipeline already computed is wrong as written:
 
 See the RULE #1 section at the top of CLAUDE.md for the full statement.
 
-## STATUS BOARD -- READ THIS FIRST ON ANY CALIBRATION DAY (updated 2027-01-01: round forty-seven finished from the 12-29 export, all twenty takes on record; before it 2026-12-29, later: round forty-seven, bench only so far, five bench sets filmed into low sun; before it the same day: the fourteen-item list, built and tested, not shipped; before it 2026-12-28, round forty-six: the legs on build 1016, LiDAR's distance wrong on every take and two shared LiDAR rules for it; the 12-28 leg pin)
+## STATUS BOARD -- READ THIS FIRST ON ANY CALIBRATION DAY (updated 2027-01-02: the level check, and the phone's level reading was 28 to 30 degrees off LiDAR's own floor on 12-28 and 12-29; before it 2027-01-01: round forty-seven finished from the 12-29 export, all twenty takes on record; before it 2026-12-29, later: round forty-seven, bench only so far, five bench sets filmed into low sun; before it the same day: the fourteen-item list, built and tested, not shipped; before it 2026-12-28, round forty-six: the legs on build 1016, LiDAR's distance wrong on every take and two shared LiDAR rules for it; the 12-28 leg pin)
+
+**2027-01-02: THE LEVEL CHECK. ON 12-28 AND 12-29 THE PHONE'S LEVEL READING WAS 15 TO 32 DEGREES OFF LiDAR'S OWN FLOOR. RECORDS ONLY; NO NUMBER MOVED.**
+Scott: "can lidar not tell depth because lidar can't tell if we're level?" No take was filmed for this.
+
+- The floor ruler gets its tilt from the phone's motion sensor (`cameraPitchDeg`), never from LiDAR. `client/src/lib/lidar-level-check.ts`
+  fits the floor from the depth picture alone (`lidarFloor.sceneGrid`) and records `calibration.lidarFloor.levelCheck`: the floor's tilt and
+  lens height, the sensor's tilt, the difference, and `agrees` (within 5 degrees, on a floor holding 15% of the picture).
+- Run on the 52 takes that carry a depth picture:
+  - 12-22 (20 takes): floor minus sensor +0.3 to +2.2 degrees on every take. Floor lens height 1.22 to 1.33m against the scan's 1.18 to 1.27.
+  - 12-28 (12 takes): +28.0 to +29.0 on all eight squat and RDL sets, +15.5 to +27.1 on the box jumps. The sensor said the lens looked UP
+    10 to 21 degrees; the floor says DOWN 5 to 8 at a lens height of 1.47 to 1.57m.
+  - 12-29 (20 takes): +28.5 to +31.3 on fifteen, +15 to +23 on three left-arm rows; bench set 1 has no clear floor.
+- Which is right was settled by a frame of the 12-28 squat set 1 clip (own-clip reader, deleted after): the camera is at about chest
+  height looking slightly down at the floor tiles. The floor is right and the sensor's number was wrong.
+- What that did: the floor scan uses the same sensor for "down", so on those days it found 5 to 8% floor and put the lens at 0.49 to
+  0.81m, or found none. Every bad LiDAR distance of 12-28 (1.55 to 2.24m, or 3.1 to 4.16m from the scene) follows from it. My 12-28
+  reading "a thin floor scan, the phone low and tilted up" was wrong: the phone was on the tripod as on 12-21.
+- The sample counts are normal (78 to 189 per take at 5 a second), so it is not a short reading.
+- `recording.cameraTiltDetail` (new, phone code, not compiled or run on a phone when written): the middle gravity vector, the tilt's
+  lowest, highest, first and last value, and the tilt from the RAW accelerometer, which uses no gyroscope.
+- NO FIX: why the sensor read 28 to 30 degrees off from 12-28 on. Tried: the gravity code (unchanged since before 12-22), the sample
+  counts, a sign flip (does not fit: 12-28 is -21 against +7), a fixed offset (28 to 30 on most takes, 15 to 23 on five). Measurement:
+  the 12-22 takes agree within 2.2 degrees on the same code. Next take must record: `recording.cameraTiltDetail`, so the raw
+  accelerometer's tilt can be held against the fused one and against the floor.
+- NO FIX: LiDAR taking its tilt and lens height from its own floor. Tried: worked out by hand for 12-28 squat set 1 (floor lens height
+  1.56m, tilt 6.6 down, ankle 21.6 degrees below the lens axis) it gives about 2.9m where the depth at the feet read 2.82 and the
+  sets that read right need about 2.8. Measurement: on 12-22, where the sensor is right, the floor fit still reads the lens 3% higher
+  and 1.1 degrees further down than the scan, so the fit has its own small bias that is not yet accounted for; and no stored take holds
+  the pose frames, so the new distance cannot be replayed through the blend. Next take must record: `levelCheck` beside the scan on a
+  take where the two agree and one where they do not, with the OVR.
 
 **ROUND FORTY-SEVEN, FINISHED 2027-01-01 FROM THE 12-29 EXPORT: ALL TWENTY TAKES ON RECORD AND PINNED, THE BENCH'S FALLBACK, ONE STEP EACH FOR THE PRESS AND THE ROW.**
 No take was filmed for this. The 12-29 capture download was in the uploads folder all along.

@@ -2862,7 +2862,7 @@ export function AvBarTrackerDialog({
         poseDepthRatioToFeet: lidarRuler.reading?.poseDepthRatioToFeet != null ? Math.round(lidarRuler.reading.poseDepthRatioToFeet * 1000) / 1000 : null,
         handsMeasuredAt: lidarRuler.reading?.handsMeasuredAt ?? null,
         anchoredOn: lidarRuler.reading?.anchoredOn ?? null,
-        ...sceneRecord(lidarRuler, recordingStats.lidarFloor ?? null),
+        ...sceneRecord(lidarRuler, recordingStats.lidarFloor ?? null, recordingStats),
         ...lensRecord(lidarRuler.reading),
         uncertaintyFraction: lidarRuler.reading ? Math.round(lidarRuler.reading.uncertaintyFraction * 1000) / 1000 : null,
         learnedVersion: lidarLearned?.learnedVersion ?? null,

@@ -153,6 +153,9 @@ public class AvBodyTrackingPlugin: CAPPlugin, CAPBridgedPlugin, AVCaptureFileOut
     private let motionManager = CMMotionManager()
     private let motionQueue = OperationQueue()
     private var gravitySamples: [CMAcceleration] = []
+    /// The raw accelerometer beside the fused gravity, and the level reading in full for the export.
+    private var rawAccelSamples: [CMAcceleration] = []
+    private var pendingCameraTiltDetail: [String: Double]?
     private let gravityLock = NSLock()
     private var lastLiveFallbackReason: String?
     private var lastLiveCoverage: Double?
@@ -2097,29 +2100,73 @@ public class AvBodyTrackingPlugin: CAPPlugin, CAPBridgedPlugin, AVCaptureFileOut
     private func startGravitySampling() {
         gravityLock.lock()
         gravitySamples.removeAll()
+        rawAccelSamples.removeAll()
         gravityLock.unlock()
         guard motionManager.isDeviceMotionAvailable else { return }
+        // THE RAW ACCELEROMETER BESIDE THE FUSED GRAVITY (2027-01-02). On 2026-12-28 and 12-29
+        // the tilt read 28 to 30 degrees away from LiDAR's own floor on every take. A phone that
+        // is standing still reads gravity on its raw accelerometer with no gyroscope involved, so
+        // the two side by side say whether the fused reading or the sensor itself is off.
+        if motionManager.isAccelerometerAvailable {
+            motionManager.accelerometerUpdateInterval = 0.2
+            motionManager.startAccelerometerUpdates()
+        }
         motionManager.deviceMotionUpdateInterval = 0.2
         motionManager.startDeviceMotionUpdates(to: motionQueue) { [weak self] motion, _ in
             guard let self = self, let motion = motion else { return }
+            let raw = self.motionManager.accelerometerData?.acceleration
             self.gravityLock.lock()
-            if self.gravitySamples.count < 2_000 { self.gravitySamples.append(motion.gravity) }
+            if self.gravitySamples.count < 2_000 {
+                self.gravitySamples.append(motion.gravity)
+                if let raw = raw { self.rawAccelSamples.append(raw) }
+            }
             self.gravityLock.unlock()
         }
     }
 
     private func stopGravitySampling() -> (pitch: Double, roll: Double, samples: Int)? {
         motionManager.stopDeviceMotionUpdates()
+        motionManager.stopAccelerometerUpdates()
         gravityLock.lock()
         let samples = gravitySamples
+        let raws = rawAccelSamples
         gravitySamples.removeAll()
+        rawAccelSamples.removeAll()
         gravityLock.unlock()
+        pendingCameraTiltDetail = nil
         guard !samples.isEmpty else { return nil }
         // Device axes: y up the screen, z out of the screen toward the user. Upright portrait
         // puts gravity at (0, -1, 0). Leaning the phone back so the lens looks down moves
         // gravity toward -z, so pitch = -asin(z) is positive for a lens tilted down.
         let pitches = samples.map { -asin(max(-1, min(1, $0.z))) * 180 / .pi }
         let rolls = samples.map { atan2($0.x, -$0.y) * 180 / .pi }
+        // The level reading in full, for the export. Records only.
+        func r3(_ v: Double) -> Double { return (v * 1000).rounded() / 1000 }
+        func r1(_ v: Double) -> Double { return (v * 10).rounded() / 10 }
+        var detail: [String: Double] = [
+            "gravityX": r3(Self.median(samples.map { $0.x })),
+            "gravityY": r3(Self.median(samples.map { $0.y })),
+            "gravityZ": r3(Self.median(samples.map { $0.z })),
+            "pitchMinDeg": r1(pitches.min() ?? 0),
+            "pitchMaxDeg": r1(pitches.max() ?? 0),
+            "pitchFirstDeg": r1(pitches.first ?? 0),
+            "pitchLastDeg": r1(pitches.last ?? 0),
+            "rawSamples": Double(raws.count),
+        ]
+        if !raws.isEmpty {
+            let rx = Self.median(raws.map { $0.x })
+            let ry = Self.median(raws.map { $0.y })
+            let rz = Self.median(raws.map { $0.z })
+            let norm = (rx * rx + ry * ry + rz * rz).squareRoot()
+            detail["rawX"] = r3(rx)
+            detail["rawY"] = r3(ry)
+            detail["rawZ"] = r3(rz)
+            if norm > 0.5 {
+                detail["rawPitchDeg"] = r1(-asin(max(-1, min(1, rz / norm))) * 180 / .pi)
+                detail["rawRollDeg"] = r1(atan2(rx, -ry) * 180 / .pi)
+            }
+        }
+        pendingCameraTiltDetail = detail
         return (Self.median(pitches), Self.median(rolls), samples.count)
     }
 
@@ -2186,6 +2233,10 @@ public class AvBodyTrackingPlugin: CAPPlugin, CAPBridgedPlugin, AVCaptureFileOut
                 result["cameraPitchDeg"] = (tilt.pitch * 10).rounded() / 10
                 result["cameraRollDeg"] = (tilt.roll * 10).rounded() / 10
                 result["cameraTiltSamples"] = tilt.samples
+                if let detail = self.pendingCameraTiltDetail {
+                    self.pendingCameraTiltDetail = nil
+                    result["cameraTiltDetail"] = detail
+                }
                 self.logDiag(String(format: "camera tilt: pitch %.1f roll %.1f (%d samples)", tilt.pitch, tilt.roll, tilt.samples))
             }
             if let scan = self.lastLidarScan {

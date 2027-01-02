@@ -10149,3 +10149,11 @@ knows Smith Machine, Safety Squat Bar, Flywheel, GHD, Stability Ball, Slider, Hu
   forty-seven's finish (the bench's live-plate fallback, the press and row steps), the five 2027-01-02 features and
   the multi-file program import, plus the 2027-01-01 evening work that 1034 only pre-flighted. **THE BUILD TO FILM
   ON IS 1035.** Not run on a phone. Read the run list for anything newer.
+- **2027-01-02: THE LEVEL CHECK, AND THE PHONE'S LEVEL READING WAS WRONG ON 12-28 AND 12-29. READ THE STATUS BOARD ENTRY FIRST.** Scott:
+  "can lidar not tell depth because lidar can't tell if we're level?" `client/src/lib/lidar-level-check.ts` fits the floor from
+  LiDAR's saved depth picture alone and records `calibration.lidarFloor.levelCheck` beside the motion sensor's tilt (records only).
+  On the 52 takes with a depth picture: 12-22 agrees within 2.2 degrees on all twenty; 12-28 and 12-29 disagree by 15 to 32 degrees
+  on all thirty-one with a clear floor, and a frame of the 12-28 squat clip shows the floor is right. The wrong tilt is why the floor
+  scan found 5 to 8% floor and a lens height of 0.5 to 0.8m on a tripod at about 1.5m. The cause of the wrong tilt is not known; the
+  phone code now records the level reading in full (`recording.cameraTiltDetail`, with the raw accelerometer's tilt). No camera number
+  moved. Two NO FIX lines on the board. Test `lidar-level-check.test.ts`. Phone half: `verify_build`, then the next beta.

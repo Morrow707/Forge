@@ -329,6 +329,8 @@ export type TrackingDiagnostics = {
     cameraPitchDeg?: number;
     cameraRollDeg?: number;
     cameraTiltSamples?: number;
+    /** The level reading in full (AvBodyTrackingPlugin.swift, 2027-01-02): see native-av-preview.ts. */
+    cameraTiltDetail?: Record<string, number>;
     visionFailureCount?: number;
     thermalState?: string;
     lowPowerModeEnabled?: boolean;
@@ -830,6 +832,8 @@ export type TrackingDiagnostics = {
       feetSpotAnkleDepthM?: number | null;
       feetSpotCellsUsed?: number | null;
       sceneGrid?: { cols: number; rows: number; depthsM: number[]; tanHalfAcross: number; tanHalfDown: number; frames: number } | null;
+      /** LiDAR's own floor beside the phone's level reading (lidar-level-check.ts). Recorded only. */
+      levelCheck?: import("./lidar-level-check").LidarLevelCheck | null;
       /** This take's floor scan beside the take before it (lidar-take-to-take.ts). Recorded only. */
       previousTake?: { cameraHeightM: number; secondsAgo: number; lensHeightOverPrevious: number } | null;
       /** A second look at the floor at this take's Record, beside the first: recorded, never voting. */
@@ -1266,6 +1270,8 @@ export function buildTrackingDiagnostics(args: {
     cameraPitchDeg?: number;
     cameraRollDeg?: number;
     cameraTiltSamples?: number;
+    /** The level reading in full (AvBodyTrackingPlugin.swift, 2027-01-02): see native-av-preview.ts. */
+    cameraTiltDetail?: Record<string, number>;
     visionFailureCount?: number;
     thermalState?: string;
     lowPowerModeEnabled?: boolean;

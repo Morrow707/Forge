@@ -10797,6 +10797,8 @@ export const trackingDiagnosticsSchema = z.object({
       cameraPitchDeg: z.number().optional(),
       cameraRollDeg: z.number().optional(),
       cameraTiltSamples: z.number().optional(),
+      // The level reading in full: gravity's middle vector, the tilt's range, the raw accelerometer's tilt.
+      cameraTiltDetail: z.record(z.string(), z.number()).optional(),
       // Analysis-time device/pipeline conditions -- see AvBodyTrackingPlugin.swift's own
       // comments on why each is worth reading. Optional for the same reason as
       // assetDurationSeconds above: persisted diagnostics from before these fields existed
@@ -11719,6 +11721,24 @@ export const trackingDiagnosticsSchema = z.object({
           feetSpotFloorDepthM: z.number().optional().nullable(),
           feetSpotAnkleDepthM: z.number().optional().nullable(),
           feetSpotCellsUsed: z.number().optional().nullable(),
+          // LiDAR's own floor beside the phone's level reading (client lidar-level-check.ts). Recorded only.
+          levelCheck: z
+            .object({
+              pitchDeg: z.number(),
+              rollDeg: z.number(),
+              lensHeightM: z.number(),
+              cellsOnFloor: z.number(),
+              cellShare: z.number(),
+              residual: z.number(),
+              sensorPitchDeg: z.number().nullable(),
+              sensorRollDeg: z.number().nullable(),
+              pitchDifferenceDeg: z.number().nullable(),
+              rollDifferenceDeg: z.number().nullable(),
+              floorIsClear: z.boolean(),
+              agrees: z.boolean().nullable(),
+            })
+            .optional()
+            .nullable(),
           sceneGrid: z
             .object({
               cols: z.number(),
