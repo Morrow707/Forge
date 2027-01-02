@@ -107,6 +107,41 @@ describe("the floor against the phone's level reading", () => {
   });
 });
 
+describe("the sensor's offset along the screen axis", () => {
+  const offsetsOf = (day: string) =>
+    takesOf(day)
+      .map(checkOf)
+      .filter((check) => check?.floorIsClear)
+      .map((check) => check?.sensorOffsetAlongScreenAxisG ?? Number.NaN);
+
+  it("is null with no clear floor or no sensor reading", () => {
+    const picture = pictureOf(1.45, 6, 4);
+    expect(lidarLevelCheck({ scene: picture, cameraPitchDeg: null, cameraRollDeg: null })?.sensorOffsetAlongScreenAxisG).toBeNull();
+  });
+
+  it("is about 0 when the sensor says what the floor says", () => {
+    const picture = pictureOf(1.45, 6, 4);
+    const floor = lidarFloorLevel(picture);
+    const check = lidarLevelCheck({ scene: picture, cameraPitchDeg: floor?.pitchDeg, cameraRollDeg: floor?.rollDeg });
+    expect(Math.abs(check?.sensorOffsetAlongScreenAxisG ?? 9)).toBeLessThan(0.01);
+  });
+
+  it("2026-12-22: under 0.05 g on all twenty takes", () => {
+    const offsets = offsetsOf("22");
+    expect(offsets).toHaveLength(20);
+    offsets.forEach((offset) => expect(Math.abs(offset)).toBeLessThan(0.05));
+  });
+
+  it("2026-12-28 and 12-29: one offset of about half a g on 25 of 31 takes, at two camera angles", () => {
+    const offsets = [...offsetsOf("28"), ...offsetsOf("29")];
+    expect(offsets).toHaveLength(31);
+    // Every take is far past a sound reading.
+    offsets.forEach((offset) => expect(offset).toBeGreaterThan(0.25));
+    const atHalfAG = offsets.filter((offset) => offset >= 0.48 && offset <= 0.54);
+    expect(atHalfAG.length).toBe(25);
+  });
+});
+
 describe("the record", () => {
   it("is on the take's LiDAR block and survives the save", () => {
     const picture = pictureOf(1.45, 6, 4);

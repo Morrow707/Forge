@@ -79,7 +79,44 @@ export type LidarLevelCheck = LidarFloorLevel & {
   floorIsClear: boolean;
   /** Null when there is nothing to compare; false when a clear floor sits past the line. */
   agrees: boolean | null;
+  /**
+   * The extra pull, in g, the phone's motion sensor would need along its screen axis (out of
+   * the screen) for its reading to come from the floor's tilt. About 0 on a sound reading.
+   * 2026-12-28 and 12-29: 0.49 to 0.53 on 25 of 31 takes at two different camera angles, which
+   * is one fixed offset in the phone's sensor and not a tilt of the phone. Null when the floor
+   * is not clear or the sensor gave no reading.
+   */
+  sensorOffsetAlongScreenAxisG: number | null;
 };
+
+/**
+ * Gravity as the phone's motion sensor reports it, in the phone's own frame, from a pitch and a
+ * roll: x right, y up the screen, z out of the screen. The phone's pitch is -asin(z) and its
+ * roll atan2(x, -y), so this is those two undone.
+ */
+function gravityInPhoneFrame(pitchDeg: number, rollDeg: number): [number, number, number] {
+  const pitch = (pitchDeg * Math.PI) / 180;
+  const roll = (rollDeg * Math.PI) / 180;
+  return [Math.sin(roll) * Math.cos(pitch), -Math.cos(roll) * Math.cos(pitch), -Math.sin(pitch)];
+}
+
+/**
+ * What has to be added along the screen axis to the floor's gravity to get the sensor's
+ * direction. The sensor's reading is a direction only, so its length is taken from the two axes
+ * an offset along the screen axis leaves alone.
+ */
+export function sensorOffsetAlongScreenAxis(
+  floor: { pitchDeg: number; rollDeg: number },
+  sensor: { pitchDeg: number; rollDeg: number },
+): number | null {
+  const truth = gravityInPhoneFrame(floor.pitchDeg, floor.rollDeg);
+  const read = gravityInPhoneFrame(sensor.pitchDeg, sensor.rollDeg);
+  const inScreenPlane = read[0] * read[0] + read[1] * read[1];
+  if (inScreenPlane < 1e-6) return null;
+  const length = (truth[0] * read[0] + truth[1] * read[1]) / inScreenPlane;
+  if (!Number.isFinite(length) || length <= 0) return null;
+  return Math.round((length * read[2] - truth[2]) * 1000) / 1000;
+}
 
 function round(value: number): number {
   return Math.round(value * ROUND_TO) / ROUND_TO;
@@ -233,5 +270,9 @@ export function lidarLevelCheck(input: {
     rollDifferenceDeg,
     floorIsClear,
     agrees: comparable ? Math.abs(pitchDifferenceDeg) <= LEVEL_AGREES_WITHIN_DEG : null,
+    sensorOffsetAlongScreenAxisG:
+      floorIsClear && sensorPitchDeg != null
+        ? sensorOffsetAlongScreenAxis(floor, { pitchDeg: sensorPitchDeg, rollDeg: sensorRollDeg ?? 0 })
+        : null,
   };
 }

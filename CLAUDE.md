@@ -10161,3 +10161,11 @@ knows Smith Machine, Safety Squat Bar, Flywheel, GHD, Stability Ball, Slider, Hu
   new phone code for `recording.cameraTiltDetail`). It carries the level check and everything in 1035 and 1036. Not
   run on a phone. On the first take read `calibration.lidarFloor.levelCheck` and `recording.cameraTiltDetail`. Read
   the run list for anything newer.
+- **2027-01-02, LATER: THE WRONG LEVEL READING FITS ONE FIXED OFFSET IN THE PHONE'S MOTION SENSOR.** Scott: "Nothing changed" (phone,
+  case, mount). The level reading's code is identical in the 12-22 and 12-28 builds, iOS is 27.2.1 on every take since 11-30, the lens
+  is the same. On 25 of 31 takes of 12-28 and 12-29, at two camera angles, the phone's reading equals the floor's gravity plus one
+  offset of 0.48 to 0.54 g along the screen axis (12-22: 0.00 to 0.04 on all twenty). That points at the phone's sensor, not the app;
+  it is not proven until a take records the raw reading (`recording.cameraTiltDetail`, build 1037). Every take now records
+  `lidarFloor.levelCheck.sensorOffsetAlongScreenAxisG` (`sensorOffsetAlongScreenAxis` in lidar-level-check.ts, records only). Quick
+  check with no filming: phone flat on a table, Measure app, Level, should read 0. The squat and RDL are already protected from this
+  (depth at the feet, round forty-six). No camera number moved. Client only; rides the next build.

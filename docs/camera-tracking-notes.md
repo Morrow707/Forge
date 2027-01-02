@@ -35,10 +35,17 @@ Scott: "can lidar not tell depth because lidar can't tell if we're level?" No ta
 - The sample counts are normal (78 to 189 per take at 5 a second), so it is not a short reading.
 - `recording.cameraTiltDetail` (new, phone code, not compiled or run on a phone when written): the middle gravity vector, the tilt's
   lowest, highest, first and last value, and the tilt from the RAW accelerometer, which uses no gyroscope.
-- NO FIX: why the sensor read 28 to 30 degrees off from 12-28 on. Tried: the gravity code (unchanged since before 12-22), the sample
-  counts, a sign flip (does not fit: 12-28 is -21 against +7), a fixed offset (28 to 30 on most takes, 15 to 23 on five). Measurement:
-  the 12-22 takes agree within 2.2 degrees on the same code. Next take must record: `recording.cameraTiltDetail`, so the raw
-  accelerometer's tilt can be held against the fused one and against the floor.
+- NO FIX: why the sensor read 28 to 30 degrees off from 12-28 on. Scott: nothing about the phone, case or mount changed. Tried, all on
+  2027-01-02: the phone code between the 12-22 build and the 12-28 build (the level reading's lines are identical; the only phone-code
+  change is the sideways video screens, which do not touch the motion sensor); the iOS version recorded on every take (27.2.1 from 11-30
+  through 12-29); the lens (1x on 12-18 through 12-29). Measured: the reading on 25 of 31 takes with a clear floor, at two camera angles
+  (squat spot 7 degrees down, bench spot 13 to 27 down), is the floor's gravity plus ONE fixed offset of 0.48 to 0.54 g along the
+  phone's screen axis; the other six read 0.26 to 0.48; all twenty 12-22 takes read 0.00 to 0.04. One fixed offset in the phone's own
+  frame is what a fault in the phone's motion sensor looks like; a tilted phone or a changed mount would not give the same offset at
+  two angles. Not proven from here: the stored takes hold only the fused direction, not the raw sensor. Recorded on every take now:
+  `lidarFloor.levelCheck.sensorOffsetAlongScreenAxisG`. The next take (build 1037 or later) has to record
+  `recording.cameraTiltDetail`: a still phone's raw reading is 1.00 g long; with this offset it is about 1.06 at the squat spot.
+  Scott's 30-second check with no filming: phone flat on a table, Measure app, Level. It should read 0 degrees.
 - NO FIX: LiDAR taking its tilt and lens height from its own floor. Tried: worked out by hand for 12-28 squat set 1 (floor lens height
   1.56m, tilt 6.6 down, ankle 21.6 degrees below the lens axis) it gives about 2.9m where the depth at the feet read 2.82 and the
   sets that read right need about 2.8. Measurement: on 12-22, where the sensor is right, the floor fit still reads the lens 3% higher

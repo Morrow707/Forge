@@ -11736,6 +11736,7 @@ export const trackingDiagnosticsSchema = z.object({
               rollDifferenceDeg: z.number().nullable(),
               floorIsClear: z.boolean(),
               agrees: z.boolean().nullable(),
+              sensorOffsetAlongScreenAxisG: z.number().nullable().optional(),
             })
             .optional()
             .nullable(),
