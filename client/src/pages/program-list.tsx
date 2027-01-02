@@ -41,10 +41,14 @@ import {
   Search,
   Heart,
   Shuffle,
+  FileUp,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { orderProgramsForLibrary } from "@/lib/library-program-order";
 import { ProgramPhotoImportDialog } from "@/components/program-photo-import-dialog";
+import { ProgramImportDialog } from "@/components/program-import-dialog";
+import { programPayloadFromImport } from "@/lib/imported-program-payload";
+import type { BuilderDay } from "@/lib/program-import-to-builder";
 import { SelfSeasonAssignDialog } from "@/components/self-season-assign-dialog";
 import { ReadFailed } from "@/components/read-failed";
 import { useT } from "@/i18n";
@@ -220,6 +224,12 @@ export function ProgramListPage({
   const [deleteTarget, setDeleteTarget] = useState<ProgramSummary | null>(null);
   const [aiDialogOpen, setAiDialogOpen] = useState(false);
   const [photoImportOpen, setPhotoImportOpen] = useState(false);
+  const [fileImportOpen, setFileImportOpen] = useState(false);
+  // Each program of a several-file import is saved the moment the reader accepts it.
+  async function saveImportedProgram(days: BuilderDay[], name: string | null) {
+    await apiRequest("POST", `${apiBase}/programs`, programPayloadFromImport(name ?? "", days));
+    qc.invalidateQueries({ queryKey: [`${apiBase}/programs`] });
+  }
   const [aiPrompt, setAiPrompt] = useState("");
   // Only meaningful for the coach ("build for a roster athlete") case --
   // admin/Free Agent self-service always builds for themselves (see
@@ -441,6 +451,12 @@ export function ProgramListPage({
             <Button size="sm" variant="outline" onClick={() => setPhotoImportOpen(true)}>
               <Camera className="h-3.5 w-3.5" />
               {t("Import Photo")}
+            </Button>
+          )}
+          {showAiAssist && (
+            <Button size="sm" variant="outline" onClick={() => setFileImportOpen(true)} data-testid="button-import-files">
+              <FileUp className="h-3.5 w-3.5" />
+              {t("Import Files")}
             </Button>
           )}
           {pickerHref && (
@@ -772,6 +788,16 @@ export function ProgramListPage({
           onOpenChange={setPhotoImportOpen}
           apiBase={apiBase}
           routeBase={routeBase}
+        />
+      )}
+
+      {showAiAssist && (
+        <ProgramImportDialog
+          open={fileImportOpen}
+          onOpenChange={setFileImportOpen}
+          apiBase={apiBase}
+          mode="programs"
+          onApply={saveImportedProgram}
         />
       )}
 

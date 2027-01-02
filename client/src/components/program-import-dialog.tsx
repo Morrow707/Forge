@@ -29,9 +29,11 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
+import { Input } from "@/components/ui/input";
 import { ExercisePickerDialog } from "@/components/exercise-picker-dialog";
 import { apiRequest, ApiError } from "@/lib/queryClient";
 import { downscalePhotoFile } from "@/lib/photo-capture";
+import { programNameFromFile } from "@/lib/imported-program-payload";
 import {
   draftToBuilderDays,
   initialDecisions,
@@ -45,7 +47,13 @@ import type { Exercise } from "@shared/schema";
 import { toast } from "sonner";
 import { useT } from "@/i18n";
 
-type ServerDraft = ImportDraft & { sourceNotice: string | null; library: LibraryExercise[] };
+type ServerDraft = ImportDraft & { sourceNotice: string | null; library: LibraryExercise[]; fileNames?: string[] };
+type UnreadFile = { fileName: string; message: string };
+type ReadResult = { drafts: ServerDraft[]; unread: UnreadFile[] };
+/** How several files are read: pages of one program, or a program each. */
+type ReadAs = "one" | "each";
+/** The most files one import takes; the server holds the same number (MAX_IMPORT_FILES). */
+const MAX_FILES = 12;
 
 const ACCEPT = ".xlsx,.csv,.txt,.pdf,image/*,application/pdf,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
 
@@ -82,15 +90,32 @@ export function ProgramImportDialog({
   onOpenChange,
   apiBase,
   onApply,
+  mode = "pages",
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   apiBase: string;
-  onApply: (days: BuilderDay[], name: string | null) => void;
+  /** What happens to a draft the reader accepted. May save (and so take a moment, or fail). */
+  onApply: (days: BuilderDay[], name: string | null) => void | Promise<void>;
+  /**
+   * "pages" (the builder): every file chosen is a page of ONE program, which goes into the builder.
+   * "programs" (the Programs list): each file can be its own program; each is looked over and
+   * saved in turn, and a name is always given.
+   */
+  mode?: "pages" | "programs";
 }) {
   const t = useT();
   const qc = useQueryClient();
-  const [draft, setDraft] = useState<ServerDraft | null>(null);
+  // Every draft of this import, and which one is on screen. One file, or pages of one program, is
+  // a queue of one.
+  const [queue, setQueue] = useState<ServerDraft[]>([]);
+  const [at, setAt] = useState(0);
+  const draft: ServerDraft | null = queue[at] ?? null;
+  const [unread, setUnread] = useState<UnreadFile[]>([]);
+  const [readAs, setReadAs] = useState<ReadAs>(mode === "programs" ? "each" : "one");
+  const [programName, setProgramName] = useState("");
+  const [applying, setApplying] = useState(false);
+  const [applied, setApplied] = useState(0);
   const { room } = useEquipmentRoom();
   const [decisions, setDecisions] = useState<Map<string, RowDecision>>(new Map());
   const [error, setError] = useState<{ message: string; paywall: boolean } | null>(null);
@@ -99,24 +124,38 @@ export function ProgramImportDialog({
   // A Free Agent cannot add to the library; a coach or an admin can create a missing exercise.
   const canCreate = apiBase !== "/api/athlete";
 
-  function reset() {
-    setDraft(null);
-    setDecisions(new Map());
-    setError(null);
+  const fallbackName = (d: ServerDraft) => d.name ?? programNameFromFile(d.fileNames?.[0] ?? "");
+
+  function show(drafts: ServerDraft[], index: number) {
+    const next = drafts[index];
+    setQueue(drafts);
+    setAt(index);
+    setDecisions(next ? initialDecisions(next) : new Map());
+    setProgramName(next ? fallbackName(next) : "");
     setUseName(true);
   }
 
+  function reset() {
+    show([], 0);
+    setUnread([]);
+    setError(null);
+    setApplied(0);
+  }
+
   const readMutation = useMutation({
-    mutationFn: async (file: File) => {
+    mutationFn: async (files: File[]) => {
       const form = new FormData();
-      form.append("file", await fileForUpload(file), file.name);
+      const ready = await Promise.all(files.map(fileForUpload));
+      ready.forEach((blob, i) => form.append("files", blob, files[i].name));
+      form.append("as", readAs);
       const res = await apiRequest("POST", `${apiBase}/programs/import-draft`, form);
-      return (await res.json()) as ServerDraft;
+      return (await res.json()) as ReadResult;
     },
     onMutate: () => setError(null),
     onSuccess: (result) => {
-      setDraft(result);
-      setDecisions(initialDecisions(result));
+      setUnread(result.unread);
+      setApplied(0);
+      show(result.drafts, 0);
     },
     onError: (err: unknown) => {
       const status = err instanceof ApiError ? err.status : 0;
@@ -152,13 +191,53 @@ export function ProgramImportDialog({
   const waiting = draft ? undecidedRows(draft, decisions).length : 0;
   const rowCount = draft ? draft.days.reduce((n, d) => n + d.exercises.length, 0) : 0;
 
-  function apply() {
+  const readyLabel = mode === "programs" ? t("Save this program") : t("Put this in the builder");
+  const applyLabel = waiting > 0
+    ? t.plural(waiting, "Choose an exercise for {count} row first", "Choose an exercise for {count} rows first")
+    : readyLabel;
+
+  function choose(list: FileList | null) {
+    const files = Array.from(list ?? []);
+    if (files.length === 0) return;
+    if (files.length > MAX_FILES) {
+      setError({ message: t("That is more than {count} files. Import them in smaller groups.", { count: MAX_FILES }), paywall: false });
+      return;
+    }
+    readMutation.mutate(files);
+  }
+
+  /** On to the next program of this import, or done when that was the last. */
+  function moveOn(savedOne: boolean) {
+    const savedSoFar = applied + (savedOne ? 1 : 0);
+    if (at + 1 < queue.length) {
+      setApplied(savedSoFar);
+      show(queue, at + 1);
+      return;
+    }
+    if (mode === "programs" && savedSoFar > 0) {
+      toast.success(t.plural(savedSoFar, "{count} program saved from your files.", "{count} programs saved from your files."));
+    }
+    reset();
+    onOpenChange(false);
+  }
+
+  async function apply() {
     if (!draft) return;
     const result = draftToBuilderDays(draft, decisions);
     if (!result.ok) return;
-    onApply(result.days, useName ? draft.name : null);
-    reset();
-    onOpenChange(false);
+    const builderName = useName ? draft.name : null;
+    const name = mode === "programs" ? programName.trim() : builderName;
+    setApplying(true);
+    try {
+      await onApply(result.days, name);
+    } catch (err: unknown) {
+      // The draft stays on screen: nothing the reader decided is lost to a failed save.
+      toast.error(err instanceof Error && err.message ? t(err.message) : t("Could not save program"));
+      return;
+    } finally {
+      setApplying(false);
+    }
+    moveOn(true);
   }
 
   return (
@@ -173,12 +252,33 @@ export function ProgramImportDialog({
         <DialogHeader>
           <DialogTitle>{t("Import a program")}</DialogTitle>
           <DialogDescription>
-            {t("Upload an Excel file, a CSV, a PDF or a photo of the program (a whiteboard or a printed sheet). Forge drafts it here for you to check. Nothing is saved until you press Save Program.")}
+            {mode === "programs"
+              ? t("Upload Excel files, CSVs, PDFs or photos of your programs, several at once if you like. Forge drafts each one here for you to check, and saves a program only when you press Save.")
+              : t("Upload an Excel file, a CSV, a PDF or a photo of the program (a whiteboard or a printed sheet). Forge drafts it here for you to check. Nothing is saved until you press Save Program.")}
           </DialogDescription>
         </DialogHeader>
 
         {!draft && (
           <div className="space-y-3">
+            {mode === "programs" && (
+              <div className="flex flex-wrap gap-2" role="radiogroup" aria-label={t("When you choose several files")}>
+                {(["each", "one"] as const).map((choice) => (
+                  <Button
+                    key={choice}
+                    type="button"
+                    size="sm"
+                    role="radio"
+                    aria-checked={readAs === choice}
+                    variant={readAs === choice ? "default" : "outline"}
+                    disabled={readMutation.isPending}
+                    onClick={() => setReadAs(choice)}
+                    data-testid={`button-import-as-${choice}`}
+                  >
+                    {choice === "each" ? t("Each file is its own program") : t("All files are pages of one program")}
+                  </Button>
+                ))}
+              </div>
+            )}
             <label
               className="flex cursor-pointer flex-col items-center gap-2 rounded-lg border border-dashed border-border px-4 py-10 text-center text-sm text-muted-foreground hover:bg-surface"
               data-testid="label-import-file"
@@ -186,26 +286,30 @@ export function ProgramImportDialog({
               {readMutation.isPending ? (
                 <>
                   <Loader2 className="h-6 w-6 animate-spin" />
-                  {t("Reading your program. A long one can take a minute.")}
+                  {t("Reading your files. A long program, or several files, can take a few minutes.")}
                 </>
               ) : (
                 <>
                   <FileUp className="h-6 w-6" />
-                  {t("Choose a file or take a photo")}
-                  <span className="text-xs">{t(".xlsx, .csv, .pdf, or a photo (up to 15 MB)")}</span>
+                  {t("Choose files or take a photo")}
+                  <span className="text-xs">{t(".xlsx, .csv, .pdf or photos. Up to {count} at once, 15 MB each.", { count: MAX_FILES })}</span>
+                  {mode === "pages" && (
+                    <span className="text-xs">{t("Several files are read as pages of one program, in the order you choose them.")}</span>
+                  )}
                 </>
               )}
               <input
                 type="file"
+                multiple
                 accept={ACCEPT}
                 className="sr-only"
                 disabled={readMutation.isPending}
                 data-testid="input-import-file"
                 onChange={(e) => {
-                  const file = e.target.files?.[0];
-                  // eslint-disable-next-line ts-patterns/no-param-reassign -- clearing the input so the same file can be chosen again after a refusal
+                  const chosen = e.target.files;
+                  choose(chosen);
+                  // eslint-disable-next-line ts-patterns/no-param-reassign -- clearing the input so the same files can be chosen again after a refusal
                   e.target.value = "";
-                  if (file) readMutation.mutate(file);
                 }}
               />
             </label>
@@ -227,6 +331,35 @@ export function ProgramImportDialog({
 
         {draft && (
           <div className="space-y-4">
+            {queue.length > 1 && (
+              <p className="text-sm font-medium" data-testid="text-import-position">
+                {t("Program {at} of {count}", { at: at + 1, count: queue.length })}
+                {draft.fileNames?.[0] ? ` · ${draft.fileNames[0]}` : ""}
+              </p>
+            )}
+            {unread.length > 0 && (
+              <div className="rounded-md border border-amber-400/50 bg-amber-400/5 p-3 text-sm" role="alert" data-testid="text-import-unread">
+                <p className="font-medium">{t.plural(unread.length, "{count} file was not read:", "{count} files were not read:")}</p>
+                <ul className="mt-1 list-disc pl-5">
+                  {unread.map((u) => (
+                    <li key={u.fileName}>
+                      {u.fileName}: {t(u.message)}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+            {mode === "programs" && (
+              <div className="space-y-1">
+                <Label htmlFor="import-program-name">{t("Program name")}</Label>
+                <Input
+                  id="import-program-name"
+                  value={programName}
+                  onChange={(e) => setProgramName(e.target.value)}
+                  data-testid="input-import-program-name"
+                />
+              </div>
+            )}
             {draft.sourceNotice && (
               <p className="rounded-md bg-amber-400/10 p-3 text-sm text-amber-500">{draft.sourceNotice}</p>
             )}
@@ -341,7 +474,7 @@ export function ProgramImportDialog({
               </div>
             )}
 
-            {draft.name && (
+            {mode === "pages" && draft.name && (
               <div className="flex items-center gap-2">
                 <Checkbox id="import-use-name" checked={useName} onCheckedChange={(v) => setUseName(v === true)} />
                 <Label htmlFor="import-use-name">{t("Name the program \"{name}\"", { name: draft.name })}</Label>
@@ -351,14 +484,24 @@ export function ProgramImportDialog({
         )}
 
         <DialogFooter className="gap-2">
-          {draft && (
-            <Button variant="outline" onClick={reset}>
-              {t("Choose another file")}
+          {draft && queue.length === 1 && (
+            <Button variant="outline" onClick={reset} disabled={applying}>
+              {t("Choose other files")}
+            </Button>
+          )}
+          {draft && queue.length > 1 && (
+            <Button variant="outline" onClick={() => moveOn(false)} disabled={applying} data-testid="button-import-skip">
+              {t("Skip this one")}
             </Button>
           )}
           {draft && (
-            <Button onClick={apply} disabled={waiting > 0} data-testid="button-import-apply">
-              {waiting > 0 ? t.plural(waiting, "Choose an exercise for {count} row first", "Choose an exercise for {count} rows first") : t("Put this in the builder")}
+            <Button
+              onClick={apply}
+              disabled={waiting > 0 || applying || (mode === "programs" && programName.trim() === "")}
+              data-testid="button-import-apply"
+            >
+              {applying && <Loader2 className="h-4 w-4 animate-spin" />}
+              {applyLabel}
             </Button>
           )}
         </DialogFooter>

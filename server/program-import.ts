@@ -30,6 +30,7 @@ import { aiEnabled, askClaudeFileStructured, askClaudeStructured } from "./ai";
 import { SpreadsheetReadError, gridToText, parseCsv, readXlsx } from "./spreadsheet-reader";
 import {
   buildImportDraft,
+  joinRawDrafts,
   type ImportDraft,
   type LibraryExercise,
   type RawImportDraft,
@@ -276,12 +277,19 @@ export type ImportResult =
 const NOTHING_FOUND =
   "Forge couldn't find a training program in that file. Check it is the right file; for a photo, try a closer, straighter shot in good light.";
 
-/** The whole import for one file and one reader's library. Returns a draft or a refusal sentence. */
-export async function draftProgramFromUpload(
-  buf: Buffer,
-  fileName: string,
-  library: LibraryExercise[],
-): Promise<ImportResult> {
+/** How many files one import takes (pages of one program, or one program each). */
+export const MAX_IMPORT_FILES = 12;
+/** Files are read a few at a time: a dozen at once is a dozen model calls and a dozen files in memory. */
+const FILES_READ_AT_ONCE = 3;
+
+type Refusal = { ok: false; status: number; message: string };
+type FileRead = { ok: true; raw: RawImportDraft; notice: string | null } | Refusal;
+
+const UNREADABLE =
+  "Forge couldn't read a program out of that file this time. Try again, or for a long program split it into smaller files.";
+
+/** One file to what the model reported in it. Nothing is matched to the library here. */
+async function readOneFile(buf: Buffer, fileName: string, names: string[]): Promise<FileRead> {
   let source: ImportSource;
   try {
     source = identifyUpload(buf, fileName);
@@ -289,30 +297,97 @@ export async function draftProgramFromUpload(
     if (err instanceof ImportFileError) return { ok: false, status: 422, message: err.sentence };
     throw err;
   }
-  if (!aiAvailable()) {
-    return { ok: false, status: 503, message: "Importing a program needs Forge's AI, which isn't set up on this server." };
-  }
-  const names = library.slice(0, MAX_LIBRARY_NAMES).map((ex) => ex.name);
   const raw = await importModel(source, names);
   const parsed = rawDraftSchema.safeParse(raw);
-  if (!parsed.success) {
-    return {
-      ok: false,
-      status: 422,
-      message: "Forge couldn't read a program out of that file this time. Try again, or for a long program split it into smaller files.",
-    };
-  }
-  const draft = buildImportDraft(parsed.data as RawImportDraft, library);
+  if (!parsed.success) return { ok: false, status: 422, message: UNREADABLE };
+  return { ok: true, raw: parsed.data as RawImportDraft, notice: source.kind === "text" ? source.notice : null };
+}
+
+type ReviewDraft = ImportDraft & { sourceNotice: string | null; library: LibraryExercise[] };
+
+/** A reading to the draft the review dialog shows, or null when it holds nothing at all. */
+function reviewDraft(raw: RawImportDraft, notice: string | null, library: LibraryExercise[]): ReviewDraft | null {
+  const draft = buildImportDraft(raw, library);
   const rowCount = draft.days.reduce((n, d) => n + d.exercises.length, 0);
-  if (rowCount === 0 && draft.notPlaced.length === 0) return { ok: false, status: 422, message: NOTHING_FOUND };
-  return {
-    ok: true,
-    draft: {
-      ...draft,
-      sourceNotice: source.kind === "text" ? source.notice : null,
-      // The library the rows were matched against, so the review dialog's picker offers the
-      // same exercises without a second request.
-      library,
-    },
-  };
+  if (rowCount === 0 && draft.notPlaced.length === 0) return null;
+  // The library the rows were matched against rides along, so the review dialog's picker offers
+  // the same exercises without a second request.
+  return { ...draft, sourceNotice: notice, library };
+}
+
+const AI_NOT_SET_UP: Refusal = {
+  ok: false,
+  status: 503,
+  message: "Importing a program needs Forge's AI, which isn't set up on this server.",
+};
+
+/** The whole import for one file and one reader's library. Returns a draft or a refusal sentence. */
+export async function draftProgramFromUpload(
+  buf: Buffer,
+  fileName: string,
+  library: LibraryExercise[],
+): Promise<ImportResult> {
+  // The file is judged before the AI is asked about, so a wrong file is told so on any server.
+  try {
+    identifyUpload(buf, fileName);
+  } catch (err) {
+    if (err instanceof ImportFileError) return { ok: false, status: 422, message: err.sentence };
+    throw err;
+  }
+  if (!aiAvailable()) return AI_NOT_SET_UP;
+  const read = await readOneFile(buf, fileName, library.slice(0, MAX_LIBRARY_NAMES).map((ex) => ex.name));
+  if (!read.ok) return read;
+  const draft = reviewDraft(read.raw, read.notice, library);
+  return draft ? { ok: true, draft } : { ok: false, status: 422, message: NOTHING_FOUND };
+}
+
+export type NamedUpload = { buffer: Buffer; name: string };
+/** A file that gave no draft, with the sentence that says why. Never dropped without a word. */
+export type UnreadFile = { fileName: string; message: string };
+export type ImportedFilesDraft = ReviewDraft & { fileNames: string[] };
+export type ImportManyResult =
+  | { ok: true; drafts: ImportedFilesDraft[]; unread: UnreadFile[] }
+  | Refusal;
+
+async function readInTurn(files: readonly NamedUpload[], names: string[]): Promise<FileRead[]> {
+  const groups = Array.from({ length: Math.ceil(files.length / FILES_READ_AT_ONCE) }, (_, g) =>
+    files.slice(g * FILES_READ_AT_ONCE, (g + 1) * FILES_READ_AT_ONCE),
+  );
+  return groups.reduce<Promise<FileRead[]>>(async (soFar, group) => {
+    const done = await soFar;
+    const reads = await Promise.all(group.map((f) => readOneFile(f.buffer, f.name, names)));
+    return [...done, ...reads];
+  }, Promise.resolve([]));
+}
+
+/**
+ * SEVERAL FILES IN ONE IMPORT (2027-01-02). `as: "one"` treats the files as pages of ONE program,
+ * joined in the order they were chosen (joinRawDrafts); `as: "each"` makes one draft per file.
+ * A file that could not be read is named in `unread` with its reason while the others go ahead;
+ * the import is refused only when no file gave anything.
+ */
+export async function draftProgramsFromUploads(
+  files: readonly NamedUpload[],
+  library: LibraryExercise[],
+  as: "one" | "each",
+): Promise<ImportManyResult> {
+  if (!aiAvailable()) return AI_NOT_SET_UP;
+  const reads = await readInTurn(files, library.slice(0, MAX_LIBRARY_NAMES).map((ex) => ex.name));
+  const failed: UnreadFile[] = reads.flatMap((r, i) => (r.ok ? [] : [{ fileName: files[i].name, message: r.message }]));
+  const good = reads.flatMap((r, i) => (r.ok ? [{ read: r, fileName: files[i].name }] : []));
+  const firstRefusal = reads.find((r): r is Refusal => !r.ok);
+  if (good.length === 0) return firstRefusal ?? { ok: false, status: 422, message: NOTHING_FOUND };
+
+  if (as === "one") {
+    const notices = good.flatMap((g) => (g.read.notice ? [g.read.notice] : []));
+    const draft = reviewDraft(joinRawDrafts(good.map((g) => g.read.raw)), notices.length > 0 ? notices.join(" ") : null, library);
+    if (!draft) return { ok: false, status: 422, message: NOTHING_FOUND };
+    return { ok: true, drafts: [{ ...draft, fileNames: good.map((g) => g.fileName) }], unread: failed };
+  }
+
+  const built = good.map((g) => ({ fileName: g.fileName, draft: reviewDraft(g.read.raw, g.read.notice, library) }));
+  const drafts = built.flatMap((b) => (b.draft ? [{ ...b.draft, fileNames: [b.fileName] }] : []));
+  const empty: UnreadFile[] = built.flatMap((b) => (b.draft ? [] : [{ fileName: b.fileName, message: NOTHING_FOUND }]));
+  if (drafts.length === 0) return { ok: false, status: 422, message: NOTHING_FOUND };
+  return { ok: true, drafts, unread: [...failed, ...empty] };
 }

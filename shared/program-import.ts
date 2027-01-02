@@ -184,20 +184,65 @@ function dayTitle(day: RawImportedDay, index: number): string {
   return date && !base.includes(date) ? `${base} (${date})` : base;
 }
 
+type PlacedDay = { day: RawImportedDay; at: number };
+
+/** The source's own order: its numbering first, then a date, then the order it was reported in. */
+function bySourceOrder(a: PlacedDay, b: PlacedDay): number {
+  const ao = typeof a.day.order === "number" ? a.day.order : null;
+  const bo = typeof b.day.order === "number" ? b.day.order : null;
+  if (ao != null && bo != null && ao !== bo) return ao - bo;
+  const ad = cleanText(a.day.date);
+  const bd = cleanText(b.day.date);
+  if (ad && bd && ad !== bd) return ad < bd ? -1 : 1;
+  return a.at - b.at;
+}
+
+const inSourceOrder = (days: readonly RawImportedDay[]): RawImportedDay[] =>
+  days.map((day, at) => ({ day, at })).sort(bySourceOrder).map(({ day }) => day);
+
+const sameLabel = (a: RawImportedDay, b: RawImportedDay): boolean => {
+  const la = cleanText(a.label)?.toLowerCase();
+  const lb = cleanText(b.label)?.toLowerCase();
+  return la != null && la === lb;
+};
+
+/**
+ * SEVERAL FILES THAT ARE PAGES OF ONE PROGRAM (2027-01-02). Each file is read on its own; this puts
+ * the readings together in the order the files were chosen.
+ *
+ *  - Inside a file the days keep the source's own order; across files the FILE order wins, so a
+ *    second page that numbers its days from 1 again still comes after the first page.
+ *  - A page that opens with the day the page before it ended on (the same label, written on both)
+ *    continues that day: its rows are added to it and no second day is made.
+ *  - The name is the first one any page gave. Every note and every unplaced line is kept.
+ */
+export function joinRawDrafts(pages: readonly RawImportDraft[]): RawImportDraft {
+  const days = pages.reduce<RawImportedDay[]>((joined, page) => {
+    const [first, ...rest] = inSourceOrder(page.days);
+    if (!first) return joined;
+    const last = joined[joined.length - 1];
+    if (!last || !sameLabel(last, first)) return [...joined, first, ...rest];
+    const continued: RawImportedDay = {
+      ...last,
+      isRestDay: last.isRestDay === true && first.isRestDay === true,
+      exercises: [...(last.exercises ?? []), ...(first.exercises ?? [])],
+    };
+    return [...joined.slice(0, -1), continued, ...rest];
+  }, []);
+  const notes = Array.from(new Set(pages.map((p) => cleanText(p.note)).filter((n): n is string => n != null)));
+  return {
+    name: pages.map((p) => cleanText(p.name)).find((n) => n != null) ?? null,
+    note: notes.length > 0 ? notes.join(" ") : null,
+    // The file order is the order now: numbered from 1 so buildImportDraft keeps it.
+    days: days.map((day, i) => ({ ...day, order: i + 1 })),
+    notPlaced: pages.flatMap((p) => p.notPlaced ?? []),
+  };
+}
+
 /** The model's report to the review draft. Days keep the source's order (its own numbering
  * first, then a date, then the order they were reported in). */
 export function buildImportDraft(raw: RawImportDraft, library: readonly LibraryExercise[]): ImportDraft {
-  const ordered = raw.days
-    .map((day, at) => ({ day, at }))
-    .sort((a, b) => {
-      const ao = typeof a.day.order === "number" ? a.day.order : null;
-      const bo = typeof b.day.order === "number" ? b.day.order : null;
-      if (ao != null && bo != null && ao !== bo) return ao - bo;
-      const ad = cleanText(a.day.date);
-      const bd = cleanText(b.day.date);
-      if (ad && bd && ad !== bd) return ad < bd ? -1 : 1;
-      return a.at - b.at;
-    });
+  const ordered = raw.days.map((day, at) => ({ day, at })).sort(bySourceOrder);
 
   let flaggedCount = 0;
   const days: ImportedDay[] = ordered.map(({ day }, i) => {

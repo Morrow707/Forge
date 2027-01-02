@@ -90,14 +90,19 @@ const built = existsSync(join(DIST, "index.html"));
 // (about 450 bytes; the page itself is a lazy chunk and none of its rules are in this file) and
 // the 18 sport-family entries added to PUBLIC_SPORTS, about 1.1 kB, which the home page links (the sport
 // families added the same day). Today's own change adds 4 bytes.
-const EAGER_BUDGET_BYTES = 596 * 1024;
+// RAISED 2027-01-02, raw 596 -> 597 kB (measured 610,582 bytes, +454): the /coach/history-uploads
+// route in App.tsx and three more lazy chunk file names in the entry's list (history-uploads,
+// weekly-goal-card, whole-team-buttons). The pages and cards themselves are lazy chunks; checked by
+// searching the built entry for their words.
+const EAGER_BUDGET_BYTES = 597 * 1024;
 // Gzip 179 -> 180 kB with the same change (measured 183,403 bytes gzipped, 107 over the old line).
 // RAISED 2026-12-23 later, gzip 180 -> 181 kB (measured 184,356 bytes gzipped, 36 over the old
 // line; raw is inside its own): the Forge reference library's admin page adds one route, one
 // lazy import and one nav entry to the router and the shell, on top of the sport list's 76 names,
 // which the signup page (eager, a public route) reads. The library page itself, the compare
 // screen's new speed slider, frame wheel, matching and angle readout are all in lazy chunks.
-const EAGER_BUDGET_GZIP_BYTES = 181 * 1024;
+// RAISED 2027-01-02, 181 -> 182 kB gzipped (measured 185,378 bytes, 34 over): the same route and three chunk names as above.
+const EAGER_BUDGET_GZIP_BYTES = 182 * 1024;
 
 /** Chunks that must never be on the first paint, and what each one is. */
 const MUST_BE_LAZY: Array<[string, string]> = [

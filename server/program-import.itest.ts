@@ -135,4 +135,68 @@ describe("importing a program", () => {
     const signedOut = await upload(server.baseUrl, "", "/api/coach/programs/import-draft", XLSX, "week.xlsx", "application/octet-stream");
     expect(signedOut.status).toBe(401);
   });
+
+  // SEVERAL FILES IN ONE IMPORT (2027-01-02).
+  async function uploadSeveral(cookie: string, files: Array<{ body: Buffer; name: string }>, as?: "one" | "each") {
+    const form = new FormData();
+    files.forEach((f) => form.append("files", new Blob([new Uint8Array(f.body)], { type: "application/octet-stream" }), f.name));
+    if (as) form.append("as", as);
+    const res = await fetch(`${server.baseUrl}/api/coach/programs/import-draft`, { method: "POST", headers: { cookie }, body: form });
+    return { status: res.status, body: (await res.json()) as any }; // eslint-disable-line ts-patterns/no-explicit-any -- asserted field by field
+  }
+  const csv = (text: string) => Buffer.from(text, "utf8");
+  const PAGE_ONE = { body: csv("Day,Exercise,Sets,Reps\nMonday,Back Squat,5,5\n"), name: "page-1.csv" };
+  const PAGE_TWO = { body: csv("Day,Exercise,Sets,Reps\nMonday,Pull-Up,3,8\nWednesday,Deadlift,3,3\n"), name: "page-2.csv" };
+  const NOT_A_PROGRAM = { body: Buffer.from([0, 1, 2, 3, 0, 255, 254, 0, 7, 0]), name: "scan.bin" };
+
+  /** A reader that answers from the file's own text, so each file gives a different reading. */
+  function readByContent() {
+    setProgramImportModelForTests(async (source) => {
+      const text = source.kind === "text" ? source.text : "";
+      const second = text.includes("Pull-Up");
+      return second
+        ? { days: [{ label: "Monday", order: 1, exercises: [{ nameAsWritten: "Pull-Up", sets: 3, reps: "8" }] }, { label: "Wednesday", order: 2, exercises: [{ nameAsWritten: "Deadlift", sets: 3, reps: "3" }] }] }
+        : { name: "Fall Block", days: [{ label: "Monday", order: 1, exercises: [{ nameAsWritten: "Back Squat", sets: 5, reps: "5" }] }] };
+    });
+  }
+
+  it("several files are pages of ONE program by default, in the order chosen, and a page continues the day before it", async () => {
+    const coach = await makeLoginableUser({ role: "coach" });
+    await Promise.all(["Back Squat", "Pull-Up", "Deadlift"].map((name) => makeExercise(coach.id, { name })));
+    readByContent();
+    const res = await uploadSeveral(await cookieFor(server.baseUrl, coach.email), [PAGE_ONE, PAGE_TWO]);
+    expect(res.status).toBe(200);
+    expect(res.body.unread).toEqual([]);
+    expect(res.body.drafts).toHaveLength(1);
+    const [draft] = res.body.drafts;
+    expect(draft.name).toBe("Fall Block");
+    expect(draft.fileNames).toEqual(["page-1.csv", "page-2.csv"]);
+    expect(draft.days.map((d: any) => d.title)).toEqual(["Monday", "Wednesday"]); // eslint-disable-line ts-patterns/no-explicit-any -- response body
+    expect(draft.days[0].exercises.map((e: any) => e.nameAsWritten)).toEqual(["Back Squat", "Pull-Up"]); // eslint-disable-line ts-patterns/no-explicit-any -- response body
+    expect((await db.select({ n: count() }).from(programs))[0].n).toBe(0);
+  });
+
+  it("with 'each', every file is its own draft, and a file that cannot be read is named while the others go ahead", async () => {
+    const coach = await makeLoginableUser({ role: "coach" });
+    await Promise.all(["Back Squat", "Pull-Up", "Deadlift"].map((name) => makeExercise(coach.id, { name })));
+    readByContent();
+    const res = await uploadSeveral(await cookieFor(server.baseUrl, coach.email), [PAGE_ONE, NOT_A_PROGRAM, PAGE_TWO], "each");
+    expect(res.status).toBe(200);
+    expect(res.body.drafts.map((d: any) => d.fileNames)).toEqual([["page-1.csv"], ["page-2.csv"]]); // eslint-disable-line ts-patterns/no-explicit-any -- response body
+    expect(res.body.drafts[1].days.map((d: any) => d.title)).toEqual(["Monday", "Wednesday"]); // eslint-disable-line ts-patterns/no-explicit-any -- response body
+    expect(res.body.unread).toHaveLength(1);
+    expect(res.body.unread[0].fileName).toBe("scan.bin");
+    expect(res.body.unread[0].message.length).toBeGreaterThan(20);
+  });
+
+  it("is refused with a sentence when no file could be read, and when there are too many files", async () => {
+    const coach = await makeLoginableUser({ role: "coach" });
+    const cookie = await cookieFor(server.baseUrl, coach.email);
+    const none = await uploadSeveral(cookie, [NOT_A_PROGRAM, { ...NOT_A_PROGRAM, name: "scan-2.bin" }]);
+    expect(none.status).toBe(422);
+    expect(none.body.importRefused).toBe(true);
+    const tooMany = await uploadSeveral(cookie, Array.from({ length: 13 }, (_, i) => ({ ...PAGE_ONE, name: `p${i}.csv` })));
+    expect(tooMany.status).toBe(400);
+    expect(tooMany.body.message).toContain("12 files");
+  });
 });

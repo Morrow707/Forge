@@ -1,6 +1,6 @@
 /* eslint-disable ts-patterns/no-magic-numbers -- ids and counts in fixtures */
 import { describe, expect, it } from "vitest";
-import { buildImportDraft, matchImportedExercise, type LibraryExercise } from "./program-import";
+import { buildImportDraft, joinRawDrafts, matchImportedExercise, type LibraryExercise } from "./program-import";
 
 const LIBRARY: LibraryExercise[] = [
   { id: 1, name: "Back Squat" },
@@ -126,5 +126,39 @@ describe("buildImportDraft", () => {
     expect(draft.name).toBe("Fall Block");
     expect(draft.note).toBe("Row 9 was smudged.");
     expect(draft.notPlaced).toEqual(["Finisher??"]);
+  });
+});
+
+describe("joinRawDrafts: several files that are pages of one program", () => {
+  const row = (nameAsWritten: string) => ({ nameAsWritten, sets: 3, reps: "5" });
+
+  it("keeps the order the files were chosen in, even when a later page numbers its days from 1 again", () => {
+    const joined = joinRawDrafts([
+      { name: null, days: [{ label: "Tuesday", order: 2, exercises: [row("Bench Press")] }, { label: "Monday", order: 1, exercises: [row("Back Squat")] }] },
+      { name: "Fall Block", days: [{ label: "Thursday", order: 1, exercises: [row("Deadlift")] }] },
+    ]);
+    const draft = buildImportDraft(joined, []);
+    expect(draft.days.map((d) => d.title)).toEqual(["Monday", "Tuesday", "Thursday"]);
+    expect(draft.name).toBe("Fall Block");
+  });
+
+  it("a page that opens on the day the last page ended on continues that day", () => {
+    const joined = joinRawDrafts([
+      { days: [{ label: "Day 1", exercises: [row("Back Squat")] }, { label: "Day 2", exercises: [row("Bench Press")] }] },
+      { days: [{ label: "day 2 ", exercises: [row("Pull-Up")] }, { label: "Day 3", exercises: [row("Deadlift")] }] },
+    ]);
+    expect(joined.days.map((d) => d.label)).toEqual(["Day 1", "Day 2", "Day 3"]);
+    expect(joined.days[1].exercises?.map((e) => e.nameAsWritten)).toEqual(["Bench Press", "Pull-Up"]);
+  });
+
+  it("two unlabelled days are never folded together, and every note and unplaced line is kept", () => {
+    const joined = joinRawDrafts([
+      { note: "Blurry corner.", notPlaced: ["AMRAP?"], days: [{ exercises: [row("Back Squat")] }] },
+      { note: "Blurry corner.", notPlaced: ["see coach"], days: [{ exercises: [row("Deadlift")] }] },
+      { note: "Second sheet is handwritten.", days: [] },
+    ]);
+    expect(joined.days).toHaveLength(2);
+    expect(joined.note).toBe("Blurry corner. Second sheet is handwritten.");
+    expect(joined.notPlaced).toEqual(["AMRAP?", "see coach"]);
   });
 });

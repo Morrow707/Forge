@@ -10117,3 +10117,31 @@ knows Smith Machine, Safety Squat Bar, Flywheel, GHD, Stability Ball, Slider, Hu
   a scene LiDAR reading has its own kind and teaches nothing; steps: press height ruler 0.44, row depth 0.95.
   Standings: press 8.32% over 32 sets, row 7.77% over 61. Not kept: the fallback on a take that missed the count; the
   learned dumbbell size as a ruler (-16 to -71%). Four NO FIX lines on the board. Not run on a phone.
+- **2027-01-02: FIVE SMALL FEATURES AND THE MULTI-FILE PROGRAM IMPORT.** Scott: "finish all 7 and upload", then
+  "can they mass upload? Selecting multiples at once?" and "Build multi-file import".
+  (1) **"I missed a week"** in the AI coach chat, answered with no AI (`MISSED_WEEK` in
+  `shared/coach-chat-actions.ts`, `missedWeekAnswer` in `server/coach-chat-actions.ts`): one button per program
+  with missed days that posts the calendar's own skip-week; nothing moves before the tap.
+  (2) **End-of-program summary** (`shared/program-summary.ts`, `GET /api/my/calendar/finished-programs`,
+  `finished-program-card.tsx` above Start here): workouts logged, sets, up to three lifts first-to-last weight;
+  hand-logged numbers only; shown for 14 days after the last planned day, needs 4 workouts.
+  (3) **Whole team** buttons in both Assign dialogs (`whole-team-buttons.tsx`, `lib/assign-whole-team.ts`).
+  (4) **History Uploads page** `/coach/history-uploads` (`GET`/`DELETE /api/coach/history-import/uploads`),
+  linked from the roster's Import dialog; every staff upload, its athletes, sheets, and Remove.
+  (5) **Weekly goal** (`weekly_goals` table, its own because users is at its column limit;
+  `shared/weekly-goal.ts`, `/api/my/weekly-goal`, card on every Progress page): workouts a week, Monday to
+  Sunday, and weeks in a row.
+  (6) **Program import takes up to 12 files** (`MAX_IMPORT_FILES`, 15 MB each, 60 MB together). The route takes
+  `file` (one, what older builds send, same answer as before) or `files` plus `as`: `"one"` (default) reads the
+  files as pages of ONE program, joined in the order chosen (`joinRawDrafts` in `shared/program-import.ts`: a
+  page that opens on the day the last page ended on continues that day; file order beats a page's own
+  numbering); `"each"` gives a draft per file. Each file is its own model call, three at a time. A file that
+  cannot be read is named in `unread` with its reason and the others go ahead. In the builder the dialog is
+  pages-of-one. On the Programs list **Import Files** (`mode="programs"`) lets the coach choose each-its-own or
+  pages-of-one, steps through "Program 2 of 5" with a name box, Save this program / Skip this one, and saves
+  each accepted program at once (`lib/imported-program-payload.ts`, held to `programStructureSchema` by its
+  test). Tests: `shared/program-import.test.ts`, `imported-program-payload.test.ts`, three cases in
+  `program-import.itest.ts` (two mutations caught), `the-january-additions.itest.ts`. Watched in a browser at
+  390px and 1280px with a stand-in reader; the real AI has not read several files (no key here), and none of it
+  has run on a phone. NOT built: the lock-screen rest timer (needs a widget extension with its own App ID and
+  signing profile, which only Scott's Apple account can make).

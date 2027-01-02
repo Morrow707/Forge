@@ -84,7 +84,9 @@ export default function CoachHistoryUploads() {
                   </p>
                   <p className="text-xs text-muted-foreground">
                     {t("Added {date}", { date: t.date(parseISO(u.addedOn), DAY) })} · {u.sourceApp} · {t.plural(u.sets, "{count} set", "{count} sets")} ·{" "}
-                    {t("workouts from {from} to {to}", { from: t.date(parseISO(u.firstDate), DAY), to: t.date(parseISO(u.lastDate), DAY) })}
+                    {u.firstDate === u.lastDate
+                      ? t("workout on {date}", { date: t.date(parseISO(u.firstDate), DAY) })
+                      : t("workouts from {from} to {to}", { from: t.date(parseISO(u.firstDate), DAY), to: t.date(parseISO(u.lastDate), DAY) })}
                   </p>
                 </div>
                 <Button type="button" size="icon" variant="ghost" aria-label={t("Remove this upload")} disabled={remove.isPending} onClick={() => confirmRemove(u)} data-testid="history-upload-remove">

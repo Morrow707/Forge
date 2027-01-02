@@ -11,7 +11,7 @@ import type { Express, Request, RequestHandler, Response } from "express";
 import multer from "multer";
 import { requireRole } from "./auth";
 import { storage } from "./storage";
-import { MAX_IMPORT_BYTES, draftProgramFromUpload } from "./program-import";
+import { MAX_IMPORT_BYTES, MAX_IMPORT_FILES, draftProgramFromUpload, draftProgramsFromUploads } from "./program-import";
 import { roomForActor } from "./equipment-room";
 import { roomAllows } from "@shared/exercise-needs";
 import type { EquipmentRoom } from "@shared/equipment-profile";
@@ -27,20 +27,39 @@ function currentUser(req: Request) {
 
 const upload = multer({
   storage: multer.memoryStorage(),
-  limits: { fileSize: MAX_IMPORT_BYTES, files: 1 },
+  limits: { fileSize: MAX_IMPORT_BYTES, files: MAX_IMPORT_FILES },
 });
 
-/** Multer's own errors (too large, wrong field) as a sentence rather than the generic 500. */
+/** Every file of one import is held in memory while it is read, so the whole upload has a ceiling
+ * of its own on top of the per-file one. */
+const MAX_IMPORT_TOTAL_BYTES = 60 * 1024 * 1024;
+
+const RECEIVE_REFUSALS: Record<string, string> = {
+  LIMIT_FILE_SIZE: "One of those files is over 15 MB. For a photo, a normal phone picture is plenty; for a workbook, save just the program's sheet.",
+  LIMIT_FILE_COUNT: `That is more than ${MAX_IMPORT_FILES} files. Import them in smaller groups.`,
+  LIMIT_UNEXPECTED_FILE: `That is more than ${MAX_IMPORT_FILES} files. Import them in smaller groups.`,
+};
+
+/**
+ * Takes the upload in either shape: `file` (one file, what every build before 2027-01-02 sends)
+ * or `files` (several). Multer's own errors become a sentence rather than the generic 500.
+ */
 const receiveFile: RequestHandler = (req, res, next) => {
-  upload.single("file")(req, res, (err: unknown) => {
+  if (Number(req.headers["content-length"] ?? 0) > MAX_IMPORT_TOTAL_BYTES) {
+    res.status(400).json({ message: "Those files are over 60 MB together. Import them in smaller groups." });
+    return;
+  }
+  upload.fields([
+    { name: "file", maxCount: 1 },
+    { name: "files", maxCount: MAX_IMPORT_FILES },
+  ])(req, res, (err: unknown) => {
     if (!err) return next();
-    const code = (err as { code?: string }).code;
-    const message = code === "LIMIT_FILE_SIZE"
-      ? "That file is over 15 MB. For a photo, a normal phone picture is plenty; for a workbook, save just the program's sheet."
-      : "Forge couldn't receive that file. Choose it again and retry.";
-    res.status(400).json({ message });
+    const code = (err as { code?: string }).code ?? "";
+    res.status(400).json({ message: RECEIVE_REFUSALS[code] ?? "Forge couldn't receive that upload. Choose the files again and retry." });
   });
 };
+
+type ReceivedFiles = { file?: Express.Multer.File[]; files?: Express.Multer.File[] };
 
 function toLibrary(rows: Array<{ id: number; name: string; category?: string | null; muscleGroup?: string | null; equipment?: string | null; videoEligible?: boolean | null }>): LibraryExercise[] {
   return rows.map((r) => ({
@@ -57,14 +76,27 @@ type FullLibraryRow = Parameters<typeof toLibrary>[0][number] & WarmupCandidate;
 
 async function handleImport(req: Request, res: Response, rows: FullLibraryRow[]) {
   const library = toLibrary(rows);
-  const file = req.file;
-  if (!file) return res.status(400).json({ message: "Choose a file to import: an Excel file, a CSV, a PDF or a photo of the program." });
-  const result = await draftProgramFromUpload(file.buffer, file.originalname ?? "", library);
-  if (!result.ok) return res.status(result.status).json({ message: result.message, importRefused: true });
+  const received = (req.files ?? {}) as ReceivedFiles;
+  const single = received.file?.[0];
+  const several = received.files ?? [];
+  if (!single && several.length === 0) {
+    return res.status(400).json({ message: "Choose a file to import: an Excel file, a CSV, a PDF or a photo of the program." });
+  }
   // THE ROOM (2026-11-21): a row the coach wrote is kept as written whatever the room has (the
   // review dialog marks it); for a row that needs a decision, what the room can do is offered first.
   const room = await roomForActor(currentUser(req).id);
-  return res.json(await withDraftedWarmups(suggestionsRoomFirst(result.draft, room), rows, room));
+  if (single) {
+    const result = await draftProgramFromUpload(single.buffer, single.originalname ?? "", library);
+    if (!result.ok) return res.status(result.status).json({ message: result.message, importRefused: true });
+    return res.json(await withDraftedWarmups(suggestionsRoomFirst(result.draft, room), rows, room));
+  }
+  // SEVERAL FILES (2027-01-02): pages of one program unless the reader said each is its own.
+  const as = req.body?.as === "each" ? "each" : "one";
+  const named = several.map((f) => ({ buffer: f.buffer, name: f.originalname ?? "" }));
+  const result = await draftProgramsFromUploads(named, library, as);
+  if (!result.ok) return res.status(result.status).json({ message: result.message, importRefused: true });
+  const drafts = await Promise.all(result.drafts.map((d) => withDraftedWarmups(suggestionsRoomFirst(d, room), rows, room)));
+  return res.json({ drafts, unread: result.unread });
 }
 
 /**
